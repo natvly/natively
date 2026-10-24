@@ -1,0 +1,6 @@
+Excerpt: filtered final xcodebuild output for the changed regression, total test counts and final result.
+Test Case '-[NativelyIosTests.NavigationPageTests testKeyedAppBarGroupsRetainItemsAndRejectConflictingBatches]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testKeyedAppBarGroupsRetainItemsAndRejectConflictingBatches]' passed (0.074 seconds).
+	 Executed 141 tests, with 1 test skipped and 0 failures (0 unexpected) in 21.517 (21.574) seconds
+	 Executed 141 tests, with 1 test skipped and 0 failures (0 unexpected) in 21.517 (21.575) seconds
+** TEST SUCCEEDED **

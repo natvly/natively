@@ -43,6 +43,32 @@ class _TestWidget extends Widget {
 
 void main() {
   group('layout-local queue completion', () {
+    test('configuration callback failure waits for fresh input', () {
+      var requests = 0;
+      final queue = ProductionDirtyQueue(onWorkScheduled: () => requests++);
+      final scope = _FakeElement(widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount();
+      queue.beginTransaction(5);
+      queue.permitLayoutConfiguration(true);
+      expect(
+        () => queue.runLayoutConfiguration(scope, () {
+          throw UnsupportedError('invalid configuration');
+        }),
+        throwsUnsupportedError,
+      );
+      queue.endTransaction();
+      expect(requests, 0);
+      expect(queue.hasUnresolvedBuildFailure, isTrue);
+      expect(queue.flush(), 0);
+      expect(scope.rebuildCount, 0);
+
+      scope.markNeedsBuild();
+      expect(requests, 1);
+      expect(queue.flush(), 1);
+      expect(queue.hasUnresolvedBuildFailure, isFalse);
+    });
+
     test(
       'sequential scopes share initial allowance and preserve exhausted work',
       () {
@@ -139,6 +165,33 @@ void main() {
     );
   });
   group('ProductionDirtyQueue', () {
+    test('fresh input to an already dirty child wakes its failed ancestor', () {
+      var requests = 0;
+      final queue = ProductionDirtyQueue(onWorkScheduled: () => requests++);
+      final parent = _FakeElement(widget: const _TestWidget())
+        ..assignScheduler(queue)
+        ..simulateMount();
+      final child = _FakeElement(depth: 1, widget: const _TestWidget())
+        ..simulateMount(parent);
+      parent.onRebuild = () {
+        child.markNeedsBuild();
+        throw StateError('invalid parent');
+      };
+      parent.markNeedsBuild();
+      expect(queue.flush, throwsStateError);
+      queue.flush();
+      expect(child.dirty, isTrue);
+      final beforeInput = requests;
+
+      parent.onRebuild = null;
+      child.markNeedsBuild();
+      expect(requests, beforeInput + 1);
+      queue.flush();
+      expect(parent.rebuildCount, 2);
+      expect(child.rebuildCount, 1);
+      expect(queue.hasUnresolvedBuildFailure, isFalse);
+    });
+
     test('limit preserves next live record and its original FIFO sequence', () {
       final order = <String>[];
       final queue = ProductionDirtyQueue();
@@ -272,8 +325,9 @@ void main() {
       expect(queue.hasScheduledWork, isFalse);
     });
 
-    test('failed rebuild remains dirty and scheduled for retry', () {
-      final queue = ProductionDirtyQueue();
+    test('failed rebuild waits for fresh input', () {
+      var requests = 0;
+      final queue = ProductionDirtyQueue(onWorkScheduled: () => requests++);
       final element = _FakeElement(widget: const _TestWidget())
         ..assignScheduler(queue)
         ..simulateMount();
@@ -288,10 +342,14 @@ void main() {
       element.markNeedsBuild();
       expect(() => queue.flush(), throwsStateError);
       expect(element.dirty, isTrue);
-      expect(queue.hasScheduledWork, isTrue);
-      expect(queue.scheduledCount, 1);
+      expect(queue.hasScheduledWork, isFalse);
+      expect(queue.hasUnresolvedBuildFailure, isTrue);
+      expect(queue.flush(), 0);
+      expect(requests, 1);
 
       shouldThrow = false;
+      element.markNeedsBuild();
+      expect(requests, 2);
       final rebuilt = queue.flush();
 
       expect(rebuilt, 1);

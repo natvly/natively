@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:natively_cli/natively_cli.dart';
+import 'package:natively_cli/src/runtime/runtime_tooling_patch.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -47,7 +48,7 @@ void main() {
       expect(manifest.flutterStorageBaseUrl, 'https://engine.flutter0.dev');
       expect(
         manifest.runtimeId,
-        '0.1.0-c61ae743ad8c7cf5ebd3152dd62442708f9987c7',
+        '0.1.0-c61ae743ad8c7cf5ebd3152dd62442708f9987c7-$runtimeToolingPatchDigest',
       );
 
       // Must validate without throwing.

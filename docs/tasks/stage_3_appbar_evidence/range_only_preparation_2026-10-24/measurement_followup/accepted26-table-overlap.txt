@@ -1,0 +1,31 @@
+Excerpt: RANGE driver markers, XCTest result, and all pan-start observations.
+Test Case '-[RangeTouchTests testRangeTableOverlap]' started.
+2026-10-24 04:08:57.462910+0100 ControlTests-Runner[89343:11325578] RANGE_READY workload=overlap table=1 time=1792811337.462868
+2026-10-24 04:09:17.473260+0100 ControlTests-Runner[89343:11325578] RANGE_BEGIN time=1792811357.473182
+2026-10-24 04:09:17.474253+0100 ControlTests-Runner[89343:11325578] RANGE_STROKE index=0 time=1792811357.473864
+2026-10-24 04:09:17.900849+0100 ControlTests-Runner[89343:11325578] RANGE_STROKE index=1 time=1792811357.900824
+2026-10-24 04:09:18.322381+0100 ControlTests-Runner[89343:11325578] RANGE_STROKE index=2 time=1792811358.322343
+2026-10-24 04:09:18.740540+0100 ControlTests-Runner[89343:11325578] RANGE_STROKE index=3 time=1792811358.740506
+2026-10-24 04:09:19.170215+0100 ControlTests-Runner[89343:11325578] RANGE_STROKE index=4 time=1792811359.170174
+2026-10-24 04:09:19.593398+0100 ControlTests-Runner[89343:11325578] RANGE_STROKE index=5 time=1792811359.593360
+2026-10-24 04:09:20.009015+0100 ControlTests-Runner[89343:11325578] RANGE_STROKE index=6 time=1792811360.008997
+2026-10-24 04:09:20.430646+0100 ControlTests-Runner[89343:11325578] RANGE_STROKE index=7 time=1792811360.430626
+2026-10-24 04:09:20.856609+0100 ControlTests-Runner[89343:11325578] RANGE_STROKE index=8 time=1792811360.856588
+2026-10-24 04:09:21.279489+0100 ControlTests-Runner[89343:11325578] RANGE_STROKE index=9 time=1792811361.279465
+2026-10-24 04:09:21.696429+0100 ControlTests-Runner[89343:11325578] RANGE_STROKE index=10 time=1792811361.696407
+2026-10-24 04:09:22.111369+0100 ControlTests-Runner[89343:11325578] RANGE_STROKE index=11 time=1792811362.111351
+2026-10-24 04:09:40.537601+0100 ControlTests-Runner[89343:11325578] RANGE_END time=1792811380.537584
+Test Case '-[RangeTouchTests testRangeTableOverlap]' passed (47.735 seconds).
+** TEST EXECUTE SUCCEEDED **
+PAN,1792811357.535777,previous_display_decelerating=false
+PAN,1792811357.944971,previous_display_decelerating=true
+PAN,1792811358.378119,previous_display_decelerating=true
+PAN,1792811358.795291,previous_display_decelerating=true
+PAN,1792811359.2112842,previous_display_decelerating=true
+PAN,1792811359.644716,previous_display_decelerating=true
+PAN,1792811360.06159,previous_display_decelerating=true
+PAN,1792811360.478044,previous_display_decelerating=true
+PAN,1792811360.91223,previous_display_decelerating=true
+PAN,1792811361.329,previous_display_decelerating=true
+PAN,1792811361.744645,previous_display_decelerating=true
+PAN,1792811362.161969,previous_display_decelerating=true

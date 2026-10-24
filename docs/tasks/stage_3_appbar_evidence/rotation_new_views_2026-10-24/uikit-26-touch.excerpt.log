@@ -1,0 +1,8 @@
+# Excerpt: retained rotation observations, relevant test results, assertion failures and overall native-suite totals.
+Test Case '-[ControlTests.ControlTests testRotationUIKitProbe]' started.
+ROTATION_TOUCH UIKit position=top orientation=3 time=1792840018.336677
+ROTATION_TOUCH UIKit position=top orientation=1 time=1792840020.4014978
+ROTATION_TOUCH UIKit position=distant orientation=1 time=1792840063.836721
+ROTATION_TOUCH UIKit position=distant orientation=3 time=1792840065.653866
+ROTATION_TOUCH UIKit position=distant orientation=1 time=1792840067.456812
+Test Case '-[ControlTests.ControlTests testRotationUIKitProbe]' passed (57.215 seconds).

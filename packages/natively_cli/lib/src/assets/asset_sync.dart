@@ -67,11 +67,25 @@ NativelyAssetSyncResult syncNativelyAssets(Directory projectDirectory) {
   final iosRunner = Directory('${project.path}/ios/Runner');
   if (iosRunner.existsSync()) {
     final root = Directory('${project.path}/ios/Runner/NativelyAssets');
+    // ADR-0038: iOS icons are SF Symbols only, so Natively's own Material icon
+    // font is not bundled or registered there. Application and other package
+    // fonts are unchanged.
+    final iosFonts = [
+      for (final face in fonts)
+        if (!_isAndroidOnlyIconFont(face)) face,
+    ];
+    final excluded = {
+      for (final face in fonts)
+        if (_isAndroidOnlyIconFont(face)) face['asset'],
+    };
     _replaceManagedDirectory(
       root,
-      assets,
+      {
+        for (final entry in assets.entries)
+          if (!excluded.contains(entry.key)) entry.key: entry.value,
+      },
       preservePlaceholder: true,
-      fontManifest: fontManifest,
+      fontManifest: jsonEncode({'version': 1, 'fonts': iosFonts}),
     );
     platforms.add('ios');
   }
@@ -172,6 +186,10 @@ String _normaliseAssetPath(String raw) {
 
   return segments.join('/');
 }
+
+/// Natively's Material icon font, rendered only by the Android icon path.
+bool _isAndroidOnlyIconFont(Map<String, Object?> face) =>
+    face['package'] == 'natively_widgets' && face['family'] == 'MaterialIcons';
 
 void _replaceManagedDirectory(
   Directory root,

@@ -277,6 +277,12 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
                   navigation.measuredEnvironment(entry.presentationId) == null
                   ? null
                   : NavigationActivity(
+                      pageCanPop:
+                          entry.spec.presentation ==
+                              NavigationPresentation.page &&
+                          (active?.desired.contains(entry) == true
+                              ? active!.desired.indexOf(entry) > 0
+                              : navigation.committed.indexOf(entry) > 0),
                       active:
                           !navigation.isRetiring &&
                           navigation.committed.isNotEmpty &&

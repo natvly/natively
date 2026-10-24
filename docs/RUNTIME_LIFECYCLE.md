@@ -221,7 +221,12 @@ engine and LayoutOwner flushes are rejected; permissions close in finally.
 Unresolved build/layout, exhausted allowance or failure prevents materialisation
 and commit. Inherited notification finishes affected snapshot fan-out before
 rethrowing the first error; failed retained dirty descendants and failed layout
-remain retryable through the next ordinary drain. Arbitrary State effects are
+remain unresolved until fresh affected input permits another build attempt.
+Build failure alone must not schedule another frame. Unrelated Dart updates may
+rebuild, but all native commits for this engine are withheld until recovery;
+no successful-frame callback is issued for a withheld flush. Existing native
+interactions remain platform-owned. Operations needing new Dart publication
+wait. This applies equally in debug and release (ADR-0035). Arbitrary State effects are
 not rolled back. No second scheduler, global rebuild phase, geometry cache,
 extra commit, environment channel or native interaction owner is introduced.
 
@@ -362,3 +367,29 @@ The pinned Flutter Zero hot-restart registration is required. Missing capability
 fails loudly; the standalone VM stub reports absence. The adapter unregisters its
 exact restart listener during cleanup. The VM reassemble extension is registered
 once and dispatches through a replaceable callback cleared on teardown.
+
+
+## Status-bar synchronous visible preparation (ADR-0043)
+
+During the existing iOS status-bar scroll-to-top lifetime only, native layout may
+request a synchronous visible interval through optional capability v1. This is a
+classified range request, not ordinary application event dispatch or a full-root
+flush. RuntimeSession rejects closing/closed sessions; the engine rejects busy,
+recursive, unresolved-failure and unrelated/scope-escaping work. Geometry must
+match an already established viewport. The request borrows that viewport's visible
+interval for scoped configure/layout/materialization and the ordinary canonical
+diff/commit/acknowledgement pipeline. Complete requires all intersecting rows,
+including behind translucent chrome, acknowledged by the consumer.
+
+Cache retention remains unchanged. The physical observation updates internal
+viewport state without calling ScrollController listeners on the native layout
+stack. Native samples before and after the call replace the existing coalesced
+sample, preventing an older sample from rewinding the observed position. Listeners
+run through the ordinary scroll-event path; commit-generated application events
+remain queued until an ordinary engine drain. No extra scheduler or retry is added.
+
+Not admitted and Failed are never readiness. They retain asynchronous preparation
+and the approved status-top transient-row exception, with no native offset replay.
+Touch scrolling retains its existing asynchronous preparation and prepared-window
+protection. Native lifecycle termination, teardown and callback unregistration keep
+the existing status-top boundaries; no general synchronous touch path is admitted.

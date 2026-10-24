@@ -1,0 +1,8 @@
+Excerpt: RANGE driver markers, XCTest result, and all pan-start observations.
+Test Case '-[RangeTouchTests testRangeTableTop]' started.
+2026-10-24 04:09:51.485405+0100 ControlTests-Runner[89708:11330488] RANGE_READY workload=top table=1 time=1792811391.485394
+2026-10-24 04:10:11.486569+0100 ControlTests-Runner[89708:11330488] RANGE_BEGIN time=1792811411.486557
+2026-10-24 04:10:11.486717+0100 ControlTests-Runner[89708:11330488] RANGE_STROKE index=0 time=1792811411.486671
+2026-10-24 04:10:29.799766+0100 ControlTests-Runner[89708:11330488] RANGE_END time=1792811429.799739
+Test Case '-[RangeTouchTests testRangeTableTop]' passed (41.179 seconds).
+** TEST EXECUTE SUCCEEDED **

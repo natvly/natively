@@ -1,0 +1,7 @@
+Byte-for-byte verified against pre-task backups:
+tool/ios_navigation_control/AppDelegate.swift sha256=e30e482f69e1c99b7b98f17076cdc8854458a5bef223a29253978c590c8f295c
+tool/ios_navigation_control/ControlTests.swift sha256=f5802e3201fc03ec5b2de46eab8e033b264721e141a2e151b9eda4fd9fcdff09
+examples/counter/lib/icon_button.dart sha256=bb7f5366bda60afb9463a865a600188dc14307fabcd122782f77a217f4498209
+examples/counter/ios/Runner/AppDelegate.swift sha256=d1a63569e412a9a6b4d8eb747dbe155b8bf2b8fce126fe074c4ed10939f4bbd0
+Disposable examples/counter/lib/rotation_probe.dart removed.
+Host and NativeRecyclingTests intentionally retain the scoped fix and regression test.

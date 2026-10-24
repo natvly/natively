@@ -1,0 +1,18 @@
+# Excerpt: final success lines from suite/analyzer/build logs. Android test counts are from JUnit XML.
+widgets-suite.log
+00:04 +926: All tests passed!
+
+natively-suite.log
+00:12 +109: All tests passed!
+
+tool-tests.log
+00:00 +33: All tests passed!
+
+dart-target-final.log
+00:00 +79: All tests passed!
+
+analyze-final.log
+No issues found!
+
+android-final-build.log
+BUILD SUCCESSFUL in 22s

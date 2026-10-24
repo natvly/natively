@@ -1,0 +1,4 @@
+# Excerpt of restored-build.log; retained command invocation, ADR40 observations, XCTest case/suite/count lines and final result markers; omitted build chatter and unrelated diagnostics.
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild build-for-testing -workspace ios/Runner.xcworkspace -scheme Runner -destination "platform=iOS Simulator,id=394B2939-328F-412D-9199-74C45E9164E6" -parallel-testing-enabled NO
+** TEST BUILD SUCCEEDED **

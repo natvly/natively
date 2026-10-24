@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="14" failures="0" errors="0" skipped="0" time="7.962" timestamp="2026-10-21T17:20:29" hostname="localhost">
+  <testsuite name="com.natively.android.CounterAcceptanceTest" tests="14" failures="0" errors="0" skipped="0" time="4.609" timestamp="2026-10-21T17:20:29" hostname="localhost">
+    <properties>
+      <property name="device" value="Pixel_9_Pro_Fold(AVD) - 17" />
+      <property name="flavor" value="" />
+      <property name="project" value=":app" />
+    </properties>
+    <testcase name="nextPreviousImeActionsTransferRealEditorFocusAndSelection" classname="com.natively.android.CounterAcceptanceTest" time="1.178" />
+    <testcase name="activityRootCoversTheFullWindowEdgeToEdge" classname="com.natively.android.CounterAcceptanceTest" time="0.758" />
+    <testcase name="containerPaddingTextNativeFrameAcceptance" classname="com.natively.android.CounterAcceptanceTest" time="0.059" />
+    <testcase name="testFlexNativeLayoutAcceptance" classname="com.natively.android.CounterAcceptanceTest" time="0.001" />
+    <testcase name="nativeTextFieldStylingRetainsRealEditText" classname="com.natively.android.CounterAcceptanceTest" time="0.002" />
+    <testcase name="boxDecorationAndTransformInstrumentationAcceptance" classname="com.natively.android.CounterAcceptanceTest" time="0.038" />
+    <testcase name="testScrollingAcceptance" classname="com.natively.android.CounterAcceptanceTest" time="0.029" />
+    <testcase name="testStackNativeLayoutAcceptance" classname="com.natively.android.CounterAcceptanceTest" time="0.033" />
+    <testcase name="nativeButtonUpdatesDartStateAndRetainsViews" classname="com.natively.android.CounterAcceptanceTest" time="0.675" />
+    <testcase name="measurementMatchesTextViewWrapping" classname="com.natively.android.CounterAcceptanceTest" time="0.037" />
+    <testcase name="testPhase10EnvironmentSnapshotAcceptance" classname="com.natively.android.CounterAcceptanceTest" time="0.58" />
+    <testcase name="genericNativeHierarchyRetainsEditorStateDuringSiblingChanges" classname="com.natively.android.CounterAcceptanceTest" time="0.002" />
+    <testcase name="nativelyViewGroupDoesNotImplicitlyClipTransparentWrappers" classname="com.natively.android.CounterAcceptanceTest" time="0.001" />
+    <testcase name="themeFoundationMountedControlsAndSystemCallbacks" classname="com.natively.android.CounterAcceptanceTest" time="1.216" />
+  </testsuite>
+</testsuites>

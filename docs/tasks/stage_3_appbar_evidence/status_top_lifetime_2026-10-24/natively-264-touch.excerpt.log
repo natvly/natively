@@ -1,0 +1,42 @@
+Excerpt: all status-top/interruption events, then first/last three following scroll samples; earlier setup flings omitted.
+iOS 264: source 1699 events; synchronous requests while active=12; after end=0; Natively offset writes in complete run=0; next drag active=false and moves >100 pt.
+1792836385.393523 shouldTop-before active=false y=20781.333333333332 top=-116.0 tracking=false dragging=false decel=false
+1792836385.393887 shouldTop-after active=true y=20781.333333333332 top=-116.0 tracking=false dragging=false decel=false
+1792836385.4030762 didScroll active=true y=19012.0 top=-116.0 tracking=false dragging=false decel=false
+1792836385.403871 sync-prepare active=true y=19012.0 top=-116.0 tracking=false dragging=false decel=false
+1792836385.419742 didScroll active=true y=15997.0 top=-116.0 tracking=false dragging=false decel=false
+1792836385.420502 sync-prepare active=true y=15997.0 top=-116.0 tracking=false dragging=false decel=false
+1792836385.436528 didScroll active=true y=13492.333333333334 top=-116.0 tracking=false dragging=false decel=false
+1792836385.4372401 sync-prepare active=true y=13492.333333333334 top=-116.0 tracking=false dragging=false decel=false
+1792836385.453273 didScroll active=true y=11401.666666666666 top=-116.0 tracking=false dragging=false decel=false
+1792836385.4538589 sync-prepare active=true y=11401.666666666666 top=-116.0 tracking=false dragging=false decel=false
+1792836385.469876 didScroll active=true y=9648.0 top=-116.0 tracking=false dragging=false decel=false
+1792836385.470484 sync-prepare active=true y=9648.0 top=-116.0 tracking=false dragging=false decel=false
+1792836385.486539 didScroll active=true y=8172.666666666667 top=-116.0 tracking=false dragging=false decel=false
+1792836385.487113 sync-prepare active=true y=8172.666666666667 top=-116.0 tracking=false dragging=false decel=false
+1792836385.5032182 didScroll active=true y=6928.333333333333 top=-116.0 tracking=false dragging=false decel=false
+1792836385.503885 sync-prepare active=true y=6928.333333333333 top=-116.0 tracking=false dragging=false decel=false
+1792836385.519905 didScroll active=true y=5877.0 top=-116.0 tracking=false dragging=false decel=false
+1792836385.520437 sync-prepare active=true y=5877.0 top=-116.0 tracking=false dragging=false decel=false
+1792836385.536566 didScroll active=true y=4986.666666666667 top=-116.0 tracking=false dragging=false decel=false
+1792836385.5372 sync-prepare active=true y=4986.666666666667 top=-116.0 tracking=false dragging=false decel=false
+1792836385.553245 didScroll active=true y=4231.333333333333 top=-116.0 tracking=false dragging=false decel=false
+1792836385.553925 sync-prepare active=true y=4231.333333333333 top=-116.0 tracking=false dragging=false decel=false
+1792836385.569893 didScroll active=true y=3590.6666666666665 top=-116.0 tracking=false dragging=false decel=false
+1792836385.570644 sync-prepare active=true y=3590.6666666666665 top=-116.0 tracking=false dragging=false decel=false
+1792836385.5865312 didScroll active=true y=3046.0 top=-116.0 tracking=false dragging=false decel=false
+1792836385.5871692 sync-prepare active=true y=3046.0 top=-116.0 tracking=false dragging=false decel=false
+1792836385.603533 didTop-before active=true y=3046.0 top=-116.0 tracking=false dragging=false decel=false
+1792836385.603878 didTop-after active=false y=3046.0 top=-116.0 tracking=false dragging=false decel=false
+1792836385.604723 touchesBegan-before active=false y=3046.0 top=-116.0 tracking=true dragging=false decel=false
+1792836385.604831 touchesBegan-after active=false y=3046.0 top=-116.0 tracking=true dragging=false decel=false
+1792836386.987968 touchesBegan-before active=false y=3046.0 top=-116.0 tracking=true dragging=false decel=false
+1792836386.988303 touchesBegan-after active=false y=3046.0 top=-116.0 tracking=true dragging=false decel=false
+1792836387.003695 willDrag active=false y=3046.0 top=-116.0 tracking=true dragging=true decel=false
+1792836387.0041409 didScroll active=false y=3120.3333333333335 top=-116.0 tracking=true dragging=true decel=false
+1792836387.0369148 didScroll active=false y=3205.0 top=-116.0 tracking=false dragging=true decel=true
+1792836387.053217 didScroll active=false y=3287.0 top=-116.0 tracking=false dragging=true decel=true
+... following scroll samples omitted ...
+1792836390.087191 didScroll active=false y=5695.666666666667 top=-116.0 tracking=false dragging=true decel=true
+1792836390.120039 didScroll active=false y=5696.0 top=-116.0 tracking=false dragging=true decel=true
+1792836390.153173 didScroll active=false y=5696.333333333333 top=-116.0 tracking=false dragging=true decel=true

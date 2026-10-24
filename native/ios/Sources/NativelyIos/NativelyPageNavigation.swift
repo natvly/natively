@@ -12,6 +12,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     let controller = UINavigationController()
     private lazy var noChromeDelegate = NoChromeDelegate(owner: self)
     private var routes: [UInt64: NativelyRouteViewController] = [:]
+    private var sheetControllers: [UInt64: UINavigationController] = [:]
     private var committed: [NativelyNavigationPresentation] = []
     private var revision: UInt64 = 0
     private var active: NativelyNavigationTransaction?
@@ -120,12 +121,26 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         Set((active.map { $0.before + $0.desired } ?? committed).map(\.root))
     }
 
-    /// Resolve route chrome by the existing presentation-root identity. Bare
-    /// overlays deliberately have no managed navigation item capability.
+    private func presentedController(for route: NativelyRouteViewController) -> UIViewController {
+        sheetControllers[route.presentation.presentation] ?? route
+    }
+
+    private func presentedController(for identity: UInt64) -> UIViewController? {
+        routes[identity].map { presentedController(for: $0) }
+    }
+
+    private func isDetached(_ identity: UInt64) -> Bool {
+        guard let presented = presentedController(for: identity) else { return true }
+        return presented.parent == nil && presented.presentingViewController == nil &&
+            presented.viewIfLoaded?.window == nil && routes[identity]?.viewIfLoaded?.window == nil
+    }
+
+    /// Page and sheet chrome belongs to the route's own navigation item.
+    /// Full-screen overlays have no managed navigation controller.
     func navigationItem(forRoot root: UInt64) -> UINavigationItem? {
         guard ownedRoots.contains(root),
               let route = routes.values.first(where: { $0.presentation.root == root }),
-              route.presentation.kind == 0 else { return nil }
+              route.presentation.kind == 0 || route.presentation.kind == 2 else { return nil }
         return route.navigationItem
     }
 
@@ -136,14 +151,23 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             route.appBarDirection = directions[route.presentation.root]
             if id == nil {
                 route.appBarTitleAttributes = [:]
+                route.navigationItem.largeTitleDisplayMode = .never
                 route.navigationItem.title = nil
                 route.navigationItem.rightBarButtonItems = nil
+                route.navigationItem.leftBarButtonItems = nil
+                route.navigationItem.leftItemsSupplementBackButton = false
+                route.navigationItem.setHidesBackButton(false, animated: false)
                 route.navigationItem.standardAppearance = nil
                 route.navigationItem.scrollEdgeAppearance = nil
             }
         }
         if let route = controller.topViewController as? NativelyRouteViewController {
             applyChrome(for: route, animated: false)
+        }
+        for sheet in sheetControllers.values {
+            if let route = sheet.topViewController as? NativelyRouteViewController {
+                applyChrome(for: route, animated: false)
+            }
         }
     }
 
@@ -166,10 +190,15 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     private func applyChrome(for route: NativelyRouteViewController, animated: Bool) {
         // Title-only styling must not replace UIKit's standard/scroll-edge
         // appearance, which also carries platform-owned background behaviour.
+        let controller = sheetControllers[route.presentation.presentation] ?? self.controller
+        if route.navigationItem.largeTitleDisplayMode == .always {
+            controller.navigationBar.prefersLargeTitles = true
+        }
         let attributes = route.appBarTitleAttributes
         if controller.navigationBar.titleTextAttributes as NSDictionary? != attributes as NSDictionary {
             controller.navigationBar.titleTextAttributes = attributes.isEmpty ? nil : attributes
         }
+        controller.navigationBar.largeTitleTextAttributes = attributes.isEmpty ? nil : attributes
         let semantic: UISemanticContentAttribute = route.appBarDirection.map {
             $0 == 0 ? .forceRightToLeft : .forceLeftToRight
         } ?? .unspecified
@@ -179,9 +208,20 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         if controller.navigationBar.semanticContentAttribute != semantic {
             controller.navigationBar.semanticContentAttribute = semantic
         }
+        // UIKit large-title alignment reads traits, not just the semantic
+        // attribute. Expanded titles can live in the content scroll view, so
+        // direction belongs to the navigation container, not only its bar.
+        if #available(iOS 17.0, *) {
+            if route.navigationItem.largeTitleDisplayMode == .always,
+               let direction = route.appBarDirection {
+                controller.traitOverrides.layoutDirection = direction == 0 ? .rightToLeft : .leftToRight
+            } else {
+                controller.traitOverrides.remove(UITraitLayoutDirection.self)
+            }
+        }
         let hidden = route.appBarNode == nil
         let delegate: UINavigationControllerDelegate = hidden ? noChromeDelegate : self
-        if controller.delegate !== delegate {
+        if controller === self.controller && controller.delegate !== delegate {
             controller.delegate = delegate
         }
         if controller.isNavigationBarHidden != hidden {
@@ -189,7 +229,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         }
         // Changing destination chrome must not disable UIKit's active pop.
         // The existing terminal acknowledgement restores gesture eligibility.
-        if active == nil && controller.transitionCoordinator == nil {
+        if controller === self.controller && active == nil && controller.transitionCoordinator == nil {
             setInteractiveBackEnabled(committed.count > 1 && committed.last?.kind == 0)
         }
     }
@@ -348,7 +388,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             gestureTrace("began translation=\(gesture.translation(in: controller.view).x)")
             edgeAnimator = NativelyInteractivePagePopAnimator(direction: edgeDirection,
                 reduceMotion: UIAccessibility.isReduceMotionEnabled,
-                pageBackground: host.registry[from.presentation.root]?.backgroundColor ??
+                pageBackground: host.nativeView(from.presentation.root)?.backgroundColor ??
                     from.view.backgroundColor ?? .systemBackground)
             guard controller.popViewController(animated: true) === from else {
                 edgeInteraction = nil; edgeAnimator = nil; edgeFrom = nil; edgeTo = nil
@@ -467,8 +507,8 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     }
 
     func prepare(_ command: NativelyNavigationCommand) throws {
-        guard let desired = try projectPreparation(command, rootAvailable: { host.registry[$0] != nil },
-                                                    rootUnowned: { host.registry[$0]?.superview == nil }) else { return }
+        guard let desired = try projectPreparation(command, rootAvailable: { host.nativeView($0) != nil },
+                                                    rootUnowned: { host.nativeView($0)?.superview == nil }) else { return }
         let tx = NativelyNavigationTransaction(identity: command.identity, before: committed, desired: desired)
         active = tx
         accepted[command.identity.transaction] = command
@@ -508,8 +548,11 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             preparationPages.append(route)
             if route.presentation.kind == 1 { route.modalPresentationStyle = .fullScreen }
             if route.presentation.kind == 2 {
-                route.modalPresentationStyle = .pageSheet
-                route.sheetPresentationController?.detents = [.medium(), .large()]
+                let sheet = UINavigationController(rootViewController: route)
+                sheet.setNavigationBarHidden(true, animated: false)
+                sheet.modalPresentationStyle = .pageSheet
+                sheet.sheetPresentationController?.detents = [.medium(), .large()]
+                sheetControllers[presentation.presentation] = sheet
             }
         }
         if let route = preparationPages.first {
@@ -540,14 +583,15 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                     } else {
                         guard let presenter = self.controller.topViewController,
                               presenter.presentedViewController == nil else { self.fault(); return }
-                        presenter.present(route, animated: true) { [weak self] in
-                            route.presentationController?.delegate = self
+                        let presented = self.presentedController(for: route)
+                        presenter.present(presented, animated: true) { [weak self] in
+                            presented.presentationController?.delegate = self
                             self?.settleOverlay(tx, outcome: 0)
                         }
                     }
                 }
                 if tx.before.last?.kind != 0,
-                   let old = tx.before.last.flatMap({ self.routes[$0.presentation] }) {
+                   let old = tx.before.last.flatMap({ self.presentedController(for: $0.presentation) }) {
                     guard self.controller.topViewController?.presentedViewController === old else {
                         self.fault(); return
                     }
@@ -585,8 +629,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             } else {
                 guard route.presentedViewController == nil,
                       next.presentation.presenter == route.presentation.presentation else { fault(); return }
-                route.present(next, animated: true) { [weak self, weak next] in
-                    next?.presentationController?.delegate = self
+                let presented = presentedController(for: next)
+                route.present(presented, animated: true) { [weak self] in
+                    presented.presentationController?.delegate = self
                     self?.settleOverlay(tx, outcome: 0)
                 }
             }
@@ -608,7 +653,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         if command.action == 4 {
             if let previous = completed[command.identity.transaction] { return previous == command }
             guard let exits = active?.acknowledge(command) else { return false }
-            return exits.allSatisfy { routes[$0]?.parent == nil && routes[$0]?.viewIfLoaded?.window == nil }
+            return exits.allSatisfy { isDetached($0) }
         }
         guard let tx = active, tx.identity == command.identity else { return false }
         switch command.action {
@@ -634,7 +679,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
               route.presentation.root == requirement.contentRootId,
               route.currentMetricsGeneration == requirement.metricsGeneration else { return false }
         if !requireReadyContent { return true }
-        guard let content = host.registry[requirement.contentRootId],
+        guard let content = host.nativeView(requirement.contentRootId),
               content.superview === route.view,
               route.view.window === host.presentationController?.view.window else { return false }
         return true
@@ -656,7 +701,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
               route.view.window === container.window,
               route.isStagedContentDrawable(requirement.metricsGeneration),
               matchesStagedRequirement(requirement, host: host),
-              let content = host.registry[requirement.contentRootId],
+              let content = host.nativeView(requirement.contentRootId),
               content.bounds.width > 0, content.bounds.height > 0,
               !route.view.layer.needsLayout(), !content.layer.needsLayout() else {
             return nil
@@ -728,7 +773,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                     guard let destination = routes[tx.desired.last!.presentation] else { return false }
                     controller.popToViewController(destination, animated: true)
                 } else {
-                    guard let departing = routes[tx.before.last!.presentation] else { return false }
+                    guard let departing = presentedController(for: tx.before.last!.presentation) else { return false }
                     departing.dismiss(animated: true) { [weak self] in
                         self?.settleOverlay(tx, outcome: 0)
                     }
@@ -737,7 +782,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             return true
         case 4:
             guard let exits = tx.acknowledge(command), let event = try tx.released(command, actualReleased: exits) else { return false }
-            exits.forEach { routes.removeValue(forKey: $0)?.close() }
+            exits.forEach {
+                routes.removeValue(forKey: $0)?.close()
+                sheetControllers.removeValue(forKey: $0)
+            }
             completed[command.identity.transaction] = command
             completedTransactions[command.identity.transaction] = tx
             active = nil
@@ -833,7 +881,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         // retiring sibling's sheet. Only this owner's overlay blocks its page
         // settlement. Controller identity keeps the check scoped to its routes.
         let presented = controller.topViewController?.presentedViewController
-        guard !routes.values.contains(where: { $0 === presented }) else { fault(); return }
+        guard !routes.values.contains(where: { presentedController(for: $0) === presented }) else { fault(); return }
         let outcome: UInt8 = actual == tx.desired ? 0 : 1
         gestureTrace("didShow navigator=\(navigator) transaction=\(tx.identity.transaction) outcome=\(outcome) inputEnded=\(edgeInputEnded) retiring=\(retirement != nil) owners=\(host.pageNavigators.keys.sorted()) coordinatorInteractive=\(controller.transitionCoordinator?.isInteractive.description ?? "nil")")
         do {
@@ -851,7 +899,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     func presentationControllerWillDismiss(_ presentationController: UIPresentationController) {
         guard !closed, !faulted, retirement == nil, active == nil, committed.count > 1,
               let outgoing = committed.last, outgoing.kind != 0,
-              presentationController.presentedViewController === routes[outgoing.presentation],
+              presentationController.presentedViewController === presentedController(for: outgoing.presentation),
               nextNativeTransaction <= UInt64(Int64.max) - 2 else { return }
         let id = NativelyNavigationIdentity(epoch: epoch, navigator: navigator,
                                             transaction: nextNativeTransaction, revision: revision)
@@ -871,7 +919,8 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
 
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
         guard let tx = active, tx.identity.transaction % 2 == 0,
-              tx.before.last?.presentation == (presentationController.presentedViewController as? NativelyRouteViewController)?.presentation.presentation else { return }
+              let outgoing = tx.before.last,
+              presentationController.presentedViewController === presentedController(for: outgoing.presentation) else { return }
         settleOverlay(tx, outcome: 0)
     }
 
@@ -880,7 +929,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
               let overlay = (outcome == 0 ? tx.desired : tx.before).last else { return }
         let actual = outcome == 0 ? tx.desired : tx.before
         let presented = controller.topViewController?.presentedViewController
-        let overlayIsVisible = presented === routes[overlay.presentation]
+        let overlayIsVisible = presented === presentedController(for: overlay.presentation)
         guard overlay.kind == 0 ? presented == nil : overlayIsVisible else { fault(); return }
         do {
             let event = try tx.settle(outcome: outcome, actual: actual)
@@ -908,10 +957,14 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         let previous = tx.before.compactMap { routes[$0.presentation] }
         guard previous.count == tx.before.count else { fault(); return }
         let previousPages = previous.filter { $0.presentation.kind == 0 }
-        let previousOverlay = previous.last?.presentation.kind == 0 ? nil : previous.last
+        let previousOverlay = previous.last.flatMap { $0.presentation.kind == 0 ? nil : presentedController(for: $0) }
         if let presented = controller.topViewController?.presentedViewController,
            presented !== previousOverlay {
+            // Child disappearance precedes UIKit's presentation completion.
+            // Observe the restored projection only after that boundary.
+            restoringPreparation = true
             presented.dismiss(animated: false) { [weak self] in
+                self?.restoringPreparation = false
                 self?.restorePreparationProjection()
             }
             return
@@ -927,8 +980,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 observePreparationRollback()
             } else {
                 guard presenter.presentedViewController == nil else { fault(); return }
+                restoringPreparation = true
                 presenter.present(previousOverlay, animated: false) { [weak self] in
                     previousOverlay.presentationController?.delegate = self
+                    self?.restoringPreparation = false
                     self?.observePreparationRollback()
                 }
             }
@@ -945,8 +1000,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
     private func observePreparationRollback() {
         guard preparationRollback, !restoringPreparation, !closed, !faulted, let tx = active, tx.phase == 0 else { return }
         var actual = controller.viewControllers.compactMap { ($0 as? NativelyRouteViewController)?.presentation }
-        if let presented = controller.topViewController?.presentedViewController as? NativelyRouteViewController {
-            actual.append(presented.presentation)
+        if let presented = controller.topViewController?.presentedViewController,
+           let route = routes.values.first(where: { presentedController(for: $0) === presented }) {
+            actual.append(route.presentation)
         }
         guard actual == tx.before else {
             // UIKit can defer setViewControllers until its current push ends.
@@ -958,7 +1014,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         }
         let retained = Set(tx.before.map(\.presentation))
         let exits = tx.desired.filter { !retained.contains($0.presentation) }
-        guard exits.allSatisfy({ routes[$0.presentation]?.parent == nil && routes[$0.presentation]?.viewIfLoaded?.window == nil }) else { return }
+        guard exits.allSatisfy({ isDetached($0.presentation) }) else { return }
         do {
             let event = try tx.settle(outcome: 2, actual: actual, error: NativelyWireError.navigationFailed.rawValue)
             setInteractiveBackEnabled(false)
@@ -999,7 +1055,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         controller.willMove(toParent: nil)
         controller.view.removeFromSuperview()
         controller.removeFromParent()
-        routes.removeAll(); active = nil
+        routes.removeAll(); sheetControllers.removeAll(); active = nil
         completedTransactions.removeAll()
         host.pageNavigators.removeValue(forKey: navigator)
     }
@@ -1236,7 +1292,7 @@ private final class NativelyRouteViewController: UIViewController {
         }
 
         // Pages already configured their navigation item before the push.
-        // Bare presentations still obtain their provisional viewport here.
+        // Sheets and modals obtain their provisional viewport here.
         if generation == 0 {
             publishMetrics()
             "__natively_runtime_frame__".withCString { host.eventDispatcher?(0, $0, nil, 0) }
@@ -1343,7 +1399,7 @@ private final class NativelyRouteViewController: UIViewController {
     }
 
     func contentReady(_ id: NativelyNavigationIdentity, generation: UInt64) -> Bool {
-        guard acceptsReady(id, generation: generation), let content = host.registry[presentation.root],
+        guard acceptsReady(id, generation: generation), let content = host.nativeView(presentation.root),
               content.superview == nil || content.superview === view,
               transaction.contentReady(id, presentation: presentation.presentation, generation: generation) else { return false }
         if content.superview == nil { view.addSubview(content) }
@@ -1353,7 +1409,7 @@ private final class NativelyRouteViewController: UIViewController {
     func close() {
         guard !closed else { return }
         closed = true
-        if let content = host.registry[presentation.root], content.superview === viewIfLoaded {
+        if let content = host.nativeView(presentation.root), content.superview === viewIfLoaded {
             content.removeFromSuperview()
         }
         emit = nil; failed = nil; disappeared = nil

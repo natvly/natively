@@ -402,7 +402,12 @@ class _NativeContentButtonsState extends State<_NativeContentButtons> {
                 borderRadius: BorderRadius.all(Radius.circular(8)),
               ),
             ),
-            icon: _icon ? const Icon(Icons.save) : null,
+            icon: _icon
+                ? const Icon.adaptive(
+                    material: Icons.save,
+                    sfSymbol: SFSymbols.squareAndArrowDown,
+                  )
+                : null,
             label: _rich
                 ? Text.rich(
                     TextSpan(

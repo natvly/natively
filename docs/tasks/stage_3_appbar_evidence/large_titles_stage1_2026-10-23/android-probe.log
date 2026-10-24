@@ -1,0 +1,10 @@
+Excerpt from observations.log; filter: .
+--------- beginning of main
+10-23 22:26:00.986  5762  5762 I StaticTitleProbe: static-medium-ltr-light height=273 density=2.4375 toolbarHeight=156 expandedTextSize=58.5 parent=FrameLayout scrollY=300 nested=false
+10-23 22:26:01.365  5762  5762 I StaticTitleProbe: static-medium-ltr-dark height=273 density=2.4375 toolbarHeight=156 expandedTextSize=58.5 parent=FrameLayout scrollY=300 nested=false
+10-23 22:26:01.740  5762  5762 I StaticTitleProbe: static-medium-rtl-light height=273 density=2.4375 toolbarHeight=156 expandedTextSize=58.5 parent=FrameLayout scrollY=300 nested=false
+10-23 22:26:02.108  5762  5762 I StaticTitleProbe: static-medium-rtl-dark height=273 density=2.4375 toolbarHeight=156 expandedTextSize=58.5 parent=FrameLayout scrollY=300 nested=false
+10-23 22:26:02.574  5762  5762 I StaticTitleProbe: static-large-ltr-light height=371 density=2.4375 toolbarHeight=156 expandedTextSize=68.25 parent=FrameLayout scrollY=300 nested=false
+10-23 22:26:03.105  5762  5762 I StaticTitleProbe: static-large-ltr-dark height=371 density=2.4375 toolbarHeight=156 expandedTextSize=68.25 parent=FrameLayout scrollY=300 nested=false
+10-23 22:26:03.468  5762  5762 I StaticTitleProbe: static-large-rtl-light height=371 density=2.4375 toolbarHeight=156 expandedTextSize=68.25 parent=FrameLayout scrollY=300 nested=false
+10-23 22:26:03.828  5762  5762 I StaticTitleProbe: static-large-rtl-dark height=371 density=2.4375 toolbarHeight=156 expandedTextSize=68.25 parent=FrameLayout scrollY=300 nested=false

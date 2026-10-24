@@ -1,0 +1,6 @@
+# Retain only these small, reviewed run excerpts.
+*.log
+!ios26.log
+!ios27.log
+!ios26-rtl.log
+!ios27-rtl.log

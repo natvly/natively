@@ -1,0 +1,12 @@
+# Excerpt: test cases, gesture operations, Item 0 assertions and final test result.
+Test Case '-[ControlTests.ControlTests testRangeTableProbe]' started.
+    t =     7.84s Press Application 'com.apple.springboard'[0.00, 0.00] -> (210.0, 700.0) for 0.0 seconds, then drag to Application 'com.apple.springboard'[0.00, 0.00] -> (210.0, 250.0) with velocity of 7000.00 pixels per second, and then hold for 0.0 seconds 
+    t =     8.79s Press Application 'com.apple.springboard'[0.00, 0.00] -> (210.0, 700.0) for 0.0 seconds, then drag to Application 'com.apple.springboard'[0.00, 0.00] -> (210.0, 250.0) with velocity of 7000.00 pixels per second, and then hold for 0.0 seconds 
+    t =    12.93s Press Application 'com.apple.springboard'[0.00, 0.00] -> (210.0, 700.0) for 0.0 seconds, then drag to Application 'com.apple.springboard'[0.00, 0.00] -> (210.0, 250.0) with velocity of 7000.00 pixels per second, and then hold for 0.0 seconds 
+    t =    17.09s Press Application 'com.apple.springboard'[0.00, 0.00] -> (210.0, 700.0) for 0.0 seconds, then drag to Application 'com.apple.springboard'[0.00, 0.00] -> (210.0, 250.0) with velocity of 7000.00 pixels per second, and then hold for 0.0 seconds 
+    t =    21.26s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (80.0, 24.0)
+Test Case '-[ControlTests.ControlTests testRangeTableProbe]' passed (29.328 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 29.328 (29.342) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 29.328 (29.342) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 29.328 (29.343) seconds
+** TEST EXECUTE SUCCEEDED **

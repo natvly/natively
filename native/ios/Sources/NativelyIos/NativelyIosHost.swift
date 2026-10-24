@@ -846,6 +846,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public let contentContainer = UIView()
     public var onScroll: ((Double) -> Void)?
     public var onScrollAnimationEnd: ((Double) -> Void)?
+    var prepareVisibleRange: ((Double, Double, Double, Double, Double) -> Int32)?
     public var scrollDirection: Int = 0 { // 0 = vertical, 1 = horizontal
         didSet {
             updateScrollIndicatorVisibility()
@@ -863,6 +864,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public var preparedScrollMax: Double = Double.greatestFiniteMagnitude
     private var pendingPreparedLogicalOffset: Double?
     private var applyingPreparedGate = false
+    private var statusBarScrollToTopActive = false
     private var animator: NativelyScrollAnimator?
     private var baseContentSize: CGSize = .zero
     public private(set) var keyboardExtraEndRange: Double = 0.0
@@ -936,7 +938,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     private var scrollDispatchDisplayLink: CADisplayLink?
     private var lastScrollDispatchUptime: TimeInterval = -.infinity
 
-    private func dispatchScrollCoalesced(_ logical: Double) {
+    private func dispatchScrollCoalesced(_ logical: Double, deferred: Bool = false) {
         guard onScroll != nil else {
             pendingScrollLogical = nil
             scrollDispatchDisplayLink?.invalidate()
@@ -947,7 +949,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
 
         let now = ProcessInfo.processInfo.systemUptime
         let minimumInterval = 1.0 / 120.0
-        if !scrollDispatchScheduled && now - lastScrollDispatchUptime >= minimumInterval {
+        if !deferred && !scrollDispatchScheduled && now - lastScrollDispatchUptime >= minimumInterval {
             lastScrollDispatchUptime = now
             onScroll?(logical)
             return
@@ -1295,11 +1297,38 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     public override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if statusBarScrollToTopActive {
+            endStatusBarScrollToTop()
+        }
         cancelActiveAnimation(notifyCompletion: true)
         super.touchesBegan(touches, with: event)
     }
 
+    public func scrollViewShouldScrollToTop(_ scrollView: UIScrollView) -> Bool {
+        pendingPreparedLogicalOffset = nil
+        // UIKit may omit completion when there is no distance to animate.
+        // Status-bar scrolling is vertical, independent of list axis or reversal.
+        // Fractional chrome insets can leave a resting offset within half a pixel.
+        let top = -adjustedContentInset.top
+        let tolerance = 0.5 / traitCollection.displayScale
+        statusBarScrollToTopActive = contentOffset.y > top + tolerance
+        return true
+    }
+
+    public func scrollViewDidScrollToTop(_ scrollView: UIScrollView) {
+        endStatusBarScrollToTop()
+    }
+
+    // End ownership without releasing a destination retained before the tap.
+    // Preparation continues through ordinary coalesced native scroll events.
+    fileprivate func endStatusBarScrollToTop() {
+        statusBarScrollToTopActive = false
+        pendingPreparedLogicalOffset = nil
+        currentLogical = currentLogicalOffset()
+    }
+
     public func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+        endStatusBarScrollToTop()
         cancelActiveAnimation(notifyCompletion: true)
     }
 
@@ -1320,6 +1349,15 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     public func applyCurrentLogicalOffset() {
+        // UIKit owns the physical position during status-bar scroll-to-top, touch,
+        // and deceleration, including inset changes from collapsing navigation chrome.
+        // A geometry/preparation batch must adopt that position, not replay the
+        // logical value measured against the previous inset or extent.
+        if statusBarScrollToTopActive || isTracking || isDragging || isDecelerating {
+            currentLogical = currentLogicalOffset()
+            return
+        }
+
         let maxLogical = maxLogicalOffset()
         currentLogical = max(0.0, min(currentLogical, maxLogical))
         let offset = physicalOffset(from: currentLogical)
@@ -1349,6 +1387,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     private func applyPendingPreparedOffsetIfPossible() {
+        guard !statusBarScrollToTopActive else { return }
         guard let pending = pendingPreparedLogicalOffset else { return }
         let (lower, upper) = preparedBounds()
         guard pending >= lower && pending <= upper else { return }
@@ -1375,6 +1414,30 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             if hostBatchDepth == 0 {
                 applyCurrentLogicalOffset()
             }
+        }
+
+        // UIKit owns the animation. Preparation follows the physical bounds,
+        // including the area underneath translucent navigation chrome. It never
+        // moves the viewport or admits the synchronous path for touch scrolling.
+        if statusBarScrollToTopActive && hostBatchDepth == 0,
+           let prepare = prepareVisibleRange {
+            let vertical = scrollDirection == 0
+            let extent = Double(vertical ? contentSize.height : contentSize.width)
+            let position = Double(vertical ? contentOffset.y : contentOffset.x)
+            let viewport = Double(vertical ? bounds.height : bounds.width)
+            var start = max(0, min(extent, position))
+            var end = max(start, min(extent, position + viewport))
+            let reversed = vertical ? isReverse : (textDirection == 0 ? !isReverse : isReverse)
+            if reversed {
+                (start, end) = (extent - end, extent - start)
+            }
+            currentLogical = currentLogicalOffset()
+            dispatchScrollCoalesced(currentLogical, deferred: true)
+            _ = prepare(currentLogical, Double(bounds.width), Double(bounds.height), start, end)
+            // Replace any older queued sample after the acknowledged layout.
+            // Listener delivery stays on the existing coalesced event path.
+            currentLogical = currentLogicalOffset()
+            dispatchScrollCoalesced(currentLogical, deferred: true)
         }
     }
     #endif
@@ -1413,7 +1476,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             return
         }
         let (lower, upper) = preparedBounds()
-        if hostBatchDepth == 0 && (requested < lower || requested > upper) {
+        if !statusBarScrollToTopActive && hostBatchDepth == 0 && (requested < lower || requested > upper) {
             // The physical viewport has outrun the children committed by Dart.
             // Keep UIKit on the nearest fully-backed offset, but report the real
             // requested destination. Dart prepares that destination on the next
@@ -1896,6 +1959,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         }
     }
     public var scrollbarVisible: Bool = false
+    var isRouteContentScrollView = false
     public var isReverse: Bool = false
     public var textDirection: Int = 1 // 1 = LTR, 0 = RTL
     public var preparedScrollMin: Double = 0.0
@@ -2468,6 +2532,12 @@ public final class NativelyIosHost: NSObject {
         }
     }
 
+    /// Direct view lookup without allocating the diagnostic registry projection.
+    public func nativeView(_ id: UInt64) -> UIView? {
+        if case .view(let view)? = platformNodes[id] { return view }
+        return nil
+    }
+
     #if canImport(UIKit)
     public func nativeItem(_ id: UInt64) -> UIBarButtonItem? {
         if case .item(let item)? = platformNodes[id] { return item }
@@ -2522,7 +2592,7 @@ public final class NativelyIosHost: NSObject {
             #if canImport(UIKit)
             disposeEnvironmentObservers()
             #endif
-            if let id = mountedContentRoot, let view = registry[id], let rootView {
+            if let id = mountedContentRoot, let view = nativeView(id), let rootView {
                 rootView.addSubview(view)
             }
             _ = updateEnvironment(forceMeasurementContext: true)
@@ -2857,8 +2927,8 @@ public final class NativelyIosHost: NSObject {
         }
         guard command.scopeKind == 0, identity.boundaryNodeId != 0,
               command.oldRootId != identity.candidateRootId,
-              let boundary = registry[identity.boundaryNodeId],
-              identity.candidateRootId == 0 || registry[identity.candidateRootId] == nil else {
+              let boundary = nativeView(identity.boundaryNodeId),
+              identity.candidateRootId == 0 || nativeView(identity.candidateRootId) == nil else {
             return .publicationScopeMismatch
         }
 
@@ -2871,7 +2941,7 @@ public final class NativelyIosHost: NSObject {
         } else {
             childOwner = boundary
         }
-        let old = command.oldRootId == 0 ? nil : registry[command.oldRootId]
+        let old = command.oldRootId == 0 ? nil : nativeView(command.oldRootId)
         let logicalIndex: Int
         if let old {
             guard nodeParents[command.oldRootId] == identity.boundaryNodeId,
@@ -2995,7 +3065,7 @@ public final class NativelyIosHost: NSObject {
             }
             previousRequirement = key
         }
-        guard registry[identity.boundaryNodeId] === hold.boundaryView,
+        guard nativeView(identity.boundaryNodeId) === hold.boundaryView,
               ((hold.boundaryView as? NativelyScrollView)?.contentContainer
                 ?? hold.boundaryView) === hold.childOwner,
               let window = hold.boundaryView.window,
@@ -3039,7 +3109,7 @@ public final class NativelyIosHost: NSObject {
             guard !newIds.contains(identity.candidateRootId),
                   let priorCandidate = prior?.candidate,
                   let priorCompartment = prior?.compartment,
-                  registry[identity.candidateRootId] === priorCandidate,
+                  nativeView(identity.candidateRootId) === priorCandidate,
                   priorCandidate.superview === priorCompartment,
                   priorCompartment.superview === hold.boundaryView else {
                 return .publicationScopeMismatch
@@ -3117,7 +3187,7 @@ public final class NativelyIosHost: NSObject {
         guard validation == .ok else { return validation }
         let result = applyDecodedMutations(command.mutations,
                                            stagingBoundary: identity.boundaryNodeId)
-        guard result == .ok, let candidate = registry[identity.candidateRootId] else {
+        guard result == .ok, let candidate = nativeView(identity.candidateRootId) else {
             return .publicationStageFailed
         }
 
@@ -3150,8 +3220,8 @@ public final class NativelyIosHost: NSObject {
         let direction: UISemanticContentAttribute =
             hold.boundaryView.effectiveUserInterfaceLayoutDirection == .rightToLeft
                 ? .forceRightToLeft : .forceLeftToRight
-        for (id, view) in registry where stagedNodeOwners[id] == identity.boundaryNodeId &&
-            type(of: view) == UIView.self {
+        for (id, node) in platformNodes where stagedNodeOwners[id] == identity.boundaryNodeId {
+            guard case .view(let view) = node, type(of: view) == UIView.self else { continue }
             view.semanticContentAttribute = direction
         }
         for (id, navigator) in pageNavigators where stagedNodeOwners[id] == identity.boundaryNodeId {
@@ -3184,7 +3254,7 @@ public final class NativelyIosHost: NSObject {
         guard identity.sessionEpoch == navigationEpoch,
               let hold = publicationHolds[identity.boundaryNodeId],
               hold.command.identity == identity,
-              registry[identity.boundaryNodeId] === hold.boundaryView,
+              nativeView(identity.boundaryNodeId) === hold.boundaryView,
               ((hold.boundaryView as? NativelyScrollView)?.contentContainer
                 ?? hold.boundaryView) === hold.childOwner,
               identity.expectedPublishedGeneration ==
@@ -3226,7 +3296,7 @@ public final class NativelyIosHost: NSObject {
               compartment.window === window,
               candidate.superview === compartment,
               candidate.window === window,
-              registry[identity.candidateRootId] === candidate,
+              nativeView(identity.candidateRootId) === candidate,
               stagedNodeOwners[identity.candidateRootId] == identity.boundaryNodeId,
               compartment.isHidden,
               !compartment.isUserInteractionEnabled,
@@ -3301,7 +3371,7 @@ public final class NativelyIosHost: NSObject {
            let hold = publicationHolds[identity.boundaryNodeId] {
             guard let candidate = stage.candidate,
                   let compartment = stage.compartment,
-                  registry[identity.candidateRootId] === candidate,
+                  nativeView(identity.candidateRootId) === candidate,
                   candidate.superview === compartment,
                   compartment.superview === hold.boundaryView else {
                 faultPublication(identity, error: .publicationStageFailed)
@@ -3394,16 +3464,16 @@ public final class NativelyIosHost: NSObject {
         let stagedIds = Set(stagedNodeOwners.compactMap { $0.value == boundaryId ? $0.key : nil })
         let currentChildOwner = (hold.boundaryView as? NativelyScrollView)?.contentContainer
             ?? hold.boundaryView
-        guard registry[boundaryId] === hold.boundaryView,
+        guard nativeView(boundaryId) === hold.boundaryView,
               currentChildOwner === hold.childOwner,
               (identity.candidateRootId == 0 && stagedIds.isEmpty && stage.candidate == nil) ||
                 (identity.candidateRootId != 0 && stagedIds.contains(identity.candidateRootId) &&
-                 registry[identity.candidateRootId] === stage.candidate &&
+                 nativeView(identity.candidateRootId) === stage.candidate &&
                  nodeParents[identity.candidateRootId] == nil) else {
             return .publicationScopeMismatch
         }
         if let old = hold.oldView {
-            guard registry[oldId] === old,
+            guard nativeView(oldId) === old,
                   nodeParents[oldId] == boundaryId,
                   old.superview === hold.childOwner,
                   hold.shield?.superview === hold.childOwner,
@@ -3428,7 +3498,7 @@ public final class NativelyIosHost: NSObject {
         }
         for id in oldIds {
             guard platformNodes[id] != nil else { return .publicationScopeMismatch }
-            guard let view = registry[id] else { continue }
+            guard let view = nativeView(id) else { continue }
             if view.isFirstResponder ||
                 (view as? NativelyTextField)?.ownsNativeEditingLifecycle == true ||
                 (view as? NativelyTextView)?.ownsNativeEditingLifecycle == true {
@@ -3474,7 +3544,7 @@ public final class NativelyIosHost: NSObject {
 
         func retainedRemovalGeometry(_ id: UInt64) -> Bool {
             guard identity.candidateRootId == 0,
-                  registry[id] != nil, stagedNodeOwners[id] == nil,
+                  nativeView(id) != nil, stagedNodeOwners[id] == nil,
                   !oldIds.contains(id), pageNavigators[id] == nil else { return false }
             var current: UInt64? = id
             while let node = current {
@@ -3491,7 +3561,7 @@ public final class NativelyIosHost: NSObject {
         for mutation in command.mutations {
             switch mutation {
             case .createNode(let id, let type) where !stagedIds.contains(id):
-                guard admitsEntries, registry[id] == nil, platformNodes[id] == nil,
+                guard admitsEntries, nativeView(id) == nil, platformNodes[id] == nil,
                       !["AppBar", "AppBarIconButton"].contains(type),
                       entryIds.insert(id).inserted else { return .publicationScopeMismatch }
                 normalized.append(mutation)
@@ -3667,7 +3737,7 @@ public final class NativelyIosHost: NSObject {
         #else
         let blocksNavigationRemoval = false
         #endif
-        if ids.contains(where: { registry[$0]?.isFirstResponder == true }) ||
+        if ids.contains(where: { nativeView($0)?.isFirstResponder == true }) ||
             blocksNavigationRemoval {
             pendingPublicationReleases.insert(boundaryId)
             return
@@ -3693,7 +3763,7 @@ public final class NativelyIosHost: NSObject {
                 unregisterEvent(id, key.eventType)
             }
             cleanupNodeResources(id)
-            registry[id]?.removeFromSuperview()
+            nativeView(id)?.removeFromSuperview()
             platformNodes.removeValue(forKey: id)
             configuredButtonProperties.removeValue(forKey: id)
             if let parent = nodeParents.removeValue(forKey: id) {
@@ -3792,7 +3862,7 @@ public final class NativelyIosHost: NSObject {
            identity.candidateRootId != 0,
            let stage = publicationStages[identity.boundaryNodeId],
            let hold = publicationHolds[identity.boundaryNodeId],
-           (registry[identity.candidateRootId] !== stage.candidate ||
+           (nativeView(identity.candidateRootId) !== stage.candidate ||
             stage.candidate?.superview !== stage.compartment ||
             stage.compartment?.superview !== hold.boundaryView) {
             terminatePublication(live, phase: 7,
@@ -3849,6 +3919,26 @@ public final class NativelyIosHost: NSObject {
         var style: UInt8 = 0
     }
     private var labelStyles: [UInt64: LabelStyle] = [:]
+
+    #if canImport(UIKit)
+    // ADR-0038: UILabel derives accessibility from its text, and a symbol
+    // attachment is not text. Symbol leaves follow semanticsLabel explicitly;
+    // these labels get UIKit's own default back when they stop showing one.
+    private var symbolAccessibilityLabels = Set<ObjectIdentifier>()
+
+    private func updateSymbolAccessibility(_ label: UILabel) {
+        let showsSymbol = label.attributedText?.attribute(.attachment, at: 0, effectiveRange: nil) != nil &&
+            label.attributedText?.length == 1
+        if showsSymbol {
+            symbolAccessibilityLabels.insert(ObjectIdentifier(label))
+            label.isAccessibilityElement = label.accessibilityLabel != nil
+            label.accessibilityTraits.insert(.image)
+        } else if symbolAccessibilityLabels.remove(ObjectIdentifier(label)) != nil {
+            label.accessibilityTraits.remove(.image)
+            label.isAccessibilityElement = true
+        }
+    }
+    #endif
 
     public struct BorderSideConfig {
         public var width: Double = 0
@@ -3940,24 +4030,27 @@ public final class NativelyIosHost: NSObject {
     public func cleanupNodeResources(_ id: UInt64) {
         #if canImport(UIKit)
         if configuredButtonProperties[id] != nil {
-            (registry[id] as? UIButton)?.configurationUpdateHandler = nil
+            (nativeView(id) as? UIButton)?.configurationUpdateHandler = nil
         }
         nativeItem(id)?.target = nil
         nativeItem(id)?.action = nil
         #endif
-        if let tf = registry[id] as? NativelyTextField {
+        if let tf = nativeView(id) as? NativelyTextField {
             tf.cancelSystemTextInteractionRestoration()
             tf.nodeId = nil
             tf.host = nil
             _ = tf.resignFirstResponder()
         }
-        if let tv = registry[id] as? NativelyTextView {
+        if let tv = nativeView(id) as? NativelyTextView {
             tv.cancelSystemTextInteractionRestoration()
             tv.nodeId = nil
             tv.host = nil
             _ = tv.resignFirstResponder()
         }
-        if let scroll = registry[id] as? NativelyScrollView {
+        if let scroll = nativeView(id) as? NativelyScrollView {
+            #if canImport(UIKit)
+            scroll.endStatusBarScrollToTop()
+            #endif
             scroll.cancelActiveAnimation()
             scroll.delegate = nil
             scroll.onScroll = nil
@@ -4100,11 +4193,11 @@ public final class NativelyIosHost: NSObject {
         }
     }
 
-    /// A recycled UIKit object may still have an active presentation-layer
-    /// transition from the logical item that previously owned it. Clear those
-    /// animations recursively and suppress implicit actions while rebinding so
-    /// the old text/title can never survive into a presented frame.
-    private func performRecycledRebindWithoutAnimation(
+    /// Initial attachment has no previous visible geometry to interpolate from.
+    /// Rebinding also must not retain a former owner's presentation-layer state.
+    /// Clear those animations and suppress actions while applying initial state;
+    /// retained views continue to participate in the surrounding UIKit animation.
+    private func performInitialApplicationWithoutAnimation(
         _ view: UIView,
         _ body: () -> Void
     ) {
@@ -4133,7 +4226,7 @@ public final class NativelyIosHost: NSObject {
     /// only the detached platform object is scrubbed for a later compatible ID.
     private func resetRecyclableView(_ view: UIView) {
         let defaults = recyclableViewDefaults[ObjectIdentifier(view)]
-        performRecycledRebindWithoutAnimation(view) {
+        performInitialApplicationWithoutAnimation(view) {
             view.removeFromSuperview()
             view.frame = .zero
             view.isHidden = defaults?.isHidden ?? false
@@ -4165,6 +4258,7 @@ public final class NativelyIosHost: NSObject {
             if let label = view as? UILabel {
                 label.text = nil
                 #if canImport(UIKit)
+                updateSymbolAccessibility(label)
                 label.textColor = defaults?.textColor ?? .label
                 label.font = UIFont.systemFont(ofSize: 14.0, weight: .regular)
                 label.numberOfLines = 0
@@ -4436,7 +4530,7 @@ public final class NativelyIosHost: NSObject {
     }
 
     private func loadImage(uri: String, nodeId: UInt64) {
-        guard let view = registry[nodeId] else { return }
+        guard let view = nativeView(nodeId) else { return }
         let state = getOrCreateDecorationState(nodeId: nodeId)
         state.imageTask?.cancel()
         state.imageTask = nil
@@ -4472,7 +4566,7 @@ public final class NativelyIosHost: NSObject {
                 guard let self, let view else { return }
 
                 DispatchQueue.main.async {
-                    guard self.registry[nodeId] === view, state.imageUri == uri else { return }
+                    guard self.nativeView(nodeId) === view, state.imageUri == uri else { return }
 
                     if let error {
                         self.reportImageError(
@@ -5244,7 +5338,8 @@ public final class NativelyIosHost: NSObject {
                     default:
                         curveId = 4
                     }
-                    for view in self.registry.values {
+                    for node in self.platformNodes.values {
+                        guard case .view(let view) = node else { continue }
                         (view as? NativelyScrollView)?.beginKeyboardRangeCleanup(
                             durationMicros: durationMicros,
                             curveId: curveId
@@ -5262,7 +5357,8 @@ public final class NativelyIosHost: NSObject {
             ) { [weak self] _ in
                 guard let self else { return }
                 self.keyboardFrameInScreen = nil
-                for view in self.registry.values {
+                for node in self.platformNodes.values {
+                    guard case .view(let view) = node else { continue }
                     (view as? NativelyScrollView)?.clearKeyboardRangeWhenHidden(animated: true)
                 }
                 _ = self.updateEnvironment()
@@ -5305,7 +5401,7 @@ public final class NativelyIosHost: NSObject {
         }
         #endif
 
-        guard let view = registry[nodeId] else {
+        guard let view = nativeView(nodeId) else {
             return .unknownNodeId
         }
         guard nodeParents[nodeId] == nil else {
@@ -5320,7 +5416,7 @@ public final class NativelyIosHost: NSObject {
         #endif
 
         if let previous = mountedContentRoot, previous != nodeId {
-            registry[previous]?.removeFromSuperview()
+            nativeView(previous)?.removeFromSuperview()
         }
         mountedContentRoot = nodeId
 
@@ -5392,7 +5488,8 @@ public final class NativelyIosHost: NSObject {
 
         // Shadow state for Phase A validation.
         var nodes = Set(platformNodes.keys)
-        var types = registry.mapValues { view -> String in
+        var types = platformNodes.compactMapValues { node -> String? in
+            guard case .view(let view) = node else { return nil }
             if view is NativelyTextView { return "NativelyTextView" }
             if view is UILabel { return "UILabel" }
             if view is UITextView { return "UITextView" }
@@ -5494,7 +5591,7 @@ public final class NativelyIosHost: NSObject {
             return nil
         })
 
-        for navigator in navigatorIds where registry[navigator] != nil {
+        for navigator in navigatorIds where nativeView(navigator) != nil {
             var node: UInt64? = navigator
             while let current = node, navigationContainers.insert(current).inserted { node = nodeParents[current] }
         }
@@ -5551,7 +5648,7 @@ public final class NativelyIosHost: NSObject {
                         if owner == nil {
                             let navigator = command.identity.navigator
                             guard let parent = presentationController, let parentView = parent.viewIfLoaded,
-                                  let container = registry[navigator], type(of: container) == UIView.self,
+                                  let container = nativeView(navigator), type(of: container) == UIView.self,
                                   container.window != nil,
                                   container === parentView || container.isDescendant(of: parentView) else { return .navigationUnavailable }
                             guard command.identity.epoch == navigationEpoch, navigationEpoch != 0,
@@ -5562,11 +5659,11 @@ public final class NativelyIosHost: NSObject {
                                   desired.allSatisfy({ route in
                                 !navigationContainers.contains(route.root) &&
                                 !navigationRoots.contains(route.root) && parents[route.root] == nil &&
-                                registry[route.root]?.superview == nil
+                                nativeView(route.root)?.superview == nil
                             }) else { return .invalidNavigation }
                             navigationRoots.formUnion(desired.map(\.root))
                         } else if let desired = try owner!.projectPreparation(command, rootAvailable: { nodes.contains($0) },
-                            rootUnowned: { !navigationRoots.contains($0) && parents[$0] == nil && registry[$0]?.superview == nil }) {
+                            rootUnowned: { !navigationRoots.contains($0) && parents[$0] == nil && nativeView($0)?.superview == nil }) {
                             navigationRoots.formUnion(desired.map(\.root))
                         }
                     } else {
@@ -5840,8 +5937,9 @@ public final class NativelyIosHost: NSObject {
 
         // Resolve the designated scroll through the same validated route roots
         // as AppBar. No visible-controller or global-scroll association is used.
-        var contentScrollIds = Set(registry.compactMap { id, view in
-            (view as? NativelyScrollView)?.isRouteContentScrollView == true ? id : nil
+        var contentScrollIds = Set(platformNodes.compactMap { id, node -> UInt64? in
+            guard case .view(let view) = node else { return nil }
+            return (view as? NativelyScrollView)?.isRouteContentScrollView == true ? id : nil
         }).intersection(nodes)
         for command in commands {
             if case .setProperty(let id, "contentScrollView", let value) = command {
@@ -5870,11 +5968,43 @@ public final class NativelyIosHost: NSObject {
             contentScrollRoots[root] = id
         }
 
+        var leadingItems: [UInt64: UInt64] = [:]
+        for id in nodes where types[id] == "AppBar" {
+            if case .intValue(let value)? = shadowButtonProperties[id]?["appBarLeadingId"] {
+                guard value > 0, (children[id] ?? []).contains(UInt64(value)) else {
+                    return .invalidPropertyType
+                }
+                leadingItems[id] = UInt64(value)
+            }
+        }
+        var preparedGroups: [UInt64: [Int]] = [:]
+        for id in nodes where types[id] == "AppBar" {
+            let trailing = (children[id] ?? []).filter { $0 != leadingItems[id] }
+            if case .stringValue(let encoded)? = shadowButtonProperties[id]?["appBarIOSActionGroups"] {
+                guard #available(iOS 26.0, *),
+                      let groups = appBarGroupLengths(encoded, count: trailing.count)
+                else { return .invalidPropertyType }
+                var offset = 0
+                for length in groups {
+                    for child in trailing[offset..<(offset + length)] where length > 1 {
+                        if case .boolValue(false)? = shadowButtonProperties[child]?["buttonIOSBarSharesBackground"] {
+                            return .invalidPropertyType
+                        }
+                        if case .boolValue(true)? = shadowButtonProperties[child]?["buttonIOSBarProminent"] {
+                            return .invalidPropertyType
+                        }
+                    }
+                    offset += length
+                }
+                preparedGroups[id] = groups
+            }
+        }
+
         var preparedButtons: [UInt64: (UIButton, NativelyMeasurementHost.ButtonConfiguration)] = [:]
         var preparedDeletedCreations: [Int: UIButton] = [:]
         var preparedItems: [UInt64: NativelyMeasurementHost.ButtonConfiguration] = [:]
         defer {
-            for (id, prepared) in preparedButtons where registry[id] !== prepared.0 {
+            for (id, prepared) in preparedButtons where nativeView(id) !== prepared.0 {
                 prepared.0.configurationUpdateHandler = nil
             }
             for button in preparedDeletedCreations.values {
@@ -5924,7 +6054,22 @@ public final class NativelyIosHost: NSObject {
         var scrollBatchNeedsRemap: [UInt64: Bool] = [:]
         var editingStateNodes = Set<UInt64>()
         var recyclePool: [String: [UIView]] = [:]
-        var recycledNodeIds = Set<UInt64>()
+        var nonanimatedApplicationIds = Set<UInt64>()
+        #if canImport(UIKit)
+        let inheritsAnimation = UIView.inheritedAnimationDuration > 0
+        if inheritsAnimation {
+            // Frames can precede insertion in a batch. Identify all new and
+            // reattached views before applying any of their initial geometry.
+            for command in commands {
+                switch command {
+                case .createNode(let id, _), .insertChild(_, let id, _):
+                    nonanimatedApplicationIds.insert(id)
+                default:
+                    break
+                }
+            }
+        }
+        #endif
         var liveConfiguredButtons = Set(configuredButtonProperties.keys)
         var navigationControls: [NativelyNavigationCommand] = []
         lastMutationBatchCreatedViewCount = 0
@@ -5953,7 +6098,7 @@ public final class NativelyIosHost: NSObject {
                     let owner: NativelyPageNavigation
                     if let existing = pageNavigators[command.identity.navigator] { owner = existing }
                     else {
-                        guard let container = registry[command.identity.navigator] else { return .navigationFailed }
+                        guard let container = nativeView(command.identity.navigator) else { return .navigationFailed }
                         owner = try NativelyPageNavigation(host: self, container: container,
                             epoch: navigationEpoch, navigator: command.identity.navigator)
                     }
@@ -5988,7 +6133,7 @@ public final class NativelyIosHost: NSObject {
                     resetRecyclableView(recycled)
                     configurePlatformView(recycled, type: type)
                     view = recycled
-                    recycledNodeIds.insert(id)
+                    nonanimatedApplicationIds.insert(id)
                     lastMutationBatchReusedViewCount += 1
 
                 } else {
@@ -6005,7 +6150,7 @@ public final class NativelyIosHost: NSObject {
                     resetRecyclableView(recycled)
                     configurePlatformView(recycled, type: type)
                     view = recycled
-                    recycledNodeIds.insert(id)
+                    nonanimatedApplicationIds.insert(id)
                     lastMutationBatchReusedViewCount += 1
                 } else {
                     view = createPlatformView(type: type)
@@ -6020,6 +6165,13 @@ public final class NativelyIosHost: NSObject {
                 platformNodes[id] = .view(view)
                 childrenMap[id] = []
                 if let scroll = view as? NativelyScrollView {
+                    #if canImport(UIKit)
+                    scroll.prepareVisibleRange = { [weak self, weak scroll] offset, width, height, start, end in
+                        guard let self, let scroll, self.nativeView(id) === scroll,
+                              let callback = s_lazyRangePreparer else { return 3 }
+                        return callback(Int64(id), offset, width, height, start, end)
+                    }
+                    #endif
                     scroll.beginHostBatchUpdate()
                     scrollBatchNeedsRemap[id] = true
                 }
@@ -6034,7 +6186,7 @@ public final class NativelyIosHost: NSObject {
 
             case .deleteNode(let id):
                 cleanupNodeResources(id)
-                if let view = registry[id] {
+                if let view = nativeView(id) {
                     view.removeFromSuperview()
                     if !liveConfiguredButtons.contains(id), let key = recyclingKey(for: view) {
                         resetRecyclableView(view)
@@ -6044,7 +6196,7 @@ public final class NativelyIosHost: NSObject {
                 platformNodes.removeValue(forKey: id)
                 configuredButtonProperties.removeValue(forKey: id)
                 liveConfiguredButtons.remove(id)
-                recycledNodeIds.remove(id)
+                nonanimatedApplicationIds.remove(id)
                 childrenMap.removeValue(forKey: id)
                 labelStyles.removeValue(forKey: id)
                 if mountedContentRoot == id {
@@ -6059,8 +6211,8 @@ public final class NativelyIosHost: NSObject {
                     continue
                 }
                 #endif
-                let parent = registry[parentId]!
-                let child = registry[childId]!
+                let parent = nativeView(parentId)!
+                let child = nativeView(childId)!
                 let insertPlatformChild = {
                     #if canImport(UIKit)
                     child.layoutIfNeeded()
@@ -6071,20 +6223,20 @@ public final class NativelyIosHost: NSObject {
                         // content container but are not logical children.
                         let content = scroll.contentContainer
                         let previous = (self.childrenMap[parentId] ?? []).prefix(index)
-                            .last { self.registry[$0]?.superview === content }
-                            .flatMap { self.registry[$0] }
+                            .last { self.nativeView($0)?.superview === content }
+                            .flatMap { self.nativeView($0) }
                         let physicalIndex = previous
                             .flatMap { content.subviews.firstIndex(of: $0) }
                             .map { $0 + 1 } ?? 0
                         scroll.insertContentChild(child, at: physicalIndex)
                     } else {
                         let physicalIndex = (self.childrenMap[parentId] ?? []).prefix(index)
-                            .filter { self.registry[$0] != nil }.count
+                            .filter { self.nativeView($0) != nil }.count
                         parent.insertSubview(child, at: physicalIndex)
                     }
                 }
-                if recycledNodeIds.contains(childId) {
-                    performRecycledRebindWithoutAnimation(child, insertPlatformChild)
+                if nonanimatedApplicationIds.contains(childId) {
+                    performInitialApplicationWithoutAnimation(child, insertPlatformChild)
                 } else {
                     insertPlatformChild()
                 }
@@ -6094,7 +6246,7 @@ public final class NativelyIosHost: NSObject {
                 childrenMap[parentId] = list
 
             case .removeChild(let parentId, let childId):
-                registry[childId]?.removeFromSuperview()
+                nativeView(childId)?.removeFromSuperview()
                 nodeParents.removeValue(forKey: childId)
                 var list = childrenMap[parentId] ?? []
                 list.removeAll { $0 == childId }
@@ -6108,14 +6260,14 @@ public final class NativelyIosHost: NSObject {
                     continue
                 }
                 #endif
-                let parent = registry[parentId]!
-                let child = registry[childId]!
+                let parent = nativeView(parentId)!
+                let child = nativeView(childId)!
                 child.removeFromSuperview()
                 if let scroll = parent as? NativelyScrollView {
                     scroll.insertContentChild(child, at: newIndex)
                 } else {
                     let siblings = (childrenMap[parentId] ?? []).filter { $0 != childId }
-                    let physicalIndex = siblings.prefix(newIndex).filter { registry[$0] != nil }.count
+                    let physicalIndex = siblings.prefix(newIndex).filter { nativeView($0) != nil }.count
                     parent.insertSubview(child, at: physicalIndex)
                 }
                 var list = childrenMap[parentId] ?? []
@@ -6124,7 +6276,12 @@ public final class NativelyIosHost: NSObject {
                 childrenMap[parentId] = list
 
             case .setFrame(let id, let x, let y, let w, let h):
-                let view = registry[id]!
+                let view = nativeView(id)!
+                #if canImport(UIKit)
+                if inheritsAnimation && view.bounds.isEmpty {
+                    nonanimatedApplicationIds.insert(id)
+                }
+                #endif
                 if let scroll = view as? NativelyScrollView {
                     if scrollBatchNeedsRemap[id] == nil {
                         scroll.beginHostBatchUpdate()
@@ -6135,15 +6292,15 @@ public final class NativelyIosHost: NSObject {
                     view.frame = CGRect(x: x, y: y, width: w, height: h)
                     self.applyDecorationLayers(view: view, nodeId: id)
                 }
-                if recycledNodeIds.contains(id) {
-                    performRecycledRebindWithoutAnimation(view, applyFrame)
+                if nonanimatedApplicationIds.contains(id) {
+                    performInitialApplicationWithoutAnimation(view, applyFrame)
                 } else {
                     applyFrame()
                 }
 
             case .setProperty(let id, let name, let value):
                 if changedButtons.contains(id) || liveConfiguredButtons.contains(id) { continue }
-                let view = registry[id]!
+                let view = nativeView(id)!
                 let mappingScroll = (view as? NativelyScrollView).flatMap { scroll in
                     ["scrollDirection", "reverse", "textDirection", "contentWidth", "contentHeight",
                      "preparedScrollMin", "preparedScrollMax"].contains(name) ? scroll : nil
@@ -6163,8 +6320,8 @@ public final class NativelyIosHost: NSObject {
                         self.applyProperty(view, nodeId: id, name: name, value: value)
                     }
                 }
-                if recycledNodeIds.contains(id) {
-                    performRecycledRebindWithoutAnimation(view, applyValue)
+                if nonanimatedApplicationIds.contains(id) {
+                    performInitialApplicationWithoutAnimation(view, applyValue)
                 } else {
                     applyValue()
                 }
@@ -6183,7 +6340,7 @@ public final class NativelyIosHost: NSObject {
                 unregisterEvent(id, eventType)
 
             case .scrollTo(let id, let offset, let animated, let durationMicros, let curveId):
-                if let scroll = registry[id] as? NativelyScrollView {
+                if let scroll = nativeView(id) as? NativelyScrollView {
                     if scrollBatchNeedsRemap[id] == nil {
                         scroll.beginHostBatchUpdate()
                     }
@@ -6200,7 +6357,7 @@ public final class NativelyIosHost: NSObject {
                 let insetLeft, let insetTop, let insetRight, let insetBottom,
                 let animated, let durationMicros, let curveId
             ):
-                (registry[id] as? NativelyScrollView)?.ensureVisible(
+                (nativeView(id) as? NativelyScrollView)?.ensureVisible(
                     NativelyEnsureVisibleRequest(
                         descendantRect: CGRect(x: x, y: y, width: width, height: height),
                         scrollPadding: NativelyInsets(
@@ -6233,15 +6390,59 @@ public final class NativelyIosHost: NSObject {
             }
             if item.isSelected != input.selected { item.isSelected = input.selected }
             if item.accessibilityLabel != input.semanticsLabel { item.accessibilityLabel = input.semanticsLabel }
+            if #available(iOS 26.0, *) {
+                let shares: Bool
+                if case .boolValue(let value)? = shadowButtonProperties[id]?["buttonIOSBarSharesBackground"] {
+                    shares = value
+                } else { shares = true }
+                if item.sharesBackground != shares { item.sharesBackground = shares }
+                let style: UIBarButtonItem.Style
+                if case .boolValue(true)? = shadowButtonProperties[id]?["buttonIOSBarProminent"] {
+                    style = .prominent
+                } else { style = .plain }
+                if item.style != style { item.style = style }
+            }
             configuredButtonProperties[id] = shadowButtonProperties[id]
         }
         for id in nodes where types[id] == "AppBar" {
             guard let item = nativeAppBar(id) else { return .invalidPropertyType }
+            let titleSize: Int64
+            if case .intValue(let value)? = shadowButtonProperties[id]?["appBarTitleSize"] {
+                titleSize = value
+            } else { titleSize = 0 }
+            item.largeTitleDisplayMode = titleSize == 0 ? .never : .always
             // UIKit lists trailing items from the outside inward; Dart lists
             // actions in reading order. UIKit handles the RTL flip itself.
-            let desired = (childrenMap[id] ?? []).reversed().compactMap(nativeItem)
+            let leading = leadingItems[id].flatMap(nativeItem)
+            if item.leftBarButtonItem !== leading {
+                item.setLeftBarButtonItems(leading.map { [$0] }, animated: false)
+            }
+            item.leftItemsSupplementBackButton = false
+            let imply = shadowButtonProperties[id]?["appBarAutomaticallyImplyLeading"] != .boolValue(false)
+            item.setHidesBackButton(!imply, animated: false)
+            let actions = (childrenMap[id] ?? []).filter { $0 != leadingItems[id] }.compactMap(nativeItem)
+            var projection: [UIBarButtonItem?] = []
+            if let groups = preparedGroups[id] {
+                var offset = 0
+                for (index, length) in groups.enumerated() {
+                    if index > 0 { projection.append(nil) }
+                    projection.append(contentsOf: actions[offset..<(offset + length)].map { Optional($0) })
+                    offset += length
+                }
+            } else { projection = actions.map { Optional($0) } }
+            projection.reverse()
             let prior = item.rightBarButtonItems ?? []
-            if prior.count != desired.count || !zip(prior, desired).allSatisfy({ $0.0 === $0.1 }) {
+            let sameGroups = configuredButtonProperties[id]?["appBarIOSActionGroups"] == shadowButtonProperties[id]?["appBarIOSActionGroups"]
+            let unchanged = sameGroups && prior.count == projection.count && zip(prior, projection).allSatisfy {
+                $0.1 == nil || $0.0 === $0.1
+            }
+            if !unchanged {
+                let desired = projection.map { action -> UIBarButtonItem in
+                    if let action { return action }
+                    // Phase A already established iOS 26 for separators.
+                    if #available(iOS 26.0, *) { return UIBarButtonItem.fixedSpace() }
+                    preconditionFailure("Validated AppBar separator requires iOS 26")
+                }
                 item.setRightBarButtonItems(desired, animated: false)
             }
             if changedButtons.contains(id) {
@@ -6264,11 +6465,11 @@ public final class NativelyIosHost: NSObject {
             })
             owner.configureAppBars(bars, directions: directions)
             owner.configureContentScrollViews(contentScrollRoots.compactMapValues {
-                registry[$0] as? NativelyScrollView
+                nativeView($0) as? NativelyScrollView
             })
         }
         for (id, prepared) in preparedButtons {
-            guard let button = registry[id] as? UIButton else { return .invalidPropertyType }
+            guard let button = nativeView(id) as? UIButton else { return .invalidPropertyType }
             if button !== prepared.0 {
                 let previous = configuredButtonProperties[id] ?? [:]
                 let next = shadowButtonProperties[id] ?? [:]
@@ -6276,7 +6477,7 @@ public final class NativelyIosHost: NSObject {
                     button, template: prepared.0, input: prepared.1,
                     foregroundChanged: previous["textColor"] != next["textColor"] ||
                         previous["buttonResolvedForeground"] != next["buttonResolvedForeground"],
-                    iconChanged: ["buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconSize", "buttonIconGap",
+                    iconChanged: ["buttonIconTag", "buttonIconSelector", "buttonIconSymbol", "buttonIconFontWeight", "buttonIconCodePoint", "buttonIconSize", "buttonIconGap",
                         "buttonIconPlacement", "buttonIconMirror", "buttonIconColor", "textColor"].contains { previous[$0] != next[$0] }
                 )
             }
@@ -6299,12 +6500,12 @@ public final class NativelyIosHost: NSObject {
         // once after every property in the canonical batch has landed so UIKit
         // never observes mixed old/new ranges during an active edit transaction.
         for id in editingStateNodes {
-            (registry[id] as? NativelyTextField)?.applyDesiredEditingState()
-            (registry[id] as? NativelyTextView)?.applyDesiredEditingState()
+            (nativeView(id) as? NativelyTextField)?.applyDesiredEditingState()
+            (nativeView(id) as? NativelyTextView)?.applyDesiredEditingState()
         }
 
         for (id, needsRemap) in scrollBatchNeedsRemap {
-            (registry[id] as? NativelyScrollView)?.endHostBatchUpdate(applyOffset: needsRemap)
+            (nativeView(id) as? NativelyScrollView)?.endHostBatchUpdate(applyOffset: needsRemap)
         }
 
         // Transaction-local means no detached platform objects survive merely
@@ -6383,15 +6584,56 @@ public final class NativelyIosHost: NSObject {
         }
     }
 
+    /// Strict positive decimal lengths bounded by the final action count.
+    private func appBarGroupLengths(_ encoded: String, count: Int) -> [Int]? {
+        if encoded.isEmpty { return count == 0 ? [] : nil }
+        var remaining = count
+        var result: [Int] = []
+        for field in encoded.split(separator: ",", omittingEmptySubsequences: false) {
+            guard let length = Int(field), length > 0, length <= remaining,
+                  String(length) == field else { return nil }
+            remaining -= length
+            result.append(length)
+        }
+        return remaining == 0 ? result : nil
+    }
+
     private func validatePropertyType(viewType: String?, name: String, value: NativelyValue) -> Bool {
         #if canImport(UIKit)
         if ["TextButton", "IconButton"].contains(viewType ?? "") {
             return NativelyMeasurementHost.validButtonProperty(name, value)
         }
         if viewType == "AppBarIconButton" {
+            if name == "buttonIOSBarSharesBackground" || name == "buttonIOSBarProminent" {
+                if case .nullValue = value { return true }
+                guard #available(iOS 26.0, *) else { return false }
+                if case .boolValue = value { return true }
+                return false
+            }
             return NativelyMeasurementHost.barItemProperties.contains(name) && NativelyMeasurementHost.validButtonProperty(name, value)
         }
         if viewType == "AppBar" {
+            if name == "appBarTitleSize" {
+                if case .nullValue = value { return true }
+                if case .intValue(let size) = value { return (0...2).contains(size) }
+                return false
+            }
+            if name == "appBarLeadingId" {
+                if case .nullValue = value { return true }
+                if case .intValue(let id) = value { return id > 0 }
+                return false
+            }
+            if name == "appBarAutomaticallyImplyLeading" {
+                if case .nullValue = value { return true }
+                if case .boolValue = value { return true }
+                return false
+            }
+            if name == "appBarIOSActionGroups" {
+                if case .nullValue = value { return true }
+                guard #available(iOS 26.0, *) else { return false }
+                if case .stringValue = value { return true }
+                return false
+            }
             guard name.hasPrefix("appBarTitle.") else { return false }
             return validatePropertyType(viewType: "UILabel", name: String(name.dropFirst("appBarTitle.".count)), value: value)
         }
@@ -6446,12 +6688,12 @@ public final class NativelyIosHost: NSObject {
                 if case .nullValue = value { return true }
             }
 
-        case "fontGlyph":
+        case "systemSymbol":
             guard viewType == "UILabel" else { return false }
             if case .nullValue = value { return true }
             if case .stringValue(let descriptor) = value {
                 #if canImport(UIKit)
-                return (try? NativelyTextStyleResolver.glyphLabel(descriptor)) != nil
+                return (try? NativelyTextStyleResolver.systemSymbolLabel(descriptor)) != nil
                 #else
                 return false
                 #endif
@@ -6932,9 +7174,15 @@ public final class NativelyIosHost: NSObject {
 
         case ("semanticsLabel", .stringValue(let label)):
             view.accessibilityLabel = label
+            #if canImport(UIKit)
+            if let label = view as? UILabel { updateSymbolAccessibility(label) }
+            #endif
 
         case ("semanticsLabel", .nullValue):
             view.accessibilityLabel = nil
+            #if canImport(UIKit)
+            if let label = view as? UILabel { updateSymbolAccessibility(label) }
+            #endif
 
         case ("fontSize", .doubleValue(let d)):
             var style = labelStyles[nodeId] ?? LabelStyle()
@@ -6972,17 +7220,34 @@ public final class NativelyIosHost: NSObject {
             labelStyles[nodeId] = style
             updateLabelFont(view, style: style)
 
-        case ("fontGlyph", .stringValue(let descriptor)):
+        case ("systemSymbol", .stringValue(let descriptor)):
             #if canImport(UIKit)
-            if let label = view as? UILabel, let glyph = try? NativelyTextStyleResolver.glyphLabel(descriptor) {
-                label.font = glyph.0
-                label.text = glyph.1
+            // ADR-0038: a live SF Symbol attachment, tinted by the label colour.
+            // Explicit bounds keep the configured point size: without them TextKit
+            // redraws a symbol attachment at the label font's size.
+            if let label = view as? UILabel, let image = try? NativelyTextStyleResolver.systemSymbolLabel(descriptor) {
+                let attachment = NSTextAttachment(image: image)
+                attachment.bounds = CGRect(origin: .zero, size: image.size)
+                // This is an attachment-only line, not 17-point label text.
+                // A zero-size font removes unrelated text ascent/descent; the
+                // live attachment's explicit bounds own the line geometry.
+                let text = NSMutableAttributedString(attachment: attachment)
+                text.addAttribute(.font, value: UIFont.systemFont(ofSize: 0),
+                    range: NSRange(location: 0, length: text.length))
+                label.attributedText = text
+                label.textColor = label.textColor
                 label.textAlignment = .center
+                updateSymbolAccessibility(label)
             }
             #endif
 
-        case ("fontGlyph", .nullValue):
-            (view as? UILabel)?.text = nil
+        case ("systemSymbol", .nullValue):
+            if let label = view as? UILabel {
+                label.attributedText = nil
+                #if canImport(UIKit)
+                updateSymbolAccessibility(label)
+                #endif
+            }
 
         case ("fontFamily", .stringValue(let family)):
             var style = labelStyles[nodeId] ?? LabelStyle()
@@ -7895,7 +8160,7 @@ public final class NativelyIosHost: NSObject {
             return
         }
         #endif
-        guard let view = registry[id] else { return }
+        guard let view = nativeView(id) else { return }
 
         if eventType == "scroll", let scroll = view as? NativelyScrollView {
             scroll.onScroll = { [weak self] offset in
@@ -7970,12 +8235,12 @@ public final class NativelyIosHost: NSObject {
         }
         #endif
 
-        if eventType == "scroll", let scroll = registry[id] as? NativelyScrollView {
+        if eventType == "scroll", let scroll = nativeView(id) as? NativelyScrollView {
             scroll.onScroll = nil
             return
         }
 
-        if eventType == "scrollAnimationEnd", let scroll = registry[id] as? NativelyScrollView {
+        if eventType == "scrollAnimationEnd", let scroll = nativeView(id) as? NativelyScrollView {
             scroll.onScrollAnimationEnd = nil
             return
         }
@@ -7989,14 +8254,14 @@ public final class NativelyIosHost: NSObject {
         }
 
         #if canImport(UIKit)
-        if let button = registry[id] as? NativelyConfiguredButton {
+        if let button = nativeView(id) as? NativelyConfiguredButton {
             if !registeredEvents.contains(where: { $0.nodeId == id && ["onPressed", "onTap"].contains($0.eventType) }) {
                 button.removeTarget(self, action: #selector(handleButtonTap(_:)), for: .primaryActionTriggered)
             }
             if !registeredEvents.contains(where: { $0.nodeId == id && ["buttonPressed", "buttonHover", "buttonFocus"].contains($0.eventType) }) {
                 button.stateEvent = nil
             }
-        } else if let button = registry[id] as? UIButton,
+        } else if let button = nativeView(id) as? UIButton,
            !registeredEvents.contains(where: { $0.nodeId == id }) {
             button.removeTarget(self, action: #selector(handleButtonTap(_:)), for: .touchUpInside)
         }
@@ -8042,7 +8307,10 @@ public final class NativelyIosHost: NSObject {
 
     @objc private func handleButtonLongPress(_ recognizer: UILongPressGestureRecognizer) {
         guard recognizer.state == .began, let button = recognizer.view as? UIButton,
-              button.isEnabled, let pair = registry.first(where: { $0.value === button }) else { return }
+              button.isEnabled, let pair = platformNodes.first(where: {
+                  if case .view(let view) = $0.value { return view === button }
+                  return false
+              }) else { return }
         dispatch(nodeId: pair.key, eventType: "onLongPress")
     }
 
@@ -8053,7 +8321,10 @@ public final class NativelyIosHost: NSObject {
     }
 
     @objc private func handleButtonTap(_ sender: UIButton) {
-        guard let pair = registry.first(where: { $0.value === sender }) else {
+        guard let pair = platformNodes.first(where: {
+                  if case .view(let view) = $0.value { return view === sender }
+                  return false
+              }) else {
             return
         }
         // Button tap dispatches logical onPressed
@@ -8131,12 +8402,12 @@ public final class NativelyIosHost: NSObject {
     ) {
         // Sparse corrections inherit unchanged ranges from the observed editor,
         // rather than replaying ranges from the last Dart-authored command.
-        if let editor = registry[nodeId] as? NativelyTextField {
+        if let editor = nativeView(nodeId) as? NativelyTextField {
             editor.desiredSelectionBase = Int(selectionBase)
             editor.desiredSelectionExtent = Int(selectionExtent)
             editor.desiredComposingStart = Int(composingStart)
             editor.desiredComposingEnd = Int(composingEnd)
-        } else if let editor = registry[nodeId] as? NativelyTextView {
+        } else if let editor = nativeView(nodeId) as? NativelyTextView {
             editor.desiredSelectionBase = Int(selectionBase)
             editor.desiredSelectionExtent = Int(selectionExtent)
             editor.desiredComposingStart = Int(composingStart)
@@ -8203,7 +8474,7 @@ public final class NativelyIosHost: NSObject {
     /// Injects an event programmatically for testing.
     public func triggerEvent(nodeId: UInt64, eventType: String) -> Int32 {
         let key = EventKey(nodeId: nodeId, eventType: eventType)
-        guard registry[nodeId] != nil, registeredEvents.contains(key), eventDispatcher != nil else {
+        guard nativeView(nodeId) != nil, registeredEvents.contains(key), eventDispatcher != nil else {
             return -1
         }
         dispatch(nodeId: nodeId, eventType: eventType)
@@ -8212,6 +8483,7 @@ public final class NativelyIosHost: NSObject {
 
     /// Resets all host state (views, hierarchy, recognizers, dispatcher).
     public func reset() {
+        s_lazyRangePreparer = nil
         #if canImport(UIKit)
         disposeEnvironmentObservers()
         NativelyMeasurementHost.invalidateButtonContext()
@@ -8246,7 +8518,8 @@ public final class NativelyIosHost: NSObject {
             cleanupNodeResources(id)
         }
         configuredButtonProperties.removeAll()
-        for view in registry.values {
+        for node in platformNodes.values {
+            guard case .view(let view) = node else { continue }
             view.removeFromSuperview()
         }
         platformNodes.removeAll()
@@ -8332,7 +8605,7 @@ public func natively_ios_reset() {
 
 @_cdecl("natively_ios_get_view")
 public func natively_ios_get_view(_ nodeId: UInt64) -> UnsafeMutableRawPointer? {
-    guard let view = NativelyIosHost.shared.registry[nodeId] else {
+    guard let view = NativelyIosHost.shared.nativeView(nodeId) else {
         return nil
     }
     return Unmanaged.passUnretained(view).toOpaque()
@@ -8451,4 +8724,18 @@ public func natively_ios_clipboard_has_text() -> Int32 {
     }
     return 0
     #endif
+}
+
+// Optional ADR-0043 capability; mutation and measurement ABI versions are unchanged.
+public typealias NativelyLazyRangePreparer = @convention(c) (
+    Int64, Double, Double, Double, Double, Double
+) -> Int32
+private var s_lazyRangePreparer: NativelyLazyRangePreparer?
+
+@_cdecl("natively_ios_lazy_range_preparation_abi_version")
+public func natively_ios_lazy_range_preparation_abi_version() -> UInt32 { 1 }
+
+@_cdecl("natively_ios_set_lazy_range_preparer")
+public func natively_ios_set_lazy_range_preparer(_ callback: NativelyLazyRangePreparer?) {
+    s_lazyRangePreparer = callback
 }

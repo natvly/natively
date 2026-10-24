@@ -1,0 +1,8 @@
+# Excerpt: retained rotation observations, relevant test results, assertion failures and overall native-suite totals.
+Test Case '-[ControlTests.ControlTests testRotationNativelyProbe]' started.
+ROTATION_TOUCH Natively position=top orientation=3 time=1792840094.3694692
+ROTATION_TOUCH Natively position=top orientation=1 time=1792840096.7652621
+ROTATION_TOUCH Natively position=distant orientation=1 time=1792840144.742332
+ROTATION_TOUCH Natively position=distant orientation=3 time=1792840146.8048182
+ROTATION_TOUCH Natively position=distant orientation=1 time=1792840148.886652
+Test Case '-[ControlTests.ControlTests testRotationNativelyProbe]' passed (61.717 seconds).

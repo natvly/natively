@@ -29,11 +29,273 @@ import kotlin.math.ceil
 class CounterAcceptanceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
+    /** Runs lib/app_bar_leading_acceptance.dart through real touch input. */
+    @Test
+    fun appBarLeadingPublicFlow() {
+        instrumentation.startActivitySync(Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val host = NativelyAndroidHost.shared
+        fun <T> main(read: () -> T): T {
+            var value: T? = null
+            instrumentation.runOnMainSync { value = read() }
+            @Suppress("UNCHECKED_CAST") return value as T
+        }
+        fun await(message: String, condition: () -> Boolean) {
+            val end = SystemClock.uptimeMillis() + 15_000
+            while (!main(condition) && SystemClock.uptimeMillis() < end) SystemClock.sleep(50)
+            assertTrue(message, main(condition))
+        }
+        fun button(name: String) = host.registry.values.filterIsInstance<Button>()
+            .lastOrNull { it.isShown && it.text.toString() == name }
+        fun bar() = host.registry.values.filterIsInstance<NativelyAppBar>().map { it.toolbar }.last { it.isShown }
+        fun navigation() = (0 until bar().childCount).map { bar().getChildAt(it) }
+            .filterIsInstance<android.widget.ImageButton>().single { it.drawable === bar().navigationIcon }
+        fun tap(view: () -> View) {
+            await("Navigation settled before touch") { host.pageNavigators.values.all { it.isIdle } }
+            val point = main {
+                val target = view()
+                val xy = IntArray(2)
+                target.getLocationOnScreen(xy)
+                (xy[0] + target.width / 2f) to (xy[1] + target.height / 2f)
+            }
+            val down = SystemClock.uptimeMillis()
+            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, point.first, point.second, 0)
+                event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                try { instrumentation.sendPointerSync(event) } finally { event.recycle() }
+            }
+        }
+        await("Home loaded") { button("Open leading detail") != null }
+        assertNull(main { bar().navigationIcon })
+        tap { button("Open leading detail")!! }
+        await("Implied up present") { button("Toggle custom leading") != null && bar().navigationIcon != null }
+        tap { navigation() }
+        await("Up returned home") { button("Open leading detail") != null && bar().title.toString() == "Leading home" }
+        assertNull(main { bar().navigationIcon })
+        tap { button("Open leading detail")!! }
+        await("Detail loaded") { button("Toggle custom leading") != null }
+        tap { button("Toggle custom leading")!! }
+        await("Custom leading present") { bar().navigationContentDescription == "Custom leading" }
+        tap { navigation() }
+        await("Custom callback ran without pop") { host.registry.values.filterIsInstance<TextView>().any { it.isShown && it.text.toString() == "Custom taps: 1" } }
+        assertEquals(1, main { bar().menu.size() })
+        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        await("System back remains functional") { button("Open leading detail") != null && bar().title.toString() == "Leading home" }
+        tap { button("Open leading detail")!! }
+        await("Detail ready for predictive back") { bar().title.toString() == "Leading detail" && host.pageNavigators.values.all { it.isIdle } }
+        // Device-level injection lets Android's system gesture owner receive DOWN.
+        // The runner injects the edge swipe after this log signal, as in the
+        // mounted-navigation predictive-back acceptance flows.
+        android.util.Log.i("NativelyLeading", "READY predictive-leading y=1200")
+        if (InstrumentationRegistry.getArguments().getString("externalBackGesture") != "true") {
+            val screen = main { bar().rootView.width to bar().rootView.height }
+            val start = SystemClock.uptimeMillis()
+            for (step in 0..20) {
+                val action = when (step) { 0 -> MotionEvent.ACTION_DOWN; 20 -> MotionEvent.ACTION_UP; else -> MotionEvent.ACTION_MOVE }
+                val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action,
+                    1f + screen.first * 0.6f * step / 20, screen.second * 0.5f, 0)
+                event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                try { assertTrue(instrumentation.uiAutomation.injectInputEvent(event, true)) }
+                finally { event.recycle() }
+                if (step < 20) SystemClock.sleep(16)
+            }
+        }
+        await("Predictive edge back remains functional") { button("Open leading detail") != null && bar().title.toString() == "Leading home" }
+        println("NATIVELY_LEADING_ANDROID up=pop custom=callback trailing=1 systemBack=pop predictiveEdge=pop")
+    }
+
+    /**
+     * Runs with `lib/icon_button_app_bar_demo.dart`. Night mode (light to dark
+     * and dark to light), a large font scale and rotation are live configuration
+     * changes the Activity handles itself. The Toolbar, its MenuItems and the
+     * profiles keep native identity, foreground and background stay readable,
+     * and an explicit tint is preserved. The device's own settings are restored.
+     */
+    @Test
+    fun iconButtonAppBarEnvironment() {
+        val activity = instrumentation.startActivitySync(Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val host = NativelyAndroidHost.shared
+        val automation = instrumentation.uiAutomation
+        val directory = java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "appbar-environment")
+        assertTrue(directory.mkdirs() || directory.isDirectory)
+        val names = listOf("Standard icon", "Filled icon", "Tonal icon", "Outlined icon")
+
+        fun <T> main(read: () -> T): T {
+            var result: T? = null
+            instrumentation.runOnMainSync { result = read() }
+            @Suppress("UNCHECKED_CAST")
+            return result as T
+        }
+        fun await(message: String, condition: () -> Boolean) {
+            val deadline = SystemClock.uptimeMillis() + 15_000
+            while (!condition() && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(50)
+            assertTrue(message, condition())
+        }
+        fun shell(command: String): String =
+            automation.executeShellCommand(command).use { descriptor ->
+                java.io.FileInputStream(descriptor.fileDescriptor).use { String(it.readBytes()).trim() }
+            }
+        fun toolbar() = host.registry.values.filterIsInstance<NativelyAppBar>().map { it.toolbar }
+            .lastOrNull { it.isShown }
+        fun heading() = host.registry.values.filterIsInstance<TextView>()
+            .firstOrNull { it.isShown && it !is Button && it.text.toString() == "IconButton and AppBar" }
+        fun profiles() = names.mapNotNull { name ->
+            host.registry.values.filterIsInstance<Button>().firstOrNull { it.isShown && it.contentDescription?.toString() == name }
+        }
+        fun menu(bar: androidx.appcompat.widget.Toolbar) = (0 until bar.menu.size()).map { bar.menu.getItem(it) }
+
+        // WCAG 2 relative luminance and contrast; expected thresholds are
+        // independent of the colours the implementation resolves.
+        fun luminance(color: Int): Double {
+            fun channel(value: Int) = (value / 255.0).let { if (it <= 0.03928) it / 12.92 else Math.pow((it + 0.055) / 1.055, 2.4) }
+            return 0.2126 * channel(Color.red(color)) + 0.7152 * channel(Color.green(color)) + 0.0722 * channel(Color.blue(color))
+        }
+        fun contrast(a: Int, b: Int): Double {
+            val (high, low) = listOf(luminance(a), luminance(b)).sortedDescending()
+            return (high + 0.05) / (low + 0.05)
+        }
+
+        // Original device settings, restored in finally whatever they were.
+        val originalNight = shell("cmd uimode night").substringAfter("Night mode:").trim()
+        val originalFontScale = shell("settings get system font_scale")
+        val originalAutoRotate = shell("settings get system accelerometer_rotation")
+        val originalRotation = shell("settings get system user_rotation")
+        println("APPBAR_ENVIRONMENT original night=$originalNight fontScale=$originalFontScale " +
+            "autoRotate=$originalAutoRotate rotation=$originalRotation")
+
+        await("Public demo content") { main { heading() != null && profiles().size == 4 && toolbar() != null } }
+        val bar = main { toolbar()!! }
+        val items = main { menu(bar) }
+        val buttons = main { profiles() }
+        val label = main { heading()!! }
+        assertEquals(3, items.size)
+
+        fun retained(phase: String) {
+            main {
+                assertSame("$phase: Toolbar retained", bar, toolbar())
+                assertTrue("$phase: Toolbar laid out", bar.isShown && bar.height > 0)
+                assertEquals("$phase: title retained", "Native actions", bar.title.toString())
+                assertEquals("$phase: MenuItems retained", items, menu(bar))
+                assertEquals("$phase: profiles retained", buttons, profiles())
+                assertSame("$phase: body label retained", label, heading())
+            }
+        }
+        fun capture(phase: String): android.graphics.Bitmap {
+            val bitmap = requireNotNull(automation.takeScreenshot())
+            java.io.File(directory, "android-$phase.png").outputStream().use {
+                assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+            }
+            return bitmap
+        }
+
+        // The route viewport is the nearest ancestor painting a solid background.
+        fun background(): Int = main {
+            var view: View? = label
+            while (view != null && view.background !is android.graphics.drawable.ColorDrawable) {
+                view = view.parent as? View
+            }
+            (requireNotNull(view).background as android.graphics.drawable.ColorDrawable).color
+        }
+        fun appearance(phase: String, dark: Boolean, explicitTint: Int) {
+            SystemClock.sleep(500)
+            retained(phase)
+            val back = background()
+            main {
+                val title = (0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<TextView>()
+                    .single { it.text.toString() == "Native actions" }
+                val defaultIcon = items.single { it.title.toString() == "Check action" }.iconTintList!!.defaultColor
+                val save = items.single { it.title.toString() == "Save action" }.iconTintList!!.defaultColor
+                assertEquals("$phase: background is ${if (dark) "dark" else "light"}", dark, luminance(back) < 0.2)
+                assertTrue("$phase: body text readable", contrast(label.currentTextColor, back) >= 4.5)
+                assertTrue("$phase: Toolbar title readable", contrast(title.currentTextColor, back) >= 4.5)
+                assertTrue("$phase: default action icon visible", contrast(defaultIcon, back) >= 3.0)
+                assertEquals("$phase: explicit tint preserved", explicitTint, save)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val light = activity.window.insetsController!!.systemBarsAppearance and
+                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS != 0
+                    assertEquals("$phase: status-bar icons contrast with the background", !dark, light)
+                }
+                println("APPBAR_ENVIRONMENT $phase background=${Integer.toHexString(back)} " +
+                    "text=${Integer.toHexString(label.currentTextColor)} title=${Integer.toHexString(title.currentTextColor)} " +
+                    "icon=${Integer.toHexString(defaultIcon)} save=${Integer.toHexString(save)} " +
+                    "contrast=${"%.1f".format(contrast(label.currentTextColor, back))}")
+            }
+            // The painted screen, not only the configured colour: a margin pixel
+            // beside the heading must show the resolved route background.
+            val bitmap = capture(phase)
+            try {
+                val point = main {
+                    val at = IntArray(2).also { label.getLocationOnScreen(it) }
+                    Pair(host.rootView!!.width - 4, at[1] + label.height / 2)
+                }
+                val pixel = bitmap.getPixel(point.first, point.second)
+                assertTrue("$phase: painted margin ${Integer.toHexString(pixel)} matches ${Integer.toHexString(back)}",
+                    kotlin.math.abs(luminance(pixel) - luminance(back)) < 0.05)
+            } finally {
+                bitmap.recycle()
+            }
+        }
+
+        try {
+            // An explicit application colour must survive both transitions.
+            main { host.registry.values.filterIsInstance<Button>().single { it.isShown && it.text.toString() == "Change tint" }.performClick() }
+            fun saveTint() = main { items.single { it.title.toString() == "Save action" }.iconTintList?.defaultColor }
+            // The demo's explicit Colors.red: a red-dominant tint.
+            await("Explicit tint applied") { saveTint()?.let { Color.red(it) > 200 && Color.green(it) < 100 } == true }
+            val explicitTint = saveTint()!!
+
+            shell("cmd uimode night no")
+            await("Day configuration") { main { !bar.resources.configuration.isNightModeActive } }
+            appearance("light", dark = false, explicitTint = explicitTint)
+
+            shell("cmd uimode night yes")
+            await("Night configuration reaches the Toolbar") { main { bar.resources.configuration.isNightModeActive } }
+            appearance("light-to-dark", dark = true, explicitTint = explicitTint)
+
+            shell("cmd uimode night no")
+            await("Day configuration again") { main { !bar.resources.configuration.isNightModeActive } }
+            appearance("dark-to-light", dark = false, explicitTint = explicitTint)
+
+            val baseSize = main { label.textSize }
+            shell("settings put system font_scale ${originalFontScale.toFloatOrNull()?.times(1.5f) ?: 1.5f}")
+            await("Font scale rescales body text") { main { (heading()?.textSize ?: 0f) > baseSize * 1.3f } }
+            SystemClock.sleep(500)
+            retained("large-text")
+            capture("large-text").recycle()
+
+            val before = main { host.rootView!!.let { it.width to it.height } }
+            assertTrue(automation.setRotation(android.app.UiAutomation.ROTATION_FREEZE_90))
+            await("Rotated root") { main { host.rootView!!.let { it.width to it.height } == before.second to before.first } }
+            SystemClock.sleep(1000)
+            retained("rotated")
+            capture("rotated").recycle()
+        } finally {
+            shell("settings put system font_scale $originalFontScale")
+            shell("settings put system user_rotation $originalRotation")
+            shell("settings put system accelerometer_rotation $originalAutoRotate")
+            shell("cmd uimode night $originalNight")
+            println("APPBAR_ENVIRONMENT restored night=${shell("cmd uimode night")} " +
+                "fontScale=${shell("settings get system font_scale")} " +
+                "autoRotate=${shell("settings get system accelerometer_rotation")} " +
+                "rotation=${shell("settings get system user_rotation")}")
+        }
+        val resumed = main {
+            androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).toList()
+        }
+        assertEquals("The Activity handled every change without recreation", listOf(activity), resumed)
+    }
+
 
     @Test
     fun iconButtonAppBarPublicDemo() {
         instrumentation.startActivitySync(Intent(instrumentation.targetContext, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        assertTrue(
+            "Visual feedback acceptance requires Android animations enabled (animator_duration_scale=1)",
+            android.animation.ValueAnimator.areAnimatorsEnabled()
+        )
         val host = NativelyAndroidHost.shared
         val automation = instrumentation.uiAutomation
         val directory = java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "stage3-icon-appbar")
@@ -53,7 +315,7 @@ class CounterAcceptanceTest {
             assertTrue(message, condition())
         }
 
-        fun toolbar() = host.registry.values.filterIsInstance<androidx.appcompat.widget.Toolbar>()
+        fun toolbar() = host.registry.values.filterIsInstance<NativelyAppBar>().map { it.toolbar }
             .last { it.isShown }
         fun item(name: String) = toolbar().menu.let { menu ->
             (0 until menu.size()).map { menu.getItem(it) }.single { it.title.toString() == name }
@@ -78,11 +340,43 @@ class CounterAcceptanceTest {
             event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
             try { assertTrue(automation.injectInputEvent(event, sync)) } finally { event.recycle() }
         }
+        fun drag(area: android.graphics.Rect, forward: Boolean) {
+            val x = area.left + area.width() * 0.94f
+            val start = area.top + area.height() * if (forward) 0.8f else 0.25f
+            val end = area.top + area.height() * if (forward) 0.25f else 0.8f
+            val down = SystemClock.uptimeMillis()
+            input(down, MotionEvent.ACTION_DOWN, x, start)
+            repeat(12) { step ->
+                SystemClock.sleep(16)
+                input(down, MotionEvent.ACTION_MOVE, x, start + (end - start) * (step + 1) / 12)
+            }
+            input(down, MotionEvent.ACTION_UP, x, end)
+            SystemClock.sleep(350)
+        }
+        // The visible route's vertical scroll, used to bring lazy entries into existence.
+        fun scroller() = host.registry.values.filterIsInstance<android.view.ViewGroup>()
+            .lastOrNull { it.isShown && (it.canScrollVertically(1) || it.canScrollVertically(-1)) }
         fun reach(name: String): Pair<Float, Float> {
-            await("Visible native target exists: $name") { main { target(name) != null } }
+            val appeared = SystemClock.uptimeMillis() + 2_000
+            while (main { target(name) } == null && SystemClock.uptimeMillis() < appeared) SystemClock.sleep(50)
             repeat(8) {
+                // A lazy viewport materialises entries only as they approach it, so a
+                // later target can be absent until the content scrolls forward.
+                if (main { target(name) } == null) {
+                    val area = main { scroller()?.let { bounds(it) } }
+                        ?: throw AssertionError("Visible native target exists: $name")
+                    drag(area, forward = true)
+                    return@repeat
+                }
+                // A DOWN during a native fling stops the fling instead of clicking,
+                // so a genuine tap is measured only once the target is at rest.
+                var last: android.graphics.Rect? = null
+                await("Target at rest: $name") {
+                    val now = main { target(name)?.let { bounds(it) } }
+                    (now == last).also { last = now }
+                }
                 val measured = main {
-                    val view = target(name)!!
+                    val view = target(name) ?: return@main null
                     val rect = bounds(view)
                     val visible = android.graphics.Rect()
                     val root = bounds(host.rootView!!)
@@ -90,21 +384,9 @@ class CounterAcceptanceTest {
                     val uncovered = view.getGlobalVisibleRect(visible) && visible.contains(rect) && root.contains(rect) &&
                         (name.endsWith("action") || !android.graphics.Rect.intersects(rect, bar))
                     Triple(rect, uncovered, root)
-                }
+                } ?: return@repeat
                 if (measured.second) return Pair(measured.first.exactCenterX(), measured.first.exactCenterY())
-                val root = measured.third
-                val earlier = measured.first.centerY() < root.centerY()
-                val x = root.left + root.width() * 0.94f
-                val start = root.top + root.height() * if (earlier) 0.25f else 0.8f
-                val end = root.top + root.height() * if (earlier) 0.8f else 0.25f
-                val down = SystemClock.uptimeMillis()
-                input(down, MotionEvent.ACTION_DOWN, x, start)
-                repeat(12) { step ->
-                    SystemClock.sleep(16)
-                    input(down, MotionEvent.ACTION_MOVE, x, start + (end - start) * (step + 1) / 12)
-                }
-                input(down, MotionEvent.ACTION_UP, x, end)
-                SystemClock.sleep(350)
+                drag(measured.third, forward = measured.first.centerY() >= measured.third.centerY())
             }
             throw AssertionError("No uncovered measured target: $name")
         }
@@ -3563,14 +3845,17 @@ class CounterAcceptanceTest {
                 // stable observable for edge-to-edge. The contract we actually
                 // care about is already asserted above: the Natively root covers
                 // the full decor bounds and both system bars are transparent.
+                // Bar icons contrast with the theme background: dark icons on a
+                // light background, light icons in night mode.
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val light = activity.resources.configuration.uiMode and
+                        android.content.res.Configuration.UI_MODE_NIGHT_MASK !=
+                        android.content.res.Configuration.UI_MODE_NIGHT_YES
                     val appearance = activity.window.insetsController?.systemBarsAppearance ?: 0
-                    assertTrue(
-                        appearance and WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS != 0
-                    )
-                    assertTrue(
-                        appearance and WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS != 0
-                    )
+                    assertEquals(light,
+                        appearance and WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS != 0)
+                    assertEquals(light,
+                        appearance and WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS != 0)
                 }
             }
         } finally {

@@ -1,0 +1,5 @@
+AppDelegate.swift restored byte-for-byte to its pre-task snapshot.
+SHA256 e30e482f69e1c99b7b98f17076cdc8854458a5bef223a29253978c590c8f295c
+Host probe instrumentation removed; final host equals fixed snapshot except explanatory comment.
+ControlTests retains only the permanent Natively status-bar acceptance test added by this task; disposable UITableView test removed.
+Clean pinned-runtime counter build installed on both specified simulators. No created simulator devices.

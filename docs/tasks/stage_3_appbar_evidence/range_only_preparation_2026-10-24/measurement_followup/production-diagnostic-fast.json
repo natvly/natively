@@ -1,0 +1,75 @@
+{
+  "pid": 51232,
+  "capture_start": 1792829611.413,
+  "workload_start": 1792829628.969288,
+  "workload_end": 1792829653.40953,
+  "tables": {
+    "hitches": {
+      "count": 1,
+      "max_ms": 25.0055,
+      "p95_ms": 25.0055,
+      "over_8_333_ms": 1
+    },
+    "hitches-updates": {
+      "count": 797,
+      "max_ms": 7.981416,
+      "p95_ms": 1.837083,
+      "over_8_333_ms": 0
+    },
+    "hitches-renders": {
+      "count": 806,
+      "max_ms": 14.326541,
+      "p95_ms": 10.030208,
+      "over_8_333_ms": 69
+    },
+    "hitches-framewait": {
+      "count": 797,
+      "max_ms": 13.353375,
+      "p95_ms": 11.785958,
+      "over_8_333_ms": 625
+    },
+    "hitches-gpu": {
+      "count": 797,
+      "max_ms": 11.086875,
+      "p95_ms": 9.227125,
+      "over_8_333_ms": 80
+    },
+    "hitches-frame-lifetimes": {
+      "count": 797,
+      "max_ms": 50.040166,
+      "p95_ms": 33.3745,
+      "over_8_333_ms": 797
+    }
+  },
+  "hitches": [
+    {
+      "start": "17647491708",
+      "duration": "25005500",
+      "process": "Counter (51232)",
+      "is-system": "0",
+      "swap-id": "18852326",
+      "label": "0x11fa9e6",
+      "display": "Display 1",
+      "narrative-description": null,
+      "associated_phases_ms": {
+        "hitches-updates": [
+          1.960416
+        ],
+        "hitches-renders": [
+          5.769666
+        ],
+        "hitches-gpu": [
+          3.200708
+        ]
+      }
+    }
+  ],
+  "telemetry": {
+    "pans": 3,
+    "decelerating_pan_starts": 2,
+    "first_offset": "499887.0",
+    "last_offset": "505681.3333333333",
+    "last_inset": "113.0",
+    "last_epoch": 1792829646.3924441
+  }
+}

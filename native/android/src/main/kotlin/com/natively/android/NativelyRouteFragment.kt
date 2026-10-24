@@ -1,6 +1,8 @@
 package com.natively.android
 
+import android.content.res.Configuration
 import android.os.Bundle
+import android.view.ContextThemeWrapper
 import android.graphics.Point
 import android.graphics.Rect
 import android.view.LayoutInflater
@@ -21,6 +23,7 @@ internal class NativelyRouteFragment : Fragment() {
     private val identity get() = transaction.identity
     private lateinit var presentation: NativelyNavigationPresentation
     private var container: NativelyViewGroup? = null
+    private var night = Configuration.UI_MODE_NIGHT_UNDEFINED
     private var measured: NativelyEnvironmentSnapshot? = null
     private var measuredViewport: Rect? = null
     private var generation = 0L
@@ -86,6 +89,7 @@ internal class NativelyRouteFragment : Fragment() {
         if (!stagedInitialPage && !stagedReconciliation) postponeEnterTransition()
         return NativelyViewGroup(inflater.context).also { viewport ->
             container = viewport
+            night = viewport.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
             val background = viewport.context.obtainStyledAttributes(
                 intArrayOf(android.R.attr.colorBackground)
             )
@@ -109,6 +113,31 @@ internal class NativelyRouteFragment : Fragment() {
                     fillsPresentationBounds = true
                 }
             }
+        }
+    }
+
+    /**
+     * The Activity handles uiMode itself, so its theme is not re-applied on a
+     * live night-mode change. Re-resolve the platform route background from the
+     * same theme style under the new configuration; Dart-painted colours above
+     * the viewport are unaffected.
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val viewport = container ?: return
+        val current = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        if (current == night) return
+        night = current
+        val activity = activity ?: return
+        // An Activity without its own theme inherits the application theme.
+        val style = activity.packageManager.getActivityInfo(activity.componentName, 0).themeResource
+            .takeIf { it != 0 } ?: activity.applicationInfo.theme
+        val themed = ContextThemeWrapper(activity.createConfigurationContext(newConfig), style)
+        val background = themed.obtainStyledAttributes(intArrayOf(android.R.attr.colorBackground))
+        try {
+            viewport.background = background.getDrawable(0)
+        } finally {
+            background.recycle()
         }
     }
 

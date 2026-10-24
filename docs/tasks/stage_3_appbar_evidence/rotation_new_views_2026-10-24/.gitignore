@@ -1,0 +1,10 @@
+# Only the deliberately trimmed test logs are evidence.
+*.log
+!before-native.excerpt.log
+!full-native-27.excerpt.log
+!full-native-26.excerpt.log
+!natively-before-27-touch.excerpt.log
+!natively-after-27-touch.excerpt.log
+!natively-after-26-touch.excerpt.log
+!uikit-27-touch.excerpt.log
+!uikit-26-touch.excerpt.log

@@ -1,0 +1,13 @@
+ios,fixture,workload,encoded_frames_screened,white_band_candidates,behind_bar_candidates,repeat_candidates_during_motion,holds_over_33ms,max_hold_ms,pan_starts,pan_starts_during_deceleration,final_physical_offset
+27,counter,fast,470,0,0,1,3,165.0,3,0,503989.0
+27,counter,overlap,403,0,0,11,15,68.333,12,11,545811.0
+27,counter,top,85,0,0,0,1,113.333,0,0,-168.0
+27,table,fast,423,0,0,15,4,150.0,3,1,504010.3333333333
+27,table,overlap,434,0,0,50,13,1015.0,12,11,547217.6666666666
+27,table,top,91,2,2,29,2,366.667,0,0,-168.0
+26,counter,fast,585,0,0,119,5,305.0,3,0,504231.3333333333
+26,counter,overlap,589,0,0,189,6,263.333,12,11,546618.3333333334
+26,counter,top,96,0,0,13,2,181.667,0,0,-168.0
+26,table,fast,546,0,0,73,6,233.333,3,0,504113.0
+26,table,overlap,516,0,0,147,6,785.0,12,11,544806.3333333334
+26,table,top,102,9,9,20,2,350.0,0,0,-168.0

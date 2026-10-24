@@ -96,3 +96,10 @@ migration is rollback-safe but not crash-atomic. Verification is identity and
 completeness validation, not per-binary cryptographic verification. `NATIVELY_HOME`
 sets the parent of `runtimes`; `NATIVELY_CACHE_DIR` overrides the runtimes directory.
 Generated applications use the unpublished source-snapshot model in ADR-0010.
+
+### Approved tooling correction amendment (ADR-0039)
+
+[ADR-0039](0039-wireless-debugger-runtime-correction.md) permits one explicitly
+identified, checked-in Flutter Zero tooling patch while retaining the base and
+engine pins. Its digest participates in runtime identity; verification permits
+only the exact approved tracked diff. It does not permit arbitrary dirty SDKs.

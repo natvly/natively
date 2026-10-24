@@ -1,0 +1,398 @@
+{
+  "versions": {
+    "27.0": {
+      "source": "Independent UIKit UIImage bounds, iOS 27.0, scale 3; frames populated by real Dart Icon layout.",
+      "cases": [
+        {
+          "name": "square.and.arrow.down",
+          "pointSize": 8.0,
+          "naturalWidth": 9.0,
+          "naturalHeight": 10.666666666666666,
+          "frameWidth": 9.0,
+          "frameHeight": 10.666666666666664
+        },
+        {
+          "name": "square.and.arrow.down",
+          "pointSize": 12.0,
+          "naturalWidth": 13.333333333333334,
+          "naturalHeight": 15.666666666666666,
+          "frameWidth": 13.333333333333329,
+          "frameHeight": 15.666666666666664
+        },
+        {
+          "name": "square.and.arrow.down",
+          "pointSize": 14.0,
+          "naturalWidth": 15.666666666666666,
+          "naturalHeight": 18.666666666666664,
+          "frameWidth": 15.666666666666671,
+          "frameHeight": 18.66666666666667
+        },
+        {
+          "name": "square.and.arrow.down",
+          "pointSize": 16.0,
+          "naturalWidth": 18.0,
+          "naturalHeight": 20.999999999999996,
+          "frameWidth": 18.0,
+          "frameHeight": 21.0
+        },
+        {
+          "name": "square.and.arrow.down",
+          "pointSize": 24.0,
+          "naturalWidth": 27.0,
+          "naturalHeight": 31.333333333333332,
+          "frameWidth": 27.0,
+          "frameHeight": 31.333333333333336
+        },
+        {
+          "name": "square.and.arrow.down",
+          "pointSize": 48.0,
+          "naturalWidth": 53.666666666666664,
+          "naturalHeight": 63.333333333333336,
+          "frameWidth": 53.66666666666667,
+          "frameHeight": 63.33333333333334
+        },
+        {
+          "name": "checkmark",
+          "pointSize": 8.0,
+          "naturalWidth": 9.0,
+          "naturalHeight": 8.333333333333334,
+          "frameWidth": 9.0,
+          "frameHeight": 8.333333333333336
+        },
+        {
+          "name": "checkmark",
+          "pointSize": 12.0,
+          "naturalWidth": 13.0,
+          "naturalHeight": 12.333333333333334,
+          "frameWidth": 13.0,
+          "frameHeight": 12.333333333333336
+        },
+        {
+          "name": "checkmark",
+          "pointSize": 14.0,
+          "naturalWidth": 15.333333333333334,
+          "naturalHeight": 14.666666666666666,
+          "frameWidth": 15.333333333333329,
+          "frameHeight": 14.666666666666664
+        },
+        {
+          "name": "checkmark",
+          "pointSize": 16.0,
+          "naturalWidth": 17.666666666666664,
+          "naturalHeight": 16.333333333333332,
+          "frameWidth": 17.66666666666667,
+          "frameHeight": 16.333333333333336
+        },
+        {
+          "name": "checkmark",
+          "pointSize": 24.0,
+          "naturalWidth": 26.333333333333332,
+          "naturalHeight": 24.333333333333332,
+          "frameWidth": 26.33333333333333,
+          "frameHeight": 24.333333333333336
+        },
+        {
+          "name": "checkmark",
+          "pointSize": 48.0,
+          "naturalWidth": 52.666666666666664,
+          "naturalHeight": 49.0,
+          "frameWidth": 52.66666666666667,
+          "frameHeight": 49.0
+        },
+        {
+          "name": "arrow.left",
+          "pointSize": 8.0,
+          "naturalWidth": 9.333333333333334,
+          "naturalHeight": 7.333333333333333,
+          "frameWidth": 9.333333333333329,
+          "frameHeight": 7.333333333333336
+        },
+        {
+          "name": "arrow.left",
+          "pointSize": 12.0,
+          "naturalWidth": 13.666666666666666,
+          "naturalHeight": 11.0,
+          "frameWidth": 13.666666666666671,
+          "frameHeight": 11.0
+        },
+        {
+          "name": "arrow.left",
+          "pointSize": 14.0,
+          "naturalWidth": 16.333333333333332,
+          "naturalHeight": 13.333333333333334,
+          "frameWidth": 16.33333333333333,
+          "frameHeight": 13.333333333333336
+        },
+        {
+          "name": "arrow.left",
+          "pointSize": 16.0,
+          "naturalWidth": 18.666666666666668,
+          "naturalHeight": 14.666666666666666,
+          "frameWidth": 18.66666666666667,
+          "frameHeight": 14.666666666666664
+        },
+        {
+          "name": "arrow.left",
+          "pointSize": 24.0,
+          "naturalWidth": 28.0,
+          "naturalHeight": 22.0,
+          "frameWidth": 28.0,
+          "frameHeight": 22.0
+        },
+        {
+          "name": "arrow.left",
+          "pointSize": 48.0,
+          "naturalWidth": 55.666666666666664,
+          "naturalHeight": 44.333333333333336,
+          "frameWidth": 55.66666666666667,
+          "frameHeight": 44.33333333333333
+        },
+        {
+          "name": "arrow.right",
+          "pointSize": 8.0,
+          "naturalWidth": 9.333333333333334,
+          "naturalHeight": 7.333333333333333,
+          "frameWidth": 9.333333333333329,
+          "frameHeight": 7.333333333333336
+        },
+        {
+          "name": "arrow.right",
+          "pointSize": 12.0,
+          "naturalWidth": 13.666666666666666,
+          "naturalHeight": 11.0,
+          "frameWidth": 13.666666666666671,
+          "frameHeight": 11.0
+        },
+        {
+          "name": "arrow.right",
+          "pointSize": 14.0,
+          "naturalWidth": 16.333333333333332,
+          "naturalHeight": 13.333333333333334,
+          "frameWidth": 16.33333333333333,
+          "frameHeight": 13.333333333333336
+        },
+        {
+          "name": "arrow.right",
+          "pointSize": 16.0,
+          "naturalWidth": 18.666666666666668,
+          "naturalHeight": 14.666666666666666,
+          "frameWidth": 18.66666666666667,
+          "frameHeight": 14.666666666666664
+        },
+        {
+          "name": "arrow.right",
+          "pointSize": 24.0,
+          "naturalWidth": 28.0,
+          "naturalHeight": 22.0,
+          "frameWidth": 28.0,
+          "frameHeight": 22.0
+        },
+        {
+          "name": "arrow.right",
+          "pointSize": 48.0,
+          "naturalWidth": 55.666666666666664,
+          "naturalHeight": 44.333333333333336,
+          "frameWidth": 55.66666666666667,
+          "frameHeight": 44.33333333333333
+        }
+      ]
+    },
+    "26.4": {
+      "source": "Independent UIKit UIImage bounds, iOS 26.4 (23E244), scale 3; frames populated by real Dart Icon layout.",
+      "cases": [
+        {
+          "name": "square.and.arrow.down",
+          "naturalHeight": 10.666666666666666,
+          "naturalWidth": 9.0,
+          "pointSize": 8.0,
+          "frameWidth": 9.0,
+          "frameHeight": 10.666666666666664
+        },
+        {
+          "name": "square.and.arrow.down",
+          "naturalHeight": 15.0,
+          "naturalWidth": 13.333333333333334,
+          "pointSize": 12.0,
+          "frameWidth": 13.333333333333329,
+          "frameHeight": 15.0
+        },
+        {
+          "name": "square.and.arrow.down",
+          "naturalHeight": 18.0,
+          "naturalWidth": 15.666666666666666,
+          "pointSize": 14.0,
+          "frameWidth": 15.666666666666671,
+          "frameHeight": 18.0
+        },
+        {
+          "name": "square.and.arrow.down",
+          "naturalHeight": 20.333333333333332,
+          "naturalWidth": 18.0,
+          "pointSize": 16.0,
+          "frameWidth": 18.0,
+          "frameHeight": 20.333333333333336
+        },
+        {
+          "name": "square.and.arrow.down",
+          "naturalHeight": 30.666666666666668,
+          "naturalWidth": 27.0,
+          "pointSize": 24.0,
+          "frameWidth": 27.0,
+          "frameHeight": 30.666666666666664
+        },
+        {
+          "name": "square.and.arrow.down",
+          "naturalHeight": 61.333333333333336,
+          "naturalWidth": 53.666666666666664,
+          "pointSize": 48.0,
+          "frameWidth": 53.66666666666667,
+          "frameHeight": 61.33333333333334
+        },
+        {
+          "name": "checkmark",
+          "naturalHeight": 8.333333333333334,
+          "naturalWidth": 9.0,
+          "pointSize": 8.0,
+          "frameWidth": 9.0,
+          "frameHeight": 8.333333333333336
+        },
+        {
+          "name": "checkmark",
+          "naturalHeight": 11.666666666666666,
+          "naturalWidth": 13.0,
+          "pointSize": 12.0,
+          "frameWidth": 13.0,
+          "frameHeight": 11.666666666666664
+        },
+        {
+          "name": "checkmark",
+          "naturalHeight": 14.0,
+          "naturalWidth": 15.333333333333334,
+          "pointSize": 14.0,
+          "frameWidth": 15.333333333333329,
+          "frameHeight": 14.0
+        },
+        {
+          "name": "checkmark",
+          "naturalHeight": 15.666666666666666,
+          "naturalWidth": 17.666666666666664,
+          "pointSize": 16.0,
+          "frameWidth": 17.66666666666667,
+          "frameHeight": 15.666666666666664
+        },
+        {
+          "name": "checkmark",
+          "naturalHeight": 23.666666666666668,
+          "naturalWidth": 26.333333333333332,
+          "pointSize": 24.0,
+          "frameWidth": 26.33333333333333,
+          "frameHeight": 23.666666666666664
+        },
+        {
+          "name": "checkmark",
+          "naturalHeight": 47.0,
+          "naturalWidth": 52.666666666666664,
+          "pointSize": 48.0,
+          "frameWidth": 52.66666666666667,
+          "frameHeight": 47.0
+        },
+        {
+          "name": "arrow.left",
+          "naturalHeight": 7.333333333333333,
+          "naturalWidth": 9.333333333333334,
+          "pointSize": 8.0,
+          "frameWidth": 9.333333333333329,
+          "frameHeight": 7.333333333333336
+        },
+        {
+          "name": "arrow.left",
+          "naturalHeight": 10.333333333333332,
+          "naturalWidth": 13.666666666666666,
+          "pointSize": 12.0,
+          "frameWidth": 13.666666666666671,
+          "frameHeight": 10.333333333333336
+        },
+        {
+          "name": "arrow.left",
+          "naturalHeight": 12.666666666666666,
+          "naturalWidth": 16.333333333333332,
+          "pointSize": 14.0,
+          "frameWidth": 16.33333333333333,
+          "frameHeight": 12.666666666666664
+        },
+        {
+          "name": "arrow.left",
+          "naturalHeight": 14.0,
+          "naturalWidth": 18.666666666666668,
+          "pointSize": 16.0,
+          "frameWidth": 18.66666666666667,
+          "frameHeight": 14.0
+        },
+        {
+          "name": "arrow.left",
+          "naturalHeight": 21.333333333333332,
+          "naturalWidth": 28.0,
+          "pointSize": 24.0,
+          "frameWidth": 28.0,
+          "frameHeight": 21.333333333333336
+        },
+        {
+          "name": "arrow.left",
+          "naturalHeight": 42.333333333333336,
+          "naturalWidth": 55.666666666666664,
+          "pointSize": 48.0,
+          "frameWidth": 55.66666666666667,
+          "frameHeight": 42.33333333333333
+        },
+        {
+          "name": "arrow.right",
+          "naturalHeight": 7.333333333333333,
+          "naturalWidth": 9.333333333333334,
+          "pointSize": 8.0,
+          "frameWidth": 9.333333333333329,
+          "frameHeight": 7.333333333333336
+        },
+        {
+          "name": "arrow.right",
+          "naturalHeight": 10.333333333333332,
+          "naturalWidth": 13.666666666666666,
+          "pointSize": 12.0,
+          "frameWidth": 13.666666666666671,
+          "frameHeight": 10.333333333333336
+        },
+        {
+          "name": "arrow.right",
+          "naturalHeight": 12.666666666666666,
+          "naturalWidth": 16.333333333333332,
+          "pointSize": 14.0,
+          "frameWidth": 16.33333333333333,
+          "frameHeight": 12.666666666666664
+        },
+        {
+          "name": "arrow.right",
+          "naturalHeight": 14.0,
+          "naturalWidth": 18.666666666666668,
+          "pointSize": 16.0,
+          "frameWidth": 18.66666666666667,
+          "frameHeight": 14.0
+        },
+        {
+          "name": "arrow.right",
+          "naturalHeight": 21.333333333333332,
+          "naturalWidth": 28.0,
+          "pointSize": 24.0,
+          "frameWidth": 28.0,
+          "frameHeight": 21.333333333333336
+        },
+        {
+          "name": "arrow.right",
+          "naturalHeight": 42.333333333333336,
+          "naturalWidth": 55.666666666666664,
+          "pointSize": 48.0,
+          "frameWidth": 55.66666666666667,
+          "frameHeight": 42.33333333333333
+        }
+      ]
+    }
+  }
+}

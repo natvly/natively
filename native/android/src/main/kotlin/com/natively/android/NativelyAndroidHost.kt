@@ -47,6 +47,7 @@ import android.view.View
 import android.view.MenuItem
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.MenuItemCompat
+import com.google.android.material.color.MaterialColors
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.view.ViewTreeObserver
@@ -544,6 +545,8 @@ class NativelyAndroidHost(
         class NativeItem(val itemId: Int) : PlatformNode() {
             var item: MenuItem? = null
             var parentId: Long? = null
+            /** The explicit Dart icon colour; null follows the bar's theme default. */
+            var tint: Int? = null
         }
     }
 
@@ -1991,6 +1994,7 @@ class NativelyAndroidHost(
             registry.forEach { (id, view) ->
                 if (view is TextView && view !is Button && view !is NativelyEditText &&
                     textStyles[id]?.colorOverridden != true) view.setTextColor(currentTextColors(view))
+                if (view is NativelyAppBar) applyAppBarDefaults(id, view.toolbar)
             }
         }
         lastEnvironmentSnapshot = snapshot
@@ -2188,7 +2192,7 @@ class NativelyAndroidHost(
         }
                 platformNodes.forEach { (id, node) ->
             if (node is PlatformNode.NativeItem) shadowTypes[id] = "AppBarIconButton"
-            if (registry[id] is Toolbar) shadowTypes[id] = "AppBar"
+            if (registry[id] is NativelyAppBar) shadowTypes[id] = "AppBar"
         }
         configuredButtonProperties.forEach { (id, properties) ->
             if (shadowTypes[id] !in setOf("AppBar", "AppBarIconButton")) {
@@ -2515,6 +2519,15 @@ class NativelyAndroidHost(
                     shadowTypes[it] != "AppBarIconButton" }) return NativelyWireError.INVALID_PARENT
         }
 
+        val leadingItems = HashMap<Long, Long>()
+        for (id in shadowNodes) if (shadowTypes[id] == "AppBar") {
+            val leading = (shadowButtonProperties[id]?.get("appBarLeadingId") as? NativelyValue.IntValue)?.value
+            if (leading != null) {
+                if (leading <= 0 || leading !in shadowChildren[id].orEmpty()) return NativelyWireError.INVALID_PROPERTY_TYPE
+                leadingItems[id] = leading
+            }
+        }
+
         // Prepare complete, detached descriptors and ordering before live changes.
         val context = contextProvider() ?: return NativelyWireError.HOST_NOT_READY
         val preparedButtons = HashMap<Long, MaterialButton>()
@@ -2547,7 +2560,12 @@ class NativelyAndroidHost(
                 }
             }
             for (id in shadowNodes) if (shadowTypes[id] == "AppBar") {
-                val orders = planItemOrders(id, shadowChildren[id].orEmpty())
+                val leading = leadingItems[id]
+                if (leading != null && leading !in preparedItems) {
+                    val input = NativelyMeasurementHost.barItemConfiguration(shadowButtonProperties.getValue(leading))
+                    preparedItems[leading] = input to barItemImage(context, input)
+                }
+                val orders = planItemOrders(id, shadowChildren[id].orEmpty().filter { it != leading })
                 itemOrders[id] = orders
                 for ((itemId, order) in orders) {
                     val entry = platformNodes[itemId] as? PlatformNode.NativeItem
@@ -2813,14 +2831,15 @@ class NativelyAndroidHost(
         }
 
         for ((barId, orders) in itemOrders) {
-            val bar = registry.getValue(barId) as Toolbar
+            val nativeBar = registry.getValue(barId) as NativelyAppBar
+            val bar = nativeBar.toolbar
             for ((id, order) in orders) {
                 val entry = platformNodes.getValue(id) as PlatformNode.NativeItem
                 val previous = entry.item
                 val replace = previous == null || entry.parentId != barId || previous.order != order
                 if (replace) {
                     previous?.setOnMenuItemClickListener(null)
-                    entry.parentId?.let { (registry[it] as? Toolbar)?.menu?.removeItem(entry.itemId) }
+                    entry.parentId?.let { (registry[it] as? NativelyAppBar)?.toolbar?.menu?.removeItem(entry.itemId) }
                     entry.item = bar.menu.add(0, entry.itemId, order, "").apply {
                         setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
                     }
@@ -2828,10 +2847,26 @@ class NativelyAndroidHost(
                 }
                 if (replace || id in changedButtons) {
                     val input = preparedItems.getValue(id)
-                    applyBarItem(entry.item!!, input.first, input.second, shadowButtonProperties.getValue(id))
+                    entry.tint = applyBarItem(entry.item!!, input.first, input.second,
+                        shadowButtonProperties.getValue(id), appBarDefaults(bar.context).second)
                 }
             }
-            if (barId in changedButtons) applyAppBarTitle(bar, shadowButtonProperties[barId].orEmpty())
+            val leading = leadingItems[barId]
+            if (leading != null) {
+                val entry = platformNodes.getValue(leading) as PlatformNode.NativeItem
+                entry.item?.let { bar.menu.removeItem(entry.itemId) }
+                entry.item = null
+                entry.parentId = barId
+                val input = preparedItems.getValue(leading).first
+                entry.tint = input.iconColor ?: input.foreground
+            }
+            applyAppBarNavigation(barId, bar, leading, leading?.let { preparedItems.getValue(it) }, shadowButtonProperties)
+            if (barId in changedButtons) {
+                val properties = shadowButtonProperties[barId].orEmpty()
+                applyAppBarTitle(bar, properties)
+                nativeBar.configure((properties["appBarTitleSize"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0,
+                    bar.title ?: "", bar.layoutDirection)
+            }
         }
 
         for ((id, template) in preparedButtons) {
@@ -2960,10 +2995,11 @@ class NativelyAndroidHost(
         return result
     }
 
-    private fun makeAppBar(context: Context, id: Long): Toolbar {
+    private fun makeAppBar(context: Context, id: Long): NativelyAppBar {
         val themed = ContextThemeWrapper(context,
             com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
-        return Toolbar(themed).apply {
+        val toolbar = Toolbar(themed).apply {
+            setTitleTextColor(appBarDefaults(themed).first)
             setOnMenuItemClickListener { item ->
                 val owner = platformNodes.entries.firstOrNull { (_, node) ->
                     node is PlatformNode.NativeItem && node.parentId == id && node.item === item
@@ -2974,24 +3010,89 @@ class NativelyAndroidHost(
                 } else false
             }
         }
+        return NativelyAppBar(themed, toolbar)
+    }
+
+    /** Toolbar owns the navigation button's placement, touch target and RTL. */
+    private fun applyAppBarNavigation(
+        barId: Long, bar: Toolbar, leading: Long?,
+        prepared: Pair<NativelyMeasurementHost.ButtonConfiguration, Drawable?>?,
+        properties: Map<Long, Map<String, NativelyValue>>
+    ) {
+        val implied = leading == null && (properties[barId]?.get("appBarImpliedUp") as? NativelyValue.BoolValue)?.value == true
+        val input = prepared?.first
+        val enabled = leading == null || (properties[leading]?.get("enabled") as? NativelyValue.BoolValue)?.value == true
+        val image = if (implied) {
+            val attributes = bar.context.obtainStyledAttributes(intArrayOf(androidx.appcompat.R.attr.homeAsUpIndicator))
+            try { attributes.getDrawable(0) } finally { attributes.recycle() }
+        } else prepared?.second
+        bar.navigationIcon = image?.mutate()?.apply {
+            androidx.core.graphics.drawable.DrawableCompat.setTint(this,
+                input?.iconColor ?: input?.foreground ?: appBarDefaults(bar.context).second)
+        }
+        bar.navigationContentDescription = if (implied) bar.context.getString(androidx.appcompat.R.string.abc_action_bar_up_description)
+            else input?.semanticsLabel
+        bar.setNavigationOnClickListener(if (leading != null || implied) View.OnClickListener {
+            if (enabled) dispatch(leading ?: barId, "onPressed")
+        } else null)
+        // Use public ViewGroup/ImageButton APIs, not Toolbar private fields.
+        // This is Toolbar's existing native child, never a replacement view.
+        for (index in 0 until bar.childCount) {
+            val child = bar.getChildAt(index)
+            if (child is android.widget.ImageButton && child.drawable === bar.navigationIcon) {
+                child.isEnabled = enabled
+                child.isSelected = input?.selected == true
+            }
+        }
     }
 
     private fun barItemImage(context: Context, input: NativelyMeasurementHost.ButtonConfiguration): Drawable? =
         if (input.iconTag == 1) NativelyTextStyleResolver.bundledGlyph(context,
             input.iconSelector, input.iconCodePoint, input.iconSize, input.iconMirror, density) else null
 
+    /**
+     * The Toolbar's default title and action-icon colours for the current
+     * configuration. Resolved fresh, because the Activity handles uiMode itself
+     * and a Toolbar's own theme is fixed when it is created.
+     */
+    private fun appBarDefaults(context: Context): Pair<Int, Int> {
+        val themed = ContextThemeWrapper(
+            context.createConfigurationContext(context.resources.configuration),
+            com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
+        )
+        return MaterialColors.getColor(themed, com.google.android.material.R.attr.colorOnSurface, Color.BLACK) to
+            MaterialColors.getColor(themed, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.BLACK)
+    }
+
+    /** Re-resolves theme defaults after a brightness change; explicit colours win. */
+    private fun applyAppBarDefaults(barId: Long, bar: Toolbar) {
+        val (title, icon) = appBarDefaults(bar.context)
+        bar.setTitleTextColor(title)
+        val leading = (configuredButtonProperties[barId]?.get("appBarLeadingId") as? NativelyValue.IntValue)?.value
+        val explicitTint = (leading?.let { platformNodes[it] } as? PlatformNode.NativeItem)?.tint
+        bar.navigationIcon?.let { androidx.core.graphics.drawable.DrawableCompat.setTint(it, explicitTint ?: icon) }
+        platformNodes.values.forEach { node ->
+            if (node is PlatformNode.NativeItem && node.parentId == barId && node.tint == null) {
+                node.item?.let { MenuItemCompat.setIconTintList(it, ColorStateList.valueOf(icon)) }
+            }
+        }
+    }
+
+    /** Applies one bar item and returns its explicit tint, if any. */
     private fun applyBarItem(
         item: MenuItem, input: NativelyMeasurementHost.ButtonConfiguration,
-        image: Drawable?, properties: Map<String, NativelyValue>
-    ) {
+        image: Drawable?, properties: Map<String, NativelyValue>, defaultTint: Int
+    ): Int? {
+        val explicit = input.iconColor ?: input.foreground
         item.icon = image
-        MenuItemCompat.setIconTintList(item, (input.iconColor ?: input.foreground)?.let { ColorStateList.valueOf(it) })
+        MenuItemCompat.setIconTintList(item, ColorStateList.valueOf(explicit ?: defaultTint))
         item.isEnabled = (properties.getValue("enabled") as NativelyValue.BoolValue).value
         item.isCheckable = true
         item.isChecked = input.selected
         item.title = input.semanticsLabel.orEmpty()
         MenuItemCompat.setContentDescription(item, input.semanticsLabel)
         MenuItemCompat.setTooltipText(item, input.semanticsLabel)
+        return explicit
     }
 
     private fun applyAppBarTitle(bar: Toolbar, properties: Map<String, NativelyValue>) {
@@ -3002,8 +3103,11 @@ class NativelyAndroidHost(
         val family = (properties[prefix + "fontFamily"] as? NativelyValue.StringValue)?.value
         val weight = (properties[prefix + "fontWeight"] as? NativelyValue.IntValue)?.value?.toInt() ?: 400
         val style = (properties[prefix + "fontStyle"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0
-        title.setSpan(CustomTypefaceSpan(NativelyTextStyleResolver.resolveTypeface(bar.context, family, weight, style)),
-            0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        val expanded = (properties["appBarTitleSize"] as? NativelyValue.IntValue)?.value in listOf(1L, 2L)
+        if (!expanded || family != null || properties.containsKey(prefix + "fontWeight") || properties.containsKey(prefix + "fontStyle")) {
+            title.setSpan(CustomTypefaceSpan(NativelyTextStyleResolver.resolveTypeface(bar.context, family, weight, style)),
+                0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
         if (size != null) title.setSpan(AbsoluteSizeSpan(ceil(size * density).toInt()),
             0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         (properties[prefix + "textColor"] as? NativelyValue.ColorValue)?.let { color ->
@@ -3045,7 +3149,7 @@ class NativelyAndroidHost(
     private fun isValidEventForType(type: String?, eventType: String): Boolean {
         if (eventType == "navigation" && type == "UIView") return true
         if (eventType == "onTap") return true
-        if (eventType == "onPressed" && type != null && isButtonType(type)) return true
+        if (eventType == "onPressed" && type != null && (isButtonType(type) || type == "AppBar")) return true
         if (type in setOf("TextButton", "IconButton") && eventType in setOf("onLongPress", "buttonPressed", "buttonHover", "buttonFocus")) return true
         if (eventType == "scroll" && type != null && isScrollType(type)) return true
         if (eventType == "scrollAnimationEnd" && type != null && isScrollType(type)) return true
@@ -3057,8 +3161,12 @@ class NativelyAndroidHost(
         if (viewType in setOf("TextButton", "IconButton")) return NativelyMeasurementHost.validButtonProperty(name, value)
         if (viewType == "AppBarIconButton") return name in NativelyMeasurementHost.barItemProperties &&
             NativelyMeasurementHost.validButtonProperty(name, value)
-        if (viewType == "AppBar") return name.startsWith("appBarTitle.") &&
-            validatePropertyType("UILabel", name.removePrefix("appBarTitle."), value)
+        if (viewType == "AppBar") return when (name) {
+            "appBarTitleSize" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value in 0L..2L
+            "appBarLeadingId" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value > 0
+            "appBarImpliedUp" -> value is NativelyValue.NullValue || value is NativelyValue.BoolValue
+            else -> name.startsWith("appBarTitle.") && validatePropertyType("UILabel", name.removePrefix("appBarTitle."), value)
+        }
         return when (name) {
             "backgroundColor" -> value is NativelyValue.ColorValue || value is NativelyValue.NullValue
             "opacity" -> when (value) {
@@ -4717,11 +4825,11 @@ class NativelyAndroidHost(
     fun cleanupNodeResources(nodeId: Long) {
         (platformNodes[nodeId] as? PlatformNode.NativeItem)?.let { entry ->
             entry.item?.setOnMenuItemClickListener(null)
-            entry.parentId?.let { (registry[it] as? Toolbar)?.menu?.removeItem(entry.itemId) }
+            entry.parentId?.let { (registry[it] as? NativelyAppBar)?.toolbar?.menu?.removeItem(entry.itemId) }
             entry.item = null
             entry.parentId = null
         }
-        (registry[nodeId] as? Toolbar)?.setOnMenuItemClickListener(null)
+        (registry[nodeId] as? NativelyAppBar)?.toolbar?.setOnMenuItemClickListener(null)
         val view = registry[nodeId]
         (view as? NativelyScrollView)?.cleanup()
         (view as? NativelyEditText)?.cleanup()

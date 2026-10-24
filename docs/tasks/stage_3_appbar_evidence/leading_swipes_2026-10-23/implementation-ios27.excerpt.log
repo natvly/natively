@@ -1,0 +1,21 @@
+# Excerpt: suite totals and named real-touch test outcomes, filtered from native and Control xcodebuild logs.
+Test Suite 'All tests' started at 2026-10-23 20:52:20.310.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 4.411 (4.420) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 3.578 (3.586) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.052 (0.054) seconds
+	 Executed 72 tests, with 1 test skipped and 0 failures (0 unexpected) in 13.963 (14.016) seconds
+	 Executed 21 tests, with 0 failures (0 unexpected) in 12.740 (12.755) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.006 (0.008) seconds
+	 Executed 142 tests, with 1 test skipped and 0 failures (0 unexpected) in 34.758 (34.854) seconds
+Test Suite 'All tests' passed at 2026-10-23 20:52:55.168.
+	 Executed 142 tests, with 1 test skipped and 0 failures (0 unexpected) in 34.758 (34.858) seconds
+** TEST SUCCEEDED **
+NATIVELY_LEADING_SWIPES edge=true baseline=pop custom=retained callback=1 removed=pop
+NATIVELY_LEADING_SWIPES edge=false baseline=pop custom=retained callback=1 removed=pop
+Test Case '-[ControlTests.ControlTests testNativelyAppBarLeadingSwipes]' passed (54.027 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 54.027 (54.031) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 54.027 (54.032) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 54.027 (54.033) seconds
+** TEST SUCCEEDED **

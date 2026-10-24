@@ -1,0 +1,7 @@
+# Excerpt: XCTest case/result and STAGE1 observation lines; build chatter omitted.
+Test Case '-[ControlTests.ControlTests testNativelyLargeTitleFreshAndSheet]' started.
+Test Case '-[ControlTests.ControlTests testNativelyLargeTitleFreshAndSheet]' passed (20.432 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 20.432 (20.435) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 20.432 (20.438) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 20.432 (20.440) seconds
+** TEST EXECUTE SUCCEEDED **

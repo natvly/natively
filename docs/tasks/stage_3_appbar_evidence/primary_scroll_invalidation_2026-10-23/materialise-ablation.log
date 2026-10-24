@@ -1,0 +1,20 @@
+52697c7 0 plain total_ms=46.921 p99_ms=0.997
+nested total_ms=106.819 p99_ms=2.698
+old-materialise 0 plain total_ms=40.582 p99_ms=0.944
+nested total_ms=102.755 p99_ms=2.461
+old-materialise 1 plain total_ms=42.914 p99_ms=0.935
+nested total_ms=109.169 p99_ms=2.727
+52697c7 1 plain total_ms=47.108 p99_ms=1.02
+nested total_ms=114.404 p99_ms=2.789
+52697c7 2 plain total_ms=44.978 p99_ms=0.978
+nested total_ms=107.555 p99_ms=2.686
+old-materialise 2 plain total_ms=43.035 p99_ms=0.967
+nested total_ms=103.977 p99_ms=2.504
+old-materialise 3 plain total_ms=37.834 p99_ms=0.859
+nested total_ms=106.067 p99_ms=2.533
+52697c7 3 plain total_ms=44.593 p99_ms=0.993
+nested total_ms=108.5 p99_ms=2.632
+52697c7 4 plain total_ms=42.6 p99_ms=0.924
+nested total_ms=103.186 p99_ms=2.732
+old-materialise 4 plain total_ms=39.812 p99_ms=0.858
+nested total_ms=100.804 p99_ms=2.339

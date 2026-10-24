@@ -338,16 +338,24 @@ final class RunnerTests: XCTestCase {
       var ancestor = heading.superview
       while ancestor != nil && !(ancestor is UIScrollView) { ancestor = ancestor?.superview }
       if let scroll = ancestor as? UIScrollView, navigation.topViewController === root {
+        // Approved primary-scroll integration (2026-10-13): the managed primary
+        // scroll fills the route under the bar regardless of
+        // extendBodyBehindAppBar; UIKit's automatic adjustment keeps resting
+        // content below the bar.
         let viewport = scroll.convert(scroll.bounds, to: root.view)
-        let geometry = viewport.minY <= 0 ? "extended" : "normal"
-        observed.insert(geometry)
-        capture(geometry, window: window)
+        if viewport.minY <= 0 {
+          observed.insert("extended")
+          capture("extended", window: window)
+        } else {
+          identityFailures += 1
+        }
+        if scroll.contentInsetAdjustmentBehavior == .automatic,
+           scroll.adjustedContentInset.top >= root.view.safeAreaInsets.top - 0.5 {
+          observed.insert("adjusted")
+        }
         if scroll.contentOffset.y > 40 {
           observed.insert("scrolled")
           capture("scrolled", window: window)
-        }
-        if geometry == "normal", viewport.minY < root.view.safeAreaInsets.top - 0.5 {
-          identityFailures += 1
         }
         if let counter = labels.first(where: {
           $0.text?.hasPrefix("Taps:") == true && $0.isDescendant(of: root.view)
@@ -401,7 +409,7 @@ final class RunnerTests: XCTestCase {
     }
     XCTAssertEqual(identityFailures, 0)
     XCTAssertGreaterThan(heldFrames, 1, "Inspect intermediate real system-item contact frames")
-    XCTAssertTrue(observed.isSuperset(of: ["extended", "normal", "scrolled", "reordered",
+    XCTAssertTrue(observed.isSuperset(of: ["extended", "adjusted", "scrolled", "reordered",
       "disabled", "selected", "rtl", "detail", "interactive-back", "cancelled-back",
       "no-chrome", "sheet", "restored"]))
     XCTAssertEqual(finalCounter, "Taps: 4 / long: 0 / callback: 2")
@@ -412,12 +420,70 @@ final class RunnerTests: XCTestCase {
     RunLoop.main.run(until: Date().addingTimeInterval(10))
   }
 
+  /// Runs the standalone leaf's Dart -> v6 measurement -> UIKit path.
+  @MainActor
+  func testStandaloneSymbolNaturalBounds() throws {
+    func inkSize(_ size: CGSize, draw: (CGContext) -> Void) throws -> CGSize {
+      let width = Int(ceil(size.width)), height = Int(ceil(size.height))
+      let context = try XCTUnwrap(CGContext(data: nil, width: width, height: height,
+        bitsPerComponent: 8, bytesPerRow: width * 4,
+        space: CGColorSpaceCreateDeviceRGB(),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+      context.translateBy(x: 0, y: CGFloat(height))
+      context.scaleBy(x: 1, y: -1)
+      UIGraphicsPushContext(context)
+      draw(context)
+      UIGraphicsPopContext()
+      let bytes = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
+      var minX = width, minY = height, maxX = -1, maxY = -1
+      for y in 0..<height {
+        for x in 0..<width where bytes[(y * width + x) * 4 + 3] > 8 {
+          minX = min(minX, x); maxX = max(maxX, x)
+          minY = min(minY, y); maxY = max(maxY, y)
+        }
+      }
+      XCTAssertGreaterThanOrEqual(maxX, 0, "The symbol must draw visible content")
+      return CGSize(width: maxX - minX + 1, height: maxY - minY + 1)
+    }
+
+    let host = NativelyIosHost.shared
+    let deadline = Date().addingTimeInterval(15)
+    while Date() < deadline && host.registry.values.filter({
+      $0.accessibilityLabel?.hasPrefix("Natural symbol ") == true && $0.window != nil
+    }).count != 3 {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    for pointSize in [16.0, 24.0, 48.0] {
+      let label = try XCTUnwrap(host.registry.values.compactMap { $0 as? UILabel }.first {
+        $0.accessibilityLabel == "Natural symbol \(Int(pointSize))" && $0.window != nil
+      })
+      let reference = try XCTUnwrap(UIImage(systemName: "square.and.arrow.down",
+        withConfiguration: UIImage.SymbolConfiguration(pointSize: pointSize, weight: .regular)))
+      XCTAssertEqual(label.bounds.width, reference.size.width, accuracy: 0.001)
+      XCTAssertEqual(label.bounds.height, reference.size.height, accuracy: 0.001)
+      let text = try XCTUnwrap(label.attributedText)
+      let attachment = try XCTUnwrap(text.attribute(.attachment, at: 0, effectiveRange: nil) as? NSTextAttachment)
+      XCTAssertTrue(attachment.image?.isSymbolImage == true)
+      // UIKit normalises attachment bounds on readback. Compare rendered ink
+      // to an independent native image rather than asserting that internal field.
+      let drawn = try inkSize(label.bounds.size) { label.layer.render(in: $0) }
+      let expected = try inkSize(reference.size) { _ in
+        reference.withTintColor(.black).draw(at: .zero)
+      }
+      XCTAssertEqual(drawn.width, expected.width, accuracy: 2.01)
+      XCTAssertEqual(drawn.height, expected.height, accuracy: 2.01)
+      print("SYMBOL_NATURAL_BOUNDS pointSize=\(pointSize) frame=\(label.frame) image=\(reference.size)")
+    }
+  }
+
   @MainActor
   func testManagedAppBarInitialFrame() throws {
     let host = NativelyIosHost.shared
+    // The first frame is staged until publication, so registry presence alone
+    // is not the published frame: wait until the heading is in the window.
     let deadline = Date().addingTimeInterval(15)
     while Date() < deadline && !host.registry.values.contains(where: {
-      ($0 as? UILabel)?.text == "IconButton and AppBar"
+      ($0 as? UILabel)?.text == "IconButton and AppBar" && $0.window != nil
     }) {
       RunLoop.main.run(until: Date().addingTimeInterval(0.02))
     }
@@ -426,12 +492,11 @@ final class RunnerTests: XCTestCase {
       print("MANAGED_INITIAL controller=\(owner.controller) routes=\(owner.controller.viewControllers) hidden=\(owner.controller.isNavigationBarHidden) roots=\(owner.ownedRoots)")
     }
     let heading = try XCTUnwrap(host.registry.values.compactMap { $0 as? UILabel }
-      .first { $0.text == "IconButton and AppBar" })
+      .first { $0.text == "IconButton and AppBar" && $0.window != nil })
     var responder: UIResponder? = heading
     while responder != nil && !(responder is UIViewController) { responder = responder?.next }
     let route = try XCTUnwrap(responder as? UIViewController)
     let navigation = try XCTUnwrap(route.navigationController)
-    XCTAssertTrue(heading.window != nil)
     XCTAssertFalse(navigation.isNavigationBarHidden)
     XCTAssertTrue(navigation.navigationBar.topItem === route.navigationItem)
     XCTAssertEqual(route.navigationItem.title, "Native actions")
@@ -453,18 +518,337 @@ final class RunnerTests: XCTestCase {
   }
 
 
+  /// Runs with `lib/managed_app_bar_body_acceptance.dart`. A non-scrolling body
+  /// beneath a managed bar, direct or extracted, receives UIKit's route safe area
+  /// as MediaQuery padding and an explicit SafeArea places content at that edge.
+  @MainActor
+  func testManagedAppBarPlainBodyInspection() throws {
+    let observer = NativeSequenceFrameObserver()
+    var safeLabel: UILabel?
+    var satisfied = Set<Int>()
+    var last: [Int: String] = [:]
+    var identityFailures = 0
+    var retainedWrapper = false
+
+    observer.onFrame = {
+      let labels = NativelyIosHost.shared.registry.values.compactMap { $0 as? UILabel }
+      guard let safe = labels.first(where: { $0.text == "Safe top" }),
+        let media = labels.first(where: { $0.text?.hasPrefix("Media top: ") == true }),
+        let phaseLabel = labels.first(where: { $0.text?.hasPrefix("Phase: ") == true }),
+        let wrapper = labels.first(where: { $0.text?.hasPrefix("Wrapper states: ") == true }),
+        let phase = Int(phaseLabel.text!.split(separator: " ")[1]),
+        let mediaTop = Double(media.text!.dropFirst("Media top: ".count))
+      else { return }
+      if safeLabel == nil { safeLabel = safe } else if safeLabel !== safe { identityFailures += 1 }
+
+      var responder: UIResponder? = safe
+      while responder != nil && !(responder is UIViewController) { responder = responder?.next }
+      guard let route = responder as? UIViewController,
+        let navigation = route.navigationController else { return }
+      let safeTop = Double(route.view.safeAreaInsets.top)
+      let contentTop = Double(safe.convert(safe.bounds, to: route.view).minY)
+      let contentLeft = Double(safe.convert(safe.bounds, to: route.view).minX)
+      let barBottom = Double(navigation.navigationBar.convert(navigation.navigationBar.bounds, to: route.view).maxY)
+      last[phase] = "media=\(mediaTop) safe=\(safeTop) content=\(contentTop),\(contentLeft) bar=\(barBottom) \(phaseLabel.text!)"
+
+      if phase == 4 && wrapper.text == "Wrapper states: 1" { retainedWrapper = true }
+      if !navigation.isNavigationBarHidden,
+        navigation.navigationBar.topItem === route.navigationItem,
+        route.navigationItem.title == "Plain body",
+        abs(safeTop - barBottom) <= 0.5,
+        abs(mediaTop - safeTop) <= 0.5,
+        // The fixture pads its SafeArea content by 16 on every side.
+        abs(contentTop - (safeTop + 16)) <= 0.5,
+        abs(contentLeft - (Double(route.view.safeAreaInsets.left) + 16)) <= 0.5
+      {
+        satisfied.insert(phase)
+      }
+    }
+    observer.start()
+    defer { observer.stop() }
+
+    let deadline = Date().addingTimeInterval(30)
+    while Date() < deadline && !(satisfied.count == 5 && retainedWrapper) {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    for phase in last.keys.sorted() { print("MANAGED_PLAIN_BODY phase=\(phase) \(last[phase]!)") }
+    print("MANAGED_PLAIN_BODY satisfied=\(satisfied.sorted()) retainedWrapper=\(retainedWrapper) identityFailures=\(identityFailures)")
+    XCTAssertEqual(satisfied, [0, 1, 2, 3, 4], "Every direct/extracted, behind off/on configuration")
+    XCTAssertTrue(retainedWrapper, "The extracted bar's wrapper State survives a compatible update")
+    XCTAssertEqual(identityFailures, 0, "The body's native label is retained across bar changes")
+    observer.stop()
+
+    // One keyboard show and hide: the managed bar, the body and the editor keep
+    // native identity, and the explicit SafeArea still starts at the bar.
+    let label = try XCTUnwrap(safeLabel)
+    var responder: UIResponder? = label
+    while responder != nil && !(responder is UIViewController) { responder = responder?.next }
+    let route = try XCTUnwrap(responder as? UIViewController)
+    let navigation = try XCTUnwrap(route.navigationController)
+    let bar = navigation.navigationBar
+    let item = route.navigationItem
+    let editor = try XCTUnwrap(NativelyIosHost.shared.registry.values.compactMap { $0 as? UITextField }
+      .first { $0.placeholder == "Keyboard editor" || $0.attributedPlaceholder?.string == "Keyboard editor" })
+    var keyboard = CGRect.zero
+    let center = NotificationCenter.default
+    let shown = center.addObserver(forName: UIResponder.keyboardDidShowNotification, object: nil, queue: .main) {
+      keyboard = $0.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? .zero
+    }
+    let hidden = center.addObserver(forName: UIResponder.keyboardDidHideNotification, object: nil, queue: .main) { _ in
+      keyboard = .zero
+    }
+    defer { center.removeObserver(shown); center.removeObserver(hidden) }
+
+    func check(_ phase: String) {
+      let content = label.convert(label.bounds, to: route.view).minY
+      XCTAssertTrue(navigation.navigationBar === bar && bar.topItem === item && !navigation.isNavigationBarHidden, "\(phase): bar retained")
+      XCTAssertTrue(safeLabel === label && label.window != nil, "\(phase): body label retained")
+      XCTAssertTrue(NativelyIosHost.shared.registry.values.contains { $0 === editor }, "\(phase): editor retained")
+      XCTAssertEqual(content, route.view.safeAreaInsets.top + 16, accuracy: 0.5, "\(phase): padded SafeArea content below the bar")
+      print("MANAGED_PLAIN_BODY \(phase) keyboard=\(keyboard) content=\(content) safe=\(route.view.safeAreaInsets) firstResponder=\(editor.isFirstResponder)")
+    }
+
+    XCTAssertTrue(editor.becomeFirstResponder(), "UIKit accepts focus on the native editor")
+    let showDeadline = Date().addingTimeInterval(10)
+    while Date() < showDeadline && keyboard.height == 0 { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+    XCTAssertGreaterThan(keyboard.height, 0, "The software keyboard is shown")
+    RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+    check("keyboard-shown")
+
+    XCTAssertTrue(editor.resignFirstResponder())
+    let hideDeadline = Date().addingTimeInterval(10)
+    while Date() < hideDeadline && keyboard.height > 0 { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+    XCTAssertEqual(keyboard.height, 0, "The software keyboard is hidden")
+    RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+    check("keyboard-hidden")
+  }
+
+  /// Runs with `lib/managed_app_bar_lifecycle_acceptance.dart`: route replacement,
+  /// a nested Navigator with its own managed bar, its scoped retirement and its
+  /// recreation, each checked against the actual UIKit controllers and items.
+  @MainActor
+  func testManagedAppBarLifecycleInspection() throws {
+    let host = NativelyIosHost.shared
+    let observer = NativeSequenceFrameObserver()
+    var seen = Set<String>()
+    var failures: [String] = []
+    weak var routeA: UIViewController?
+    weak var firstNested: UINavigationController?
+    var outer: UINavigationController?
+    var outerItemB: UINavigationItem?
+    var recreated: UINavigationController?
+
+    func label(_ text: String) -> UILabel? {
+      host.registry.values.compactMap { $0 as? UILabel }.first { $0.text == text && $0.window != nil }
+    }
+    func route(of view: UIView) -> UIViewController? {
+      var responder: UIResponder? = view
+      while responder != nil && !(responder is UIViewController) { responder = responder?.next }
+      return responder as? UIViewController
+    }
+    func items(_ item: UINavigationItem?) -> [String] {
+      item?.rightBarButtonItems?.map { $0.accessibilityLabel ?? "" } ?? []
+    }
+    func fail(_ message: String) { if !failures.contains(message) { failures.append(message) } }
+
+    observer.onFrame = {
+      if let page = label("Page A"), let a = route(of: page), let nav = a.navigationController {
+        if outer == nil { outer = nav }
+        if nav.navigationBar.topItem === a.navigationItem, a.navigationItem.title == "Route A",
+          items(a.navigationItem) == ["A action"], !nav.isNavigationBarHidden
+        {
+          routeA = a
+          seen.insert("a")
+        }
+      }
+
+      if let stage = label("Route B stage: 0") ?? label("Route B stage: 1") ?? label("Route B stage: 2"),
+        let b = route(of: stage), let nav = b.navigationController
+      {
+        if let outer, nav !== outer { fail("route replacement changed the root UINavigationController") }
+        if let outerItemB, b.navigationItem !== outerItemB { fail("route B's navigationItem was replaced") }
+        if nav.viewControllers.count == 1, nav.navigationBar.topItem === b.navigationItem,
+          b.navigationItem.title == "Route B", items(b.navigationItem) == ["B action"]
+        {
+          outerItemB = b.navigationItem
+          seen.insert("replaced")
+          if seen.contains("a") && routeA == nil { seen.insert("a-released") }
+        }
+      }
+
+      if let nestedPage = label("Nested page"), let page = route(of: nestedPage),
+        let nested = page.navigationController, let outer, nested !== outer
+      {
+        let safeTop = page.view.safeAreaInsets.top
+        let contentTop = nestedPage.convert(nestedPage.bounds, to: page.view).minY
+        let barBottom = nested.navigationBar.convert(nested.navigationBar.bounds, to: page.view).maxY
+        let configured = !nested.isNavigationBarHidden && nested.navigationBar.topItem === page.navigationItem
+          && page.navigationItem.title == "Nested" && items(page.navigationItem) == ["Nested action"]
+          && abs(contentTop - (safeTop + 16)) <= 0.5 && safeTop >= barBottom - 0.5
+          && outer.navigationBar.topItem === outerItemB && outerItemB?.title == "Route B"
+        if configured && label("Route B stage: 0") != nil {
+          firstNested = nested
+          seen.insert("nested")
+          print("MANAGED_LIFECYCLE nested safe=\(safeTop) content=\(contentTop) bar=\(barBottom) owners=\(host.pageNavigators.count)")
+        }
+        if configured && label("Route B stage: 2") != nil && seen.contains("retired") {
+          recreated = nested
+          seen.insert("recreated")
+        }
+      }
+
+      if label("Nested retired") != nil, seen.contains("nested") {
+        if host.pageNavigators.count == 1 { seen.insert("retired") }
+        if firstNested == nil { seen.insert("nested-released") }
+        if outer?.navigationBar.topItem !== outerItemB { fail("retirement changed the outer bar's item") }
+      }
+    }
+    observer.start()
+    defer { observer.stop() }
+
+    let required: Set<String> = ["a", "replaced", "a-released", "nested", "retired", "nested-released", "recreated"]
+    let deadline = Date().addingTimeInterval(30)
+    while Date() < deadline && !seen.isSuperset(of: required) {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    print("MANAGED_LIFECYCLE seen=\(seen.sorted()) owners=\(host.pageNavigators.count) failures=\(failures)")
+    XCTAssertTrue(seen.isSuperset(of: required), "Observed \(seen.sorted())")
+    XCTAssertTrue(failures.isEmpty, failures.joined(separator: "; "))
+    XCTAssertNotNil(recreated)
+  }
+
+  /// Runs with `lib/icon_button_app_bar_demo.dart`. Dark appearance, a large
+  /// content size and landscape arrive through public UIKit trait/geometry
+  /// APIs; the managed bar, its items and the standalone profiles must keep
+  /// native identity while UIKit re-resolves appearance, insets and fonts.
+  @MainActor
+  func testManagedAppBarEnvironmentInspection() throws {
+    guard #available(iOS 17, *) else { throw XCTSkip("Trait overrides require iOS 17") }
+    let host = NativelyIosHost.shared
+    let directory = URL(fileURLWithPath: "/tmp/natively-appbar-acceptance-20261021")
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let names = ["Standard icon", "Filled icon", "Tonal icon", "Outlined icon"]
+
+    func wait(_ message: String, _ condition: () -> Bool) {
+      let deadline = Date().addingTimeInterval(15)
+      while Date() < deadline && !condition() { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+      XCTAssertTrue(condition(), message)
+      RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+    }
+    func heading() -> UILabel? {
+      host.registry.values.compactMap { $0 as? UILabel }.first { $0.text == "IconButton and AppBar" && $0.window != nil }
+    }
+    func profiles() -> [UIButton] {
+      names.compactMap { name in
+        host.registry.values.compactMap { $0 as? UIButton }.first { $0.accessibilityLabel == name && $0.window != nil }
+      }
+    }
+
+    wait("Public demo content") { heading() != nil && profiles().count == 4 }
+    let label = try XCTUnwrap(heading())
+    var responder: UIResponder? = label
+    while responder != nil && !(responder is UIViewController) { responder = responder?.next }
+    let route = try XCTUnwrap(responder as? UIViewController)
+    let navigation = try XCTUnwrap(route.navigationController)
+    let window = try XCTUnwrap(label.window)
+    let scene = try XCTUnwrap(window.windowScene)
+    let bar = navigation.navigationBar
+    let item = route.navigationItem
+    let items = item.rightBarButtonItems ?? []
+    let buttons = profiles()
+    var ancestor = label.superview
+    while ancestor != nil && !(ancestor is UIScrollView) { ancestor = ancestor?.superview }
+    let scroll = try XCTUnwrap(ancestor as? UIScrollView)
+    let baseFont = label.font.pointSize
+    XCTAssertEqual(items.count, 3)
+
+    func retained(_ phase: String) {
+      XCTAssertTrue(heading() === label, "\(phase): body label retained")
+      XCTAssertTrue(route.navigationController === navigation && navigation.navigationBar === bar, "\(phase): bar retained")
+      XCTAssertTrue(bar.topItem === item && !navigation.isNavigationBarHidden, "\(phase): navigationItem retained")
+      XCTAssertEqual((item.rightBarButtonItems ?? []).map(ObjectIdentifier.init), items.map(ObjectIdentifier.init), "\(phase): bar items retained")
+      XCTAssertEqual(profiles().map(ObjectIdentifier.init), buttons.map(ObjectIdentifier.init), "\(phase): profiles retained")
+      let viewport = scroll.convert(scroll.bounds, to: route.view)
+      XCTAssertLessThanOrEqual(viewport.minY, 0, "\(phase): primary scroll stays full-bleed")
+      XCTAssertEqual(scroll.contentInsetAdjustmentBehavior, .automatic, "\(phase)")
+      XCTAssertEqual(scroll.adjustedContentInset.top, route.view.safeAreaInsets.top, accuracy: 0.5, "\(phase): UIKit inset tracks the safe area")
+      let barBottom = bar.convert(bar.bounds, to: route.view).maxY
+      XCTAssertEqual(route.view.safeAreaInsets.top, barBottom, accuracy: 0.5, "\(phase): safe area ends at the bar")
+      print("MANAGED_ENVIRONMENT \(phase) route=\(route.view.bounds.size) safe=\(route.view.safeAreaInsets.top) bar=\(barBottom) font=\(label.font.pointSize) style=\(bar.traitCollection.userInterfaceStyle.rawValue) text=\(label.textColor.resolvedColor(with: label.traitCollection))")
+      let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+        window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+      }
+      try? image.pngData()?.write(to: directory.appendingPathComponent("ios-\(phase).png"))
+    }
+
+    retained("baseline")
+    // The same quantities the independent UIKit reference logs (MANAGED_REFERENCE).
+    print("MANAGED_COMPARISON safe=\(route.view.safeAreaInsets) bar=\(bar.frame) scroll=\(scroll.frame) " +
+      "observed=\(route.contentScrollView(for: .top) === scroll) adjusted=\(scroll.adjustedContentInset) " +
+      "offset=\(scroll.contentOffset) behavior=\(scroll.contentInsetAdjustmentBehavior.rawValue) items=\(items.count) " +
+      "standard=\(item.standardAppearance == nil ? "nil" : "set") scrollEdge=\(item.scrollEdgeAppearance == nil ? "nil" : "set")")
+
+    window.overrideUserInterfaceStyle = .dark
+    wait("Dark appearance reaches the bar") { bar.traitCollection.userInterfaceStyle == .dark }
+    retained("dark")
+
+    window.traitOverrides.preferredContentSizeCategory = .accessibilityExtraLarge
+    wait("Large content size rescales body text") { (heading()?.font.pointSize ?? 0) > baseFont + 4 }
+    retained("large-text")
+
+    scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { error in
+      XCTFail("Landscape rejected: \(error)")
+    }
+    wait("Landscape route") { route.view.bounds.width > route.view.bounds.height }
+    retained("landscape")
+
+    scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { error in
+      XCTFail("Portrait rejected: \(error)")
+    }
+    wait("Portrait route") { route.view.bounds.width < route.view.bounds.height }
+    window.traitOverrides.remove(UITraitPreferredContentSizeCategory.self)
+    window.overrideUserInterfaceStyle = .unspecified
+    wait("Default text size restored") { abs((heading()?.font.pointSize ?? 0) - baseFont) < 0.5 }
+    retained("restored")
+  }
+
   @MainActor
   func testIconButtonAppBarDirectionInspection() throws {
     let observer = NativeSequenceFrameObserver()
     var sawRTL = false
+    // ADR-0038: the back action's live SF Symbol is the fixed variant for the
+    // bar's direction, chosen in Dart; the item image is never mirrored.
+    var symbols = Set<String>()
+    var symbolMismatches = 0
+    func shows(_ image: UIImage?, _ name: String) -> Bool {
+      guard let image, image.isSymbolImage,
+            let expected = UIImage(systemName: name,
+              withConfiguration: UIImage.SymbolConfiguration(weight: .regular)),
+            expected.size == image.size else { return false }
+      func png(_ symbol: UIImage) -> Data? {
+        UIGraphicsImageRenderer(size: symbol.size).image { _ in
+          symbol.withTintColor(.black).draw(at: .zero)
+        }.pngData()
+      }
+      return png(image) == png(expected)
+    }
     observer.onFrame = {
       let host = NativelyIosHost.shared
       guard let heading = host.registry.values.compactMap({ $0 as? UILabel })
-        .first(where: { $0.text == "IconButton and AppBar" }),
-        let bar = host.registry.values.compactMap({ $0 as? UINavigationBar })
-        .first(where: { $0.topItem?.title == "Native actions" }) else { return }
+        .first(where: { $0.text == "IconButton and AppBar" }) else { return }
+      // The route's navigation controller owns managed chrome; the bar is not
+      // a registry view. Use the same owner as the public-flow observer below.
+      var responder: UIResponder? = heading
+      while responder != nil && !(responder is UIViewController) { responder = responder?.next }
+      guard let bar = (responder as? UIViewController)?.navigationController?.navigationBar,
+            bar.topItem?.title == "Native actions" else { return }
       heading.accessibilityIdentifier = "stage3-inspection"
-      if !sawRTL && bar.semanticContentAttribute == .forceRightToLeft {
+      let rtl = bar.semanticContentAttribute == .forceRightToLeft
+      if let back = bar.topItem?.rightBarButtonItems?.first(where: { $0.accessibilityLabel == "Back action" }) {
+        let expected = rtl ? "arrow.right" : "arrow.left"
+        if shows(back.image, expected) { symbols.insert(expected) } else { symbolMismatches += 1 }
+      }
+      if !sawRTL && rtl {
         sawRTL = true
         print("STAGE3_RTL_NATIVE semantic=\(bar.semanticContentAttribute.rawValue) trait=\(bar.traitCollection.layoutDirection.rawValue) effective=\(bar.effectiveUserInterfaceLayoutDirection.rawValue)")
       }
@@ -472,10 +856,13 @@ final class RunnerTests: XCTestCase {
     observer.start()
     defer { observer.stop() }
     let deadline = Date().addingTimeInterval(45)
-    while Date() < deadline && !sawRTL {
+    while Date() < deadline && !(sawRTL && symbols.count == 2) {
       RunLoop.main.run(until: Date().addingTimeInterval(0.02))
     }
     XCTAssertTrue(sawRTL, "The public Directionality update reaches the retained native bar")
+    print("STAGE3_RTL_SYMBOLS os=\(UIDevice.current.systemVersion) seen=\(symbols.sorted()) mismatches=\(symbolMismatches)")
+    XCTAssertEqual(symbols, ["arrow.left", "arrow.right"], "The back action shows each direction's fixed symbol")
+    XCTAssertEqual(symbolMismatches, 0, "No frame shows the other direction's symbol")
     RunLoop.main.run(until: Date().addingTimeInterval(10))
   }
 
@@ -508,8 +895,12 @@ final class RunnerTests: XCTestCase {
       let labels = host.registry.values.compactMap { $0 as? UILabel }
       guard let heading = labels.first(where: { $0.text == "IconButton and AppBar" }) else { return }
       heading.accessibilityIdentifier = "stage3-inspection"
-      let bars = host.registry.values.compactMap { $0 as? UINavigationBar }
-      guard let rootBar = bars.first(where: { $0.topItem?.title == "Native actions" }) else { return }
+      // Controller-managed chrome (2026-10-13): the route's UINavigationController
+      // owns the bar; it is not a Natively registry view.
+      var responder: UIResponder? = heading
+      while responder != nil && !(responder is UIViewController) { responder = responder?.next }
+      guard let rootBar = (responder as? UIViewController)?.navigationController?.navigationBar,
+            rootBar.topItem?.title == "Native actions" else { return }
       if originalBar == nil { originalBar = rootBar }
       if rootBar !== originalBar { failures += 1 }
       let items = rootBar.topItem?.rightBarButtonItems ?? []
@@ -540,8 +931,10 @@ final class RunnerTests: XCTestCase {
         if !save.isEnabled { disabled = true }
         if save.isSelected { selected = true }
       }
-      if bars.contains(where: { $0 !== rootBar && $0.topItem?.title == "Icon sheet" }) { sheet = true }
-      if sheet && !bars.contains(where: { $0 !== rootBar && $0.topItem?.title == "Icon sheet" }) { restored = true }
+      // A presented sheet has no navigation controller and is bar-less on iOS.
+      let bareSheet = labels.contains { $0.text == "Bare sheet" && $0.window != nil }
+      if bareSheet { sheet = true }
+      if sheet && !bareSheet { restored = true }
       if let counter = labels.first(where: { $0.text?.hasPrefix("Taps:") == true && $0.window != nil }) {
         lastCounter = counter.text ?? ""
       }
@@ -679,8 +1072,12 @@ final class RunnerTests: XCTestCase {
         XCTAssertEqual(button.titleLabel?.numberOfLines, 1)
         XCTAssertEqual(button.clipsToBounds, false)
         if phase.contains(" / icon / ") {
-          XCTAssertEqual(button.image(for: .normal)?.size.width ?? 0, 24, accuracy: 0.01)
-          XCTAssertEqual(button.image(for: .normal)?.size.height ?? 0, 24, accuracy: 0.01)
+          // ADR-0038: the live SF Symbol configured at 24 points, in its own bounds.
+          let symbol = UIImage(systemName: "square.and.arrow.down",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 24, weight: .regular))!
+          XCTAssertEqual(button.image(for: .normal)?.isSymbolImage, true)
+          XCTAssertEqual(button.image(for: .normal)?.size.width ?? 0, symbol.size.width, accuracy: 0.01)
+          XCTAssertEqual(button.image(for: .normal)?.size.height ?? 0, symbol.size.height, accuracy: 0.01)
           button.layoutIfNeeded()
           if let image = button.imageView, let title = button.titleLabel {
             if phase.contains(" / rtl / ") {
@@ -726,7 +1123,7 @@ final class RunnerTests: XCTestCase {
     XCTAssertTrue(disabled && reenabled)
     XCTAssertTrue(contactUpdate)
     XCTAssertLessThan(minimumTitle, 0.8, "Actual public rich title visibly fades during genuine contact")
-    XCTAssertLessThan(minimumImage, 0.8, "Actual bundled glyph participates in native image feedback")
+    XCTAssertLessThan(minimumImage, 0.8, "The live SF Symbol participates in native image feedback")
     XCTAssertEqual(lastCounter, "Native content saves: 5 / long: 2")
     try JSONSerialization.data(withJSONObject: ["frames": frames, "phases": Array(phases),
       "minimumTitle": minimumTitle, "minimumImage": minimumImage, "identityFailures": failures], options: [.sortedKeys])
@@ -5012,6 +5409,186 @@ final class RunnerTests: XCTestCase {
       }
     }
     XCTAssertEqual(result, -3)
+  }
+
+  @available(iOS 16.0, *)
+  func testSheetOwnsChromeDetentsAndReleasesAfterDismissal() throws {
+    try verifySheetChrome(programmaticDismissal: false)
+  }
+
+  @available(iOS 16.0, *)
+  func testSheetChromeProgrammaticDismissal() throws {
+    try verifySheetChrome(programmaticDismissal: true)
+  }
+
+  @available(iOS 16.0, *)
+  func testSheetChromeRestoredAfterPreparationRollback() throws {
+    try verifySheetChrome(programmaticDismissal: false, rollback: true)
+  }
+
+  @available(iOS 16.0, *)
+  private func verifySheetChrome(programmaticDismissal: Bool, rollback: Bool = false) throws {
+    func apply(_ bytes: Data, _ host: NativelyIosHost) -> NativelyWireError {
+      bytes.withUnsafeBytes { host.applyMutations(buffer: $0) }
+    }
+    func wait(_ condition: () -> Bool) {
+      let deadline = Date().addingTimeInterval(10)
+      while !condition() && Date() < deadline {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+      }
+      XCTAssertTrue(condition())
+    }
+    let host = NativelyIosHost()
+    let parent = UIViewController()
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+    let previousKey = scene.windows.first(where: \.isKeyWindow)
+    let window = UIWindow(windowScene: scene)
+    window.rootViewController = parent
+    window.makeKeyAndVisible()
+    host.rootView = parent.view
+    XCTAssertEqual(host.setPresentationController(parent), .ok)
+    let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+    defer { sRetirementEvent = nil; host.reset(); window.isHidden = true; previousKey?.makeKeyAndVisible() }
+
+    var identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+    var generation: UInt64 = 0
+    var tags: [UInt8] = []
+    var root: UInt64 = 10
+    var presentation: UInt64 = 1
+    var installed = false
+    var withholdReady = false
+    host.eventDispatcher = retirementEventDispatcher
+    sRetirementEvent = { name, bytes in
+      if name == "navigation" {
+        tags.append(bytes[2])
+        if bytes[2] == 2 {
+          generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) }
+        }
+      } else if name == "__natively_runtime_frame__" {
+        if !installed {
+          installed = true
+          XCTAssertEqual(apply(self.buildBatchBuffer(commands: [
+            .createNode(id: root + 1, viewType: "AppBar"), .insertChild(parentId: root, childId: root + 1, index: 0)
+          ]), host), .ok)
+        }
+        if generation > 1 && !tags.contains(4) && !withholdReady {
+          XCTAssertEqual(apply(self.buildBatchBuffer(commands: [
+            .navigation(NativelyNavigationCommand(action: 2, identity: identity,
+              presentation: presentation, generation: generation)),
+            .navigation(NativelyNavigationCommand(action: 3, identity: identity))
+          ]), host), .ok)
+        }
+      }
+    }
+    for index in 0..<2 {
+      root = UInt64((index + 1) * 10)
+      presentation = UInt64(index + 1)
+      identity = NativelyNavigationIdentity(epoch: 1, navigator: 9,
+        transaction: UInt64(index * 2 + 1), revision: UInt64(index))
+      tags = []; generation = 0; installed = false
+      let route = NativelyNavigationPresentation(lifetime: presentation, presentation: presentation,
+        root: root, presenter: index == 0 ? 0 : 1, kind: index == 0 ? 0 : 2)
+      XCTAssertEqual(apply(buildBatchBuffer(commands: [.createNode(id: root, viewType: "UIView"), .navigation(NativelyNavigationCommand(action: 1,
+        identity: identity, edits: [NativelyNavigationEdit(kind: 1, index: UInt32(index), incoming: route)]))]), host), .ok)
+      wait { tags.contains(4) || tags.contains(6) }
+      XCTAssertFalse(tags.contains(6))
+      XCTAssertEqual(apply(buildBatchBuffer(commands: [.navigation(NativelyNavigationCommand(action: 4,
+        identity: identity, outcome: 0, actualRevision: UInt64(index + 1)))]), host), .ok)
+    }
+
+    let page = try XCTUnwrap(owner.controller.topViewController)
+    let sheet = try XCTUnwrap(page.presentedViewController as? UINavigationController)
+    let content = try XCTUnwrap(sheet.topViewController)
+    let presentationController = try XCTUnwrap(sheet.sheetPresentationController)
+    XCTAssertEqual(presentationController.detents.map(\.identifier), [.medium, .large])
+    XCTAssertFalse(sheet.isModalInPresentation)
+    XCTAssertTrue(presentationController.delegate === owner)
+    XCTAssertFalse(sheet.isNavigationBarHidden)
+    XCTAssertTrue(host.nativeAppBar(21) === content.navigationItem)
+    XCTAssertTrue(host.nativeAppBar(11) === page.navigationItem)
+    XCTAssertFalse(content.navigationItem === page.navigationItem)
+    XCTAssertGreaterThan(content.view.safeAreaInsets.top, 0)
+    XCTAssertEqual(content.view.safeAreaInsets.top,
+      sheet.navigationBar.convert(sheet.navigationBar.bounds, to: content.view).maxY,
+      accuracy: 0.5)
+    XCTAssertTrue(host.registry[20]?.superview === content.view)
+
+    let mediumHeight = content.view.bounds.height
+    presentationController.selectedDetentIdentifier = .large
+    sheet.view.setNeedsLayout()
+    sheet.view.layoutIfNeeded()
+    wait { content.view.bounds.height > mediumHeight }
+    XCTAssertTrue(host.nativeAppBar(21) === content.navigationItem)
+    XCTAssertGreaterThan(content.view.safeAreaInsets.top, 0)
+    XCTAssertEqual(content.view.safeAreaInsets.top,
+      sheet.navigationBar.convert(sheet.navigationBar.bounds, to: content.view).maxY,
+      accuracy: 0.5)
+
+    // Chrome updates use the existing shell, never the presenter's bar.
+    owner.configureAppBars([10: 11], directions: [:])
+    XCTAssertTrue(sheet.isNavigationBarHidden)
+    XCTAssertFalse(owner.controller.isNavigationBarHidden)
+    owner.configureAppBars([10: 11, 20: 21], directions: [:])
+    XCTAssertFalse(sheet.isNavigationBarHidden)
+    XCTAssertTrue(page.presentedViewController === sheet)
+
+    if rollback {
+      // Withhold contentReady for the replacement sheet. UIKit's appearance
+      // callback must restore the existing presentation, including its bar.
+      withholdReady = true
+      identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 5, revision: 2)
+      root = 30; presentation = 3; installed = false; generation = 0; tags = []
+      let incoming = NativelyNavigationPresentation(lifetime: 3, presentation: 3,
+        root: 30, presenter: 1, kind: 2)
+      XCTAssertEqual(apply(buildBatchBuffer(commands: [
+        .createNode(id: 30, viewType: "UIView"),
+        .navigation(NativelyNavigationCommand(action: 1, identity: identity, edits: [
+          NativelyNavigationEdit(kind: 0, index: 1, lifetime: 2, oldPresentation: 2),
+          NativelyNavigationEdit(kind: 1, index: 1, incoming: incoming)
+        ]))
+      ]), host), .ok)
+      wait { tags.contains(4) || tags.contains(6) }
+      XCTAssertFalse(tags.contains(6))
+      XCTAssertEqual(apply(buildBatchBuffer(commands: [
+        .navigation(NativelyNavigationCommand(action: 4, identity: identity,
+          outcome: 2, actualRevision: 2))
+      ]), host), .ok)
+      XCTAssertTrue(page.presentedViewController === sheet)
+      XCTAssertTrue(host.nativeAppBar(21) === content.navigationItem)
+      XCTAssertFalse(sheet.isNavigationBarHidden)
+      XCTAssertEqual(owner.ownedRoots, [10, 20])
+      XCTAssertNil(host.registry[30]?.window)
+      return
+    }
+
+    // Check both the Dart-command path and UIKit-owned dismissal callbacks.
+    tags = []
+    if programmaticDismissal {
+      identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 5, revision: 2)
+      XCTAssertEqual(apply(buildBatchBuffer(commands: [
+        .navigation(NativelyNavigationCommand(action: 1, identity: identity,
+          edits: [NativelyNavigationEdit(kind: 0, index: 1, lifetime: 2, oldPresentation: 2)]))
+      ]), host), .ok)
+      XCTAssertEqual(apply(buildBatchBuffer(commands: [
+        .navigation(NativelyNavigationCommand(action: 3, identity: identity))
+      ]), host), .ok)
+      wait { tags.contains(4) }
+    } else {
+      owner.presentationControllerWillDismiss(presentationController)
+      XCTAssertTrue(tags.contains(3))
+      var dismissed = false
+      sheet.dismiss(animated: false) { dismissed = true }
+      wait { dismissed }
+      owner.presentationControllerDidDismiss(presentationController)
+      identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 2, revision: 2)
+    }
+    XCTAssertEqual(tags.filter { $0 == 4 }.count, 1)
+    XCTAssertEqual(apply(buildBatchBuffer(commands: [.navigation(NativelyNavigationCommand(action: 4,
+      identity: identity,
+      outcome: 0, actualRevision: 3))]), host), .ok)
+    XCTAssertNil(page.presentedViewController)
+    XCTAssertEqual(owner.ownedRoots, [10])
+    XCTAssertFalse(owner.controller.isNavigationBarHidden)
   }
 
   func testScopedRetirementDismissesCommittedModalInScene() throws {

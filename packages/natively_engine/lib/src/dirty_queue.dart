@@ -40,6 +40,14 @@ class ProductionDirtyQueue implements ElementScheduler {
   int _transactionRebuilds = 0;
   Element? _scopeRoot;
   bool _escapedScope = false;
+  final Set<Element> _failed = {};
+  bool _retainingFailure = false;
+
+  /// Retained failures block publication, but do not constitute runnable work.
+  bool get hasUnresolvedBuildFailure {
+    _failed.removeWhere((element) => !element.isActive || !element.buildFailed);
+    return _failed.isNotEmpty;
+  }
 
   int get transactionRebuilds => _transactionRebuilds;
 
@@ -74,6 +82,13 @@ class ProductionDirtyQueue implements ElementScheduler {
     return _scheduled.isNotEmpty;
   }
 
+  /// Admission only; does not drain unrelated framework work.
+  bool workIsConfinedTo(Element scope) {
+    hasLiveScheduledWork;
+    return !_isFlushing &&
+        _scheduled.keys.every((element) => element.isActiveDescendantOf(scope));
+  }
+
   @override
   void runLayoutConfiguration(Element scopeRoot, void Function() configure) {
     if (!_layoutConfigurationAllowed || _isFlushing) {
@@ -90,12 +105,22 @@ class ProductionDirtyQueue implements ElementScheduler {
     _scopeRoot = scopeRoot;
     _escapedScope = false;
     _isFlushing = true;
+    var configurationCompleted = false;
     try {
       configure();
+      configurationCompleted = true;
       _drain();
     } catch (_) {
-      scopeRoot.scheduleDirtyDescendantsForRetry();
-      onWorkScheduled?.call();
+      if (!configurationCompleted || scopeRoot.hasFailedBuildInSubtree) {
+        scopeRoot.retainBuildFailure();
+        _failed.add(scopeRoot);
+      }
+      _retainingFailure = true;
+      try {
+        scopeRoot.scheduleDirtyDescendantsForRetry();
+      } finally {
+        _retainingFailure = false;
+      }
       rethrow;
     } finally {
       _isFlushing = false;
@@ -110,7 +135,31 @@ class ProductionDirtyQueue implements ElementScheduler {
 
   @override
   void scheduleBuildFor(Element element) {
-    if (_scheduled.containsKey(element)) return;
+    var recoveredFailure = false;
+    if (!_retainingFailure) {
+      final affected = _failed
+          .where(
+            (failed) =>
+                element.isActiveDescendantOf(failed) ||
+                failed.isActiveDescendantOf(element),
+          )
+          .toList();
+      recoveredFailure = affected.isNotEmpty;
+      _retainingFailure = true;
+      try {
+        for (final failed in affected) {
+          _failed.remove(failed);
+          failed.permitBuildRecovery();
+          failed.scheduleDirtyDescendantsForRetry();
+        }
+      } finally {
+        _retainingFailure = false;
+      }
+    }
+    if (_scheduled.containsKey(element)) {
+      if (recoveredFailure) onWorkScheduled?.call();
+      return;
+    }
     final record = _ScheduledElement(
       depth: element.depth,
       sequence: _nextSequence++,
@@ -123,7 +172,9 @@ class ProductionDirtyQueue implements ElementScheduler {
         !element.isActiveDescendantOf(scope)) {
       _escapedScope = true;
     }
-    if (scope == null || _escapedScope) onWorkScheduled?.call();
+    if (!_retainingFailure && (scope == null || _escapedScope)) {
+      onWorkScheduled?.call();
+    }
   }
 
   /// Re-buckets an already-scheduled element after framework-owned reparenting.
@@ -199,22 +250,27 @@ class ProductionDirtyQueue implements ElementScheduler {
       _removeFromBucket(record.depth, record.sequence);
       _scheduled.remove(element);
       if (!element.isActive || !element.dirty) continue;
+      if (element.buildFailed) {
+        _failed.add(element);
+        continue;
+      }
+      if (_failed.any(
+        (failed) => failed.buildFailed && element.isActiveDescendantOf(failed),
+      )) {
+        // Direct child updates can enqueue work before their ancestor throws.
+        // Retain its dirty flag, but do not retry part of that failed build.
+        continue;
+      }
 
       _transactionRebuilds++;
       try {
         element.rebuild();
       } catch (_) {
+        element.retainBuildFailure();
+        _failed.add(element);
         final replacement = _scheduled.remove(element);
         if (replacement != null) {
           _removeFromBucket(replacement.depth, replacement.sequence);
-        }
-        if (element.isActive && element.dirty) {
-          final restored = _ScheduledElement(
-            depth: element.depth,
-            sequence: record.sequence,
-          );
-          _scheduled[element] = restored;
-          _bucket(restored.depth)[restored.sequence] = element;
         }
         rethrow;
       }
@@ -227,6 +283,7 @@ class ProductionDirtyQueue implements ElementScheduler {
   void clear() {
     _depthBuckets.clear();
     _scheduled.clear();
+    _failed.clear();
   }
 
   SplayTreeMap<int, Element> _bucket(int depth) =>

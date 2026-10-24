@@ -55,6 +55,14 @@ final class NativelyConfiguredButton: UIButton {
 ///
 /// Conforms to docs/FFI_ABI.md and ADR-0012.
 public enum NativelyMeasurementHost {
+    // One ceiling for the advertised content wire protocol, property admission,
+    // and wire dispatch. Feature-specific minimum versions remain independent.
+    static let contentButtonMeasurementABIVersion: UInt32 = 10
+    static var contentButtonMappingVersion: Int64 {
+        Int64(contentButtonMeasurementABIVersion - 2)
+    }
+
+
     #if canImport(UIKit)
     /// Value inputs shared by detached fitting and configured live controls.
     /// Bounds describe the outer native leaf, never a Natively child layout.
@@ -81,8 +89,19 @@ public enum NativelyMeasurementHost {
         var attributedTitle: NativelyAttributedText? = nil
         var iconTag: UInt8 = 0
         var iconSelector: String = ""
+        /// ADR-0038 tag 3: the direction-resolved SF Symbol name and its weight.
+        var iconSymbol: String = ""
+        var iconSymbolWeight: UInt16 = 0
         var iconCodePoint: UInt32 = 0
         var iconSize: Double = 0
+        var iosControlSize: UInt8 = 0
+        var iosAppearance: UInt8 = 0
+        var iosCornerStyle: UInt8 = 0
+        var iosNativeStyle = false
+        var foregroundStates: [String: UIColor] = [:]
+        var backgroundStates: [String: UIColor] = [:]
+        var borderWidthSpecified = false
+        var cornerRadiusSpecified = false
         var iconGap: Double = 0
         var iconPlacement: UInt8 = 0
         var iconMirror: Bool = false
@@ -164,24 +183,60 @@ public enum NativelyMeasurementHost {
         else { button.accessibilityTraits.insert(.notEnabled) }
     }
 
-    private static func configureIconButton(_ button: UIButton, input: ButtonConfiguration) {
+    private static func iconConfiguration(_ input: ButtonConfiguration) -> UIButton.Configuration {
         var configuration: UIButton.Configuration
         if #available(iOS 26.0, *) {
             switch input.profile {
             case 2: configuration = .prominentGlass()
-            case 4: configuration = .clearGlass()
             default: configuration = .glass()
             }
         } else {
             switch input.profile {
             case 2: configuration = .filled()
-            case 3: configuration = .tinted()
             default: configuration = .plain()
             }
         }
+        switch input.iosAppearance {
+        case 1: configuration = .plain()
+        case 2: configuration = .gray()
+        case 3: configuration = .tinted()
+        case 4: configuration = .filled()
+        case 5: configuration = .borderless()
+        case 6: configuration = .bordered()
+        case 7: configuration = .borderedTinted()
+        case 8: configuration = .borderedProminent()
+        case 9...12:
+            if #available(iOS 26.0, *) {
+                switch input.iosAppearance {
+                case 9: configuration = .glass()
+                case 10: configuration = .prominentGlass()
+                case 11: configuration = .clearGlass()
+                default: configuration = .prominentClearGlass()
+                }
+            }
+        default: break
+        }
+        switch input.iosCornerStyle {
+        case 1: configuration.cornerStyle = .fixed
+        case 2: configuration.cornerStyle = .dynamic
+        case 3: configuration.cornerStyle = .small
+        case 4: configuration.cornerStyle = .medium
+        case 5: configuration.cornerStyle = .large
+        case 6: configuration.cornerStyle = .capsule
+        default: break
+        }
+        switch input.iosControlSize {
+        case 1: configuration.buttonSize = .mini
+        case 2: configuration.buttonSize = .small
+        case 3: configuration.buttonSize = .medium
+        case 4: configuration.buttonSize = .large
+        default: break
+        }
         configuration.image = input.iconImage
         configuration.baseForegroundColor = input.iconColor ?? input.foreground
-        if let background = buttonBackground(input.background, overlay: input.overlay) {
+        if input.iosNativeStyle {
+            configuration.baseBackgroundColor = input.background
+        } else if let background = buttonBackground(input.background, overlay: input.overlay) {
             configuration.background.backgroundColor = background
         }
         if let padding = input.padding {
@@ -189,13 +244,46 @@ public enum NativelyMeasurementHost {
                 top: padding.top, leading: input.direction == 0 ? padding.right : padding.left,
                 bottom: padding.bottom, trailing: input.direction == 0 ? padding.left : padding.right)
         }
-        if input.borderWidth > 0 || input.profile == 4 {
-            configuration.background.strokeWidth = input.borderWidth > 0 ? input.borderWidth : 1
-            configuration.background.strokeColor = input.borderColor ?? .separator
+        if input.borderWidth > 0 || (input.iosNativeStyle && input.borderWidthSpecified) {
+            configuration.background.strokeWidth = input.borderWidth
+            if let color = input.borderColor { configuration.background.strokeColor = color }
+            else if !input.iosNativeStyle { configuration.background.strokeColor = .separator }
         }
-        if input.shape == 1 { configuration.background.cornerRadius = CGFloat(input.cornerRadius) }
+        if input.shape == 1 || input.cornerRadiusSpecified {
+            configuration.background.cornerRadius = CGFloat(input.cornerRadius)
+        }
         if input.shape == 2 { configuration.cornerStyle = .capsule }
-        button.configuration = configuration
+        return configuration
+    }
+
+    // UIKit invokes this handler for its own transient states. The immutable base
+    // prevents one state's overrides from becoming another state's defaults.
+    private static func installStateColors(_ button: UIButton, input: ButtonConfiguration) {
+        let base = iconConfiguration(input)
+        guard !input.foregroundStates.isEmpty || !input.backgroundStates.isEmpty else {
+            button.configurationUpdateHandler = nil
+            if button.configuration != base { button.configuration = base }
+            return
+        }
+        button.configurationUpdateHandler = { control in
+            func color(_ palette: [String: UIColor]) -> UIColor? {
+                if !control.isEnabled, let value = palette["Disabled"] { return value }
+                if control.isHighlighted, let value = palette["Highlighted"] { return value }
+                if control.isSelected, let value = palette["Selected"] { return value }
+                if control.isFocused, let value = palette["Focused"] { return value }
+                return nil
+            }
+            var configuration = base
+            configuration.baseForegroundColor = color(input.foregroundStates) ?? base.baseForegroundColor
+            configuration.baseBackgroundColor = color(input.backgroundStates) ?? base.baseBackgroundColor
+            if control.configuration != configuration { control.configuration = configuration }
+        }
+        button.configurationUpdateHandler?(button)
+    }
+
+    private static func configureIconButton(_ button: UIButton, input: ButtonConfiguration) {
+        button.isSelected = input.selected
+        installStateColors(button, input: input)
         button.contentHorizontalAlignment = input.alignment == 1 ? .left : input.alignment == 2 ? .right : .center
         button.contentVerticalAlignment = input.verticalAlignment < 0 ? .top : input.verticalAlignment > 0 ? .bottom : .center
         button.clipsToBounds = input.clips
@@ -237,8 +325,8 @@ public enum NativelyMeasurementHost {
     ) {
         if input.family == 2 {
             if button.isEnabled != template.isEnabled { button.isEnabled = template.isEnabled }
-            if button.configuration != template.configuration { button.configuration = template.configuration }
             if button.isSelected != input.selected { button.isSelected = input.selected }
+            installStateColors(button, input: input)
             if button.contentHorizontalAlignment != template.contentHorizontalAlignment {
                 button.contentHorizontalAlignment = template.contentHorizontalAlignment
             }
@@ -351,10 +439,10 @@ public enum NativelyMeasurementHost {
         let profile = try integer("buttonStyle")
         let mapping = try integer("buttonMappingVersion")
         guard (family == 1 && profile == 1) ||
-              (family == 2 && (1...4).contains(profile) && mapping == 3)
+              (family == 2 && (1...4).contains(profile) && mapping >= 3)
         else { throw ButtonFittingError.configuration }
         guard
-              [1, 2, 3].contains(try integer("buttonMappingVersion")), try integer("buttonMetricContext") == Int64(context.serial),
+              (1...contentButtonMappingVersion).contains(mapping), try integer("buttonMetricContext") == Int64(context.serial),
               try number("buttonDensity") == context.density,
               try string("buttonResourceIdentity") == context.resource,
               try string("buttonLocale") == context.locale,
@@ -382,6 +470,38 @@ public enum NativelyMeasurementHost {
         input.family = UInt16(family)
         input.profile = UInt16(profile)
         if case .boolValue(let selected)? = properties["buttonSelected"] { input.selected = selected }
+        if let value = properties["buttonIOSControlSize"] {
+            guard case .intValue(let size) = value, (1...4).contains(size), family == 2, mapping >= 6 else {
+                throw ButtonFittingError.configuration
+            }
+            input.iosControlSize = UInt8(size)
+        }
+        let styleNames = ["buttonIOSAppearance", "buttonIOSCornerStyle", "buttonIOSNativeStyle"] +
+            ["Foreground", "Background"].flatMap { group in
+                ["Disabled", "Highlighted", "Selected", "Focused"].map { "buttonIOS\(group)\($0)" }
+            }
+        if styleNames.contains(where: { properties[$0] != nil }) {
+            guard family == 2, mapping >= 7 else { throw ButtonFittingError.configuration }
+        }
+        if properties["buttonIOSAppearance"] != nil {
+            let value = try integer("buttonIOSAppearance")
+            guard (1...12).contains(value) else { throw ButtonFittingError.configuration }
+            input.iosAppearance = UInt8(value)
+        }
+        if properties["buttonIOSCornerStyle"] != nil {
+            let value = try integer("buttonIOSCornerStyle")
+            guard (1...6).contains(value) else { throw ButtonFittingError.configuration }
+            input.iosCornerStyle = UInt8(value)
+        }
+        if case .boolValue(let value)? = properties["buttonIOSNativeStyle"] { input.iosNativeStyle = value }
+        for state in ["Disabled", "Highlighted", "Selected", "Focused"] {
+            if case .colorValue(let value)? = properties["buttonIOSForeground\(state)"] {
+                input.foregroundStates[state] = NativelyTextStyleResolver.resolveColor(value)
+            }
+            if case .colorValue(let value)? = properties["buttonIOSBackground\(state)"] {
+                input.backgroundStates[state] = NativelyTextStyleResolver.resolveColor(value)
+            }
+        }
         if family == 2 && !title.isEmpty { throw ButtonFittingError.configuration }
         if properties["buttonFontFamily"] != nil { input.fontFamily = try string("buttonFontFamily") }
         if properties["semanticsLabel"] != nil { input.semanticsLabel = try string("semanticsLabel") }
@@ -416,18 +536,21 @@ public enum NativelyMeasurementHost {
             guard case .intValue(let serial) = value, serial >= 0, case .boolValue? = properties["buttonFocusTarget"] else { throw ButtonFittingError.configuration }
         }
         if let value = properties["buttonAttributedTitle"] {
-            guard try integer("buttonMappingVersion") == 3,
+            guard try integer("buttonMappingVersion") >= 3,
                   case .attributedText(let content) = value, content.text == title,
                   !content.runs.isEmpty || title.isEmpty else { throw ButtonFittingError.configuration }
             input.attributedTitle = content
         }
         if properties["buttonIconTag"] != nil {
-            guard try integer("buttonMappingVersion") == 3 else { throw ButtonFittingError.configuration }
+            let mapping = try integer("buttonMappingVersion")
+            guard (3...contentButtonMappingVersion).contains(mapping) else { throw ButtonFittingError.configuration }
             let tag = try integer("buttonIconTag")
             let scalar = try integer("buttonIconCodePoint")
             let placement = try integer("buttonIconPlacement")
             let weight = try integer("buttonIconFontWeight")
-            guard (1...2).contains(tag), (0...1).contains(placement),
+            // ADR-0038: iOS icons are SF Symbols (3/4) or an empty square (2); no
+            // icon font (1) is rendered on iOS.
+            guard (2...4).contains(tag), (0...1).contains(placement),
                   scalar >= 0 && scalar <= 0x10ffff,
                   case .boolValue(let mirror)? = properties["buttonIconMirror"],
                   case .doubleValue(let gap)? = properties["buttonIconGap"], gap.isFinite, gap >= 0, gap <= 4096
@@ -441,9 +564,12 @@ public enum NativelyMeasurementHost {
             input.iconSize = size
             input.iconGap = gap
             guard input.iconSize <= 4096 else { throw ButtonFittingError.configuration }
-            if tag == 1 {
-                guard let face = try JSONSerialization.jsonObject(with: Data(input.iconSelector.utf8)) as? [Any],
-                      face.count == 4, face[2] as? Int == Int(weight) else { throw ButtonFittingError.configuration }
+            if tag >= 3 {
+                // A system symbol is a distinct resource kind, never a font glyph.
+                guard mapping >= 4, tag != 4 || (mapping >= 5 && size == 0), input.iconSelector.isEmpty, scalar == 0, !mirror,
+                      (100...900).contains(weight), weight % 100 == 0 else { throw ButtonFittingError.configuration }
+                input.iconSymbol = try string("buttonIconSymbol")
+                input.iconSymbolWeight = UInt16(weight)
             } else {
                 guard input.iconSelector.isEmpty, weight == 0, scalar == 0, !mirror else { throw ButtonFittingError.configuration }
             }
@@ -452,6 +578,7 @@ public enum NativelyMeasurementHost {
         if case .doubleValue(let width)? = properties["buttonBorderWidth"] {
             guard width.isFinite, width >= 0 else { throw ButtonFittingError.configuration }
             input.borderWidth = width
+            input.borderWidthSpecified = true
         }
         if case .colorValue(let argb)? = properties["buttonBorderColor"] { input.borderColor = NativelyTextStyleResolver.resolveColor(argb) }
         if properties["buttonShape"] != nil {
@@ -460,8 +587,9 @@ public enum NativelyMeasurementHost {
             input.shape = Int(shape)
         }
         if case .doubleValue(let radius)? = properties["buttonCornerRadius"] {
-            guard radius.isFinite, radius >= 0, input.shape == 1 else { throw ButtonFittingError.configuration }
+            guard radius.isFinite, radius >= 0, input.shape == 1 || (input.iosNativeStyle && (1...2).contains(input.iosCornerStyle)) else { throw ButtonFittingError.configuration }
             input.cornerRadius = radius
+            input.cornerRadiusSpecified = true
         }
         if case .boolValue(let clips)? = properties["buttonClip"] { input.clips = clips }
         if case .boolValue(let role)? = properties["buttonSemanticRole"] { input.semanticRole = role }
@@ -470,9 +598,13 @@ public enum NativelyMeasurementHost {
 
     private static func prepareButtonContent(_ input: ButtonConfiguration) throws -> ButtonConfiguration {
         var prepared = input
-        if input.iconTag == 1 {
-            prepared.iconImage = try NativelyTextStyleResolver.bundledGlyph(selector: input.iconSelector,
-                codePoint: input.iconCodePoint, size: input.iconSize, mirrored: input.iconMirror)
+        if input.iosAppearance >= 9 {
+            guard #available(iOS 26.0, *) else { throw ButtonFittingError.configuration }
+        }
+        guard input.iconTag != 1 else { throw ButtonFittingError.configuration }
+        if input.iconTag >= 3 {
+            prepared.iconImage = try NativelyTextStyleResolver.systemSymbol(name: input.iconSymbol,
+                size: input.iconTag == 4 ? nil : input.iconSize, weight: input.iconSymbolWeight)
         } else if input.iconTag == 2 {
             prepared.iconImage = input.iconSize == 0 ? UIImage() : UIGraphicsImageRenderer(size: CGSize(width: input.iconSize, height: input.iconSize)).image { _ in }
         }
@@ -481,13 +613,14 @@ public enum NativelyMeasurementHost {
 
     static let barItemProperties: Set<String> = [
         "buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconFontWeight",
-        "buttonIconSize", "buttonIconMirror", "buttonIconColor", "textColor", "enabled",
-        "buttonSelected", "semanticsLabel", "textDirection"
+        "buttonIconSymbol", "buttonIconSize", "buttonIconMirror", "buttonIconColor", "textColor", "enabled",
+        "buttonSelected", "semanticsLabel", "textDirection", "buttonIOSBarSharesBackground",
+        "buttonIOSBarProminent"
     ]
 
     static func barItemConfiguration(_ properties: [String: NativelyValue]) throws -> ButtonConfiguration {
         guard properties.keys.allSatisfy({ barItemProperties.contains($0) }),
-              case .intValue(let tag)? = properties["buttonIconTag"], (1...2).contains(tag),
+              case .intValue(let tag)? = properties["buttonIconTag"], (2...4).contains(tag),
               case .stringValue(let selector)? = properties["buttonIconSelector"],
               case .intValue(let scalar)? = properties["buttonIconCodePoint"], (0...0x10ffff).contains(scalar),
               case .intValue(let weight)? = properties["buttonIconFontWeight"],
@@ -496,13 +629,18 @@ public enum NativelyMeasurementHost {
               case .boolValue? = properties["enabled"], case .boolValue? = properties["buttonSelected"],
               case .intValue(let direction)? = properties["textDirection"], (0...1).contains(direction)
         else { throw ButtonFittingError.configuration }
-        if tag == 1 {
-            guard let face = try JSONSerialization.jsonObject(with: Data(selector.utf8)) as? [Any],
-                  face.count == 4, face[2] as? Int == Int(weight) else { throw ButtonFittingError.configuration }
+        var symbol = ""
+        if tag >= 3 {
+            guard tag != 4 || size == 0, selector.isEmpty, scalar == 0, !mirror, (100...900).contains(weight), weight % 100 == 0,
+                  case .stringValue(let name)? = properties["buttonIconSymbol"], !name.isEmpty
+            else { throw ButtonFittingError.configuration }
+            symbol = name
         } else if !selector.isEmpty || weight != 0 || scalar != 0 || mirror {
             throw ButtonFittingError.configuration
         }
         var input = ButtonConfiguration(title: "", direction: UInt8(direction))
+        input.iconSymbol = symbol
+        input.iconSymbolWeight = tag >= 3 ? UInt16(weight) : 0
         input.iconTag = UInt8(tag)
         input.iconSelector = selector
         input.iconCodePoint = UInt32(scalar)
@@ -517,26 +655,33 @@ public enum NativelyMeasurementHost {
     }
 
     static func validButtonProperty(_ name: String, _ value: NativelyValue) -> Bool {
-        let known = ["title", "semanticsLabel", "buttonFontFamily", "buttonResourceIdentity", "buttonLocale",
-            "buttonFamily", "buttonStyle", "buttonMappingVersion", "buttonMetricContext", "buttonFontWeight",
+        if ["Foreground", "Background"].contains(where: { group in
+            ["Disabled", "Highlighted", "Selected", "Focused"].contains { name == "buttonIOS\(group)\($0)" }
+        }) {
+            if case .nullValue = value { return true }
+            if case .colorValue = value { return true }
+            return false
+        }
+        let known = ["buttonIOSNativeStyle", "buttonIOSAppearance", "buttonIOSCornerStyle", "title", "semanticsLabel", "buttonFontFamily", "buttonResourceIdentity", "buttonLocale",
+            "buttonIOSControlSize", "buttonFamily", "buttonStyle", "buttonMappingVersion", "buttonMetricContext", "buttonFontWeight",
             "buttonFontStyle", "textDirection", "buttonAlignment", "buttonLinePolicy", "buttonBrightness",
             "buttonDensity", "buttonFontSize", "buttonTextScale", "textColor", "enabled",
             "buttonPaddingMode", "buttonPaddingLeft", "buttonPaddingTop", "buttonPaddingRight", "buttonPaddingBottom",
-            "buttonResolvedForeground", "buttonBackground", "buttonOverlay", "buttonVerticalAlignment", "buttonFocusRequest", "buttonFocusTarget", "buttonCanRequestFocus", "buttonAttributedTitle", "buttonIconTag", "buttonIconSelector", "buttonIconCodePoint",
+            "buttonResolvedForeground", "buttonBackground", "buttonOverlay", "buttonVerticalAlignment", "buttonFocusRequest", "buttonFocusTarget", "buttonCanRequestFocus", "buttonAttributedTitle", "buttonIconTag", "buttonIconSelector", "buttonIconSymbol", "buttonIconCodePoint",
             "buttonIconFontWeight", "buttonIconSize", "buttonIconGap", "buttonIconPlacement", "buttonIconMirror", "buttonIconColor",
             "buttonBorderWidth", "buttonBorderColor", "buttonShape", "buttonCornerRadius", "buttonClip", "buttonSemanticRole", "buttonEnableFeedback", "buttonSelected", "buttonSelectable"]
         guard known.contains(name) else { return false }
         if case .nullValue = value { return true }
         switch name {
-        case "title", "semanticsLabel", "buttonFontFamily", "buttonResourceIdentity", "buttonLocale", "buttonIconSelector":
+        case "title", "semanticsLabel", "buttonFontFamily", "buttonResourceIdentity", "buttonLocale", "buttonIconSelector", "buttonIconSymbol":
             if case .stringValue = value { return true }
-        case "buttonFamily", "buttonStyle", "buttonMappingVersion", "buttonMetricContext", "buttonFontWeight",
+        case "buttonIOSAppearance", "buttonIOSCornerStyle", "buttonIOSControlSize", "buttonFamily", "buttonStyle", "buttonMappingVersion", "buttonMetricContext", "buttonFontWeight",
              "buttonFontStyle", "textDirection", "buttonAlignment", "buttonLinePolicy", "buttonBrightness", "buttonPaddingMode", "buttonFocusRequest", "buttonIconTag", "buttonIconCodePoint", "buttonIconFontWeight", "buttonIconPlacement", "buttonShape":
             if case .intValue = value { return true }
         case "buttonDensity", "buttonFontSize", "buttonTextScale", "buttonPaddingLeft", "buttonPaddingTop", "buttonPaddingRight", "buttonPaddingBottom", "buttonVerticalAlignment", "buttonIconSize", "buttonIconGap", "buttonBorderWidth", "buttonCornerRadius":
             if case .doubleValue = value { return true }
         case "textColor", "buttonBackground", "buttonOverlay", "buttonIconColor", "buttonBorderColor": if case .colorValue = value { return true }
-        case "enabled", "buttonResolvedForeground", "buttonFocusTarget", "buttonCanRequestFocus", "buttonIconMirror", "buttonClip", "buttonSemanticRole", "buttonEnableFeedback", "buttonSelected", "buttonSelectable": if case .boolValue = value { return true }
+        case "buttonIOSNativeStyle", "enabled", "buttonResolvedForeground", "buttonFocusTarget", "buttonCanRequestFocus", "buttonIconMirror", "buttonClip", "buttonSemanticRole", "buttonEnableFeedback", "buttonSelected", "buttonSelectable": if case .boolValue = value { return true }
         case "buttonAttributedTitle": if case .attributedText = value { return true }
         default: return false
         }
@@ -617,8 +762,9 @@ public enum NativelyMeasurementHost {
         guard let root = NativelyIosHost.shared.rootView else { throw ButtonWireError(code: -19) }
         let density = Double(root.window?.screen.scale ?? UIScreen.main.scale)
         let locale = Locale.current.identifier
+        let os = ProcessInfo.processInfo.operatingSystemVersion
         let resource =
-            "UIKit/\(ProcessInfo.processInfo.operatingSystemVersionString)/TextButton/system-default/map3/fonts/\(try NativelyTextStyleResolver.bundledFontIdentity())"
+            "UIKit/\(os.majorVersion).\(os.minorVersion).\(os.patchVersion)/TextButton/system-default/map3/fonts/\(try NativelyTextStyleResolver.bundledFontIdentity())"
         guard density.isFinite, density > 0, !locale.isEmpty,
               locale.utf8.count <= 65535, resource.utf8.count <= 65535 else {
             throw ButtonWireError(code: -19)
@@ -675,8 +821,9 @@ public enum NativelyMeasurementHost {
     }
 
     // v5 extends the existing record reader; no separate content protocol.
+    // v6 (ADR-0038) admits icon tag 3, a system symbol named by the resource field.
     private static func readButtonContent(_ reader: inout ButtonWireReader,
-        input: inout ButtonConfiguration) throws -> Bool {
+        input: inout ButtonConfiguration, version: UInt32) throws -> Bool {
         let mode = try reader.u8()
         input.iconTag = try reader.u8()
         input.iconPlacement = try reader.u8()
@@ -701,7 +848,7 @@ public enum NativelyMeasurementHost {
         input.iconMirror = mirror == 1
         reader.offset += selectorLength
         let runEnd = reader.offset + runsLength
-        var valid = mode <= 1 && input.iconTag <= 2 && input.iconPlacement <= 1 && mirror <= 1 && reserved == 0 && reserved2 == 0
+        var valid = mode <= 1 && input.iconTag <= (version >= 7 ? 4 : version >= 6 ? 3 : 2) && input.iconPlacement <= 1 && mirror <= 1 && reserved == 0 && reserved2 == 0
         let units = Array(input.title.utf16)
         var runs: [NativelyTextRun] = []
         var previous: UInt32 = 0
@@ -727,12 +874,15 @@ public enum NativelyMeasurementHost {
                 input.iconGap.isFinite && input.iconGap >= 0 && input.iconGap <= 4096
             if input.iconTag == 2 {
                 valid = valid && selector.isEmpty && faceWeight == 0 && input.iconCodePoint == 0 && mirror == 0
+            } else if input.iconTag >= 3 {
+                valid = valid && (input.iconTag != 4 || input.iconSize == 0) && !selector.isEmpty && input.iconCodePoint == 0 && mirror == 0 &&
+                    faceWeight >= 100 && faceWeight <= 900 && faceWeight % 100 == 0
+                input.iconSelector = ""
+                input.iconSymbol = selector
+                input.iconSymbolWeight = faceWeight
             } else {
-                let face = (try? JSONSerialization.jsonObject(with: Data(selector.utf8))) as? [Any]
-                valid = valid && UnicodeScalar(input.iconCodePoint) != nil && face?.count == 4 &&
-                    (face?[0] is NSNull || face?[0] is String) && (face?[1] as? String)?.isEmpty == false &&
-                    face?[2] as? Int == Int(faceWeight) && faceWeight >= 100 && faceWeight <= 900 && faceWeight % 100 == 0 &&
-                    ["normal", "italic"].contains(face?[3] as? String ?? "")
+                // ADR-0038: kind 1 (an icon-font glyph) is not rendered on iOS.
+                valid = false
             }
         }
         return valid
@@ -748,6 +898,17 @@ public enum NativelyMeasurementHost {
         let maxWidth: Double
         let minHeight: Double
         let maxHeight: Double
+        let status: Int32
+    }
+
+    private struct SymbolFitRecord {
+        let serial: UInt64
+        let resource: String
+        let locale: String
+        let density: Double
+        let name: String
+        let pointSize: Double
+        let weight: UInt16
         let status: Int32
     }
 
@@ -794,6 +955,7 @@ public enum NativelyMeasurementHost {
         }
         var kind: UInt16?
         var fits: [ButtonFitRecord] = []
+        var symbols: [SymbolFitRecord] = []
         var contextStatus: Int32 = 0
         do {
             for range in ranges {
@@ -807,7 +969,7 @@ public enum NativelyMeasurementHost {
                     guard count == 1 else { return -103 }
                     let family = try reader.u16()
                     let style = try reader.u16()
-                    contextStatus = flags != 0 ? -103 : ((family == 1 && style == 1) || (family == 2 && (1...4).contains(style) && version == 5) ? 0 : -102)
+                    contextStatus = flags != 0 ? -103 : ((family == 1 && style == 1) || (family == 2 && (1...4).contains(style) && version >= 5) ? 0 : -102)
                 } else if currentKind == 1 {
                     let family = try reader.u16()
                     let style = try reader.u16()
@@ -847,8 +1009,15 @@ public enum NativelyMeasurementHost {
                     var configuration = ButtonConfiguration(title: title, fontSize: fontSize, textScale: scale,
                         fontWeight: weight, fontStyle: fontStyle, fontFamily: fontFamily.isEmpty ? nil : fontFamily,
                         direction: direction, alignment: alignment, brightness: brightness, padding: padding)
-                    let validContent = try (version != 5 || readButtonContent(&reader, input: &configuration))
-                    let valid = validContent && validPadding && flags == 0 && reserved == 0 && trailing.allSatisfy { $0 == 0 } &&
+                    configuration.iosControlSize = version >= 8 ? trailing[0] : 0
+                    configuration.iosAppearance = version >= 9 ? trailing[1] : 0
+                    configuration.iosCornerStyle = version >= 9 ? trailing[2] : 0
+                    let validStyle = version >= 9
+                        ? (trailing[1] <= 12 && trailing[2] <= 6 &&
+                            (family == 2 || (trailing[1] == 0 && trailing[2] == 0)))
+                        : (trailing[1] == 0 && trailing[2] == 0)
+                    let validContent = try (version < 5 || readButtonContent(&reader, input: &configuration, version: version))
+                    let valid = validContent && validPadding && flags == 0 && reserved == 0 && (version >= 8 ? (trailing[0] <= 4 && (trailing[0] == 0 || family == 2) && validStyle) : trailing.allSatisfy { $0 == 0 }) &&
                         fontSize.isFinite && fontSize > 0 && scale.isFinite && scale > 0 &&
                         (fontSize * scale).isFinite && weight >= 100 && weight <= 900 && weight % 100 == 0 &&
                         fontStyle <= 1 && direction <= 1 && alignment <= 3 && linePolicy == 0 && brightness <= 1 &&
@@ -859,11 +1028,29 @@ public enum NativelyMeasurementHost {
                     configuration.family = family
                     configuration.profile = style
                     let profile = ((family == 1 && style == 1) ||
-                        (family == 2 && (1...4).contains(style) && version == 5 && title.isEmpty)) && mapping == version - 2
+                        (family == 2 && (1...4).contains(style) && version >= 5 && title.isEmpty)) && mapping == version - 2
                     let status: Int32 = !profile ? -102 : (valid ? 0 : -103)
                     fits.append(ButtonFitRecord(serial: serial, resource: resource, locale: locale, density: density,
                         configuration: configuration,
                         minWidth: minWidth, maxWidth: maxWidth, minHeight: minHeight, maxHeight: maxHeight, status: status))
+                } else if currentKind == 2 && version >= 6 {
+                    let mapping = try reader.u32()
+                    let serial = try reader.u64()
+                    let resource = try reader.string()
+                    let locale = try reader.string()
+                    let density = try reader.double()
+                    let name = try reader.string()
+                    let pointSize = try reader.double()
+                    let weight = try reader.u16()
+                    let reserved = try reader.u16()
+                    let valid = flags == 0 && reserved == 0 && !name.isEmpty &&
+                        !resource.isEmpty && !locale.isEmpty && density.isFinite && density > 0 &&
+                        serial > 0 && serial <= UInt64(Int64.max) &&
+                        pointSize.isFinite && pointSize > 0 && pointSize <= 4096 &&
+                        weight >= 100 && weight <= 900 && weight % 100 == 0
+                    let status: Int32 = mapping != version - 2 ? -102 : (valid ? 0 : -103)
+                    symbols.append(SymbolFitRecord(serial: serial, resource: resource, locale: locale,
+                        density: density, name: name, pointSize: pointSize, weight: weight, status: status))
                 } else {
                     // Unknown kinds remain record errors; their bodies have no admitted schema.
                     reader.offset = bytes.count
@@ -875,7 +1062,7 @@ public enum NativelyMeasurementHost {
             // Context capacity is checked against its complete reply below.
             if kind != 0 && responseCapacity < 16 + UInt64(count) * 52 { return -107 }
             var payload = Data()
-            if let kind, kind != 1 {
+            if let kind, kind != 1 && !(kind == 2 && version >= 6) {
                 if contextStatus != 0 {
                     for _ in 0..<count {
                         payload.append(buttonResponseRecord(kind: kind, status: contextStatus))
@@ -889,6 +1076,12 @@ public enum NativelyMeasurementHost {
                     appendLE(context.density.bitPattern, to: &body)
                     appendString(context.locale, to: &body)
                     appendString(context.resource, to: &body)
+                    if version >= 10 {
+                        let os = ProcessInfo.processInfo.operatingSystemVersion
+                        appendLE(UInt32(os.majorVersion), to: &body)
+                        appendLE(UInt32(os.minorVersion), to: &body)
+                        appendLE(UInt32(os.patchVersion), to: &body)
+                    }
                     payload.append(buttonResponseRecord(kind: 0, status: 0, body: body))
                 }
             } else if kind == 1 {
@@ -911,6 +1104,31 @@ public enum NativelyMeasurementHost {
                         catch { status = -105 }
                     }
                     payload.append(buttonResponseRecord(kind: 1, status: status, body: body))
+                }
+            }
+            if kind == 2 && version >= 6 {
+                let context = try currentButtonContext()
+                for symbol in symbols {
+                    var status = symbol.status
+                    var body = Data()
+                    if status == 0 && (symbol.serial != context.serial || symbol.resource != context.resource ||
+                        symbol.locale != context.locale || symbol.density != context.density) { status = -104 }
+                    if status == 0 {
+                        do {
+                            let image = try NativelyTextStyleResolver.systemSymbol(name: symbol.name,
+                                size: symbol.pointSize, weight: symbol.weight)
+                            let size = image.size
+                            guard size.width.isFinite && size.height.isFinite && size.width >= 0 && size.height >= 0
+                                else { throw ButtonFittingError.result }
+                            appendLE(Double(size.width).bitPattern, to: &body)
+                            appendLE(Double(size.height).bitPattern, to: &body)
+                            appendLE(UInt64(0), to: &body)
+                            appendLE(UInt64(0), to: &body)
+                            appendLE(context.serial, to: &body)
+                        } catch ButtonFittingError.result { status = -106 }
+                        catch { status = -105 }
+                    }
+                    payload.append(buttonResponseRecord(kind: 2, status: status, body: body))
                 }
             }
             var response = Data()
@@ -1030,7 +1248,7 @@ public enum NativelyMeasurementHost {
             return -3 // NATIVELY_ERROR_INVALID_MAGIC
         }
         #if canImport(UIKit)
-        if version == 3 || version == 4 || version == 5 {
+        if (3...contentButtonMeasurementABIVersion).contains(version) {
             guard requestLen == 16 + UInt64(payloadLen) else { return -2 }
             return measureButtons(request: reqBuffer, count: count, version: version, responseBytes: responseBytes,
                 responseCapacity: responseCapacity, outResponseLen: outResponseLen)
@@ -1439,4 +1657,6 @@ public func natively_ios_styled_button_measurement_abi_version() -> UInt32 {
 
 /// Optional native title/image fitting. Older hosts remain discoverable as v3/v4.
 @_cdecl("natively_ios_content_button_measurement_abi_version")
-public func natively_ios_content_button_measurement_abi_version() -> UInt32 { 5 }
+public func natively_ios_content_button_measurement_abi_version() -> UInt32 {
+    NativelyMeasurementHost.contentButtonMeasurementABIVersion
+}

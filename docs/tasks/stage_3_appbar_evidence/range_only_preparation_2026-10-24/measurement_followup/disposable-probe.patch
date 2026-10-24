@@ -1,0 +1,637 @@
+--- a/native/ios/Sources/NativelyIos/NativelyIosHost.swift
++++ b/native/ios/Sources/NativelyIos/NativelyIosHost.swift
+@@ -1,4 +1,9 @@
+ import Foundation
++private var rangeProbeCallback: (@convention(c) (Int64, Double, Double) -> Int32)?
++@_cdecl("natively_probe_range_bind")
++public func nativelyProbeRangeBind(_ callback: (@convention(c) (Int64, Double, Double) -> Int32)?) {
++    rangeProbeCallback = callback
++}
+ import CoreGraphics
+ #if canImport(CoreText)
+ import CoreText
+@@ -929,6 +934,21 @@
+         contentContainer.insertSubview(child, at: index)
+     }
+ 
++    var rangeProbeNode: Int64 = -1
++    private var rangeProbeActive = false
++    private var rangeProbeSetup = false
++    private var displayProbe: RangeDisplayProbe?
++    private var rangeProbeResult: Int32 = 1
++    private var rangeProbeSamples: [String] = []
++
++    private func rangeProbePrepare(_ offset: Double) -> Int32 {
++        guard !rangeProbeActive, hostBatchDepth == 0, rangeProbeNode >= 0,
++              let callback = rangeProbeCallback else { return 1 }
++        rangeProbeActive = true
++        defer { rangeProbeActive = false }
++        return callback(rangeProbeNode, offset, Double(adjustedContentInset.top))
++    }
++
+     public var currentLogical: Double = 0.0
+     private var lastViewportSize: CGSize = .zero
+     private var hostBatchDepth: Int = 0
+@@ -1307,6 +1327,8 @@
+     }
+ 
+     public func scrollViewDidScrollToTop(_ scrollView: UIScrollView) {
++        let path = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("range-probe.txt")
++        try? rangeProbeSamples.joined(separator: "\n").write(to: path, atomically: true, encoding: .utf8)
+         endStatusBarScrollToTop()
+     }
+ 
+@@ -1344,7 +1366,7 @@
+         // and deceleration, including inset changes from collapsing navigation chrome.
+         // A geometry/preparation batch must adopt that position, not replay the
+         // logical value measured against the previous inset or extent.
+-        if statusBarScrollToTopActive || isTracking || isDragging || isDecelerating {
++        if rangeProbeActive || statusBarScrollToTopActive || isTracking || isDragging || isDecelerating {
+             currentLogical = currentLogicalOffset()
+             return
+         }
+@@ -1378,7 +1400,7 @@
+     }
+ 
+     private func applyPendingPreparedOffsetIfPossible() {
+-        guard !statusBarScrollToTopActive else { return }
++        guard !rangeProbeActive, !statusBarScrollToTopActive else { return }
+         guard let pending = pendingPreparedLogicalOffset else { return }
+         let (lower, upper) = preparedBounds()
+         guard pending >= lower && pending <= upper else { return }
+@@ -1395,7 +1417,27 @@
+ 
+     #if canImport(UIKit)
+     public override func layoutSubviews() {
++        let began = CACurrentMediaTime()
+         super.layoutSubviews()
++        if !rangeProbeActive && rangeProbeNode >= 0 && hostBatchDepth == 0 {
++            let offset = currentLogicalOffset()
++            rangeProbeResult = rangeProbePrepare(offset)
++            let elapsed = (CACurrentMediaTime() - began) * 1000
++            if rangeProbeSamples.count < 10000 {
++                rangeProbeSamples.append("offset=\(offset) result=\(rangeProbeResult) inset_top=\(adjustedContentInset.top) physical_y=\(contentOffset.y) layout_ms=\(elapsed) tracking=\(isTracking) decel=\(isDecelerating) top=\(statusBarScrollToTopActive)")
++            }
++            if !rangeProbeSetup && maxLogicalOffset() > 600000 && window != nil {
++                rangeProbeSetup = true
++                displayProbe = RangeDisplayProbe(self)
++                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
++                    guard let self else { return }
++                    let result = self.rangeProbePrepare(500000)
++                    if result == 0 { self.setContentOffset(self.physicalOffset(from: 500000), animated: false) }
++                    self.rangeProbeSamples.append("setup_result=\(result) setup_offset=\(self.currentLogicalOffset())")
++                }
++            }
++
++        }
+         // UIScrollView may lay out while contentOffset changes during an active
+         // native gesture. Reapplying currentLogical on every layout pass can
+         // fight the user's physical scroll. Only remap when viewport size
+@@ -1442,8 +1484,12 @@
+             currentLogical = requested
+             return
+         }
++        if !rangeProbeActive && hostBatchDepth == 0 {
++            setNeedsLayout()
++            layoutIfNeeded()
++        }
+         let (lower, upper) = preparedBounds()
+-        if !statusBarScrollToTopActive && hostBatchDepth == 0 && (requested < lower || requested > upper) {
++        if rangeProbeResult != 0 && !statusBarScrollToTopActive && hostBatchDepth == 0 && (requested < lower || requested > upper) {
+             // The physical viewport has outrun the children committed by Dart.
+             // Keep UIKit on the nearest fully-backed offset, but report the real
+             // requested destination. Dart prepares that destination on the next
+@@ -8102,6 +8148,7 @@
+         guard let view = nativeView(id) else { return }
+ 
+         if eventType == "scroll", let scroll = view as? NativelyScrollView {
++            scroll.rangeProbeNode = Int64(id)
+             scroll.onScroll = { [weak self] offset in
+                 self?.dispatchScroll(nodeId: id, offset: offset)
+             }
+@@ -8663,3 +8710,36 @@
+     return 0
+     #endif
+ }
++
++#if canImport(UIKit)
++private final class RangeDisplayProbe: NSObject {
++    weak var scroll: UIScrollView?
++    var link: CADisplayLink?
++    var rows = ["epoch,time,offset,inset,tracking,dragging,decelerating,width,height"]
++    var previousDeceleration = false
++    init(_ scroll: UIScrollView) {
++        self.scroll = scroll
++        super.init()
++        scroll.panGestureRecognizer.addTarget(self, action: #selector(pan(_:)))
++        let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
++        self.link = link
++        link.add(to: .main, forMode: .common)
++        // Disposable observation boundary only; no production timeout.
++        DispatchQueue.main.asyncAfter(deadline: .now() + 37) { [self] in
++            link.invalidate()
++            let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("display-probe.csv")
++            try? rows.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
++        }
++    }
++    @objc func tick(_ link: CADisplayLink) {
++        guard let s = scroll else { return }
++        rows.append("\(Date().timeIntervalSince1970),\(link.timestamp),\(s.contentOffset.y),\(s.adjustedContentInset.top),\(s.isTracking),\(s.isDragging),\(s.isDecelerating),\(s.bounds.width),\(s.bounds.height)")
++        previousDeceleration = s.isDecelerating
++    }
++    @objc func pan(_ pan: UIPanGestureRecognizer) {
++        if pan.state == .began {
++            rows.append("PAN,\(Date().timeIntervalSince1970),previous_display_decelerating=\(previousDeceleration)")
++        }
++    }
++}
++#endif
+--- a/packages/natively/lib/src/bootstrap.dart
++++ b/packages/natively/lib/src/bootstrap.dart
+@@ -1,4 +1,5 @@
+ import 'dart:async';
++import 'dart:ffi' as ffi;
+ import 'dart:convert';
+ import 'dart:developer' as developer;
+ import 'dart:io';
+@@ -688,6 +689,35 @@
+     textScaleFactor: initialMediaQuery.textScaleFactor,
+   ).createElement();
+   engine.rootElement = root;
++  ffi.NativeCallable<ffi.Int32 Function(ffi.Int64, ffi.Double, ffi.Double)>? probeCallback;
++  void Function(ffi.Pointer<ffi.NativeFunction<ffi.Int32 Function(ffi.Int64, ffi.Double, ffi.Double)>>)? probeBind;
++  if (Platform.isIOS) {
++    probeBind = ffi.DynamicLibrary.process().lookupFunction<
++        ffi.Void Function(ffi.Pointer<ffi.NativeFunction<ffi.Int32 Function(ffi.Int64, ffi.Double, ffi.Double)>>),
++        void Function(ffi.Pointer<ffi.NativeFunction<ffi.Int32 Function(ffi.Int64, ffi.Double, ffi.Double)>>)>(
++        'natively_probe_range_bind');
++    probeCallback = ffi.NativeCallable<ffi.Int32 Function(ffi.Int64, ffi.Double, ffi.Double)>.isolateLocal(
++      (int id, double offset, double visibleBefore) {
++        final element = root.probeControl(NativeNodeId(id));
++        if (element is! LazyScrollViewElement) return 1;
++        try {
++        return engine.probeRange(viewport: element.nativeId, scope: element.layoutNode,
++          prepare: () => element.probePrepareVisible(offset, visibleBefore),
++          ready: () => element.probeVisibleReady,
++          materialise: (previous) {
++            final observations = root.captureNativeObservations(previous);
++            final desired = root.materialiseIncremental(previous);
++            return NativeMaterializationResult(snapshot: desired,
++              observedDiffBase: observations.snapshot, changeSet: root.changeSet,
++              onCommitSuccess: () {
++                observations.acknowledge();
++                root.acknowledgePendingMutations(snapshot: desired);
++              });
++          });
++        } finally { element.probeEndVisible(); }
++      }, exceptionalReturn: 2);
++    probeBind(probeCallback.nativeFunction);
++  }
+   FfiEventBridge? pendingBridge;
+   RuntimeSession? pendingRuntime;
+   final pendingPublished =
+@@ -1054,6 +1084,8 @@
+         teardown(root);
+       },
+       closeEvents: () {
++        probeBind?.call(ffi.nullptr);
++        probeCallback?.close();
+         // The runtime restart hook enters here without NativelySession.close.
+         // A failed host reset must still prevent updates to the stopped app.
+         final active = _activeSession;
+--- a/packages/natively_engine/lib/src/engine.dart
++++ b/packages/natively_engine/lib/src/engine.dart
+@@ -373,6 +373,54 @@
+     }
+   }
+ 
++  // Disposable range-only experiment. Never invokes the ordinary flush.
++  int probeRange({required NativeNodeId viewport, required LayoutNode scope,
++      required void Function() prepare,
++      required NativeMaterializationResult Function(NativeTreeSnapshot) materialise,
++      required bool Function() ready}) {
++    if (_state != EngineState.idle || _hasPendingFailedCommit ||
++        dirtyQueue.hasUnresolvedBuildFailure || dirtyQueue.hasLiveScheduledWork ||
++        layoutOwner == null || !layoutOwner!.probeConfinedTo(scope)) return 1;
++    dirtyQueue.beginTransaction(1000);
++    _state = EngineState.flushingFramework;
++    try {
++      dirtyQueue.permitLayoutConfiguration(true);
++      prepare();
++      if (!layoutOwner!.probeConfinedTo(scope)) return 1;
++      layoutOwner!.flushLayout(probeScope: scope);
++      if (dirtyQueue.hasLiveScheduledWork || dirtyQueue.hasUnresolvedBuildFailure ||
++          layoutOwner!.hasPendingLayout || !ready()) return 1;
++      final result = materialise(_committedSnapshot);
++      bool within(NativeTreeSnapshot tree, NativeNodeId id) {
++        NativeNode? node = tree[id];
++        while (node != null) {
++          if (node.id == viewport) return true;
++          node = node.parentId == null ? null : tree[node.parentId!];
++        }
++        return false;
++      }
++      for (final id in {..._committedSnapshot.nodes.keys, ...result.snapshot.nodes.keys}) {
++        if (_committedSnapshot[id] != result.snapshot[id] &&
++            !within(_committedSnapshot, id) && !within(result.snapshot, id)) return 1;
++      }
++      final batch = differ.diff(previous: result.observedDiffBase ?? _committedSnapshot,
++          next: result.snapshot, changeSet: result.changeSet);
++      _state = EngineState.committingNative;
++      if (batch.isNotEmpty) consumer!.consume(batch);
++      _committedSnapshot = result.snapshot;
++      result.onCommitSuccess?.call();
++      return 0;
++    } catch (error, stack) {
++      print('RANGE_FAILURE $error $stack');
++      return 2;
++    } finally {
++      dirtyQueue.permitLayoutConfiguration(false);
++      dirtyQueue.endTransaction();
++      _state = EngineState.idle;
++      _drainDeferredCommitEvents();
++    }
++  }
++
+   /// Resets the engine, clearing all trees, queues, and committed snapshots.
+   ///
+   /// Used for hot restart and teardown.
+--- a/packages/natively_layout/lib/src/layout_owner.dart
++++ b/packages/natively_layout/lib/src/layout_owner.dart
+@@ -44,6 +44,17 @@
+ 
+   bool get hasPendingLayout => _scheduled.isNotEmpty;
+   int get pendingLayoutCount => _scheduled.length;
++
++  bool probeConfinedTo(LayoutNode scope) => _stagedRootConstraints == null &&
++      _scheduled.keys.every((node) {
++        if (!node.needsLayout || node.owner != this) return true;
++        LayoutNode? cursor = node;
++        while (cursor != null) {
++          if (identical(cursor, scope)) return true;
++          cursor = cursor.parent;
++        }
++        return false;
++      });
+ 
+   /// Stages the latest finite viewport for the canonical layout step.
+   ///
+@@ -117,22 +128,25 @@
+   /// Flushes dirty layout nodes in deterministic shallowest-first order.
+   ///
+   /// Returns the number of nodes that actually executed layout.
+-  int flushLayout({int maxIterations = 1000}) {
++  int flushLayout({int maxIterations = 1000, LayoutNode? probeScope}) {
+     if (_isFlushing) {
+       throw StateError('LayoutOwner.flushLayout called reentrantly.');
+     }
+     _isFlushing = true;
+     try {
+-      return _flushLayout(maxIterations);
++      return _flushLayout(maxIterations, probeScope);
+     } finally {
+       _isFlushing = false;
+     }
+   }
+ 
+-  int _flushLayout(int maxIterations) {
++  int _flushLayout(int maxIterations, LayoutNode? probeScope) {
+     var iterations = 0;
+     var laidOut = 0;
+     while (_scheduled.isNotEmpty) {
++      if (probeScope != null && !probeConfinedTo(probeScope)) {
++        throw StateError("Range probe layout scope escape");
++      }
+       iterations++;
+       if (iterations > maxIterations) {
+         throw StateError(
+--- a/packages/natively_widgets/lib/src/lazy_viewport.dart
++++ b/packages/natively_widgets/lib/src/lazy_viewport.dart
+@@ -734,6 +734,24 @@
+ 
+   LazyScrollView get lazyWidget => widget as LazyScrollView;
+ 
++  double? _probeVisibleBefore;
++
++  void probeEndVisible() { _probeVisibleBefore = null; }
++
++  void probePrepareVisible(double offset, double visibleBefore) {
++    _pixels = offset;
++    _confirmedPixels = offset;
++    _probeVisibleBefore = visibleBefore;
++    _requestVirtualisationLayout();
++  }
++
++  bool get probeVisibleReady {
++    final range = _visibleRangeAt(_pixels - (_probeVisibleBefore ?? 0));
++    final end = _visibleRangeAt(_pixels).$2;
++    return range.$1 >= _retainedStart && end <= _retainedEnd &&
++        !layoutNode.needsLayout;
++  }
++
+   ScrollController? _controller;
+   double _pixels = 0.0;
+   double _confirmedPixels = 0.0;
+@@ -1123,9 +1141,13 @@
+       mainAxisReversed: _mainAxisReversed,
+     );
+ 
++    final before = _probeVisibleBefore;
++    final visibleStart = before == null ? targetStart : _visibleRangeAt(_pixels - before).$1;
++    final visibleEnd = before == null ? targetEnd : _visibleRangeAt(_pixels).$2;
++
+     return _syncMountedRange(
+-      targetStart,
+-      targetEnd,
++      before == null ? targetStart : min(visibleStart, max(targetStart, _retainedStart)),
++      before == null ? targetEnd : max(visibleEnd, min(targetEnd, _retainedEnd)),
+       reconcileExisting: reconcileChildren,
+       forceGeometry: forceGeometry,
+     );
+--- a/packages/natively_widgets/lib/src/native_control.dart
++++ b/packages/natively_widgets/lib/src/native_control.dart
+@@ -464,6 +464,8 @@
+       onWorkScheduled?.call();
+     }
+   }
++
++  NativeHostElement? probeControl(NativeNodeId id) => _controls[id];
+ 
+   NativeChangeSet get changeSet => _lastChanges;
+   bool get hasPendingNativeChanges =>
+--- a/tool/ios_navigation_control/ControlTests.swift
++++ b/tool/ios_navigation_control/ControlTests.swift
+@@ -7,6 +7,69 @@
+     private var acceptanceBundleIdentifier: String {
+         let value = ProcessInfo.processInfo.environment["NATIVELY_ACCEPTANCE_BUNDLE_ID"] ?? ""
+         return value.isEmpty || value.hasPrefix("$(") ? "com.natively.example.counter" : value
++    }
++
++    func testRangeCounterFast() throws { try rangeWorkload(table: false, workload: "fast") }
++    func testRangeCounterOverlap() throws { try rangeWorkload(table: false, workload: "overlap") }
++    func testRangeCounterTop() throws { try rangeWorkload(table: false, workload: "top") }
++    func testRangeTableFast() throws { try rangeWorkload(table: true, workload: "fast") }
++    func testRangeTableOverlap() throws { try rangeWorkload(table: true, workload: "overlap") }
++    func testRangeTableTop() throws { try rangeWorkload(table: true, workload: "top") }
++
++    private func rangeWorkload(table: Bool, workload: String) throws {
++        continueAfterFailure = false
++        let app = table ? XCUIApplication() : XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
++        app.launchArguments = table ? ["-range-table-reference"] : []
++        app.launch()
++        print("RANGE_READY workload=\(workload) table=\(table) time=\(Date().timeIntervalSince1970)")
++        // Test-only attachment window: Instruments attaches to this launched PID.
++        Thread.sleep(forTimeInterval: 20)
++        let recordClass = NSClassFromString("XCSynthesizedEventRecord") as! NSObject.Type
++        let pathClass = NSClassFromString("XCPointerEventPath") as! NSObject.Type
++        let record = recordClass.allocForProbe()
++        let recordInit = NSSelectorFromString("initWithName:interfaceOrientation:")
++        typealias RecordInit = @convention(c) (AnyObject, Selector, NSString, Int) -> AnyObject
++        let event = unsafeBitCast(record.method(for: recordInit), to: RecordInit.self)(record, recordInit, "ADR0043" as NSString, 1) as! NSObject
++        let starts: [Double] = workload == "overlap" ? (0..<12).map { Double($0) * 0.25 } : (workload == "fast" ? [0, 3, 6] : [0])
++        for (index, start) in starts.enumerated() {
++            let path = pathClass.allocForProbe()
++            let selector = NSSelectorFromString("initForTouchAtPoint:offset:")
++            typealias InitPath = @convention(c) (AnyObject, Selector, CGPoint, Double) -> AnyObject
++            let first = workload == "top" ? CGPoint(x: 80, y: 24) : CGPoint(x: 210, y: 700)
++            let touch = unsafeBitCast(path.method(for: selector), to: InitPath.self)(path, selector, first, start) as! NSObject
++            if workload != "top" {
++                let move = NSSelectorFromString("moveToPoint:atOffset:")
++                typealias Move = @convention(c) (AnyObject, Selector, CGPoint, Double) -> Void
++                for step in 1...6 {
++                    unsafeBitCast(touch.method(for: move), to: Move.self)(touch, move,
++                        CGPoint(x: 210, y: 700 - Double(step) * 75), start + Double(step) * 0.012)
++                }
++            }
++            let lift = NSSelectorFromString("liftUpAtOffset:")
++            typealias Lift = @convention(c) (AnyObject, Selector, Double) -> Void
++            unsafeBitCast(touch.method(for: lift), to: Lift.self)(touch, lift, start + 0.08)
++            event.perform(NSSelectorFromString("addPointerEventPath:"), with: touch)
++            print("RANGE_STROKE index=\(index) start=\(start) end=\(start + 0.08)")
++        }
++        let synthesizer = XCUIDevice.shared.perform(NSSelectorFromString("eventSynthesizer"))!.takeUnretainedValue() as! NSObject
++        let synth = NSSelectorFromString("synthesizeEvent:completion:")
++        typealias Completion = @convention(block) (Bool, NSError?) -> Void
++        typealias Synth = @convention(c) (AnyObject, Selector, AnyObject, Completion) -> Void
++        let done = expectation(description: "Touch record delivered")
++        var succeeded = false
++        var failure: NSError?
++        let completion: Completion = { result, error in
++            succeeded = result
++            failure = error
++            done.fulfill()
++        }
++        print("RANGE_BEGIN time=\(Date().timeIntervalSince1970)")
++        unsafeBitCast(synthesizer.method(for: synth), to: Synth.self)(synthesizer, synth, event, completion)
++        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 30), .completed)
++        XCTAssertTrue(succeeded, "\(String(describing: failure))")
++        Thread.sleep(forTimeInterval: 18)
++        print("RANGE_END time=\(Date().timeIntervalSince1970)")
++        let shot = XCTAttachment(screenshot: app.screenshot()); shot.lifetime = .keepAlways; add(shot)
+     }
+ 
+     func testNativelyStatusBarScrollToTop() throws {
+@@ -2902,3 +2965,11 @@
+         XCTAssertEqual(popped, expectedPop)
+     }
+ }
++
++private extension NSObject {
++    static func allocForProbe() -> NSObject {
++        let cls: AnyObject = self
++        let selector = NSSelectorFromString("alloc")
++        return cls.perform(selector).takeUnretainedValue() as! NSObject
++    }
++}
+--- a/tool/ios_navigation_control/AppDelegate.swift
++++ b/tool/ios_navigation_control/AppDelegate.swift
+@@ -67,6 +67,10 @@
+ 
+     func application(_ application: UIApplication,
+                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
++        if ProcessInfo.processInfo.arguments.contains("-range-table-reference") {
++            pendingRoot = UINavigationController(rootViewController: RangeTableReference())
++            return true
++        }
+         if ProcessInfo.processInfo.arguments.contains("-managed-appbar-reference") {
+             let reference = ManagedAppBarReferenceController()
+             pendingRoot = UINavigationController(rootViewController: reference)
+@@ -307,3 +311,80 @@
+         app.afterWindow = nil
+     }
+ }
++
++
++private final class RangeTableReference: UITableViewController {
++    private var positioned = false
++    private var displayProbe: RangeDisplayProbe?
++
++    override func viewDidLoad() {
++        super.viewDidLoad()
++        title = "Chats"
++        navigationController?.navigationBar.prefersLargeTitles = true
++        navigationItem.largeTitleDisplayMode = .always
++        tableView.accessibilityElementsHidden = true
++        tableView.rowHeight = 126
++        tableView.estimatedRowHeight = 0
++        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "row")
++    }
++
++    override func viewDidAppear(_ animated: Bool) {
++        super.viewDidAppear(animated)
++        if !positioned {
++            positioned = true
++            displayProbe = RangeDisplayProbe(tableView)
++            tableView.setContentOffset(CGPoint(x: 0, y: 500000), animated: false)
++        }
++    }
++
++    override func scrollViewDidScrollToTop(_ scrollView: UIScrollView) {
++        let text = "offset=\(scrollView.contentOffset.y) inset=\(scrollView.adjustedContentInset.top) first=\(tableView.indexPathsForVisibleRows?.map(\.row).min() ?? -1)"
++        let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("table-top.txt")
++        try? text.write(to: file, atomically: true, encoding: .utf8)
++    }
++
++    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { 100000 }
++
++    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
++        let cell = tableView.dequeueReusableCell(withIdentifier: "row", for: indexPath)
++        var content = cell.defaultContentConfiguration()
++        content.text = "Item \(indexPath.row)"
++        content.textProperties.font = .systemFont(ofSize: 30)
++        cell.contentConfiguration = content
++        cell.backgroundColor = indexPath.row.isMultiple(of: 2) ? .systemYellow : .systemCyan
++        return cell
++    }
++}
++
++#if canImport(UIKit)
++private final class RangeDisplayProbe: NSObject {
++    weak var scroll: UIScrollView?
++    var link: CADisplayLink?
++    var rows = ["epoch,time,offset,inset,tracking,dragging,decelerating,width,height"]
++    var previousDeceleration = false
++    init(_ scroll: UIScrollView) {
++        self.scroll = scroll
++        super.init()
++        scroll.panGestureRecognizer.addTarget(self, action: #selector(pan(_:)))
++        let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
++        self.link = link
++        link.add(to: .main, forMode: .common)
++        // Disposable observation boundary only; no production timeout.
++        DispatchQueue.main.asyncAfter(deadline: .now() + 37) { [self] in
++            link.invalidate()
++            let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("display-probe.csv")
++            try? rows.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
++        }
++    }
++    @objc func tick(_ link: CADisplayLink) {
++        guard let s = scroll else { return }
++        rows.append("\(Date().timeIntervalSince1970),\(link.timestamp),\(s.contentOffset.y),\(s.adjustedContentInset.top),\(s.isTracking),\(s.isDragging),\(s.isDecelerating),\(s.bounds.width),\(s.bounds.height)")
++        previousDeceleration = s.isDecelerating
++    }
++    @objc func pan(_ pan: UIPanGestureRecognizer) {
++        if pan.state == .began {
++            rows.append("PAN,\(Date().timeIntervalSince1970),previous_display_decelerating=\(previousDeceleration)")
++        }
++    }
++}
++#endif
+--- a/tool/ios_navigation_control/Control.xcodeproj/project.pbxproj
++++ b/tool/ios_navigation_control/Control.xcodeproj/project.pbxproj
+@@ -11,6 +11,7 @@
+ 		77A93BDD1444F74F229F416A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1CD0DF6669D2D7786AD418E3 /* Foundation.framework */; };
+ 		ABCA8A6777AC91FF441EE303 /* ControlTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48DB98AF312B6A67973C38B5 /* ControlTests.swift */; };
+ 		F5E0C9755BC61549055AF049 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1CD0DF6669D2D7786AD418E3 /* Foundation.framework */; };
++AA0000000000000000000001 = {isa = PBXBuildFile; fileRef = AA0000000000000000000002; };
+ /* End PBXBuildFile section */
+ 
+ /* Begin PBXContainerItemProxy section */
+@@ -29,6 +30,7 @@
+ 		81DFA30CB32D90416D4A1836 /* Control.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Control.app; sourceTree = BUILT_PRODUCTS_DIR; };
+ 		BB59F35EA35FF4912928F081 /* AppDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+ 		F1820798B4108199099C9A53 /* ControlTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ControlTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
++AA0000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RangeTouchProbe.m; sourceTree = "<group>"; };
+ /* End PBXFileReference section */
+ 
+ /* Begin PBXFrameworksBuildPhase section */
+@@ -67,6 +69,7 @@
+ 				F614609F75631ABF2E116267 /* Frameworks */,
+ 				BB59F35EA35FF4912928F081 /* AppDelegate.swift */,
+ 				48DB98AF312B6A67973C38B5 /* ControlTests.swift */,
++ AA0000000000000000000002,
+ 			);
+ 			sourceTree = "<group>";
+ 		};
+@@ -185,6 +188,7 @@
+ 			buildActionMask = 2147483647;
+ 			files = (
+ 				ABCA8A6777AC91FF441EE303 /* ControlTests.swift in Sources */,
++ AA0000000000000000000001,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+--- /dev/null
++++ b/tool/ios_navigation_control/RangeTouchProbe.m
+@@ -0,0 +1,61 @@
++#import <XCTest/XCTest.h>
++#import <UIKit/UIKit.h>
++// Disposable driver using the event API exercised by WebDriverAgent.
++@interface XCPointerEventPath : NSObject
++- (instancetype)initForTouchAtPoint:(CGPoint)point offset:(double)offset;
++- (void)moveToPoint:(CGPoint)point atOffset:(double)offset;
++- (void)liftUpAtOffset:(double)offset;
++@end
++@interface XCSynthesizedEventRecord : NSObject
++- (instancetype)initWithName:(NSString *)name interfaceOrientation:(NSInteger)orientation;
++- (void)addPointerEventPath:(XCPointerEventPath *)path;
++@end
++@interface NSObject (RangeSynthesis)
++- (id)eventSynthesizer;
++- (void)synthesizeEvent:(id)event completion:(void (^)(BOOL, NSError *))completion;
++@end
++@interface RangeTouchTests : XCTestCase
++@end
++@implementation RangeTouchTests
++- (void)testRangeTablePublic { [self runTable:YES workload:@"public"]; }
++- (void)testRangeTableOverlap { [self runTable:YES workload:@"overlap"]; }
++- (void)testRangeTableFast { [self runTable:YES workload:@"fast"]; }
++- (void)testRangeTableTop { [self runTable:YES workload:@"top"]; }
++- (void)testRangeCounterOverlap { [self runTable:NO workload:@"overlap"]; }
++- (void)testRangeCounterFast { [self runTable:NO workload:@"fast"]; }
++- (void)testRangeCounterTop { [self runTable:NO workload:@"top"]; }
++- (void)runTable:(BOOL)table workload:(NSString *)workload {
++    XCUIApplication *app = table ? [XCUIApplication new] : [[XCUIApplication alloc] initWithBundleIdentifier:@"com.natively.example.counter"];
++    app.launchArguments = table ? @[@"-range-table-reference"] : @[];
++    [app launch];
++    NSLog(@"RANGE_READY workload=%@ table=%d time=%.6f", workload, table, NSDate.date.timeIntervalSince1970);
++    [NSThread sleepForTimeInterval:20];
++    BOOL top = [workload isEqual:@"top"];
++    BOOL overlap = [workload isEqual:@"overlap"];
++    NSInteger count = top ? 1 : overlap ? 12 : 3;
++    NSLog(@"RANGE_BEGIN time=%.6f", NSDate.date.timeIntervalSince1970);
++    for (NSInteger i = 0; i < count; i++) {
++        NSTimeInterval began = NSDate.date.timeIntervalSince1970;
++        XCSynthesizedEventRecord *record = [[XCSynthesizedEventRecord alloc] initWithName:@"Range probe" interfaceOrientation:1];
++        XCPointerEventPath *path = [[XCPointerEventPath alloc] initForTouchAtPoint:top ? CGPointMake(80,24) : CGPointMake(210,700) offset:0];
++        if (!top) {
++            for (NSInteger step = 1; step <= 6; step++) {
++                [path moveToPoint:CGPointMake(210,700-step*75) atOffset:step*0.025];
++            }
++        }
++        [path liftUpAtOffset:top ? 0.08 : 0.16];
++        [record addPointerEventPath:path];
++        XCTestExpectation *done = [self expectationWithDescription:@"Delivered"];
++        NSLog(@"RANGE_STROKE index=%ld time=%.6f", (long)i, began);
++        [[XCUIDevice.sharedDevice eventSynthesizer] synthesizeEvent:record completion:^(BOOL result, NSError *error) {
++            XCTAssertNil(error);
++            [done fulfill];
++        }];
++        [self waitForExpectations:@[done] timeout:30];
++        NSTimeInterval remaining = (overlap ? 0.35 : 3.0) - (NSDate.date.timeIntervalSince1970 - began);
++        if (remaining > 0 && i+1 < count) [NSThread sleepForTimeInterval:remaining];
++    }
++    [NSThread sleepForTimeInterval:18];
++    NSLog(@"RANGE_END time=%.6f", NSDate.date.timeIntervalSince1970);
++}
++@end

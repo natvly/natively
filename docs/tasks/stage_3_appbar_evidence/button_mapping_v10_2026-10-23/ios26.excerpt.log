@@ -1,0 +1,5 @@
+# Excerpt: test startup only; stopped after over two minutes without completing the first test. No pass/fail result.
+Test Suite 'All tests' started at 2026-10-23 18:53:54.306.
+Test Suite 'NativelyIosTests.xctest' started at 2026-10-23 18:53:54.307.
+Test Suite 'AdaptiveIconTests' started at 2026-10-23 18:53:54.307.
+Test Case '-[NativelyIosTests.AdaptiveIconTests testBarItemCarriesTheSymbolAsItsOwnKind]' started.

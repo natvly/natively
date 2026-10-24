@@ -136,7 +136,7 @@ class DeterministicScheduler implements ElementScheduler {
         final sequence = _scheduleOrder.remove(element)!;
         _dirtyElements.removeAt(0);
         _scheduled.remove(element);
-        if (element.isActive && element.dirty) {
+        if (element.isActive && element.dirty && !element.buildFailed) {
           _transactionRebuilds++;
           try {
             element.rebuild();

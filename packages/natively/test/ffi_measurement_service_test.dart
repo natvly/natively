@@ -8,6 +8,13 @@ import 'package:test/test.dart';
 
 class _NoopBindings implements NativelyFfiBindings {
   @override
+  int Function()? get lazyRangePreparationAbiVersion => null;
+
+  @override
+  void Function(Pointer<NativeFunction<NativePrepareVisibleRange>>)?
+  get setLazyRangePreparer => null;
+
+  @override
   int Function()? get styledButtonMeasurementAbiVersion => null;
 
   @override

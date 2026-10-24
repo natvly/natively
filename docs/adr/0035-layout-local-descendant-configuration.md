@@ -395,3 +395,145 @@ passes through those same entry points. All eight deterministic families are
 satisfied, combining this evidence with unchanged queue/engine/inherited checks;
 see the [evidence index](../tasks/phase_15d_evidence/README.md). No broader rollback,
 transaction phase, native owner or ABI amendment was needed.
+
+## Accepted amendment — input-driven recovery after build errors (2026-10-23)
+
+**Status: Accepted by owner, 2026-10-23, with the whole-app behavior and
+verification condition below.** This amendment supersedes automatic failed-build
+retry in the earlier sections.
+
+### Defect and existing responsibility
+
+A failed `Element.rebuild` remains dirty; ProductionDirtyQueue restores its
+record. A failed layout configuration also traverses retained dirty descendants
+and calls `onWorkScheduled`. This preserves work after a synchronous compatible
+child update throws, but schedules the same invalid configuration indefinitely.
+An unsupported AppBar action `ios: IOSIconButtonStyle(...)` demonstrates the problem.
+
+Existing abstractions inspected: Element, ElementScheduler,
+DeterministicScheduler, ProductionDirtyQueue, LayoutOwner, NativelyEngine and
+RuntimeSession. Extend their existing invalidation and transaction boundaries;
+no additional scheduler, timer, retry counter, backoff or exception-message
+classification is introduced.
+
+### Precedent and decision
+
+Flutter's documented [ComponentElement.performRebuild implementation](https://api.flutter.dev/flutter/widgets/ComponentElement/performRebuild.html)
+reports a build error, clears the dirty flag and installs error content.
+[Element.markNeedsBuild](https://api.flutter.dev/flutter/widgets/Element/markNeedsBuild.html)
+schedules a later rebuild upon fresh invalidation. This supports input-driven
+recovery, but is not evidence that Natively can simply clear dirty flags: Flutter
+has successfully reconciled replacement error content; Natively explicitly does
+not admit that fallback here. This investigation uses the published API source,
+not a new pinned-baseline conformance claim.
+
+Accepted contract:
+
+- Propagate the original error and stack once per failed attempt. An exception
+  from application build/configuration is not itself a retry request, regardless
+  of exception type. No general transient-build-error category is established.
+- Retain unresolved work without automatic frame requests. Do not mark the
+  failed projection successful or allow an unrelated flush to publish partially
+  reconciled state. Already queued callbacks must neither repeat the error nor
+  acknowledge an unsuccessful frame as successful.
+- A widget update, subtree State invalidation, affected dependency notification,
+  reassembly or new measurement context permits another attempt. An already-dirty
+  failed element must not suppress that input through markNeedsBuild's current
+  early return. Removal of the failed subtree also permits recovery.
+- Retain descendant recovery after direct compatible updates; distinguish
+  preserving unresolved descendants from scheduling another attempt. Inherited
+  notification must still finish snapshot fan-out before rethrowing.
+- Preserve ordinary depth/FIFO ordering, outside-scope work, transaction bounds,
+  layout invalidation and staged constraints. A failure does not consume them as
+  successful work. Budget exhaustion is not evidence for automatic endless retry.
+- Native commit rejection and its staged-mutation acknowledgement policy remain
+  separate and unchanged. Existing explicit commit-retry tests remain valid.
+
+Ownership analysis:
+
+- Dart owns application configuration, State and dependency invalidation.
+- Natively owns build eligibility, unresolved-work accounting, deferred scheduling
+  and the prohibition on publication before successful build/layout.
+- Native platforms retain the last successfully committed projection and own
+  native interaction; they do not request repeated invalid Dart builds.
+- Platform requirement: none requires automatic build retries. This change serves
+  Natively's error reporting and live-edit recovery contract.
+- Existing ownership is appropriate; the defect conflates retained failed work
+  with immediately runnable work. Resolve that distinction in existing owners.
+
+### Existing tests and required verification
+
+`dirty_queue_test.dart`'s “failed rebuild remains dirty and scheduled for retry”
+and `measured_configuration_test.dart`'s “direct retained update failure is queued
+for ordinary retry” explicitly encode the previous policy: a closure flag is
+changed, then flush is called without a new invalidation. Revise those cases to
+supply a real recovery input; their no-publication and retained-identity assertions
+remain required. Dependency-failure fan-out, changed-constraint layout recovery,
+scoped escape, rebuild allowance and native commit retry protect independent
+requirements and must not be discarded merely to make the new tests pass.
+
+Before admission, test ordinary and layout-scoped build failures, including a
+directly updated retained child; one report with no recurring frame requests;
+already queued callbacks and unrelated input causing no partial publication;
+recovery through each listed input and subtree removal; and the actual AppBar
+wrong-ios-case failure. Verify that corrected input commits current state
+without restarting. Run engine, framework, widgets and natively suites plus
+analysis, and reproduce error-once/reload-recovery in the counter example.
+
+### Owner approval
+
+Owner approved on 2026-10-23, conditional on explicitly documenting and testing
+the whole-app behavior below before implementation. This replaces the accepted automatic failed-build retry rule with the above
+input-driven recovery contract. Implementation must amend RUNTIME_LIFECYCLE.md's
+“next ordinary drain” wording at the same time. The behavior below is the
+explicit condition of that approval; verification is recorded separately.
+
+### Behavior while a build failure remains unresolved (approved condition)
+
+All new native commits for that engine are withheld until the failure is
+corrected or removed. Unrelated input may update Dart State and rebuild healthy
+branches, but its native update does not commit; it is included after recovery.
+The last committed projection is retained, not reported as a successful new
+frame. Already queued callbacks do not re-report the same failed attempt.
+
+This intentionally differs from Flutter's ErrorWidget replacement, which lets
+other subtrees commit. Natively has neither an approved error-content fallback
+nor independent subtree commit snapshots. Publishing a partially reconciled
+whole-tree snapshot could delete or mix native identities. Whole-engine commit
+withholding is the minimum safe contract, not Flutter error-UI compatibility.
+
+UIKit/Android continue interactions they own on existing views (scrolling,
+editing, gestures). Natively does not disable controls or replay old state.
+Operations requiring new Dart layout, lazy entries, or navigation publication
+wait for recovery; this does not promise every interaction can finish while
+commits are withheld. Native observations continue through existing event paths.
+Debug and release use the same policy; it is not assertion-dependent.
+Tests must verify unrelated State changes are withheld and then published on
+recovery, with retained identity and no repeated error or success acknowledgement.
+
+### Implementation and verification — 2026-10-23
+
+The existing Element retains failed-build eligibility separately from dirtiness;
+ProductionDirtyQueue retains unresolved work without requesting another frame.
+Direct configuration-callback failures retain the scope as well as failures from
+child rebuilds. Scope escapes and rebuild-budget exhaustion remain scheduler
+violations with their existing retained-work behavior, not application build
+failure classification. The recursive-configuration guard still throws, and its
+configuration scope now needs fresh input after correction.
+
+NativelyEngine withholds publication while any retained failure is unresolved.
+RuntimeSession does not send a successful afterFlush acknowledgement for such a
+flush. New affected input re-enables the existing retained subtree; no additional
+scheduler, timer, retry budget or native ownership change was introduced.
+
+The AppBar regression verifies a healthy counter's State advances while its
+native update is withheld, then commits with retained identities after correction.
+Additional cases cover direct callback failure, already-dirty descendant input,
+widget update, measurement context, removal and runtime reassembly. Existing
+layout recovery, dependency fan-out, scope, budget and native-commit retry tests
+pass. The counter simulator probe reports the error once, withholds the independent
+counter update, then displays it after correction; hot reload preserves State.
+
+[Evidence and validation](../tasks/stage_3_appbar_evidence/build_recovery_2026-10-23/README.md).
+Live evidence is iOS 27.0 only; no release executable was run. Debug/release policy
+is identical and outside assertions. Phase 15 remains incomplete.

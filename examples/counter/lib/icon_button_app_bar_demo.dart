@@ -104,8 +104,14 @@ class _IconPageState extends State<_IconPage> {
     final actions = <Widget>[
       IconButton(
         key: const ValueKey('save-action'),
-        icon: const Icon(Icons.save),
-        selectedIcon: const Icon(Icons.check),
+        icon: const Icon.adaptive(
+          material: Icons.save,
+          sfSymbol: SFSymbols.squareAndArrowDown,
+        ),
+        selectedIcon: const Icon.adaptive(
+          material: Icons.check,
+          sfSymbol: SFSymbols.checkmark,
+        ),
         tooltip: 'Save action',
         color: _red ? Colors.red : null,
         isSelected: _selected,
@@ -113,14 +119,20 @@ class _IconPageState extends State<_IconPage> {
       ),
       const IconButton(
         key: ValueKey('check-action'),
-        icon: Icon(Icons.check),
+        icon: Icon.adaptive(
+          material: Icons.check,
+          sfSymbol: SFSymbols.checkmark,
+        ),
         tooltip: 'Check action',
         onPressed: null,
       ),
       if (!_removeAction)
         IconButton(
           key: const ValueKey('back-action'),
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon.adaptive(
+            material: Icons.arrow_back,
+            sfSymbol: SFSymbols.arrowBackward,
+          ),
           tooltip: 'Back action',
           onPressed: _activate,
         ),
@@ -144,105 +156,111 @@ class _IconPageState extends State<_IconPage> {
                 actions: actions,
               )
             : null,
-        body: ListView(
-          padding: _behind ? null : const EdgeInsets.all(16),
-          children: [
-            Text(
-              widget.sheet
-                  ? Platform.isIOS
-                        ? 'Bare sheet'
-                        : 'Icon sheet'
-                  : widget.detail
-                  ? 'Detail body'
-                  : 'IconButton and AppBar',
-              style: const TextStyle(fontSize: 24),
-            ),
-            Text(
-              'Taps: $_taps / long: $_longPresses / callback: $_lastCallback',
-            ),
-            Text('Rebuilds: $_rebuilds'),
-            const SizedBox(height: 16),
-            _IconProfiles(
-              enabled: _enabled,
-              selected: _selected,
-              red: _red,
-              focus: _focus,
-              onPressed: _activate,
-              onLongPress: () => setState(() => _longPresses++),
-            ),
-            const SizedBox(height: 16),
-            TextButton(
-              onPressed: () => setState(() => _reordered = !_reordered),
-              child: const Text('Reorder actions'),
-            ),
-            TextButton(
-              onPressed: () => setState(() => _callbackVersion++),
-              child: const Text('Replace callback'),
-            ),
-            TextButton(
-              onPressed: () => setState(() => _rebuilds++),
-              child: const Text('Rebuild parent'),
-            ),
-            TextButton(
-              onPressed: () => setState(() => _selected = !_selected),
-              child: const Text('Toggle selection'),
-            ),
-            TextButton(
-              onPressed: () => setState(() => _enabled = !_enabled),
-              child: const Text('Toggle enabled'),
-            ),
-            TextButton(
-              onPressed: () => setState(() => _red = !_red),
-              child: const Text('Change tint'),
-            ),
-            TextButton(
-              onPressed: _armContactUpdate,
-              child: const Text('Update during hold'),
-            ),
-            TextButton(
-              onPressed: _focus.requestFocus,
-              child: const Text('Focus standard'),
-            ),
-            TextButton(
-              onPressed: () => setState(() => _rtl = !_rtl),
-              child: const Text('Change direction'),
-            ),
-            TextButton(
-              onPressed: () => setState(() => _removeAction = !_removeAction),
-              child: const Text('Remove action'),
-            ),
-            TextButton(
-              onPressed: () {
-                if (widget.sheet) {
-                  Navigator.of(context).pop();
-                } else {
-                  Navigator.of(context).pushPath('/sheet');
-                }
-              },
-              child: Text(widget.sheet ? 'Dismiss sheet' : 'Open sheet'),
-            ),
-            if (!widget.sheet) ...[
+
+        // Horizontal spacing and landscape cut-outs; vertical insets stay with
+        // the list (null padding consumes them when the body is extended).
+        body: SafeArea(
+          top: false,
+          child: ListView(
+            padding: .symmetric(vertical: _behind ? 0 : 16, horizontal: 20),
+            children: [
+              Text(
+                widget.sheet
+                    ? Platform.isIOS
+                          ? 'Bare sheet'
+                          : 'Icon sheet'
+                    : widget.detail
+                    ? 'Detail body'
+                    : 'IconButton and AppBar',
+                style: const TextStyle(fontSize: 24),
+              ),
+              Text(
+                'Taps: $_taps / long: $_longPresses / callback: $_lastCallback',
+              ),
+              Text('Rebuilds: $_rebuilds'),
+              const SizedBox(height: 16),
+              _IconProfiles(
+                enabled: _enabled,
+                selected: _selected,
+                red: _red,
+                focus: _focus,
+                onPressed: _activate,
+                onLongPress: () => setState(() => _longPresses++),
+              ),
+              const SizedBox(height: 16),
               TextButton(
-                onPressed: () => setState(() => _behind = !_behind),
-                child: Text(_behind ? 'Behind: on' : 'Behind: off'),
+                onPressed: () => setState(() => _reordered = !_reordered),
+                child: const Text('Reorder actions'),
               ),
               TextButton(
-                onPressed: () => Navigator.of(context).pushPath('/page'),
-                child: const Text('Push AppBar page'),
+                onPressed: () => setState(() => _callbackVersion++),
+                child: const Text('Replace callback'),
               ),
               TextButton(
-                onPressed: () => Navigator.of(context).pushPath('/plain'),
-                child: const Text('Push no-chrome page'),
+                onPressed: () => setState(() => _rebuilds++),
+                child: const Text('Rebuild parent'),
               ),
-              if (widget.detail)
+              TextButton(
+                onPressed: () => setState(() => _selected = !_selected),
+                child: const Text('Toggle selection'),
+              ),
+              TextButton(
+                onPressed: () => setState(() => _enabled = !_enabled),
+                child: const Text('Toggle enabled'),
+              ),
+              TextButton(
+                onPressed: () => setState(() => _red = !_red),
+                child: const Text('Change tint'),
+              ),
+              TextButton(
+                onPressed: _armContactUpdate,
+                child: const Text('Update during hold'),
+              ),
+              TextButton(
+                onPressed: _focus.requestFocus,
+                child: const Text('Focus standard'),
+              ),
+              TextButton(
+                onPressed: () => setState(() => _rtl = !_rtl),
+                child: const Text('Change direction'),
+              ),
+              TextButton(
+                onPressed: () => setState(() => _removeAction = !_removeAction),
+                child: const Text('Remove action'),
+              ),
+              TextButton(
+                onPressed: () {
+                  if (widget.sheet) {
+                    Navigator.of(context).pop();
+                  } else {
+                    Navigator.of(context).pushPath('/sheet');
+                  }
+                },
+                child: Text(widget.sheet ? 'Dismiss sheet' : 'Open sheet'),
+              ),
+              if (!widget.sheet) ...[
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Return page'),
+                  onPressed: () => setState(() => _behind = !_behind),
+                  child: Text(_behind ? 'Behind: on' : 'Behind: off'),
                 ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pushPath('/page'),
+                  child: const Text('Push AppBar page'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pushPath('/plain'),
+                  child: const Text('Push no-chrome page'),
+                ),
+                if (widget.detail)
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Return page'),
+                  ),
+              ],
+              const SizedBox(height: 400),
+              const Text('Scroll destination'),
             ],
-            const SizedBox(height: 400),
-            const Text('Scroll destination'),
-          ],
+          ),
         ),
       ),
     );
@@ -274,12 +292,19 @@ class _IconProfiles extends StatelessWidget {
     final callback = enabled ? onPressed : null;
 
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      mainAxisAlignment: .center,
+      spacing: 10,
       children: [
         IconButton(
           key: const ValueKey('standard'),
-          icon: const Icon(Icons.save),
-          selectedIcon: const Icon(Icons.check),
+          icon: const Icon.adaptive(
+            material: Icons.save,
+            sfSymbol: SFSymbols.squareAndArrowDown,
+          ),
+          selectedIcon: const Icon.adaptive(
+            sfSymbol: SFSymbols.checkmark,
+            material: Icons.check,
+          ),
           tooltip: 'Standard icon',
           style: style,
           isSelected: selected,
@@ -287,23 +312,37 @@ class _IconProfiles extends StatelessWidget {
           onPressed: callback,
           onLongPress: onLongPress,
         ),
+
         IconButton.filled(
           key: const ValueKey('filled'),
-          icon: const Icon(Icons.save),
+          icon: const Icon.adaptive(
+            material: Icons.save,
+            sfSymbol: SFSymbols.squareAndArrowDown,
+          ),
           tooltip: 'Filled icon',
           style: style,
           onPressed: callback,
         ),
+
         IconButton.filledTonal(
           key: const ValueKey('tonal'),
-          icon: const Icon(Icons.save),
+          icon: const Icon.adaptive(
+            material: Icons.save,
+            sfSymbol: SFSymbols.squareAndArrowDown,
+          ),
           tooltip: 'Tonal icon',
           style: style,
           onPressed: callback,
         ),
+
         IconButton.outlined(
+          ios: const IOSIconButtonStyle(controlSize: .large),
           key: const ValueKey('outlined'),
-          icon: const Icon(Icons.save),
+          icon: const Icon.adaptive(
+            sfSymbol: SFSymbols.squareAndArrowDown,
+            material: Icons.save,
+            size: 40,
+          ),
           tooltip: 'Outlined icon',
           style: style,
           onPressed: callback,

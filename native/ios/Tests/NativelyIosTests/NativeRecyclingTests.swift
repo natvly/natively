@@ -136,6 +136,65 @@ final class NativeRecyclingTests: XCTestCase {
         }
     }
 
+    #if canImport(UIKit)
+    func testAnimatedEnvironmentChangeStartsNewAndReattachedViewsAtFinalFrames() throws {
+        let host = NativelyIosHost.shared
+        host.reset()
+        let animationsWereEnabled = UIView.areAnimationsEnabled
+        UIView.setAnimationsEnabled(true)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 440, height: 900))
+        window.isHidden = false
+        defer {
+            window.isHidden = true
+            UIView.setAnimationsEnabled(animationsWereEnabled)
+            host.reset()
+        }
+
+        apply([
+            .create(1, "UIView"), .frame(1, 0, 0, 440, 900),
+            .create(2, "UIView"), .frame(2, 0, 0, 400, 80), .insert(1, 2, 0),
+            .create(3, "UILabel"), .frame(3, 0, 80, 400, 80), .insert(1, 3, 1),
+            .create(4, "UIView"), .frame(4, 0, 160, 400, 80), .insert(1, 4, 2),
+            // Created in a prior batch, but not given its first frame yet.
+            .create(5, "UIScrollView"), .insert(1, 5, 3),
+        ], host: host)
+        let root = try XCTUnwrap(host.nativeView(1))
+        window.addSubview(root)
+        window.layoutIfNeeded()
+        CATransaction.flush()
+        let retained = try XCTUnwrap(host.nativeView(2))
+        let recycled = try XCTUnwrap(host.nativeView(3))
+        let reattached = try XCTUnwrap(host.nativeView(4))
+
+        UIView.animate(withDuration: 2) {
+            XCTAssertGreaterThan(UIView.inheritedAnimationDuration, 0)
+            self.apply([
+                .frame(2, 10, 10, 800, 100),
+                .remove(1, 3), .delete(3),
+                .create(6, "UILabel"), .frame(6, 0, 100, 800, 100), .insert(1, 6, 1),
+                .create(7, "UIView"), .frame(7, 0, 200, 800, 100), .insert(1, 7, 2),
+                // A retained identity can also be detached and reattached.
+                // Frame-before-insert ordering must not animate its stale location.
+                .remove(1, 4), .frame(4, 0, 300, 800, 100), .insert(1, 4, 3),
+                .frame(5, 0, 400, 800, 100),
+            ], host: host)
+        }
+        CATransaction.flush()
+
+        XCTAssertTrue(host.nativeView(6) === recycled)
+        XCTAssertTrue(host.nativeView(4) === reattached)
+        XCTAssertTrue((retained.layer.animationKeys() ?? []).contains("position"))
+        XCTAssertTrue((retained.layer.animationKeys() ?? []).contains("bounds.size"))
+        for (id, y) in [(UInt64(6), 100.0), (7, 200.0), (4, 300.0), (5, 400.0)] {
+            let view = try XCTUnwrap(host.nativeView(id))
+            XCTAssertEqual(view.frame, CGRect(x: 0, y: y, width: 800, height: 100))
+            XCTAssertTrue((view.layer.animationKeys() ?? []).isEmpty,
+                          "New attachment \(id) inherited animations: \(view.layer.animationKeys() ?? [])")
+        }
+        print("ROTATION_MUTATION retained=\(retained.layer.animationKeys() ?? []) recycled=\(recycled.layer.animationKeys() ?? []) fresh=\(host.nativeView(7)!.layer.animationKeys() ?? []) reattached=\(reattached.layer.animationKeys() ?? [])")
+    }
+    #endif
+
     func testCanonicalRangeReplacementReusesAndScrubsCompatibleViews() {
         let host = NativelyIosHost.shared
         host.reset()

@@ -1,0 +1,8 @@
+# Excerpt: retained rotation observations, relevant test results, assertion failures and overall native-suite totals.
+Test Case '-[NativelyIosTests.NativeRecyclingTests testAnimatedEnvironmentChangeStartsNewAndReattachedViewsAtFinalFrames]' started.
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativeRecyclingTests.swift:191: error: -[NativelyIosTests.NativeRecyclingTests testAnimatedEnvironmentChangeStartsNewAndReattachedViewsAtFinalFrames] : XCTAssertTrue failed - New attachment 7 inherited animations: ["position", "bounds.size"]
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativeRecyclingTests.swift:191: error: -[NativelyIosTests.NativeRecyclingTests testAnimatedEnvironmentChangeStartsNewAndReattachedViewsAtFinalFrames] : XCTAssertTrue failed - New attachment 4 inherited animations: ["position", "bounds.size"]
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativeRecyclingTests.swift:191: error: -[NativelyIosTests.NativeRecyclingTests testAnimatedEnvironmentChangeStartsNewAndReattachedViewsAtFinalFrames] : XCTAssertTrue failed - New attachment 5 inherited animations: ["position", "bounds.size"]
+ROTATION_MUTATION retained=["position", "bounds.size"] recycled=[] fresh=["position", "bounds.size"] reattached=["position", "bounds.size"]
+Test Case '-[NativelyIosTests.NativeRecyclingTests testAnimatedEnvironmentChangeStartsNewAndReattachedViewsAtFinalFrames]' failed (0.296 seconds).
+** TEST FAILED **

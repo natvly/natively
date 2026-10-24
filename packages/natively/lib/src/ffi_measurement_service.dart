@@ -2,7 +2,7 @@ import 'package:natively_ffi/natively_ffi.dart';
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_layout/natively_layout.dart';
 
-/// Production measurement service connecting Natively layout with platform host text measurement.
+/// Connects intrinsic text, button and symbol requests to host measurement.
 ///
 /// Implements [IntrinsicMeasurementService]. Conforms to ADR-0012, docs/LAYOUT.md, and docs/MODULE_BOUNDARIES.md.
 /// Delegates binary framing and ABI calls to [FfiMeasurementTransport] without directly importing `dart:ffi`.
@@ -34,7 +34,46 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
       density: context.density,
       locale: context.locale,
       resourceIdentity: context.resourceIdentity,
+      osMajorVersion: context.osMajorVersion,
+      osMinorVersion: context.osMinorVersion,
+      osPatchVersion: context.osPatchVersion,
     );
+  }
+
+  @override
+  List<MeasurementResult> measureSymbolBatch(
+    List<SystemSymbolMeasurementRequest> requests,
+  ) {
+    for (final request in requests) {
+      request.validate();
+    }
+    final native = requests
+        .map(
+          (request) => NativeSystemSymbolRequest(
+            context: NativeConfiguredButtonContext(
+              platform: request.context.platform,
+              mappingVersion: request.context.mappingVersion,
+              metricContextSerial: request.context.metricContextSerial,
+              density: request.context.density,
+              locale: request.context.locale,
+              resourceIdentity: request.context.resourceIdentity,
+              osMajorVersion: request.context.osMajorVersion,
+              osMinorVersion: request.context.osMinorVersion,
+              osPatchVersion: request.context.osPatchVersion,
+            ),
+            name: request.name,
+            pointSize: request.pointSize,
+            weight: request.weight.value,
+          ),
+        )
+        .toList();
+    return transport
+        .measureSymbolBatch(native)
+        .map(
+          (result) =>
+              MeasurementResult(size: Size(result.width, result.height)),
+        )
+        .toList();
   }
 
   @override
@@ -54,6 +93,9 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
               density: request.context.density,
               locale: request.context.locale,
               resourceIdentity: request.context.resourceIdentity,
+              osMajorVersion: request.context.osMajorVersion,
+              osMinorVersion: request.context.osMinorVersion,
+              osPatchVersion: request.context.osPatchVersion,
             ),
             title: request.title,
             family: request.family,
@@ -91,6 +133,10 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
                 .toList(growable: false),
             iconTag: request.iconTag,
             iconSelector: request.iconSelector,
+            iconSymbol: request.iconSymbol,
+            iosControlSize: request.iosControlSize,
+            iosAppearance: request.iosAppearance,
+            iosCornerStyle: request.iosCornerStyle,
             iconCodePoint: request.iconCodePoint,
             iconFontWeight: request.iconFontWeight,
             iconSize: request.iconSize,

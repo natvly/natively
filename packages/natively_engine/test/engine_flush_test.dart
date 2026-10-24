@@ -9,9 +9,11 @@ import 'support/fake_native_host.dart';
 class _MockConsumer implements MutationConsumer {
   final List<MutationBatch> committedBatches = [];
   bool shouldThrow = false;
+  void Function()? onConsume;
 
   @override
   void consume(MutationBatch batch) {
+    onConsume?.call();
     if (shouldThrow) {
       throw StateError('Simulated transport/commit failure');
     }
@@ -65,14 +67,14 @@ class _AlwaysPendingLayoutOwner extends LayoutOwner {
   bool get hasPendingLayout => true;
 
   @override
-  int flushLayout({int maxIterations = 1000}) => 0;
+  int flushLayout({int maxIterations = 1000, LayoutNode? scope}) => 0;
 }
 
 class _BuildDuringLayoutOwner extends LayoutOwner {
   void Function()? onFlush;
 
   @override
-  int flushLayout({int maxIterations = 1000}) {
+  int flushLayout({int maxIterations = 1000, LayoutNode? scope}) {
     onFlush?.call();
     return 0;
   }
@@ -81,10 +83,12 @@ class _BuildDuringLayoutOwner extends LayoutOwner {
 class _ToggleFailureLayoutNode extends LayoutNode {
   bool shouldThrow = false;
   int layoutCount = 0;
+  void Function()? onLayout;
 
   @override
   void performLayout() {
     layoutCount++;
+    onLayout?.call();
     if (shouldThrow) {
       throw StateError('simulated layout failure');
     }
@@ -103,6 +107,240 @@ class _TestWidget extends Widget {
 }
 
 void main() {
+  group('status-top visible range transaction', () {
+    late LayoutOwner owner;
+    late _ToggleFailureLayoutNode layout;
+    late NativelyEngine engine;
+    late _TestElement element;
+    late _MockConsumer consumer;
+    var value = 'before';
+    final errors = <Object>[];
+    const id = NativeNodeId(0);
+    NativeTreeSnapshot snapshot() => NativeTreeSnapshot(
+      rootId: id,
+      nodes: {
+        id: NativeNode(
+          id: id,
+          viewType: const NativeViewType('label'),
+          properties: {'text': NativeValue.string(value)},
+        ),
+      },
+    );
+
+    setUp(() {
+      value = 'before';
+      errors.clear();
+      owner = LayoutOwner();
+      layout = _ToggleFailureLayoutNode();
+      owner.rootNode = layout;
+      layout.layout(const BoxConstraints.tightFor(width: 100, height: 200));
+      owner.flushLayout();
+      consumer = _MockConsumer();
+      engine = NativelyEngine(
+        layoutOwner: owner,
+        consumer: consumer,
+        materializer: DelegateNativeTreeMaterializer((_) => snapshot()),
+      );
+      element = _TestElement(widget: const _TestWidget())
+        ..simulateMount(engine.dirtyQueue);
+      engine.rootElement = element;
+      engine.flush();
+      consumer.committedBatches.clear();
+    });
+
+    RangePreparationResult request({
+      void Function()? prepare,
+      NativeTreeSnapshot Function()? desired,
+      bool ready = true,
+      void Function()? acknowledge,
+    }) => engine.prepareVisibleRange(
+      scope: element,
+      layoutScope: layout,
+      nativeScope: id,
+      prepare:
+          prepare ??
+          () {
+            value = 'after';
+          },
+      isReady: () => ready,
+      materialise: (_) => NativeMaterializationResult(
+        snapshot: (desired ?? snapshot)(),
+        onCommitSuccess: acknowledge,
+      ),
+      onError: (error, _) => errors.add(error),
+    );
+
+    test('complete follows canonical commit and acknowledgement', () {
+      var acknowledged = false;
+      expect(
+        request(
+          acknowledge: () {
+            expect(consumer.committedBatches, hasLength(1));
+            acknowledged = true;
+          },
+        ),
+        RangePreparationResult.complete,
+      );
+      expect(acknowledged, isTrue);
+      expect(
+        engine.committedSnapshot[id]!.properties['text'],
+        const NativeValue.string('after'),
+      );
+      expect(consumer.committedBatches.single.mutations, hasLength(1));
+    });
+
+    test('busy event and recursive preparation cannot publish', () {
+      const event = NativeEventDescriptor(nodeId: id, eventType: 'test');
+      engine.registerEventCallback(event, (_) {
+        expect(request(), RangePreparationResult.busy);
+      });
+      engine.dispatchEvent(event, null);
+      expect(
+        request(
+          prepare: () {
+            expect(request(), RangePreparationResult.busy);
+            value = 'after';
+          },
+        ),
+        RangePreparationResult.complete,
+      );
+      expect(consumer.committedBatches, hasLength(1));
+    });
+
+    test('not ready or escaped native scope preserves committed identity', () {
+      final before = engine.committedSnapshot;
+      expect(request(ready: false), RangePreparationResult.scope);
+      expect(identical(engine.committedSnapshot, before), isTrue);
+      expect(
+        request(
+          desired: () => NativeTreeSnapshot(
+            rootId: const NativeNodeId(7),
+            nodes: {
+              id: snapshot()[id]!.copyWith(parentId: const NativeNodeId(7)),
+              const NativeNodeId(7): NativeNode(
+                id: const NativeNodeId(7),
+                viewType: const NativeViewType('unrelated'),
+                children: const [id],
+              ),
+            },
+          ),
+        ),
+        RangePreparationResult.scope,
+      );
+      expect(consumer.committedBatches, isEmpty);
+      expect(identical(engine.committedSnapshot, before), isTrue);
+    });
+
+    test(
+      'throw reports once and unresolved build prevents another attempt',
+      () {
+        var attempts = 0;
+        expect(
+          request(
+            prepare: () {
+              attempts++;
+              throw StateError('builder');
+            },
+          ),
+          RangePreparationResult.failed,
+        );
+        expect(errors, hasLength(1));
+        expect(
+          request(
+            prepare: () {
+              attempts++;
+            },
+          ),
+          RangePreparationResult.failureBarrier,
+        );
+        expect(attempts, 1);
+        expect(consumer.committedBatches, isEmpty);
+      },
+    );
+
+    test('failed native commit is not complete and retains barrier', () {
+      final before = engine.committedSnapshot;
+      consumer.shouldThrow = true;
+      expect(request(), RangePreparationResult.failed);
+      expect(errors, hasLength(1));
+      expect(identical(engine.committedSnapshot, before), isTrue);
+      expect(request(), RangePreparationResult.failureBarrier);
+    });
+
+    test(
+      'native commit refuses recursive preparation without another batch',
+      () {
+        consumer.onConsume = () {
+          expect(engine.state, EngineState.committingNative);
+          expect(request(), RangePreparationResult.busy);
+        };
+        expect(request(), RangePreparationResult.complete);
+        expect(consumer.committedBatches, hasLength(1));
+      },
+    );
+
+    test('unrelated scheduled build is not drained by range preparation', () {
+      final unrelated = _TestElement(widget: const _TestWidget())
+        ..simulateMount(engine.dirtyQueue);
+      unrelated.markNeedsBuild();
+      final before = engine.committedSnapshot;
+      expect(request(), RangePreparationResult.scope);
+      expect(unrelated.buildCount, 0);
+      expect(engine.dirtyQueue.hasLiveScheduledWork, isTrue);
+      expect(identical(engine.committedSnapshot, before), isTrue);
+      expect(consumer.committedBatches, isEmpty);
+      engine.flush();
+      expect(unrelated.buildCount, 1);
+    });
+
+    test('layout recursion is not admitted and does not publish', () {
+      final before = engine.committedSnapshot;
+      layout.onLayout = () {
+        expect(request(), RangePreparationResult.scope);
+      };
+      layout.markNeedsLayout();
+      owner.flushLayout();
+      expect(consumer.committedBatches, isEmpty);
+      expect(identical(engine.committedSnapshot, before), isTrue);
+    });
+
+    test('observed diff baseline cannot publish outside the native scope', () {
+      final before = engine.committedSnapshot;
+      expect(
+        engine.prepareVisibleRange(
+          scope: element,
+          layoutScope: layout,
+          nativeScope: const NativeNodeId(99),
+          prepare: () {},
+          isReady: () => true,
+          materialise: (_) => NativeMaterializationResult(
+            snapshot: before,
+            observedDiffBase: NativeTreeSnapshot(
+              rootId: id,
+              nodes: {
+                id: before[id]!.copyWith(
+                  properties: {
+                    'text': const NativeValue.string('external observation'),
+                  },
+                ),
+              },
+            ),
+          ),
+          onError: (error, _) => errors.add(error),
+        ),
+        RangePreparationResult.scope,
+      );
+      expect(consumer.committedBatches, isEmpty);
+      expect(identical(engine.committedSnapshot, before), isTrue);
+    });
+
+    test('closed root is not prepared', () {
+      engine.rootElement = null;
+      expect(request(), RangePreparationResult.closed);
+      expect(consumer.committedBatches, isEmpty);
+    });
+  });
+
   test(
     'unresolved layout-time build rejects materialisation then ordinary retry',
     () {
@@ -151,6 +389,9 @@ void main() {
       expect(materializations, 0);
       expect(engine.state, EngineState.idle);
       owner.onFlush = null;
+      engine.flush();
+      expect(materializations, 0);
+      root.markNeedsBuild();
       engine.flush();
       expect(materializations, 1);
     },

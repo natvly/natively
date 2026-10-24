@@ -4,6 +4,7 @@ import 'dart:io';
 
 import '../manifest/runtime_manifest.dart';
 import '../runtime/runtime_progress.dart';
+import '../runtime/runtime_tooling_patch.dart';
 
 /// Manages local toolchain caching, integrity verification, and provisioning.
 class RuntimeCache {
@@ -69,12 +70,7 @@ class RuntimeCache {
           revision.stdout.toString().trim() != manifest.flutterZeroRevision) {
         return false;
       }
-      final clean = Process.runSync('git', [
-        'diff',
-        'HEAD',
-        '--exit-code',
-      ], workingDirectory: sdk);
-      if (clean.exitCode != 0) return false;
+      if (!_toolingMatches(sdk, manifest)) return false;
       for (final stamp in [
         'engine',
         'engine-dart-sdk',
@@ -344,6 +340,8 @@ class RuntimeCache {
           );
         }
       }
+
+      _applyToolingPatch(flutterZeroTarget, manifest);
 
       final toolchainEnvironment = {
         'FLUTTER_ROOT': flutterZeroTarget.path,
@@ -702,6 +700,29 @@ class RuntimeCache {
     String message,
   ) {
     onProgress?.call(message);
+  }
+
+  bool _toolingMatches(String sdk, RuntimeManifest manifest) {
+    final expected = manifest.toolingPatchDigest == null
+        ? ''
+        : runtimeToolingPatch;
+    return runtimeToolingDiff(sdk) == expected;
+  }
+
+  void _applyToolingPatch(Directory sdk, RuntimeManifest manifest) {
+    if (manifest.toolingPatchDigest == null) return;
+
+    applyRuntimeToolingPatch(
+      sdk,
+      patch: runtimeToolingPatch,
+      expectedDigest: manifest.toolingPatchDigest!,
+    );
+
+    // Only staging is modified. A copied snapshot can still contain the old tool.
+    for (final name in ['flutter_tools.snapshot', 'flutter_tools.stamp']) {
+      final file = File('${sdk.path}/bin/cache/$name');
+      if (file.existsSync()) file.deleteSync();
+    }
   }
 
   void _copyDirectory(Directory source, Directory destination) {

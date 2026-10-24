@@ -1,0 +1,11 @@
+# Only the named compact evidence logs are admitted.
+!interruption-limit.log
+!ios264-counter-reversetop-reverse.log
+!ios264-counter-top-valid.log
+!ios264-righttap-table-top-standard-baseline.log
+!ios27-counter-reversetop-reverse.log
+!ios27-counter-top-valid.log
+!ios27-righttap-table-top-standard-baseline.log
+!validation.log
+!ios27-offset-writes.log
+!ios264-offset-writes.log

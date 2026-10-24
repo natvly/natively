@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../runtime/runtime_tooling_patch.dart';
+
 /// Authoritative runtime manifest declaring exact toolchain and engine revisions.
 class RuntimeManifest {
   const RuntimeManifest({
@@ -10,6 +12,7 @@ class RuntimeManifest {
     required this.flutterEngineRevision,
     required this.compatibleDartSdkVersion,
     required this.flutterStorageBaseUrl,
+    this.toolingPatchDigest,
   });
 
   /// Canonical embedded manifest for Natively 0.1.0.
@@ -21,6 +24,7 @@ class RuntimeManifest {
     flutterEngineRevision: 'b62b9c7c4cbc13604b7b1dba48f9cd157e814671',
     compatibleDartSdkVersion: '3.15.0-37.0.dev',
     flutterStorageBaseUrl: 'https://engine.flutter0.dev',
+    toolingPatchDigest: runtimeToolingPatchDigest,
   );
 
   final String manifestSchemaVersion;
@@ -30,9 +34,12 @@ class RuntimeManifest {
   final String flutterEngineRevision;
   final String compatibleDartSdkVersion;
   final String flutterStorageBaseUrl;
+  final String? toolingPatchDigest;
 
   /// Unique deterministic cache identifier.
-  String get runtimeId => '$nativelyVersion-$flutterZeroRevision';
+  String get runtimeId =>
+      '$nativelyVersion-$flutterZeroRevision'
+      '${toolingPatchDigest == null ? '' : '-$toolingPatchDigest'}';
 
   factory RuntimeManifest.fromJson(Map<String, dynamic> json) {
     return RuntimeManifest(
@@ -44,6 +51,7 @@ class RuntimeManifest {
       compatibleDartSdkVersion:
           json['compatibleDartSdkVersion'] as String? ?? '',
       flutterStorageBaseUrl: json['flutterStorageBaseUrl'] as String? ?? '',
+      toolingPatchDigest: json['toolingPatchDigest'] as String?,
     );
   }
 
@@ -63,10 +71,17 @@ class RuntimeManifest {
     'flutterEngineRevision': flutterEngineRevision,
     'compatibleDartSdkVersion': compatibleDartSdkVersion,
     'flutterStorageBaseUrl': flutterStorageBaseUrl,
+    if (toolingPatchDigest != null) 'toolingPatchDigest': toolingPatchDigest,
   };
 
   /// Asserts that all required manifest fields are present and valid.
   void validate() {
+    if (toolingPatchDigest != null &&
+        toolingPatchDigest != runtimeToolingPatchDigest) {
+      throw StateError(
+        'Unknown runtime tooling patch digest: $toolingPatchDigest',
+      );
+    }
     if (manifestSchemaVersion != '1.0.0') {
       throw StateError(
         'Unsupported runtime manifest schema version: $manifestSchemaVersion',

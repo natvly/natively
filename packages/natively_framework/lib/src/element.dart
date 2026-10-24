@@ -98,6 +98,26 @@ abstract class Element implements BuildContext {
   bool get dirty => _dirty;
   bool _dirty = true;
 
+  /// Unresolved build work waits for fresh input, not another frame.
+  bool get buildFailed => _buildFailed;
+  bool _buildFailed = false;
+
+  void retainBuildFailure() {
+    _buildFailed = true;
+    _dirty = true;
+  }
+
+  void permitBuildRecovery() {
+    _buildFailed = false;
+    visitChildren((child) => child.permitBuildRecovery());
+  }
+
+  bool get hasFailedBuildInSubtree {
+    var failed = _buildFailed;
+    visitChildren((child) => failed |= child.hasFailedBuildInSubtree);
+    return failed;
+  }
+
   /// Marks the element as dirty and schedules it for rebuild.
   void markNeedsBuild() {
     assert(
@@ -107,9 +127,16 @@ abstract class Element implements BuildContext {
     if (_lifecycleState != _ElementLifecycle.active) {
       return;
     }
-    if (_dirty) {
-      return;
+    if (_dirty && !_buildFailed) {
+      // A child may already be dirty when an ancestor's build fails. Fresh
+      // input on that child must still make the retained build eligible.
+      Element? ancestor = _parent;
+      while (ancestor != null && !ancestor.buildFailed) {
+        ancestor = ancestor.parent;
+      }
+      if (ancestor == null) return;
     }
+    _buildFailed = false;
     _dirty = true;
     _scheduler?.scheduleBuildFor(this);
   }
@@ -124,12 +151,13 @@ abstract class Element implements BuildContext {
     }
     try {
       performRebuild();
+      _buildFailed = false;
       assert(!_dirty);
     } catch (_) {
       // Rebuild failure must not silently consume dirty work. The production
-      // scheduler restores the original queue record, and the element remains
-      // dirty so a corrected hot reload/update can retry it.
-      _dirty = true;
+      // scheduler retains it without a frame request; new affected input makes
+      // the failed work eligible again.
+      retainBuildFailure();
       rethrow;
     }
   }

@@ -1,0 +1,9 @@
+# Excerpt: ios27-scroll-direction-probe2.log; retained probe observations, test cases, counts and final result only.
+Test Case '-[NativelyIosTests.LargeTitleStageOneProbeTests testFreshNonScrollingAndDirection]' started.
+STAGE1_IOS_PROBE os=NSOperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0) rtl=false effective=0 bar=(0.0, 62.0, 440.0, 106.0) title=(20.0, 58.66666666666667, 177.0, 39.66666666666667) font=33.0 safe=UIEdgeInsets(top: 168.0, left: 0.0, bottom: 34.0, right: 0.0) scroll=Optional(<UIScrollView: 0x10674c000; frame = (0 0; 440 956); clipsToBounds = YES; autoresize = W+H; gestureRecognizers = <NSArray: 0x106665da0>; layer = <CALayer: 0x10648e730>; contentOffset: {0, -168}; contentSize: {440, 2000}; adjustedContentInset: {168, 0, 34, 0} topEdge=<style=automatic backgroundCapture=sampled>>)
+STAGE1_IOS_PROBE os=NSOperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0) rtl=true effective=1 bar=(0.0, 62.0, 440.0, 106.0) title=(243.0, 58.66666666666667, 177.0, 39.66666666666667) font=33.0 safe=UIEdgeInsets(top: 168.0, left: 0.0, bottom: 34.0, right: 0.0) scroll=Optional(<UIScrollView: 0x10674ca00; frame = (0 0; 440 956); clipsToBounds = YES; autoresize = W+H; gestureRecognizers = <NSArray: 0x10a2dcbc0>; layer = <CALayer: 0x10a2cc660>; contentOffset: {0, -168}; contentSize: {440, 2000}; adjustedContentInset: {168, 0, 34, 0} topEdge=<style=automatic backgroundCapture=sampled>>)
+Test Case '-[NativelyIosTests.LargeTitleStageOneProbeTests testFreshNonScrollingAndDirection]' passed (3.212 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.212 (3.214) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.212 (3.214) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.212 (3.215) seconds
+** TEST SUCCEEDED **

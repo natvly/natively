@@ -1,0 +1,49 @@
+Excerpt: retained probe markers, runtime error stack and reload result; provisioning output omitted. Two runs separated by hot restart.
+flutter: RECOVERY_PROBE counter build 0
+flutter: RECOVERY_PROBE invalidate
+[ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: Unsupported operation: AppBar actions do not admit IconButton parameters: ios: IOSIconButtonStyle. Use Icon.color or IconButton.color for glyph tint, and ios: IOSBarItemStyle for admitted iOS bar-item styling. For a coloured AppBar action on iOS, use ios: IOSBarItemStyle.prominent(fill: X).
+#0      IconButton._validateHosted (package:natively_widgets/src/icon_button.dart:444:7)
+#1      _TextButtonElement.completeChildConfiguration (package:natively_widgets/src/text_button.dart:564:40)
+#2      NativeControlElement.performRebuild (package:natively_widgets/src/native_control.dart:194:7)
+#3      NativeControlElement.update (package:natively_widgets/src/native_control.dart:255:9)
+#4      _TextButtonElement.update (package:natively_widgets/src/text_button.dart:450:13)
+#5      Element.updateChild (package:natively_framework/src/element.dart:351:15)
+#6      Element.updateChildren (package:natively_framework/src/element.dart:447:37)
+#7   <…>
+flutter: RECOVERY_PROBE unrelated input
+flutter: RECOVERY_PROBE counter build 1
+flutter: RECOVERY_PROBE correct
+-[WFIsolatedShortcutRunner init] Taking sandbox extensions for execution
+-[WFIsolatedShortcutRunner init]_block_invoke Sandbox extensions acquired
+Indexing for request: <WFToolKitIndexingRequest: 0x1058542a0>, changeset: .partial(updatedCount: 1 removedCount: 0 updated: ["com.natively.example.counter"], removed: [], provenance: [VoiceShortcutClient.ToolKitIndexingReason.Changeset.Provenance.launchServicesSnapshot(<LaunchServicesSnapshot uuid=B1082FD8-11B9-4742-B923-57D1D4E6FB76, v=2108)> ["com.apple.Passwords", "com.apple.LoginUI", "com.apple.BusinessActionSheet", "com.apple.SpringBoardEducation", "com.apple.reminders", "com.adeal.driver", "com.apple.ClockAngel", "com.apple.Bridge", "com.apple.MobileAddressBook", "com.apple.icq", "com.apple.NetworkEndpointPickerUI", "com.apple.TrackpadAndMouseSettingsIntents", "com.apple.FinanceStub", "com.apple.siri.SiriPhoneAppIntentsExtension", "com.apple.PreviewShell", "com.apple.HealthPrivacyService", "com.apple.PassbookStub", "com.apple.WorkoutRemoteViewService", "com.apple.siri.SiriCrisisAppIntentsExtension", "com.apple.AAUIViewService", "com.apple.CarPlaySplashScreen", "com.apple.Passwords.PasswordSettingsAppIntentsExtension", "co<…>, priority: <decode: missing data>
+Type indexing (params + content items) took 0.000115s
+Action indexing took 0.000043s
+Indexed: 0
+Errored: 0
+Skipped: [:]
+Bundle cache: 0 hits, 0 misses
+Finished in 0.376358s
+-[WFIsolatedShortcutRunner unaliveProcess] Releasing sandbox extensions
+
+Performing hot restart...                                       
+Restarted application in 144ms.
+flutter: RECOVERY_PROBE counter build 0
+flutter: RECOVERY_PROBE invalidate
+[ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: Unsupported operation: AppBar actions do not admit IconButton parameters: ios: IOSIconButtonStyle. Use Icon.color or IconButton.color for glyph tint, and ios: IOSBarItemStyle for admitted iOS bar-item styling. For a coloured AppBar action on iOS, use ios: IOSBarItemStyle.prominent(fill: X).
+#0      IconButton._validateHosted (package:natively_widgets/src/icon_button.dart:444:7)
+#1      _TextButtonElement.completeChildConfiguration (package:natively_widgets/src/text_button.dart:564:40)
+#2      NativeControlElement.performRebuild (package:natively_widgets/src/native_control.dart:194:7)
+#3      NativeControlElement.update (package:natively_widgets/src/native_control.dart:255:9)
+#4      _TextButtonElement.update (package:natively_widgets/src/text_button.dart:450:13)
+#5      Element.updateChild (package:natively_framework/src/element.dart:357:15)
+#6      Element.updateChildren (package:natively_framework/src/element.dart:453:37)
+#7   <…>
+flutter: RECOVERY_PROBE unrelated input
+flutter: RECOVERY_PROBE counter build 1
+flutter: RECOVERY_PROBE correct
+
+Performing hot reload...                                        
+Reloaded 1 of 198 libraries in 56ms (compile: 5 ms, reload: 37 ms, reassemble: 5 ms).
+flutter: RECOVERY_PROBE counter build 1
+
+Application finished.

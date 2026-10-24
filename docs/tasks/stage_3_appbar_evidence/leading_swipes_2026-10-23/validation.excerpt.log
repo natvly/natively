@@ -1,0 +1,11 @@
+# Excerpt: terminal test/analyzer success summaries and Android JUnit XML totals.
+widgets-final: 00:03 +921: All tests passed!
+natively-final: 00:09 +109: All tests passed!
+engine: 00:00 +95: All tests passed!
+framework: 00:00 +55: All tests passed!
+tool: 00:01 +33: All tests passed!
+router-test2: 00:00 +2: All tests passed!
+nested-test: 00:00 +1: All tests passed!
+analyze-last3: No issues found!
+Android testDebugUnitTest: 205 tests across 9 XML suites, zero failures, zero errors.
+Android pinned fixture build: BUILD SUCCESSFUL (/tmp/adr41-android-final2.log).

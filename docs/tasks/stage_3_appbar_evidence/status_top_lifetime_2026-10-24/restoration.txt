@@ -1,0 +1,22 @@
+tool/ios_navigation_control/AppDelegate.swift
+SHA256 e30e482f69e1c99b7b98f17076cdc8854458a5bef223a29253978c590c8f295c — matches pre-probe bytes
+
+tool/ios_navigation_control/ControlTests.swift
+SHA256 f5802e3201fc03ec5b2de46eab8e033b264721e141a2e151b9eda4fd9fcdff09 — matches pre-probe bytes
+
+examples/counter/lib/icon_button.dart
+SHA256 2dd5055dcdee1db15abcc123a3aefdd63e6b055f74f85ae15ab9f37164aaea0d — matches pre-probe bytes
+
+Host matches retained fix snapshot exactly; disposable logging absent.
+
+Status lines added relative to task start (already-dirty files remain present):
+
+
+Status lines removed:
+
+
+XCTestDevices: empty; no clones remain. No simulator devices created.
+
+Status inventory uses collapsed untracked directories, so unchanged status lines do not imply no content edits. Intended task changes: NativelyIosHost.swift, NativelyIosTests.swift, NATIVE_HOSTS.md, ADR-0018, ADR-0043, the task record, the prior status_top_sync README, and this new evidence folder. No baseline status entries disappeared.
+
+The counter was rebuilt from the restored, uninstrumented source (25.7 s) with the verified pinned runtime and reinstalled on both simulators.

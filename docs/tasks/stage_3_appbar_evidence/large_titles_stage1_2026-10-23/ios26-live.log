@@ -1,0 +1,11 @@
+# Excerpt: ios26-final-live.log; retained probe observations, test cases, counts and final result only.
+Test Case '-[ControlTests.ControlTests testNativelyLargeTitleFreshAndSheet]' started.
+LARGE_TITLE_FRESH_SHEET freshExpanded=pass safeArea=pass prominentAction=pass detent=pass nativeDismiss=pass
+Test Case '-[ControlTests.ControlTests testNativelyLargeTitleFreshAndSheet]' passed (16.011 seconds).
+Test Case '-[ControlTests.ControlTests testNativelyLargeTitleStageOne]' started.
+LARGE_TITLE_STAGE1 expanded=106.0 callbacks=pass rtl=pass collapse=pass reexpand=pass nativeBack=pass
+Test Case '-[ControlTests.ControlTests testNativelyLargeTitleStageOne]' passed (28.987 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 44.998 (45.001) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 44.998 (45.002) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 44.998 (45.003) seconds
+** TEST EXECUTE SUCCEEDED **

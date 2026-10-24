@@ -9,6 +9,260 @@ private func receiveNavigation(_ node: UInt64, _ name: UnsafePointer<CChar>?, _ 
 }
 
 final class NavigationPageTests: XCTestCase {
+    func testKeyedAppBarGroupsRetainItemsAndRejectConflictingBatches() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Native glass grouping requires iOS 26") }
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        parent.loadViewIfNeeded()
+        host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer { navigationReceiver = nil; host.reset(); window.isHidden = true }
+        let identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        let page = NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0)
+        var generation: UInt64 = 0
+        var settled = false
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, bytes in
+            if name == "navigation" {
+                if bytes[2] == 2 { generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) } }
+                if bytes[2] == 4 { settled = true }
+            } else if name == "__natively_runtime_frame__" {
+                if generation == 1 {
+                    var commands = [self.node(11, type: "AppBar"), self.insert(parent: 10, child: 11)]
+                    for id: UInt64 in 12...14 {
+                        commands += [self.node(id, type: "AppBarIconButton"), self.insert(parent: 11, child: id, index: UInt32(id - 12))]
+                        let values: [(String, NativelyValue)] = [
+                            ("buttonIconTag", .intValue(3)), ("buttonIconSelector", .stringValue("")),
+                            ("buttonIconSymbol", .stringValue("plus")), ("buttonIconCodePoint", .intValue(0)),
+                            ("buttonIconFontWeight", .intValue(400)), ("buttonIconSize", .doubleValue(24)),
+                            ("buttonIconMirror", .boolValue(false)), ("enabled", .boolValue(true)),
+                            ("buttonSelected", .boolValue(false)), ("textDirection", .intValue(1)),
+                            ("semanticsLabel", .stringValue("Action \(id)"))]
+                        commands += values.map { self.barProperty(id, $0.0, $0.1) }
+                    }
+                    commands += [self.barProperty(11, "appBarIOSActionGroups", .stringValue("1,2")),
+                                 self.barProperty(12, "buttonIOSBarSharesBackground", .boolValue(false))]
+                    XCTAssertEqual(self.apply(self.batch(commands), host), .ok)
+                } else {
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.command(NativelyNavigationCommand(action: 2, identity: identity, presentation: 1, generation: generation)),
+                        self.command(NativelyNavigationCommand(action: 3, identity: identity))]), host), .ok)
+                }
+            }
+        }
+        XCTAssertEqual(apply(batch([node(10), command(NativelyNavigationCommand(action: 1, identity: identity,
+            edits: [NativelyNavigationEdit(kind: 1, index: 0, incoming: page)]))]), host), .ok)
+        wait { settled }
+        let bar = try XCTUnwrap(host.nativeAppBar(11))
+        for size: Int64 in [1, 2, 0] {
+            XCTAssertEqual(apply(batch([barProperty(11, "appBarTitleSize", .intValue(size))]), host), .ok)
+            XCTAssertTrue(host.nativeAppBar(11) === bar)
+            XCTAssertEqual(bar.largeTitleDisplayMode, size == 0 ? .never : .always)
+            if size != 0 { XCTAssertTrue(owner.controller.navigationBar.prefersLargeTitles) }
+            if #available(iOS 17.0, *) {
+                XCTAssertEqual(apply(batch([barProperty(11, "appBarTitle.textDirection", .intValue(0))]), host), .ok)
+                if size != 0 {
+                    XCTAssertEqual(owner.controller.traitCollection.layoutDirection, .rightToLeft)
+                } else {
+                    XCTAssertFalse(owner.controller.traitOverrides.contains(UITraitLayoutDirection.self))
+                }
+                XCTAssertEqual(apply(batch([barProperty(11, "appBarTitle.textDirection", .intValue(1))]), host), .ok)
+            }
+        }
+        XCTAssertEqual(apply(batch([barProperty(11, "appBarTitleSize", .intValue(3))]), host), .invalidPropertyType)
+        XCTAssertEqual(bar.largeTitleDisplayMode, .never)
+        XCTAssertEqual(apply(batch([
+            barProperty(11, "appBarTitleSize", .intValue(2)),
+            barProperty(11, "appBarTitle.fontSize", .doubleValue(22)),
+            barProperty(11, "appBarTitle.fontWeight", .intValue(700))
+        ]), host), .ok)
+        let referenceFont = UIFont.systemFont(ofSize: 22, weight: .bold)
+        for attributes in [owner.controller.navigationBar.titleTextAttributes,
+                           owner.controller.navigationBar.largeTitleTextAttributes] {
+            let actual = try XCTUnwrap(attributes?[.font] as? UIFont)
+            XCTAssertEqual(actual.pointSize, referenceFont.pointSize)
+            XCTAssertEqual(actual.fontDescriptor.symbolicTraits, referenceFont.fontDescriptor.symbolicTraits)
+        }
+        XCTAssertEqual(apply(batch([
+            barProperty(11, "appBarTitle.fontSize", .nullValue),
+            barProperty(11, "appBarTitle.fontWeight", .nullValue),
+            barProperty(11, "appBarTitleSize", .intValue(0))
+        ]), host), .ok)
+        XCTAssertNil(owner.controller.navigationBar.titleTextAttributes)
+        XCTAssertNil(owner.controller.navigationBar.largeTitleTextAttributes)
+        let original = try XCTUnwrap(bar.rightBarButtonItems)
+        XCTAssertEqual(original.count, 4)
+        XCTAssertTrue(original[0] === host.nativeItem(14))
+        XCTAssertTrue(original[1] === host.nativeItem(13))
+        XCTAssertTrue(original[3] === host.nativeItem(12))
+        XCTAssertEqual(original[2].width, 0)
+        XCTAssertNil(original[2].target)
+        XCTAssertNil(original[2].customView)
+        XCTAssertFalse(original[3].sharesBackground)
+        XCTAssertTrue(original[0].sharesBackground)
+        let referencePage = UIViewController()
+        let reference = UINavigationController(rootViewController: referencePage)
+        let referenceWindow = UIWindow(frame: window.frame)
+        referenceWindow.rootViewController = reference
+        referenceWindow.makeKeyAndVisible()
+        defer { referenceWindow.isHidden = true }
+        let referenceItems = (12...14).map { id -> UIBarButtonItem in
+            let image = UIImage(systemName: "plus", withConfiguration: UIImage.SymbolConfiguration(pointSize: 24, weight: .regular, scale: .medium))
+            let item = UIBarButtonItem(image: image, style: .plain, target: nil, action: nil)
+            item.accessibilityLabel = "Action \(id)"
+            return item
+        }
+        referenceItems[0].sharesBackground = false
+        referencePage.navigationItem.rightBarButtonItems = [referenceItems[2], referenceItems[1], .fixedSpace(), referenceItems[0]]
+        func frames(_ bar: UINavigationBar) -> [CGRect] {
+            var result: [CGRect] = []
+            func visit(_ view: UIView) {
+                if let image = view as? UIImageView, image.image != nil {
+                    result.append(view.convert(view.bounds, to: bar))
+                }
+                view.subviews.forEach(visit)
+            }
+            visit(bar)
+            return result.sorted { $0.minX < $1.minX }
+        }
+        // Both modes use independent UIKit configuration as the geometry oracle.
+        // Prominence isolates even when background sharing is explicitly allowed.
+        // Dart's prominent(fill:) projects through this existing tint property.
+        // Independent visible red/blue UIKit captures are recorded in ADR-0038.
+        for (packed, color): (UInt32, UIColor) in [(0xffff0000, .red), (0xff0000ff, .blue)] {
+            XCTAssertEqual(apply(batch([
+                barProperty(12, "buttonIOSBarProminent", .boolValue(true)),
+                barProperty(12, "buttonIconColor", .colorValue(packed))
+            ]), host), .ok)
+            referenceItems[0].style = .prominent
+            referenceItems[0].tintColor = color
+            XCTAssertTrue(original[3] === host.nativeItem(12))
+            XCTAssertEqual(original[3].style, referenceItems[0].style)
+            XCTAssertEqual(original[3].tintColor, referenceItems[0].tintColor)
+        }
+        XCTAssertEqual(apply(batch([
+            barProperty(12, "buttonIconColor", .nullValue)
+        ]), host), .ok)
+        XCTAssertNil(original[3].tintColor)
+        referenceItems[0].tintColor = nil
+
+        for titleSize: Int64 in [0, 2] {
+            XCTAssertEqual(apply(batch([barProperty(11, "appBarTitleSize", .intValue(titleSize))]), host), .ok)
+            reference.navigationBar.prefersLargeTitles = true
+            referencePage.navigationItem.largeTitleDisplayMode = titleSize == 2 ? .always : .never
+            for prominent in [false, true] {
+                XCTAssertEqual(apply(batch([
+                    barProperty(12, "buttonIOSBarProminent", .boolValue(prominent)),
+                    barProperty(12, "buttonIOSBarSharesBackground", .boolValue(prominent))
+                ]), host), .ok)
+                referenceItems[0].style = prominent ? .prominent : .plain
+                referenceItems[0].sharesBackground = prominent
+                XCTAssertEqual(original[3].style, prominent ? .prominent : .plain)
+                for direction: Int64 in [0, 1] {
+                    XCTAssertEqual(apply(batch([barProperty(11, "appBarTitle.textDirection", .intValue(direction))]), host), .ok)
+                    if #available(iOS 17.0, *) {
+                        if titleSize == 2 {
+                            reference.traitOverrides.layoutDirection = direction == 0 ? .rightToLeft : .leftToRight
+                        } else {
+                            reference.traitOverrides.remove(UITraitLayoutDirection.self)
+                        }
+                    }
+                    reference.navigationBar.semanticContentAttribute = direction == 0 ? .forceRightToLeft : .forceLeftToRight
+                    owner.controller.view.layoutIfNeeded()
+                    reference.view.layoutIfNeeded()
+                    wait { frames(owner.controller.navigationBar).count == 3 && frames(reference.navigationBar).count == 3 }
+                    let actual = frames(owner.controller.navigationBar)
+                    let expected = frames(reference.navigationBar)
+                    XCTAssertEqual(actual.count, 3)
+                    XCTAssertEqual(expected.count, 3)
+                    for (actualFrame, expectedFrame) in zip(actual, expected) {
+                        XCTAssertEqual(actualFrame.minX, expectedFrame.minX, accuracy: 0.5)
+                        XCTAssertEqual(actualFrame.minY, expectedFrame.minY, accuracy: 0.5)
+                        XCTAssertEqual(actualFrame.width, expectedFrame.width, accuracy: 0.5)
+                        XCTAssertEqual(actualFrame.height, expectedFrame.height, accuracy: 0.5)
+                    }
+                    XCTAssertTrue(zip(original, bar.rightBarButtonItems!).allSatisfy { $0 === $1 })
+                    XCTAssertEqual(owner.controller.navigationBar.semanticContentAttribute, direction == 0 ? .forceRightToLeft : .forceLeftToRight)
+                }
+            }
+        }
+        XCTAssertEqual(apply(batch([barProperty(13, "buttonIOSBarProminent", .boolValue(true))]), host), .invalidPropertyType)
+        XCTAssertEqual(original[1].style, .plain, "Invalid grouped prominence must be atomic")
+        XCTAssertEqual(apply(batch([barProperty(12, "buttonIOSBarProminent", .stringValue("true"))]), host), .invalidPropertyType)
+        for cleared in [NativelyValue.boolValue(false), .nullValue] {
+            XCTAssertEqual(apply(batch([barProperty(12, "buttonIOSBarProminent", .boolValue(true))]), host), .ok)
+            XCTAssertEqual(original[3].style, .prominent)
+            XCTAssertEqual(apply(batch([barProperty(12, "buttonIOSBarProminent", cleared)]), host), .ok)
+            XCTAssertEqual(original[3].style, .plain)
+            XCTAssertTrue(host.nativeItem(12) === original[3])
+        }
+        XCTAssertEqual(apply(batch([barProperty(12, "buttonIOSBarSharesBackground", .boolValue(false))]), host), .ok)
+        for invalid in ["3", "2,1", "1,1", "0,3", "1,,2", "01,2", "999999999999999999999999"] {
+            XCTAssertEqual(apply(batch([barProperty(11, "appBarIOSActionGroups", .stringValue(invalid))]), host), .invalidPropertyType)
+            XCTAssertTrue(zip(original, bar.rightBarButtonItems!).allSatisfy { $0 === $1 })
+        }
+        XCTAssertEqual(apply(batch([barProperty(13, "buttonIOSBarSharesBackground", .boolValue(false))]), host), .invalidPropertyType)
+        XCTAssertTrue(original[1].sharesBackground, "Failed batches never partially style a live item")
+        XCTAssertEqual(apply(batch([barProperty(11, "appBarIOSActionGroups", .boolValue(true))]), host), .invalidPropertyType)
+        XCTAssertEqual(apply(batch([barProperty(12, "buttonIOSBarSharesBackground", .stringValue("false"))]), host), .invalidPropertyType)
+        XCTAssertEqual(apply(batch([barProperty(11, "appBarIOSActionGroups", .stringValue("1,1,1"))]), host), .ok)
+        let regrouped = try XCTUnwrap(bar.rightBarButtonItems)
+        XCTAssertEqual(regrouped.count, 5)
+        XCTAssertTrue(regrouped[0] === original[0])
+        XCTAssertTrue(regrouped[2] === original[1])
+        XCTAssertTrue(regrouped[4] === original[3])
+        XCTAssertEqual(apply(batch([barProperty(11, "appBarIOSActionGroups", .nullValue),
+                                   barProperty(12, "buttonIOSBarSharesBackground", .nullValue)]), host), .ok)
+        XCTAssertEqual(bar.rightBarButtonItems!.count, 3)
+        XCTAssertTrue(zip(bar.rightBarButtonItems!, [original[0], original[1], original[3]]).allSatisfy { $0 === $1 })
+        XCTAssertTrue(original[3].sharesBackground)
+
+        // The same native item moves into the leading slot without becoming a
+        // trailing group member. Expected identities are captured before update.
+        XCTAssertEqual(apply(batch([
+            barProperty(11, "appBarLeadingId", .intValue(12)),
+            barProperty(11, "appBarIOSActionGroups", .stringValue("2")),
+            barProperty(11, "appBarAutomaticallyImplyLeading", .boolValue(false))
+        ]), host), .ok)
+        XCTAssertTrue(bar.leftBarButtonItem === original[3])
+        XCTAssertFalse(bar.leftItemsSupplementBackButton)
+        XCTAssertTrue(bar.hidesBackButton)
+        XCTAssertEqual(bar.rightBarButtonItems?.count, 2)
+        XCTAssertTrue(bar.rightBarButtonItems?[0] === original[0])
+        XCTAssertTrue(bar.rightBarButtonItems?[1] === original[1])
+        XCTAssertEqual(apply(batch([barProperty(11, "appBarLeadingId", .intValue(999))]), host), .invalidPropertyType)
+        XCTAssertTrue(bar.leftBarButtonItem === original[3], "Invalid leading reference is atomic")
+        XCTAssertEqual(apply(batch([
+            barProperty(11, "appBarLeadingId", .nullValue),
+            barProperty(11, "appBarIOSActionGroups", .nullValue),
+            barProperty(11, "appBarAutomaticallyImplyLeading", .nullValue)
+        ]), host), .ok)
+        XCTAssertNil(bar.leftBarButtonItem)
+        XCTAssertFalse(bar.hidesBackButton)
+        XCTAssertTrue(bar.rightBarButtonItems?[2] === original[3])
+    }
+
+    private func barProperty(_ id: UInt64, _ name: String, _ value: NativelyValue) -> Data {
+        var bytes = Data([7])
+        put(id, &bytes)
+        func string(_ value: String) { put(UInt16(value.utf8.count), &bytes); bytes.append(contentsOf: value.utf8) }
+        string(name)
+        switch value {
+        case .nullValue: bytes.append(0)
+        case .boolValue(let value): bytes.append(contentsOf: [1, value ? 1 : 0])
+        case .intValue(let value): bytes.append(2); put(value, &bytes)
+        case .doubleValue(let value): bytes.append(3); put(value.bitPattern, &bytes)
+        case .stringValue(let value): bytes.append(4); string(value)
+        case .colorValue(let value): bytes.append(7); put(value, &bytes)
+        default: preconditionFailure("Unsupported test property")
+        }
+        return bytes
+    }
+
     func testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership() throws {
         let host = NativelyIosHost()
         let parent = UIViewController()

@@ -1,0 +1,3 @@
+Cumulative boundary samples for owner rapid-flick capture; subtract start from end. maxMs is cumulative, but the new maximum occurred within this capture.
+START REGISTRY_PERF active=61.86622220824938 frames=7418 hitches=0 batches=134 bytes=90338 totalMs=241.72574933618307 maxMs=4.584041773341596 validationMs=23.97191640920937 propertiesMs=194.44499991368502 chromeMs=14.603334129787982
+END REGISTRY_PERF active=84.18836366664618 frames=10094 hitches=1 batches=290 bytes=332436 totalMs=714.4864153815433 maxMs=7.201041677035391 validationMs=62.93391634244472 propertiesMs=591.9349164469168 chromeMs=32.02150110155344

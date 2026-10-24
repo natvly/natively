@@ -4,6 +4,68 @@ import UIKit
 @testable import NativelyIos
 
 final class ConfiguredButtonFittingTests: XCTestCase {
+    func testV9StyleWireMatchesUIKitAndRejectsInvalidSelectors() throws {
+        let host = NativelyIosHost.shared
+        let oldRoot = host.rootView
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        window.rootViewController = UIViewController()
+        window.makeKeyAndVisible()
+        host.rootView = window.rootViewController!.view
+        defer { host.rootView = oldRoot; window.isHidden = true }
+        let context = try NativelyMeasurementHost.currentButtonContext()
+        func request(appearance: UInt8, corner: UInt8, version: UInt8 = 9) -> [UInt8] {
+            var body: [UInt8] = []
+            func number<T: FixedWidthInteger>(_ value: T) {
+                var little = value.littleEndian
+                withUnsafeBytes(of: &little) { body.append(contentsOf: $0) }
+            }
+            func string(_ value: String) { number(UInt16(value.utf8.count)); body.append(contentsOf: value.utf8) }
+            number(UInt32(176 + context.resource.utf8.count + context.locale.utf8.count))
+            number(UInt16(1)); number(UInt16(0)); number(UInt16(2)); number(UInt16(1))
+            number(UInt32(version - 2)); number(context.serial)
+            string(context.resource); string(context.locale); number(context.density.bitPattern)
+            string(""); string(""); number(Double(14).bitPattern)
+            number(UInt16(400)); body.append(contentsOf: [0,1,0,0,0,0])
+            for value: Double in [1,0,-1,0,-1] { number(value.bitPattern) }
+            body.append(contentsOf: [1,4,appearance,corner])
+            body.append(contentsOf: [UInt8](repeating: 0, count: 36 + 40))
+            var result: [UInt8] = [0x4e,0x41,0x54,0x4d,version,0,0,0,1,0,0,0]
+            var length = UInt32(body.count).littleEndian
+            withUnsafeBytes(of: &length) { result.append(contentsOf: $0) }
+            return result + body
+        }
+        let advertised = UInt8(natively_ios_content_button_measurement_abi_version())
+        let current = exchange(request(appearance: 3, corner: 6, version: advertised), capacity: 68)
+        XCTAssertEqual(current.0, 0)
+        XCTAssertEqual(read32(current.2, at: 24), 0)
+        XCTAssertGreaterThan(Double(bitPattern: read64(current.2, at: 28)), 0)
+        var unsupportedMapping = request(appearance: 3, corner: 6, version: advertised)
+        unsupportedMapping[28] = advertised - 1
+        let rejectedMapping = exchange(unsupportedMapping, capacity: 68)
+        XCTAssertEqual(Int32(bitPattern: UInt32(read32(rejectedMapping.2, at: 24))), -102)
+        let unsupportedWire = exchange(request(appearance: 3, corner: 6, version: advertised + 1), capacity: 68)
+        XCTAssertEqual(unsupportedWire.0, -4)
+        XCTAssertEqual(unsupportedWire.1, 0)
+
+        let result = exchange(request(appearance: 3, corner: 6), capacity: 68)
+        XCTAssertEqual(result.0, 0)
+        XCTAssertEqual(read32(result.2, at: 24), 0)
+        let reference = UIButton(type: .system)
+        var configuration = UIButton.Configuration.tinted()
+        configuration.buttonSize = .large
+        configuration.cornerStyle = .capsule
+        reference.configuration = configuration
+        let size = reference.sizeThatFits(.zero)
+        XCTAssertEqual(Double(bitPattern: read64(result.2, at: 28)), size.width)
+        XCTAssertEqual(Double(bitPattern: read64(result.2, at: 36)), size.height)
+        for malformed in [request(appearance: 13, corner: 0), request(appearance: 0, corner: 7),
+                          request(appearance: 1, corner: 0, version: 8)] {
+            let failure = exchange(malformed, capacity: 68)
+            XCTAssertEqual(failure.0, 0)
+            XCTAssertEqual(Int32(bitPattern: UInt32(read32(failure.2, at: 24))), -103)
+        }
+    }
+
     func testSystemBackgroundDefaultsAndForegroundOnlyRenderedParity() throws {
         for brightness: UInt8 in [1, 0] {
             for (name, input) in [
@@ -159,6 +221,18 @@ final class ConfiguredButtonFittingTests: XCTestCase {
         XCTAssertEqual(Double(bitPattern: read64(queried.bytes, at: 44)), context.density)
         XCTAssertEqual(queried.length, UInt64(56 + context.locale.utf8.count + context.resource.utf8.count))
 
+        var numericQuery = contextRequest
+        numericQuery[4] = 10
+        let numeric = exchange(numericQuery, capacity: 131138)
+        XCTAssertEqual(numeric.status, 0)
+        XCTAssertEqual(numeric.length, queried.length + 12)
+        XCTAssertEqual(read32(numeric.bytes, at: 32), 8)
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        let offset = Int(numeric.length) - 12
+        XCTAssertEqual(read32(numeric.bytes, at: offset), UInt64(os.majorVersion))
+        XCTAssertEqual(read32(numeric.bytes, at: offset + 4), UInt64(os.minorVersion))
+        XCTAssertEqual(read32(numeric.bytes, at: offset + 8), UInt64(os.patchVersion))
+
         let request = buttonRequest(context: context)
         let fitted = exchange(request, capacity: 68)
         let reference = referenceButton(size: 14)
@@ -237,6 +311,10 @@ final class ConfiguredButtonFittingTests: XCTestCase {
         XCTAssertEqual(Double(bitPattern: read64(response.bytes, at: 36)), Double(expected.height), accuracy: 0.001)
         XCTAssertEqual(read32(response.bytes, at: 4), 5)
         XCTAssertEqual(exchange(request, capacity: 67).status, -107)
+        // ADR-0038: icon kind 1 (an icon-font glyph) is not rendered on iOS.
+        var fontIcon = request
+        fontIcon[fontIcon.count - bytes.count + 1] = 1
+        XCTAssertEqual(Int32(bitPattern: UInt32(read32(exchange(fontIcon, capacity: 68).bytes, at: 24))), -103)
         var invalid = request
         invalid[invalid.count - bytes.count + 6] = 1
         XCTAssertEqual(Int32(bitPattern: UInt32(read32(exchange(invalid, capacity: 68).bytes, at: 24))), -103)
@@ -244,6 +322,47 @@ final class ConfiguredButtonFittingTests: XCTestCase {
         splitRun[splitRun.count - 17] = 9
         XCTAssertEqual(Int32(bitPattern: UInt32(read32(exchange(splitRun, capacity: 68).bytes, at: 24))), -103)
         XCTAssertEqual(exchange(Array(request.dropLast()), capacity: 68).status, -2)
+    }
+
+    func testV8ControlSizeWireMatchesIndependentUIKit() throws {
+        guard #available(iOS 26.0, *) else { return }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        window.rootViewController = UIViewController()
+        window.makeKeyAndVisible()
+        let oldRoot = NativelyIosHost.shared.rootView
+        NativelyIosHost.shared.rootView = window.rootViewController?.view
+        defer { NativelyIosHost.shared.rootView = oldRoot; window.isHidden = true }
+        let context = try NativelyMeasurementHost.currentButtonContext()
+        var request = buttonRequest(context: context, version: 4)
+        let titleOffset = 52 + context.resource.utf8.count + context.locale.utf8.count
+        request.removeSubrange((titleOffset + 2)..<(titleOffset + 10))
+        request[titleOffset] = 0
+        request[4] = 8
+        request[24] = 2 // IconButton family
+        request[28] = 6 // mapping version
+        let sizeOffset = request.count - 39
+        request[sizeOffset] = 4 // large
+        var content = [UInt8](repeating: 0, count: 40)
+        content[1] = 3 // explicit SF Symbol
+        for index in 0..<8 { content[12 + index] = UInt8(truncatingIfNeeded: Double(25).bitPattern >> (index * 8)) }
+        content[28] = 4 // UTF-8 length of plus
+        content[32] = 0x58; content[33] = 0x02 // weight 600
+        request += content + Array("plus".utf8)
+        for offset in [12, 16] {
+            for index in 0..<4 { request[offset + index] = UInt8(truncatingIfNeeded: (request.count - 16) >> (index * 8)) }
+        }
+        let response = exchange(request, capacity: 68)
+        XCTAssertEqual(response.status, 0)
+        XCTAssertEqual(read32(response.bytes, at: 24), 0)
+        var configuration = UIButton.Configuration.glass()
+        configuration.buttonSize = .large
+        configuration.image = UIImage(systemName: "plus", withConfiguration: UIImage.SymbolConfiguration(pointSize: 25, weight: .semibold))
+        let reference = UIButton(configuration: configuration)
+        let expected = reference.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
+        XCTAssertEqual(Double(bitPattern: read64(response.bytes, at: 28)), expected.width, accuracy: 0.001)
+        XCTAssertEqual(Double(bitPattern: read64(response.bytes, at: 36)), expected.height, accuracy: 0.001)
+        request[sizeOffset] = 5
+        XCTAssertEqual(Int32(bitPattern: UInt32(read32(exchange(request, capacity: 68).bytes, at: 24))), -103)
     }
 
     func testNativeTitleRetainedShapeClipAndAccessibilityState() {

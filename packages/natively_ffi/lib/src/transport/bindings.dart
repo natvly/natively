@@ -141,6 +141,14 @@ typedef _ClipboardHasTextC = Int32 Function();
 /// Dart signature for checking if the system clipboard has text.
 typedef NativeClipboardHasTextFn = int Function();
 
+/// ADR-0043 optional scalar request/result capability; platform-thread only.
+typedef NativePrepareVisibleRange =
+    Int32 Function(Int64, Double, Double, Double, Double, Double);
+typedef _SetLazyRangePreparerC =
+    Void Function(Pointer<NativeFunction<NativePrepareVisibleRange>>);
+typedef NativeSetLazyRangePreparer =
+    void Function(Pointer<NativeFunction<NativePrepareVisibleRange>>);
+
 /// Direct FFI bindings to the canonical Natively C host ABI.
 ///
 /// Encapsulates all dynamic function lookups from the native host library
@@ -152,7 +160,20 @@ class NativelyFfiBindings {
   ///
   /// Uses [prefix] (defaults to `'natively_ios'`).
   NativelyFfiBindings(DynamicLibrary library, {String prefix = 'natively_ios'})
-    : abiVersion = library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+    : lazyRangePreparationAbiVersion =
+          library.providesSymbol('${prefix}_lazy_range_preparation_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_lazy_range_preparation_abi_version',
+            )
+          : null,
+      setLazyRangePreparer =
+          library.providesSymbol('${prefix}_set_lazy_range_preparer')
+          ? library.lookupFunction<
+              _SetLazyRangePreparerC,
+              NativeSetLazyRangePreparer
+            >('${prefix}_set_lazy_range_preparer')
+          : null,
+      abiVersion = library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
         '${prefix}_abi_version',
       ),
       applyMutations = library
@@ -301,6 +322,9 @@ class NativelyFfiBindings {
     }
     return NativelyFfiBindings.ios(DynamicLibrary.process());
   }
+
+  final NativeAbiVersionFn? lazyRangePreparationAbiVersion;
+  final NativeSetLazyRangePreparer? setLazyRangePreparer;
 
   /// Returns the host ABI version.
   final NativeAbiVersionFn abiVersion;

@@ -3,6 +3,9 @@ import UIKit
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControllerDelegate, UIGestureRecognizerDelegate {
     var window: UIWindow?
+    // iOS 27 requires the scene lifecycle; the scene delegate installs these.
+    var pendingRoot: UIViewController?
+    var afterWindow: (() -> Void)?
     private var mode = "visible"
     private var customEdge: UIScreenEdgePanGestureRecognizer?
     private var capturedReference = false
@@ -66,11 +69,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControl
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         if ProcessInfo.processInfo.arguments.contains("-managed-appbar-reference") {
             let reference = ManagedAppBarReferenceController()
-            let navigation = UINavigationController(rootViewController: reference)
-            let window = UIWindow(frame: UIScreen.main.bounds)
-            window.rootViewController = navigation
-            self.window = window
-            window.makeKeyAndVisible()
+            pendingRoot = UINavigationController(rootViewController: reference)
             return true
         }
         let captureReference = ProcessInfo.processInfo.arguments.contains("-capture-interactive-reference")
@@ -137,18 +136,25 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UINavigationControl
             nav.pushViewController(detail, animated: true)
             self?.report("afterPush", nav)
         }, for: .touchUpInside)
-        let window = UIWindow(frame: UIScreen.main.bounds)
-        window.rootViewController = nav
-        self.window = window
-        window.makeKeyAndVisible()
+        pendingRoot = nav
         if captureReference {
-            nav.pushViewController(detail, animated: false)
-            beginInteractiveReferenceCapture(in: nav)
+            afterWindow = { [weak self] in
+                nav.pushViewController(detail, animated: false)
+                self?.beginInteractiveReferenceCapture(in: nav)
+            }
         }
         NSLog("CONTROL mode=%@ hidden=%@ count=%d bar=%@ edge=%@ content=%@", mode, String(hidden), nav.viewControllers.count,
               String(nav.isNavigationBarHidden), String(describing: nav.interactivePopGestureRecognizer?.isEnabled),
               String(describing: contentPopGesture(in: nav)?.isEnabled))
         return true
+    }
+
+    func application(_ application: UIApplication,
+                     configurationForConnecting connectingSceneSession: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = ControlSceneDelegate.self
+        return configuration
     }
 
     private func report(_ phase: String, _ nav: UINavigationController) {
@@ -275,8 +281,29 @@ private final class ManagedAppBarReferenceController: UIViewController {
         } else {
             scroll.frame = view.bounds
         }
-        NSLog("MANAGED_REFERENCE safe=%@ bar=%@ scroll=%@ observed=%@", String(describing: view.safeAreaInsets),
+        NSLog("MANAGED_REFERENCE safe=%@ bar=%@ scroll=%@ observed=%@ adjusted=%@ offset=%@ behavior=%ld items=%ld",
+              String(describing: view.safeAreaInsets),
               String(describing: navigationController?.navigationBar.frame), String(describing: scroll.frame),
-              String(describing: contentScrollView(for: .top)))
+              String(describing: contentScrollView(for: .top)), String(describing: scroll.adjustedContentInset),
+              String(describing: scroll.contentOffset), scroll.contentInsetAdjustmentBehavior.rawValue,
+              navigationItem.rightBarButtonItems?.count ?? 0)
+    }
+}
+
+/// Creates the window for the root the app delegate prepared at launch.
+final class ControlSceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+               options connectionOptions: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene,
+              let app = UIApplication.shared.delegate as? AppDelegate else { return }
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = app.pendingRoot
+        self.window = window
+        app.window = window
+        window.makeKeyAndVisible()
+        app.afterWindow?()
+        app.afterWindow = nil
     }
 }

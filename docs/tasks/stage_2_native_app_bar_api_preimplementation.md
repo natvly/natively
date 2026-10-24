@@ -1,6 +1,20 @@
 # Single AppBar — API and native child-ownership investigation
 
-**Current iOS status: BLOCKED — controller-managed ownership approved; initial
+**Current status (2026-10-21): implementation present, acceptance OPEN.**
+The three review findings of 2026-10-21 are corrected, with regression tests
+([checkpoint](#review-finding-corrections--2026-10-21)). iOS managed and profile
+acceptance pairs pass on iPhone 18 Pro Max / iOS 27, and the Android public
+flow passes on the Pixel 9 Pro Fold (API 37). Acceptance work on 2026-10-21
+found and fixed three defects
+([acceptance checkpoint](#remaining-acceptance-completed--2026-10-21)). A
+second review found that checkpoint overstated its theme result and CI
+coverage; the Android dark-mode mismatch it missed is now fixed
+([corrections](#acceptance-review-corrections--2026-10-21)). Gaps listed there
+remain open except where the [generated acceptance corrections](#generated-acceptance-review-corrections--2026-10-21)
+below supply new evidence. Owner decisions and owner acceptance are outstanding,
+and Phase 15 is not complete.
+
+**Status on 2026-10-13 (historical): BLOCKED — controller-managed ownership approved; initial
 chrome/metrics/content-ready ordering requires review before production changes.**
 See the [2026-10-13 correction](#controller-managed-ios-ownership-correction--2026-10-13).
 The original investigation and subsequent checkpoints below remain historical.
@@ -911,10 +925,11 @@ Visibility must follow the actual destination and restoration, including mixed
 AppBar/no-AppBar push, pop, replacement and cancelled swipes. A global presence
 flag is insufficient. Offscreen routes retain their own items. Removal clears
 only the owning route; retirement/reload/restart use existing lifecycles.
-Current directly presented modal/sheet controllers have no navigation controller
-and are ineligible for native AppBar. Reject them explicitly rather than borrow
-the presenter or alter their containment. Preserve bare sheet presentation and
-restoration; the former sheet-AppBar fixture needs revision under this boundary.
+Historical 13 Oct boundary: directly presented modal/sheet controllers had no
+navigation controller and rejected native AppBar. The owner-approved
+[23 Oct sheet amendment](../adr/0037-button-content-projection-and-native-fitting.md#sheet-owned-native-chrome-amendment--approved-2026-10-23)
+supersedes this restriction for sheets only. Full-screen modals remain ineligible;
+no presentation borrows the presenting page's bar.
 
 Managed safe areas are aggregate native measurements in the actual local route
 viewport. Do not add a separate status/bar height or allocate the old iOS slot
@@ -1246,3 +1261,1687 @@ a tap ("Rebuild parent", rebuild count 1). UIKit owns the gesture throughout; no
 Natively interaction state was involved. Owner visual/swipe acceptance of the
 AppBar and IconButton surface is still the owner's to give; this record only
 removes the unresolved-failure blocker.
+
+## Review-finding corrections — 2026-10-21
+
+**Three findings confirmed and corrected; the affected iOS and Android public
+flows pass.** This is a subphase checkpoint. It is not AppBar admission
+or Phase 15 completion. No ADR, ABI, navigation, layout-engine or scheduling
+change was made.
+
+### Findings and corrections
+
+| Finding | Evidence (red before the fix) | Correction and owning module |
+|---|---|---|
+| 1. IconButton state colours without a fallback threw on unlisted states (`color!`) | Constructor `focusColor`/`hoverColor`/`highlightColor` reach `styleFrom` → `_TextButtonOverlay.withStateColors`. Resolving the default, disabled, focused, hovered or pressed state threw a null check. | `natively_widgets/text_button.dart`: a null colour resolves to null, so the native default applies; a fallback still wins. |
+| 2. A compatible update bypassed AppBar title validation | Updating to `Text.rich`, `textAlign`, `semanticsLabel` or a two-line title was accepted and published. | `natively_widgets/app_bar.dart`: one `_validateTitle` contract, applied at creation and in `_AppBarTitleTextElement.update` **before** the widget is adopted. A rejected update throws with an unchanged snapshot and no batch; a valid update keeps the node ID and creates nothing. |
+| 3. iOS inset ownership differed for an AppBar extracted behind a wrapper widget | The extracted bar got the generic top slot: a (146, 0) body offset and padding instead of the direct bar's (106, 106) non-scroll result, and its primary scroll was not full-bleed. | `natively_widgets/scaffold.dart` and `primary_scroll.dart`, below. |
+
+The correction for finding 3 reuses existing owners only:
+
+- **`isManagedAppBarElement`** (in `primary_scroll.dart`) is the single definition of a controller-managed AppBar: an `AppBar` native control with native-owned geometry. The primary-scroll classifier already had this test inline; Scaffold now uses the same definition rather than a second one.
+- **`_ScaffoldTopChrome`** keeps the top slot's widget shape constant: `SafeArea(child: content)`, with only the edge flags varying. A managed AppBar's subtree, and any wrapper's `State`, is therefore never remounted when classification changes. The slot is classified inside its own layout pass, through ADR-0035 layout-local configuration (`runLayoutConfiguration`/`configureChild`). That is the mechanism Scaffold's body and `NativelyPrimaryScroll` already use.
+- **No new invalidation hook.** An iOS AppBar has no layout node, so adopting or dropping one already dirties the slot. Reclassification therefore runs in ordinary layout. A rejected first attempt dirtied the slot from Scaffold's own `performLayout` and orphaned the flag; it was removed. The self-switching regression test covers this path.
+- **`invalidateNativelyPrimaryScrolls` is unchanged.** Phase 11's primary-scroll contract was not reopened.
+
+**Existing abstractions inspected:** `NativelyPrimaryScroll` `_isAutomatic`,
+`hostsManagedAppBar`, Scaffold `_configureBody`/`_ScaffoldBar`, SafeArea,
+ADR-0035 `MultiChildLayoutElement.configureChild`, `LayoutNode.markNeedsLayout`
+and `NativeControlElement.hasNativeOwnedGeometry`.
+
+**Reason a new abstraction is necessary:** Only the private
+`_ScaffoldTopChrome` slot is new. A plain SafeArea cannot know whether its
+mounted descendant is a managed bar until that descendant exists, and switching
+widget shapes at build time would remount wrapper State. No public type,
+registry, layout engine or navigation coordinator was added.
+
+**Ownership analysis:**
+
+- **Dart owns** the AppBar configuration and the Scaffold slot widgets.
+- **Natively owns** classifying a mounted descendant as managed, and the Scaffold slot geometry.
+- **The native platform owns** the bar: UINavigationController owns the iOS bar, its height and the safe-area adjustment (`contentInsetAdjustmentBehavior = .automatic`).
+
+**Platform requirement satisfied:** UIKit, not Dart, insets content under a
+controller-owned bar. A wrapped bar is the same native bar.
+
+**Why the existing ownership was insufficient:** the classification looked only
+at the direct `appBar` widget type, not at the mounted element.
+
+### Tests
+
+**Dart, written first.** The `review findings 2026-10-21` group in
+`icon_button_app_bar_test.dart` covers:
+
+- state-colour overlays in all states, ordinary and disabled;
+- the constructor path;
+- invalid and valid title updates;
+- extracted bars with non-scroll bodies (extend behind false and true);
+- primary-scroll full-bleed;
+- chrome changes, with wrapper State retained and a generic-bar contrast;
+- a bar that switches itself.
+
+Final suites: natively_widgets 801, natively 105, natively_engine 93,
+natively_ffi 93, all passing; analysis clean.
+
+**iOS, iPhone 18 Pro Max / iOS 27, paired observer and driver,
+`-parallel-testing-enabled NO`:**
+
+| Pair | Result |
+|---|---|
+| `testManagedAppBarPublicInspection` + `testNativelyManagedAppBarPublicFlow` | Passed: observer 61.391 s, driver 45.829 s; heldFrames 10; failures 0. Observed: adjusted, cancelled-back, detail, disabled, extended, interactive-back, no-chrome, removed, reordered, restored, rtl, scrolled, selected, sheet. |
+| `testIconButtonAppBarPublicInspection` + `testNativelyIconButtonAppBarPublicFlow` | Passed: observer 61.965 s, driver 46.961 s. Covers four profiles with genuine contact, retained UIKit items, reorder/removal, sheet/restore, disabled/selected, contact update and held bar items. |
+
+Fixture orchestration was corrected; no assertion was weakened:
+
+- **Managed observer.** Its "normal" state, an allocated body under the bar, is unreachable under the approved primary-scroll contract. It was replaced by a stricter check: the viewport must be full-bleed (`minY <= 0`, otherwise an identity failure), with UIKit automatic adjustment covering the top safe area ("adjusted"). The non-scroll allocated body, which "normal" approximated, is covered only by the Dart (106, 106) cases; native coverage of it remains open.
+- **Profile pair.** It predated controller ownership, when the bar was a registry view. The root bar is now found through the heading's `navigationController`. The iOS sheet is ineligible for a managed bar, so the driver waits for "Bare sheet" rather than "Icon sheet". Android still asserts its native "Icon sheet" Toolbar.
+
+**Android, Pixel_9_Pro_Fold, API 37: passing after two harness corrections.**
+Evidence is in [stage_3_appbar_evidence/android_2026-10-21](stage_3_appbar_evidence/android_2026-10-21/README.md).
+
+Before the corrections, `CounterAcceptanceTest.iconButtonAppBarPublicDemo`
+passed the four profiles, feedback captures, focus/RTL, the held style update
+and the cancelled drag. It then failed at "Removed action cleaned up"
+(35.6–35.7 s): one Gradle run, one direct run and two unmodified reruns. One run
+with a temporary pause passed, which showed timing sensitivity but no cause.
+
+State-only diagnostics, with no added waits, separated the hypotheses:
+
+- **Dart callback:** never ran (no toggle log; Dart still built three actions). This rules out a missed native update (H3).
+- **Toolbar:** the same object was shown throughout, with three items. This rules out a stale-Toolbar read (H4).
+- **Scroll position:** `NativelyScrollView` moved from `scrollY` 129 to 134 between the injected DOWN and UP, with no MOVE events.
+
+The preceding cancelled drag (150 px in about 190 ms) had started a native fling,
+and the tap arrived 7 ms after its release. Android's scroll view consumes a DOWN
+during a fling to stop the fling, so no click reaches the child. That is
+platform-owned behaviour, and Natively's state was correct throughout (H1, a
+missed tap).
+
+**Correction 1 (harness).** `reach` now measures a target only once its bounds
+are equal across consecutive polls (at rest). This is a condition wait, not a
+fixed delay.
+
+The flow then stopped at "Dismiss sheet". The sheet's lazy ListView (ADR-0026
+lazy viewport entries) had materialised rows only up to "Toggle selection", and
+`reach` required a target to exist before it would scroll. The harness predates
+lazy entries, which explains why the flow passed on Pixel 10 on 2026-10-13.
+
+**Correction 2 (harness).** After a 2 s grace period, `reach` scrolls the shown
+route's vertical scroll forward until the target is materialised. Existing
+covered-target scrolling is unchanged. The single earlier full pass with a pause
+presumably had the row materialised; that run's sheet state was not captured.
+
+No assertion was weakened or removed, and no product code or scheduling was
+changed. After both corrections: two consecutive passes, 1 test, 0 failures,
+26.739 s and 26.720 s, each logging
+`STAGE3_ICON_APPBAR_PUBLIC_COMPLETE retainedProfiles=4 reorderedReplacement=1`.
+
+A UiAutomator server of unknown ownership (`com.wetest.uia2.Main` from
+`/data/local/tmp/u2.jar`) had held the device's UiAutomation connection. It
+blocked runs but did not cause the removal failure. With the owner's approval it
+was stopped; nothing else on the emulator was changed.
+
+### Acceptance gates: coverage and open items
+
+| Gate | Covered by | Status |
+|---|---|---|
+| Standalone profiles, state, feedback, callbacks, hit targets | iOS profile pair; Android `iconButtonAppBarPublicDemo` | Passed on both platforms. |
+| Hosted actions; title/action updates, reorder and removal | iOS managed and profile pairs (retained UIKit items); Android demo (affected-only replacement, removed item ID); Dart title-update tests | Passed on both platforms. |
+| Direction (RTL) | iOS managed "rtl"; Android RTL step | Passed on both platforms. |
+| Scrolling and insets, behind on/off, wrapped bars | Managed "adjusted", "extended" and "scrolled"; Dart extracted-bar cases | iOS scroll body passed. The non-scroll native case is Dart-only (open). |
+| Mixed routes, swipes and sheets | Managed "no-chrome", "interactive-back", "cancelled-back", "sheet" and "restored"; 2026-10-20 swipe re-verification; Android sheet Toolbar and restored root | Passed on both platforms. Android has no back-swipe or no-chrome flow in this demo (open). |
+| Accessibility | Profile-pair traits/labels; hosted tooltip as the item label | Partial: no VoiceOver/TalkBack navigation pass. |
+| Fallbacks (older native appearance) | — | Open: only the iOS 27 runtime was run. |
+| UIKit reference comparison (`testManagedAppBarReferenceAppearance`, `testManagedAppBarNativeDirectionMapping`, `testManagedAppBarTitleAttributesPreserveNativeAppearance`) | See the [acceptance checkpoint](#remaining-acceptance-completed--2026-10-21) | Superseded: the reference app was repaired for iOS 27 and compared numerically against Natively on the same device. |
+| Theme (light/dark), text scale, rotation/fold posture | — | Open. |
+| Route replace, nested Navigator, scoped retirement (ADR-0025) | — | Open. |
+| Hot reload/restart of mapped items | — | Open. |
+| Android API 36 target | — | Open (only API 37 was run). |
+| Owner visual and interaction acceptance | — | Owner's decision; a demonstration is to be prepared. |
+
+API fidelity: the [2026-10-21 re-audit](../API_FIDELITY.md#review-finding-re-audit--2026-10-21)
+classifies every pinned entry of IconButton (four constructors), `styleFrom`,
+IconButtonTheme/Data, AppBar and Scaffold. No admission was widened.
+
+The next documented scope, not started, is the remaining
+[§7 acceptance](#7-finite-future-implementation-and-acceptance) for this same
+AppBar/IconButton surface: the open gates above. After that comes admission in
+the supported surface.
+
+## Remaining acceptance completed — 2026-10-21
+
+**Three defects were found and fixed. This checkpoint's original claim that the
+executable gates were complete was overstated:** its Android theme row established
+configuration and identity only, a dark-mode foreground/background mismatch
+remained, and CI did not select the new tests' fixtures. See the
+[corrections](#acceptance-review-corrections--2026-10-21). This is a
+subphase checkpoint, not supported-surface admission or Phase 15 completion. No
+ADR, ABI, navigation-model, layout-engine or scheduling change was made.
+
+Devices: iPhone 18 Pro Max / iOS 27.0 simulator and the `Pixel_9_Pro_Fold` AVD
+(API 37). Captures are in
+[stage_3_appbar_evidence/acceptance_2026-10-21](stage_3_appbar_evidence/acceptance_2026-10-21/README.md).
+
+### Defects found and fixed
+
+| Defect | Evidence | Correction and owning module |
+|---|---|---|
+| Recreating a nested Navigator stalled publication | The lifecycle observer never saw the recreated nested route, and the screen stayed on "Nested retired". The app logged `StackElement has no native node` from `_candidateNativeIds`, which `_resolvePublicationBoundary` calls. | `natively_widgets/native_control.dart`: `_candidateNativeIds` and `_immediateNativeRoots` now skip node-less hosts (`isNativeContainer`), as materialisation already does. An unclipped Stack, which Scaffold composes, is layout-only. These traversals came from the ADR-0026 publication work, which is why the Phase 14B recreation evidence predates the defect. A unit-level reproduction was attempted and dropped: route pages build only after the native route mounts, which the unit harness does not simulate. The native observer is the red/green regression. |
+| Android: default AppBar action icons had no theme tint | On a cold start in night mode the three action icons were invisible (dark on dark): an item without an explicit Dart colour got no tint. | `NativelyAndroidHost`: an item without a Dart colour takes the bar's Material 3 `colorOnSurfaceVariant`. The explicit colour is recorded on the item's node and always wins. |
+| Android: live night switch left the Toolbar stale | The Activity handles `uiMode` itself, so the Toolbar's creation-time theme never re-resolved, while Natively text did. | The host's existing brightness block in `updateEnvironment` (already re-resolving unstyled TextViews) now re-resolves the Toolbar title colour and default icon tints from a fresh DayNight context. This applies the platform default only; it is not a Theme colour policy, so `backgroundColor`/`foregroundColor` stay deferred. Host test `appBarDefaultColoursFollowLiveNightModeAndKeepExplicitTint` takes its expected values from the fixed Material 3 Light/Dark themes, and failed (null tint) before the fix. |
+
+Test tooling was also repaired. The pure-UIKit reference app trapped at launch on
+iOS 27 (`_UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`), so its
+earlier passes were iOS 26 only. It now adopts the scene lifecycle: a small
+`ControlSceneDelegate` installs the root that `AppDelegate` prepares, plus the
+generated scene manifest. Its reference behaviour is unchanged.
+
+The fixtures were given proper padding. The demo's list sits in a horizontal
+SafeArea with a 16 pt minimum, which also clears landscape cut-outs; vertical
+insets are unchanged. The two new fixtures pad 16 pt inside their SafeArea, and
+the tests assert that offset explicitly.
+
+### Ownership analysis for the corrections
+
+- **Dart owns** the widget tree, keyed identity and publication candidates.
+- **Natively owns** the publication traversal and the host's live environment re-resolution.
+- **UIKit/Android own** bars, keyboards, rotation and appearance resolution.
+
+The traversal fix restores an existing convention; it adds no mechanism. The
+Android colour fix reuses the host's existing live-brightness owner. No guard,
+queue or state machine was added.
+
+**Existing abstractions inspected:** `NativeHostElement.isNativeContainer` and
+the materialisation traversals; `updateEnvironment`'s brightness block and
+`currentTextColors`; the brightness-scoped themed contexts in
+`NativelyMeasurementHost`; `makeAppBar`/`applyBarItem`.
+
+**Reason a new abstraction is necessary:** none was added. A private
+`appBarDefaults` helper and one node field hold the existing data.
+
+### Gate reconciliation
+
+| Gate (source) | Status | Evidence |
+|---|---|---|
+| Non-scrolling iOS body, direct and extracted (finding 3) | **Passed, new** | `testManagedAppBarPlainBodyInspection` with `managed_app_bar_body_acceptance.dart`, all five phases (direct/extracted × behind off/on, then direct again): media top 116 = UIKit safe top = bar bottom; padded content at 132; label and wrapper State retained. With Scaffold's old direct-type classification restored, the extracted phases fail (media 0, content under the bar). |
+| Keyboard show/hide with editor identity (§7 insets) | **Passed, new** | Same observer: UIKit focus on the native field, keyboard (0, 609, 440, 347) shown then hidden; bar, item, label and editor retained; content stays at safe + 16. No keyboard-motion assertions (ADR-0036 not started). |
+| Replace, nested Navigator, scoped retirement (controller-managed isolation/lifecycle) | **Passed after fix 1** | `testManagedAppBarLifecycleInspection` with `managed_app_bar_lifecycle_acceptance.dart`: A replaced by B (same controller, one route, A's controller released); nested managed bar on its own controller; retirement releases it (one owner); recreation shows a new nested bar; outer bar and item unchanged. |
+| Hot reload / restart (§7, isolation/lifecycle) | **Passed, iOS** | `natively run` on the lifecycle fixture with SIGUSR1/SIGUSR2: an edited nested title reloaded in place (`Reloaded 1 of 198 libraries`) with stage-2 state retained; restart reset to route A and replayed the sequence. Captures `ios-hot-reload.png`, `ios-hot-restart.png`. Android reload/restart for AppBar was not run; Android ownership is unchanged and 14B's Android reload/restart evidence is reused. |
+| Theme (light/dark), text scale, rotation (task brief, §7 brightness) | **Overstated; corrected below.** The checks established identity, configuration delivery, insets and text scaling only. Android light/dark appearance failed (pale foreground on white after a live switch) and is fixed in the [corrections](#acceptance-review-corrections--2026-10-21). | iOS `testManagedAppBarEnvironmentInspection` (public UIKit trait/geometry APIs). Android `iconButtonAppBarEnvironment` (`cmd uimode night`, `font_scale 1.5`, rotation 90°; no Activity recreation). Identity retained in every phase; insets track the bar; text rescales (iOS 24 → 52.6 pt, Android 58.5 → 87.75 px). |
+| Reference comparison (controller-managed geometry/appearance) | **Passed, new** | Same device, before the padding change: UIKit reference and Natively both report safe (116, 0, 34, 0), bar (0, 62, 440, 54), scroll (0, 0, 440, 956) as the route's content scroll, adjusted (116, 0, 34, 0), offset (0, −116), no appearance overrides. After padding, the demo's scroll is inset 16 horizontally; all vertical quantities are unchanged. Non-scroll: UIKit content at the safe-area top equals Natively's measured edge. Visuals: `ios-uikit-reference-*.png` against `ios-baseline.png` and `ios-natively-scrolled.png`. |
+| Public flows after all changes | **Passed** | iOS managed pair (14 checkpoints, heldFrames 9, failures 0) and profile pair. Android `iconButtonAppBarPublicDemo` 26.725 s (after the host fix) and 25.406 s (after padding). |
+| Accessibility (§7: labels, traits, enabled/selected) | **Covered by existing evidence** | iOS pairs assert labels and traits; Android asserts content descriptions and enabled/checked state. A full VoiceOver/TalkBack navigation pass is not a documented requirement and was not added. |
+| Android back-swipe, no-chrome, fold posture | **Not required by this scope** | The native-navigation gate is iOS controller-managed; Android's §7 requirement is the one flow above, with sheet restoration. |
+| Older iOS fallback appearance (< 26) | **Owner decision** | No iOS runtime older than 27.0 is installed. |
+| Android API 36 target (§7) | **Owner decision** | Your device rule limits Android runs to the API 37 Fold. |
+| Owner visual/interaction acceptance | **Owner** | Evidence pack prepared; see the README in the evidence folder. |
+
+### Owner decisions
+
+1. **Android live night switch: window background.** Without a `Theme`,
+   Scaffold paints no background. The Activity handles `uiMode` itself, so the
+   window background stays light after a live switch, while Natively text, the
+   profiles and (now) the Toolbar switch (`android-dark.png`). A cold start is
+   consistent (`android-cold-dark.png`). This belongs to the window/environment
+   owner (Phase 15A), not AppBar. Decide whether to take it into a 15A follow-up.
+2. **`IconButtonTheme.of` fallback.** See the
+   [re-audit](../API_FIDELITY.md#review-finding-re-audit--2026-10-21): add
+   `ThemeData.iconButtonTheme` to match TextButton, or accept the deviation.
+3. **Older iOS fallback.** Install an iOS 18 runtime for one profile-pair run,
+   or record older-system fallbacks as not established.
+4. **Android API level.** Accept API 37 (Fold) in place of the documented API 36
+   target, or name an API 36 AVD you allow.
+5. **Visual/interaction acceptance** of the demo on both platforms.
+
+Earlier full-suite results remain valid for unchanged code. After these fixes:
+natively_widgets 802 and natively 105 Dart tests, and 204 Android host unit tests,
+all passing; analysis clean.
+
+## Acceptance review corrections — 2026-10-21
+
+**Four review findings are corrected. Acceptance remains open.** No ADR, ABI,
+navigation-model, layout-engine or scheduling change was made. Nothing is staged
+or committed.
+
+### 1. Native regression selection in CI
+
+**Root cause:** the iOS acceptance runner sends every RunnerTest it doesn't map to
+a fixture into the shared native-only `main.dart` launch. The three new
+application tests were unmapped, so CI would have run them against the wrong app.
+
+**Correction (requested replacement):** the Python runner
+(`tool/test_generated_ios.py`) and its reporter checks
+(`tool/test_generated_ios_report.py`) are replaced and removed:
+
+- `tool/src/ios_acceptance_selection.dart` holds the fixture map, inventory partition and outcome classification.
+- `tool/test_generated_ios.dart` keeps the same options and environment variables, per-fixture CLI builds, `build-for-testing`/`test-without-building`, `xcresulttool` summaries, per-selection log/JSON/xcresult artifacts, `outcomes.json` and explicit SKIP/BLOCKED/FAIL reporting.
+- `test/tool/ios_acceptance_selection_test.dart` ports the reporter cases and adds a zero-selected-tests case. Zero selected tests and inventory mismatches fail.
+- CI (`platform-ci.yaml`) runs the test file, then the Dart runner. XCTest and xcodebuild remain the execution layer.
+
+The three tests are mapped to `managed_app_bar_body_acceptance.dart`,
+`managed_app_bar_lifecycle_acceptance.dart` and `icon_button_app_bar_demo.dart`.
+A RunnerTest documented with `/// Runs with \`lib/<fixture>.dart\`` must select
+exactly that fixture, or selection fails before any build. The regression proves
+this by removing a mapping (fails, naming the native-only group), mismatching one
+(fails), and checking that selections partition the whole inventory.
+
+Checks:
+
+- **Dart `--list`:** identical to the corrected Python output before removal (native 78; each new test on its fixture).
+- **Focused tests:** 13 pass.
+- **End to end:** `--only testManagedAppBarPlainBodyInspection` through the real runner on iPhone 18 Pro Max: PASS, with all artifacts.
+- **Hardening:** the runner no longer copies `natively_links.json` onto itself when the app is `examples/counter`.
+
+**Not corrected at the time (both since superseded):**
+
+- *Superseded:* the four older AppBar observers (`testManagedAppBarPublicInspection`, `testManagedAppBarInitialFrame`, `testIconButtonAppBarDirectionInspection`, `testIconButtonAppBarPublicInspection`) fell into the native group. Every RunnerTest is now classified explicitly. These four select `icon_button_app_bar_demo.dart`, and three run with their paired ControlTests drivers. See the [generated acceptance corrections](#generated-acceptance-review-corrections--2026-10-21).
+- *Superseded:* Android CI ran all 28 `CounterAcceptanceTest` methods against the generated `main.dart`. The Dart Android runner now selects explicit per-fixture groups (`main.dart`: 14; `icon_button_app_bar_demo.dart`: 2) and reports 12 other fixture-dependent methods as deferred. See the same section.
+
+### 2. Android live dark-mode foreground/background mismatch
+
+**Root cause:** the Activity handles `uiMode` itself, so nothing re-applies its theme
+on a live switch. Natively text, the profiles and the Toolbar (earlier fix)
+re-resolve, but three platform defaults were fixed when created:
+
+- **Route background:** `NativelyRouteFragment.onCreateView` resolves `android:colorBackground` from the Activity theme once. This is the background visible behind content; with no Theme background colour, Scaffold paints none.
+- **System-bar icons:** `MainActivity.applySystemBarAppearance` hard-coded light-background (dark) icons. They were invisible on the night cold start.
+- **Root background:** `MainActivity` hard-coded the root `NativelyViewGroup` to white.
+
+**Correction through those owners:**
+
+- `NativelyRouteFragment.onConfigurationChanged` re-resolves `colorBackground` from the same Activity theme style under the new configuration, only when night mode changes. Creation is unchanged.
+- `MainActivity.applyThemeDefaults` resolves the root background from the same theme attribute and sets system-bar icon appearance from the current night mode. It runs at creation and on every handled configuration change.
+- Light mode is unchanged (theme background white).
+- Explicit application colours (Scaffold `backgroundColor`, containers, item tints) paint above these defaults and are untouched.
+- No new theme mechanism, and no demo-only background.
+
+**Ownership analysis:**
+
+- **Dart owns** explicit colours and Theme brightness.
+- **Natively owns** the route viewport (ADR-0023 containment) and the generated app shell.
+- **Android owns** theme resolution for the configuration.
+
+The correction keeps each platform default with its existing creator and only
+removes its creation-time freeze. The default system-bar appearance now follows
+night mode; per-screen `systemOverlayStyle` stays deferred.
+
+**Existing abstractions inspected:** `MainActivity` (root, edge-to-edge, system
+bars, `onConfigurationChanged`), `NativelyViewGroup.onConfigurationChanged`,
+`NativelyRouteFragment` viewport creation, `NativeApp` Theme selection, Scaffold
+`DecoratedBox` background, `ThemeData.backgroundColor`, and the host's
+`updateEnvironment` brightness block.
+
+**Verification:** `iconButtonAppBarEnvironment` now drives light → dark → light
+explicitly, whatever the start. At each state it checks, by independent WCAG
+contrast:
+
+- body text against the actual route background, at least 4.5:1;
+- the Toolbar title, at least 4.5:1;
+- the default action icon, at least 3:1;
+- the background's luminance class;
+- a painted margin pixel from a real screenshot matching the route background;
+- status-bar icon appearance;
+- the explicit red tint, preserved through both transitions;
+- the same Toolbar, MenuItems, profiles and body label.
+
+Results:
+
+- **Unfixed product:** fails at the first transition (the device started in night mode; the background stayed dark under day configuration).
+- **Fixed product:** passes (6.089 s, then 7.127 s with the theme fallback). Light: white background, text 12.8:1. Light → dark: black, 11.3:1. Dark → light: white, 12.8:1.
+- **Captures:** `android-light.png`, `android-light-to-dark.png`, `android-dark-to-light.png` in the [evidence folder](stage_3_appbar_evidence/acceptance_2026-10-21/README.md).
+- **Other affected checks:** all 204 Android unit tests pass, and the AppBar public flow passes (22.699 s, in dark mode).
+
+A Robolectric test of the live switch was not added: with no manifest, the
+Activity has no app theme, so it would exercise only the platform default style.
+
+### 3. Device settings in the Android test
+
+**Root cause:** the earlier version assumed a light, scale 1.0, auto-rotating
+portrait device and restored those fixed values.
+
+**Correction:** the test reads `cmd uimode night`, `font_scale`,
+`accelerometer_rotation` and `user_rotation` before changing anything, and
+restores exactly those in `finally`. The font change is relative (×1.5), and
+rotation checks that the root's dimensions swap. Both the failing and the passing
+runs restored the device's actual starting state: night yes, scale 1.0,
+auto-rotate 0, rotation 0.
+
+### 4. What the evidence now establishes, and what remains open
+
+**Established on Android:**
+
+- light ↔ dark readability and painted background;
+- explicit-colour preservation;
+- identity across night mode, font scale and rotation.
+
+**Established on iOS:**
+
+- identity, insets and text scaling across dark, large text and landscape;
+- appearance by visual capture only. No contrast assertions were made; UIKit resolves the bar and dynamic colours itself.
+
+**Open:**
+
+- **`IconButtonTheme.of` fallback:** add `ThemeData.iconButtonTheme` or accept the deviation. Not implemented here.
+- **Platform runtimes:** iOS below 26 (no runtime installed) and the documented Android API 36 target (only the API 37 Fold is allowed).
+- **Android hot reload/restart:** not run for AppBar; Phase 14B evidence reused.
+- **Adaptive icons:** SF Symbols / Material Icons mapping is not started, and is not claimed by glyphs rendering inside native controls.
+- **CI fixture selection:** the two gaps in item 1.
+- **Owner visual and interaction acceptance.**
+
+## Generated acceptance review corrections — 2026-10-21
+
+Current subphase only; framework code and adaptive icon mapping are unchanged.
+The generated iOS driver targeting and Android application-flow isolation
+findings are corrected. All three iOS AppBar observer/driver pairs pass against
+the generated bundle ID (six XCTest passes). The direction observer also now
+locates the UIKit-owned bar through its navigation controller, retaining its RTL
+assertion.
+
+Android's isolated public and environment flows each pass; the main selection
+passes all 14 tests including the night-aware edge-to-edge check. The feedback
+failure reproduced with direct instrumentation as well as Gradle: native
+animations were disabled. Enabling animator scale on the same APK restored
+visible feedback for all four profiles. CI now leaves animations enabled, and
+the public test reports a missing animation prerequisite explicitly. No visual
+assertion was removed or relaxed.
+
+The focused Dart selection/classification tests pass 26 tests and Dart analysis
+is clean. Detailed results, expected negative evidence and ownership analysis
+are in [the generated acceptance evidence](stage_3_appbar_evidence/generated_ci_2026-10-21/README.md).
+These are local generated-runner results, not a hosted GitHub Actions pass.
+The 15 iOS and 12 Android deferred tests, older platform coverage, owner
+acceptance and other unclosed gates remain open. Phase 15 is not complete.
+
+**Initial-frame observer and AppBar spacing (2026-10-21, same subphase).**
+
+`testManagedAppBarInitialFrame` failed through the Dart runner. It waited only for
+the heading to enter the native registry, but the first frame stays staged until
+publication. At that point the heading had no route controller in its responder
+chain, and the bar was still hidden. The test now waits for the published heading
+(attached to a window). It passes through the Dart runner on iPhone 18 Pro Max:
+route (0, 0, 440, 956), safe top 116, bar (0, 62, 440, 54), heading at y = 116.
+No assertion was relaxed.
+
+The AppBar's horizontal spacing on iOS is UIKit's iOS 26/27 navigation-bar
+layout: a leading-aligned title at the standard margin, and trailing actions in
+a floating glass group inset from the edge. The independent UIKit reference on
+the same device lays out identically. A scrolled capture shows the bar's
+scrolled-under effect spanning the full width despite the demo's 16 pt list
+inset. No change was made: this placement is platform-owned.
+
+CI integration remains locally verified only: no hosted GitHub Actions run has
+passed with these runners. The review findings on CI selection should not be
+treated as closed until such a run passes.
+
+## Adaptive native icons — pre-implementation stop (2026-10-21)
+
+**Stopped for approval before implementation. Nothing is implemented.** The
+adaptive-icon subphase belongs to Phase 15 Stage 3 (adaptive controls: icon
+button content and platform-adaptive defaults) and continues ADR-0037's glyph
+resources.
+
+Rendering admitted `Icons.*` as SF Symbols on iOS requires a new compatibility
+promise: Flutter draws the Material glyph on every platform, and its only
+adaptive icons (`Icons.adaptive`) choose Material variants. It also reverses
+ADR-0037's explicit "no glyph substitution with SF Symbols" rule, and needs
+either a measurement-ABI change or a host-owned semantic mapping. Per AGENTS.md,
+[ADR-0038](../adr/0038-adaptive-native-icons.md) is drafted as Proposed, with the
+platform contracts, the complete pinned audit of the affected API, options and a
+recommendation (host-owned mapping keyed on immutable glyph identity, no ABI
+change).
+
+Android already renders Material Icons through the bundled MaterialIcons font,
+and has no platform Material Icons API to switch to; no Android change is
+proposed.
+
+API-fidelity classifications and the supported surface are unchanged until the
+ADR is decided.
+
+### Adaptive icons — revised proposal (2026-10-21, later the same day)
+
+**ADR-0038 is back to Proposed (revision 2) and awaits owner approval. Nothing
+from revision 2 is implemented.**
+
+History, preserved:
+
+1. Revision 1 proposed an automatic host-owned mapping of built-in `Icons.*`
+   to SF Symbols (option C).
+2. The owner approved it with "no implicit Material fallback". A narrow
+   RTL probe ran (recorded in the ADR), and implementation began.
+3. The owner then superseded that direction with explicit pairing:
+   `Icon.adaptive(material:, sfSymbol:)`, `SFSymbols` as a Natively extension,
+   an actionable iOS error for plain built-in Material icons, and SF Symbols
+   carried as an explicit resource kind (measurement v6).
+
+**Automatic-mapping work already made (uncommitted, kept pending decision):**
+`NativelyTextStyleResolver.swift` gained a built-in symbol table, symbol
+resolution and rasterisation, and automatic branches in `glyphLabel` and
+`bundledGlyph`. The `Icon` leaf caller in `NativelyIosHost.swift` was not
+updated, so **the iOS app currently fails to build** (`NativelyIosHost.swift:6978–6979`).
+Nothing else was changed; no tests, demos, Dart code or Android code were touched.
+The ADR's history section lists which parts could be reused and which must not ship.
+
+The proposal, audit, ABI analysis and decisions requested are in
+[ADR-0038](../adr/0038-adaptive-native-icons.md). API-fidelity classifications
+and the supported surface are unchanged until it is decided.
+
+### Adaptive icons — revision 3 (2026-10-21)
+
+The owner approved the explicit-pairing direction, but not revision 2 as a
+complete implementation contract. [ADR-0038](../adr/0038-adaptive-native-icons.md)
+remains **Proposed**, now at revision 3. Nothing is implemented.
+
+- **Symbol weight:** specified consistently. It is carried in the leaf
+  descriptor, `buttonIconFontWeight` and the v6 weight field, and keyed in the
+  image cache and metrics, with explicit non-admission as the alternative.
+- **RTL evidence qualified:** the first probe (offscreen; `UIImageView` and
+  `UIButton` only) no longer stands alone. Two further probes used the real
+  containers (bar item, configured button, label attachment) in a window, with
+  direction set as Natively sets it:
+  - With `semanticContentAttribute` alone, no live symbol mirrored.
+  - With the container's trait `layoutDirection` also set (iOS 17+), the
+    directional `arrow.backward` followed direction in all three containers.
+  - The revision now recommends live symbols with native trait direction, a
+    `directional` flag verified per catalogue symbol, and a decision for iOS 16.
+- **Selections are independent:** Material and SF Symbol choices are not
+  paired or enforced; the three combinations are examples only.
+
+Revision 1's paused edits are unchanged. The iOS app still fails to build at
+`NativelyIosHost.swift:6978–6979`. The ADR's history section lists which edits
+are removed or replaced when the approved implementation starts.
+
+### Adaptive icons — revision 4: RTL boundary (2026-10-21)
+
+The owner accepted revision 3's weight and independent-selection rules, and
+asked only for the RTL boundary to be resolved. [ADR-0038](../adr/0038-adaptive-native-icons.md)
+remains **Proposed** (revision 4); nothing is implemented.
+
+- **Below iOS 17:** no per-view trait mechanism fits the ownership model. The
+  only existing containment hook (`setOverrideTraitCollection` on the
+  UINavigationController's existing parent) would change the bar and all route
+  content together. Per-icon use would need a controller wrapped around each
+  icon, which is ruled out. iOS 16 behaviour is unverified: no iOS 16 runtime is
+  installed.
+- **Per-icon AppBar direction:** a bar item has no trait API on any version, and
+  a bar override changes all siblings. The revision therefore resolves each
+  icon's direction in Dart into a fixed live symbol. On iOS 27.0,
+  `arrow.backward` in LTR matched `arrow.left` byte for byte, and in RTL
+  matched `arrow.right` to within antialiasing. An action's own `textDirection`
+  changes only its own image; the bar, item order and siblings are untouched.
+- **Claims narrowed:** findings are now stated as iOS 27.0 observations in the
+  three probed containers, not as general platform facts.
+- **Remaining limitation, stated exactly:** Apple lists `arrow.left` and
+  `arrow.right` as legacy flippable. If iOS 16 flips them, then on iOS 16 an
+  `SFSymbols.arrowBackward` icon resolved to RTL would point left instead of
+  right. The owner chooses whether to verify on an iOS 16 runtime, require
+  iOS 17, or accept it as documented.
+
+All probe code was temporary. `ControlTests.swift`, `AppDelegate.swift` and
+`RunnerTests.swift` were restored byte-for-byte. Revision 1's paused resolver
+edits are unchanged, and the iOS app still fails to build at
+`NativelyIosHost.swift:6978–6979`.
+
+
+### Adaptive icons — implementation (2026-10-21, accepted approach)
+
+Owner acceptance covers explicit pairing, independent selections, symbol weight
+and per-icon fixed-symbol selection. It does not cover unverified cross-version
+behaviour. The surface is **experimental**, and neither this subphase nor
+Phase 15 is complete.
+
+**Superseded edits replaced.** Revision 1's automatic-mapping edits were removed:
+`NativelyTextStyleResolver.swift` was restored from HEAD, dropping the mapping
+table, `GlyphLabel` and the rasteriser. Kind 3 was then added as below. The iOS
+host builds again.
+
+**What was implemented.**
+
+- **Dart (`natively_widgets/icon.dart`):**
+  - `SFSymbol` (private constructor) and `SFSymbols`, a three-entry
+    *validation set*;
+  - `Icon.adaptive(material:, sfSymbol:)` and `Icon.sfSymbol`;
+  - per-icon resolution: `textDirection` ?? `Directionality` ?? LTR, giving a
+    fixed variant;
+  - the actionable iOS error for plain built-in Material icons;
+  - an explicit `StateError` without a native platform.
+  - `natively` exports `SFSymbol` and `SFSymbols`.
+- **Buttons (`text_button.dart`):** kind 3 is used for standalone `IconButton`
+  and hosted AppBar actions. The hosted-action property filter now forwards
+  `buttonIconSymbol`; the new AppBar test caught it being dropped.
+- **Wire:** measurement v6 (mappingVersion 4) in `natively_layout`,
+  `natively_ffi` and `natively`. Only the iOS host advertises 6.
+- **iOS host:**
+  - `systemSymbol` / `systemSymbolLabel` / `symbolWeight`;
+  - v6 decoding;
+  - bar-item and configured-button kind 3;
+  - an `Icon` leaf `systemSymbol` attachment tinted by the label colour, which
+    fails closed on an unavailable name and clears on null.
+- **Examples:** `app_bar_example`, `icon_button_app_bar_demo`,
+  `text_button_demo` and `managed_app_bar_lifecycle_acceptance` now use
+  `Icon.adaptive`. `examples/navigation` uses its own vendored SDK and is
+  unchanged.
+
+**Tests and evidence.**
+
+- **Dart:** `natively_widgets` 817 (including 15 new adaptive-icon tests),
+  `natively_layout` 290, `natively_ffi` 94 (including a v6 wire test with
+  independent byte offsets) and `natively` 105, all passing; the analyzer is
+  clean.
+- **Repository:** `test/tool/sf_symbols_availability_test.dart` checks every
+  catalogue name, and each fixed variant, against Apple's CoreGlyphs metadata
+  and the iOS 16 minimum. It passes.
+- **iOS native unit (iPhone 18 Pro Max, iOS 27.0):** 126 tests, 1 skipped,
+  0 failures. New coverage:
+  - symbol resolution and weight against UIKit images;
+  - closed failures;
+  - bar-item kind 3 and its rejections;
+  - leaf attachment tint in both property orders;
+  - fixed variants in label and button containers under an RTL trait (0
+    differing bytes against 1,824 and 5,280 for the mirrored variant).
+  - The bar-item container cannot be pixel-captured in the package runner
+    (`layer.render` misses iOS 27 bar content). Its direction is checked in the
+    hosted direction flow instead.
+- **Hosted flows (runner paths `tool/test_generated_ios.dart` and
+  `tool/test_generated_android.dart`):**
+  - iOS on the iPhone 18 Pro Max (iOS 27.0) passed all seven AppBar/IconButton
+    selections:
+    - plain body, lifecycle, environment and initial frame;
+    - the managed, IconButton and direction pairs, each with its XCUITest
+      driver.
+  - The direction flow now checks the back action's bar item image. It logged
+    `seen=["arrow.left", "arrow.right"] mismatches=0` as the public
+    `Directionality` change reached the bar.
+  - Android on the Pixel 9 Pro Fold (`emulator-5554`) passed the public demo
+    and the environment flow. The wire is unchanged there.
+
+**Implementation finding (since approved; see the next section).** In buttons and bar items UIKit
+fits the live symbol at its natural bounds (for example 28 × 22 for
+`arrow.left` at 24 points), not a 24 × 24 square. Button fitting on iOS can
+therefore differ by a few points from Android and from kind-1 glyphs. The
+`Icon` leaf keeps the square. Squaring the symbol would need rasterisation or a
+padded image, which is excluded, so the divergence is recorded in ADR-0038 and
+not compensated.
+
+**Catalogue expansion (planned step, not implemented).** The three symbols and
+three Material icons are a validation set; they do not complete the icon
+capability. ADR-0038 *Catalogue expansion* sets out the plan:
+
+- generated `SFSymbols` with per-symbol availability, recorded inputs and a
+  `--check` mode;
+- ordinary, directional, restricted, alias and locale classes;
+- newer symbols excluded by the minimum (recommended), with the runtime-check
+  alternative left to the owner;
+- generated `Icons` from pinned Flutter, preserving identities;
+- integrity and sweep validation instead of per-symbol tests;
+- a licensing review before any generated catalogue is committed.
+
+**Remaining for this subphase.**
+
+1. Open acceptance gate: directional symbols on iOS versions other than 27.0
+   (ambient LTR/RTL and both explicit overrides across `Icon`, `IconButton` and
+   AppBar actions), once a compatible runtime, device or CI environment exists.
+2. *(Resolved in the next section: native sizing approved.)*
+3. Catalogue expansion for `SFSymbols` and `Icons`, with its newer-symbol and
+   licensing decisions.
+4. Owner acceptance of the experimental surface.
+
+### Adaptive icons — native sizing, SF Symbols only on iOS (2026-10-21)
+
+**Owner decisions applied.**
+
+- Native SF Symbol sizing is approved for iOS buttons and AppBar items. Size is
+  the symbol configuration's point size: no square bounds and no identical
+  cross-platform button dimensions. It is recorded as an intentional deviation.
+- iOS icons are SF Symbols only, superseding the custom-font exception.
+
+**Changes.**
+
+- **Dart (`icon.dart`, `text_button.dart`):**
+  - On iOS every non-null font-backed `IconData` fails with an actionable
+    `UnsupportedError` (built-in, application and package fonts), in a
+    standalone `Icon`, `IconButton` (even at size 0) and AppBar actions.
+  - `Icon(null)` stays an empty square (kind 2).
+  - The v6 capability check moved into the shared resolution, so a standalone
+    `Icon.adaptive` on an iOS host below mapping version 4 now fails as buttons
+    already did.
+- **iOS host:**
+  - Removed the leaf `fontGlyph` property, kind 1 in button, bar-item and v5/v6
+    measurement requests (the wire answers -103), and the glyph renderers
+    (`glyphLabel`, `bundledGlyph`, the glyph image cache).
+  - Packaged-font registration and identity stay, for text fonts.
+  - The leaf attachment now has explicit bounds equal to the configured image;
+    it had been drawn at the label font's size.
+- **CLI (`asset_sync.dart`):** the iOS bundle and manifest omit
+  `natively_widgets`' MaterialIcons font. Application and other package fonts are
+  still bundled; Android is unchanged.
+- **Examples:** none used font icons on iOS after the `Icon.adaptive`
+  migration. One runner message was updated.
+
+**Evidence.**
+
+- **Dart:** `natively_widgets` passes 828 tests, 27 of them adaptive-icon tests,
+  covering:
+  - rejection of three font kinds across leaf, IconButton and AppBar on iOS;
+  - Android rendering;
+  - empty icons;
+  - the standalone v6 check;
+  - an explicit padded tap target with a symbol;
+  - identical constraint application.
+- **CLI:** `natively_cli` passes 80 tests, including the iOS font-omission test.
+- **iOS native tests:**
+  - measurement and configured-button rendering share one symbol configuration
+    (equal fitted and allocated sizes, identical images);
+  - kind-1 rejection in the leaf, configured buttons, bar items and the v5 wire.
+- **Standalone leaf, measured separately (iOS 27.0).** Native button fitting
+  does not establish this case.
+  - At 24/48 points, drawn ink matches the configured symbol to within 2 px of
+    antialiasing: `checkmark` 22×21 against 21×21, and `arrow.left` 23×19
+    against 22×18.
+  - `square.and.arrow.down`'s ink is taller than the square at 16/24/48 (17,
+    26 and 51 points). `UILabel` clips it to the square (16, 24 and 48), and the
+    reported geometry is the square.
+  - An expected-failure native test records this clipping.
+
+**Open for this subphase.**
+
+1. Standalone-leaf clipping when symbol ink exceeds the square. This needs an
+   owner decision:
+   - a non-square leaf layout box from native symbol measurement (measurement
+     ownership and ABI; needs an ADR amendment), or
+   - another approved rule.
+   A reduced point size would contradict the approved sizing.
+2. Directional symbols on iOS versions other than 27.0 (open acceptance gate).
+3. Catalogue expansion for `SFSymbols` and `Icons`, with its newer-symbol and
+   licensing decisions.
+4. Owner acceptance of the experimental surface. Neither this subphase nor
+   Phase 15 is complete.
+
+
+### Adaptive icons — owner-approved natural leaf bounds (2026-10-21)
+
+The owner approved **natural symbol bounds**, closing the decision in item 1
+of the preceding checkpoint. The preceding square-clipping evidence remains
+history; the implementation and regression below supersede that limitation.
+
+**Implementation and ownership.** `natively_widgets` resolves the resource and
+owns the leaf layout; `natively_layout` defines intrinsic requests/cache identity;
+`natively` adapts those requests to `natively_ffi`; the iOS measurement host
+resolves the live symbol and returns `UIImage.size`. Dart applies constraints.
+No layout-to-FFI dependency, native structural layout, rasterized production
+image, or second rendering path is introduced. A zero-size icon skips the
+query. Empty icons and Android glyphs retain their square semantics.
+
+Existing abstractions inspected:
+- `IntrinsicMeasurementService`, `MeasurementKey`, and the shared measurement cache.
+- `ConfiguredButtonMeasurementContext`, the existing synchronous FFI exchange,
+  NATM/NATR framing, and bounded decoding.
+- `Icon` / `NativeControlElement`, layout invalidation, and native context updates.
+- `NativelyTextStyleResolver.systemSymbol` and the existing live label attachment.
+
+Reason a new abstraction is necessary:
+- A symbol's intrinsic image bounds are neither text metrics nor whole-button
+  fitting. One typed metric request and v6 record kind 2 express that distinction
+  through the existing service and transport. A private element/layout node
+  retains leaf identity across updates and applies parent constraints.
+
+Ownership analysis:
+- Dart owns: explicit pairing, direction selection, constraints and placement.
+- Natively owns: resource validation, transport, cache identity and invalidation.
+- Native platform owns: live symbol resolution, intrinsic metrics and rendering.
+Platform requirement being satisfied: configured symbols can have non-square
+natural bounds; point size is not their image rectangle.
+Why existing ownership is insufficient: the old square leaf discarded native
+intrinsic geometry. No new lifecycle/synchronization mechanism is required.
+
+**Validation.** Widgets 832, layout 292, FFI 97, composition 105 and tool tests 30
+pass. Scoped analysis passes. Seven focused native tests pass, including
+independent UIKit geometry/ink comparisons and wire rejection. The standalone
+hosted fixture passes at 16/24/48 points through Dart, FFI and UIKit. All five
+local iOS selections pass, including the AppBar public and direction observer/driver
+pairs. This is local runner evidence, not hosted GitHub Actions verification. Source,
+commands, retained evidence and hosted AppBar results are recorded in the
+[natural-bounds evidence](stage_3_appbar_evidence/symbol_natural_bounds_2026-10-21/README.md).
+The earlier CLI 80-test pass remains applicable; CLI code was not changed in
+this amendment. Root analysis has unrelated navigation example lints.
+
+The first hosted assertion checked attachment bounds after UIKit readback, which
+reports zero even in the passing native rendering probe. The final regression
+compares actual drawn ink against independently configured UIKit images instead.
+The original native button comparison failure was a fixture mismatch (zero
+padding versus platform default); equivalent native padding now passes without
+changing product fitting or weakening geometry checks.
+
+Flutter API verified: the complete 14-entry pinned `Icon` constructor/property
+inventory was rechecked; this amendment adds no public constructor parameters.
+Flutter baseline: 3.47.2 / Dart 3.13.2,
+`d3b14c876900e553bc736ca19295fc09e3853e8e`.
+Intentional deviations: explicit `Icon.adaptive` / `SFSymbols` extensions, SF
+Symbols-only iOS icons, and natural iOS symbol bounds instead of a Flutter square.
+Existing deferred/not-admitted API classifications remain unchanged.
+
+**Still open:** older-iOS directional acceptance; generated catalogue expansion
+and its availability/licensing decisions; owner acceptance. The three symbols
+remain a validation set. Neither this subphase nor Phase 15 is complete. No
+staging, commit, push or PR is part of this work.
+
+
+## Icon catalogue expansion — 2026-10-21
+
+This supersedes the preceding checkpoint's **planned catalogue expansion** and
+pending newer-symbol choice. The owner approved exposing newer symbols with
+explicit availability errors. The catalogue implementation is complete within
+its recorded admission classes; remaining acceptance gates below are not closed.
+
+- Generated all 8,825 pinned Material constants, with unchanged identities,
+  mirror flags and Android font bytes. The full font cmap covers every scalar.
+- Generated 6,171 SF Symbols with introduction versions. Recorded inputs,
+  provenance hashes, deterministic generators and `--check` support reviewed
+  updates without depending on the CI runner's current OS metadata.
+- Listed all 3,353 exclusions and reasons. No implicit mapping or fallback was
+  introduced; no additional directional classes were admitted by inference.
+- Shared native resolution now checks recorded availability and emits a
+  symbol/version diagnostic before rejecting unavailable selections. UIKit
+  lookup must still succeed. The existing v6 status remains unchanged.
+- Added the upstream Flutter BSD-3 notice for generated identities; copied no
+  Apple artwork or proprietary implementation. No release licence was chosen.
+
+Existing abstractions inspected:
+- `IconData`, `Icons`, `SFSymbol`, shared `Icon.resolveResource`, and the existing
+  private Material diagnostic-name table.
+- `NativelyTextStyleResolver.systemSymbol`, shared button/bar/leaf consumers,
+  native measurement failure statuses, and the opaque resource identity.
+- Existing generator tools, `tool/format.dart`, catalogue availability tests,
+  and the pinned Flutter source/font.
+Reason a new abstraction is necessary:
+- Generated part files extend the existing catalogue classes. The native
+  generated data table and small availability error value support the shared
+  resolver; no new renderer, service, transport or lifecycle mechanism exists.
+
+Ownership analysis:
+- Dart owns: explicit independent selection and per-icon direction.
+- Natively owns: catalogue admission, metadata and explicit resource validation.
+- Native platform owns: actual OS availability, image resolution and geometry.
+Platform requirement being satisfied: symbols introduced later do not exist on
+older iOS versions.
+Why existing ownership is insufficient: UIImage lookup already failed closed,
+but the new catalogue needs version-aware diagnostics. The shared resolver is
+extended; no ownership transfer or ABI change is needed.
+
+Flutter API verified: all 8,825 constant identities and mirror flags against the
+pinned inventory; the existing full Icon/IconData audit remains unchanged.
+Flutter baseline: 3.47.2 / Dart 3.13.2,
+`d3b14c876900e553bc736ca19295fc09e3853e8e`.
+Intentional deviations: package font namespace, SF-only iOS rendering, explicit
+adaptive pairing, native symbol bounds, SFSymbols and introducedIn extensions.
+
+Validation: 34 adaptive-widget/catalogue tests pass; eight native tests pass,
+including a 6,173-resource sweep against UIKit. Scoped analysis, module boundaries
+and repository hygiene pass. Evidence and exact limits are in
+[the catalogue record](stage_3_appbar_evidence/icon_catalogues_2026-10-21/README.md).
+Previously passing hosted flows were not repeated because their rendering and
+transport are unchanged. CI now runs catalogue integrity checks; a new hosted
+GitHub Actions result is not claimed.
+
+Deferred: Icons.adaptive's 20 getters and additional directional/locale classes.
+Not admitted: restricted identities, aliases as separate identities, and all iOS
+icon fonts. Still open: older-iOS directional acceptance and owner visual
+acceptance. The surface remains experimental; Phase 15 is not marked complete.
+Nothing is staged, committed, pushed or packaged as a PR.
+
+### Native button-default correction — 21 October 2026
+
+Owner requested implementation after comparing the demo with SwiftUI glass
+buttons. The correction stays in this AppBar/IconButton subphase. Phase 15 is
+not complete and no new public control-size API was introduced.
+
+Root cause: projection replaced an omitted iOS symbol size with Flutter's
+24-point leaf default. The iOS profile mapping also imposed distinct tonal/
+outlined treatments, including an implicit outline. Omission now survives as
+v7/mapping-5 icon kind 4; UIKit chooses the symbol default and fits the control.
+Explicit icon sizes retain kind 3. Standard/tonal/outlined use glass and filled
+uses prominent glass on iOS 26+, with plain/filled on older systems. Explicit
+borders remain honored. Android Material rendering and profiles are unchanged.
+
+Existing abstractions inspected:
+- Icon resource resolution and configured-button projection in the widget layer.
+- ConfiguredButtonMeasurementContext, request/cache identity and measurement wire.
+- NativelyMeasurementHost configuration/fitting and shared symbol resolver.
+- Native button interaction ownership and paired public-flow observers/drivers.
+
+Reason a new abstraction is necessary:
+- No new class or rendering path was needed. A distinct resource tag and version
+  are necessary to distinguish native-default sizing from explicit zero/empty
+  icons and explicit point sizes across the existing boundary.
+
+Ownership analysis:
+- Dart owns application state, explicit style inputs, constraints and placement.
+- Natively owns resource transport, capability validation and intrinsic requests.
+- UIKit owns intrinsic control defaults, glass appearance and transient feedback.
+Platform requirement being satisfied: native control configuration must remain
+native when the application has not supplied an override.
+Why existing ownership is insufficient: projection erased that distinction by
+inventing a default point size before UIKit received the control.
+
+Modules: natively_widgets projection, natively_layout intrinsic request contract,
+natively_ffi wire/capabilities, and the iOS host. The example Xcode project now
+includes the existing generated symbol catalogue, which its source list omitted.
+
+Flutter API verified: existing full inventories for all four IconButton
+constructors (26 parameters each), styleFrom (26), and composed Icon behavior;
+no new public parameter is introduced. Pinned IconButton source was rechecked.
+Flutter baseline: 3.47.2, d3b14c876900e553bc736ca19295fc09e3853e8e.
+Intentional deviations: native iOS button defaults/profile appearance, SF Symbols
+only on iOS, natural symbol geometry. No Flutter rendering parity claim.
+
+Validation: widgets 834; layout 292; FFI 98 plus the four standalone-symbol wire
+tests after v7 coverage was added; analysis clean. Independent native fitting
+covers all profiles, and explicit-size parity plus standalone v6/v7 rejection
+pass. The paired real-touch public flow passes and captures visible glass
+feedback while preserving identity. No separate touch-delivery defect was
+established; no custom animation was added. Evidence and captures:
+[Native button defaults](stage_3_appbar_evidence/native_button_defaults_2026-10-21/README.md).
+
+The direction observer's old 24-point reference failed after the intentional
+native-default change. Its independent reference was updated, preserving exact
+image/direction assertions; rerun status follows below.
+
+Remaining: older-iOS native appearance verification, owner visual/interaction
+acceptance and previously open phase gates. This does not claim SwiftUI and
+UIKit choose identical defaults, or that Android's hosted flow was rerun here.
+
+Direction rerun: PASS through the Dart runner; observer and real-touch driver
+both passed on iOS 27.0. Exact fixed-symbol images were observed in both LTR
+and RTL with zero mismatches. Results:
+`/tmp/natively-button-default-direction3/outcomes.json`.
+
+
+### 22 October 2026 — UIKit sizing and quick-tap comparison
+
+Owner clarified that UIKit, rather than SwiftUI visual parity, is the iOS
+button acceptance reference. The current native-default correction matches
+independent UIKit fitting, and a new explicit 25-point symbol regression passes
+for save/plus in regular/semibold. Paired real-touch recordings confirm ordinary
+quick-tap and held feedback; no mounted configuration replacement occurred.
+Sparse preview frames initially missed the brief animation; full recording
+analysis corrected that diagnosis. No production animation or sizing override
+was added. Temporary observer/driver probes were restored byte-for-byte.
+
+See [controlled comparison evidence](stage_3_appbar_evidence/uikit_button_comparison_2026-10-22/README.md).
+This closes the current-runtime investigation, not owner visual acceptance,
+older-runtime verification, or Phase 15 as a whole.
+
+### Independent iOS control size — 22 October 2026
+
+Owner authorized `iosControlSize` while retaining independent symbol size and
+unchanged Android Material sizing. ADR-0038 was amended before implementation.
+The existing IconButton projection, intrinsic request/cache, measurement wire,
+and UIKit configured-button path were extended. No demo source was changed.
+
+Existing abstractions inspected:
+- IconButton / TextButton projection and hosted AppBar validation.
+- NativeConfiguredButtonRequest and intrinsic measurement cache identity.
+- Existing content measurement protocol and UIKit ButtonConfiguration.
+Reason a new abstraction is necessary:
+- Only a public enum is added to express UIKit's four preferred control sizes;
+  no new layout, renderer, lifecycle, or synchronization abstraction is added.
+
+Ownership analysis:
+- Dart owns immutable selection and parent constraints.
+- Natively owns transport, validation, cache identity and applying measured sizes.
+- UIKit owns control fitting, appearance and press feedback.
+Platform requirement being satisfied: UIButton.Configuration.buttonSize is
+independent of explicit symbol point size. Existing ownership is sufficient.
+
+Flutter API verified: four IconButton constructors, 26 baseline parameters each.
+Flutter baseline: pinned 3.47.2. Intentional deviations: iosControlSize is a
+Natively extension, iOS-only and rejected for hosted AppBar items. Existing
+baseline dispositions remain unchanged.
+
+Verification: 36 adaptive-icon widget tests and 18 affected wire tests pass.
+The independent UIKit control-size comparison passes on iOS 27.0, showing all
+four preferred sizes with unchanged explicit 25-point symbol dimensions.
+The retained property update/reset test checks the real native configuration.
+The production analyzer is clean. Android request/property equality and legacy
+v5 wire bytes are tested; no Android implementation change was made.
+
+Deferred: older iOS runtime verification and existing broader acceptance gates.
+Not admitted: overriding native AppBar item size with iosControlSize.
+No phase completion, staging, commit, or PR is implied.
+
+Final native verification: the v8 binary request is decoded by the iOS host and
+its measured result matches an independent UIKit glass button with a 25-point
+semibold plus symbol and large control size. Invalid size 5 is rejected.
+Native mutation property admission, typed rejection, AppBar exclusion, retained
+update and clearing are covered. Three focused native tests pass in total.
+Logs: `/tmp/natively-ios-control-size.log`,
+`/tmp/natively-ios-control-final.log`, `/tmp/ios-control-widgets.log`,
+`/tmp/ios-control-wire.log`, `/tmp/ios-control-analyze.log`.
+The working-tree whitespace check reports only the existing user demo line
+`size: `; it was preserved rather than edited as part of this task.
+
+### Explicit symbol scale correction — 22 October 2026
+
+Owner requested a controlled SwiftUI/UIKit/Natively comparison and correction
+without forcing UIKit to imitate SwiftUI. The shared iOS symbol resolver left
+scale unspecified at explicit point sizes: a 40-point plus had an original
+42.333 × 39 image but a 54 × 50.667 displayed image in the glass button. Explicit
+medium symbol scale removes that contextual enlargement. UIKit's own control
+fitting and feedback remain authoritative; Android and transport are unchanged.
+ADR-0038 was amended before the resolver correction.
+
+The new displayed-image regression failed before the change; all 28 affected
+native tests pass afterwards. A rebuilt foreground comparison app verifies the
+production resolver against independent UIKit and SwiftUI controls. The user's
+example remains untouched, including its proposed iosStyle call. No claim of
+older-iOS verification, phase completion or identical SwiftUI/UIKit button bounds.
+See [evidence and ownership/API report](stage_3_appbar_evidence/symbol_scale_2026-10-22/README.md).
+
+### Approved platform styling separation — 22 October 2026
+
+Implemented ADR-0038's owner-approved opt-in IOSIconButtonStyle, retaining the
+existing IOSControlSize vocabulary. natively_widgets owns selection and validation;
+Android's existing Material request and native properties compare equal before
+and after adding iosStyle. iOS excludes Material style/theme sources only when
+opted in. Icon.size retains precedence. Native defaults, clearing and retained
+node identity are covered; invalid top-level combinations and hosted usage fail.
+
+Existing abstractions inspected: IconButton._localStyle, ButtonStyle,
+IconButtonTheme, shared projected button resolver and configured measurement.
+Reason a new abstraction is necessary: a small immutable value explicitly selects
+platform configuration; no new renderer, layout owner or lifecycle mechanism.
+Dart owns style selection and constraints, Natively resolves existing measurement
+inputs, UIKit owns fitting/rendering/feedback. Existing ownership is sufficient.
+No native, Android, wire or ABI changes. Existing native evidence reused.
+
+Flutter API verified: complete pinned 3.47.2 IconButton constructor/property
+inventory rechecked; existing classifications retained. Intentional deviations:
+iosStyle and its two fields are Natively extensions, and opting in excludes the
+shared Material style/theme on iOS. Further iOS appearance fields remain outside
+this admitted slice; AppBar style overrides remain not admitted.
+
+Validation: 843 widget tests pass; package analysis clean. No phase-completion
+claim, staging, commit or user example edits.
+
+### Expanded UIKit styling — 22 October 2026
+
+This supersedes the preceding two-field scope limitation. At the owner's request,
+ADR-0038 was amended before implementation and the complete UIKit configuration,
+background configuration, button and symbol boundaries were audited. The existing
+IOSIconButtonStyle now exposes 13 fields: native appearance, control size, symbol
+size/weight, base/state colors, insets, corner style/radius and border color/width.
+UIKit owns fitting and transient state feedback; Android remains unchanged.
+
+Measurement v9/mapping 7 carries the new fitting selectors. Applications must
+rebuild their iOS host. AppBar item overrides remain outside this style's scope.
+Existing abstractions, API-fidelity classifications, ownership, test results and
+remaining deferred/not-admitted behavior are recorded in the
+[full audit and implementation checkpoint](ios_icon_button_style_audit.md).
+
+845 full widget tests and the later 44-test focused suite passed; layout 292,
+FFI 102 and public package 105 passed, with clean analysis. Focused native tests
+verify 72 independent UIKit appearance/corner combinations, fitting, symbol
+pixels, state palette updates/clearing, canonical properties and v9 wire rules.
+Android's complete resolved request/properties are unchanged in regression tests.
+These are local iOS 27.0 results, not hosted CI or older-runtime acceptance.
+
+No user example changes, staging, commits or Phase 15 completion claim. The style
+remains experimental, with remaining platform/device gates explicitly open.
+
+### Adaptive-icon review corrections — 22 October 2026
+
+Addressed the five owner-supplied findings within ADR-0038, preserving unrelated
+working-tree edits. No staging, commit, push or completion claim.
+
+- Standalone symbols reject parent maxima smaller than their native natural
+  bounds, with an actionable error. They are never silently clipped or shrunk.
+  Larger parent minima remain valid; Android and empty icons are unchanged.
+- Empirically reproduced the small-symbol attachment-line defect. A live,
+  zero-origin attachment with a zero-size attributed text font removes UILabel's
+  unrelated line metrics. The native regression covers four symbols at six sizes,
+  including 8/12/14, using frames produced by actual Dart layout from recorded
+  independent UIKit metrics and applied through SET_FRAME. Ink must fit inside
+  the frame and preserve the independent reference's extents.
+- Weight-only iosStyle uses the existing symbol-weight field on mapping 6 and
+  emits no buttonIOSNativeStyle property.
+- Content-host version 10 negotiates client version 9, preserving resource
+  capabilities; request validation uses the same supported-version ceiling.
+- Removed the generated Material-name error lookup; rejection identifies the
+  code point and directs developers to Icon.adaptive. All 8,825 identities remain.
+
+Existing abstractions inspected: Icon._fontIconOnIos, _IconLayoutNode, intrinsic
+symbol measurement/cache, UILabel systemSymbol apply, IOSIconButtonStyle native
+style selection, FfiMeasurementTransport and the Material generator.
+Reason a new abstraction is necessary: none; existing owners are corrected.
+Ownership analysis: Dart owns constraints and layout rejection; Natively carries
+resource/measurement records; UIKit owns live symbol rendering. No new ownership,
+ABI shape, renderer or interaction mechanism is introduced.
+Flutter API verified: existing complete Icon/IconButton classifications in
+API_FIDELITY remain; baseline Flutter 3.47.2. Intentional deviations: standalone
+SF Symbol natural bounds and explicit rejection of undersized parents; iOS
+font-icon errors still require explicit adaptive pairing.
+
+Validation: layout 292, FFI 103, public package 105, widgets 848 and CLI 80 tests
+pass. Changed-package analysis is clean; generator --check passes. The full native
+iOS suite on simulator 394B2939-328F-412D-9199-74C45E9164E6 passed 139 tests with
+one existing clipboard skip and zero failures. No XCTestDevices clones remained.
+The tool suite ran: 29 pass, four failures caused by a pre-existing stale
+`testButtonControlledComparison` classification absent from RunnerTests.swift.
+The requested catalogue test passes independently (four tests). The unrelated
+selection entry is preserved rather than changing CI scope in this task.
+
+Evidence and frame provenance:
+[review evidence](stage_3_appbar_evidence/adaptive_icon_review_2026-10-22/README.md).
+Older-runtime and hosted acceptance remain open; neither this subphase nor
+Phase 15 is marked complete.
+
+
+### IconButton control-size consolidation — 23 October 2026
+
+Owner authorized removing the experimental top-level `iosControlSize`. All four
+constructors now use only `IOSIconButtonStyle.controlSize`; the internal
+measurement field and native ABI are unchanged. Examples and focused tests use
+the platform style. Android retains the existing Material branch. Historical
+top-level API checkpoints above are superseded by this public API consolidation.
+
+Existing abstractions inspected: IconButton, IOSIconButtonStyle and
+_ButtonConfiguration.resolve. No new abstraction is necessary.
+Flutter API verified: existing complete four-constructor inventory remains
+unchanged; the removed field is a Natively extension absent from the pinned
+Flutter 3.47.2 baseline. Intentional deviations: explicit iOS styling remains
+experimental. No subphase or Phase 15 completion is claimed.
+
+Validation: focused adaptive-icon tests 46, full widgets suite 848, and public
+package suite 106 pass, including the public style export and rejection of the
+removed constructor parameter. Physical-device owner confirmed the example
+became functional after delayed startup. Debugger attachment remains separate:
+the wireless VM service returns HTTP 403 `forbidden origin` for its advertised
+LAN host, while the identical authenticated getVM request with a localhost Host
+header succeeds. No runtime security checks were disabled; this tooling issue
+is not recorded as fixed.
+
+### 23 October 2026 — wireless debugger correction (ADR-0039)
+
+Owner approved ADR-0039. The earlier wireless 403 was a Flutter Zero tooling
+address mismatch: wildcard VM-service bind versus the advertised device Host.
+The approved narrow patch uses the requested CoreDevice's specific tunnel address
+for binding and connection, retaining existing mDNS port/token discovery and all
+Dart authentication/origin enforcement. It is provisioned as a separate verified
+runtime generation; the old generation is preserved.
+
+Final verification used `examples/counter/lib/icon_button.dart` on the owner's
+wireless iPhone 14 Pro Max (iOS 27.0.1). Normal `natively run` attached; a real
+one-library source change hot-reloaded in 696 ms, then the original example was
+restored and reloaded. Valid authenticated requests returned 200; missing/wrong
+tokens, foreign Origin and unrelated Host returned 403. No security setting was
+disabled. CLI: 80 existing plus five new tests pass, analysis clean. Pinned runtime
+launch/device tests: 109 pass. See ADR-0039 for scope and integrity checks.
+
+Existing abstractions inspected: RuntimeManifest, RuntimeCache, RunCommand,
+Flutter Zero IOSDevice, IOSCoreDeviceControl and MDnsVmServiceDiscovery.
+Reason a new abstraction is necessary: none; existing provisioning and launch
+owners are extended, with a checked-in exact patch constant.
+
+Ownership analysis:
+- Dart VM owns authentication and Host/origin enforcement.
+- Natively CLI owns verified runtime provisioning and activation.
+- Flutter Zero owns debugger launch/discovery/reload; Apple CoreDevice supplies
+  the paired-device tunnel address and transport.
+Platform requirement being satisfied: the debugger connects using the concrete
+address to which the VM service is bound.
+Why existing ownership is insufficient: ownership is already correct; the pinned
+tool's wildcard address mapping was incorrect and is corrected in that owner.
+
+Open limitations: wireless discovery/installation can still be slow; older
+non-CoreDevice wireless devices are outside this correction. No UI/framework
+semantics or Android paths changed. Phase 15 remains in progress. Nothing staged,
+committed or pushed.
+
+### 23 October 2026 — explicit iOS style precedence
+
+Owner approved platform-specific overrides over shared Icon configuration. This
+supersedes the earlier checkpoint's child-Icon precedence for opted-in iOS styles.
+Explicit symbolSize, symbolWeight and foregroundColor now override Icon.size,
+Icon.fontWeight and Icon.color on iOS. Null fields retain the shared Icon value,
+then the existing native default. Explicit foreground state colors are no longer
+suppressed by Icon.color; UIKit retains their state priority and transformations.
+Text scaling applies once after size selection. Android remains unchanged.
+
+Existing abstractions inspected:
+- Icon.resolvedSize (shared scaling and validation)
+- _ButtonConfiguration.resolve (platform style selection and native projection)
+- IOSIconButtonStyle and the existing configured-button request/properties
+
+Reason a new abstraction is necessary: none; existing resolvers were extended.
+The change belongs to natively_widgets. No native host, ABI, layout ownership or
+interaction mechanism changed. AppBar's existing rejection of iosStyle remains.
+Flutter API verified: existing Icon/IconButton surface classifications retained;
+no constructor/property was added. Flutter baseline: 3.47.2. Intentional deviation:
+IOSIconButtonStyle is a Natively extension with explicit iOS override precedence.
+
+Evidence: the two size-conflict regressions failed before implementation; all
+850 widget tests pass after the change and analysis reports no issues. New checks
+cover conflicting size/weight/color, state color with an explicit child color,
+clearing overrides, retained identity, exactly-once scaling and identical Android
+measurement requests/properties with conflicting iOS values. Native behavior and
+ABI are unchanged; no new device/native acceptance is claimed. Existing deferred
+acceptance gates remain open. Neither this subphase nor Phase 15 is complete.
+
+### 23 October 2026 — Flutter versus iOS override clarification
+
+Owner confirmed retaining IOSIconButtonStyle precedence and Flutter behavior on
+Android. ADR-0038, API_FIDELITY and SUPPORTED_SURFACE now distinguish explicit
+platform overrides from Flutter's inherited icon styling. Android child size/color
+win over styleFrom; null child values inherit the button style. On iOS with
+iosStyle supplied, Material style/theme do not participate. No production code
+changed in this clarification. Existing widget fixture/projection tests were
+extended; no new abstraction was needed.
+
+Pinned Flutter API verified: 3.47.2 Icon size/color resolution and Material 3
+IconButton/ButtonStyleButton theme propagation. The iOS override remains an
+intentional Natively extension. The new Android regression checks conflicting
+child/style values, fallback after clearing child values and retained identity,
+with iosStyle present throughout. All 49 adaptive-icon tests pass; widget-package
+analysis is clean. Earlier full-suite evidence remains separate; no new native
+acceptance or phase completion is claimed. Nothing staged or committed.
+
+### 23 October 2026 — preserve native button background spacing
+
+Owner accepted native spacing differences. ADR-0038, API_FIDELITY and
+SUPPORTED_SURFACE now distinguish Row's measured-frame gap from painted edges,
+and explicitly record Android's native rendering deviation from Flutter for
+larger icons. No production code, native insets or user example changed.
+
+Existing abstractions inspected:
+- Row/FlexLayoutNode child positioning.
+- Configured-button intrinsic measurement and the adaptive-icon test fixture.
+- Android MaterialButton's native icon-button styles and UIKit button frames.
+Reason a new abstraction is necessary: none. Existing tests accept independent
+intrinsic sizes and verify both platform branches preserve those bounds, leave
+10 logical units between them, and send no padding override.
+
+Ownership analysis:
+- Dart owns Row constraints and placement.
+- Natively owns projection and transport of measured bounds.
+- UIKit/Android own background geometry and native interaction.
+Platform requirement being satisfied: preserve native fitting and drawable insets.
+Why existing ownership is insufficient: it is sufficient; only the compatibility
+documentation and regression coverage needed clarification.
+
+Flutter API verified: existing IconButton/Row behavior, with no surface additions.
+Flutter baseline: 3.47.2; isolated probe executed on 3.47.6 with identical relevant
+button sources. Intentional deviation: native Android background insets persist
+where Flutter's larger button surface fills its layout bounds. ADR-0038 records
+the live iOS/Android measurements and Flutter 24/40-size comparison separately.
+
+Validation: all 51 adaptive-icon tests pass; natively_widgets analysis is clean.
+The two new layout/projection regressions use synthetic intrinsic inputs, not
+native paint assertions. The previous live native measurements and passing
+Flutter comparison remain the visual/compatibility evidence; unaffected native
+suites were not repeated. Platform/library-specific dimensions are observations,
+not universal guarantees. Existing acceptance gaps remain open; neither the
+subphase nor Phase 15 is marked complete. Nothing staged, committed or pushed.
+
+### 23 October 2026 — runtime verification review correction (ADR-0039)
+
+Verified the independent review's Git-output dependency and leftover staging
+tooling.patch. Fixed canonical diff formatting and cleanup on success/failure;
+native icon/button behavior and unrelated edits are untouched.
+
+Existing abstractions inspected: RuntimeCache._toolingMatches/_applyToolingPatch,
+runtime_tooling_patch.dart and the synthetic runtime transaction fixture.
+Reason a new abstraction is necessary: none; internal patch helpers were factored
+into the existing tooling-patch module for direct regression testing.
+Owner module: natively_cli. Existing generation activation remains authoritative;
+the embedded patch and its digest, VM authentication/origin checks and device
+discovery behavior are unchanged. Value equality and the extra device query were
+outside this scoped fix and remain unmodified.
+
+Evidence: all 92 CLI tests pass, including seven new regression cases; CLI
+analysis is clean. The actual installed approved patch verifies with conflicting
+Git settings in a read-only check. Existing native/device evidence was not
+repeated for this provisioning-only change. No phase completion, staging or commit.
+
+### Scaffold body wrapper replacement on reassembly — 23 October 2026
+
+The reported `IconButton` → `Center(child: IconButton)` reload reproduced
+`Coupled removal changed retained native structure` on both platform mappings.
+Scaffold put the body directly in its Stack child list. Reconciliation removed
+an incompatible unmatched unkeyed child before inserting its replacement; that
+intermediate removal opened a no-slot publication admission. The non-lazy entry
+guard then correctly rejected the new body under that removal-only admission.
+
+Scaffold now retains a private stateless body-content slot, matching its existing
+floating-action slot composition. Body changes use ordinary single-child
+replacement inside that slot. There is no extra native container or layout node,
+publication exemption, ABI change, or retained State across incompatible bodies.
+This repairs Scaffold composition, not general list publication semantics.
+
+Existing abstractions inspected: Scaffold measured slots, `_ScaffoldBody`,
+`_ScaffoldFloatingAction`, Element `updateChild`/`updateChildren`, root publication
+admission and engine materialization. A private widget represents the existing
+fixed body slot; the floating-action widget has different media/layout duties.
+Dart owns configuration/reconciliation, Natively owns projection/publication,
+and the platform continues to own native controls and interactions. No native
+platform requirement forces the erroneous removal admission.
+
+`scaffold_body_replacement_test.dart` reproduced the exact pre-fix exception.
+It exercises production engine rebuild/layout/materialization with publication
+enabled on both platform mappings: repeated wrapping/unwrapping, unchanged
+reassembly, centered geometry, one native replacement, retained floating-action
+identity. All 855 widget tests and 106 public-package tests passed; widget
+analysis is clean. These are in-memory reassembly checks, not new device or
+simulator VM-hot-reload evidence. Public API and ADR contracts are unchanged;
+Phase 15 and its outstanding acceptance gates remain incomplete. No commit.
+
+### Android example: unavailable Material font weight — 23 October 2026
+
+Owner-reported `lib/icon_button.dart` launch failed with native error -12.
+A temporary Android descriptor diagnostic reproduced the exact cause on
+`emulator-5554`: `Unknown bundled glyph face:
+["natively_widgets","MaterialIcons",600,"normal"]`, from `barItemImage`.
+Both AppBar actions requested `Icon.fontWeight.w600`; the packaged manifest
+contains only MaterialIcons-Regular at weight 400. This was not iOS style
+leaking into Android. The diagnostic was removed and the Android host restored
+byte-for-byte to its pre-probe content.
+
+The example now selects weight 600 only on iOS, preserving its SF Symbol
+appearance, and leaves Android on the registered regular face. The existing
+`IconData.selector` rejects non-400 weights for this bundled Material resource
+with an actionable Dart error before transport. Custom font selectors retain
+their declared weights. No synthetic bolding, fallback, ABI or ownership change.
+The owning module is natively_widgets. Existing abstractions inspected:
+IconData.selector, Icon.resolveResource, projected button configuration,
+Android barItemConfiguration and bundledGlyph. No new abstraction was needed.
+
+Validation: three new regression cases (leaf, standalone button, AppBar action)
+failed before the guard and pass after it; a fourth checks custom static-face
+selection remains intact. Corrected an existing fake-measurement Android test
+that requested an unavailable Material weight 300: it now uses 400 while still
+proving iOS styling has no effect on Android. Full widget suite: 859 passing;
+analyzer clean for natively_widgets and the example. Rebuilt and launched
+`lib/icon_button.dart` on emulator-5554: both native toolbar items and both body
+buttons are present in the native hierarchy and visible on the folded display;
+no host exception in the new run. Evidence: `/tmp/natively-android-icon-probe.log`,
+`/tmp/natively-android-icon-fixed.log`, `/tmp/natively-icon-fixed-cover.png`,
+`/tmp/natively-material-weight-suite.log`.
+
+Flutter API verified: the existing Icon/IconData audit; no public signature or
+parameter admission changed. Baseline remains Flutter 3.47.2 (`d3b14c87`).
+Intentional deviation remains ADR-0037's declared-static-face resource contract;
+this change reports the missing built-in face earlier. iOS was not rerun because
+its symbol path is unchanged. AppSpacer.fixed remains future work; no spacer
+implementation or phase-completion claim is made.
+
+## A + D keyed iOS AppBar grouping — 23 October 2026
+
+Owner approved implementation with ADR-first documentation, Android unchanged,
+and no commit. ADR-0038 was amended before source changes. Reused AppBar's
+mounted projection, hosted IconButton filtering, generic SET_PROPERTY transport,
+Phase A validation and retained UINavigationItem/UIBarButtonItem registry.
+The three new configuration value types express group keys and native sharing;
+no widget, renderer, item node, measurement version or lifecycle owner was added.
+
+Dart owns ordered key-partition validation. Natively owns stable item identity,
+callbacks and atomic property application. UIKit owns shared backgrounds,
+geometry and interaction. Group separators use fixedSpace; item styling uses
+sharesBackground. A false sharing setting inside a multi-item declared group is
+rejected. Standalone IOSIconButtonStyle is not admitted on hosted actions.
+Android's MenuItem path receives no new properties and its native files were
+not edited for this work.
+
+Flutter API verified: existing complete AppBar 34-entry and four IconButton
+26-entry inventories and styleFrom 26-entry inventory, pinned Flutter 3.47.2
+(d3b14c876900e553bc736ca19295fc09e3853e8e). No baseline admission changed.
+Intentional deviations: the iOS-only grouping and per-item style are Natively
+extensions, explicitly inactive on Android, requiring iOS 26+ native support.
+
+Evidence: widgets 863 tests pass, followed by the expanded 31-test AppBar suite
+(including an additional keyed regroup/reorder regression); public package 106
+tests pass, followed by the expanded four-test public API suite including the new
+exports. Analysis is clean.
+Full existing native iOS suite: 140 tests, one skip, zero failures. Added native
+grouping test passes separately on iPhone 18 Pro Max iOS 27.0. It compares actual
+symbol frames with an independent UIKit navigation bar in both directions,
+checks retained action/separator identity, validates atomic invalid-batch
+rejection and verifies regrouping and clearing preserve actions and restore defaults.
+The initial probe attempted to
+find UIView accessibility labels, but UIKit keeps the labels on its bar items;
+the corrected comparison measures UIImageView frames and checks item identity
+and configuration directly. No production behavior was altered to satisfy that
+probe. Logs: /tmp/natively-groups-{dart,widgets,analysis,native,native-focused,public}.log.
+
+Remaining: iOS 26 and pre-26 device execution, owner visual acceptance, and
+existing Phase 15 acceptance gates. Android expressive-group/overflow work is
+not admitted by this change. Nothing staged or committed; phase remains open.
+
+
+## Native AppBar in iOS sheets — 23 October 2026
+
+Owner approved amending ADR-0037 and implementing sheet-owned native chrome.
+The old -20 failure was the explicit page-only `navigationItem(forRoot:)`
+restriction: a sheet had no navigation controller to own its AppBar. Each sheet
+now retains a UINavigationController around its existing route, with the bar
+hidden when no AppBar is configured. The existing owner resolves presentation,
+rollback, native dismissal and release through that container. Page chrome is
+independent. Full-screen modals remain outside this admission.
+
+A failed replacement regression exposed an intermediate disappearance callback
+being mistaken for completed restoration. The existing `restoringPreparation`
+flag now spans UIKit dismissal and re-presentation completion. No extra state
+machine, queue, ABI or Dart Navigator was introduced.
+
+Existing abstractions inspected:
+- `NativelyPageNavigation`, its route controller and existing preparation,
+  native dismissal, rollback, acknowledgement and scoped retirement paths.
+- Native host AppBar association and `Scaffold` managed-chrome/SafeArea rules.
+- Existing scene-hosted retirement tests and UIKit control touch driver.
+
+Reason a new abstraction is necessary:
+- No new production abstraction is needed. Existing navigation ownership gains
+  native UINavigationController containment keyed by the same presentation ID.
+- Dedicated fixture widget classes isolate test composition from the owner's
+  actively edited example, following AGENTS.md widget composition rules.
+
+Ownership analysis:
+- Dart owns route configuration and structural body layout.
+- Natively owns native identity correlation, content readiness and release
+  acknowledgement through the existing navigation transaction.
+- Native platform owns sheet presentation/dismissal, detents, bar layout and
+  aggregate safe areas.
+- Platform requirement being satisfied: UINavigationItem needs a containing
+  navigation controller; sheet detents belong to the presented controller.
+- Why existing ownership is insufficient: directly presenting the route supplied
+  no native navigation-bar owner. It must not borrow the presenting page's bar.
+
+Flutter API verified: unchanged AppBar/Scaffold admission from the existing full
+inventory; no new public parameters. Flutter baseline: pinned 3.47.2.
+Intentional deviations: native chrome geometry, zero structural AppBar slot and
+explicit SafeArea for non-scrolling content remain. No Flutter-painted geometry
+claim is added. Android production code and native insets are unchanged.
+
+Validation fixture: `examples/counter/lib/app_bar_sheet_main.dart`.
+The user's `icon_button.dart` remains intact; its current page AppBar action
+contains `IOSIconButtonStyle(backgroundColor: Colors.green)`, which the existing
+hosted-action validation rejects before the sheet opens. This separate styling
+restriction is not widened by the sheet change.
+
+Verification (iPhone 18 Pro Max, iOS 27.0, simulator
+`394B2939-328F-412D-9199-74C45E9164E6`):
+- Full `NativelyIos` native suite after the rollback correction: 141 tests,
+  one skipped, zero failures (`/tmp/natively-sheet-native-final.log`).
+- New scene-hosted ownership/native-dismissal, programmatic-dismissal and
+  failed-preparation rollback regressions all pass. Existing scoped-retirement
+  regressions exercised alongside the initial sheet checks also pass.
+- `ControlTests/testNativelySheetAppBar`: passes in 25.338 seconds. Real touches
+  exercise a short cancelled downward drag, expansion from medium to large,
+  button dismissal, swipe dismissal and repeated presentation. The driver checks
+  explicit SafeArea body placement below the native bar and the presenting page's
+  usable Add action after each dismissal (`/tmp/natively-sheet-public-final.log`).
+- `dart test test/tool`: 33 passing. Analyzer on the new fixture and updated
+  selection: clean. `git diff --check`: clean.
+
+Remaining limits: runtime evidence is iOS 27.0 only; older iOS runtime execution
+was not performed. Full-screen modal AppBars remain unsupported. The independent
+hosted-action styling restriction noted above remains unchanged. This is local
+verification, not a hosted CI or Phase 15 completion claim. Nothing committed.
+# Sheet navigation ownership review — 2026-10-23
+
+[ADR-0040](../adr/0040-sheet-navigation-containment-and-recovery.md) is **Proposed,
+awaiting owner review**. It records the per-sheet UINavigationController ownership
+mapping, alternatives, presentation/dismissal/release identity and all ten Phase
+14 audit questions for `restoringPreparation`. Classification: keep the observation
+guard, conditional on resolving the asynchronous liveness gate. ADR-0037's feature
+approval does not stand in for this navigation audit.
+
+No production behavior changed. The main navigation delegate remains off sheet
+wrappers: it handles main-stack page preparation/pop and its custom no-chrome
+animator. Sheet chrome is applied directly, route appearance owns readiness, and
+the outer presentation-controller delegate owns dismissal observation.
+
+**Still open:** no reachable skipped-completion case was reproduced, but neither
+Apple's documented successful completion ordering nor the passing rollback test
+proves it impossible. The async restoration flag has no independent fault path
+if completion never arrives. Do not mark this finding closed or add speculative
+timers/state machines. Owner review of ADR-0040 is the requested stop point.
+
+Validation: full native suite 141 executed / 1 skipped / 0 failures; tool suite
+33 passed; three scene-hosted sheet tests passed, including failed replacement
+restoration; ControlTests `testNativelySheetAppBar` passed. **Runtime evidence is
+iOS 27.0 only.** XCTestDevices was empty after testing. Exact selections and logs
+are in the [review evidence](stage_3_appbar_evidence/sheet_navigation_review_2026-10-23/README.md).
+Nothing was staged, committed or pushed; Phase 15 remains incomplete.
+
+
+## 2026-10-23 — ADR-0040 option 2 interruption evidence checkpoint
+
+Evidence collection only; containment approval and the open recovery gate are
+unchanged. Runtime evidence is **iOS 27.0 only** on
+`394B2939-328F-412D-9199-74C45E9164E6`. The existing failed replacement-sheet
+scenario retained page 1, original sheet 2 and transaction 5/revision 2; both
+restoration calls remained `animated: false`.
+
+| Interruption | Target leg | Observed classification | Placement / reachability evidence | Log |
+| --- | --- | --- | --- | --- |
+| App background | Dismiss | Ordinary completion | Request at 156084.397; deactivation at 156084.509; dismiss completion at 156085.105 while inactive. Background arrived at 156085.318 during the following re-presentation, whose completion arrived at 156085.539 while backgrounded. Foreground/activation followed normally. Full background during dismissal was not reached. | [log](stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/BackgroundDismiss-resumed.log) |
+| App background | Re-present | Ordinary completion | Request at 156098.198; deactivation at 156098.312; completion at 156098.418 while inactive. Background at 156099.109 was after completion; foreground/activation followed. This targeted attempt did not background during the leg; the dismiss-targeted repeat above did. | [log](stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/BackgroundPresent-resumed.log) |
+| Scene disconnect | Dismiss | Ordinary completion; disconnect not reached | UIKit refused scene destruction: UISceneErrorDomain 0, current device does not support multiple scenes. No disconnect notification or owner closure. | [log](stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/DisconnectDismiss.log) |
+| Scene disconnect | Re-present | Ordinary completion; disconnect not reached | Same UIKit refusal; no disconnect notification or owner closure. | [log](stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/DisconnectPresent.log) |
+| Presenter leaves window | Dismiss | Ordinary completion; detachment not reached | The active owner rejected scoped-retirement admission (action 6, epoch 1, navigator 9, transaction 7, revision 2). Presenter remained attached. No forced hierarchy removal. | [log](stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/WindowDismiss.log) |
+| Presenter leaves window | Re-present | Ordinary completion; detachment not reached | Same admission rejection with restoringPreparation true. Presenter remained attached. | [log](stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/WindowPresent.log) |
+| Rotation | Dismiss | Ordinary completion; rotation not reached | Geometry request rejected: UISceneErrorDomain 101, requested landscapeLeft; controller supports portrait. End orientation remained portrait, 440 × 956. | [log](stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/RotationDismiss.log) |
+| Rotation | Re-present | Ordinary completion; rotation not reached | Same geometry refusal; portrait bounds unchanged. This does not establish behavior during an actual rotation. | [log](stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/RotationPresent.log) |
+
+Every attempt delivered the ordinary callbacks and one replacement terminal;
+no cancellation, fault or live pending “neither” case was reproduced. Final
+projection retained the original sheet and its detents, detached the failed
+replacement and cleared `restoringPreparation`. Event order and coordinator
+identity matter: the dismiss-time coordinator belonged to incoming presentation,
+not demonstrably dismissal. The corrected background repeat observed re-presentation
+complete while backgrounded, followed by foreground activation.
+
+[Full evidence and limits](stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/README.md)
+and [restoration verification](stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/restoration.txt).
+Scene disconnect, live presenter detachment and actual rotation were not reached;
+background during dismissal also remains unobserved. No forced hierarchy mutation,
+orientation override or synthetic scene callback was substituted. No older runtime
+was tested or downloaded.
+
+Against option 2's exit criterion, recommend retaining the open gate for owner
+acceptance of these limits or a separately scoped admitted follow-up fixture.
+These results neither authorize a production correction nor prove all-version
+liveness. Instrumented source/test files were restored byte for byte; only the
+requested documentation and evidence remain. No staging, commit, push, subphase
+completion or Phase 15 completion.
+
+
+### ADR-0040 scoped option 2 follow-up — 2026-10-23
+
+Evidence only, **iOS 27.0 only**. Original failed replacement identities and
+nonanimated dismiss/re-present paths preserved. Existing iPad Pro 11-inch (M5)
+used with disposable multiple-scene plist configuration; original iPhone used
+for rotation. No runtimes/devices created or downloaded.
+
+| Case | Dismiss target | Re-present target |
+| --- | --- | --- |
+| Real owning-scene disconnect | Ordinary completions and one terminal before disconnect | Ordinary completions and one terminal before disconnect |
+| Actual rotation | In-leg request refused; actual settled-sheet rotation succeeds | In-leg request refused; actual settled-sheet rotation succeeds |
+
+No live pending “neither” case, cancellation or navigation fault was reproduced.
+The iPad tests lost the host process after real disconnect and are not passing
+XCTest cases. Owner was open but restoration complete at disconnect; owner
+closure and callbacks into a closed owner remain unobserved. Actual rotation
+preserved original wrapper identity, medium/large detents and selected large.
+Two rotation cases plus a portrait-cleanup repeat passed. No production portrait
+restriction was found: the same fixture rotates before setup and after recovery,
+but UIKit rejects its in-leg requests. No production orientation override added.
+
+[Detailed results, logs and limits](stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/README.md#scoped-follow-up--real-scene-disconnect-and-rotation)
+and [restoration verification](stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/followup-restoration.txt).
+Actual interruption overlap remains unreached. Against option 2's exit criterion,
+keep the recovery gate open for owner acceptance of timing/OS limits; no evidence
+supports a speculative production correction. ADR decisions are unchanged.
+Probe source and configuration restored byte for byte; no staging, commit, push
+or phase/subphase completion.
+
+### ADR-0040 recovery gate — owner decision (2026-10-23)
+
+The owner accepted the tested iOS 27.0 scope and documented reachability limits
+under option 2's exit criterion, and closed the recovery liveness gate. No live,
+still-pending owner case was reproduced, so no recovery correction is made.
+Recovery liveness on iOS 16–26 is recorded as an untested, accepted exception
+(ADR-0040, SUPPORTED_SURFACE). The gate reopens on a reproducible pending case
+or contradicting iOS 16–26 evidence. Documentation only; no production change,
+staging or commit. This does not complete the subphase or Phase 15.
+
+
+### Input-driven build recovery and prominent-colour rejection — 2026-10-23
+
+Owner approval of ADR-0035's amendment is recorded with its explicit condition:
+all new native commits for the engine are withheld while a build failure remains
+unresolved. Healthy State can advance, but publishes only after recovery. Native
+interactions retain platform ownership; operations requiring new Dart publication
+wait. Debug/release behavior is identical. This intentionally differs from
+Flutter's ErrorWidget replacement and independent healthy-subtree updates.
+
+Part B implementation extends Element, ProductionDirtyQueue, NativelyEngine and
+RuntimeSession. Failed builds/configuration callbacks wait for real affected
+input rather than repeatedly requesting frames. Pending failure does not produce
+a successful frame acknowledgement. Existing scope, budget, layout and native
+commit retry behavior remains separately tested. The former automatic retry
+fixtures now supply real recovery input while retaining identity/publication
+assertions. RUNTIME_LIFECYCLE.md and ADR-0035 are aligned.
+
+Part A correction rejects explicit Icon.color, IconButton.color and projected
+textColor on prominent AppBar actions on both platforms. The error directs callers
+to ios: IOSBarItemStyle.prominent(fill: ...); UIKit chooses glyph contrast.
+Six regressions cover the three sources on iOS and Android. Valid Android output
+and native rendering are unchanged. ADR-0038 and SUPPORTED_SURFACE are updated.
+
+Existing abstractions inspected: Element/ElementScheduler,
+DeterministicScheduler/ProductionDirtyQueue, LayoutOwner, NativelyEngine,
+RuntimeSession, IconButton hosted validation and TextButton hosted projection.
+Reason a new abstraction is necessary: none; existing owners are extended.
+Dart owns configuration/invalidation, Natively owns eligibility and atomic
+publication, and UIKit/Android own existing native interactions. No platform
+requires retrying invalid Dart builds. The old scheduling conflated retained
+unresolved work with immediately runnable work.
+
+Flutter API verified: existing IconButton/AppBar inventories in API_FIDELITY;
+Flutter baseline 3.47.2 (d3b14c87). No Flutter public API added. Intentional
+deviations: iOS styling extensions and whole-engine publication withholding
+instead of ErrorWidget fallback. The full inventory classifications are unchanged.
+
+[Evidence, live probe and validation](stage_3_appbar_evidence/build_recovery_2026-10-23/README.md).
+The counter example reports one error per failed attempt; independent State is
+withheld visibly, then commits after correction. Hot reload preserves State.
+Temporary source/configuration/logging changes are restored byte for byte and
+XCTestDevices has no clones. Native runtime evidence is iOS 27.0 only; no release
+or physical-device run, or new interaction-specific probe, was performed.
+
+Separate open finding: the initial TextButton probe sent buttonMappingVersion 8,
+which the iOS button configuration validator currently rejects (accepts through
+7). This happened before the injected build failure. The recovery probe used Text
+to isolate this task; the unrelated TextButton host issue remains unchanged.
+No staging, commit, push or Phase 15 completion.
+
+
+### 2026-10-23 — ADR-0041 approved leading slot
+
+Owner approved decisions 1–4, conditional on future pop veto covering Android up
+through the same path as system/predictive back. Recorded in ADR-0041 and the
+PopScope API-fidelity entry. Disposable hidesBackButton probes on iOS 27.0 and
+26.4 both preserve native no-swipe behavior; no compensation or ownership change.
+
+Implemented separate retained AppBar.leading, native implied page back, explicit
+leading callbacks, and leadingWidth rejection. Trailing groups exclude leading.
+The existing guarded Navigator.pop handles Android up; no queue or gesture owner
+was added. Sheets and nested roots do not infer an outer page-back item.
+
+[Validation and evidence](stage_3_appbar_evidence/leading_swipes_2026-10-23/README.md):
+both full iOS suites 142/1 skip/0 failures, both real Natively swipe flows pass,
+Fold up/custom/system/edge-back flow passes, Android 205 tests pass, widgets 921,
+natively 109, engine 95, framework 55 and tool 33 pass; analyzer clean. Additional
+mounted scope tests pass. SUPPORTED_SURFACE/API_FIDELITY/FFI_ABI updated after
+validation. Drawer/CloseButton inference and arbitrary leading remain deferred or
+not admitted as specified. No Phase 15 completion, staging, commit or push.
+
+
+### 2026-10-23 — ADR-0042 stage 1 implemented and verified
+
+Recorded owner approval for decisions 1/2/3/5; decision 4 remains deferred to
+separate Android collapsing stage-2 approval. Independent Fold probe established
+static MDC medium/large without body ownership or nested scrolling. UIKit fresh
+non-scroll and controller-trait RTL probes passed on 26.4/27.0; real scrolling
+acceptance exposed and resolved the insufficient bar-only direction boundary.
+
+Implemented titleSize and typed/equatable platform tuning, cross-platform conflict
+validation, fixed Android 112/152 dp leaf slots and retained Toolbar, UIKit native
+large titles, explicit route modes and primary-scroll validation. Standard behavior
+and existing navigation owners remain. Updated domain specs and admitted the
+experimental surface only after validation.
+
+[Stage-1 evidence](stage_3_appbar_evidence/large_titles_stage1_2026-10-23/README.md):
+both iOS full suites 142/1 skip/0 failures; both real-touch flows plus larger-text
+hidden-back/sheet checks pass; independent standard/large grouped/prominent item
+comparison passes. Fold light/dark flows pass, Android host 206 tests, widgets926,
+natively109, tool33, analysis clean. Probe sources removed, simulator settings
+restored, XCTest clones cleaned. Existing user changes preserved; no staging,
+commit, push or Phase 15 completion. iOS16–25 remains unverified; automatic/inline,
+competing scroll compositions and Android stage2 remain outside this admission.
+
+
+### 2026-10-24 — status-bar ownership and registry follow-up
+
+Implemented the approved ADR-0018 status-bar-only ownership exception on top of
+the existing direct native lookup and active-touch remap fixes. Both iOS native
+suites pass (148 tests each, one skip); distant real-touch status-bar runs reach
+the first row and retain it for the 1.2-second observation on iOS 27.0 and 26.4.
+Transient unprepared frames were observed and are recorded, not hidden. Browser-driven real touches interrupted the animation on both iOS 27.0 and
+26.4 with no Natively offset write; the delegate regression also verifies
+resumption of normal prepared-window protection. See the [full evidence and limits](stage_3_appbar_evidence/status_bar_scroll_to_top_2026-10-24/README.md).
+
+Separately, seven PageNavigation single-ID reads now use `nativeView(_:)`; the
+structural guard covers all production Swift sources. No navigation ownership
+or behavior changed. No Phase 15 completion claim is made.
+
+
+## ADR-0043 status-top implementation checkpoint — 2026-10-24
+
+Part A: owner-approved status-bar-only v1 preparation implemented; shared scoped
+pipeline, acknowledged visible range including under chrome, coalesced listener
+delivery and existing offset ownership preserved. Both iOS native suites pass
+(149 tests, one skipped, zero failures each), six Dart suites pass and analysis is
+clean. Normal and reversed real status-bar taps pass on iOS 27.0 and 26.4; corrected
+UITableView baseline and Natively videos have zero screened missing-row bands.
+Mid-animation touch overlap was not established by the attempted synthesized
+selection and remains open. See
+[full evidence and limits](stage_3_appbar_evidence/status_top_sync_2026-10-24/README.md).
+
+Part B: release Time Profiler/Animation Hitches attribution and the production
+comparator are deferred because the owner directed simulator-only work. No device
+was used for this implementation pass. General synchronous touch preparation is
+still unapproved. No subphase or Phase 15 completion is claimed.
+
+
+## Status-bar preparation lifetime correction — 2026-10-24
+
+Owner-requested ADR-0043 scope correction: no exception is entered at or above
+the adjusted physical top, including reversed logical lists; touchesBegan ends
+the exception without requiring a drag or didScrollToTop. The existing ending
+helper discards pending prepared offsets and adopts UIKit's position. No new
+state, timer or touch preparation path.
+
+Independent UIKit real-touch probes on iOS 27.0 and 26.4 delivered neither
+status-top delegate callback at physical top. Interrupted animations delivered
+didScrollToTop immediately before touchesBegan, without a drag. Omitted
+completion was not reproduced; a direct regression omits it deliberately.
+The two regression cases failed on the previous host (nine assertions), then
+full native suites passed 151 tests, one skipped and zero failures on each
+runtime. Real Natively touches interrupted at y=1,841.33 (27.0) and y=3,046
+(26.4), with no Natively offset writes, no synchronous requests after ending and
+normal asynchronous finger scrolling afterward. This closes the earlier
+real-touch overlap limitation, not release-performance or general-touch gates.
+
+[Evidence, exact callback ordering, scope and restoration](stage_3_appbar_evidence/status_top_lifetime_2026-10-24/README.md).
+Disposable fixture edits restored byte for byte; unrelated work preserved.
+No stage, commit or Phase 15 completion.

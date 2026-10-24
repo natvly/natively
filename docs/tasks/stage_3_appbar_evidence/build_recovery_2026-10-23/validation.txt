@@ -1,0 +1,11 @@
+natively_engine: 00:00 +95: All tests passed!
+natively_framework: 00:00 +55: All tests passed!
+natively_widgets: 00:03 +917: All tests passed!
+natively: 00:09 +108: All tests passed!
+natively_runtime: 00:00 +6: All tests passed!
+dart analyze (all five packages): No issues found.
+Native iOS: 141 executed, 1 skipped, 0 failures; TEST SUCCEEDED.
+Native result: ~/Library/Developer/Xcode/DerivedData/NativelyIos-foqdlztlwxvjheezopkbbepywdjr/Logs/Test/Test-NativelyIos-2026.10.23_18-24-42-+0100.xcresult
+Android host: 204 tests, 0 failures, 0 errors, 0 skipped; BUILD SUCCESSFUL.
+git diff --check: clean.
+XCTestDevices: no devices in any listed runtime.

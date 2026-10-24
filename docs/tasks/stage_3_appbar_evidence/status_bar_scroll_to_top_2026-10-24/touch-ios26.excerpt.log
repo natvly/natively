@@ -1,0 +1,5 @@
+# Excerpt: distant/settled observations and XCTest result.
+STATUS_TOP distant_row=200_or_more
+STATUS_TOP settled_first=(20.0, 208.0, 400.0, 36.0) stable_seconds=1.2
+Test Case '-[ControlTests.ControlTests testNativelyStatusBarScrollToTop]' passed (52.934 seconds).
+** TEST EXECUTE SUCCEEDED **

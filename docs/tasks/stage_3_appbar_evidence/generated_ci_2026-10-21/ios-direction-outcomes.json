@@ -1,0 +1,26 @@
+[
+  {
+    "selection": "testIconButtonAppBarDirectionInspection-driver",
+    "entrypoint": "ControlTests",
+    "exit": 0,
+    "expected": 1,
+    "actual": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "failures": [],
+    "status": "PASS"
+  },
+  {
+    "selection": "testIconButtonAppBarDirectionInspection",
+    "entrypoint": "icon_button_app_bar_demo.dart",
+    "exit": 0,
+    "expected": 1,
+    "actual": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "failures": [],
+    "status": "PASS"
+  }
+]

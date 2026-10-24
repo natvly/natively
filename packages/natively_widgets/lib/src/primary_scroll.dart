@@ -5,6 +5,7 @@ import 'package:natively_layout/natively_layout.dart';
 import 'multi_child_layout_widget.dart';
 import 'native_control.dart';
 import 'scroll_controller.dart';
+import 'text_button.dart' show AppBar, AppBarTitleSize;
 
 void validateNativelyPrimary(bool? primary, ScrollController? controller) {
   if (primary == true && controller != null) {
@@ -50,18 +51,89 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
       automatic != oldWidget.automatic;
 }
 
-// Structural invalidation already reaches NativeControlRoot. Use its existing
-// tree, not a second scroll registry; lazy descendants are never candidates.
-void invalidateNativelyPrimaryScrolls(Element root) {
+/// Managed-chrome ownership is a property of the mounted element tree, not of a
+/// widget's runtime type: an AppBar extracted into an application widget must
+/// classify exactly like a direct one. Scaffold and primary-scroll selection
+/// share this test.
+bool isManagedAppBarElement(Element element) =>
+    element is NativeControlElement &&
+    element.control.viewType.value == 'AppBar' &&
+    element.hasNativeOwnedGeometry;
+
+/// Whether [element]'s mounted subtree hosts a controller-managed AppBar.
+/// Separate presentation roots are not part of this subtree's chrome.
+bool hostsManagedAppBar(Element element) {
+  var found = false;
+  void visit(Element current) {
+    if (found) return;
+    if (current is NativeControlElement && current.isPresentationRoot) return;
+    if (isManagedAppBarElement(current)) {
+      found = true;
+      return;
+    }
+    current.visitChildren(visit);
+  }
+
+  visit(element);
+  return found;
+}
+
+/// The existing route owner, retained by selection inputs across detachment.
+Element? nativelyPrimaryScrollBoundary(Element element) {
+  Element? boundary = element;
+  while (boundary != null &&
+      boundary is! NativeControlRootElement &&
+      !(boundary is NativeControlElement && boundary.isPresentationRoot)) {
+    boundary = boundary.parent;
+  }
+  return boundary;
+}
+
+/// Selection changes are route-local. Native structure changes (notably lazy
+/// entries) do not imply that any selection input changed.
+void invalidateNativelyPrimaryScrolls(
+  Element source, {
+  bool allRoutes = false,
+}) {
+  final boundary = nativelyPrimaryScrollBoundary(source);
+  if (boundary == null || !boundary.isActive) return;
+  Element? root = boundary;
+  while (root != null && root is! NativeControlRootElement) {
+    root = root.parent;
+  }
+  if (!allRoutes &&
+      (root as NativeControlRootElement?)?.measurementContext?.platform != 1) {
+    return;
+  }
+
   void visit(Element element) {
     if (!element.isActive) return;
+    if (element is NativeControlElement &&
+        element.isPresentationRoot &&
+        !allRoutes) {
+      return;
+    }
     if (element is _PrimaryScrollElement) {
       element.layoutNode.markNeedsLayout();
     }
     element.visitChildren(visit);
   }
 
-  root.visitChildren(visit);
+  boundary.visitChildren(visit);
+}
+
+/// Retained branch reordering can change the first route-level candidate.
+/// Inspect only the moved branch; nested scrolls cannot displace their owner.
+void invalidateNativelyPrimaryScrollOrder(Element branch) {
+  if (!branch.isActive ||
+      (branch is NativeControlElement && branch.isPresentationRoot)) {
+    return;
+  }
+  if (branch is _PrimaryScrollElement) {
+    branch._selectionChanged();
+    return;
+  }
+  branch.visitChildren(invalidateNativelyPrimaryScrollOrder);
 }
 
 class _PrimaryScrollElement extends MultiChildLayoutElement {
@@ -69,6 +141,8 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
 
   Widget? _configuration;
   bool _automatic = false;
+  Element? _selectionBoundary;
+  bool _nested = false;
 
   @override
   List<Widget> get childConfigurations {
@@ -88,28 +162,57 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
   MultiChildLayoutNode createLayoutNode() =>
       _PrimaryScrollLayoutNode(_configure);
 
+  // A nested scroll cannot displace the outer candidate. Its own first layout
+  // still validates the large-title restriction, including lazy-mounted items.
+  void _selectionChanged() {
+    if (!_nested) {
+      invalidateNativelyPrimaryScrolls(_selectionBoundary ?? this);
+    }
+  }
+
+  @override
+  void mount(Element? parent, Object? newSlot) {
+    super.mount(parent, newSlot);
+    _selectionBoundary = nativelyPrimaryScrollBoundary(this);
+    for (
+      Element? ancestor = parent;
+      ancestor != null && !identical(ancestor, _selectionBoundary);
+      ancestor = ancestor.parent
+    ) {
+      if (ancestor is _PrimaryScrollElement) {
+        _nested = true;
+        break;
+      }
+    }
+    _selectionChanged();
+  }
+
+  @override
+  void deactivate() {
+    super.deactivate();
+    _selectionChanged();
+    _selectionBoundary = null;
+  }
+
   @override
   void update(covariant NativelyPrimaryScroll newWidget) {
     final candidateChanged =
         (widget as NativelyPrimaryScroll).candidate != newWidget.candidate;
     super.update(newWidget);
 
-    // Selection depends only on candidacy and route structure. Mount/unmount
-    // already reports structure; an ordinary content update must stay on the
-    // incremental native path rather than forcing full materialization.
+    // Candidacy changes selection, not native membership. An ordinary content
+    // update does not invalidate other scrolls in the route.
     if (candidateChanged) {
       layoutNode.markNeedsLayout();
-      markNativeStructureChanged();
+      _selectionChanged();
     }
   }
 
   bool _isAutomatic() {
     final configuration = widget as NativelyPrimaryScroll;
-    if (!configuration.candidate) return false;
 
     Element? boundary = parent;
     while (boundary != null && boundary is! NativeControlRootElement) {
-      if (boundary is _PrimaryScrollElement) return false;
       if (boundary is NativeControlElement && boundary.isPresentationRoot) {
         break;
       }
@@ -127,22 +230,50 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
 
     _PrimaryScrollElement? first;
     var managedBar = false;
+    var largeTitle = false;
+    var scrollDepth = 0;
+    final scrolls = <_PrimaryScrollElement>[];
     void visit(Element element) {
+      if (!element.isActive) return;
       if (element is NativeControlElement && element.isPresentationRoot) return;
-      if (element is NativeControlElement &&
-          element.control.viewType.value == 'AppBar') {
+      if (isManagedAppBarElement(element)) {
         managedBar = true;
+        final bar = element.widget as AppBar;
+        largeTitle = largeTitle || bar.titleSize != AppBarTitleSize.standard;
       }
       if (element is _PrimaryScrollElement) {
-        if ((element.widget as NativelyPrimaryScroll).candidate) {
+        scrolls.add(element);
+        if (scrollDepth == 0 &&
+            (element.widget as NativelyPrimaryScroll).candidate) {
           first ??= element;
         }
+        scrollDepth++;
+        element.visitChildren(visit);
+        scrollDepth--;
         return;
       }
       element.visitChildren(visit);
     }
 
     boundary.visitChildren(visit);
+    if (largeTitle &&
+        (scrolls.length != 1 ||
+            !(scrolls.single.widget as NativelyPrimaryScroll).candidate)) {
+      throw UnsupportedError(
+        'iOS medium/large AppBar titles require one vertical primary scroll '
+        'view or a non-scrolling body. Nested, horizontal and competing '
+        'scroll views are not admitted.',
+      );
+    }
+    if (!configuration.candidate) return false;
+    // Standard chrome retains the existing outermost-candidate policy.
+    for (
+      Element? ancestor = parent;
+      ancestor != null && !identical(ancestor, boundary);
+      ancestor = ancestor.parent
+    ) {
+      if (ancestor is _PrimaryScrollElement) return false;
+    }
     return managedBar && identical(first, this);
   }
 

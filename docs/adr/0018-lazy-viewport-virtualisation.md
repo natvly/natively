@@ -175,3 +175,176 @@ Phase 11B explicitly avoids native view recycling (e.g., reusing an offscreen Bu
 1. **Native Platform Collections (`UICollectionView` / `RecyclerView`)**: Rejected. Violates Natively's core architecture by surrendering layout, ordering, and data ownership to the host OS.
 2. **Dart-Driven Per-Frame Scrolling**: Rejected. Causes bridge saturation, FFI overhead, and unnatural gesture physics.
 3. **Eager Subtree Layout (`SingleChildScrollView` with Column/Wrap)**: Rejected. Unusable for large lists due to O(N) memory and layout blowup.
+
+## Proposed amendment — native scroll-to-top ownership (2026-10-24)
+
+**Narrowly approved by the owner, 2026-10-24, subject to the conditions below;
+implementation pending.** This amendment does not approve a new scheduler,
+synchronous native commit, ABI, or threading model. The approval applies only
+to this amendment, not to the remainder of this Proposed ADR.
+
+### Evidence and platform boundary
+
+The owner supplied an iOS 27.0 probe of a status-bar tap from logical offset
+24403. UIKit requested 21402 outside the prepared interval 24129–24668;
+the gate ran once, completion was reported at 21402, and one subsequent
+preparation batch released that intermediate destination. This is supplied
+runtime evidence, not a new run performed for this amendment. Source inspection
+confirms that `NativelyScrollView.scrollViewDidScroll` clamps using
+`setContentOffset(..., animated: false)` and later releases only the requested
+intermediate offset in `applyPendingPreparedOffsetIfPossible`.
+
+Apple documents [scrollsToTop](https://developer.apple.com/documentation/uikit/uiscrollview/scrollstotop)
+as a native status-bar interaction, enabled by default. On iPhone, multiple
+onscreen scroll views with this enabled prevent the interaction. Natively does
+not override that policy. Horizontal nested scroll views are not automatically
+excluded by Natively; actual eligibility remains UIKit's decision.
+Apple documents [didScrollToTop](https://developer.apple.com/documentation/uikit/uiscrollviewdelegate/scrollviewdidscrolltotop(_:))
+as completion notification, and [setContentOffset](https://developer.apple.com/documentation/uikit/uiscrollview/setcontentoffset(_:animated:))
+with `animated: false` as an immediate offset change. These documents do not
+promise a particular intermediate sample frequency or define all animation
+interruption behavior. The supplied probe, rather than an inferred Apple
+guarantee, establishes the interruption in this reproduction.
+
+Apple's [list and collection-view lifecycle presentation](https://developer.apple.com/videos/play/wwdc2021/10252/)
+describes preparing and sizing cells before display. It is precedent for native
+content preparation, not proof that arbitrary Dart children can be committed
+synchronously inside a scroll callback. Exact intermediate visibility and timing
+against an independent UITableView remain an empirical acceptance requirement.
+Natively's deferred mutation contract cannot obtain that behavior merely by
+calling `layoutSubviews` on its UIScrollView.
+
+### Other offset paths: source audit, not runtime certification
+
+| Path | Existing behavior | Evidence classification |
+| --- | --- | --- |
+| Status-bar scroll-to-top | UIKit animation enters the unconditional prepared-window clamp | Same failure observed in the supplied iOS 27.0 probe |
+| VoiceOver/accessibility scroll | No Natively accessibility-scroll override; any resulting didScroll outside the window reaches the same clamp | Exposed by source; actual animation and failure not reproduced |
+| UIKit scrollRectToVisible | No host override; an animated call can reach the same delegate clamp | Exposed by source; not an admitted direct Dart call and not reproduced |
+| Natively ensure-visible | Native reveal sets suppressEnsureVisibleScrollDispatch, bypassing the clamp; touch interaction prevents reveal | Not the same clamp path; settled lazy-content coverage still needs verification |
+| Keyboard reveal/cleanup | Uses the ensure-visible suppression path and native range cleanup | No basis to claim the observed status-bar cancellation applies |
+| Large-title/inset adjustment | Logical conversion includes adjustedContentInset; host mapping is separately guarded | UIKit-originated changes may reach didScroll; no reproduced cancellation or basis for treating every adjustment as an animation |
+| ScrollController jumpTo/animateTo | Host-batch application bypasses the gate; later CADisplayLink samples can encounter it | Natively's native animator differs from UIKit's status-bar animation; identical terminal failure is unproven |
+
+The second scroll implementation in the Swift file is the non-UIKit macOS
+compilation/test stub, not another runtime iOS scroll container.
+
+Android uses a custom ViewGroup with OverScroller/ValueAnimator, not Android's
+ScrollView. Its scrollTo also clamps outside the prepared window and releases
+pending offsets; ensure-visible bypasses this. There are no host overrides of
+smoothScrollTo, requestChildRectangleOnScreen, or accessibilityScroll in the
+inspected sources. Therefore the clamp pattern exists, but a platform-owned
+Android smooth-scroll cancellation has not been established. No Android change
+is proposed without a reachable reproduction and platform evidence.
+
+### Ownership analysis and classification
+
+- Dart owns: item materialisation, structural geometry, cache selection and
+  requested controller destinations.
+- Natively owns: transport, prepared-range bookkeeping and deferred publication
+  of coherent native children.
+- Native platform owns: status-bar animation, touch physics and supported native
+  accessibility interactions.
+- Platform requirement being satisfied: let UIKit complete its own scroll-to-top
+  interaction without an offset write that replaces its progress.
+- Why existing ownership is insufficient: Natively's asynchronous preparation
+  guard treats UIKit's intermediate offset as a new final destination, then
+  overwrites the animation. The never-unbacked-window guarantee is imposed by
+  Natively's preparation design, not by a UIKit requirement to clamp scrolling.
+
+**Classification: remove the clamp/release intervention for an identified
+UIKit-owned scroll-to-top interaction; keep the touch prepared-window protection
+pending independent evidence.** This is a proposed contract change, not approval
+to bypass all non-dragging offsets. `isDragging == false` alone cannot distinguish
+status-bar animation, controller movement, accessibility, and inset adjustment.
+No replacement animation, queued replay, timer, or enlarged eager materialisation
+is proposed.
+
+### Original proposal and acceptance scope
+
+Approve allowing native scroll-to-top progress outside the committed prepared
+window, with deferred Dart preparation following native progress. This relaxes
+the existing no-unbacked-content guarantee during that interaction: transient
+unbacked content may be visible. It does not relax settled-content correctness.
+If transient unbacked content is unacceptable, this proposal must not be
+implemented; a separate ownership design is required rather than another clamp.
+
+Before implementation, identify the minimum supported native lifecycle signal
+that scopes the exception, including user interruption and teardown. If this
+requires new synchronization machinery rather than existing lifecycle handling,
+return for approval with that specific design. The owner decision below supersedes the original request for approval and
+limits implementation to the specified delegate lifecycle.
+
+Acceptance must demonstrate one native animation reaching the top on both iOS
+27.0 and 26.4, no replay after settlement, correct first-row materialisation,
+unchanged touch drag/fling protection, and honest intermediate rendering compared
+with UITableView. Include a real status-bar tap and bounded post-settlement
+observation, not merely a call to setContentOffset. Audit retained pending offsets
+and ordinary host-batch mapping so they cannot overwrite active native progress.
+Test each admitted affected path from the inventory or explicitly retain its
+unverified limitation. Reversed lists require preserving UIKit's physical-top
+meaning rather than silently redefining it as Dart logical zero.
+
+No new simulator/device runs were performed for this investigation. iOS 26.4,
+VoiceOver, intermediate UITableView comparison, and Android runtime behavior
+remain unverified. The owner's finger-scroll evidence (gate=0 over 54 seconds)
+does not prove that touch protection is unnecessary in every workload.
+
+
+### Owner decision — 2026-10-24
+
+The owner approved the exception **only during UIKit status-bar scroll-to-top**.
+Native progress may leave the prepared window and transient unprepared rows may
+be visible. Settled content must be complete. Touch drag/fling protection remains
+unchanged. VoiceOver, scrollRectToVisible and Android remain unverified and out
+of scope; their inventory above is not permission to alter them.
+
+This revised decision supersedes the earlier same-day condition requiring
+preparation of only the destination top window. That condition is withdrawn.
+
+Implementation conditions:
+
+1. Begin the exception at `scrollViewShouldScrollToTop`; end it at
+   `scrollViewDidScrollToTop`, `scrollViewWillBeginDragging`, or teardown. Use
+   existing UIScrollViewDelegate lifecycle only. No new queue, epoch, timer,
+   replay, destination prediction or preparation skipping. Dart preparation
+   follows native progress through the existing coalesced scroll path.
+2. Implement only after the iOS registry-lookup fix lands. Measure acceptance on
+   top of that fix:
+   - a real status-bar tap reaches the top in one native animation on iOS 27.0
+     and 26.4;
+   - report frames with visible unprepared rows during the animation and at
+     settlement, against a plain UITableView baseline;
+   - verify no offset write after settlement;
+   - verify touch protection remains unchanged.
+   If unprepared rows remain visible at or after settlement, report that with
+   evidence; do not add a mechanism without owner approval.
+
+Earlier dependency check on 2026-10-24 (superseded): implementation was held
+until the direct `nativeView(_:)` lookup existed. The current implementation
+preserves that lookup and the active-touch remap correction.
+
+### Implementation and acceptance checkpoint — 2026-10-24
+
+`NativelyScrollView` scopes the approved exception with the existing delegate
+callbacks. While active, prepared-window clamping, pending-offset release and
+logical remapping cannot write the physical offset. Completion, a new drag and
+host cleanup discard pending prepared offsets and adopt UIKit's position.
+Preparation still follows ordinary coalesced scroll events. No ABI, Dart
+preparation mechanism, timer or replay was added.
+
+Physical top is unchanged for reversed lists: it corresponds to the maximum
+logical offset, so users see the content at the physical top, not necessarily
+logical item zero.
+
+Evidence and remaining acceptance limits are recorded in
+[the status-bar acceptance record](../tasks/stage_3_appbar_evidence/status_bar_scroll_to_top_2026-10-24/README.md).
+This checkpoint does not complete Phase 15 or broaden the approved exception.
+
+### Owner lifetime clarification — 2026-10-24
+
+The follow-up owner instruction excludes already-at-physical-top taps from the
+exception and ends an active exception on content `touchesBegan`, including a
+tap that never begins dragging. The existing completion, drag and teardown exits
+remain. This corrects the lifetime used by ADR-0043; it does not admit synchronous
+preparation for ordinary touches. Reverse retains UIKit's physical-top meaning.

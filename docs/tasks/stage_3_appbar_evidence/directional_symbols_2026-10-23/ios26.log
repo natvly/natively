@@ -1,0 +1,35 @@
+Excerpt: observer/driver case results and DIRECTION observations only; build chatter omitted.
+--- observer ---
+Test Case '-[RunnerTests.RunnerTests testADR38DirectionProbe]' started.
+DIRECTION_CAPTURE case=0 container=leaf semantic=0 effective=0 trait=0 bounds=(0.0, 0.0, 28.0, 21.333333333333314)
+DIRECTION_CAPTURE case=0 container=button semantic=3 effective=0 trait=0 bounds=(0.0, 0.0, 42.66666666666666, 42.666666666666686)
+DIRECTION_CAPTURE case=1 container=leaf semantic=0 effective=0 trait=0 bounds=(0.0, 0.0, 28.0, 21.333333333333314)
+DIRECTION_CAPTURE case=1 container=button semantic=4 effective=1 trait=0 bounds=(0.0, 0.0, 42.66666666666666, 42.666666666666686)
+DIRECTION_CAPTURE case=2 container=leaf semantic=0 effective=0 trait=0 bounds=(0.0, 0.0, 28.0, 21.333333333333314)
+DIRECTION_CAPTURE case=2 container=button semantic=4 effective=1 trait=0 bounds=(0.0, 0.0, 42.66666666666666, 42.666666666666686)
+DIRECTION_CAPTURE case=3 container=leaf semantic=0 effective=0 trait=0 bounds=(0.0, 0.0, 28.0, 21.333333333333314)
+DIRECTION_CAPTURE case=3 container=button semantic=3 effective=0 trait=0 bounds=(0.0, 0.0, 42.66666666666666, 42.666666666666686)
+DIRECTION_CAPTURE_COMPLETE os=NSOperatingSystemVersion(majorVersion: 26, minorVersion: 4, patchVersion: 0) cells=8
+Test Case '-[RunnerTests.RunnerTests testADR38DirectionProbe]' passed (21.059 seconds).
+** TEST EXECUTE SUCCEEDED **
+--- driver ---
+Test Case '-[ControlTests.ControlTests testADR38DirectionScreenshots]' started.
+DIRECTION_BAR_CAPTURE case=0 frame=(0.0, 62.0, 440.0, 54.0)
+DIRECTION_BAR_CAPTURE case=1 frame=(0.0, 62.0, 440.0, 54.0)
+DIRECTION_BAR_CAPTURE case=2 frame=(0.0, 62.0, 440.0, 54.0)
+DIRECTION_BAR_CAPTURE case=3 frame=(0.0, 62.0, 440.0, 54.0)
+Test Case '-[ControlTests.ControlTests testADR38DirectionScreenshots]' passed (10.772 seconds).
+** TEST EXECUTE SUCCEEDED **
+--- pixel comparisons (mean absolute difference, 0..1) ---
+case=0 container=leaf expected=arrow.left expectedDiff=0.000000000 wrongDiff=0.216119983 pass=True inkBounds=[9, 5, 75, 59]
+case=0 container=button expected=arrow.left expectedDiff=0.000000000 wrongDiff=0.216119983 pass=True inkBounds=[30, 37, 96, 91]
+case=0 container=bar expected=arrow.left expectedDiff=0.043321078 wrongDiff=0.219322534 pass=True inkBounds=[1164, 43, 1224, 91]
+case=1 container=leaf expected=arrow.right expectedDiff=0.000000000 wrongDiff=0.216119983 pass=True inkBounds=[9, 5, 75, 59]
+case=1 container=button expected=arrow.right expectedDiff=0.000000000 wrongDiff=0.216119983 pass=True inkBounds=[31, 37, 97, 91]
+case=1 container=bar expected=arrow.right expectedDiff=0.035226141 wrongDiff=0.218565219 pass=True inkBounds=[96, 43, 156, 91]
+case=2 container=leaf expected=arrow.left expectedDiff=0.000000000 wrongDiff=0.216119983 pass=True inkBounds=[9, 5, 75, 59]
+case=2 container=button expected=arrow.left expectedDiff=0.000000000 wrongDiff=0.216119983 pass=True inkBounds=[31, 37, 97, 91]
+case=2 container=bar expected=arrow.left expectedDiff=0.043321078 wrongDiff=0.219322534 pass=True inkBounds=[96, 43, 156, 91]
+case=3 container=leaf expected=arrow.right expectedDiff=0.000000000 wrongDiff=0.216119983 pass=True inkBounds=[9, 5, 75, 59]
+case=3 container=button expected=arrow.right expectedDiff=0.000000000 wrongDiff=0.216119983 pass=True inkBounds=[30, 37, 96, 91]
+case=3 container=bar expected=arrow.right expectedDiff=0.035226141 wrongDiff=0.218565219 pass=True inkBounds=[1164, 43, 1224, 91]

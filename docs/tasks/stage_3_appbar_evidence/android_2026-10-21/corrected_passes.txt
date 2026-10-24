@@ -1,0 +1,8 @@
+== lazy_run1
+Time: 26.739
+OK (1 test)
+STAGE3_ICON_APPBAR_PUBLIC_COMPLETE retainedProfiles=4 reorderedReplacement=1
+== lazy_run2
+Time: 26.72
+OK (1 test)
+STAGE3_ICON_APPBAR_PUBLIC_COMPLETE retainedProfiles=4 reorderedReplacement=1

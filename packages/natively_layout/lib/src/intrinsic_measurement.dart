@@ -26,6 +26,9 @@ class ConfiguredButtonMeasurementContext {
     required this.density,
     required this.locale,
     required this.resourceIdentity,
+    this.osMajorVersion,
+    this.osMinorVersion,
+    this.osPatchVersion,
   });
 
   final int platform;
@@ -35,15 +38,32 @@ class ConfiguredButtonMeasurementContext {
   final String locale;
   final String resourceIdentity;
 
+  /// Numeric host OS version. Absent on measurement contexts before v10.
+  final int? osMajorVersion;
+  final int? osMinorVersion;
+  final int? osPatchVersion;
+
   void validate() {
     if ((platform != 1 && platform != 2) ||
-        (mappingVersion < 1 || mappingVersion > 3) ||
+        (mappingVersion < 1 || mappingVersion > 8) ||
         metricContextSerial <= 0 ||
         metricContextSerial > 0x7fffffffffffffff ||
         !density.isFinite ||
         density <= 0 ||
         locale.isEmpty ||
-        resourceIdentity.isEmpty) {
+        resourceIdentity.isEmpty ||
+        ((osMajorVersion != null ||
+                osMinorVersion != null ||
+                osPatchVersion != null) &&
+            (osMajorVersion == null ||
+                osMinorVersion == null ||
+                osPatchVersion == null ||
+                osMajorVersion! <= 0 ||
+                osMajorVersion! > 0xffffffff ||
+                osMinorVersion! < 0 ||
+                osMinorVersion! > 0xffffffff ||
+                osPatchVersion! < 0 ||
+                osPatchVersion! > 0xffffffff))) {
       throw ArgumentError('Invalid configured-button measurement context.');
     }
   }
@@ -56,7 +76,10 @@ class ConfiguredButtonMeasurementContext {
       metricContextSerial == other.metricContextSerial &&
       density == other.density &&
       locale == other.locale &&
-      resourceIdentity == other.resourceIdentity;
+      resourceIdentity == other.resourceIdentity &&
+      osMajorVersion == other.osMajorVersion &&
+      osMinorVersion == other.osMinorVersion &&
+      osPatchVersion == other.osPatchVersion;
 
   @override
   int get hashCode => Object.hash(
@@ -66,7 +89,49 @@ class ConfiguredButtonMeasurementContext {
     density,
     locale,
     resourceIdentity,
+    osMajorVersion,
+    osMinorVersion,
+    osPatchVersion,
   );
+}
+
+/// Natural bounds of a configured system symbol, before parent constraints.
+/// Uses the existing UI resource context; tint is deliberately not a metric.
+class SystemSymbolMeasurementRequest extends MeasurementKey {
+  const SystemSymbolMeasurementRequest({
+    required this.context,
+    required this.name,
+    required this.pointSize,
+    this.weight = FontWeight.normal,
+  });
+
+  final ConfiguredButtonMeasurementContext context;
+  final String name;
+  final double pointSize;
+  final FontWeight weight;
+
+  void validate() {
+    context.validate();
+    if (context.platform != 1 ||
+        context.mappingVersion < 4 ||
+        name.isEmpty ||
+        !pointSize.isFinite ||
+        pointSize <= 0 ||
+        pointSize > 4096) {
+      throw ArgumentError('Invalid system-symbol measurement request.');
+    }
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is SystemSymbolMeasurementRequest &&
+      context == other.context &&
+      name == other.name &&
+      pointSize == other.pointSize &&
+      weight == other.weight;
+
+  @override
+  int get hashCode => Object.hash(context, name, pointSize, weight);
 }
 
 /// Whole native control fitting; all four outer bounds participate in identity.
@@ -95,9 +160,13 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
     this.spans = const [],
     this.iconTag = 0,
     this.iconSelector = '',
+    this.iconSymbol = '',
     this.iconCodePoint = 0,
     this.iconFontWeight = 0,
     this.iconSize = 0,
+    this.iosControlSize = 0,
+    this.iosAppearance = 0,
+    this.iosCornerStyle = 0,
     this.iconGap = 0,
     this.iconPlacement = 0,
     this.iconMirror = false,
@@ -130,20 +199,54 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
   final List<TextRunMetrics> spans;
   final int iconTag;
   final String iconSelector;
+
+  /// ADR-0038 tags 3/4: a direction-resolved SF Symbol, sized explicitly or natively.
+  final String iconSymbol;
   final int iconCodePoint;
   final int iconFontWeight;
   final double iconSize;
+
+  /// 0 omitted; 1 mini, 2 small, 3 medium, 4 large. iOS IconButton only.
+  final int iosControlSize;
+  final int iosAppearance;
+  final int iosCornerStyle;
   final double iconGap;
   final int iconPlacement;
   final bool iconMirror;
 
   void validate() {
     context.validate();
+    if (iosAppearance < 0 ||
+        iosAppearance > 12 ||
+        iosCornerStyle < 0 ||
+        iosCornerStyle > 6 ||
+        (iosAppearance != 0 || iosCornerStyle != 0) &&
+            (context.platform != 1 ||
+                context.mappingVersion < 7 ||
+                family != 2)) {
+      throw ArgumentError('Invalid or unsupported iOS native style.');
+    }
+    if (iosControlSize < 0 ||
+        iosControlSize > 4 ||
+        iosControlSize != 0 &&
+            (context.platform != 1 ||
+                context.mappingVersion < 6 ||
+                family != 2)) {
+      throw ArgumentError(
+        'Invalid iOS control size or unsupported measurement capability.',
+      );
+    }
     if (context.mappingVersion < 3 && (titleMode != 0 || iconTag != 0) ||
         titleMode < 0 ||
         titleMode > 1 ||
         iconTag < 0 ||
-        iconTag > 2 ||
+        iconTag == 4 && (context.platform != 1 || iconSize != 0) ||
+        iconTag >
+            (context.mappingVersion >= 5
+                ? 4
+                : context.mappingVersion >= 4
+                ? 3
+                : 2) ||
         iconPlacement < 0 ||
         iconPlacement > 1 ||
         !iconSize.isFinite ||
@@ -152,7 +255,17 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
         iconGap < 0 ||
         titleMode == 0 && spans.isNotEmpty ||
         iconTag == 0 && (iconSize != 0 || iconGap != 0 || iconPlacement != 0) ||
+        iconTag >= 3 &&
+            (iconSymbol.isEmpty ||
+                iconSelector.isNotEmpty ||
+                iconCodePoint != 0 ||
+                iconMirror ||
+                iconFontWeight < 100 ||
+                iconFontWeight > 900 ||
+                iconFontWeight % 100 != 0) ||
+        iconTag < 3 && iconSymbol.isNotEmpty ||
         iconTag != 1 &&
+            iconTag < 3 &&
             (iconSelector.isNotEmpty ||
                 iconCodePoint != 0 ||
                 iconFontWeight != 0 ||
@@ -250,9 +363,13 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
       _sameRuns(spans, other.spans) &&
       iconTag == other.iconTag &&
       iconSelector == other.iconSelector &&
+      iconSymbol == other.iconSymbol &&
       iconCodePoint == other.iconCodePoint &&
       iconFontWeight == other.iconFontWeight &&
       iconSize == other.iconSize &&
+      iosControlSize == other.iosControlSize &&
+      iosAppearance == other.iosAppearance &&
+      iosCornerStyle == other.iosCornerStyle &&
       iconGap == other.iconGap &&
       iconPlacement == other.iconPlacement &&
       iconMirror == other.iconMirror;
@@ -281,9 +398,13 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
     Object.hashAll(spans),
     iconTag,
     iconSelector,
+    iconSymbol,
     iconCodePoint,
     iconFontWeight,
     iconSize,
+    iosControlSize,
+    iosAppearance,
+    iosCornerStyle,
     iconGap,
     iconPlacement,
     iconMirror,
@@ -576,6 +697,16 @@ abstract class IntrinsicMeasurementService {
 
   /// Measures a batch of intrinsic dimensions for the given [requests].
   List<MeasurementResult> measureBatch(List<MeasurementRequest> requests);
+
+  MeasurementResult measureSymbol(SystemSymbolMeasurementRequest request) =>
+      measureSymbolBatch([request]).single;
+
+  List<MeasurementResult> measureSymbolBatch(
+    List<SystemSymbolMeasurementRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    throw UnsupportedError('System-symbol measurement is unavailable.');
+  }
 
   /// Legacy text-only services fail explicitly instead of fabricating button sizes.
   ConfiguredButtonMeasurementContext queryButtonContext() =>

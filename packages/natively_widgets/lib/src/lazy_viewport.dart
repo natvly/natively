@@ -794,6 +794,68 @@ class LazyScrollViewElement extends NativeControlElement
     );
   }
 
+  // Borrowed only during an admitted ADR-0043 request, never a retained lease.
+  (double, double)? _requiredVisibleInterval;
+
+  bool acceptsVisibleRange(
+    double offset,
+    double width,
+    double height,
+    double start,
+    double end,
+  ) =>
+      isActive &&
+      _lazyLayoutNode.hasSize &&
+      [offset, width, height, start, end].every((v) => v.isFinite) &&
+      width > 0 &&
+      height > 0 &&
+      start >= 0 &&
+      end >= start &&
+      offset >= 0 &&
+      offset <= maxScrollExtent &&
+      (_lazyLayoutNode.size.width - width).abs() < 0.01 &&
+      (_lazyLayoutNode.size.height - height).abs() < 0.01;
+
+  void prepareVisibleRange(double offset, double start, double end) {
+    _requiredVisibleInterval = (start, end);
+    _confirmedPixels = _pixels = offset;
+    // Controller notifications remain owned by the coalesced native scroll event.
+    _lazyLayoutNode.markNeedsLayout();
+  }
+
+  void finishVisibleRange() {
+    _requiredVisibleInterval = null;
+  }
+
+  (int, int) _requiredIndices(double start, double end) =>
+      lazyWidget.strategy.computeRetainedRange(
+        scrollOffset: start,
+        viewportExtent: end - start,
+        cacheExtentBefore: 0,
+        cacheExtentAfter: 0,
+        itemCount: _itemCount,
+        padding: _resolvedPadding,
+        scrollDirection: lazyWidget.scrollDirection,
+        constraints: _lazyLayoutNode.constraints!,
+        mainAxisReversed: _mainAxisReversed,
+      );
+
+  bool visibleRangeIsReady(double offset, double start, double end) {
+    if (_pixels != offset ||
+        _lazyLayoutNode.needsLayout ||
+        _geometryScrollCorrectionPending) {
+      return false;
+    }
+    final (first, last) = _requiredIndices(start, end);
+    for (var index = first; index <= last; index++) {
+      final child = _childElements[index];
+      if (child == null || !child.isActive) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   bool _visibleRangeFallsOutsideRetainedRange(double pixels) {
     if (_retainedStart > _retainedEnd) return true;
     final (visibleStart, visibleEnd) = _visibleRangeAt(pixels);
@@ -1111,7 +1173,7 @@ class LazyScrollViewElement extends NativeControlElement
     final constraints = _lazyLayoutNode.constraints!;
     final itemCount = _itemCount;
 
-    final (targetStart, targetEnd) = lazyWidget.strategy.computeRetainedRange(
+    var (targetStart, targetEnd) = lazyWidget.strategy.computeRetainedRange(
       scrollOffset: _pixels,
       viewportExtent: vExtent,
       cacheExtentBefore: _cacheExtentBefore,
@@ -1122,6 +1184,13 @@ class LazyScrollViewElement extends NativeControlElement
       constraints: constraints,
       mainAxisReversed: _mainAxisReversed,
     );
+
+    final interval = _requiredVisibleInterval;
+    if (interval != null) {
+      final (first, last) = _requiredIndices(interval.$1, interval.$2);
+      targetStart = min(targetStart, first);
+      targetEnd = max(targetEnd, last);
+    }
 
     return _syncMountedRange(
       targetStart,

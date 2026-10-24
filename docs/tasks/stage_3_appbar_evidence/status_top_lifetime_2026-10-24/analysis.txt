@@ -1,0 +1,2 @@
+iOS 27: source 2424 events; synchronous requests while active=17; after end=0; Natively offset writes in complete run=0; next drag active=false and moves >100 pt.
+iOS 264: source 1699 events; synchronous requests while active=12; after end=0; Natively offset writes in complete run=0; next drag active=false and moves >100 pt.

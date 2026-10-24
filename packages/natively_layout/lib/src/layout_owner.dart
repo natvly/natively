@@ -45,6 +45,27 @@ class LayoutOwner {
   bool get hasPendingLayout => _scheduled.isNotEmpty;
   int get pendingLayoutCount => _scheduled.length;
 
+  /// Whether the ordinary layout drain can run without leaving [scope].
+  bool workIsConfinedTo(LayoutNode scope) =>
+      !_isFlushing &&
+      _stagedRootConstraints == null &&
+      identical(scope.owner, this) &&
+      _scheduled.keys.every(
+        (node) =>
+            node.owner != this || !node.needsLayout || _inside(node, scope),
+      );
+
+  static bool _inside(LayoutNode node, LayoutNode scope) {
+    for (
+      LayoutNode? current = node;
+      current != null;
+      current = current.parent
+    ) {
+      if (identical(current, scope)) return true;
+    }
+    return false;
+  }
+
   /// Stages the latest finite viewport for the canonical layout step.
   ///
   /// First layout has no prior constraints. Failed requests remain staged until
@@ -117,22 +138,32 @@ class LayoutOwner {
   /// Flushes dirty layout nodes in deterministic shallowest-first order.
   ///
   /// Returns the number of nodes that actually executed layout.
-  int flushLayout({int maxIterations = 1000}) {
+  int flushLayout({int maxIterations = 1000, LayoutNode? scope}) {
     if (_isFlushing) {
       throw StateError('LayoutOwner.flushLayout called reentrantly.');
     }
     _isFlushing = true;
     try {
-      return _flushLayout(maxIterations);
+      return _flushLayout(maxIterations, scope);
     } finally {
       _isFlushing = false;
     }
   }
 
-  int _flushLayout(int maxIterations) {
+  int _flushLayout(int maxIterations, LayoutNode? scope) {
     var iterations = 0;
     var laidOut = 0;
     while (_scheduled.isNotEmpty) {
+      if (scope != null &&
+          (_stagedRootConstraints != null ||
+              _scheduled.keys.any(
+                (node) =>
+                    node.owner == this &&
+                    node.needsLayout &&
+                    !_inside(node, scope),
+              ))) {
+        throw StateError('Layout escaped the admitted subtree.');
+      }
       iterations++;
       if (iterations > maxIterations) {
         throw StateError(

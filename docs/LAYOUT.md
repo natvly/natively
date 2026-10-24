@@ -520,3 +520,20 @@ existing ADR-0035 scoped configuration, stable branches and one canonical commit
 remain the owners. No host, environment or layout lifecycle change. See
 [the accepted bottom-extension record](tasks/phase_15e_bottom_body_extension_preimplementation.md)
 for independent geometry/media fixtures and complete native acceptance.
+
+## AppBar title sizes — ADR-0042 stage 1
+
+`standard` retains the existing layout. On Android, `medium` and `large`
+allocate fixed 112 dp and 152 dp AppBar slots respectively, from MDC 1.13's
+`m3_appbar_size_medium` and `m3_appbar_size_large` resources. The native
+CollapsingToolbarLayout fills that leaf slot statically; its name does not
+imply admitted collapsing behavior. Dart retains body layout. There is no
+CoordinatorLayout body owner, nested-scroll extension or changing viewport.
+An explicit toolbarHeight conflicts with either expanded size and is rejected.
+
+On iOS both expanded sizes select UIKit's single large-title appearance. UIKit
+owns collapse, bar geometry and scroll inset adjustment through the existing
+route content-scroll association. No observed bar height becomes a Dart constant.
+Only one vertical primary scroll owner, or a non-scrolling body, is admitted.
+Competing or nested horizontal primary scroll compositions fail explicitly.
+Android scroll collapse requires separate stage-2 approval; it is not stage 1.

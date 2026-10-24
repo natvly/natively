@@ -1183,7 +1183,129 @@ class NativelyAndroidHostTest {
             listOf(NativelyCommand.InsertChild(980L, 981L, 0),
                 NativelyCommand.InsertChild(980L, 982L, 1), NativelyCommand.InsertChild(980L, 983L, 2))
         assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
-        return host.registry.getValue(980L) as androidx.appcompat.widget.Toolbar
+        return (host.registry.getValue(980L) as NativelyAppBar).toolbar
+    }
+
+    @Test
+    fun expandedAppBarKeepsToolbarAndItemsAcrossSizeChanges() {
+        val toolbar = mountAppBar()
+        val item = host.nativeItem(982L)
+        val leaf = host.registry.getValue(980L) as NativelyAppBar
+        for ((size, height) in listOf(1L to 112.0, 2L to 152.0, 0L to 56.0)) {
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                NativelyCommand.SetProperty(980L, "appBarTitleSize", NativelyValue.IntValue(size)),
+                NativelyCommand.SetProperty(980L, "appBarTitle.text", NativelyValue.StringValue("Documents")),
+                NativelyCommand.SetFrame(980L, 0.0, 0.0, 320.0, height)
+            ))))
+            assertSame(leaf, host.registry.getValue(980L))
+            assertSame(toolbar, leaf.toolbar)
+            assertSame(item, host.nativeItem(982L))
+            assertEquals("Documents", toolbar.title.toString())
+            assertEquals(size != 0L, toolbar.parent is com.google.android.material.appbar.CollapsingToolbarLayout)
+        }
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(980L, "appBarTitleSize", NativelyValue.IntValue(3L))
+        ))))
+    }
+
+    @Test
+    fun appBarNavigationSlotKeepsTrailingItemsAndRoutesNativeClicks() {
+        val bar = mountAppBar()
+        val trailing = host.nativeItem(982L)
+        val events = mutableListOf<Long>()
+        host.eventDispatcher = { id, _, _ -> events.add(id) }
+        // An actual Material glyph supplies Toolbar's native navigation image.
+        val properties = listOf(
+            NativelyCommand.SetProperty(981L, "buttonIconTag", NativelyValue.IntValue(1L)),
+            NativelyCommand.SetProperty(981L, "buttonIconSelector", NativelyValue.StringValue("[\"natively_widgets\",\"MaterialIcons\",400,\"normal\"]")),
+            NativelyCommand.SetProperty(981L, "buttonIconCodePoint", NativelyValue.IntValue(0xe047L)),
+            NativelyCommand.SetProperty(981L, "buttonIconSize", NativelyValue.DoubleValue(24.0)),
+            NativelyCommand.SetProperty(981L, "buttonIconFontWeight", NativelyValue.IntValue(400L)),
+            NativelyCommand.SetProperty(980L, "appBarLeadingId", NativelyValue.IntValue(981L))
+        )
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(properties)))
+        assertEquals(2, bar.menu.size())
+        assertSame(trailing, host.nativeItem(982L))
+        assertNotNull(bar.navigationIcon)
+        assertEquals("Save", bar.navigationContentDescription)
+        fun navigationButton() = (0 until bar.childCount).map { bar.getChildAt(it) }
+            .filterIsInstance<android.widget.ImageButton>().single { it.drawable === bar.navigationIcon }
+        val button = navigationButton()
+        fun layoutBar(direction: Int) {
+            bar.layoutDirection = direction
+            bar.measure(View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(56, View.MeasureSpec.EXACTLY))
+            bar.layout(0, 0, 400, 56)
+        }
+        layoutBar(View.LAYOUT_DIRECTION_LTR)
+        val left = button.left
+        layoutBar(View.LAYOUT_DIRECTION_RTL)
+        assertTrue(button.left > left)
+        assertSame(button, navigationButton())
+        layoutBar(View.LAYOUT_DIRECTION_LTR)
+        button.performClick()
+        assertEquals(listOf(981L), events)
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(981L, "enabled", NativelyValue.BoolValue(false))
+        ))))
+        assertSame(button, navigationButton())
+        assertFalse(button.isEnabled)
+        button.performClick()
+        assertEquals(listOf(981L), events)
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(980L, "appBarLeadingId", NativelyValue.NullValue),
+            NativelyCommand.SetProperty(980L, "appBarImpliedUp", NativelyValue.BoolValue(true)),
+            NativelyCommand.RegisterEvent(980L, "onPressed")
+        ))))
+        assertEquals(3, bar.menu.size())
+        assertSame(trailing, host.nativeItem(982L))
+        assertNotNull(bar.navigationIcon)
+        assertEquals(bar.context.getString(androidx.appcompat.R.string.abc_action_bar_up_description), bar.navigationContentDescription)
+        navigationButton().performClick()
+        assertEquals(listOf(981L, 980L), events)
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(980L, "appBarImpliedUp", NativelyValue.BoolValue(false))
+        ))))
+        assertNull(bar.navigationIcon)
+    }
+
+    @Test
+    fun appBarDefaultColoursFollowLiveNightModeAndKeepExplicitTint() {
+        // Expected colours come from the fixed Material 3 Light/Dark themes,
+        // not from the DayNight resolution under test.
+        fun material(style: Int, attribute: Int) = com.google.android.material.color.MaterialColors.getColor(
+            android.view.ContextThemeWrapper(context, style), attribute, 0)
+        val light = com.google.android.material.R.style.Theme_Material3_Light_NoActionBar
+        val dark = com.google.android.material.R.style.Theme_Material3_Dark_NoActionBar
+        val onSurface = com.google.android.material.R.attr.colorOnSurface
+        val onSurfaceVariant = com.google.android.material.R.attr.colorOnSurfaceVariant
+        org.robolectric.RuntimeEnvironment.setQualifiers("notnight")
+        rootContainer.layout(0, 0, 800, 1600)
+        host.rootView = rootContainer
+        val bar = mountAppBar()
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(982L, "textColor", NativelyValue.ColorValue(0xffcc0000L))))))
+        val item = host.nativeItem(981L)!!
+        val explicit = host.nativeItem(982L)!!
+
+        assertEquals(material(light, onSurfaceVariant), item.iconTintList!!.defaultColor)
+        assertEquals(0xffcc0000.toInt(), explicit.iconTintList!!.defaultColor)
+
+        org.robolectric.RuntimeEnvironment.setQualifiers("night")
+        host.updateEnvironment()
+        assertSame(bar, (host.registry[980L] as NativelyAppBar).toolbar)
+        assertSame(item, host.nativeItem(981L))
+        assertEquals(material(dark, onSurfaceVariant), item.iconTintList!!.defaultColor)
+        assertEquals(0xffcc0000.toInt(), explicit.iconTintList!!.defaultColor)
+        bar.title = "Title"
+        val titleView = (0 until bar.childCount).map { bar.getChildAt(it) }
+            .filterIsInstance<TextView>().single { it.text.toString() == "Title" }
+        assertEquals(material(dark, onSurface), titleView.currentTextColor)
+        org.junit.Assert.assertNotEquals(material(light, onSurfaceVariant), material(dark, onSurfaceVariant))
+
+        org.robolectric.RuntimeEnvironment.setQualifiers("notnight")
+        host.reset()
+        host.rootView = null
     }
 
     @Test

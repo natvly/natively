@@ -1,0 +1,12 @@
+# Excerpt: test outcomes and gesture/idle timing only.
+Test Case '-[ControlTests.ControlTests testSyncUIKitLayoutProbe]' started.
+    t =    15.26s     Synthesize event
+    t =    18.76s     Synthesize event
+    t =    22.20s     Synthesize event
+    t =    23.32s     Synthesize event
+    t =    26.39s     Synthesize event
+Test Case '-[ControlTests.ControlTests testSyncUIKitLayoutProbe]' passed (30.212 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 30.212 (30.235) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 30.212 (30.239) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 30.212 (30.243) seconds
+** TEST SUCCEEDED **

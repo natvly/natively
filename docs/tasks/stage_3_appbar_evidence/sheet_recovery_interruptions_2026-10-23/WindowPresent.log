@@ -1,0 +1,89 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -workspace ios/Runner.xcworkspace -scheme Runner -destination "platform=iOS Simulator,id=394B2939-328F-412D-9199-74C45E9164E6" -parallel-testing-enabled NO "-only-testing:RunnerTests/RunnerTests/testADR40WindowPresent"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  FlutterGeneratedPluginSwiftPackage: /Users/binemmanuel/Projects/natively (antigravity)/examples/counter/ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage
+  FlutterFramework: /Users/binemmanuel/Projects/natively (antigravity)/examples/counter/ios/Flutter/ephemeral/Packages/.packages/FlutterFramework @ local
+
+2026-10-23 15:05:45.451 xcodebuild[81661:7902990] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-10-23 15:05:47.152231+0100 Runner[81666:7903185] [Storyboard] Unknown class FlutterViewController in Interface Builder file.
+[iOS Host] SceneDelegate willConnectTo windowScene, setting up NativelyViewController
+2026-10-23 15:05:47.208063+0100 Runner[81666:7903297] flutter: The Dart VM service is listening on http://127.0.0.1:50675/5MOLvqSiOxw=/
+Test Suite 'Selected tests' started at 2026-10-23 15:05:47.398.
+Test Suite 'RunnerTests.xctest' started at 2026-10-23 15:05:47.398.
+Test Suite 'RunnerTests' started at 2026-10-23 15:05:47.398.
+Test Case '-[RunnerTests.RunnerTests testADR40WindowPresent]' started.
+2026-10-23 15:05:47.411148+0100 Runner[81666:7903185] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+ADR40 t=155964.50305650002 event=2 order=[2]
+2026-10-23 15:05:47.480247+0100 Runner[81666:7903185] [API] cannot add handler to 0 from 0 - dropping
+ADR40 t=155964.523143625 event=2 order=[2, 2]
+ADR40 t=155964.52345520834 event=3 order=[2, 2, 3]
+ADR40 t=155964.52418091666 event=4 order=[2, 2, 3, 4]
+2026-10-23 15:05:47.518618+0100 Runner[81666:7903185] [API] cannot add handler to 0 from 0 - dropping
+2026-10-23 15:05:47.518826+0100 Runner[81666:7903185] [API] cannot add handler to 0 from 0 - dropping
+ADR40 t=155964.55359054168 event=5 order=[2, 2, 3, 4, 5]
+2026-10-23 15:05:47.521671+0100 Runner[81666:7903185] [API] cannot add handler to 0 from 0 - dropping
+ADR40 t=155964.5758716667 event=2 order=[2]
+ADR40 t=155964.57824370835 event=2 order=[2, 2]
+ADR40 t=155964.57841008334 event=3 order=[2, 2, 3]
+2026-10-23 15:05:47.551252+0100 Runner[81666:7903185] [API] cannot add handler to 0 from 0 - dropping
+ADR40 t=155965.08709195835 event=4 order=[2, 2, 3, 4]
+ADR40 t=155965.09163966667 event=5 order=[2, 2, 3, 4, 5]
+ADR40 t=155965.1031729167 event=2 order=[2, 2, 3, 4, 5, 2]
+ADR40 original=ObjectIdentifier(0x0000000105a3f000) page=ObjectIdentifier(0x0000000105a3de00) scene=3D1EEF48-18F0-4603-811D-37615010B12C
+2026-10-23 15:05:48.082812+0100 Runner[81666:7903185] [API] cannot add handler to 0 from 0 - dropping
+ADR40 t=155965.34373966668 event=2 order=[2]
+ADR40 t=155965.34567325 event=2 order=[2, 2]
+ADR40 t=155965.34574975 point=dismiss-before tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x0000000117974600) routes=["1:window=true:detached=false", "2:window=false:detached=true", "3:window=true:detached=false"] scene=0 app=0
+ADR40 point=dismiss-before coordinator=ObjectIdentifier(0x00000001179428c0) from=ObjectIdentifier(0x0000000105a74000) to=ObjectIdentifier(0x0000000117974600) animated=true interactive=false
+ADR40 point=dismiss-before registration=true
+ADR40 leg=dismiss entered
+ADR40 t=155965.34585333333 point=dismiss-return tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x0000000117974600) routes=["1:window=true:detached=false", "2:window=false:detached=true", "3:window=true:detached=false"] scene=0 app=0
+ADR40 point=dismiss-return coordinator=ObjectIdentifier(0x00000001179428c0) from=ObjectIdentifier(0x0000000105a74000) to=ObjectIdentifier(0x0000000117974600) animated=true interactive=false
+ADR40 point=dismiss-return registration=true
+2026-10-23 15:05:48.316334+0100 Runner[81666:7903185] [API] cannot add handler to 0 from 0 - dropping
+ADR40 point=dismiss-before coordinatorCompletion cancelled=false
+ADR40 t=155965.85400579168 point=coordinatorCompletion-dismiss-before tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x0000000117974600) routes=["1:window=true:detached=false", "2:window=false:detached=true", "3:window=true:detached=false"] scene=0 app=0
+ADR40 point=dismiss-return coordinatorCompletion cancelled=false
+ADR40 t=155965.85491741667 point=coordinatorCompletion-dismiss-return tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x0000000117974600) routes=["1:window=true:detached=false", "2:window=false:detached=true", "3:window=true:detached=false"] scene=0 app=0
+ADR40 t=155966.075959625 point=dismiss-completion tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=nil routes=["1:window=true:detached=false", "2:window=false:detached=true", "3:window=false:detached=true"] scene=0 app=0
+ADR40 t=155966.07604758334 point=present-before tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=nil routes=["1:window=true:detached=false", "2:window=false:detached=true", "3:window=false:detached=true"] scene=0 app=0
+ADR40 point=present-before coordinator=nil
+ADR40 leg=present entered
+ADR40 t=155966.0765235 point=present-return tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x0000000105a3f000) routes=["1:window=true:detached=false", "2:window=false:detached=false", "3:window=false:detached=true"] scene=0 app=0
+ADR40 point=present-return coordinator=ObjectIdentifier(0x000000011787e780) from=ObjectIdentifier(0x0000000105a74000) to=ObjectIdentifier(0x0000000105a3f000) animated=false interactive=false
+ADR40 point=present-return registration=true
+ADR40 t=155966.07720279167 point=interruption-request-window-present tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x0000000105a3f000) routes=["1:window=true:detached=false", "2:window=false:detached=false", "3:window=false:detached=true"] scene=0 app=0
+ADR40 retirement-admitted=false
+ADR40 no forced window detachment; active owner retirement admission checked
+ADR40 t=155966.29174733334 point=present-completion tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x0000000105a3f000) routes=["1:window=true:detached=false", "2:window=true:detached=false", "3:window=false:detached=true"] scene=0 app=0
+ADR40 t=155966.291863625 event=4 order=[2, 2, 4]
+ADR40 point=present-return coordinatorCompletion cancelled=false
+ADR40 t=155966.2918997917 point=coordinatorCompletion-present-return tx=5 phase=2 restoring=false rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x0000000105a3f000) routes=["1:window=true:detached=false", "2:window=true:detached=false", "3:window=false:detached=true"] scene=0 app=0
+ADR40 end mode=window leg=present orientation=1 bounds=(0.0, 0.0, 440.0, 956.0) originalRetained=true detents=[__C.UISheetPresentationControllerDetentIdentifier(_rawValue: com.apple.UIKit.medium), __C.UISheetPresentationControllerDetentIdentifier(_rawValue: com.apple.UIKit.large)] selectedDetent=Optional(__C.UISheetPresentationControllerDetentIdentifier(_rawValue: com.apple.UIKit.large)) presenterWindow=true failedDetached=true
+ADR40 t=155973.12485095835 point=terminal-before-ack tx=5 phase=2 restoring=false rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x0000000105a3f000) routes=["1:window=true:detached=false", "2:window=true:detached=false", "3:window=false:detached=true"] scene=0 app=0
+ADR40 terminal tags=[2, 2, 4]
+ADR40 t=155974.12682920834 point=bounded-observation tx=5 phase=2 restoring=false rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x0000000105a3f000) routes=["1:window=true:detached=false", "2:window=true:detached=false", "3:window=false:detached=true"] scene=0 app=0
+Test Case '-[RunnerTests.RunnerTests testADR40WindowPresent]' passed (9.700 seconds).
+Test Suite 'RunnerTests' passed at 2026-10-23 15:05:57.100.
+	 Executed 1 test, with 0 failures (0 unexpected) in 9.700 (9.701) seconds
+Test Suite 'RunnerTests.xctest' passed at 2026-10-23 15:05:57.100.
+	 Executed 1 test, with 0 failures (0 unexpected) in 9.700 (9.702) seconds
+Test Suite 'Selected tests' passed at 2026-10-23 15:05:57.100.
+	 Executed 1 test, with 0 failures (0 unexpected) in 9.700 (9.702) seconds
+2026-10-23 15:05:57.127 xcodebuild[81661:7902990] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-10-23 15:05:57.127 xcodebuild[81661:7902990] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-10-23 15:05:57.128 xcodebuild[81661:7902990] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-10-23 15:05:57.400 xcodebuild[81661:7902990] [MT] IDETestOperationsObserverDebug: 11.994 elapsed -- Testing started completed.
+2026-10-23 15:05:57.400 xcodebuild[81661:7902990] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-23 15:05:57.400 xcodebuild[81661:7902990] [MT] IDETestOperationsObserverDebug: 11.994 sec, +11.994 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/Library/Developer/Xcode/DerivedData/Runner-clbyxaqcrujsfjgmatdptszxhnir/Logs/Test/Test-Runner-2026.10.23_15-05-45-+0100.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

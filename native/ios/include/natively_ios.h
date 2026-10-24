@@ -29,6 +29,21 @@ typedef void (*NativelyEventDispatcher)(
     uint64_t payload_len
 );
 
+/** Optional synchronous visible-range capability v1 (ADR-0043).
+ * Called only on the main/isolate thread, during status-bar scroll-to-top layout.
+ * Scalars are borrowed for this call. Offsets and dimensions are logical points;
+ * start/end cover the full physical bounds, expressed in list logical order.
+ * Results: 0 complete (committed and acknowledged); 1 busy; 2 failure barrier;
+ * 3 closed; 4 invalid geometry; 5 scope escape; 6 failed. Only 0 means ready.
+ * Registration must be removed before freeing the callback; reset removes it.
+ */
+typedef int32_t (*NativelyLazyRangePreparer)(
+    int64_t node_id, double offset, double width, double height,
+    double visible_start, double visible_end
+);
+uint32_t natively_ios_lazy_range_preparation_abi_version(void);
+void natively_ios_set_lazy_range_preparer(NativelyLazyRangePreparer callback);
+
 /**
  * Returns the supported binary wire protocol ABI version.
  * Callers must verify this matches their expected ABI version (currently 5)
@@ -145,6 +160,7 @@ int32_t natively_ios_is_host_ready(void);
 /** Optional configured-button/context capability; exactly 3 admits ADR-0037 framing. */
 uint32_t natively_ios_measurement_abi_version(void);
 uint32_t natively_ios_styled_button_measurement_abi_version(void);
+/** v10 adds numeric OS context fields; v5-v9 records remain accepted. */
 uint32_t natively_ios_content_button_measurement_abi_version(void);
 
 int32_t natively_ios_measure_text(

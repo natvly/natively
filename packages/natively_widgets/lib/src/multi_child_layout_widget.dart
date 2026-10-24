@@ -6,6 +6,7 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 
 import 'layout_element.dart';
+import 'primary_scroll.dart';
 
 /// Abstract base class for widgets that configure a [MultiChildLayoutNode].
 abstract class MultiChildLayoutWidget extends Widget {
@@ -139,6 +140,17 @@ class MultiChildLayoutElement extends LayoutElement {
       }
       _children = next;
       _syncLayoutNodeChildren();
+      if (structureChanged && previous.isNotEmpty) {
+        final previousPositions = {
+          for (var i = 0; i < previous.length; i++) previous[i]: i,
+        };
+        for (var i = 0; i < next.length; i++) {
+          final oldPosition = previousPositions[next[i]];
+          if (oldPosition != null && oldPosition != i) {
+            invalidateNativelyPrimaryScrollOrder(next[i]);
+          }
+        }
+      }
       return structureChanged;
     } finally {
       _updatingChildren = false;

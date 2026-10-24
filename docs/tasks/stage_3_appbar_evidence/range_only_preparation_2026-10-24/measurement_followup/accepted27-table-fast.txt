@@ -1,0 +1,13 @@
+Excerpt: RANGE driver markers, XCTest result, and all pan-start observations.
+Test Case '-[RangeTouchTests testRangeTableFast]' started.
+2026-10-24 04:00:57.184336+0100 ControlTests-Runner[85918:11292923] RANGE_READY workload=fast table=1 time=1792810857.184325
+2026-10-24 04:01:17.185258+0100 ControlTests-Runner[85918:11292923] RANGE_BEGIN time=1792810877.185220
+2026-10-24 04:01:17.185591+0100 ControlTests-Runner[85918:11292923] RANGE_STROKE index=0 time=1792810877.185419
+2026-10-24 04:01:20.186570+0100 ControlTests-Runner[85918:11292923] RANGE_STROKE index=1 time=1792810880.186508
+2026-10-24 04:01:23.195812+0100 ControlTests-Runner[85918:11292923] RANGE_STROKE index=2 time=1792810883.195628
+2026-10-24 04:01:41.639506+0100 ControlTests-Runner[85918:11292923] RANGE_END time=1792810901.639424
+Test Case '-[RangeTouchTests testRangeTableFast]' passed (49.043 seconds).
+** TEST EXECUTE SUCCEEDED **
+PAN,1792810878.469054,previous_display_decelerating=false
+PAN,1792810880.241741,previous_display_decelerating=true
+PAN,1792810883.259836,previous_display_decelerating=false

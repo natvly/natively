@@ -1,0 +1,7 @@
+Excerpt: test case, totals and final result; build and device discovery output omitted.
+Test Case '-[ControlTests.ControlTests testRegistryPerformanceDeviceScroll]' started.
+Test Case '-[ControlTests.ControlTests testRegistryPerformanceDeviceScroll]' passed (67.767 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 67.767 (67.769) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 67.767 (67.771) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 67.767 (67.774) seconds
+** TEST EXECUTE SUCCEEDED **

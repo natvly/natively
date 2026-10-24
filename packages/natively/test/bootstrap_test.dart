@@ -28,6 +28,7 @@ import 'package:natively_runtime/natively_runtime.dart';
 import 'package:natively_widgets/natively_widgets.dart'
     show MultiChildLayoutElement, MultiChildLayoutWidget;
 import 'package:natively_widgets/src/native_control.dart';
+import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:natively_widgets/src/navigation/mounted_host.dart';
 import 'package:natively_widgets/src/navigation/navigator.dart'
     show NavigationIngressScope;
@@ -456,6 +457,13 @@ class _ThrowingLifecycleAdapter extends DefaultRuntimeAdapter {
 }
 
 class _MockBindings implements NativelyFfiBindings {
+  @override
+  int Function()? get lazyRangePreparationAbiVersion => null;
+
+  @override
+  void Function(Pointer<NativeFunction<NativePrepareVisibleRange>>)?
+  get setLazyRangePreparer => null;
+
   int? buttonAbi;
 
   @override
@@ -1063,6 +1071,7 @@ class _FailingState extends State<_FailingWidget> {
 }
 
 class _ButtonContextMeasurement extends IntrinsicMeasurementService {
+  int platform = 1;
   int serial = 1;
   int contextQueries = 0;
   int fits = 0;
@@ -1074,7 +1083,7 @@ class _ButtonContextMeasurement extends IntrinsicMeasurementService {
     contextQueries++;
     if (failContext) throw StateError('context unavailable');
     return ConfiguredButtonMeasurementContext(
-      platform: 1,
+      platform: platform,
       mappingVersion: 1,
       metricContextSerial: serial,
       density: 2,
@@ -1712,6 +1721,10 @@ void main() {
           expect(observed.last.size, const Size(640, 720));
           expect(observed.last.padding.top, 76);
         };
+        session.engine.flush();
+        expect(bindings.applyCount, commits);
+        // Correcting a captured flag alone is not a framework invalidation.
+        root.markNeedsBuild();
         session.engine.flush();
         expect(bindings.applyCount, commits + 1);
         expect(root.layoutNode.size, const Size(640, 720));
@@ -3275,6 +3288,10 @@ void main() {
                             builder: (context) {
                               expect(Navigator.of(context), same(inner));
                               expect(
+                                NavigationActivity.canImplyPageBack(context),
+                                isFalse,
+                              );
+                              expect(
                                 Navigator.of(context, rootNavigator: true),
                                 same(outer),
                               );
@@ -3317,6 +3334,137 @@ void main() {
       expect(inner, isNotNull);
       expect(inner, isNot(same(outer)));
     });
+
+    test(
+      'Android implied up admits one pop and ignores a retired bar',
+      () async {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()..platform = 2,
+        );
+        late NavigatorState navigator;
+        runApp(
+          Navigator(
+            onGenerateInitialRoutes: (state, _) {
+              navigator = state;
+              return [NativePageRoute<void>(builder: (_) => const AppBar())];
+            },
+          ),
+        );
+        Future<void> pump() async {
+          await Future<void>.delayed(Duration.zero);
+          adapter.drain();
+        }
+
+        List<NativeNavigationCommand> commands() => bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<NavigationMutation>()
+            .map((mutation) => mutation.command)
+            .toList();
+        void event(NativeNavigationEvent value) {
+          bindings.dispatchNativeEvent(
+            value.identity.navigatorId,
+            'navigation',
+            NativeNavigationCodec.encodeEvent(value),
+          );
+          adapter.drain();
+        }
+
+        Future<NativeNavigationPresentation> prepare() async {
+          await pump();
+          final command = commands().lastWhere(
+            (c) => c.action == NativeNavigationAction.prepare,
+          );
+          final incoming = command.edits.single.incoming!;
+          event(
+            NativeNavigationEvent.metrics(
+              command.identity,
+              incoming.presentationId,
+              1,
+              bindings.testEnvironment!,
+            ),
+          );
+          return incoming;
+        }
+
+        Future<void> settle(
+          List<NativeNavigationPresentation> actual,
+          List<int> exits,
+        ) async {
+          final begin = commands().lastWhere(
+            (c) => c.action == NativeNavigationAction.begin,
+          );
+          event(NativeNavigationEvent.began(begin.identity));
+          event(
+            NativeNavigationEvent.settled(
+              begin.identity,
+              NavigationOutcome.committed,
+              begin.identity.baseRevision + 1,
+              0,
+              actual,
+            ),
+          );
+          final ack = commands().lastWhere(
+            (c) => c.action == NativeNavigationAction.acknowledgeSettlement,
+          );
+          event(NativeNavigationEvent.released(ack.identity, exits));
+          await pump();
+        }
+
+        final first = await prepare();
+        await settle([first], []);
+        final home = activeSessionForTesting!
+            .engine
+            .committedSnapshot
+            .nodes
+            .values
+            .singleWhere((node) => node.viewType.value == 'AppBar');
+        expect(
+          home.properties['appBarImpliedUp'],
+          const NativeValue.bool(false),
+        );
+        unawaited(
+          navigator.push<void>(
+            NativePageRoute<void>(builder: (_) => const AppBar()),
+          ),
+        );
+        final second = await prepare();
+        await settle([first, second], []);
+        final detail = activeSessionForTesting!
+            .engine
+            .committedSnapshot
+            .nodes
+            .values
+            .singleWhere(
+              (node) => node.viewType.value == 'AppBar' && node.id != home.id,
+            );
+        expect(
+          detail.properties['appBarImpliedUp'],
+          const NativeValue.bool(true),
+        );
+        final before = commands()
+            .where((c) => c.action == NativeNavigationAction.begin)
+            .length;
+        bindings.dispatchNativeEvent(detail.id.value, 'onPressed', null);
+        bindings.dispatchNativeEvent(detail.id.value, 'onPressed', null);
+        await pump();
+        expect(
+          commands()
+              .where((c) => c.action == NativeNavigationAction.begin)
+              .length,
+          before + 1,
+        );
+        await settle([first], [second.presentationId]);
+        final count = commands().length;
+        bindings.dispatchNativeEvent(detail.id.value, 'onPressed', null);
+        await pump();
+        expect(commands().length, count);
+        expect(navigator.canPop(), isFalse);
+      },
+    );
 
     test('public Navigator scope, committed queries and typed results', () async {
       final bindings = _MockBindings();

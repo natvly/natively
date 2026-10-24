@@ -104,3 +104,16 @@ INFO         | GPU Renderer=[Android Emulator OpenGL ES Translator (ANGLE (Googl
 INFO         | GPU Version=[OpenGL ES 3.0 (OpenGL ES 3.1.0 (ANGLE 2.1.1 git hash: fbf66f49c7cc))]
 INFO         | Boot completed in 46343 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+INFO         | Warning: skipping QEventPoint(id=1 ts=0 pos=0,0 scn=448.476,634.628 gbl=448.476,634.628 Released ellipse=(1x1 ∡ 0) vel=0,0 press=-448.476,-634.628 last=-448.476,-634.628 Δ 448.476,634.628) : no target window (:0, )
+INFO         | Warning: skipping QEventPoint(id=1 ts=0 pos=0,0 scn=333.48,668.325 gbl=333.48,668.325 Released ellipse=(1x1 ∡ 0) vel=0,0 press=-333.48,-668.325 last=-333.48,-668.325 Δ 333.48,668.325) : no target window (:0, )
+INFO         | Warning: skipping QEventPoint(id=1 ts=0 pos=0,0 scn=488.048,515.844 gbl=488.048,515.844 Released ellipse=(1x1 ∡ 0) vel=0,0 press=-488.048,-515.844 last=-488.048,-515.844 Δ 488.048,515.844) : no target window (:0, )
+INFO         | Wait for emulator (pid 47652) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+
+INFO         | Wait for emulator (pid 47652) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+
+INFO         | Warning: skipping QEventPoint(id=1 ts=0 pos=0,0 scn=483.056,434.362 gbl=483.056,434.362 Released ellipse=(1x1 ∡ 0) vel=0,0 press=-483.056,-434.362 last=-483.056,-434.362 Δ 483.056,434.362) : no target window (:0, )
+ERROR        | detected a hanging thread 'QEMU2 main loop'. No response for 15008 ms
+ERROR        | detected a hanging thread 'QEMU2 CPU0 thread'. No response for 15010 ms
+ERROR        | detected a hanging thread 'QEMU2 CPU1 thread'. No response for 15011 ms
+ERROR        | detected a hanging thread 'QEMU2 CPU2 thread'. No response for 15011 ms
+ERROR        | detected a hanging thread 'QEMU2 CPU3 thread'. No response for 15011 ms

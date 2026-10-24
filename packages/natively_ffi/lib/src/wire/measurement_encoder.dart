@@ -37,9 +37,13 @@ class NativeConfiguredButtonRequest {
     this.spans = const [],
     this.iconTag = 0,
     this.iconSelector = '',
+    this.iconSymbol = '',
     this.iconCodePoint = 0,
     this.iconFontWeight = 0,
     this.iconSize = 0,
+    this.iosControlSize = 0,
+    this.iosAppearance = 0,
+    this.iosCornerStyle = 0,
     this.iconGap = 0,
     this.iconPlacement = 0,
     this.iconMirror = false,
@@ -73,9 +77,18 @@ class NativeConfiguredButtonRequest {
   final List<NativeMeasurementSpan> spans;
   final int iconTag;
   final String iconSelector;
+
+  /// ADR-0038 tag 3 (v6): the direction-resolved SF Symbol name. It travels in
+  /// the icon resource-name field, never as a font selector.
+  final String iconSymbol;
   final int iconCodePoint;
   final int iconFontWeight;
   final double iconSize;
+
+  /// 0 omitted; 1 mini, 2 small, 3 medium, 4 large. iOS IconButton only.
+  final int iosControlSize;
+  final int iosAppearance;
+  final int iosCornerStyle;
   final double iconGap;
   final int iconPlacement;
   final bool iconMirror;
@@ -179,6 +192,21 @@ class NativeMeasurementRequest {
   final List<NativeMeasurementSpan> spans;
 }
 
+/// v6 standalone system-symbol intrinsic query (ADR-0038 record kind 2).
+class NativeSystemSymbolRequest {
+  const NativeSystemSymbolRequest({
+    required this.context,
+    required this.name,
+    required this.pointSize,
+    required this.weight,
+  });
+
+  final NativeConfiguredButtonContext context;
+  final String name;
+  final double pointSize;
+  final int weight;
+}
+
 /// Encodes batches of [NativeMeasurementRequest]s into the contiguous,
 /// Little-Endian binary format defined in ADR-0012.
 class NativelyMeasurementEncoder {
@@ -190,6 +218,77 @@ class NativelyMeasurementEncoder {
     data.setUint16(24, 1, Endian.little);
     data.setUint16(26, 1, Endian.little);
     return data.buffer.asUint8List();
+  }
+
+  Uint8List encodeSymbols(List<NativeSystemSymbolRequest> requests) {
+    final wireVersion = requests.isEmpty
+        ? 6
+        : requests.first.context.mappingVersion + 2;
+    final strings = <List<List<int>>>[];
+    var payload = 0;
+    for (final request in requests) {
+      request.context.validate();
+      if (request.context.platform != 1 ||
+          request.context.mappingVersion < 4 ||
+          request.context.mappingVersion + 2 != wireVersion ||
+          request.name.isEmpty ||
+          !request.pointSize.isFinite ||
+          request.pointSize <= 0 ||
+          request.pointSize > 4096 ||
+          request.weight < 100 ||
+          request.weight > 900 ||
+          request.weight % 100 != 0) {
+        throw ArgumentError('Invalid system-symbol measurement request.');
+      }
+      final values = [
+        request.context.resourceIdentity,
+        request.context.locale,
+        request.name,
+      ].map(utf8.encode).toList();
+      if (values.any((value) => value.length > 65535)) {
+        throw ArgumentError('System-symbol string exceeds u16.');
+      }
+      strings.add(values);
+      payload += 46 + values.fold<int>(0, (sum, value) => sum + value.length);
+      if (payload > 16 * 1024 * 1024 - 16) {
+        throw ArgumentError('System-symbol batch exceeds 16 MiB.');
+      }
+    }
+
+    final data = _buttonHeader(requests.length, payload, wireVersion);
+    final bytes = data.buffer.asUint8List();
+    var offset = 16;
+    for (var i = 0; i < requests.length; i++) {
+      final request = requests[i];
+      final values = strings[i];
+      final length =
+          46 + values.fold<int>(0, (sum, value) => sum + value.length);
+      data.setUint32(offset, length, Endian.little);
+      data.setUint16(offset + 4, 2, Endian.little);
+      data.setUint32(offset + 8, request.context.mappingVersion, Endian.little);
+      data.setUint64(
+        offset + 12,
+        request.context.metricContextSerial,
+        Endian.little,
+      );
+      var cursor = offset + 20;
+      void string(List<int> value) {
+        data.setUint16(cursor, value.length, Endian.little);
+        cursor += 2;
+        bytes.setRange(cursor, cursor + value.length, value);
+        cursor += value.length;
+      }
+
+      string(values[0]);
+      string(values[1]);
+      data.setFloat64(cursor, request.context.density, Endian.little);
+      cursor += 8;
+      string(values[2]);
+      data.setFloat64(cursor, request.pointSize, Endian.little);
+      data.setUint16(cursor + 8, request.weight, Endian.little);
+      offset += length;
+    }
+    return bytes;
   }
 
   Uint8List encodeButtons(
@@ -209,7 +308,21 @@ class NativelyMeasurementEncoder {
           min.isFinite &&
           min >= 0 &&
           (max == -1 || (max.isFinite && max >= min));
-      if (request.context.mappingVersion != wireVersion - 2 ||
+      if (request.iosAppearance < 0 ||
+          request.iosAppearance > 12 ||
+          request.iosCornerStyle < 0 ||
+          request.iosCornerStyle > 6 ||
+          (request.iosAppearance != 0 || request.iosCornerStyle != 0) &&
+              (wireVersion < 9 ||
+                  request.context.platform != 1 ||
+                  request.family != 2) ||
+          request.iosControlSize < 0 ||
+          request.iosControlSize > 4 ||
+          request.iosControlSize != 0 &&
+              (wireVersion < 8 ||
+                  request.context.platform != 1 ||
+                  request.family != 2) ||
+          request.context.mappingVersion != wireVersion - 2 ||
           (request.paddingMode != 0 && request.paddingMode != 1) ||
           (wireVersion == 3 && request.paddingMode != 0) ||
           ![
@@ -221,7 +334,7 @@ class NativelyMeasurementEncoder {
             (v) => v.isFinite && v >= 0 && (request.paddingMode == 1 || v == 0),
           ) ||
           !((request.family == 1 && request.style == 1) ||
-              (wireVersion == 5 &&
+              (wireVersion >= 5 &&
                   request.family == 2 &&
                   request.style >= 1 &&
                   request.style <= 4 &&
@@ -267,14 +380,14 @@ class NativelyMeasurementEncoder {
           fixedLength +
           encoded.fold<int>(0, (sum, bytes) => sum + bytes.length) +
           extension.length;
-      if (wireVersion == 5 && recordLength > 1024 * 1024) {
+      if (wireVersion >= 5 && recordLength > 1024 * 1024) {
         throw ArgumentError('Button record exceeds 1 MiB.');
       }
       payload +=
           extension.length +
           fixedLength +
           encoded.fold<int>(0, (sum, bytes) => sum + bytes.length);
-      if (payload > (wireVersion == 5 ? 16 * 1024 * 1024 : 0xffffffff)) {
+      if (payload > (wireVersion >= 5 ? 16 * 1024 * 1024 : 0xffffffff)) {
         throw ArgumentError('Button batch payload exceeds u32.');
       }
     }
@@ -333,6 +446,9 @@ class NativelyMeasurementEncoder {
       number(request.minHeight);
       number(request.maxHeight);
       data.setUint8(cursor, request.brightness);
+      data.setUint8(cursor + 1, request.iosControlSize);
+      data.setUint8(cursor + 2, request.iosAppearance);
+      data.setUint8(cursor + 3, request.iosCornerStyle);
       cursor += 4;
       if (wireVersion >= 4) {
         data.setUint8(cursor, request.paddingMode);
@@ -354,24 +470,35 @@ class NativelyMeasurementEncoder {
         request.spans.isNotEmpty ||
         request.iconTag != 0 ||
         request.iconSelector.isNotEmpty ||
+        request.iconSymbol.isNotEmpty ||
         request.iconCodePoint != 0 ||
         request.iconFontWeight != 0 ||
         request.iconSize != 0 ||
         request.iconGap != 0 ||
         request.iconPlacement != 0 ||
         request.iconMirror;
-    if (version != 5) {
+    if (version < 5) {
       if (hasContent) {
         throw ArgumentError('H4 content requires measurement v5.');
       }
       return Uint8List(0);
     }
 
-    final selector = utf8.encode(request.iconSelector);
+    // The resource-name field: a font selector (1) or a symbol name (3/4).
+    final selector = utf8.encode(
+      request.iconTag >= 3 ? request.iconSymbol : request.iconSelector,
+    );
     if (request.titleMode < 0 ||
         request.titleMode > 1 ||
         request.iconTag < 0 ||
-        request.iconTag > 2 ||
+        request.iconTag == 4 &&
+            (request.context.platform != 1 || request.iconSize != 0) ||
+        request.iconTag >
+            (version >= 7
+                ? 4
+                : version >= 6
+                ? 3
+                : 2) ||
         request.iconPlacement < 0 ||
         request.iconPlacement > 1 ||
         !request.iconSize.isFinite ||
@@ -388,11 +515,22 @@ class NativelyMeasurementEncoder {
             request.iconPlacement != 0)) {
       throw ArgumentError('Absent icon has nonzero geometry.');
     }
-    if (request.iconTag != 1 &&
-        (selector.isNotEmpty ||
-            request.iconCodePoint != 0 ||
-            request.iconFontWeight != 0 ||
-            request.iconMirror)) {
+    if (request.iconTag >= 3) {
+      if (request.iconSymbol.isEmpty ||
+          request.iconSelector.isNotEmpty ||
+          request.iconCodePoint != 0 ||
+          request.iconMirror ||
+          request.iconFontWeight < 100 ||
+          request.iconFontWeight > 900 ||
+          request.iconFontWeight % 100 != 0) {
+        throw ArgumentError('Invalid system symbol icon.');
+      }
+    } else if (request.iconSymbol.isNotEmpty ||
+        request.iconTag != 1 &&
+            (selector.isNotEmpty ||
+                request.iconCodePoint != 0 ||
+                request.iconFontWeight != 0 ||
+                request.iconMirror)) {
       throw ArgumentError('Non-glyph icon has a glyph descriptor.');
     }
     if (request.iconTag == 1) {
@@ -477,7 +615,7 @@ class NativelyMeasurementEncoder {
   }
 
   ByteData _buttonHeader(int count, int payload, int version) {
-    if (version != 3 && version != 4 && version != 5) {
+    if (version < 3 || version > 10) {
       throw ArgumentError("Unsupported button measurement version.");
     }
     if (count < 0 || count > 0xffffffff) {

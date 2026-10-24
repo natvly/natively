@@ -1,0 +1,12 @@
+# Excerpt: HIDES_BACK_PROBE observations and XCTest result lines from disposable UIKit real-touch probe.
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project tool/ios_navigation_control/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -parallel-testing-enabled NO "-only-testing:ControlTests/ControlTests/testDisposableHidesBackSwipe" -resultBundlePath /tmp/adr41-probe/ios26.xcresult
+Test Case '-[ControlTests.ControlTests testDisposableHidesBackSwipe]' started.
+HIDES_BACK_PROBE hidden=false edge=true popped=true detail=false
+HIDES_BACK_PROBE hidden=false edge=false popped=true detail=false
+HIDES_BACK_PROBE hidden=true edge=true popped=false detail=true
+HIDES_BACK_PROBE hidden=true edge=false popped=false detail=true
+Test Case '-[ControlTests.ControlTests testDisposableHidesBackSwipe]' passed (50.976 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 50.976 (50.977) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 50.976 (50.978) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 50.976 (50.979) seconds
+** TEST SUCCEEDED **

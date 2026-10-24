@@ -1,0 +1,7 @@
+# Excerpt: final predictiveOverlay attempt; readiness and committed-route-count completion only. Two edge swipes were injected with adb -s emulator-5554.
+I/System.out(30045): LARGE_PREDICTIVE READY collapsed=false
+I/System.out(30045): LARGE_PREDICTIVE POP collapsed=false ownerIdle=true overlayAttached=true
+I/System.out(30045): LARGE_PREDICTIVE READY collapsed=true
+I/System.out(30045): LARGE_PREDICTIVE POP collapsed=true ownerIdle=true overlayAttached=true
+Time: 5.07
+OK (1 test)

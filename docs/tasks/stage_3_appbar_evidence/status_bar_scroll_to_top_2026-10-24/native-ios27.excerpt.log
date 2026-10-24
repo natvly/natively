@@ -1,0 +1,10 @@
+# Excerpt: added tests, structural guard and suite totals.
+Test Case '-[NativelyIosTests.NativelyIosTests testHostHotPathsDoNotReadDiagnosticRegistryProjection]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testHostHotPathsDoNotReadDiagnosticRegistryProjection]' passed (0.070 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testStatusBarScrollToTopAdoptsNativeProgressAndDiscardsPendingOffset]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testStatusBarScrollToTopAdoptsNativeProgressAndDiscardsPendingOffset]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testTouchInterruptsScrollToTopAndRestoresPreparedProtection]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testTouchInterruptsScrollToTopAndRestoresPreparedProtection]' passed (0.002 seconds).
+	 Executed 148 tests, with 1 test skipped and 0 failures (0 unexpected) in 32.058 (32.192) seconds
+	 Executed 148 tests, with 1 test skipped and 0 failures (0 unexpected) in 32.058 (32.202) seconds
+** TEST SUCCEEDED **

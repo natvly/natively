@@ -30,3 +30,10 @@ verification.
 The new installation/repair path is atomic; the documented legacy migration
 limitation is explicit. This changes cache representation only, not runtime
 versions, compiler ownership, or the public command contract.
+
+### Tooling correction generations
+
+[ADR-0039](0039-wireless-debugger-runtime-correction.md) adds the approved tooling
+patch digest to runtime identity. Patch application and tool-snapshot rebuilding
+occur only in staging, before the existing verification and activation steps.
+Previous generations remain preserved under the same retention rules.

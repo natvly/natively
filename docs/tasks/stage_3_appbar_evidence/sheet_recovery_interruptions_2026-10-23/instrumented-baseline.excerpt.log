@@ -1,0 +1,42 @@
+# Excerpt of instrumented-baseline.log; retained command invocation, ADR40 observations, XCTest case/suite/count lines and final result markers; omitted build chatter and unrelated diagnostics.
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -destination "platform=iOS Simulator,id=394B2939-328F-412D-9199-74C45E9164E6" -parallel-testing-enabled NO "-only-testing:RunnerTests/RunnerTests/testSheetChromeRestoredAfterPreparationRollback"
+Test Suite 'Selected tests' started at 2026-10-23 15:00:02.611.
+Test Suite 'RunnerTests.xctest' started at 2026-10-23 15:00:02.612.
+Test Suite 'RunnerTests' started at 2026-10-23 15:00:02.612.
+Test Case '-[RunnerTests.RunnerTests testSheetChromeRestoredAfterPreparationRollback]' started.
+ADR40 original=ObjectIdentifier(0x000000010762f000) page=ObjectIdentifier(0x000000010762de00) scene=3D1EEF48-18F0-4603-811D-37615010B12C
+ADR40 t=155620.58014533334 point=dismiss-before tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x00000001199c4600) routes=["1:window=true:detached=false", "2:window=false:detached=true", "3:window=true:detached=false"] scene=0 app=0
+ADR40 point=dismiss-before coordinator=ObjectIdentifier(0x000000011997aa00) from=ObjectIdentifier(0x0000000107674400) to=ObjectIdentifier(0x00000001199c4600) animated=true interactive=false
+ADR40 point=dismiss-before registration=true
+ADR40 leg=dismiss entered
+ADR40 t=155620.5802625 point=dismiss-return tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x00000001199c4600) routes=["1:window=true:detached=false", "2:window=false:detached=true", "3:window=true:detached=false"] scene=0 app=0
+ADR40 point=dismiss-return coordinator=ObjectIdentifier(0x000000011997aa00) from=ObjectIdentifier(0x0000000107674400) to=ObjectIdentifier(0x00000001199c4600) animated=true interactive=false
+ADR40 point=dismiss-return registration=true
+ADR40 t=155620.58357683333 point=queued-interruption-dismiss tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x00000001199c4600) routes=["1:window=true:detached=false", "2:window=false:detached=true", "3:window=true:detached=false"] scene=0 app=0
+ADR40 point=dismiss-before coordinatorCompletion cancelled=false
+ADR40 t=155621.08460291667 point=coordinatorCompletion-dismiss-before tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x00000001199c4600) routes=["1:window=true:detached=false", "2:window=false:detached=true", "3:window=true:detached=false"] scene=0 app=0
+ADR40 point=dismiss-return coordinatorCompletion cancelled=false
+ADR40 t=155621.08513104168 point=coordinatorCompletion-dismiss-return tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x00000001199c4600) routes=["1:window=true:detached=false", "2:window=false:detached=true", "3:window=true:detached=false"] scene=0 app=0
+ADR40 t=155621.30488033334 point=dismiss-completion tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=nil routes=["1:window=true:detached=false", "2:window=false:detached=true", "3:window=false:detached=true"] scene=0 app=0
+ADR40 t=155621.30496741668 point=present-before tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=nil routes=["1:window=true:detached=false", "2:window=false:detached=true", "3:window=false:detached=true"] scene=0 app=0
+ADR40 point=present-before coordinator=nil
+ADR40 leg=present entered
+ADR40 t=155621.30541187502 point=present-return tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x000000010762f000) routes=["1:window=true:detached=false", "2:window=false:detached=false", "3:window=false:detached=true"] scene=0 app=0
+ADR40 point=present-return coordinator=ObjectIdentifier(0x00000001198968c0) from=ObjectIdentifier(0x0000000107674400) to=ObjectIdentifier(0x000000010762f000) animated=false interactive=false
+ADR40 point=present-return registration=true
+ADR40 t=155621.30619825 point=queued-interruption-present tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x000000010762f000) routes=["1:window=true:detached=false", "2:window=false:detached=false", "3:window=false:detached=true"] scene=0 app=0
+ADR40 t=155621.52366241667 point=present-completion tx=5 phase=0 restoring=true rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x000000010762f000) routes=["1:window=true:detached=false", "2:window=true:detached=false", "3:window=false:detached=true"] scene=0 app=0
+ADR40 point=present-return coordinatorCompletion cancelled=false
+ADR40 t=155621.52381945835 point=coordinatorCompletion-present-return tx=5 phase=2 restoring=false rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x000000010762f000) routes=["1:window=true:detached=false", "2:window=true:detached=false", "3:window=false:detached=true"] scene=0 app=0
+ADR40 t=155621.52647408334 point=terminal-before-ack tx=5 phase=2 restoring=false rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x000000010762f000) routes=["1:window=true:detached=false", "2:window=true:detached=false", "3:window=false:detached=true"] scene=0 app=0
+ADR40 terminal tags=[2, 2, 4]
+ADR40 t=155622.52749100002 point=bounded-observation tx=5 phase=2 restoring=false rollback=true closed=false faulted=false pages=[1] overlay=ObjectIdentifier(0x000000010762f000) routes=["1:window=true:detached=false", "2:window=true:detached=false", "3:window=false:detached=true"] scene=0 app=0
+Test Case '-[RunnerTests.RunnerTests testSheetChromeRestoredAfterPreparationRollback]' passed (2.883 seconds).
+Test Suite 'RunnerTests' passed at 2026-10-23 15:00:05.496.
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.883 (2.885) seconds
+Test Suite 'RunnerTests.xctest' passed at 2026-10-23 15:00:05.497.
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.883 (2.885) seconds
+Test Suite 'Selected tests' passed at 2026-10-23 15:00:05.497.
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.883 (2.886) seconds
+** TEST SUCCEEDED **

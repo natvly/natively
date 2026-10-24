@@ -1,0 +1,42 @@
+baseline 0 plain total_ms=38.035 p99_ms=0.863
+nested total_ms=83.224 p99_ms=2.279
+current 0 plain total_ms=45.725 p99_ms=1.023
+nested total_ms=129.866 p99_ms=2.836
+without-wrapper 0 plain total_ms=48.446 p99_ms=0.977
+nested total_ms=116.874 p99_ms=2.517
+without-wrapper 1 plain total_ms=48.236 p99_ms=1.061
+nested total_ms=121.077 p99_ms=2.757
+current 1 plain total_ms=46.652 p99_ms=1.054
+nested total_ms=130.296 p99_ms=2.898
+baseline 1 plain total_ms=37.958 p99_ms=0.796
+nested total_ms=88.491 p99_ms=2.31
+baseline 2 plain total_ms=36.482 p99_ms=0.766
+nested total_ms=83.465 p99_ms=2.186
+current 2 plain total_ms=46.702 p99_ms=0.966
+nested total_ms=133.6 p99_ms=2.943
+without-wrapper 2 plain total_ms=51.186 p99_ms=1.062
+nested total_ms=126.555 p99_ms=2.987
+without-wrapper 3 plain total_ms=46.974 p99_ms=1.069
+nested total_ms=116.488 p99_ms=2.61
+current 3 plain total_ms=46.746 p99_ms=0.911
+nested total_ms=128.998 p99_ms=2.891
+baseline 3 plain total_ms=36.602 p99_ms=0.801
+nested total_ms=83.854 p99_ms=2.28
+baseline 4 plain total_ms=36.612 p99_ms=0.88
+nested total_ms=83.91 p99_ms=2.095
+current 4 plain total_ms=141.087 p99_ms=4.65
+nested total_ms=134.07 p99_ms=2.896
+without-wrapper 4 plain total_ms=45.673 p99_ms=1.002
+nested total_ms=117.612 p99_ms=2.557
+without-wrapper 5 plain total_ms=46.555 p99_ms=1.018
+nested total_ms=119.065 p99_ms=2.679
+current 5 plain total_ms=45.498 p99_ms=0.995
+nested total_ms=130.637 p99_ms=3.017
+baseline 5 plain total_ms=35.374 p99_ms=0.754
+nested total_ms=80.106 p99_ms=1.923
+baseline 6 plain total_ms=37.291 p99_ms=0.811
+nested total_ms=85.078 p99_ms=2.263
+current 6 plain total_ms=47.128 p99_ms=1.068
+nested total_ms=130.522 p99_ms=2.841
+without-wrapper 6 plain total_ms=44.98 p99_ms=0.957
+nested total_ms=121.582 p99_ms=2.802

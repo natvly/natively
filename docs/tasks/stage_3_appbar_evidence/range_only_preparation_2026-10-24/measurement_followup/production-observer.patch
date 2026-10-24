@@ -1,0 +1,55 @@
+--- a/native/ios/Sources/NativelyIos/NativelyIosHost.swift
++++ b/native/ios/Sources/NativelyIos/NativelyIosHost.swift
+@@ -1394,8 +1394,15 @@
+     }
+ 
+     #if canImport(UIKit)
++    private var displayProbe: RangeDisplayProbe?
+     public override func layoutSubviews() {
+         super.layoutSubviews()
++        if window != nil && displayProbe == nil {
++            displayProbe = RangeDisplayProbe(self)
++            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
++                self?.jumpTo(logicalOffset: 500000, animated: false)
++            }
++        }
+         // UIScrollView may lay out while contentOffset changes during an active
+         // native gesture. Reapplying currentLogical on every layout pass can
+         // fight the user's physical scroll. Only remap when viewport size
+@@ -8663,3 +8670,36 @@
+     return 0
+     #endif
+ }
++
++#if canImport(UIKit)
++private final class RangeDisplayProbe: NSObject {
++    weak var scroll: UIScrollView?
++    var link: CADisplayLink?
++    var rows = ["epoch,time,offset,inset,tracking,dragging,decelerating,width,height"]
++    var previousDeceleration = false
++    init(_ scroll: UIScrollView) {
++        self.scroll = scroll
++        super.init()
++        scroll.panGestureRecognizer.addTarget(self, action: #selector(pan(_:)))
++        let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
++        self.link = link
++        link.add(to: .main, forMode: .common)
++        // Disposable observation boundary only; no production timeout.
++        DispatchQueue.main.asyncAfter(deadline: .now() + 37) { [self] in
++            link.invalidate()
++            let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("display-probe.csv")
++            try? rows.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
++        }
++    }
++    @objc func tick(_ link: CADisplayLink) {
++        guard let s = scroll else { return }
++        rows.append("\(Date().timeIntervalSince1970),\(link.timestamp),\(s.contentOffset.y),\(s.adjustedContentInset.top),\(s.isTracking),\(s.isDragging),\(s.isDecelerating),\(s.bounds.width),\(s.bounds.height)")
++        previousDeceleration = s.isDecelerating
++    }
++    @objc func pan(_ pan: UIPanGestureRecognizer) {
++        if pan.state == .began {
++            rows.append("PAN,\(Date().timeIntervalSince1970),previous_display_decelerating=\(previousDeceleration)")
++        }
++    }
++}
++#endif

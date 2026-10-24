@@ -92,9 +92,10 @@ class FfiMeasurementTransport {
   }
 
   void _requireButtons({int version = 3}) {
+    final content = bindings.contentButtonMeasurementAbiVersion?.call();
     if (bindings.measurementAbiVersion?.call() != 3 ||
-        (version == 5 &&
-            bindings.contentButtonMeasurementAbiVersion?.call() != 5) ||
+        // Newer content hosts retain previous records; explicit iOS control sizing needs v8.
+        (version >= 5 && (content == null || content.clamp(0, 10) < version)) ||
         (version == 4 &&
             bindings.styledButtonMeasurementAbiVersion?.call() != 4) ||
         bindings.measureText == null) {
@@ -105,8 +106,9 @@ class FfiMeasurementTransport {
   }
 
   NativeConfiguredButtonContext queryButtonContext() {
-    final version = bindings.contentButtonMeasurementAbiVersion?.call() == 5
-        ? 5
+    final content = bindings.contentButtonMeasurementAbiVersion?.call();
+    final version = content != null && content >= 5
+        ? content.clamp(5, 10)
         : bindings.styledButtonMeasurementAbiVersion?.call() == 4
         ? 4
         : 3;
@@ -139,6 +141,23 @@ class FfiMeasurementTransport {
       requests
           .map((request) => request.context.metricContextSerial)
           .toList(growable: false),
+      version: version,
+    );
+  }
+
+  List<NativeMeasurementResult> measureSymbolBatch(
+    List<NativeSystemSymbolRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    final version = requests.first.context.mappingVersion + 2;
+    _requireButtons(version: version);
+    return decoder.decodeSymbols(
+      _exchange(
+        encoder.encodeSymbols(requests),
+        16 + 52 * requests.length,
+        requests.length,
+      ),
+      requests.map((request) => request.context.metricContextSerial).toList(),
       version: version,
     );
   }

@@ -12,6 +12,17 @@ import 'dirty_queue.dart';
 import 'materializer.dart';
 import 'metrics.dart';
 
+/// Result codes of ADR-0043's optional synchronous range capability v1.
+enum RangePreparationResult {
+  complete,
+  busy,
+  failureBarrier,
+  closed,
+  constraints,
+  scope,
+  failed,
+}
+
 /// Execution lifecycle state for [NativelyEngine].
 enum EngineState {
   /// Engine is idle, waiting for framework work or platform events.
@@ -174,6 +185,109 @@ class NativelyEngine {
     }
   }
 
+  /// Runs the ordinary pipeline within one already laid-out native viewport.
+  /// No event dispatch, navigation publication or unrelated work is admitted.
+  RangePreparationResult prepareVisibleRange({
+    required Element scope,
+    required LayoutNode layoutScope,
+    required NativeNodeId nativeScope,
+    required void Function() prepare,
+    required bool Function() isReady,
+    required NativeMaterializationResult Function(NativeTreeSnapshot)
+    materialise,
+    required void Function(Object, StackTrace) onError,
+  }) {
+    if (_state != EngineState.idle) return RangePreparationResult.busy;
+    if (_rootElement == null || !scope.isActive) {
+      return RangePreparationResult.closed;
+    }
+    if (_hasPendingFailedCommit || dirtyQueue.hasUnresolvedBuildFailure) {
+      return RangePreparationResult.failureBarrier;
+    }
+    final owner = layoutOwner;
+    if (owner == null ||
+        !dirtyQueue.workIsConfinedTo(scope) ||
+        !owner.workIsConfinedTo(layoutScope)) {
+      return RangePreparationResult.scope;
+    }
+
+    try {
+      _flush(
+        scope: scope,
+        layoutScope: layoutScope,
+        prepare: prepare,
+        scopedMaterialise: (previous) {
+          if (!isReady()) throw const _RangeNotReady();
+          final result = materialise(previous);
+          if (!result.promoteSnapshotOnCommit ||
+              result.buildCommitBatch != null ||
+              result.preCommitMutations.isNotEmpty ||
+              result.additionalMutations.isNotEmpty ||
+              (result.observedDiffBase != null &&
+                  !_rangeSnapshotIsConfined(
+                    previous,
+                    result.observedDiffBase!,
+                    nativeScope,
+                  )) ||
+              !_rangeSnapshotIsConfined(
+                previous,
+                result.snapshot,
+                nativeScope,
+              )) {
+            throw const _RangeNotReady();
+          }
+          return result;
+        },
+      );
+      return dirtyQueue.hasUnresolvedBuildFailure
+          ? RangePreparationResult.failed
+          : RangePreparationResult.complete;
+    } catch (error, stack) {
+      if (error is _RangeNotReady ||
+          !dirtyQueue.workIsConfinedTo(scope) ||
+          !owner.workIsConfinedTo(layoutScope)) {
+        return RangePreparationResult.scope;
+      }
+      onError(error, stack);
+      return RangePreparationResult.failed;
+    }
+  }
+
+  static bool _rangeSnapshotIsConfined(
+    NativeTreeSnapshot previous,
+    NativeTreeSnapshot next,
+    NativeNodeId scope,
+  ) {
+    bool inside(NativeTreeSnapshot tree, NativeNodeId id) {
+      for (NativeNodeId? current = id; current != null;) {
+        if (current == scope) return true;
+        current = tree.nodes[current]?.parentId;
+      }
+      return false;
+    }
+
+    if (previous.rootId != next.rootId ||
+        previous.presentationRootIds.length !=
+            next.presentationRootIds.length ||
+        !previous.presentationRootIds.every(
+          next.presentationRootIds.contains,
+        )) {
+      return false;
+    }
+    for (final id in {...previous.nodes.keys, ...next.nodes.keys}) {
+      final old = previous.nodes[id];
+      final desired = next.nodes[id];
+      if (old == desired) continue;
+      // Existing nodes must be inside in both trees. Deleted nodes use the old
+      // ancestry; new nodes use the desired ancestry. Reparenting cannot escape.
+      if ((old != null && !inside(previous, id)) ||
+          (desired != null && !inside(next, id))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   /// Executes a framework flush pass.
   ///
   /// Follows the ordering defined in `docs/RUNTIME_LIFECYCLE.md`:
@@ -186,7 +300,17 @@ class NativelyEngine {
   ///
   /// Reentrancy guard: Throws [StateError] if invoked while already flushing,
   /// committing, or dispatching an event.
-  MutationBatch flush({int maxRebuilds = 1000, EngineMetrics? metrics}) {
+  MutationBatch flush({int maxRebuilds = 1000, EngineMetrics? metrics}) =>
+      _flush(maxRebuilds: maxRebuilds, metrics: metrics);
+
+  MutationBatch _flush({
+    int maxRebuilds = 1000,
+    EngineMetrics? metrics,
+    Element? scope,
+    LayoutNode? layoutScope,
+    void Function()? prepare,
+    NativeMaterializationResult Function(NativeTreeSnapshot)? scopedMaterialise,
+  }) {
     if (_state == EngineState.flushingFramework) {
       throw StateError(
         'NativelyEngine.flush() called reentrantly while already flushing framework.',
@@ -204,18 +328,26 @@ class NativelyEngine {
       );
     }
 
-    var committedNativeBatch = false;
     dirtyQueue.beginTransaction(maxRebuilds);
     _state = EngineState.flushingFramework;
     try {
       // Step 1: Process dirty framework elements.
-      dirtyQueue.flush(maxRebuilds: maxRebuilds);
+      if (scope == null) {
+        dirtyQueue.flush(maxRebuilds: maxRebuilds);
+      } else {
+        dirtyQueue.permitLayoutConfiguration(true);
+        dirtyQueue.runLayoutConfiguration(scope, prepare!);
+      }
+
+      // A failed projection is not a successful empty frame. Healthy Dart
+      // builds may advance, but the shared native snapshot waits for recovery.
+      if (dirtyQueue.hasUnresolvedBuildFailure) return MutationBatch.empty;
 
       // Step 2: Flush dirty layout nodes.
       dirtyQueue.permitLayoutConfiguration(true);
       final int laidOut;
       try {
-        laidOut = layoutOwner?.flushLayout() ?? 0;
+        laidOut = layoutOwner?.flushLayout(scope: layoutScope) ?? 0;
       } finally {
         dirtyQueue.permitLayoutConfiguration(false);
       }
@@ -253,7 +385,7 @@ class NativelyEngine {
       // If every invalidation domain is clean, skip materialisation and diff
       // entirely. A failed commit must still retry from the last committed
       // snapshot, so it intentionally bypasses this fast path.
-      if (!_hasPendingFailedCommit) {
+      if (scopedMaterialise == null && !_hasPendingFailedCommit) {
         if (activeRoot == null && _committedSnapshot.isEmpty) {
           return MutationBatch.empty;
         }
@@ -273,7 +405,9 @@ class NativelyEngine {
       }
 
       final NativeMaterializationResult matResult;
-      if (activeRoot == null) {
+      if (scopedMaterialise != null) {
+        matResult = scopedMaterialise(_committedSnapshot);
+      } else if (activeRoot == null) {
         matResult = const NativeMaterializationResult(
           snapshot: NativeTreeSnapshot.empty(),
           changeSet: NativeChangeSet.full,
@@ -352,7 +486,6 @@ class NativelyEngine {
         _hasPendingFailedCommit = false;
         _hasEstablishedNativeState = true;
         matResult.onCommitSuccess?.call();
-        committedNativeBatch = true;
         return finalBatch;
       } catch (commitError) {
         _deferredCommitEvents.clear();
@@ -363,7 +496,7 @@ class NativelyEngine {
     } finally {
       dirtyQueue.endTransaction();
       _state = EngineState.idle;
-      if (committedNativeBatch) {
+      if (scope == null && !_hasPendingFailedCommit) {
         _drainDeferredCommitEvents();
       }
     }
@@ -388,4 +521,8 @@ class NativelyEngine {
       _state = EngineState.idle;
     }
   }
+}
+
+class _RangeNotReady implements Exception {
+  const _RangeNotReady();
 }

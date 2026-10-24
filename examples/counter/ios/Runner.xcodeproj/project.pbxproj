@@ -18,6 +18,7 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		F40000000000000000000000 /* NativelyIosHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000010 /* NativelyIosHost.swift */; };
 		F40000000000000000000001 /* NativelyWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000011 /* NativelyWire.swift */; };
+		F40000000000000000000009 /* NativelySymbolCatalogue.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000019 /* NativelySymbolCatalogue.generated.swift */; };
 		F40000000000000000000002 /* NativelyTextStyleResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000012 /* NativelyTextStyleResolver.swift */; };
 		F40000000000000000000003 /* NativelyMeasurementHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000013 /* NativelyMeasurementHost.swift */; };
 		F40000000000000000000004 /* NativelyNavigationTransaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000014 /* NativelyNavigationTransaction.swift */; };
@@ -70,6 +71,7 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F40000000000000000000010 /* NativelyIosHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyIosHost.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyIosHost.swift; sourceTree = SOURCE_ROOT; };
 		F40000000000000000000011 /* NativelyWire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyWire.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyWire.swift; sourceTree = SOURCE_ROOT; };
+		F40000000000000000000019 /* NativelySymbolCatalogue.generated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelySymbolCatalogue.generated.swift; path = ../../../native/ios/Sources/NativelyIos/NativelySymbolCatalogue.generated.swift; sourceTree = SOURCE_ROOT; };
 		F40000000000000000000012 /* NativelyTextStyleResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyTextStyleResolver.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyTextStyleResolver.swift; sourceTree = SOURCE_ROOT; };
 		F40000000000000000000013 /* NativelyMeasurementHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyMeasurementHost.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift; sourceTree = SOURCE_ROOT; };
 		F40000000000000000000014 /* NativelyNavigationTransaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyNavigationTransaction.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyNavigationTransaction.swift; sourceTree = SOURCE_ROOT; };
@@ -146,6 +148,7 @@
 				F40000000000000000000016 /* NativelyIngressStore.swift */,
 				F40000000000000000000011 /* NativelyWire.swift */,
 				F40000000000000000000010 /* NativelyIosHost.swift */,
+				F40000000000000000000019 /* NativelySymbolCatalogue.generated.swift */,
 				F40000000000000000000012 /* NativelyTextStyleResolver.swift */,
 				F40000000000000000000013 /* NativelyMeasurementHost.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
@@ -315,6 +318,7 @@
 				F40000000000000000000006 /* NativelyIngressStore.swift in Sources */,
 				F40000000000000000000001 /* NativelyWire.swift in Sources */,
 				F40000000000000000000000 /* NativelyIosHost.swift in Sources */,
+				F40000000000000000000009 /* NativelySymbolCatalogue.generated.swift in Sources */,
 				F40000000000000000000002 /* NativelyTextStyleResolver.swift in Sources */,
 				F40000000000000000000003 /* NativelyMeasurementHost.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,

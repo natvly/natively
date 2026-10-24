@@ -2,6 +2,212 @@ import XCTest
 import UIKit
 
 final class ControlTests: XCTestCase {
+    // Generated acceptance supplies the built app's identity through the
+    // scheme. Direct example runs retain their existing counter target.
+    private var acceptanceBundleIdentifier: String {
+        let value = ProcessInfo.processInfo.environment["NATIVELY_ACCEPTANCE_BUNDLE_ID"] ?? ""
+        return value.isEmpty || value.hasPrefix("$(") ? "com.natively.example.counter" : value
+    }
+
+    func testNativelyStatusBarScrollToTop() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Item 0"].waitForExistence(timeout: 30))
+        let scroll = app.scrollViews.firstMatch
+        XCTAssertTrue(scroll.exists)
+        var reached = false
+        for _ in 0..<60 {
+            scroll.swipeUp(velocity: XCUIGestureVelocity(rawValue: 5000))
+            let visible = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Item '")).allElementsBoundByIndex
+                .filter { $0.frame.intersects(scroll.frame) }
+            if visible.contains(where: { (Int($0.label.dropFirst(5)) ?? 0) >= 200 }) {
+                reached = true
+                break
+            }
+        }
+        // Each preceding row has 80 pt vertical padding plus text and a 10 pt
+        // separator: row 200 is necessarily beyond 20,000 pt on this fixture.
+        XCTAssertTrue(reached, "Must exercise a distant prepared window")
+        print("STATUS_TOP distant_row=200_or_more")
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 80, dy: 24)).tap()
+        let first = app.staticTexts["Item 0"]
+        let restored = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            first.exists && first.frame.intersects(scroll.frame)
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [restored], timeout: 15), .completed)
+        let settledFrame = first.frame
+        let until = Date().addingTimeInterval(1.2)
+        while Date() < until {
+            XCTAssertEqual(first.frame.minY, settledFrame.minY, accuracy: 1.0 / 3.0 + 0.001, "No movement beyond pixel rounding after UIKit settles")
+        }
+        print("STATUS_TOP settled_first=\(settledFrame) stable_seconds=1.2")
+    }
+
+    func testNativelyLargeTitleStageOne() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        let bar = app.navigationBars["Documents"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 25))
+        func wait(_ message: String, _ condition: @escaping () -> Bool) {
+            let check = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in condition() }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [check], timeout: 10), .completed, message)
+        }
+        wait("Fresh expanded medium title") { bar.frame.height > 90 }
+        let expanded = bar.frame.height
+        bar.buttons["Title leading"].tap()
+        bar.buttons["Title action"].tap()
+        XCTAssertTrue(app.staticTexts["Title callbacks: 1 / 1"].waitForExistence(timeout: 5))
+        app.buttons["Toggle title size"].tap()
+        wait("Medium and large use the same UIKit appearance") { abs(bar.frame.height - expanded) < 1 }
+        app.buttons["Toggle title direction"].tap()
+        wait("Effective RTL placement") { bar.staticTexts["Documents"].frame.midX > bar.frame.midX }
+        app.buttons["Toggle title direction"].tap()
+        wait("Effective LTR placement") { bar.staticTexts["Documents"].frame.midX < bar.frame.midX }
+        app.swipeUp()
+        wait("Native scroll collapse") { bar.frame.height < expanded - 30 }
+        app.swipeDown()
+        app.swipeDown()
+        wait("Native scroll re-expansion") { abs(bar.frame.height - expanded) < 1 }
+        app.buttons["Open standard"].tap()
+        let standard = app.navigationBars["Standard title"]
+        XCTAssertTrue(standard.waitForExistence(timeout: 10))
+        XCTAssertLessThan(standard.frame.height, expanded - 30)
+        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.55))
+        edge.press(forDuration: 0.1,
+                   thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.13, dy: 0.55)),
+                   withVelocity: .slow, thenHoldForDuration: 0.5)
+        XCTAssertTrue(standard.exists, "Short native swipe cancels without losing the standard route")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.55))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.55)),
+                   withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(bar.waitForExistence(timeout: 10))
+        wait("Large title restored after native back") { abs(bar.frame.height - expanded) < 1 }
+        XCTAssertTrue(app.staticTexts["Title callbacks: 1 / 1"].exists)
+        print("LARGE_TITLE_STAGE1 expanded=\(expanded) callbacks=pass rtl=pass collapse=pass reexpand=pass nativeBack=pass")
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = "large-title-stage1"
+        capture.lifetime = .keepAlways
+        add(capture)
+    }
+
+    func testNativelyLargeTitleFreshAndSheet() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open fresh large"].waitForExistence(timeout: 25))
+        app.buttons["Open fresh large"].tap()
+        let fresh = app.navigationBars["Fresh large"]
+        XCTAssertTrue(fresh.waitForExistence(timeout: 10))
+        XCTAssertGreaterThan(fresh.frame.height, 90)
+        let body = app.staticTexts["Non-scrolling large body"]
+        XCTAssertTrue(body.exists)
+        XCTAssertGreaterThanOrEqual(body.frame.minY, fresh.frame.maxY)
+        XCTAssertTrue(fresh.buttons["Close large page"].exists)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.55))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.55)),
+                   withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(fresh.exists, "Hidden system back keeps UIKit's observed no-pop behavior")
+        fresh.buttons["Close large page"].tap()
+        XCTAssertTrue(app.buttons["Open large sheet"].waitForExistence(timeout: 10))
+        app.buttons["Open large sheet"].tap()
+        let sheet = app.navigationBars["Large sheet"]
+        XCTAssertTrue(sheet.waitForExistence(timeout: 10))
+        XCTAssertGreaterThan(sheet.frame.height, 90)
+        let initialY = sheet.frame.minY
+        sheet.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: -8))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)),
+                   withVelocity: .slow, thenHoldForDuration: 0.3)
+        XCTAssertTrue(sheet.exists)
+        XCTAssertLessThan(sheet.frame.minY, initialY - 50, "Native sheet expands its detent")
+        XCTAssertTrue(sheet.buttons["Close large page"].exists)
+        sheet.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: -8))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)),
+                   withVelocity: .fast, thenHoldForDuration: 0.1)
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 10), "UIKit owns sheet dismissal")
+        XCTAssertTrue(app.navigationBars["Documents"].exists)
+        print("LARGE_TITLE_FRESH_SHEET freshExpanded=pass safeArea=pass hiddenBack=retained prominentAction=pass detent=pass nativeDismiss=pass")
+    }
+
+    func testNativelyAppBarLeadingSwipes() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        for edge in [true, false] {
+            app.terminate()
+            app.launch()
+            let home = app.buttons["Open leading detail"]
+            XCTAssertTrue(home.waitForExistence(timeout: 20))
+            home.tap()
+            let detail = app.navigationBars["Leading detail"]
+            XCTAssertTrue(detail.waitForExistence(timeout: 10))
+            func swipe() {
+                app.coordinate(withNormalizedOffset: CGVector(dx: edge ? 0.01 : 0.35, dy: 0.55))
+                    .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.55)),
+                           withVelocity: .slow, thenHoldForDuration: 0.2)
+            }
+            swipe()
+            XCTAssertTrue(home.waitForExistence(timeout: 10), "Baseline must pop")
+            home.tap()
+            XCTAssertTrue(detail.waitForExistence(timeout: 10))
+            app.buttons["Toggle custom leading"].tap()
+            let custom = detail.buttons["Custom leading"]
+            XCTAssertTrue(custom.waitForExistence(timeout: 5))
+            swipe()
+            XCTAssertTrue(custom.exists, "UIKit replacement preserves the page without gesture compensation")
+            custom.tap()
+            XCTAssertTrue(app.staticTexts["Custom taps: 1"].waitForExistence(timeout: 5))
+            app.buttons["Toggle custom leading"].tap()
+            XCTAssertTrue(custom.waitForNonExistence(timeout: 5))
+            swipe()
+            XCTAssertTrue(home.waitForExistence(timeout: 10), "Removing custom leading restores native back")
+            print("NATIVELY_LEADING_SWIPES edge=\(edge) baseline=pop custom=retained callback=1 removed=pop")
+        }
+    }
+
+    func testNativelySheetAppBar() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        let add = app.buttons["Add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 20))
+        add.tap()
+        let bar = app.navigationBars["Sheet actions"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 10))
+        XCTAssertEqual(bar.buttons.count, 1)
+        XCTAssertGreaterThanOrEqual(app.staticTexts["Sheet body"].frame.minY, bar.frame.maxY - 1)
+        let mediumY = bar.frame.minY
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "sheet-appbar-medium"
+        screenshot.lifetime = .keepAlways
+        self.add(screenshot)
+        let dragStart = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        dragStart.press(forDuration: 0.1,
+            thenDragTo: dragStart.withOffset(CGVector(dx: 0, dy: 25)),
+            withVelocity: .slow, thenHoldForDuration: 0.3)
+        XCTAssertTrue(bar.exists)
+        XCTAssertTrue(app.buttons["Close sheet"].isHittable)
+        bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)))
+        let expanded = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in bar.frame.minY < mediumY - 50 }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [expanded], timeout: 5), .completed)
+        bar.buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Home actions"].waitForExistence(timeout: 10))
+        XCTAssertTrue(add.isHittable)
+        add.tap()
+        XCTAssertTrue(bar.waitForExistence(timeout: 10))
+        bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)), withVelocity: .fast, thenHoldForDuration: 0)
+        XCTAssertTrue(app.navigationBars["Home actions"].waitForExistence(timeout: 10))
+        XCTAssertTrue(add.isHittable)
+        add.tap()
+        XCTAssertTrue(bar.waitForExistence(timeout: 10))
+        XCTAssertEqual(bar.buttons.count, 1)
+        bar.buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Home actions"].waitForExistence(timeout: 10))
+        XCTAssertTrue(add.isHittable)
+    }
+
     func testNativelyNotesSwipe() {
         let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
         app.launch()
@@ -162,7 +368,7 @@ final class ControlTests: XCTestCase {
 
     func testNativelyManagedAppBarPublicFlow() throws {
         continueAfterFailure = false
-        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
         app.activate()
         XCTAssertTrue(app.staticTexts["managed-appbar-inspection"].waitForExistence(timeout: 30))
 
@@ -314,7 +520,7 @@ final class ControlTests: XCTestCase {
 
     func testNativelyIconButtonAppBarDirection() throws {
         continueAfterFailure = false
-        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
         app.activate()
         XCTAssertTrue(app.staticTexts["stage3-inspection"].waitForExistence(timeout: 45))
         app.buttons["Reorder actions"].tap()
@@ -329,7 +535,7 @@ final class ControlTests: XCTestCase {
 
     func testNativelyIconButtonAppBarPublicFlow() throws {
         continueAfterFailure = false
-        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
         app.activate()
         XCTAssertTrue(app.staticTexts["stage3-inspection"].waitForExistence(timeout: 45))
 
@@ -395,7 +601,8 @@ final class ControlTests: XCTestCase {
         reach("Remove action").tap()
         XCTAssertFalse(app.buttons["Back action"].exists)
         reach("Open sheet").tap()
-        XCTAssertTrue(app.staticTexts["Icon sheet"].waitForExistence(timeout: 8))
+        // iOS sheets are ineligible for AppBar under controller-managed chrome.
+        XCTAssertTrue(app.staticTexts["Bare sheet"].waitForExistence(timeout: 8))
         reach("Dismiss sheet").tap()
         XCTAssertTrue(app.staticTexts["Native actions"].waitForExistence(timeout: 8))
         reach("Save action").tap(); counter(7, 2, 2)

@@ -9,7 +9,7 @@ import 'intrinsic_measurement.dart';
 
 /// In-memory cache for native leaf intrinsic measurement results.
 ///
-/// Keys are closed, disjoint text/button [MeasurementKey] instances that encapsulate all metric-affecting
+/// Keys are closed, disjoint text/button/symbol [MeasurementKey] instances that encapsulate all metric-affecting
 /// inputs (text, font size, font weight, font style, font family, max width, etc.).
 /// Render-only properties (such as color) are excluded by design.
 class MeasurementCache {
@@ -125,6 +125,16 @@ class CachedIntrinsicMeasurementService extends IntrinsicMeasurementService {
       request.validate();
     }
     return _measureBatch(requests, delegate.measureButtonBatch);
+  }
+
+  @override
+  List<MeasurementResult> measureSymbolBatch(
+    List<SystemSymbolMeasurementRequest> requests,
+  ) {
+    for (final request in requests) {
+      request.validate();
+    }
+    return _measureBatch(requests, delegate.measureSymbolBatch);
   }
 
   List<MeasurementResult> _measureBatch<T extends MeasurementKey>(

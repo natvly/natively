@@ -1,0 +1,11 @@
+# Excerpt: structural/fixed-batch cases, skips, suite totals and final result.
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:3023: -[NativelyIosTests.NativelyIosTests testClipboardCAbiFunctions] : Test skipped - System pasteboard reads are unavailable to this non-application test runner
+Test Case '-[NativelyIosTests.NativelyIosTests testClipboardCAbiFunctions]' skipped (0.071 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testFixedPropertyBatchPreservesDirectViewIdentityAtDifferentRegistrySizes]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testFixedPropertyBatchPreservesDirectViewIdentityAtDifferentRegistrySizes]' passed (0.054 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testHostHotPathsDoNotReadDiagnosticRegistryProjection]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testHostHotPathsDoNotReadDiagnosticRegistryProjection]' passed (0.027 seconds).
+	 Executed 74 tests, with 1 test skipped and 0 failures (0 unexpected) in 2.416 (2.443) seconds
+	 Executed 144 tests, with 1 test skipped and 0 failures (0 unexpected) in 19.920 (19.980) seconds
+	 Executed 144 tests, with 1 test skipped and 0 failures (0 unexpected) in 19.920 (19.984) seconds
+** TEST SUCCEEDED **

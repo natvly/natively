@@ -1,0 +1,10 @@
+Restoration evidence — 2026-10-23
+Compared SHA256 for all 2338 pre-existing tracked/untracked non-ignored files.
+Only docs/adr/README.md differs from the pre-probe baseline (intended ADR index addition).
+RESTORED examples/counter/ios/RunnerTests/RunnerTests.swift SHA256=508c9d81f7dcc34c551a442bb8f2244a95b839306b127ce690eaaa1a86b83190
+RESTORED tool/ios_navigation_control/ControlTests.swift SHA256=4d1d85b59ef39243998e356e50c66a5eaa0ea56a48b6ec1d6c776f02c17e9eb7
+RESTORED native/ios/Sources/NativelyIos/NativelyPageNavigation.swift SHA256=0d8c03941780c0f81de951a3ffa61ca16feac7b0df0d80825d360b0c7028b0c2
+XCTestDevices contains no clones; no simulator created by this task.
+Deleted disposable Dart/Kotlin/two XML probe fixtures.
+Git status delta: only ADR index, new ADR-0042 and this evidence folder.
+No stage, commit or push; pre-existing changes preserved.

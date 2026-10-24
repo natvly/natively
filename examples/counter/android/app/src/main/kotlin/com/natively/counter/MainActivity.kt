@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.WindowInsetsController
 import android.view.WindowManager
@@ -54,11 +55,9 @@ class MainActivity : FragmentActivity() {
         // No restored instance belongs to this newly allocated session epoch.
         host.removeStaleNavigationOwners()
 
-        val rootLayout = NativelyViewGroup(this).apply {
-            setBackgroundColor(Color.WHITE)
-        }
+        val rootLayout = NativelyViewGroup(this)
         setContentView(rootLayout)
-        applySystemBarAppearance(rootLayout)
+        applyThemeDefaults(rootLayout, resources.configuration)
 
         host.rootView = rootLayout
         NativelyAndroidBridge.init(host)
@@ -142,8 +141,28 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    /**
+     * Platform defaults behind Natively content: the root background and the
+     * system-bar icon appearance follow the current night mode. This Activity
+     * handles uiMode itself, so they are re-applied on a live change.
+     */
+    private fun applyThemeDefaults(rootView: View, configuration: Configuration) {
+        val night = configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
+        val style = packageManager.getActivityInfo(componentName, 0).themeResource
+            .takeIf { it != 0 } ?: applicationInfo.theme
+        val themed = ContextThemeWrapper(createConfigurationContext(configuration), style)
+        val background = themed.obtainStyledAttributes(intArrayOf(android.R.attr.colorBackground))
+        try {
+            rootView.setBackgroundColor(background.getColor(0, if (night) Color.BLACK else Color.WHITE))
+        } finally {
+            background.recycle()
+        }
+        applySystemBarAppearance(rootView, lightBars = !night)
+    }
+
     @Suppress("DEPRECATION")
-    private fun applySystemBarAppearance(rootView: View) {
+    private fun applySystemBarAppearance(rootView: View, lightBars: Boolean) {
         // WindowInsetsController depends on an attached DecorView. Calling
         // window.insetsController before setContentView() can crash on Android
         // 16 because PhoneWindow has not created its DecorView yet. Apply the
@@ -151,10 +170,10 @@ class MainActivity : FragmentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             rootView.post {
                 val controller = rootView.windowInsetsController ?: return@post
-                val lightBars =
+                val mask =
                     WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                         WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-                controller.setSystemBarsAppearance(lightBars, lightBars)
+                controller.setSystemBarsAppearance(if (lightBars) mask else 0, mask)
             }
             return
         }
@@ -164,10 +183,10 @@ class MainActivity : FragmentActivity() {
             View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
                 View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
                 View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (lightBars && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             visibility = visibility or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (lightBars && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             visibility = visibility or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         }
         rootView.systemUiVisibility = visibility
@@ -178,6 +197,7 @@ class MainActivity : FragmentActivity() {
         // This activity handles orientation, density, locale/layoutDirection,
         // fontScale and uiMode itself. Re-sample the complete environment so
         // non-size configuration changes (especially fontScale) reach Dart.
+        NativelyAndroidHost.shared.rootView?.let { applyThemeDefaults(it, newConfig) }
         NativelyAndroidHost.shared.updateEnvironment()
     }
 

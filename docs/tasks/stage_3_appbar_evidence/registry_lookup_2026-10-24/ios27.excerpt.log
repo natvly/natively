@@ -1,0 +1,12 @@
+# Excerpt: structural/fixed-batch cases, skips, suite totals and final result.
+2026-10-24 00:29:47.231 appintentsmetadataprocessor[22685:10295048] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:3023: -[NativelyIosTests.NativelyIosTests testClipboardCAbiFunctions] : Test skipped - System pasteboard reads are unavailable to this non-application test runner
+Test Case '-[NativelyIosTests.NativelyIosTests testClipboardCAbiFunctions]' skipped (0.080 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testFixedPropertyBatchPreservesDirectViewIdentityAtDifferentRegistrySizes]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testFixedPropertyBatchPreservesDirectViewIdentityAtDifferentRegistrySizes]' passed (0.056 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testHostHotPathsDoNotReadDiagnosticRegistryProjection]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testHostHotPathsDoNotReadDiagnosticRegistryProjection]' passed (0.027 seconds).
+	 Executed 74 tests, with 1 test skipped and 0 failures (0 unexpected) in 5.070 (5.096) seconds
+	 Executed 144 tests, with 1 test skipped and 0 failures (0 unexpected) in 22.888 (22.952) seconds
+	 Executed 144 tests, with 1 test skipped and 0 failures (0 unexpected) in 22.888 (22.954) seconds
+** TEST SUCCEEDED **

@@ -2,6 +2,26 @@ import XCTest
 #if canImport(UIKit)
 import UIKit
 
+// Only interaction state and platform-reported insets are controlled here.
+// Offset conversion and batch completion use the production scroll view.
+private final class InteractionScrollView: NativelyScrollView {
+    var fixtureTracking = false
+    var fixtureDragging = false
+    var fixtureDecelerating = false
+    var reportedInsets = UIEdgeInsets.zero
+    var offsetWrites = 0
+
+    override var isTracking: Bool { fixtureTracking }
+    override var isDragging: Bool { fixtureDragging }
+    override var isDecelerating: Bool { fixtureDecelerating }
+    override var adjustedContentInset: UIEdgeInsets { reportedInsets }
+
+    override func setContentOffset(_ contentOffset: CGPoint, animated: Bool) {
+        offsetWrites += 1
+        super.setContentOffset(contentOffset, animated: animated)
+    }
+}
+
 private final class EnvironmentFixtureView: UIView {
     var fixtureSafeAreaInsets = UIEdgeInsets.zero
 
@@ -214,6 +234,53 @@ final class NativelyIosTests: XCTestCase {
             let commands = try decoder.decode(buffer: raw)
             XCTAssertEqual(commands.count, 1)
             XCTAssertEqual(commands[0], .registerEvent(id: 42, eventType: "onTap"))
+        }
+    }
+
+    func testHostHotPathsDoNotReadDiagnosticRegistryProjection() throws {
+        // Structural guard: every host operation must avoid the allocating
+        // diagnostic projection, irrespective of the mounted view count.
+        let package = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let sources = package.appendingPathComponent("Sources/NativelyIos")
+        let files = try XCTUnwrap(FileManager.default.enumerator(
+            at: sources, includingPropertiesForKeys: nil))
+        let references = try NSRegularExpression(pattern: #"\bregistry\b"#)
+        var allowedReferences = 0
+        for case let file as URL in files where file.pathExtension == "swift" {
+            let source = try String(contentsOf: file, encoding: .utf8)
+            for line in source.components(separatedBy: "\n") {
+                let code = line.components(separatedBy: "//")[0]
+                    .trimmingCharacters(in: .whitespaces)
+                guard references.firstMatch(in: code,
+                    range: NSRange(code.startIndex..., in: code)) != nil else { continue }
+                let allowed = file.lastPathComponent == "NativelyIosHost.swift" && (
+                    code == "public var registry: [UInt64: UIView] {" ||
+                    code == "UInt64(NativelyIosHost.shared.registry.count)")
+                XCTAssertTrue(allowed, "Unexpected diagnostic projection in \(file.lastPathComponent): \(code)")
+                if allowed { allowedReferences += 1 }
+            }
+        }
+        XCTAssertEqual(allowedReferences, 2)
+    }
+
+    func testFixedPropertyBatchPreservesDirectViewIdentityAtDifferentRegistrySizes() throws {
+        let host = NativelyIosHost.shared
+        for count in [50, 5_000] {
+            host.reset()
+            let creation = buildBatchBuffer(commands: (1...count).map {
+                .createNode(id: UInt64($0), viewType: "UIView")
+            })
+            creation.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+            let retained = try XCTUnwrap(host.nativeView(1))
+            let update = buildBatchBuffer(commands: [
+                .setProperty(id: 1, name: "backgroundColor", value: .colorValue(0xFF00FF00))
+            ])
+            update.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+            XCTAssertTrue(host.nativeView(1) === retained)
+            XCTAssertNotNil(host.nativeView(UInt64(count)))
+            XCTAssertNil(host.nativeView(UInt64(count + 1)))
         }
     }
 
@@ -732,6 +799,196 @@ final class NativelyIosTests: XCTestCase {
     }
 
     #if canImport(UIKit)
+    /// ADR-0038: the Icon leaf shows a live SF Symbol attachment tinted by the
+    /// label colour, fails closed on an unavailable name, and clears on null.
+    func testIconLeafSystemSymbolAttachmentTintAndClosedFailure() throws {
+        let host = NativelyIosHost.shared
+        host.reset()
+        defer { host.reset() }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+        let controller = UIViewController()
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        host.rootView = controller.view
+        defer { window.isHidden = true }
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let symbol = NativelyValue.stringValue(#"["checkmark",24,400]"#)
+        // Colour before and after the symbol: both orders tint the attachment.
+        XCTAssertEqual(apply([.createNode(id: 0, viewType: "UIView"),
+            .createNode(id: 1, viewType: "UILabel"), .createNode(id: 2, viewType: "UILabel"),
+            .setProperty(id: 1, name: "systemSymbol", value: symbol),
+            .setProperty(id: 1, name: "textColor", value: .colorValue(0xffff0000)),
+            .setProperty(id: 2, name: "textColor", value: .colorValue(0xffff0000)),
+            .setProperty(id: 2, name: "systemSymbol", value: symbol),
+            .setFrame(id: 1, x: 0, y: 0, width: 40, height: 40), .setFrame(id: 2, x: 0, y: 50, width: 40, height: 40),
+            .insertChild(parentId: 0, childId: 1, index: 0), .insertChild(parentId: 0, childId: 2, index: 1)]), .ok)
+        XCTAssertEqual(host.mountContentRoot(0), .ok)
+        for id: UInt64 in [1, 2] {
+            let label = try XCTUnwrap(host.registry[id] as? UILabel)
+            let text = try XCTUnwrap(label.attributedText)
+            let attachment = try XCTUnwrap(text.attribute(.attachment, at: 0, effectiveRange: nil) as? NSTextAttachment)
+            XCTAssertEqual(attachment.image?.isSymbolImage, true)
+            XCTAssertEqual(label.textAlignment, .center)
+            let rendered = UIGraphicsImageRenderer(bounds: label.bounds).image { label.layer.render(in: $0.cgContext) }
+            let bytes = pixels(of: rendered, tint: false)
+            var red = 0, other = 0
+            for index in stride(from: 0, to: bytes.count, by: 4) where bytes[index + 3] > 200 {
+                if bytes[index] > 200 && bytes[index + 1] < 60 && bytes[index + 2] < 60 { red += 1 } else { other += 1 }
+            }
+            XCTAssertGreaterThan(red, 0, "label \(id) draws the symbol in its text colour")
+            XCTAssertEqual(other, 0, "label \(id) draws only the tinted symbol")
+        }
+        let label = try XCTUnwrap(host.registry[1] as? UILabel)
+        let before = label.attributedText
+        XCTAssertEqual(apply([.setProperty(id: 1, name: "systemSymbol",
+            value: .stringValue(#"["natively.not.a.symbol",24,400]"#))]), .invalidPropertyType)
+        XCTAssertEqual(label.attributedText, before)
+        XCTAssertEqual(apply([.createNode(id: 3, viewType: "UIView"),
+            .setProperty(id: 3, name: "systemSymbol", value: symbol)]), .invalidPropertyType)
+        // ADR-0038: the leaf has no icon-font path on iOS.
+        for descriptor in [#"["[\"natively_widgets\",\"MaterialIcons\",400,\"normal\"]",58704,24]"#,
+                           #"["[null,\"AppIcons\",400,\"normal\"]",57345,24]"#] {
+            XCTAssertEqual(apply([.setProperty(id: 1, name: "fontGlyph", value: .stringValue(descriptor))]),
+                .invalidPropertyType)
+            XCTAssertEqual(label.attributedText, before)
+        }
+        XCTAssertEqual(apply([.setProperty(id: 1, name: "systemSymbol", value: .nullValue)]), .ok)
+        XCTAssertNil(label.attributedText?.attribute(.attachment, at: 0, effectiveRange: nil))
+    }
+
+    /// The standalone Icon leaf draws the symbol at the configured point size
+    /// inside its natural image bounds, independently supplied by UIKit.
+    func testIconLeafDrawsTheConfiguredSymbolInsideItsNaturalBounds() throws {
+        let host = NativelyIosHost.shared
+        host.reset()
+        defer { host.reset() }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
+        let controller = UIViewController()
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        host.rootView = controller.view
+        defer { window.isHidden = true }
+
+        func ink(_ bytes: [UInt8], width: Int, height: Int) -> CGRect {
+            var minX = width, minY = height, maxX = -1, maxY = -1
+            for y in 0..<height {
+                for x in 0..<width where bytes[(y * width + x) * 4 + 3] > 8 {
+                    minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
+                }
+            }
+            return maxX < 0 ? .null : CGRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1)
+        }
+        func raster(_ size: CGSize, _ draw: (CGContext) -> Void) -> CGRect {
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 3
+            let image = UIGraphicsImageRenderer(size: size, format: format).image { draw($0.cgContext) }
+            return ink(pixels(of: image, tint: false), width: image.cgImage!.width, height: image.cgImage!.height).applying(CGAffineTransform(scaleX: 1.0 / 3, y: 1.0 / 3))
+        }
+
+        // Recorded UIKit metrics are fed through the real Dart Icon layout test.
+        // Consume its published frames, rather than assigning UIImage.size here.
+        var repository = URL(fileURLWithPath: #filePath)
+        for _ in 0..<5 { repository.deleteLastPathComponent() }
+        let fixtureURL = repository.appendingPathComponent("packages/natively_widgets/test/fixtures/ios_symbol_leaf_frames.json")
+        let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: fixtureURL)) as? [String: Any])
+        let versions = try XCTUnwrap(fixture["versions"] as? [String: Any])
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        let version = "\(os.majorVersion).\(os.minorVersion)"
+        guard let recorded = versions[version] as? [String: Any] else {
+            throw XCTSkip("No independent UIKit symbol metrics recorded for iOS \(version)")
+        }
+        let cases = try XCTUnwrap(recorded["cases"] as? [[String: Any]])
+        var id: UInt64 = 10
+        func leaf(_ name: String, _ square: Double) throws -> (drawn: CGRect, natural: CGSize) {
+            id += 1
+            let descriptor = "[\"\(name)\",\(square),400]"
+            let batch = buildBatchBuffer(commands: [.createNode(id: id, viewType: "UILabel"),
+                .setProperty(id: id, name: "systemSymbol", value: .stringValue(descriptor))])
+            XCTAssertEqual(batch.withUnsafeBytes { host.applyMutations(buffer: $0) }, .ok)
+            let label = try XCTUnwrap(host.registry[id] as? UILabel)
+            label.textColor = .black
+            let parent = UIView(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+            label.removeFromSuperview()
+            let image = try XCTUnwrap(UIImage(systemName: name,
+                withConfiguration: UIImage.SymbolConfiguration(pointSize: square, weight: .regular)))
+            let row = try XCTUnwrap(cases.first { ($0["name"] as? String) == name && ($0["pointSize"] as? Double) == square })
+            let width = try XCTUnwrap(row["frameWidth"] as? Double)
+            let height = try XCTUnwrap(row["frameHeight"] as? Double)
+            XCTAssertEqual(image.size.width, try XCTUnwrap(row["naturalWidth"] as? Double), accuracy: 0.001)
+            XCTAssertEqual(image.size.height, try XCTUnwrap(row["naturalHeight"] as? Double), accuracy: 0.001)
+            let frame = buildBatchBuffer(commands: [.setFrame(id: id, x: 50, y: 50, width: width, height: height)])
+            XCTAssertEqual(frame.withUnsafeBytes { host.applyMutations(buffer: $0) }, .ok)
+            parent.addSubview(label)
+            controller.view.addSubview(parent)
+            defer { parent.removeFromSuperview() }
+            parent.layoutIfNeeded()
+            let drawn = raster(parent.bounds.size) { parent.layer.render(in: $0) }.offsetBy(dx: -50, dy: -50)
+            let natural = raster(CGSize(width: image.size.width + 8, height: image.size.height + 8)) { _ in
+                image.withTintColor(.black).draw(at: CGPoint(x: 4, y: 4))
+            }
+            print("ADAPTIVE_ICON_LEAF \(name) square=\(square) drawn=\(drawn) natural=\(natural.size) frame=\(label.bounds)")
+            XCTAssertTrue(label.bounds.contains(drawn), "Ink outside frame: \(drawn) vs \(label.bounds)")
+            return (drawn, natural.size)
+        }
+
+        for name in ["square.and.arrow.down", "checkmark", "arrow.left", "arrow.right"] {
+            for pointSize in [8.0, 12.0, 14.0, 16.0, 24.0, 48.0] {
+                let (drawn, natural) = try leaf(name, pointSize)
+                XCTAssertEqual(drawn.width, natural.width, accuracy: 0.67, "\(name) \(pointSize)")
+                XCTAssertEqual(drawn.height, natural.height, accuracy: 0.67, "\(name) \(pointSize)")
+            }
+        }
+    }
+
+    /// ADR-0038: labels come only from semanticLabel; an unlabelled symbol leaf
+    /// is not an accessibility element and never exposes the symbol name.
+    func testIconLeafSymbolAccessibilityComesOnlyFromSemanticsLabel() throws {
+        let host = NativelyIosHost.shared
+        host.reset()
+        defer { host.reset() }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+        let controller = UIViewController()
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        host.rootView = controller.view
+        defer { window.isHidden = true }
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let symbol = NativelyValue.stringValue(#"["square.and.arrow.down",24,400]"#)
+        XCTAssertEqual(apply([.createNode(id: 0, viewType: "UIView"), .createNode(id: 1, viewType: "UILabel"),
+            .setProperty(id: 1, name: "systemSymbol", value: symbol),
+            .setFrame(id: 1, x: 0, y: 0, width: 27, height: 32),
+            .insertChild(parentId: 0, childId: 1, index: 0)]), .ok)
+        XCTAssertEqual(host.mountContentRoot(0), .ok)
+        let label = try XCTUnwrap(host.registry[1] as? UILabel)
+        print("ADAPTIVE_ICON_A11Y unlabelled element=\(label.isAccessibilityElement) label=\(String(describing: label.accessibilityLabel)) value=\(String(describing: label.accessibilityValue))")
+        XCTAssertFalse(label.isAccessibilityElement && !(label.accessibilityLabel ?? "").isEmpty,
+            "An unlabelled symbol leaf must not announce anything")
+        XCTAssertFalse((label.accessibilityLabel ?? "").contains("square"), "No symbol name is exposed")
+
+        XCTAssertEqual(apply([.setProperty(id: 1, name: "semanticsLabel", value: .stringValue("Save"))]), .ok)
+        XCTAssertTrue(label.isAccessibilityElement)
+        XCTAssertEqual(label.accessibilityLabel, "Save")
+        XCTAssertEqual(apply([.setProperty(id: 1, name: "semanticsLabel", value: .nullValue)]), .ok)
+        XCTAssertFalse(label.isAccessibilityElement)
+        XCTAssertNil(label.accessibilityLabel)
+
+        // Order-independent, and a label that stops showing a symbol gets
+        // UIKit's ordinary text-label default back.
+        XCTAssertEqual(apply([.setProperty(id: 1, name: "systemSymbol", value: .nullValue),
+            .setProperty(id: 1, name: "semanticsLabel", value: .stringValue("Save")),
+            .setProperty(id: 1, name: "systemSymbol", value: symbol)]), .ok)
+        XCTAssertTrue(label.isAccessibilityElement)
+        XCTAssertTrue(label.accessibilityTraits.contains(.image))
+        XCTAssertEqual(apply([.setProperty(id: 1, name: "systemSymbol", value: .nullValue),
+            .setProperty(id: 1, name: "text", value: .stringValue("Plain"))]), .ok)
+        XCTAssertTrue(label.isAccessibilityElement)
+        XCTAssertFalse(label.accessibilityTraits.contains(.image))
+    }
+
     private func configuredButtonProperties() throws -> [String: NativelyValue] {
         let context = try NativelyMeasurementHost.currentButtonContext()
         return ["title": .stringValue("Continue"), "enabled": .boolValue(true),
@@ -742,6 +999,63 @@ final class NativelyIosTests: XCTestCase {
             "buttonTextScale": .doubleValue(1), "buttonFontWeight": .intValue(400), "buttonFontStyle": .intValue(0),
             "textDirection": .intValue(1), "buttonAlignment": .intValue(0), "buttonLinePolicy": .intValue(0),
             "buttonBrightness": .intValue(1)]
+    }
+
+    func testAdvertisedButtonMappingAcrossMutationPathsAndAtomicRejection() throws {
+        let host = NativelyIosHost.shared
+        host.reset()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        window.rootViewController = UIViewController()
+        window.makeKeyAndVisible()
+        host.rootView = window.rootViewController!.view
+        defer { host.reset(); window.isHidden = true }
+
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let mapping = Int64(natively_ios_content_button_measurement_abi_version() - 2)
+        var text = try configuredButtonProperties()
+        text["buttonMappingVersion"] = .intValue(mapping)
+        text["buttonPaddingMode"] = .intValue(0)
+        for edge in ["Left", "Top", "Right", "Bottom"] {
+            text["buttonPadding" + edge] = .doubleValue(0)
+        }
+        var icon = text
+        icon["title"] = .stringValue("")
+        icon["buttonFamily"] = .intValue(2)
+        icon["buttonSelected"] = .boolValue(false)
+        icon["buttonIconTag"] = .intValue(3)
+        icon["buttonIconSelector"] = .stringValue("")
+        icon["buttonIconSymbol"] = .stringValue("plus")
+        icon["buttonIconCodePoint"] = .intValue(0)
+        icon["buttonIconFontWeight"] = .intValue(400)
+        icon["buttonIconSize"] = .doubleValue(24)
+        icon["buttonIconGap"] = .doubleValue(0)
+        icon["buttonIconPlacement"] = .intValue(0)
+        icon["buttonIconMirror"] = .boolValue(false)
+
+        for (id, type, properties): (UInt64, String, [String: NativelyValue]) in [
+            (901, "TextButton", text), (902, "IconButton", icon)
+        ] {
+            let settings = properties.map { NativelyCommand.setProperty(id: id, name: $0.key, value: $0.value) }
+            XCTAssertEqual(apply([.createNode(id: id, viewType: type)] + settings), .ok, type)
+        }
+        let textButton = try XCTUnwrap(host.registry[901] as? UIButton)
+        let iconButton = try XCTUnwrap(host.registry[902] as? UIButton)
+        XCTAssertEqual(textButton.title(for: .normal), "Continue")
+        XCTAssertNotNil(iconButton.configuration?.image)
+
+        // Both validators must admit the advertised ceiling and reject the
+        // next mapping before any live mutation, including an unrelated title.
+        for id: UInt64 in [901, 902] {
+            XCTAssertEqual(apply([
+                .setProperty(id: 901, name: "title", value: .stringValue("Must not commit")),
+                .setProperty(id: id, name: "buttonMappingVersion", value: .intValue(mapping + 1))
+            ]), .invalidPropertyType)
+            XCTAssertEqual(textButton.title(for: .normal), "Continue")
+            XCTAssertTrue(host.registry[901] === textButton)
+            XCTAssertTrue(host.registry[902] === iconButton)
+        }
     }
 
     func testConfiguredButtonAdmissionPreparationAndRetainedUpdates() throws {
@@ -2296,6 +2610,281 @@ final class NativelyIosTests: XCTestCase {
             XCTAssertEqual(host.applyMutations(buffer: raw), .invalidGeometry)
         }
     }
+
+    #if canImport(UIKit)
+    func testInteractionBatchAdoptsPhysicalPositionAcrossInsetChanges() {
+        for axis in [0, 1] {
+            for reverse in [false, true] {
+                for direction in [0, 1] {
+                    for interaction in 0..<3 {
+                        let scroll = InteractionScrollView(frame: .zero)
+                        scroll.frame = CGRect(x: 0, y: 0, width: 400, height: 600)
+                        scroll.scrollDirection = axis
+                        scroll.isReverse = reverse
+                        scroll.textDirection = direction
+                        scroll.updateContentSize(width: 2000, height: 3000)
+                        scroll.fixtureTracking = interaction == 0
+                        scroll.fixtureDragging = interaction == 1
+                        scroll.fixtureDecelerating = interaction == 2
+
+                        for inset in [106.0, 54.0, 106.0] {
+                            scroll.beginHostBatchUpdate()
+                            scroll.reportedInsets = UIEdgeInsets(
+                                top: inset, left: inset, bottom: 0, right: 0)
+                            // Model UIKit's own position, independently of the
+                            // host conversion (including expansion on return).
+                            scroll.contentOffset = CGPoint(x: 200, y: 300)
+                            scroll.currentLogical = 17
+                            scroll.offsetWrites = 0
+                            scroll.endHostBatchUpdate(applyOffset: true)
+
+                            XCTAssertEqual(scroll.offsetWrites, 0)
+                            XCTAssertEqual(scroll.contentOffset, CGPoint(x: 200, y: 300))
+                            let maximum = (axis == 0 ? 2400.0 : 1600.0) + inset
+                            let position = (axis == 0 ? 300.0 : 200.0) + inset
+                            let reversed = axis == 0 ? reverse : (direction == 0 ? !reverse : reverse)
+                            XCTAssertEqual(scroll.currentLogical,
+                                           reversed ? maximum - position : position,
+                                           accuracy: 0.001)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    func testVisibleRangeRequestsOnlyDuringStatusTopLayoutWithoutOffsetWrites() {
+        for reverse in [false, true] {
+            for result: Int32 in [0, 1, 2, 3, 4, 5, 6] {
+                let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+                scroll.updateContentSize(width: 400, height: 30000)
+                scroll.isReverse = reverse
+                scroll.reportedInsets = UIEdgeInsets(top: 80, left: 0, bottom: 0, right: 0)
+                scroll.contentOffset.y = 12000
+                scroll.layoutSubviews()
+                var calls = 0
+                var notifications = 0
+                scroll.onScroll = { _ in notifications += 1 }
+                scroll.prepareVisibleRange = { offset, width, height, start, end in
+                    calls += 1
+                    XCTAssertEqual(notifications, 0)
+                    XCTAssertEqual(width, 400)
+                    XCTAssertEqual(height, 600)
+                    XCTAssertEqual(start, reverse ? 17400 : 12000)
+                    XCTAssertEqual(end, reverse ? 18000 : 12600)
+                    XCTAssertEqual(offset, reverse ? 17400 : 12080)
+                    return result
+                }
+                scroll.offsetWrites = 0
+                scroll.layoutSubviews()
+                XCTAssertEqual(calls, 0)
+                XCTAssertTrue(scroll.scrollViewShouldScrollToTop(scroll))
+                scroll.layoutSubviews()
+                XCTAssertEqual(calls, 1)
+                XCTAssertEqual(scroll.offsetWrites, 0)
+                scroll.scrollViewWillBeginDragging(scroll)
+                scroll.layoutSubviews()
+                XCTAssertEqual(calls, 1)
+                XCTAssertEqual(scroll.offsetWrites, 0)
+            }
+        }
+    }
+
+    func testStatusBarScrollToTopAdoptsNativeProgressAndDiscardsPendingOffset() {
+        for reverse in [false, true] {
+            let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+            scroll.updateContentSize(width: 400, height: 30000)
+            scroll.isReverse = reverse
+            scroll.preparedScrollMin = 10000
+            scroll.preparedScrollMax = 20000
+            scroll.contentOffset.y = 24000
+            scroll.scrollViewDidScroll(scroll) // Retain an out-of-window destination.
+            XCTAssertTrue(scroll.scrollViewShouldScrollToTop(scroll))
+
+            for y in [18000.0, 9000.0, 0.0] {
+                scroll.contentOffset.y = y // UIKit's animation sample.
+                scroll.offsetWrites = 0
+                scroll.scrollViewDidScroll(scroll)
+                scroll.beginHostBatchUpdate()
+                scroll.endHostBatchUpdate(applyOffset: true)
+                XCTAssertEqual(scroll.offsetWrites, 0)
+                XCTAssertEqual(scroll.contentOffset.y, y)
+                XCTAssertEqual(scroll.currentLogical, reverse ? 29400 - y : y)
+            }
+            scroll.scrollViewDidScrollToTop(scroll)
+            scroll.preparedScrollMin = 0
+            scroll.preparedScrollMax = 30000
+            scroll.offsetWrites = 0
+            scroll.beginHostBatchUpdate()
+            scroll.endHostBatchUpdate(applyOffset: true)
+            XCTAssertEqual(scroll.offsetWrites, 0)
+            XCTAssertEqual(scroll.contentOffset.y, 0)
+        }
+    }
+
+    func testStatusBarTapAtPhysicalTopDoesNotBorrowPreparationOrDisableIdleRemapping() {
+        for reverse in [false, true] {
+            let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+            scroll.reportedInsets = UIEdgeInsets(top: 80, left: 0, bottom: 0, right: 0)
+            scroll.updateContentSize(width: 400, height: 30000)
+            scroll.isReverse = reverse
+            scroll.contentOffset.y = -80
+            scroll.currentLogical = scroll.currentLogicalOffset()
+            scroll.layoutSubviews()
+
+            var requests = 0
+            scroll.prepareVisibleRange = { _, _, _, _, _ in
+                requests += 1
+                return 0
+            }
+            XCTAssertTrue(scroll.scrollViewShouldScrollToTop(scroll))
+            scroll.beginHostBatchUpdate()
+            scroll.updateContentSize(width: 400, height: 31000, applyOffset: false)
+            scroll.endHostBatchUpdate(applyOffset: true)
+            scroll.layoutSubviews()
+
+            XCTAssertEqual(requests, 0)
+            XCTAssertEqual(scroll.contentOffset.y, reverse ? 920 : -80, accuracy: 0.001)
+            scroll.currentLogical = 200
+            scroll.applyCurrentLogicalOffset()
+            XCTAssertEqual(scroll.contentOffset.y, reverse ? 30200 : 120, accuracy: 0.001)
+        }
+    }
+
+    func testStatusBarTapWithinHalfPixelOfTopKeepsIdleRemapping() {
+        for reverse in [false, true] {
+            for pixelOffset in [0.25, 0.5, 0.75] {
+                let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+                scroll.updateContentSize(width: 400, height: 30000)
+                scroll.isReverse = reverse
+                scroll.layoutSubviews()
+
+                // Keep the offset pixel-aligned: UIKit can round assigned offsets.
+                // Fractional chrome insets put it a sub-pixel distance below top.
+                scroll.reportedInsets = UIEdgeInsets(
+                    top: 80 + pixelOffset / scroll.traitCollection.displayScale,
+                    left: 0, bottom: 0, right: 0)
+                scroll.contentOffset.y = -80
+                scroll.currentLogical = scroll.currentLogicalOffset()
+
+                var requests = 0
+                scroll.prepareVisibleRange = { _, _, _, _, _ in
+                    requests += 1
+                    return 0
+                }
+                XCTAssertTrue(scroll.scrollViewShouldScrollToTop(scroll))
+                scroll.layoutSubviews()
+
+                if pixelOffset <= 0.5 {
+                    XCTAssertEqual(requests, 0, "A resting offset within half a pixel must stay idle")
+                    scroll.reportedInsets.top = 80
+                    scroll.currentLogical = 200
+                    scroll.applyCurrentLogicalOffset()
+                    XCTAssertEqual(scroll.contentOffset.y, reverse ? 29200 : 120, accuracy: 0.001)
+                } else {
+                    XCTAssertEqual(requests, 1, "A vertical offset beyond the tolerance still admits status-top preparation")
+                }
+            }
+        }
+    }
+
+    func testStatusBarTapOnHorizontalListAtVerticalTopKeepsIdleRemapping() {
+        for reverse in [false, true] {
+            let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+            scroll.scrollDirection = 1
+            scroll.textDirection = 1
+            scroll.isReverse = reverse
+            scroll.reportedInsets = UIEdgeInsets(top: 80, left: 20, bottom: 0, right: 0)
+            scroll.updateContentSize(width: 30000, height: 600)
+            scroll.contentOffset = CGPoint(x: 12000, y: -80)
+            scroll.currentLogical = scroll.currentLogicalOffset()
+            scroll.layoutSubviews()
+
+            var requests = 0
+            scroll.prepareVisibleRange = { _, _, _, _, _ in
+                requests += 1
+                return 0
+            }
+            XCTAssertTrue(scroll.scrollViewShouldScrollToTop(scroll))
+            scroll.layoutSubviews()
+
+            XCTAssertEqual(requests, 0, "Sideways distance does not admit a vertical status-top animation")
+            scroll.currentLogical = 200
+            scroll.applyCurrentLogicalOffset()
+            XCTAssertEqual(scroll.contentOffset.x, reverse ? 29400 : 180, accuracy: 0.001)
+        }
+    }
+
+    func testTouchWithoutDragEndsStatusTopPreparationAndRestoresProtection() {
+        let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        scroll.updateContentSize(width: 400, height: 30000)
+        scroll.preparedScrollMin = 10000
+        scroll.preparedScrollMax = 20000
+        scroll.contentOffset.y = 24000
+        scroll.layoutSubviews()
+
+        var requests = 0
+        scroll.prepareVisibleRange = { _, _, _, _, _ in
+            requests += 1
+            return 0
+        }
+        XCTAssertTrue(scroll.scrollViewShouldScrollToTop(scroll))
+        scroll.contentOffset.y = 15000
+        scroll.layoutSubviews()
+        XCTAssertEqual(requests, 1)
+
+        scroll.offsetWrites = 0
+        scroll.touchesBegan([], with: nil)
+        scroll.layoutSubviews()
+        XCTAssertEqual(requests, 1)
+        XCTAssertEqual(scroll.offsetWrites, 0)
+        XCTAssertEqual(scroll.contentOffset.y, 15000)
+
+        scroll.contentOffset.y = 9000
+        scroll.scrollViewDidScroll(scroll)
+        XCTAssertEqual(scroll.contentOffset.y, 10000)
+        XCTAssertGreaterThan(scroll.offsetWrites, 0)
+        scroll.layoutSubviews()
+        XCTAssertEqual(requests, 1)
+    }
+
+    func testTouchInterruptsScrollToTopAndRestoresPreparedProtection() {
+        let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        scroll.updateContentSize(width: 400, height: 30000)
+        scroll.preparedScrollMin = 10000
+        scroll.preparedScrollMax = 20000
+        scroll.contentOffset.y = 24000
+        XCTAssertTrue(scroll.scrollViewShouldScrollToTop(scroll))
+        scroll.contentOffset.y = 15000
+        scroll.scrollViewDidScroll(scroll)
+        scroll.offsetWrites = 0
+        scroll.scrollViewWillBeginDragging(scroll)
+        XCTAssertEqual(scroll.offsetWrites, 0)
+        XCTAssertEqual(scroll.contentOffset.y, 15000)
+
+        scroll.contentOffset.y = 9000
+        scroll.scrollViewDidScroll(scroll)
+        XCTAssertEqual(scroll.contentOffset.y, 10000)
+        XCTAssertGreaterThan(scroll.offsetWrites, 0)
+    }
+
+    func testIdleBatchStillRemapsRetainedLogicalPosition() {
+        let scroll = InteractionScrollView(frame: .zero)
+        scroll.frame = CGRect(x: 0, y: 0, width: 400, height: 600)
+        scroll.updateContentSize(width: 400, height: 3000)
+        scroll.isReverse = true
+        scroll.currentLogical = 200
+        scroll.applyCurrentLogicalOffset()
+        XCTAssertEqual(scroll.contentOffset.y, 2200, accuracy: 0.001)
+
+        scroll.beginHostBatchUpdate()
+        scroll.updateContentSize(width: 400, height: 4000, applyOffset: false)
+        scroll.frame.size.height = 700
+        scroll.endHostBatchUpdate(applyOffset: true)
+        XCTAssertEqual(scroll.contentOffset.y, 3100, accuracy: 0.001)
+        XCTAssertEqual(scroll.currentLogical, 200, accuracy: 0.001)
+    }
+    #endif
 
     func testScrollingReverseAndRtlMapping() {
         NativelyIosHost.shared.reset()

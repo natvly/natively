@@ -1,0 +1,121 @@
+--- examples/counter/ios/RunnerTests/RunnerTests.swift
++++ examples/counter/ios/RunnerTests/RunnerTests.swift
+@@ -1,8 +1,26 @@
+ import Flutter
+ import UIKit
++import SwiftUI
+ import XCTest
+ import ObjectiveC.runtime
+ @testable import Runner
++
++
++@available(iOS 26.0, *)
++private struct ButtonComparisonReference: SwiftUI.View {
++  var body: some SwiftUI.View {
++    HStack(spacing: 24) {
++      Button("SwiftUI regular", systemImage: "square.and.arrow.down") {}
++        .labelStyle(.iconOnly).buttonBorderShape(.circle).buttonStyle(.glass)
++      Button("SwiftUI large", systemImage: "square.and.arrow.down") {}
++        .labelStyle(.iconOnly).buttonBorderShape(.circle).buttonStyle(.glass).controlSize(.large)
++      Button("SwiftUI tinted", systemImage: "square.and.arrow.down") {}
++        .labelStyle(.iconOnly).buttonBorderShape(.circle).buttonStyle(.glass(.regular.tint(.blue)))
++      Button("SwiftUI small", systemImage: "square.and.arrow.down") {}
++        .labelStyle(.iconOnly).buttonBorderShape(.circle).buttonStyle(.glass).controlSize(.small)
++    }.preferredColorScheme(.dark)
++  }
++}
+ 
+ private var sFlexEventNodeId: UInt64 = 0
+ private var sFlexEventType: String = ""
+@@ -272,6 +290,91 @@
+ }
+ 
+ final class RunnerTests: XCTestCase {
++
++  @MainActor
++  func testButtonControlledComparison() throws {
++    guard #available(iOS 26.0, *) else { throw XCTSkip("Liquid Glass comparison") }
++    let host = NativelyIosHost.shared
++    let deadline = Date().addingTimeInterval(30)
++    while !host.registry.values.contains(where: { ($0 as? UIButton)?.accessibilityLabel == "Standard icon" && $0.window != nil }), Date() < deadline {
++      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
++    }
++    let native = try XCTUnwrap(host.registry.values.compactMap { $0 as? UIButton }.first { $0.accessibilityLabel == "Standard icon" && $0.window != nil })
++    let window = try XCTUnwrap(native.window)
++    let root = try XCTUnwrap(window.rootViewController)
++    let reference = UIHostingController(rootView: ButtonComparisonReference())
++    reference.overrideUserInterfaceStyle = .dark
++    root.addChild(reference)
++    reference.view.frame = CGRect(x: 0, y: 570, width: window.bounds.width, height: 100)
++    reference.view.backgroundColor = .black
++    root.view.addSubview(reference.view)
++    reference.didMove(toParent: root)
++    let panel = UIView(frame: CGRect(x: 0, y: 685, width: window.bounds.width, height: 100))
++    panel.backgroundColor = .black
++    panel.overrideUserInterfaceStyle = .dark
++    root.view.addSubview(panel)
++    var controls: [UIButton] = host.registry.values.compactMap { $0 as? UIButton }.filter { ["Standard icon", "Filled icon", "Tonal icon", "Outlined icon"].contains($0.accessibilityLabel ?? "") && $0.window != nil }
++    for (index, size) in [UIButton.Configuration.Size.small, .medium, .large].enumerated() {
++      var configuration = UIButton.Configuration.glass()
++      configuration.image = UIImage(systemName: "square.and.arrow.down")
++      configuration.cornerStyle = .capsule
++      configuration.buttonSize = size
++      let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in print("REFERENCE_ACTION \(index)") })
++      button.accessibilityLabel = "UIKit \(index)"
++      let fit = button.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
++      button.frame = CGRect(x: CGFloat(40 + index * 110), y: 20, width: fit.width, height: fit.height)
++      panel.addSubview(button)
++      controls.append(button)
++    }
++    defer {
++      reference.willMove(toParent: nil)
++      reference.view.removeFromSuperview()
++      reference.removeFromParent()
++      panel.removeFromSuperview()
++    }
++    for button in controls {
++      print("BUTTON_GEOMETRY \(button.accessibilityLabel ?? "") bounds=\(button.bounds) intrinsic=\(button.intrinsicContentSize) fit=\(button.sizeThatFits(.zero)) configSize=\(String(describing: button.configuration?.buttonSize))")
++      var ancestor: UIView? = button
++      while let view = ancestor {
++        print("BUTTON_ANCESTOR \(button.accessibilityLabel ?? "") \(type(of: view)) clips=\(view.clipsToBounds) frame=\(view.frame)")
++        ancestor = view.superview
++      }
++    }
++    let selector = NSSelectorFromString("setConfiguration:")
++    let method = class_getInstanceMethod(UIButton.self, selector)!
++    let original = method_getImplementation(method)
++    let setter = unsafeBitCast(original, to: (@convention(c) (UIButton, Selector, NSObject?) -> Void).self)
++    let block: @convention(block) (UIButton, NSObject?) -> Void = { button, config in
++      if button.window != nil {
++        print("BUTTON_CONFIG_WRITE t=\(CACurrentMediaTime()) name=\(button.accessibilityLabel ?? "") held=\(button.isHighlighted)")
++      }
++      setter(button, selector, config)
++    }
++    let replacement = imp_implementationWithBlock(block)
++    method_setImplementation(method, replacement)
++    defer { method_setImplementation(method, original); imp_removeBlock(replacement) }
++    var trace: [[String: Any]] = []
++    let start = CACurrentMediaTime()
++    let observer = NativeSequenceFrameObserver()
++    observer.onFrame = {
++      for button in controls {
++        let frame = button.convert(button.bounds, to: window)
++        let presentation = button.layer.presentation()
++        trace.append(["t": CACurrentMediaTime() - start, "name": button.accessibilityLabel ?? "", "highlighted": button.isHighlighted,
++          "frame": NSCoder.string(for: frame), "image": NSCoder.string(for: button.imageView?.image?.size ?? .zero),
++          "presentation": NSCoder.string(for: presentation?.frame ?? .zero), "animations": button.layer.animationKeys() ?? [],
++          "config": button.configuration?.hashValue ?? 0])
++      }
++    }
++    observer.start()
++    print("BUTTON_COMPARISON_READY")
++    RunLoop.main.run(until: Date().addingTimeInterval(65))
++    observer.stop()
++    let directory = URL(fileURLWithPath: "/tmp/natively-button-comparison")
++    try JSONSerialization.data(withJSONObject: trace).write(to: directory.appendingPathComponent("frames.json"))
++    print("BUTTON_COMPARISON_FINISHED")
++  }
++
+   @MainActor
+   func testManagedAppBarPublicInspection() throws {
+     let host = NativelyIosHost.shared

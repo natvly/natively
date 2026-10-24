@@ -1,0 +1,12 @@
+== after at-rest correction: next stop
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Visible native target exists: Dismiss sheet
+java.lang.AssertionError: Visible native target exists: Dismiss sheet
+== manual sheet hierarchy (uiautomator dump, 3 s after Open sheet)
+Icon sheet [39,1212][201,1259]
+Icon sheet [39,1343][2037,1411]
+Taps: 0 / long: 0 / callback: 0 [39,1411][2037,1452]
+Rebuilds: 0 [39,1453][2037,1494]
+Reorder actions [39,1697][2037,1814]
+Replace callback [39,1814][2037,1931]
+Rebuild parent [39,1931][2037,2048]
+Toggle selection [39,2048][2037,2152]

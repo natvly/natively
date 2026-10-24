@@ -1,0 +1,33 @@
+Production comparator diagnostic/failed-attempt excerpt. Filter: RANGE_READY/BEGIN/END, test result and complete short Instruments status; full paths below.
+
+/tmp/adr43-final-measurements/production-native-device-fast
+2026-10-24 09:13:28.578240+0100 ControlTests-Runner[51230:7128033] RANGE_READY workload=fast table=0 time=1792829608.577987
+2026-10-24 09:13:48.969295+0100 ControlTests-Runner[51230:7128033] RANGE_BEGIN time=1792829628.969288
+2026-10-24 09:14:13.409895+0100 ControlTests-Runner[51230:7128033] RANGE_END time=1792829653.409530
+** TEST EXECUTE SUCCEEDED **
+Starting recording with the Animation Hitches template. Attaching to: Counter (51232). Time limit: 38.0 s
+Ctrl-C to stop the recording
+Reached specified time limit, ending recording...
+Recording completed. Saving output file...
+Output file saved as: hitches.trace
+
+/tmp/adr43-final-measurements/production-clean-device-fast
+2026-10-24 09:15:05.817828+0100 ControlTests-Runner[51309:7130352] RANGE_READY workload=fast table=0 time=1792829705.817794
+2026-10-24 09:15:25.822827+0100 ControlTests-Runner[51309:7130352] RANGE_BEGIN time=1792829725.822787
+2026-10-24 09:15:50.254938+0100 ControlTests-Runner[51309:7130352] RANGE_END time=1792829750.254897
+** TEST EXECUTE SUCCEEDED **
+Cannot find process for provided pid: 51310
+
+/tmp/adr43-final-measurements/production-final-device-fast
+2026-10-24 09:16:07.751393+0100 ControlTests-Runner[51323:7131443] RANGE_READY workload=fast table=0 time=1792829767.751335
+2026-10-24 09:16:27.757794+0100 ControlTests-Runner[51323:7131443] RANGE_BEGIN time=1792829787.757757
+2026-10-24 09:16:52.184399+0100 ControlTests-Runner[51323:7131443] RANGE_END time=1792829812.184354
+** TEST EXECUTE SUCCEEDED **
+Cannot find process for provided pid: 51326
+
+/tmp/adr43-final-measurements/production-name-device-fast
+2026-10-24 09:17:03.418001+0100 ControlTests-Runner[51331:7132484] RANGE_READY workload=fast table=0 time=1792829823.417953
+2026-10-24 09:17:23.423087+0100 ControlTests-Runner[51331:7132484] RANGE_BEGIN time=1792829843.423051
+2026-10-24 09:17:47.855674+0100 ControlTests-Runner[51331:7132484] RANGE_END time=1792829867.855631
+** TEST EXECUTE SUCCEEDED **
+Cannot find process matching name: Counter

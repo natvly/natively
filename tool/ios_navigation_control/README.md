@@ -69,3 +69,14 @@ profile or release performance requires a real device and must be labelled
 separately. The control has a visible UIKit navigation bar, so it is a timing
 reference rather than a geometry-identical substitute for Natively's
 no-chrome route.
+
+
+## Sheet-owned AppBar regression
+
+Run Counter with `lib/app_bar_sheet_main.dart`, then select
+`ControlTests/ControlTests/testNativelySheetAppBar` on the same simulator. This
+fixture keeps the user-edited `icon_button.dart` untouched. The driver opens the
+sheet, checks its own bar and SafeArea body, expands its detent with a drag,
+closes through its action, reopens and swipe-dismisses, then opens/closes again.
+The scene-hosted `RunnerTests` sheet-chrome methods independently inspect native
+identity, safe areas, detents, release and failed-preparation restoration.

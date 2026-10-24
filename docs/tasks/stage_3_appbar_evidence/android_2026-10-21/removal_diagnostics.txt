@@ -1,0 +1,14 @@
+== diag8 (state-only diagnostics)
+DIAGREMOVE before t=2741289 remove=Rect(39, 1589 - 2037, 1706) pressed=false bar=Rect(0, 136 - 2076, 273) same=true barId=141566191 toolbars=[141566191 shown=true items=[Check action, Back action, Save action]]
+DIAGREMOVE inject t=2741290 at=(1038.0, 1647.5)
+DIAGREMOVE after-tap t=2741691 remove=Rect(39, 1584 - 2037, 1701) pressed=false bar=Rect(0, 136 - 2076, 273) same=true barId=141566191 toolbars=[141566191 shown=true items=[Check action, Back action, Save action]]
+DIAGREMOVE failed t=2756709 remove=Rect(39, 1584 - 2037, 1701) pressed=false bar=Rect(0, 136 - 2076, 273) same=true barId=141566191 toolbars=[141566191 shown=true items=[Check action, Back action, Save action]]
+dart toggle lines: 0
+== diag9 (scroll sampling at injected DOWN/UP)
+DIAGREMOVE cancel-up t=2814887 remove=Rect(39, 1590 - 2037, 1707)
+DIAGREMOVE counter-ok t=2814890 remove=Rect(39, 1590 - 2037, 1707)
+DIAGREMOVE before t=2814890 remove=Rect(39, 1590 - 2037, 1707) pressed=false bar=Rect(0, 136 - 2076, 273) same=true barId=40226512 toolbars=[40226512 shown=true items=[Check action, Back action, Save action]]
+DIAGREMOVE inject-down t=2814894 rect=Rect(39, 1590 - 2037, 1707) scrollers=[NativelyScrollView y=129]
+DIAGREMOVE inject-up t=2814970 rect=Rect(39, 1585 - 2037, 1702) scrollers=[NativelyScrollView y=134]
+DIAGREMOVE after-tap t=2815287 remove=Rect(39, 1585 - 2037, 1702) pressed=false bar=Rect(0, 136 - 2076, 273) same=true barId=40226512 toolbars=[40226512 shown=true items=[Check action, Back action, Save action]]
+DIAGREMOVE failed t=2830302 remove=Rect(39, 1585 - 2037, 1702) pressed=false bar=Rect(0, 136 - 2076, 273) same=true barId=40226512 toolbars=[40226512 shown=true items=[Check action, Back action, Save action]]

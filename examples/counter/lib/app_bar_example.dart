@@ -43,34 +43,63 @@ class _NotesPage extends StatefulWidget {
 }
 
 class _NotesPageState extends State<_NotesPage> {
-  bool _savedOnly = false;
+  String _lastAction = 'Tap Add, Edit or Share to test the toolbar callbacks.';
+  int _actionCount = 0;
+
+  void _recordAction(String action) {
+    setState(() {
+      _actionCount += 1;
+      _lastAction = '$action tapped — callback $_actionCount';
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final notes = _notes.where((note) => !_savedOnly || note.saved);
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Notes'),
+        ios: const IOSAppBarStyle(
+          actionGroups: [
+            IOSBarActionGroup([ValueKey('add')]),
+            IOSBarActionGroup([ValueKey('edit'), ValueKey('share')]),
+          ],
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.save),
-            tooltip: _savedOnly ? 'Show all notes' : 'Show saved notes',
-            isSelected: _savedOnly,
-            onPressed: () => setState(() => _savedOnly = !_savedOnly),
+            key: const ValueKey('add'),
+            icon: const Icon.adaptive(
+              material: Icons.add,
+              sfSymbol: SFSymbols.plus,
+            ),
+            ios: const IOSBarItemStyle.standalone(),
+            tooltip: 'Add',
+            onPressed: () => _recordAction('Add'),
           ),
           IconButton(
-            icon: const Icon(Icons.check),
-            tooltip: 'Open packing checklist',
-            onPressed: () => Navigator.of(context).pushPath('/note/packing'),
+            key: const ValueKey('edit'),
+            icon: const Icon.adaptive(
+              material: Icons.edit,
+              sfSymbol: SFSymbols.pencil,
+            ),
+            tooltip: 'Edit',
+            onPressed: () => _recordAction('Edit'),
+          ),
+          IconButton(
+            key: const ValueKey('share'),
+            icon: const Icon.adaptive(
+              material: Icons.share,
+              sfSymbol: SFSymbols.squareAndArrowUp,
+            ),
+            tooltip: 'Share',
+            onPressed: () => _recordAction('Share'),
           ),
         ],
       ),
       body: ListView(
         children: [
-          _NotebookHeading(savedOnly: _savedOnly),
+          _NotebookHeading(lastAction: _lastAction),
 
-          for (final note in notes)
+          for (final note in _notes)
             _NoteRow(key: ValueKey(note.id), note: note),
         ],
       ),
@@ -79,9 +108,9 @@ class _NotesPageState extends State<_NotesPage> {
 }
 
 class _NotebookHeading extends StatelessWidget {
-  const _NotebookHeading({required this.savedOnly});
+  const _NotebookHeading({required this.lastAction});
 
-  final bool savedOnly;
+  final String lastAction;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -89,12 +118,14 @@ class _NotebookHeading extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          savedOnly ? 'Saved for later' : 'Your notebook',
-          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+        const Text(
+          'Your notebook',
+          style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         const Text('Ideas, plans and things worth keeping.'),
+        const SizedBox(height: 8),
+        Text(lastAction),
         const SizedBox(height: 24),
       ],
     ),

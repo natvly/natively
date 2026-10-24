@@ -1,0 +1,11 @@
+Baseline SHA256 comparison: []
+Git status byte-identical: True
+
+Final comparison after documentation:
+Changed baseline files: ['docs/adr/0040-sheet-navigation-containment-and-recovery.md', 'docs/tasks/stage_2_native_app_bar_api_preimplementation.md']
+New existing files confined to evidence directory: 16
+Git status added entries: []
+Removed entries: []
+XCTestDevices clones found/deleted: []
+Restored uninstrumented build-for-testing succeeded; app reinstalled on designated simulator.
+Build result evidence: restored-build.excerpt.log (invocation and TEST BUILD SUCCEEDED; not test execution).

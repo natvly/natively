@@ -276,3 +276,59 @@ fixed. Restore semantic UIKit colours and current Android ColorStateList, withou
 resetting font metrics, active interaction state or compatible platform objects.
 The exact mappings/versions and linear-scaling limitations are specified in the
 [approved Phase 15A record](tasks/phase_15a_theme_foundation_preimplementation.md).
+
+## AppBar large-title mapping — ADR-0042 stage 1
+
+UIKit's existing navigation controller enables large titles and each route
+selects `.always` (medium/large) or `.never` (standard). Sheet controllers use
+the same mapping. Native title appearance and content-scroll association own
+collapse; no scroll offset replay or custom title positioning is introduced.
+On iOS 17+ an expanded route's direction is applied at its navigation-controller
+trait boundary because UIKit can place the expanded title in the content scroll
+view. Standard routes remove that override and retain their existing semantic
+behavior. Runtime evidence covers iOS 26.4 and 27.0, not older versions.
+
+Android retains one Toolbar and its MenuItems inside a native AppBar leaf.
+Expanded mode wraps it in MDC 1.13's medium/large CollapsingToolbarLayout style,
+with MDC's compact 64 dp action row. Dart supplies the complete fixed 112/152 dp
+slot. Body scroll never collapses it. Standard mode removes the expanded wrapper
+and uses the existing Toolbar behavior. No CoordinatorLayout or nested-scroll
+body ownership is admitted.
+
+### Active iOS scroll mapping (2026-10-24)
+
+During tracking, dragging, or deceleration, UIKit owns the physical scroll
+position and adjusted content insets, including large-title collapse/expansion.
+A host geometry or prepared-window batch reads the current physical position
+and derives its logical position; it must not replay the previously stored
+logical position through the new insets. This applies to vertical, reverse,
+and horizontal/RTL mappings. When idle, content/viewport changes still remap
+the retained logical position. Explicit scroll commands and ADR-0018's
+prepared-window touch protection retain their existing contracts.
+
+During the ADR-0018 status-bar scroll-to-top interaction, the same native-position
+ownership also applies without tracking/dragging/deceleration. The exception
+starts at `scrollViewShouldScrollToTop` only when the physical position is below
+the adjusted physical top (also for reversed lists). It ends at any content
+`touchesBegan`, `scrollViewDidScrollToTop`, `scrollViewWillBeginDragging`, or
+cleanup/reset. A tap at the top must not borrow this lifetime. Prepared clamping and pending
+prepared-offset release do not write during it. Ending discards old pending
+offsets and adopts UIKit's settlement. Ordinary coalesced preparation continues;
+transient unprepared rows are admitted only during this animation, and settled
+content must be complete. Touch prepared-window protection is unchanged.
+
+
+### Status-bar visible-range preparation (ADR-0043)
+
+Optional lazy-range capability v1 adds synchronous content preparation from the
+scroll view's layout pass during the existing status-top lifetime only. The host
+passes current physical bounds, including the area behind translucent chrome,
+mapped to the existing logical axis. It never writes the offset or changes cache
+retention. Registration is platform-thread-only and viewport closures are weak.
+
+An idle, live Dart session may commit and acknowledge the confined visible range
+through the existing mutation pipeline. Unsafe, failed or unavailable requests
+retain the existing asynchronous path and transient-unprepared-row exception;
+they are not readiness. UIKit remains owner of animation, insets and settlement.
+Touch drag/fling protection and active-gesture mapping remain unchanged. Runtime
+integration evidence is iOS 26.4 and 27.0 only; release performance is still open.

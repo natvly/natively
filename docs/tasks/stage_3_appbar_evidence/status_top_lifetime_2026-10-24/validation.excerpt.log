@@ -1,0 +1,41 @@
+Excerpt: test failures, selected lifetime cases and final suite totals only; compiler/build chatter omitted.
+
+SOURCE before-fix.log
+Test Case '-[NativelyIosTests.NativelyIosTests testStatusBarTapAtPhysicalTopDoesNotBorrowPreparationOrDisableIdleRemapping]' started.
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:2746: error: -[NativelyIosTests.NativelyIosTests testStatusBarTapAtPhysicalTopDoesNotBorrowPreparationOrDisableIdleRemapping] : XCTAssertEqual failed: ("1") is not equal to ("0")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:2750: error: -[NativelyIosTests.NativelyIosTests testStatusBarTapAtPhysicalTopDoesNotBorrowPreparationOrDisableIdleRemapping] : XCTAssertEqualWithAccuracy failed: ("-80.0") is not equal to ("120.0") +/- ("0.001")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:2746: error: -[NativelyIosTests.NativelyIosTests testStatusBarTapAtPhysicalTopDoesNotBorrowPreparationOrDisableIdleRemapping] : XCTAssertEqual failed: ("1") is not equal to ("0")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:2747: error: -[NativelyIosTests.NativelyIosTests testStatusBarTapAtPhysicalTopDoesNotBorrowPreparationOrDisableIdleRemapping] : XCTAssertEqualWithAccuracy failed: ("-80.0") is not equal to ("920.0") +/- ("0.001")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:2750: error: -[NativelyIosTests.NativelyIosTests testStatusBarTapAtPhysicalTopDoesNotBorrowPreparationOrDisableIdleRemapping] : XCTAssertEqualWithAccuracy failed: ("-80.0") is not equal to ("30200.0") +/- ("0.001")
+Test Case '-[NativelyIosTests.NativelyIosTests testStatusBarTapAtPhysicalTopDoesNotBorrowPreparationOrDisableIdleRemapping]' failed (0.510 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testTouchWithoutDragEndsStatusTopPreparationAndRestoresProtection]' started.
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:2775: error: -[NativelyIosTests.NativelyIosTests testTouchWithoutDragEndsStatusTopPreparationAndRestoresProtection] : XCTAssertEqual failed: ("2") is not equal to ("1")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:2781: error: -[NativelyIosTests.NativelyIosTests testTouchWithoutDragEndsStatusTopPreparationAndRestoresProtection] : XCTAssertEqual failed: ("9000.0") is not equal to ("10000.0")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:2782: error: -[NativelyIosTests.NativelyIosTests testTouchWithoutDragEndsStatusTopPreparationAndRestoresProtection] : XCTAssertGreaterThan failed: ("0") is not greater than ("0")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:2784: error: -[NativelyIosTests.NativelyIosTests testTouchWithoutDragEndsStatusTopPreparationAndRestoresProtection] : XCTAssertEqual failed: ("3") is not equal to ("1")
+Test Case '-[NativelyIosTests.NativelyIosTests testTouchWithoutDragEndsStatusTopPreparationAndRestoresProtection]' failed (0.004 seconds).
+	 Executed 2 tests, with 9 failures (0 unexpected) in 0.515 (0.516) seconds
+	 Executed 2 tests, with 9 failures (0 unexpected) in 0.515 (0.516) seconds
+	 Executed 2 tests, with 9 failures (0 unexpected) in 0.515 (0.521) seconds
+
+SOURCE native-27.log
+Test Case '-[NativelyIosTests.NativelyIosTests testStatusBarTapAtPhysicalTopDoesNotBorrowPreparationOrDisableIdleRemapping]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testStatusBarTapAtPhysicalTopDoesNotBorrowPreparationOrDisableIdleRemapping]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testTouchInterruptsScrollToTopAndRestoresPreparedProtection]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testTouchInterruptsScrollToTopAndRestoresPreparedProtection]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testTouchWithoutDragEndsStatusTopPreparationAndRestoresProtection]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testTouchWithoutDragEndsStatusTopPreparationAndRestoresProtection]' passed (0.001 seconds).
+	 Executed 151 tests, with 1 test skipped and 0 failures (0 unexpected) in 22.445 (22.511) seconds
+	 Executed 151 tests, with 1 test skipped and 0 failures (0 unexpected) in 22.445 (22.514) seconds
+** TEST SUCCEEDED **
+
+SOURCE native-264.log
+Test Case '-[NativelyIosTests.NativelyIosTests testStatusBarTapAtPhysicalTopDoesNotBorrowPreparationOrDisableIdleRemapping]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testStatusBarTapAtPhysicalTopDoesNotBorrowPreparationOrDisableIdleRemapping]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testTouchInterruptsScrollToTopAndRestoresPreparedProtection]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testTouchInterruptsScrollToTopAndRestoresPreparedProtection]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testTouchWithoutDragEndsStatusTopPreparationAndRestoresProtection]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testTouchWithoutDragEndsStatusTopPreparationAndRestoresProtection]' passed (0.001 seconds).
+	 Executed 151 tests, with 1 test skipped and 0 failures (0 unexpected) in 19.687 (19.743) seconds
+	 Executed 151 tests, with 1 test skipped and 0 failures (0 unexpected) in 19.687 (19.744) seconds
+** TEST SUCCEEDED **

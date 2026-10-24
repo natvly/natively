@@ -6,9 +6,19 @@ class NavigationActivity extends InheritedWidget {
   const NavigationActivity({
     required this.active,
     this.nativeActionEligible,
+    this.pageCanPop = false,
     required super.child,
   });
   final bool active;
+
+  /// Page-stack position only; a presented sheet is not an implied up target.
+  final bool pageCanPop;
+
+  static bool canImplyPageBack(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<NavigationActivity>()
+          ?.pageCanPop ??
+      false;
 
   /// Reads current route ownership at event delivery, including the interval
   /// before a committed transition has rebuilt the mounted widget tree.
@@ -29,5 +39,5 @@ class NavigationActivity extends InheritedWidget {
 
   @override
   bool updateShouldNotify(NavigationActivity oldWidget) =>
-      active != oldWidget.active;
+      active != oldWidget.active || pageCanPop != oldWidget.pageCanPop;
 }

@@ -337,8 +337,43 @@ adds optional `natively_<platform>_content_button_measurement_abi_version`
 (5, mappingVersion 3), for whole native title/icon fitting and packaged-font
 context identity. Its exact request tables, independent goldens and bounded
 response rules are authoritative; it has no composed-content/chrome query.
-Capability lookup prefers 5 → 4 → 3. Missing v5 rejects rich/icon requests rather
-than losing content, while preserving legacy operations.
+[ADR-0038](adr/0038-adaptive-native-icons.md) (experimental) adds
+`content_button_measurement_abi_version` 6 (mappingVersion 4), advertised by
+the iOS host only; Android stays at 5. v6 keeps the v5 button record layout and admits icon
+resource kind 3 (system symbol). For kind 3:
+
+- the R-byte resource-name field carries the direction-resolved SF Symbol name;
+- the u16 weight field carries the symbol weight (100–900, in steps of 100);
+- the selector is empty, and the scalar and mirror are zero;
+- a v5 request with kind 3, or any malformed kind-3 record, is rejected (-103)
+  before mutation;
+- the iOS host rejects icon kind 1 (an icon-font glyph) in v5 and v6 requests,
+  in `buttonIconTag`, and as the leaf's `fontGlyph` property, because iOS
+  renders SF Symbols only. Android keeps kind 1.
+
+NATM/NATR v6 also admits standalone symbol **record kind 2**, distinct from
+icon resource kind 2. Its exact request/result schema is defined in
+[ADR-0038](adr/0038-adaptive-native-icons.md#standalone-symbol-measurement-record-owner-approved-amendment).
+UIKit returns the configured image's natural point bounds; Dart applies parent
+constraints. Requests carry context identity, resolved symbol name, point size
+and weight. Invalid or unavailable resources fail explicitly; no square
+fallback is permitted. Android retains v5 and never receives this record.
+
+Mutations carry the same resource through `systemSymbol` (`Icon` leaf, JSON
+`[name, pointSize, weight]`) and `buttonIconSymbol` (with `buttonIconTag` 3). An
+unavailable name is rejected; there is no fallback.
+
+The iOS host advertises v10 (mappingVersion 8); v7 introduced mappingVersion 5. v7 retains the v6 framing
+and adds icon resource kind 4 for a system symbol whose point size is chosen
+by the native control. Its symbol name and weight use the kind-3 fields;
+iconSize must be zero, scalar/mirror remain zero and the selector is empty.
+This is distinct from kind 2 (an empty icon). v6 rejects kind 4. Standalone
+record kind 2 remains available in v7 with mappingVersion 5 and unchanged
+explicit point-size semantics. Android continues to advertise v5.
+
+Capability lookup uses min(content host version, 10) for content hosts, then styled v4 or base v3. Missing v5 rejects rich/icon requests rather
+than losing content, while preserving legacy operations. Missing v6 rejects
+system-symbol requests.
 Text continues to use the v1/v2 formats below. Mutation ABI v5, root NATE v3
 (192 bytes) and route NATE v2 (176 bytes) are unchanged.
 
@@ -654,3 +689,160 @@ approved enum/bit values and canonical unavailable encodings are valid.
 
 This root amendment does not change mutation v5. Route metrics still contain
 exactly 176-byte NATE v2; route encoders/decoders and golden bytes stay unchanged.
+
+### Independent iOS control size (measurement v8)
+
+ADR-0038 adds `buttonIOSControlSize` for configured IconButtons. In the
+configured-button record, the first reserved byte following brightness is
+0 (native default), 1 (mini), 2 (small), 3 (medium), or 4 (large). The other
+two reserved bytes remain zero. Nonzero values require platform 1, family 2,
+mappingVersion 6, and measurement v8. Older records retain zero reserved bytes.
+Record length is unchanged. The field participates in measurement cache identity.
+
+The canonical mutation property is emitted only for explicit iOS selections;
+removal restores UIKit's default. Android retains v5 and identical Material
+measurement/configuration inputs. AppBar items reject this control-owned option.
+Symbol point size and weight retain their independent fields and meaning.
+
+### Native iOS button styling (measurement v9)
+
+ADR-0038 extends configured IconButton metrics to mappingVersion 7. The three
+bytes after brightness are now control size, appearance, corner style. Appearance
+0 preserves the constructor profile; 1–12 are plain, gray, tinted, filled,
+borderless, bordered, borderedTinted, borderedProminent, glass, prominentGlass,
+clearGlass, prominentClearGlass. Corner 0 preserves the factory default; 1–6 are
+fixed, dynamic, small, medium, large, capsule. Nonzero appearance/corner requires
+iOS family 2 and v9. v8 still requires the last two bytes zero. Record lengths and
+older-version interpretation remain unchanged. All three fields enter metric
+request equality/hash identity. Android remains v5/mapping 3.
+
+Canonical additions are `buttonIOSNativeStyle` (bool), `buttonIOSAppearance` and
+`buttonIOSCornerStyle` (integers), and `buttonIOS{Foreground,Background}` followed
+by `Disabled`, `Highlighted`, `Selected` or `Focused` (colors). They require
+family 2 and mapping 7. Existing padding, icon weight, background/foreground,
+border and radius properties retain their types. State colors resolve in UIKit's
+configuration update handler; no Dart press feedback mechanism is introduced.
+Appearance/corner are shared fitting/rendering inputs. Colors, stroke and radius
+are render-only inputs, independently checked not to alter fitting. Explicit
+glass appearances fail below iOS 26; omitted appearance retains the existing
+version-adaptive constructor behavior. AppBar's property subset is unchanged.
+
+### iOS AppBar group properties (ADR-0038, 23 October 2026)
+
+The existing SET_PROPERTY scalar vocabulary adds:
+- AppBar `appBarIOSActionGroups`: canonical comma-separated positive decimal
+  lengths in Dart reading order. Empty string is valid only with zero actions.
+  Sum must equal the final trailing AppBar child count, excluding `appBarLeadingId`; null restores automatic grouping.
+- AppBarIconButton `buttonIOSBarSharesBackground`: bool; null restores true.
+- AppBarIconButton `buttonIOSBarProminent`: bool; true selects `.prominent`;
+  false/null restores `.plain` on the retained item. Tint selects the prominent
+  fill and UIKit chooses glyph contrast.
+
+These non-null properties require iOS 26+. Phase A rejects malformed lengths,
+wrong types, unsupported OS versions and false sharing or true prominence inside multi-item groups
+before touching UIKit. Separators are host configuration, not nodes. Items retain
+IDs and callbacks and receive no frames. UIKit rightBarButtonItems order is the
+reverse of Dart reading order, including inserted zero-width separators. No
+mutation framing or measurement ABI changes. Older native builds reject unknown
+properties; rebuild the host when adopting these extensions. Android receives
+none of these properties and its native host is unchanged.
+
+### Numeric OS context (measurement v10, ADR-0038)
+
+The iOS content ABI ceiling and its derived mapping ceiling (`version - 2`)
+share one host definition. Configured mutation properties admit mappings 1
+through that ceiling; icon configurations require at least mapping 3. Feature
+minimums remain cumulative (control size: 6; expanded native style: 7). Wire
+records must match their envelope mapping and cannot exceed the advertised ABI.
+Hosted AppBar items use their separate resource-property contract, without a
+`buttonMappingVersion` property.
+
+The iOS content-measurement export advertises 10, mappingVersion 8. NATM/NATR
+v10 retains v9 request, button-fit and standalone-symbol layouts. Only the
+successful kind-0 context response grows: immediately after resourceIdentity's
+string16 bytes, append `osMajorVersion:u32`, `osMinorVersion:u32`,
+`osPatchVersion:u32`, little-endian. Major must be positive; minor and patch
+may be zero. All three fields are mandatory in v10. The envelope and record
+lengths include these 12 bytes; maximum context-response capacity is 131138
+bytes (68 plus two maximum-length string16 payloads).
+
+UIKit reads `ProcessInfo.operatingSystemVersion` directly. The resource identity
+is opaque and is never parsed for platform availability. v3–v9 responses keep
+their original layout and decode with absent numeric fields. Explicit iOS 26
+grouping/sharing and glass requests fail actionably before transport when those
+fields are absent; they do not infer availability from resource text. Android
+continues to advertise v5 and its output is unchanged. Base measurement ABI v3,
+text records and mutation ABI are unchanged.
+
+### AppBar leading slot (ADR-0041, 23 October 2026)
+
+Existing scalar SET_PROPERTY vocabulary:
+- `appBarLeadingId`: positive integer identifying a direct AppBarIconButton child
+  in the final validated tree; null clears the slot. Both hosts validate before
+  mutation. The item is excluded from trailing menu order and actionGroups.
+- `appBarAutomaticallyImplyLeading`: iOS boolean; null defaults true. UIKit
+  receives `hidesBackButton = !value`, with custom left items replacing back.
+- `appBarImpliedUp`: Android boolean; null defaults false. Dart resolves page-only
+  eligibility; the native Toolbar uses its themed navigation indicator.
+
+Android AppBar admits the existing `onPressed` event for implied up; explicit
+leading uses the item's event. Clearing/replacing slots retains compatible native
+items and trailing identities. Leading is intrinsically a singleton for iOS
+bar-item styling. No opcode, record framing, measurement version, or navigation
+command changes. Older hosts reject the new metadata; rebuild native hosts.
+
+### AppBar title size (ADR-0042 stage 1)
+
+The existing typed property transport admits `appBarTitleSize` on AppBar:
+integer 0 = standard, 1 = medium, 2 = large; null restores standard. Values
+outside 0...2 or non-integer values reject the batch before mutation. This
+extends the AppBar property contract, not the wire record or measurement ABI.
+
+On iOS 1/2 select UINavigationItem.largeTitleDisplayMode.always and 0 selects
+never. On Android 1/2 select native MDC medium/large presentation in the fixed
+Dart slot; 0 retains standard. `AndroidAppBarStyle.collapsingSize` validates
+against titleSize in Dart and does not add a second property or enable collapse.
+The iOS tuning and valid foreign-platform styles likewise emit no extra tags.
+
+
+## Optional iOS lazy-range preparation v1 (ADR-0043)
+
+This capability is separate from mutation and measurement versions, which are
+unchanged. Bootstrap negotiates exact version 1; absent exports or another version
+leave asynchronous preparation active and produce a diagnostic.
+
+```c
+uint32_t natively_ios_lazy_range_preparation_abi_version(void);
+typedef int32_t (*NativelyLazyRangePreparer)(
+    int64_t viewport_node_id, double logical_offset,
+    double viewport_width, double viewport_height,
+    double required_start, double required_end);
+void natively_ios_set_lazy_range_preparer(NativelyLazyRangePreparer callback);
+```
+
+All values are scalars borrowed for the synchronous call; geometry must be finite,
+dimensions positive and consistent with established Dart layout. The required
+interval follows UIKit's physical viewport, including content behind translucent
+chrome, mapped into the viewport's existing logical axis (including reverse).
+There is no retained pointer, buffer, request queue or readiness lease.
+
+Results: 0 Complete (requested visible rows committed and acknowledged); 1 busy
+or recursive; 2 unresolved build/native-commit failure; 3 closed/absent viewport
+or teardown; 4 invalid/changed constraints; 5 unrelated work or scope escape;
+6 admitted work failed. Values 1–5 mean Not admitted. Unknown values never mean
+readiness. Failed/Not admitted preserve ADR-0018's status-top asynchronous path
+and transient-unprepared-row exception without offset writes.
+
+Only the platform/isolate thread may invoke it. Production calls originate from
+NativelyScrollView layout during the existing status-bar scroll-to-top lifetime,
+outside native mutation application. Touch drags/flings do not use it. The engine
+must be idle, live and free of unresolved failure, and all work must remain within
+the established viewport subtree. Structural layout and canonical mutations are
+shared with the ordinary pipeline; synchronous native acknowledgement is required.
+An asynchronous development consumer cannot report Complete.
+
+Null unregisters the callback. Shutdown unregisters before freeing the isolate-local
+callable and before host reset. Native viewport closures use weak references and
+are removed on teardown. ScrollController/application event delivery is deferred;
+commit-generated events wait for the ordinary drain. No borrowed native pointers
+survive the call.

@@ -1,0 +1,16 @@
+# Excerpt: test cases, gesture operations, Item 0 assertions and final test result.
+Test Case '-[ControlTests.ControlTests testRangeOnlyProbe]' started.
+    t =     2.56s Swipe up ScrollView (First Match)
+    t =     6.05s Swipe up ScrollView at {{0.0, 0.0}, {430.0, 932.0}}
+    t =     9.63s Swipe up ScrollView at {{0.0, 0.0}, {430.0, 932.0}}
+    t =    13.19s Swipe up ScrollView at {{0.0, 0.0}, {430.0, 932.0}}
+    t =    16.74s Tap Application 'com.natively.example.counter'[0.00, 0.00] -> (80.0, 24.0)
+    t =    17.40s Waiting 20.0s for "Item 0" StaticText to exist
+    t =    18.43s     Checking `Expect predicate `existsNoRetry == 1` for object "Item 0" StaticText`
+    t =    18.43s         Checking existence of `"Item 0" StaticText`
+    t =    18.50s             Find: Elements matching predicate '"Item 0" IN identifiers'
+Test Case '-[ControlTests.ControlTests testRangeOnlyProbe]' passed (18.782 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.782 (18.790) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.782 (18.791) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.782 (18.791) seconds
+** TEST EXECUTE SUCCEEDED **

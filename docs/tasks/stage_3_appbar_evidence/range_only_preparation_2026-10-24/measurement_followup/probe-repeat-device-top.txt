@@ -1,0 +1,12 @@
+Excerpt: driver markers/results, Instruments status, and pan-start telemetry.
+2026-10-24 08:58:19.378296+0100 ControlTests-Runner[51130:7112752] RANGE_READY workload=top table=0 time=1792828699.378227
+2026-10-24 08:58:39.384219+0100 ControlTests-Runner[51130:7112752] RANGE_BEGIN time=1792828719.383374
+2026-10-24 08:58:39.384700+0100 ControlTests-Runner[51130:7112752] RANGE_STROKE index=0 time=1792828719.384370
+2026-10-24 08:58:57.706342+0100 ControlTests-Runner[51130:7112752] RANGE_END time=1792828737.706268
+Test Case '-[RangeTouchTests testRangeCounterTop]' passed (40.791 seconds).
+** TEST EXECUTE SUCCEEDED **
+Starting recording with the Animation Hitches template. Attaching to: Runner (51131). Time limit: 38.0 s
+Ctrl-C to stop the recording
+Reached specified time limit, ending recording...
+Recording completed. Saving output file...
+Output file saved as: hitches.trace

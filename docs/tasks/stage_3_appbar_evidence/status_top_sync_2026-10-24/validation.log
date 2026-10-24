@@ -1,0 +1,23 @@
+Excerpt: result summaries from completed suites; native result lines filtered from XCTest logs.
+adr43-native27b.log
+Executed 149 tests, with 1 test skipped and 0 failures (0 unexpected) in 20.908 (20.967) seconds
+Executed 149 tests, with 1 test skipped and 0 failures (0 unexpected) in 20.908 (20.968) seconds
+** TEST SUCCEEDED **
+adr43-native264.log
+Executed 149 tests, with 1 test skipped and 0 failures (0 unexpected) in 19.832 (19.891) seconds
+Executed 149 tests, with 1 test skipped and 0 failures (0 unexpected) in 19.832 (19.895) seconds
+** TEST SUCCEEDED **
+natively_engine
+00:01 +105: All tests passed!
+natively_runtime
+00:00 +7: All tests passed!
+natively_widgets
+00:03 +934: All tests passed!
+natively_layout
+00:00 +292: All tests passed!
+natively_ffi
+00:01 +107: All tests passed!
+natively
+00:09 +110: All tests passed!
+Analyzing natively_engine, natively_runtime, natively_widgets, natively_layout, natively_ffi, natively...
+No issues found!

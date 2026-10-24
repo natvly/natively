@@ -1,0 +1,6 @@
+*.log
+!android-matrix.log
+!android-back.log
+!ios27-observations.log
+!ios26-observations.log
+!restoration.log

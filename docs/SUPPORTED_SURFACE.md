@@ -81,7 +81,8 @@ Effective primary is `primary ?? (controller == null && scrollDirection == Axis.
 native route content; PrimaryScrollController, inherited controller lookup and
 automatic controller attachment remain not admitted.
 
-For each managed iOS AppBar route, the first eligible scroll in tree order uses
+For each managed iOS AppBar route (a direct AppBar or one extracted behind a
+wrapper widget, 2026-10-21), the first eligible scroll in tree order uses
 UIKit automatic insets and the route's content-scroll association. Scrolls nested
 inside another scroll viewport are excluded; false opts out. Its viewport fills
 the route under the bar even with `extendBodyBehindAppBar: false` (intentional
@@ -828,8 +829,367 @@ See the [current checkpoint](tasks/stage_2_native_app_bar_api_preimplementation.
 for actual platform results and remaining gates. TextButton H4's Android runtime
 blocker and Proposed/BLOCKED ADR-0036 remain separate.
 
+2026-10-21: three review findings were corrected without widening admission:
+
+- IconButton state colours now fall back to the native default;
+- AppBar title validation now also applies on compatible updates;
+- a wrapped AppBar on iOS now gets the same inset ownership as a direct one.
+
+The iOS acceptance pairs and the Android public flow (Pixel 9 Pro Fold, API 37,
+after two harness corrections) pass. Acceptance work the same day fixed
+nested-Navigator recreation (`native_control.dart`) and Android night-mode
+appearance: Toolbar defaults, then the route background and system bars after a
+second review. Gaps remain open and the surface remains under acceptance; see the
+[review corrections](tasks/stage_2_native_app_bar_api_preimplementation.md#acceptance-review-corrections--2026-10-21). See the
+[2026-10-21 checkpoint](tasks/stage_2_native_app_bar_api_preimplementation.md#review-finding-corrections--2026-10-21)
+and the [re-audit](API_FIDELITY.md#review-finding-re-audit--2026-10-21).
+
 The evidence distinguishes 70 affected Dart cases, 18 iOS native unit methods,
 20 Android native unit methods, one pinned oracle and one shared runtime flow per
 platform. iOS uses a paired hosted observer/XCUI driver; Android passes one test
 with zero failures in 12.694 seconds on API 36. No physical-device/all-version
 coverage or full Flutter Material rendering equivalence is claimed.
+
+### Adaptive icons (ADR-0038) — experimental, 2026-10-21
+
+| API | Status | Notes |
+|---|---|---|
+| `Icon.adaptive(material:, sfSymbol:)` | experimental | Natively extension. Renders the Material glyph on Android and a live SF Symbol on iOS, through the `Icon` leaf, `IconButton` and AppBar actions alike. `fontWeight` maps to a declared static font face or `UIImage.SymbolWeight`. Bundled MaterialIcons has only weight 400; other weights fail explicitly before transport. iOS-only symbol weight must be selected separately. |
+| `SFSymbol`, `SFSymbols` | experimental | 6,171 generated entries, with `introducedIn` availability metadata. Newer symbols are exposed and fail explicitly on unsupported devices. Restrictions, aliases, localized forms and unverified direction classes are listed in the [exclusion report](../tool/icon_catalogues/SF_SYMBOL_EXCLUSIONS.md). See [ADR-0038](adr/0038-adaptive-native-icons.md#catalogue-expansion-implemented-2026-10-21). |
+| `Icons` catalogue | experimental | All 8,825 pinned Flutter constants, preserving code points and mirror flags, backed by the existing Android font. `Icons.adaptive` remains deferred. |
+| Per-icon direction | experimental | Directional symbols resolve per icon to a fixed variant. **Verified on iOS 26.4 and 27.0** across all three containers, ambient LTR/RTL and both explicit overrides, with native LTR/RTL window traits ([pixel evidence](tasks/stage_3_appbar_evidence/directional_symbols_2026-10-23/README.md)). iOS 16–25 and other untested releases remain an open acceptance gate. |
+| Font-backed `Icon(IconData)` on iOS | unsupported | Every font-backed icon (`Icons.*`, application or package fonts) fails with an actionable error naming `Icon.adaptive`, in `Icon`, `IconButton` and AppBar actions. This is a recorded Flutter deviation. Natively does not bundle or render icon fonts on iOS. `Icon(null)` stays an empty square; Android is unchanged. |
+| `CupertinoIcons` | unsupported | Not admitted; it is an icon font, not system symbols. |
+
+Evidence covers Dart, wire, native unit and hosted iOS/Android AppBar and
+IconButton flows on the iPhone 18 Pro Max (iOS 27.0) and the Pixel 9 Pro Fold
+emulator. The catalogue sweep resolves all 6,173 native resource names (including
+two internal direction variants) on iOS 27.0 and compares geometry against UIKit.
+No other iOS version or physical-device coverage is claimed. Availability errors
+retain the existing wire rejection status; the detailed symbol/version diagnostic
+is emitted in the native app log.
+
+Explicit size is the native symbol configuration's point size, with no guarantee of
+square image bounds or identical button dimensions across platforms (approved
+deviation). The standalone iOS leaf measures the live symbol's natural bounds
+through v6 record kind 2; Dart still applies parent constraints. Restrictive
+constraints now fail explicitly when their maxima cannot contain the natural
+bounds; choose a smaller explicit point size or allow more space. Empty icons and
+Android retain square layout. Native and hosted leaf checks pass at 16, 24 and 48 points;
+see [natural-bounds evidence](tasks/stage_3_appbar_evidence/symbol_natural_bounds_2026-10-21/README.md).
+
+Unspecified iOS button-symbol size now uses UIKit's native configuration rather
+than inheriting the 24-point leaf default (measurement v7, mapping 5). Explicit
+sizes and text scaling remain explicit. Standard, tonal and outlined IconButtons
+use native glass on iOS 26+, with filled using prominent glass; earlier systems
+use plain/filled. An outline is applied only when explicitly requested. Android's
+Material profiles remain unchanged. Native fitting matches an independent UIKit
+control, and real contact captures show native glass feedback; this does not
+claim identical SwiftUI and UIKit defaults or verification on older iOS runtimes.
+See [button evidence](tasks/stage_3_appbar_evidence/native_button_defaults_2026-10-21/README.md).
+
+### Experimental: IconButton iOS control size
+
+`IconButton`, `.filled`, `.filledTonal`, and `.outlined` accept optional
+`ios: IOSIconButtonStyle(controlSize: IOSControlSize.mini/small/medium/large)`
+(ADR-0038). The former top-level `iosControlSize` parameter is removed.
+UIKit owns the preferred control size; `Icon.adaptive(size: ...)` independently
+sets symbol point size. Parent constraints and explicit padding still apply.
+Explicit symbol point sizes use medium SF Symbol scale so UIKit glass controls
+do not enlarge them through contextual scale resolution. Omitted sizes retain
+native defaults. See the [controlled comparison](tasks/stage_3_appbar_evidence/symbol_scale_2026-10-22/README.md).
+Omitting the option uses UIKit's default. Android Material sizing and requests
+are unchanged. AppBar actions reject the option. Explicit selection requires
+an iOS host supporting measurement v8 / mapping 6; rebuild the native host.
+
+Evidence: focused widget and wire regressions plus independent UIKit fitting
+and retained configuration update/reset tests on iOS 27.0. Older runtime
+verification remains open; this does not complete Phase 15 acceptance.
+
+### Experimental: IconButton platform style separation
+
+All four IconButton constructors accept `ios: IOSIconButtonStyle`, with
+the fields listed below. On iOS, supplying this object selects
+native styling instead of `style` and `IconButtonTheme.style`. On Android those
+Material sources continue unchanged. Omission preserves shared styling; an empty
+object selects native iOS defaults while retaining explicit shared Icon values.
+Explicit iOS symbolSize, symbolWeight and foregroundColor override shared
+Icon.size, Icon.fontWeight and Icon.color respectively.
+
+Do not combine ios with top-level visual options, including
+iconSize, colors, padding, alignment, constraints, visualDensity or enableFeedback:
+these combinations throw. Use style for Android, ios for iOS, Icon properties
+for shared image configuration and parent widgets for structural constraints.
+Hosted AppBar actions reject ios: IOSIconButtonStyle. Existing constructor native profiles remain.
+
+```dart
+IconButton(
+  onPressed: save,
+  ios: const IOSIconButtonStyle(
+    controlSize: IOSControlSize.large,
+    symbolSize: 40,
+  ),
+  style: IconButton.styleFrom(iconSize: 24),
+  icon: const Icon.adaptive(
+    sfSymbol: SFSymbols.plus,
+    material: Icons.add,
+  ),
+)
+```
+
+The admitted fields are:
+
+- `controlSize`, `symbolSize`, `symbolWeight`: independent native control and symbol configuration.
+- `appearance`: plain, gray, tinted, filled, borderless, bordered, borderedTinted,
+  borderedProminent, glass, prominentGlass, clearGlass, prominentClearGlass.
+- `foregroundColor`, `backgroundColor`: UIKit base colors, retaining native state transformations.
+- `foregroundStateColors`, `backgroundStateColors`: `IOSButtonStateColors` with
+  disabled/highlighted/selected/focused overrides, in that priority order; first
+  matching supplied value wins, otherwise the base applies.
+- `contentInsets`: finite, nonnegative physical or directional insets.
+- `cornerStyle`: fixed, dynamic, small, medium, large, capsule;
+  `cornerRadius` requires fixed/dynamic.
+- `borderWidth`, `borderColor`: native background stroke; color requires width.
+
+Null symbol size/weight/base-color values retain shared Icon values, then native
+defaults. Explicit iOS foreground state colors override the base color even when
+Icon.color is supplied; UIKit owns state resolution. Other null fields preserve
+factory defaults. Explicit glass appearances require iOS 26+; earlier systems reject
+them. Omitted appearance retains the existing adaptive constructor profile.
+Expanded styles require rebuilding with measurement v9/mapping 7. Android's
+Material style, measurements and properties remain unchanged.
+
+```dart
+IconButton(
+  onPressed: save,
+  ios: const IOSIconButtonStyle(
+    appearance: IOSIconButtonAppearance.glass,
+    controlSize: IOSControlSize.large,
+    symbolSize: 25,
+    symbolWeight: FontWeight.w600,
+    foregroundColor: Color(0xff007aff),
+    cornerStyle: IOSButtonCornerStyle.capsule,
+  ),
+  style: IconButton.styleFrom(iconSize: 24),
+  icon: const Icon.adaptive(
+    sfSymbol: SFSymbols.plus,
+    material: Icons.add,
+  ),
+)
+```
+
+Verification: 845 widget suite tests plus the subsequent 44-test focused suite
+(including the new cache-identity test), 292 layout, 102 FFI and 105 public-package
+tests passed; analysis clean. Native evidence includes 72 independent UIKit
+appearance/corner comparisons, symbol pixels and fitting, native state-update and
+reset tests, canonical property validation and v9 wire rejection. Tested on iOS
+27.0. Earlier-runtime and full pointer/focus device acceptance remain open.
+
+The [full audit](tasks/ios_icon_button_style_audit.md) records deferred loading,
+menus, semantic roles, pointer styling, background outsets/images/shadows and
+advanced symbol rendering separately from non-admitted arbitrary native views,
+imperative styling callbacks and obsolete effects. This does not complete Phase 15.
+
+Review compatibility correction: weight-only ios works on mapping 6 without
+selecting the v9 native-style/background path. Content hosts newer than v10 use
+the highest version this client supports, preserving SF Symbol and rich-title
+capabilities. iOS font-icon rejection remains actionable using code-point identity;
+the generated diagnostic-only Material name map is removed.
+
+Small standalone symbols now use attachment-only line metrics. Paired Dart/native
+regression coverage at 8, 12, 14, 16, 24 and 48 points verifies ink containment and
+natural-size rendering on iOS 27.0; see the
+[review evidence](tasks/stage_3_appbar_evidence/adaptive_icon_review_2026-10-22/README.md).
+This is not older-runtime or fresh hosted-flow acceptance.
+
+Platform precedence is intentionally different: Android follows Flutter's child
+Icon.size/color precedence over IconButton.styleFrom values. Leave those child
+fields unset to inherit the button style. IOSIconButtonStyle is an explicit
+Natively platform override and wins over shared Icon values on iOS; with it
+present, Material style/theme have no effect on iOS. For Icon.size 20,
+styleFrom(iconSize: 30), and ios.symbolSize 50, Android uses 20 and iOS 50.
+Without Icon.size, Android uses 30 and iOS still uses 50.
+
+### Native IconButton spacing (23 October 2026)
+
+Row.spacing applies between measured child layout bounds, not visible background
+edges. Android retains MaterialButton's native horizontal background insets;
+iOS retains UIKit's fitting and glass geometry. In the measured Material 1.13.0
+example, spacing 10 yields approximately 18 dp between painted Android circles
+because each contributes a 4 dp inset. Flutter with explicit Icon.size 40 instead
+has a 10 dp painted gap; Flutter's default-size case has an 18 dp painted gap.
+This is an intentional native-rendering difference, not exact Flutter geometry
+compatibility. Native dimensions may vary with theme/platform version.
+
+Flutter API verified: existing IconButton and Row spacing semantics; pinned
+baseline 3.47.2, relevant button sources unchanged in the 3.47.6 comparison run.
+No parameters or surface status changed. Flutter property precedence on Android
+does not imply identical painted geometry. See
+[ADR-0038](adr/0038-adaptive-native-icons.md#native-button-spacing-clarification--23-october-2026).
+
+### Experimental iOS AppBar action grouping
+
+`AppBar(ios: IOSAppBarStyle(actionGroups: ...))` and
+`IconButton(ios: IOSBarItemStyle...)` are experimental Natively extensions.
+IconButton.ios is a sealed IOSIconButtonConfiguration: use IOSIconButtonStyle for
+standalone controls and IOSBarItemStyle for hosted actions. Wrong-context cases
+throw with the correct alternative. The old iosStyle and iosBarItem parameters
+have been removed without deprecation.
+
+Choose IOSBarItemStyle.shared(), standalone(), or prominent(fill: color).
+Shared keeps native adjacency. Standalone isolates a plain item; prominent isolates
+it with native prominence. Both require singleton declared action groups, validated
+on Android too. Groups exhaustively partition unique action keys in reading order.
+Null groups restore automatic adjacency. Clearing style restores the plain item
+without replacing its identity. All configurations have value equality; group
+order matters and null differs from an empty list.
+
+Icon.color and IconButton.color request glyph tint. On prominent actions they
+and projected textColor are rejected on every platform with guidance to
+prominent(fill:). UIKit chooses prominent glyph contrast; only prominent(fill:)
+supplies its background. Omitting fill keeps
+UIKit's default. Android ignores ios rendering configuration, preserving Material
+menu properties and shared glyph tint. No filled Android action view is admitted.
+
+Explicit groups, standalone(), prominent(), and standalone glass appearances
+require iOS 26. The numeric ABI v10 OS fields gate these before transport, naming
+the setting and device version. Missing fields require a host update; localized
+strings are never parsed. shared() alone requests no new availability feature.
+
+```dart
+AppBar(
+  title: const Text('Documents'),
+  ios: const IOSAppBarStyle(actionGroups: [
+    IOSBarActionGroup([ValueKey('add')]),
+    IOSBarActionGroup([ValueKey('edit'), ValueKey('share')]),
+  ]),
+  actions: [
+    IconButton(
+      key: const ValueKey('add'),
+      ios: const IOSBarItemStyle.standalone(),
+      icon: const Icon.adaptive(material: Icons.add, sfSymbol: SFSymbols.plus),
+      tooltip: 'Add', onPressed: add,
+    ),
+    IconButton(
+      key: const ValueKey('edit'),
+      icon: const Icon.adaptive(material: Icons.edit, sfSymbol: SFSymbols.pencil),
+      tooltip: 'Edit', onPressed: edit,
+    ),
+    IconButton(
+      key: const ValueKey('share'),
+      icon: const Icon.adaptive(material: Icons.share, sfSymbol: SFSymbols.squareAndArrowUp),
+      tooltip: 'Share', onPressed: share,
+    ),
+  ],
+)
+```
+
+UIKit owns background shapes, spacing, placement, accessibility and feedback;
+there is no numeric-gap promise, custom action view or Dart separator node.
+Tests cover wrapper keys, clearing without replacement, invalid partitions,
+Android mutation equivalence and native atomic rejection. Independent UIKit
+comparison on iOS 27 verifies matching symbol frames in LTR/RTL with retained
+items. iOS 26 and pre-26 runtime execution remain unverified; older OS requests
+are guarded and rejected, not approximated. No phase-completion claim follows.
+
+
+### Experimental native AppBar in iOS sheets — 23 October 2026
+
+An AppBar inside a sheet route owns that sheet's UINavigationItem through a
+stable sheet UINavigationController (ADR-0037's approved sheet amendment).
+UIKit owns medium/large detents, drag dismissal, bar layout and aggregate safe
+areas. Chrome changes do not recreate the sheet or alter the presenting page's
+bar. Existing native acknowledgement and scoped retirement release both the
+sheet container and its route. Full-screen modal AppBars remain unsupported.
+
+Recovery of a failed sheet replacement is verified on iOS 27.0 only
+([ADR-0040](adr/0040-sheet-navigation-containment-and-recovery.md)). On iOS
+16–26, recovery liveness (observed restoration or fault, never an indefinitely
+pending transaction) is an untested, owner-accepted exception.
+
+Managed chrome occupies no additional Dart slot. The existing primary-scroll
+adjustment contract remains; non-scrolling content uses explicit SafeArea when
+it should avoid chrome. No synthetic bar-height inset is added. Android, public
+constructor signatures and the wire protocol are unchanged.
+
+Scene-hosted regressions cover chrome ownership, detent geometry, hide/show,
+programmatic/native-callback dismissal, release and failed-preparation rollback.
+An iOS 27 real-touch driver verifies detent expansion, cancelled drag, swipe and
+button dismissal, repeated presentation and explicit SafeArea body placement.
+Older iOS runtime execution remains unverified. Surface status remains
+experimental; this does not complete Phase 15.
+
+### Experimental AppBar leading — ADR-0041, 23 October 2026
+
+`AppBar.leading` admits one hosted default IconButton through the same component
+wrappers as actions. It has a separate retained slot; `actionGroups` partitions
+trailing actions only. Existing `IOSBarItemStyle` gates and colour restrictions
+apply; leading is a singleton. Moving a key between slots does not retain identity.
+
+`automaticallyImplyLeading` defaults true. With no explicit leading, UIKit supplies
+system back and Android supplies themed up for a page with a predecessor in its
+nearest stack. Roots, standalone sheets and nested roots do not infer an outer
+stack's back item. Explicit leading runs its supplied callback, not an implicit
+pop. False hides implied back. Non-null `leadingWidth` throws: native bars own
+geometry, insets and RTL placement. Drawer/CloseButton inference remains deferred.
+
+On iOS 27.0 and 26.4, custom leading replacing back and hidden back both prevent
+edge/content swipe-back. Natively preserves this UIKit behavior without a fallback.
+Removing custom leading restores system back and swipes. Android system and
+predictive back remain native-owned; up enters the existing guarded Dart pop path.
+Future pop-veto admission must route up through the same veto as system/predictive
+back. No pop veto is admitted today. These are explicit Flutter deviations, not
+full rendering or pop-policy compatibility.
+
+Validation: [per-runtime and Fold evidence](tasks/stage_3_appbar_evidence/leading_swipes_2026-10-23/README.md).
+Phase 15 remains in progress.
+
+
+### Experimental AppBar title sizes — ADR-0042 stage 1
+
+`AppBar.titleSize` admits `AppBarTitleSize.standard` (default), `.medium`, `.large`.
+Standard remains unchanged. iOS medium/large share one UIKit large-title appearance
+and collapse natively on scroll. Android medium/large remain statically expanded
+at MDC 1.13's 112/152 dp in Dart structural layout; no nested scrolling or native
+body-layout ownership is introduced. This temporary platform difference is intentional.
+
+`IOSAppBarStyle.largeTitleDisplayMode` admits `.always` for expanded modes.
+`AndroidAppBarStyle(collapsingSize: AndroidCollapsingSize.medium/large)` optionally
+confirms the selected size; despite its name it does not enable stage-1 collapse.
+Both styles have value equality. Valid foreign-platform tuning is a documented
+no-op, but contradictory sizes, non-null tuning with standard, and explicit
+`toolbarHeight` with medium/large throw on every platform. Existing title, leading,
+action-group and prominence rules remain. Explicit title styling applies to both
+iOS appearances; native defaults remain native when no style is supplied.
+
+On iOS an expanded route admits a non-scrolling body or one vertical primary
+scroll owner. Competing or nested-horizontal primary scroll compositions throw.
+Owner decision (2026-10-23): a nested scroll first created in a lazy window is
+rejected on its own first layout, before successful publication. An iOS route
+can therefore fail when that item scrolls into view, rather than at initial
+build. Builder content is not statically prevalidated.
+Automatic is omitted; inline and Android collapsing stage 2 are deferred. No
+Flutter SliverAppBar equivalence is claimed. UIKit keeps geometry, scrolling,
+back gestures and sheet detents/dismissal; Natively does not replay scroll state.
+
+[Acceptance evidence](tasks/stage_3_appbar_evidence/large_titles_stage1_2026-10-23/README.md)
+covers iOS 26.4/27.0 native suites and touch flows, larger text, effective RTL,
+fresh non-scrolling layout, groups/prominence and sheets, plus Fold light/dark
+static-bar flows. iOS 16–25 integration/direction remain unverified. Phase 15 is
+not complete.
+
+
+### Internal status-bar visible preparation (ADR-0043)
+
+Experimental: iOS hosts with optional lazy-range preparation capability v1 can
+synchronously prepare the currently visible lazy rows during UIKit's status-bar
+scroll-to-top interaction only, including behind translucent AppBar chrome.
+Complete means committed and acknowledged; busy/failure/scope refusal keeps the
+existing asynchronous status-top exception. Ordinary cache retention, touch
+prepared-window protection and UIKit offset ownership are unchanged. No new public
+widget parameter is exposed. Normal and reversed real-touch simulator selections
+and both native suites pass on iOS 26.4 and 27.0; video screening reports no missing
+row bands in those runs. Release performance, actual mid-animation touch overlap
+and older runtimes remain unverified. Android and general synchronous touch
+preparation are not admitted by this change. See the
+[implementation evidence](tasks/stage_3_appbar_evidence/status_top_sync_2026-10-24/README.md).

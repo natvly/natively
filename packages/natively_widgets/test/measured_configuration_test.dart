@@ -375,8 +375,10 @@ void main() {
       expect(harness.materializations, calls);
       expect(harness.transport.batches.length, commits);
       expect(harness.engine.committedSnapshot, same(baseline));
-      expect(harness.engine.dirtyQueue.scheduledCount, 2);
+      // Both notified consumers and their failed configuration scope survive.
+      expect(harness.engine.dirtyQueue.scheduledCount, 3);
       fail = false;
+      harness.root.markNeedsBuild();
       harness.engine.flush();
       expect(log['padding']!.last, 104.0);
       expect(log['whole']!.last, 104.0);
@@ -384,7 +386,7 @@ void main() {
     },
   );
 
-  test('direct retained update failure is queued for ordinary retry', () {
+  test('direct retained update failure waits for fresh input', () {
     final log = <String, List<Object>>{};
     var fail = false;
     final harness = _Harness(
@@ -410,6 +412,7 @@ void main() {
     expect(harness.engine.dirtyQueue.hasLiveScheduledWork, isTrue);
     expect(harness.engine.committedSnapshot, same(baseline));
     fail = false;
+    harness.root.markNeedsBuild();
     harness.engine.flush();
     expect(log['padding']!.last, 104.0);
     expect(harness.engine.dirtyQueue.hasLiveScheduledWork, isFalse);

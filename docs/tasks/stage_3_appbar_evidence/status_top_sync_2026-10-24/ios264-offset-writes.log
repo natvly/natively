@@ -1,0 +1,10 @@
+Excerpt: reverse-run process only; all offset-write markers, delegate begin/end, first/last preparation results.
+2026-10-24 10:05:41.865 Df Runner[45336:be9dbe] (Foundation) RANGE_WRITE status=0 offset=0.000000
+2026-10-24 10:05:41.974 Df Runner[45336:be9dbe] (Foundation) RANGE_WRITE status=0 offset=10699192.000000
+2026-10-24 10:05:51.593 Df Runner[45336:be9dbe] (Foundation) RANGE_TOP_BEGIN physical=10699246.000000 logical=500000.000000
+2026-10-24 10:05:53.202 Df Runner[45336:be9dbe] (Foundation) RANGE_TOP_END physical=0.000000 logical=11220210.000000
+PREPARATION_RESULT_COUNTS {0: 92, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}
+2026-10-24 10:05:51.615 Df Runner[45336:be9dbe] (Foundation) RANGE_RESULT result=0 offset=1382080.333333 start=1381972.333333 end=1382928.333333
+2026-10-24 10:05:51.631 Df Runner[45336:be9dbe] (Foundation) RANGE_RESULT result=0 offset=2925883.333333 start=2925575.333333 end=2926531.333333
+2026-10-24 10:05:53.169 Df Runner[45336:be9dbe] (Foundation) RANGE_RESULT result=0 offset=11220198.000000 start=11220198.000000 end=11221154.000000
+2026-10-24 10:05:53.186 Df Runner[45336:be9dbe] (Foundation) RANGE_RESULT result=0 offset=11220199.000000 start=11220199.000000 end=11221155.000000

@@ -1,0 +1,26 @@
+--- tool/ios_navigation_control/ControlTests.swift
++++ tool/ios_navigation_control/ControlTests.swift
+@@ -2,6 +2,23 @@
+ import UIKit
+ 
+ final class ControlTests: XCTestCase {
++
++    func testButtonControlledComparison() throws {
++        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
++        app.activate()
++        XCTAssertTrue(app.buttons["SwiftUI regular"].waitForExistence(timeout: 40))
++        for name in ["SwiftUI regular", "UIKit 1", "Standard icon", "Filled icon"] {
++            let button = app.buttons[name]
++            print("BUTTON_PROBE \(name) frame=\(button.frame)")
++            button.tap()
++            Thread.sleep(forTimeInterval: 0.7)
++            button.press(forDuration: 0.05)
++            Thread.sleep(forTimeInterval: 0.7)
++            button.press(forDuration: 0.5)
++            Thread.sleep(forTimeInterval: 0.7)
++        }
++    }
++
+     // Generated acceptance supplies the built app's identity through the
+     // scheme. Direct example runs retain their existing counter target.
+     private var acceptanceBundleIdentifier: String {

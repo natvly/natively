@@ -1,0 +1,7 @@
+# Excerpt: retained rotation observations, relevant test results, assertion failures and overall native-suite totals.
+Test Case '-[NativelyIosTests.NativeRecyclingTests testAnimatedEnvironmentChangeStartsNewAndReattachedViewsAtFinalFrames]' started.
+ROTATION_MUTATION retained=["position", "bounds.size"] recycled=[] fresh=[] reattached=[]
+Test Case '-[NativelyIosTests.NativeRecyclingTests testAnimatedEnvironmentChangeStartsNewAndReattachedViewsAtFinalFrames]' passed (0.032 seconds).
+	 Executed 154 tests, with 1 test skipped and 0 failures (0 unexpected) in 26.842 (26.976) seconds
+	 Executed 154 tests, with 1 test skipped and 0 failures (0 unexpected) in 26.842 (26.990) seconds
+** TEST SUCCEEDED **

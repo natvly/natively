@@ -1,0 +1,60 @@
+33ab7f0^ 0 plain total_ms=38.957 p99_ms=0.812
+nested total_ms=98.79 p99_ms=2.38
+33ab7f0 0 plain total_ms=43.824 p99_ms=0.991
+nested total_ms=106.479 p99_ms=2.754
+52697c7^ 0 plain total_ms=41.573 p99_ms=0.933
+nested total_ms=112.816 p99_ms=2.666
+52697c7 0 plain total_ms=44.214 p99_ms=0.981
+nested total_ms=106.471 p99_ms=2.608
+cb9a209^ 0 plain total_ms=44.042 p99_ms=0.972
+nested total_ms=106.965 p99_ms=2.458
+cb9a209 0 plain total_ms=43.352 p99_ms=0.974
+nested total_ms=105.19 p99_ms=2.589
+cb9a209 1 plain total_ms=45.275 p99_ms=0.997
+nested total_ms=104.982 p99_ms=2.65
+cb9a209^ 1 plain total_ms=43.829 p99_ms=0.964
+nested total_ms=104.375 p99_ms=2.499
+52697c7 1 plain total_ms=44.883 p99_ms=1.01
+nested total_ms=105.615 p99_ms=2.607
+52697c7^ 1 plain total_ms=39.32 p99_ms=0.822
+nested total_ms=104.784 p99_ms=2.593
+33ab7f0 1 plain total_ms=38.659 p99_ms=0.801
+nested total_ms=94.911 p99_ms=2.391
+33ab7f0^ 1 plain total_ms=37.95 p99_ms=0.83
+nested total_ms=99.296 p99_ms=2.427
+33ab7f0^ 2 plain total_ms=41.073 p99_ms=0.882
+nested total_ms=99.633 p99_ms=2.496
+33ab7f0 2 plain total_ms=38.648 p99_ms=0.78
+nested total_ms=106.987 p99_ms=2.641
+52697c7^ 2 plain total_ms=38.009 p99_ms=0.817
+nested total_ms=99.389 p99_ms=2.28
+52697c7 2 plain total_ms=47.822 p99_ms=1.079
+nested total_ms=105.041 p99_ms=2.613
+cb9a209^ 2 plain total_ms=47.064 p99_ms=0.981
+nested total_ms=103.493 p99_ms=2.629
+cb9a209 2 plain total_ms=45.739 p99_ms=1.013
+nested total_ms=105.436 p99_ms=2.626
+cb9a209 3 plain total_ms=45.253 p99_ms=1.021
+nested total_ms=102.468 p99_ms=2.613
+cb9a209^ 3 plain total_ms=45.445 p99_ms=0.978
+nested total_ms=106.953 p99_ms=2.908
+52697c7 3 plain total_ms=41.496 p99_ms=0.974
+nested total_ms=102.028 p99_ms=2.572
+52697c7^ 3 plain total_ms=39.747 p99_ms=0.902
+nested total_ms=100.923 p99_ms=2.361
+33ab7f0 3 plain total_ms=39.412 p99_ms=0.825
+nested total_ms=100.604 p99_ms=2.573
+33ab7f0^ 3 plain total_ms=40.105 p99_ms=0.886
+nested total_ms=95.474 p99_ms=2.389
+33ab7f0^ 4 plain total_ms=40.859 p99_ms=0.811
+nested total_ms=110.703 p99_ms=2.853
+33ab7f0 4 plain total_ms=36.591 p99_ms=0.743
+nested total_ms=105.926 p99_ms=2.724
+52697c7^ 4 plain total_ms=38.272 p99_ms=0.886
+nested total_ms=98.663 p99_ms=2.419
+52697c7 4 plain total_ms=44.595 p99_ms=0.969
+nested total_ms=106.569 p99_ms=2.86
+cb9a209^ 4 plain total_ms=44.793 p99_ms=0.963
+nested total_ms=123.877 p99_ms=3.264
+cb9a209 4 plain total_ms=45.865 p99_ms=1.016
+nested total_ms=105.653 p99_ms=2.618

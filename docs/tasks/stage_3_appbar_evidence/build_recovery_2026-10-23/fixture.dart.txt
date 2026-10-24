@@ -1,0 +1,89 @@
+import 'dart:async';
+import 'package:natively/natively.dart';
+
+void main() => runApp(NativeApp.router(router: Router(
+  defaultLocation: '/',
+  routes: [NativeRoute(path: '/', builder: (_, _) => const ProbePage())],
+)));
+
+class ProbePage extends StatelessWidget {
+  const ProbePage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+    appBar: ProbeBar(), body: Center(child: ProbeCounter()),
+  );
+}
+
+class ProbeBar extends StatefulWidget {
+  const ProbeBar({super.key});
+
+  @override
+  State<ProbeBar> createState() => ProbeBarState();
+}
+
+class ProbeBarState extends State<ProbeBar> {
+  bool invalid = false;
+  final timers = <Timer>[];
+
+  @override
+  void initState() {
+    super.initState();
+    timers.add(Timer(const Duration(seconds: 5), () {
+      print('RECOVERY_PROBE invalidate');
+      setState(() => invalid = true);
+    }));
+    timers.add(Timer(const Duration(seconds: 15), () {
+      print('RECOVERY_PROBE correct');
+      setState(() => invalid = false);
+    }));
+  }
+
+  @override
+  void dispose() {
+    for (final timer in timers) { timer.cancel(); }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AppBar(
+    title: const Text('Recovery probe'),
+    actions: [IconButton(
+      ios: invalid ? const IOSIconButtonStyle() : null,
+      onPressed: () {},
+      icon: const Icon.adaptive(material: Icons.add, sfSymbol: SFSymbols.plus),
+    )],
+  );
+}
+
+class ProbeCounter extends StatefulWidget {
+  const ProbeCounter({super.key});
+
+  @override
+  State<ProbeCounter> createState() => ProbeCounterState();
+}
+
+class ProbeCounterState extends State<ProbeCounter> {
+  int count = 0;
+  Timer? timer;
+
+  @override
+  void initState() {
+    super.initState();
+    timer = Timer(const Duration(seconds: 10), increment);
+  }
+
+  void increment() {
+    print('RECOVERY_PROBE unrelated input');
+    setState(() => count++);
+  }
+
+  @override
+  void dispose() { timer?.cancel(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    print('RECOVERY_PROBE counter build $count');
+    return Text('Recovered count $count');
+  }
+}

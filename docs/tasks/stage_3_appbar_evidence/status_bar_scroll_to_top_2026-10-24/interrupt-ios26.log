@@ -1,0 +1,8 @@
+# Excerpt: complete TOPPROBE lifecycle/sample/write channel for the real touch interruption.
+2026-10-24 02:02:40.874860+0100 0xa28bc8   Default     0x1e73cda            73322  0    Runner: (Foundation) TOPPROBE begin y=29838.666667 logical=29954.666667
+2026-10-24 02:02:40.888404+0100 0xa28bc8   Default     0x0                  73322  0    Runner: (Foundation) TOPPROBE sample y=26178.333333 logical=26294.333333 prepared=29704.666667..31362.574481
+2026-10-24 02:02:40.906070+0100 0xa28bc8   Default     0x0                  73322  0    Runner: (Foundation) TOPPROBE sample y=22053.000000 logical=22169.000000 prepared=20553.833333..27308.026960
+2026-10-24 02:02:40.933615+0100 0xa28bc8   Default     0x0                  73322  0    Runner: (Foundation) TOPPROBE sample y=18621.000000 logical=18737.000000 prepared=16183.000000..22898.859411
+2026-10-24 02:02:40.938476+0100 0xa28bc8   Default     0x0                  73322  0    Runner: (Foundation) TOPPROBE sample y=15752.666667 logical=15868.666667 prepared=16183.000000..22898.859411
+2026-10-24 02:02:40.955202+0100 0xa28bc8   Default     0x0                  73322  0    Runner: (Foundation) TOPPROBE sample y=13344.666667 logical=13460.666667 prepared=12751.000000..19262.498776
+2026-10-24 02:02:40.972662+0100 0xa28bc8   Default     0x0                  73322  0    Runner: (Foundation) TOPPROBE end y=13344.666667 logical=13460.666667

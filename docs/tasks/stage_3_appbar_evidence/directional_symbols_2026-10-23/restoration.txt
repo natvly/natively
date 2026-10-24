@@ -1,0 +1,11 @@
+examples/counter/ios/RunnerTests/RunnerTests.swift
+  restored SHA256 508c9d81f7dcc34c551a442bb8f2244a95b839306b127ce690eaaa1a86b83190
+tool/ios_navigation_control/ControlTests.swift
+  restored SHA256 4d1d85b59ef39243998e356e50c66a5eaa0ea56a48b6ec1d6c776f02c17e9eb7
+Disposable Dart entry point deleted.
+Source Runner Info.plist never edited; Arabic localization was declared only in /tmp built probe app.
+Concurrent user edit: examples/counter/lib/icon_button.dart changed after the initial snapshot and was not touched or reverted by this probe.
+Generated.xcconfig and flutter_export_environment.sh were rewritten by the concurrent physical-device build. Their current target is the user icon_button.dart (absolute path), not the probe. Preserve that newer configuration rather than overwrite it with the older backup.
+XCTestDevices directory inspected: empty; no clones to delete.
+Final SHA256 comparison of all initially existing Git-listed files: only ADR-0038, SUPPORTED_SURFACE and the independently edited icon_button.dart differ. All other initial file hashes match. All new existing Git-listed files are inside this evidence folder. git status matches the initial dirty-tree path listing (the existing untracked parent directories aggregate new evidence).
+Disposable /tmp/adr38-direction-probe source scripts, build products and raw result bundles deleted after retaining reviewed evidence. Both observer apps had already exited when checked.

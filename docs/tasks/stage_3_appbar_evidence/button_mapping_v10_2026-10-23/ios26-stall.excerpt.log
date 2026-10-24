@@ -1,0 +1,19 @@
+# Excerpt: sample of xctest PID 7036 while the first iOS 26.4 test was pending; selected application and UIKit/system wait frames only.
++                                                                                                                                     856 @objc AdaptiveIconTests.testBarItemCarriesTheSymbolAsItsOwnKind()  (in NativelyIosTests) + 56  [0x10adb63f4]  /<compiler-generated>:0
++                                                                                                                                       856 AdaptiveIconTests.testBarItemCarriesTheSymbolAsItsOwnKind()  (in NativelyIosTests) + 1044  [0x10adb5464]  AdaptiveIconTests.swift:339
++                                                                                                                                         856 static NativelyMeasurementHost.barItemConfiguration(_:)  (in NativelyIosTests) + 7840  [0x10afefec8]  NativelyMeasurementHost.swift:654
++                                                                                                                                           856 static NativelyMeasurementHost.prepareButtonContent(_:)  (in NativelyIosTests) + 536  [0x10afed85c]  NativelyMeasurementHost.swift:606
++                                                                                                                                             856 static NativelyTextStyleResolver.systemSymbol(name:size:weight:)  (in NativelyIosTests) + 1360  [0x10b0e6b14]  NativelyTextStyleResolver.swift:146
++                                                                                                                                               856 @nonobjc UIImage.__allocating_init(systemName:withConfiguration:)  (in NativelyIosTests) + 60  [0x10b0e7464]  /<compiler-generated>:0
++                                                                                                                                                                       856 +[UIScreen initialize]  (in UIKitCore) + 140  [0x185fb7564]
++                                                                                                                                                                         856 -[_UIScreenInitialDisplayConfigurationLoader initialDisplayContext]  (in UIKitCore) + 140  [0x185fb72a8]
++                                                                                                                                                                             856 -[_UIApplicationConfigurationLoader _loadInitializationContext]  (in UIKitCore) + 128  [0x185fd85f4]
++                                                                                                                                                                               856 _dispatch_once_wait  (in libdispatch.dylib) + 60  [0x1801870e4]
++                                                                                                                                                                                 856 _dispatch_once_wait.cold.1  (in libdispatch.dylib) + 144  [0x1801baaa8]
+856 -[_UIApplicationConfigurationLoader _loadInitializationContext]  (in UIKitCore) + 128  [0x185fd85f4]
+856 __63-[_UIApplicationConfigurationLoader _loadInitializationContext]_block_invoke  (in UIKitCore) + 72  [0x185fd8640]
+856 __63-[_UIApplicationConfigurationLoader _loadInitializationContext]_block_invoke_2  (in UIKitCore) + 176  [0x185fd8714]
+856 -[UISApplicationSupportClient applicationInitializationContextWithParameters:]  (in UIKitServices) + 200  [0x18cc86a1c]
+856 xpc_connection_send_message_with_reply_sync  (in libxpc.dylib) + 252  [0x1800ce8bc]
+856 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x105680b5c]
+mach_msg2_trap  (in libsystem_kernel.dylib)        856

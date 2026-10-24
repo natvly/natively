@@ -1,19 +1,26 @@
+import 'dart:typed_data';
 import 'package:natively_engine/natively_engine.dart';
 import 'package:natively_foundation/natively_foundation.dart' hide VoidCallback;
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
+import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:natively_widgets/src/navigation/presentation_root.dart';
+import 'package:natively_widgets/src/primary_scroll.dart';
 import 'package:test/test.dart';
 
 const _context = ConfiguredButtonMeasurementContext(
   platform: 1,
-  mappingVersion: 3,
+  mappingVersion: 8,
+  osMajorVersion: 27,
+  osMinorVersion: 0,
+  osPatchVersion: 0,
   metricContextSerial: 7,
   density: 2,
   locale: 'en',
-  resourceIdentity: 'fixture',
+  resourceIdentity:
+      'UIKit/Version 27.0 (Build fixture)/TextButton/system-default',
 );
 
 class _Measurement extends IntrinsicMeasurementService {
@@ -147,8 +154,14 @@ class _ActionState extends State<_Action> {
     onPressed: widget.callback,
     isSelected: widget.selected,
     tooltip: 'Save document',
-    icon: const Icon(Icons.save),
-    selectedIcon: const Icon(Icons.check),
+    icon: const Icon.adaptive(
+      material: Icons.save,
+      sfSymbol: SFSymbols.squareAndArrowDown,
+    ),
+    selectedIcon: const Icon.adaptive(
+      material: Icons.check,
+      sfSymbol: SFSymbols.checkmark,
+    ),
   );
 }
 
@@ -173,16 +186,24 @@ class _ScopedAction extends StatelessWidget {
     return IconButton(
       onPressed: () {},
       color: scope.color,
-      icon: const Icon(Icons.save),
+      icon: const Icon.adaptive(
+        material: Icons.save,
+        sfSymbol: SFSymbols.squareAndArrowDown,
+      ),
     );
   }
 }
 
 class _ManagedScreen extends StatelessWidget {
-  const _ManagedScreen({required this.body, required this.behind});
+  const _ManagedScreen({
+    required this.body,
+    required this.behind,
+    this.appBar = const AppBar(title: Text('Managed')),
+  });
 
   final Widget body;
   final bool behind;
+  final Widget appBar;
 
   @override
   Widget build(BuildContext context) => MediaQuery(
@@ -191,11 +212,7 @@ class _ManagedScreen extends StatelessWidget {
       padding: EdgeInsets.only(top: 106, bottom: 34),
       viewPadding: EdgeInsets.only(top: 106, bottom: 34),
     ),
-    child: Scaffold(
-      appBar: const AppBar(title: Text('Managed')),
-      extendBodyBehindAppBar: behind,
-      body: body,
-    ),
+    child: Scaffold(appBar: appBar, extendBodyBehindAppBar: behind, body: body),
   );
 }
 
@@ -211,7 +228,1467 @@ class _BodyMedia extends StatelessWidget {
   }
 }
 
+/// An AppBar extracted into a dedicated application widget.
+class _ExtractedBar extends StatelessWidget {
+  const _ExtractedBar();
+
+  @override
+  Widget build(BuildContext context) => const AppBar(title: Text('Managed'));
+}
+
+int _statefulBarStates = 0;
+
+class _StatefulBar extends StatefulWidget {
+  const _StatefulBar();
+
+  @override
+  State<_StatefulBar> createState() => _StatefulBarState();
+}
+
+class _StatefulBarState extends State<_StatefulBar> {
+  @override
+  void initState() {
+    super.initState();
+    _statefulBarStates++;
+  }
+
+  @override
+  Widget build(BuildContext context) => const AppBar(title: Text('Managed'));
+}
+
+class _SwitchingBar extends StatefulWidget {
+  const _SwitchingBar();
+
+  static _SwitchingBarState? latest;
+
+  @override
+  State<_SwitchingBar> createState() => _SwitchingBarState();
+}
+
+class _SwitchingBarState extends State<_SwitchingBar> {
+  bool managed = true;
+
+  void toggle() => setState(() => managed = !managed);
+
+  @override
+  Widget build(BuildContext context) {
+    _SwitchingBar.latest = this;
+    return managed
+        ? const AppBar(title: Text('Managed'))
+        : const SizedBox(height: 40);
+  }
+}
+
+class _ScrollBody extends StatelessWidget {
+  const _ScrollBody();
+
+  @override
+  Widget build(BuildContext context) => const SingleChildScrollView(
+    key: ValueKey('primary-body'),
+    child: SizedBox(height: 1000),
+  );
+}
+
+class _GroupedBar extends StatelessWidget {
+  const _GroupedBar({
+    this.groups,
+    this.isolated,
+    this.prominent,
+    this.keys = const [ValueKey('a'), ValueKey('b'), ValueKey('c')],
+  });
+
+  final List<IOSBarActionGroup>? groups;
+  final bool? isolated;
+  final bool? prominent;
+  final List<Key?> keys;
+
+  @override
+  Widget build(BuildContext context) => AppBar(
+    ios: IOSAppBarStyle(actionGroups: groups),
+    actions: [
+      for (var i = 0; i < keys.length; i++)
+        _GroupedAction(
+          key: keys[i],
+          shares: i == 0 ? isolated : null,
+          prominent: i == 0 ? prominent : null,
+        ),
+    ],
+  );
+}
+
+class _GroupedAction extends StatelessWidget {
+  const _GroupedAction({super.key, this.shares, this.prominent});
+
+  final bool? shares;
+  final bool? prominent;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    onPressed: () {},
+    ios: shares == null && prominent == null
+        ? null
+        : prominent == true
+        ? const IOSBarItemStyle.prominent()
+        : shares == false
+        ? const IOSBarItemStyle.standalone()
+        : const IOSBarItemStyle.shared(),
+    icon: const Icon.adaptive(
+      material: Icons.save,
+      sfSymbol: SFSymbols.squareAndArrowDown,
+    ),
+  );
+}
+
+class _StyledBar extends StatelessWidget {
+  const _StyledBar(this.ios);
+
+  final IOSIconButtonConfiguration? ios;
+
+  @override
+  Widget build(BuildContext context) => AppBar(
+    actions: [
+      IconButton(
+        key: const ValueKey('action'),
+        onPressed: () {},
+        ios: ios,
+        icon: const Icon.adaptive(
+          material: Icons.add,
+          sfSymbol: SFSymbols.plus,
+        ),
+      ),
+    ],
+  );
+}
+
+class _RecoveryBar extends StatefulWidget {
+  const _RecoveryBar({this.revision = 0});
+
+  final int revision;
+
+  @override
+  State<_RecoveryBar> createState() => _RecoveryBarState();
+}
+
+class _RecoveryBarState extends State<_RecoveryBar> {
+  bool invalid = false;
+
+  void change(bool value) => setState(() => invalid = value);
+
+  @override
+  Widget build(BuildContext context) => AppBar(
+    actions: [
+      IconButton(
+        key: const ValueKey('recovering-action'),
+        onPressed: () {},
+        ios: invalid ? const IOSIconButtonStyle() : null,
+        icon: const Icon.adaptive(
+          material: Icons.add,
+          sfSymbol: SFSymbols.plus,
+        ),
+      ),
+    ],
+  );
+}
+
+class _RecoveryCounter extends StatefulWidget {
+  const _RecoveryCounter();
+
+  @override
+  State<_RecoveryCounter> createState() => _RecoveryCounterState();
+}
+
+class _RecoveryCounterState extends State<_RecoveryCounter> {
+  int count = 0;
+
+  void increment() => setState(() => count++);
+
+  @override
+  Widget build(BuildContext context) => Text('count $count');
+}
+
 void main() {
+  test('native title styles compare by value', () {
+    expect(
+      const AndroidAppBarStyle(collapsingSize: AndroidCollapsingSize.large),
+      const AndroidAppBarStyle(collapsingSize: AndroidCollapsingSize.large),
+    );
+    expect(
+      const IOSAppBarStyle(
+        largeTitleDisplayMode: IOSLargeTitleDisplayMode.always,
+      ),
+      const IOSAppBarStyle(
+        largeTitleDisplayMode: IOSLargeTitleDisplayMode.always,
+      ),
+    );
+    expect(
+      const IOSAppBarStyle(),
+      isNot(
+        const IOSAppBarStyle(
+          largeTitleDisplayMode: IOSLargeTitleDisplayMode.always,
+        ),
+      ),
+    );
+  });
+
+  test('title tuning rejects contradictions before transport', () {
+    for (final bar in <AppBar>[
+      const AppBar(
+        android: AndroidAppBarStyle(
+          collapsingSize: AndroidCollapsingSize.large,
+        ),
+      ),
+      const AppBar(
+        ios: IOSAppBarStyle(
+          largeTitleDisplayMode: IOSLargeTitleDisplayMode.always,
+        ),
+      ),
+      const AppBar(titleSize: AppBarTitleSize.large, toolbarHeight: 100),
+      const AppBar(
+        titleSize: AppBarTitleSize.medium,
+        android: AndroidAppBarStyle(
+          collapsingSize: AndroidCollapsingSize.large,
+        ),
+      ),
+    ]) {
+      expect(() => _Fixture(bar), throwsArgumentError);
+    }
+  });
+
+  test('expanded Android heights use the independent MDC 1.13 tokens', () {
+    const android = ConfiguredButtonMeasurementContext(
+      platform: 2,
+      mappingVersion: 3,
+      metricContextSerial: 7,
+      density: 2,
+      locale: 'en',
+      resourceIdentity: 'fixture',
+    );
+    for (final entry in {
+      AppBarTitleSize.medium: 112.0,
+      AppBarTitleSize.large: 152.0,
+    }.entries) {
+      final fixture = _Fixture(
+        AppBar(title: const Text('Documents'), titleSize: entry.key),
+        context: android,
+        constraints: const BoxConstraints(maxWidth: 400, maxHeight: 800),
+      );
+      addTearDown(fixture.dispose);
+      final node = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+        (n) => n.viewType.value == 'AppBar',
+      );
+      expect(node.frame.height, entry.value);
+      expect(
+        fixture
+            .update(
+              AppBar(
+                title: const Text('Documents'),
+                titleSize: entry.key,
+                ios: const IOSAppBarStyle(
+                  largeTitleDisplayMode: IOSLargeTitleDisplayMode.always,
+                ),
+              ),
+            )
+            .mutations,
+        isEmpty,
+      );
+    }
+  });
+
+  test('large iOS titles reject unsupported scroll composition', () {
+    for (final body in <Widget>[
+      const SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SizedBox(width: 900, height: 100),
+      ),
+      const SingleChildScrollView(primary: false, child: SizedBox(height: 900)),
+      const SingleChildScrollView(
+        child: SizedBox(
+          height: 600,
+          child: SingleChildScrollView(child: SizedBox(height: 900)),
+        ),
+      ),
+    ]) {
+      expect(
+        () => _Fixture(
+          _ManagedScreen(
+            behind: false,
+            appBar: const AppBar(titleSize: AppBarTitleSize.large),
+            body: body,
+          ),
+          constraints: const BoxConstraints.tightFor(width: 400, height: 800),
+        ),
+        throwsA(
+          isA<UnsupportedError>().having(
+            (e) => e.message,
+            'message',
+            contains('one vertical primary'),
+          ),
+        ),
+      );
+    }
+  });
+
+  test('large title emits selection without overriding native typography', () {
+    final fixture = _Fixture(
+      const AppBar(title: Text('Documents'), titleSize: AppBarTitleSize.large),
+    );
+    final bar = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+      (node) => node.viewType.value == 'AppBar',
+    );
+    expect(bar.properties['appBarTitleSize'], const NativeValue.int(2));
+    expect(bar.properties.containsKey('appBarTitle.fontSize'), isFalse);
+  });
+
+  for (final platform in [1, 2]) {
+    test('leading is a retained separate slot on platform $platform', () {
+      final context = ConfiguredButtonMeasurementContext(
+        platform: platform,
+        mappingVersion: platform == 1 ? 8 : 3,
+        osMajorVersion: 27,
+        osMinorVersion: 0,
+        osPatchVersion: 0,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'fixture',
+      );
+      final fixture = _Fixture(
+        AppBar(
+          leading: _Action(key: const ValueKey('leading'), callback: () {}),
+          actions: [_Action(key: const ValueKey('action'), callback: () {})],
+          ios: const IOSAppBarStyle(
+            actionGroups: [
+              IOSBarActionGroup([ValueKey('action')]),
+            ],
+          ),
+        ),
+        context: context,
+      );
+      addTearDown(fixture.dispose);
+      NativeNode bar() => fixture.engine.committedSnapshot.nodes.values
+          .singleWhere((n) => n.viewType.value == 'AppBar');
+      final leading = bar().properties['appBarLeadingId'];
+      expect(leading, isNotNull);
+      expect(
+        fixture.engine.committedSnapshot.nodes.values.where(
+          (n) => n.viewType.value == 'AppBarIconButton',
+        ),
+        hasLength(2),
+      );
+      fixture.update(
+        AppBar(
+          leading: _Action(
+            key: const ValueKey('leading'),
+            callback: () {},
+            selected: true,
+          ),
+          automaticallyImplyLeading: false,
+          actions: [_Action(key: const ValueKey('action'), callback: () {})],
+        ),
+      );
+      expect(bar().properties['appBarLeadingId'], leading);
+      expect(
+        bar().properties[platform == 1
+            ? 'appBarAutomaticallyImplyLeading'
+            : 'appBarImpliedUp'],
+        const NativeValue.bool(false),
+      );
+      fixture.update(const AppBar());
+      expect(bar().properties.containsKey('appBarLeadingId'), isFalse);
+      expect(
+        bar().properties[platform == 1
+            ? 'appBarAutomaticallyImplyLeading'
+            : 'appBarImpliedUp'],
+        NativeValue.bool(platform == 1),
+      );
+      expect(
+        () => fixture.update(const AppBar(leadingWidth: 48)),
+        throwsUnsupportedError,
+      );
+    });
+  }
+  test(
+    'Android implied leading follows nearest page eligibility and explicit precedence',
+    () {
+      const android = ConfiguredButtonMeasurementContext(
+        platform: 2,
+        mappingVersion: 3,
+        metricContextSerial: 1,
+        density: 1,
+        locale: 'en',
+        resourceIdentity: 'Android fixture',
+      );
+      final fixture = _Fixture(const AppBar(), context: android);
+      addTearDown(fixture.dispose);
+      for (final canPop in [false, true]) {
+        for (final imply in [false, true]) {
+          for (final explicit in [false, true]) {
+            fixture.update(
+              NavigationActivity(
+                active: true,
+                pageCanPop: !canPop,
+                child: NavigationActivity(
+                  active: true,
+                  pageCanPop: canPop,
+                  child: AppBar(
+                    automaticallyImplyLeading: imply,
+                    leading: explicit ? _Action(callback: () {}) : null,
+                  ),
+                ),
+              ),
+            );
+            final bar = fixture.engine.committedSnapshot.nodes.values
+                .singleWhere((node) => node.viewType.value == 'AppBar');
+            expect(
+              bar.properties['appBarImpliedUp'],
+              NativeValue.bool(canPop && imply && !explicit),
+            );
+          }
+        }
+      }
+    },
+  );
+
+  test(
+    'leading callback replacement, disabled state and removal reject stale events',
+    () {
+      var old = 0;
+      var current = 0;
+      final fixture = _Fixture(AppBar(leading: _Action(callback: () => old++)));
+      addTearDown(fixture.dispose);
+      final item = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+        (node) => node.viewType.value == 'AppBarIconButton',
+      );
+      final event = NativeEventDescriptor(
+        nodeId: item.id,
+        eventType: 'onPressed',
+      );
+      final batch = fixture.update(
+        AppBar(leading: _Action(callback: () => current++)),
+      );
+      expect(batch.mutations, isEmpty);
+      fixture.root.dispatchEvent(event);
+      expect(old, 0);
+      expect(current, 1);
+      fixture.update(const AppBar(leading: _Action(callback: null)));
+      fixture.root.dispatchEvent(event);
+      expect(current, 1);
+      fixture.update(const AppBar());
+      fixture.root.dispatchEvent(event);
+      expect(current, 1);
+    },
+  );
+
+  test(
+    'failed AppBar reports once, withholds unrelated input and recovers',
+    () {
+      final fixture = _Fixture(
+        const _ManagedScreen(
+          behind: false,
+          appBar: _RecoveryBar(),
+          body: _RecoveryCounter(),
+        ),
+      );
+      addTearDown(fixture.dispose);
+      final states = fixture.elements.whereType<StatefulElement>();
+      final bar = states
+          .map((e) => e.state)
+          .whereType<_RecoveryBarState>()
+          .single;
+      final counter = states
+          .map((e) => e.state)
+          .whereType<_RecoveryCounterState>()
+          .single;
+      final baseline = fixture.engine.committedSnapshot;
+      final commits = fixture.transport.batches.length;
+      var scheduled = 0;
+      fixture.engine.dirtyQueue.onWorkScheduled = () => scheduled++;
+      bar.change(true);
+      expect(fixture.engine.flush, throwsUnsupportedError);
+      final afterFailure = scheduled;
+      for (var i = 0; i < 3; i++) {
+        expect(fixture.engine.flush().isEmpty, isTrue);
+      }
+      expect(scheduled, afterFailure);
+      counter.increment();
+      fixture.engine.flush();
+      expect(counter.count, 1);
+      expect(fixture.engine.committedSnapshot, same(baseline));
+      expect(fixture.transport.batches.length, commits);
+      bar.change(false);
+      fixture.engine.flush();
+      expect(fixture.engine.dirtyQueue.hasUnresolvedBuildFailure, isFalse);
+      expect(fixture.transport.batches.length, commits + 1);
+      expect(fixture.engine.committedSnapshot.nodes.keys, baseline.nodes.keys);
+      expect(
+        fixture.engine.committedSnapshot.nodes.values.any(
+          (node) => node.properties.values.contains(
+            const NativeValue.string('count 1'),
+          ),
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  for (final recovery in [
+    'measurement context',
+    'subtree removal',
+    'widget update',
+  ]) {
+    test('failed AppBar recovers through $recovery', () {
+      final fixture = _Fixture(
+        const _ManagedScreen(
+          behind: false,
+          appBar: _RecoveryBar(),
+          body: _RecoveryCounter(),
+        ),
+      );
+      addTearDown(fixture.dispose);
+      final bar = fixture.elements
+          .whereType<StatefulElement>()
+          .map((element) => element.state)
+          .whereType<_RecoveryBarState>()
+          .single;
+      bar.change(true);
+      expect(fixture.engine.flush, throwsUnsupportedError);
+      final commits = fixture.transport.batches.length;
+      expect(fixture.engine.flush().isEmpty, isTrue);
+      expect(fixture.transport.batches.length, commits);
+
+      if (recovery == 'measurement context') {
+        // Correct the input before an actual host-context invalidation.
+        bar.invalid = false;
+        fixture.root.updateMeasurementContext(
+          const ConfiguredButtonMeasurementContext(
+            platform: 1,
+            mappingVersion: 8,
+            metricContextSerial: 8,
+            density: 2,
+            locale: 'en',
+            resourceIdentity: 'new-host-context',
+            osMajorVersion: 27,
+            osMinorVersion: 0,
+            osPatchVersion: 0,
+          ),
+        );
+        fixture.engine.flush();
+      } else if (recovery == 'widget update') {
+        bar.invalid = false;
+        fixture.update(
+          const _ManagedScreen(
+            behind: false,
+            appBar: _RecoveryBar(revision: 1),
+            body: Text('updated'),
+          ),
+        );
+      } else {
+        fixture.update(const Text('replacement'));
+      }
+      expect(fixture.engine.dirtyQueue.hasUnresolvedBuildFailure, isFalse);
+      expect(fixture.engine.committedSnapshot.isEmpty, isFalse);
+    });
+  }
+
+  for (final platform in [1, 2]) {
+    for (final source in ['Icon.color', 'IconButton.color', 'textColor']) {
+      test('prominent rejects $source on platform $platform', () {
+        final context = ConfiguredButtonMeasurementContext(
+          platform: platform,
+          mappingVersion: 8,
+          metricContextSerial: 1,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'fixture',
+          osMajorVersion: 27,
+          osMinorVersion: 0,
+          osPatchVersion: 0,
+        );
+        Widget bar = AppBar(
+          actions: [
+            IconButton(
+              onPressed: () {},
+              color: source == 'IconButton.color' ? Colors.red : null,
+              ios: const IOSBarItemStyle.prominent(),
+              icon: Icon.adaptive(
+                material: Icons.add,
+                sfSymbol: SFSymbols.plus,
+                color: source == 'Icon.color' ? Colors.red : null,
+              ),
+            ),
+          ],
+        );
+        if (source == 'textColor') {
+          bar = Theme(
+            data: const ThemeData(
+              brightness: Brightness.light,
+              textStyle: TextStyle(color: Colors.red),
+            ),
+            child: bar,
+          );
+        }
+        expect(
+          () => _Fixture(bar, context: context),
+          throwsA(
+            isA<UnsupportedError>()
+                .having((e) => e.message, 'source', contains(source))
+                .having(
+                  (e) => e.message,
+                  'alternative',
+                  contains('prominent(fill: X)'),
+                ),
+          ),
+        );
+      });
+    }
+  }
+
+  test('prominent fill is explicit and clearing retains identity', () {
+    final fixture = _Fixture(const _StyledBar(null));
+    addTearDown(fixture.dispose);
+    final original = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+      (node) => node.viewType.value == 'AppBarIconButton',
+    );
+    for (final style in const [
+      IOSBarItemStyle.prominent(fill: Colors.blue),
+      IOSBarItemStyle.prominent(),
+      IOSBarItemStyle.shared(),
+      null,
+    ]) {
+      final batch = fixture.update(_StyledBar(style));
+      expect(batch.mutations.whereType<CreateNodeMutation>(), isEmpty);
+      final item = fixture.engine.committedSnapshot.nodes[original.id]!;
+      if (style == const IOSBarItemStyle.prominent(fill: Colors.blue)) {
+        expect(
+          item.properties['buttonIconColor'],
+          NativeValue.color(Colors.blue.value),
+        );
+        expect(item.properties.containsKey('textColor'), isFalse);
+      } else if (style == const IOSBarItemStyle.prominent()) {
+        expect(item.properties.containsKey('buttonIconColor'), isFalse);
+        expect(item.properties.containsKey('textColor'), isFalse);
+      } else {
+        expect(item.properties, original.properties);
+      }
+    }
+  });
+
+  test('Android ignores every hosted iOS style including fill', () {
+    const android = ConfiguredButtonMeasurementContext(
+      platform: 2,
+      mappingVersion: 3,
+      metricContextSerial: 7,
+      density: 2,
+      locale: 'en',
+      resourceIdentity: 'fixture',
+    );
+    final fixture = _Fixture(const _StyledBar(null), context: android);
+    addTearDown(fixture.dispose);
+    for (final style in const [
+      IOSBarItemStyle.shared(),
+      IOSBarItemStyle.standalone(),
+      IOSBarItemStyle.prominent(fill: Colors.blue),
+      null,
+    ]) {
+      expect(fixture.update(_StyledBar(style)).mutations, isEmpty);
+    }
+  });
+
+  for (final style in const [
+    IOSBarItemStyle.shared(),
+    IOSBarItemStyle.standalone(),
+    IOSBarItemStyle.prominent(fill: Colors.blue),
+  ]) {
+    test('standalone rejects hosted case $style actionably', () {
+      expect(
+        () => _Fixture(
+          IconButton(
+            onPressed: () {},
+            ios: style,
+            icon: const Icon.adaptive(
+              material: Icons.add,
+              sfSymbol: SFSymbols.plus,
+            ),
+          ),
+        ),
+        throwsA(
+          isA<UnsupportedError>().having(
+            (e) => e.message,
+            'context',
+            allOf(contains('AppBar'), contains('ios: IOSIconButtonStyle')),
+          ),
+        ),
+      );
+    });
+  }
+
+  test('standalone configurations compare by all values', () {
+    const one = IOSIconButtonStyle(
+      symbolSize: 24,
+      foregroundStateColors: IOSButtonStateColors(disabled: Colors.red),
+    );
+    final two = IOSIconButtonStyle(
+      symbolSize: 24,
+      foregroundStateColors: IOSButtonStateColors(
+        disabled: Color(Colors.red.value),
+      ),
+    );
+    expect(one, two);
+    expect(one.hashCode, two.hashCode);
+    expect(one, isNot(const IOSIconButtonStyle(symbolSize: 25)));
+    expect(
+      const IOSButtonStateColors(disabled: Colors.red),
+      isNot(const IOSButtonStateColors(selected: Colors.red)),
+    );
+  });
+
+  const groups = [
+    IOSBarActionGroup([ValueKey('a')]),
+    IOSBarActionGroup([ValueKey('b'), ValueKey('c')]),
+  ];
+  test('group styles have ordered value equality', () {
+    final a = IOSBarActionGroup(List<Key>.of([const ValueKey('a')]));
+    final b = IOSBarActionGroup(List<Key>.of([const ValueKey('a')]));
+    expect(a, b);
+    expect(a.hashCode, b.hashCode);
+    final first = IOSAppBarStyle(actionGroups: [a, groups[1]]);
+    final same = IOSAppBarStyle(actionGroups: [b, groups[1]]);
+    expect(first, same);
+    expect(first.hashCode, same.hashCode);
+    expect(first, isNot(IOSAppBarStyle(actionGroups: [groups[1], a])));
+    expect(
+      const IOSAppBarStyle(),
+      isNot(const IOSAppBarStyle(actionGroups: [])),
+    );
+    expect(
+      const IOSBarActionGroup([ValueKey('a'), ValueKey('b')]),
+      isNot(const IOSBarActionGroup([ValueKey('b'), ValueKey('a')])),
+    );
+    for (final style in const [
+      IOSBarItemStyle.shared(),
+      IOSBarItemStyle.standalone(),
+      IOSBarItemStyle.prominent(),
+      IOSBarItemStyle.prominent(fill: Colors.blue),
+    ]) {
+      expect(style, style);
+      expect(style.hashCode, style.hashCode);
+    }
+    expect(
+      const IOSBarItemStyle.shared(),
+      isNot(const IOSBarItemStyle.standalone()),
+    );
+    expect(
+      const IOSBarItemStyle.standalone(),
+      isNot(const IOSBarItemStyle.prominent()),
+    );
+    expect(
+      const IOSBarItemStyle.prominent(),
+      isNot(const IOSBarItemStyle.prominent(fill: Colors.blue)),
+    );
+  });
+
+  for (final version in ['16.7.1', '25.0', '26.0', '27.1']) {
+    final context = ConfiguredButtonMeasurementContext(
+      platform: 1,
+      mappingVersion: 5,
+      metricContextSerial: 7,
+      density: 2,
+      locale: 'en',
+      resourceIdentity: 'UIKit/版本 任意文字/cache-only',
+      osMajorVersion: int.parse(version.split('.').first),
+      osMinorVersion: int.parse(version.split('.')[1]),
+      osPatchVersion: version.split('.').length > 2
+          ? int.parse(version.split('.')[2])
+          : 0,
+    );
+    for (final entry in <String, Widget>{
+      'IOSBarItemStyle.prominent true': const _GroupedBar(prominent: true),
+      'IOSAppBarStyle.actionGroups': const _GroupedBar(groups: groups),
+      'IOSBarItemStyle.standalone': const _GroupedBar(isolated: false),
+    }.entries) {
+      test('${entry.key} checks iOS $version before transport', () {
+        if (int.parse(version.split('.').first) >= 26) {
+          final fixture = _Fixture(entry.value, context: context);
+          addTearDown(fixture.dispose);
+        } else {
+          final plain = _Fixture(const _GroupedBar(), context: context);
+          addTearDown(plain.dispose);
+          final published = plain.transport.batches.length;
+          expect(
+            () => plain.update(entry.value),
+            throwsA(
+              isA<UnsupportedError>().having(
+                (e) => e.message,
+                'diagnostic',
+                allOf(
+                  contains(entry.key.split(' ').first),
+                  contains('iOS 26'),
+                  contains('iOS $version'),
+                ),
+              ),
+            ),
+          );
+          expect(plain.transport.batches, hasLength(published));
+        }
+      });
+    }
+  }
+
+  test('shared style needs no iOS 26 capability and emits no override', () {
+    const old = ConfiguredButtonMeasurementContext(
+      platform: 1,
+      mappingVersion: 5,
+      metricContextSerial: 7,
+      density: 2,
+      locale: 'en',
+      resourceIdentity: 'opaque pre-v10 host',
+    );
+    final fixture = _Fixture(const _StyledBar(null), context: old);
+    addTearDown(fixture.dispose);
+    expect(
+      fixture.update(const _StyledBar(IOSBarItemStyle.shared())).mutations,
+      isEmpty,
+    );
+  });
+
+  test('unknown host version rejects requested grouping actionably', () {
+    const unknown = ConfiguredButtonMeasurementContext(
+      platform: 1,
+      mappingVersion: 5,
+      metricContextSerial: 7,
+      density: 2,
+      locale: 'en',
+      resourceIdentity:
+          'UIKit/Version 27.0 (Build fixture)/TextButton/system-default',
+    );
+    expect(
+      () => _Fixture(const _GroupedBar(groups: groups), context: unknown),
+      throwsA(
+        isA<UnsupportedError>().having(
+          (e) => e.message,
+          'diagnostic',
+          allOf(
+            contains('IOSAppBarStyle.actionGroups'),
+            contains('iOS 26'),
+            contains('Rebuild/update'),
+          ),
+        ),
+      ),
+    );
+  });
+
+  test('Android rejects invalid partitions and contradictory isolation', () {
+    const android = ConfiguredButtonMeasurementContext(
+      platform: 2,
+      mappingVersion: 3,
+      metricContextSerial: 7,
+      density: 2,
+      locale: 'en',
+      resourceIdentity: 'Android/fixture',
+    );
+    for (final bar in const [
+      _GroupedBar(
+        groups: [
+          IOSBarActionGroup([ValueKey('stale')]),
+        ],
+      ),
+      _GroupedBar(
+        groups: [
+          IOSBarActionGroup([ValueKey('a'), ValueKey('b'), ValueKey('c')]),
+        ],
+        isolated: false,
+      ),
+    ]) {
+      expect(() => _Fixture(bar, context: android), throwsArgumentError);
+    }
+  });
+
+  test(
+    'keyed iOS groups project through wrappers and clear without replacing actions',
+    () {
+      final fixture = _Fixture(
+        const _GroupedBar(groups: groups, isolated: false),
+      );
+      addTearDown(fixture.dispose);
+      final nodes = fixture.engine.committedSnapshot.nodes.values;
+      final bar = nodes.singleWhere((node) => node.viewType.value == 'AppBar');
+      expect(
+        bar.properties['appBarIOSActionGroups'],
+        const NativeValue.string('1,2'),
+      );
+      final items = nodes
+          .where((node) => node.viewType.value == 'AppBarIconButton')
+          .toList();
+      expect(
+        items.where(
+          (node) =>
+              node.properties['buttonIOSBarSharesBackground'] ==
+              const NativeValue.bool(false),
+        ),
+        hasLength(1),
+      );
+      final before = items.map((node) => node.id).toSet();
+      final batch = fixture.update(const _GroupedBar());
+      expect(batch.mutations.whereType<CreateNodeMutation>(), isEmpty);
+      final after = fixture.engine.committedSnapshot.nodes.values;
+      expect(
+        after
+            .where((node) => node.viewType.value == 'AppBarIconButton')
+            .map((node) => node.id)
+            .toSet(),
+        before,
+      );
+      expect(
+        after.any(
+          (node) =>
+              node.properties.containsKey('appBarIOSActionGroups') ||
+              node.properties.containsKey('buttonIOSBarSharesBackground'),
+        ),
+        isFalse,
+      );
+    },
+  );
+
+  test(
+    'iOS group partition rejects missing, duplicate, unknown, reordered and empty keys',
+    () {
+      for (final invalid in const <List<IOSBarActionGroup>>[
+        [],
+        [IOSBarActionGroup([])],
+        [
+          IOSBarActionGroup([ValueKey('a'), ValueKey('b')]),
+        ],
+        [
+          IOSBarActionGroup([ValueKey('a'), ValueKey('b'), ValueKey('d')]),
+        ],
+        [
+          IOSBarActionGroup([ValueKey('a'), ValueKey('a'), ValueKey('c')]),
+        ],
+        [
+          IOSBarActionGroup([ValueKey('b'), ValueKey('a'), ValueKey('c')]),
+        ],
+      ]) {
+        expect(
+          () => _Fixture(_GroupedBar(groups: invalid)),
+          throwsArgumentError,
+        );
+      }
+      expect(
+        () => _Fixture(
+          const _GroupedBar(
+            groups: groups,
+            keys: [null, ValueKey('b'), ValueKey('c')],
+          ),
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => _Fixture(
+          const _GroupedBar(
+            groups: [
+              IOSBarActionGroup([ValueKey('a'), ValueKey('b'), ValueKey('c')]),
+            ],
+            isolated: false,
+          ),
+        ),
+        throwsArgumentError,
+      );
+      final empty = _Fixture(const _GroupedBar(groups: [], keys: []));
+      addTearDown(empty.dispose);
+    },
+  );
+
+  test(
+    'iOS-only group configuration leaves Android menu properties identical',
+    () {
+      const android = ConfiguredButtonMeasurementContext(
+        platform: 2,
+        mappingVersion: 3,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'fixture',
+      );
+      final fixture = _Fixture(const _GroupedBar(), context: android);
+      addTearDown(fixture.dispose);
+      expect(
+        fixture
+            .update(const _GroupedBar(groups: groups, isolated: false))
+            .mutations,
+        isEmpty,
+      );
+    },
+  );
+
+  test('prominent emits only on iOS and clears without replacing actions', () {
+    final fixture = _Fixture(
+      const _GroupedBar(groups: groups, prominent: true, isolated: true),
+    );
+    addTearDown(fixture.dispose);
+    final items = fixture.engine.committedSnapshot.nodes.values
+        .where((node) => node.viewType.value == 'AppBarIconButton')
+        .toList();
+    expect(
+      items.where(
+        (node) =>
+            node.properties['buttonIOSBarProminent'] ==
+            const NativeValue.bool(true),
+      ),
+      hasLength(1),
+    );
+    final ids = items.map((node) => node.id).toSet();
+    for (final value in [false, null, true, null]) {
+      final batch = fixture.update(
+        _GroupedBar(groups: groups, prominent: value),
+      );
+      expect(batch.mutations.whereType<CreateNodeMutation>(), isEmpty);
+      final updated = fixture.engine.committedSnapshot.nodes.values
+          .where((node) => node.viewType.value == 'AppBarIconButton')
+          .toList();
+      expect(updated.map((node) => node.id).toSet(), ids);
+      expect(
+        updated.where(
+          (node) => node.properties.containsKey('buttonIOSBarProminent'),
+        ),
+        hasLength(value == true ? 1 : 0),
+      );
+      if (value == true) {
+        expect(
+          updated
+              .singleWhere(
+                (node) => node.properties.containsKey('buttonIOSBarProminent'),
+              )
+              .properties['buttonIOSBarProminent'],
+          NativeValue.bool(value!),
+        );
+      }
+    }
+  });
+
+  for (final platform in [1, 2]) {
+    test(
+      'prominent requires singleton explicit group on platform $platform',
+      () {
+        final context = platform == 1
+            ? _context
+            : const ConfiguredButtonMeasurementContext(
+                platform: 2,
+                mappingVersion: 3,
+                metricContextSerial: 7,
+                density: 2,
+                locale: 'en',
+                resourceIdentity: 'fixture',
+              );
+        final fixture = _Fixture(const _GroupedBar(), context: context);
+        addTearDown(fixture.dispose);
+        expect(
+          () => fixture.update(
+            const _GroupedBar(
+              prominent: true,
+              groups: [
+                IOSBarActionGroup([
+                  ValueKey('a'),
+                  ValueKey('b'),
+                  ValueKey('c'),
+                ]),
+              ],
+            ),
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'parameter',
+              contains('prominent'),
+            ),
+          ),
+        );
+        final valid = _Fixture(const _GroupedBar(), context: context);
+        addTearDown(valid.dispose);
+        for (final value in [true, false, null]) {
+          final batch = valid.update(
+            _GroupedBar(groups: groups, prominent: value, isolated: true),
+          );
+          if (platform == 2) expect(batch.mutations, isEmpty);
+        }
+      },
+    );
+  }
+
+  test('prominent rejects older hosts without numeric OS metadata', () {
+    const context = ConfiguredButtonMeasurementContext(
+      platform: 1,
+      mappingVersion: 5,
+      metricContextSerial: 7,
+      density: 2,
+      locale: 'en',
+      resourceIdentity: 'UIKit/Version 27.0',
+    );
+    expect(
+      () => _Fixture(const _GroupedBar(prominent: true), context: context),
+      throwsA(
+        isA<UnsupportedError>().having(
+          (e) => e.message,
+          'diagnostic',
+          allOf(contains('IOSBarItemStyle.prominent'), contains('v10')),
+        ),
+      ),
+    );
+  });
+
+  test('matching group updates preserve keyed action identity on reorder', () {
+    final fixture = _Fixture(const _GroupedBar(groups: groups));
+    addTearDown(fixture.dispose);
+    final before = fixture.engine.committedSnapshot.nodes.values
+        .where((node) => node.viewType.value == 'AppBarIconButton')
+        .map((node) => node.id)
+        .toSet();
+    final batch = fixture.update(
+      const _GroupedBar(
+        keys: [ValueKey('c'), ValueKey('a'), ValueKey('b')],
+        groups: [
+          IOSBarActionGroup([ValueKey('c'), ValueKey('a')]),
+          IOSBarActionGroup([ValueKey('b')]),
+        ],
+      ),
+    );
+    expect(batch.mutations.whereType<CreateNodeMutation>(), isEmpty);
+    expect(
+      fixture.engine.committedSnapshot.nodes.values
+          .where((node) => node.viewType.value == 'AppBarIconButton')
+          .map((node) => node.id)
+          .toSet(),
+      before,
+    );
+  });
+
+  test('bar item styling is rejected on a standalone button', () {
+    expect(
+      () => _Fixture(const _GroupedAction(shares: false)),
+      throwsUnsupportedError,
+    );
+  });
+
+  group('review findings 2026-10-21', () {
+    test('state-colour-only IconButton overlays resolve every state', () {
+      final cases = [
+        (
+          'focus',
+          IconButton.styleFrom(focusColor: Colors.blue),
+          WidgetState.focused,
+        ),
+        (
+          'hover',
+          IconButton.styleFrom(hoverColor: Colors.blue),
+          WidgetState.hovered,
+        ),
+        (
+          'highlight',
+          IconButton.styleFrom(highlightColor: Colors.blue),
+          WidgetState.pressed,
+        ),
+      ];
+      for (final (name, style, state) in cases) {
+        final overlay = style.overlayColor!;
+        // No fallback colour exists: unspecified states keep the native default.
+        expect(overlay.resolve({}), isNull, reason: name);
+        expect(overlay.resolve({WidgetState.disabled}), isNull, reason: name);
+        expect(overlay.resolve({state}), Colors.blue, reason: name);
+        for (final other in [
+          WidgetState.focused,
+          WidgetState.hovered,
+          WidgetState.pressed,
+        ]) {
+          if (other == state) continue;
+          expect(overlay.resolve({other}), isNull, reason: '$name/$other');
+        }
+      }
+    });
+
+    test(
+      'state-colour-only IconButton publishes native defaults when unpressed',
+      () {
+        final states = WidgetStatesController();
+        addTearDown(states.dispose);
+        final fixture = _Fixture(
+          IconButton(
+            onPressed: () {},
+            statesController: states,
+            style: IconButton.styleFrom(highlightColor: Colors.blue),
+            icon: const Icon.adaptive(
+              material: Icons.save,
+              sfSymbol: SFSymbols.squareAndArrowDown,
+            ),
+          ),
+        );
+        addTearDown(fixture.dispose);
+        expect(fixture.button.properties, isNot(contains('buttonOverlay')));
+        states.update(WidgetState.pressed, true);
+        fixture.engine.flush();
+        expect(
+          fixture.button.properties['buttonOverlay'],
+          NativeValue.color(Colors.blue.value),
+        );
+        fixture.update(
+          IconButton(
+            onPressed: null,
+            style: IconButton.styleFrom(hoverColor: Colors.blue),
+            icon: const Icon.adaptive(
+              material: Icons.save,
+              sfSymbol: SFSymbols.squareAndArrowDown,
+            ),
+          ),
+        );
+        expect(fixture.button.properties, isNot(contains('buttonOverlay')));
+      },
+    );
+
+    test(
+      'constructor state colours publish native defaults outside their state',
+      () {
+        for (final (name, button) in [
+          (
+            'focus',
+            (VoidCallback? onPressed) => IconButton(
+              onPressed: onPressed,
+              focusColor: Colors.blue,
+              icon: const Icon.adaptive(
+                material: Icons.save,
+                sfSymbol: SFSymbols.squareAndArrowDown,
+              ),
+            ),
+          ),
+          (
+            'hover',
+            (VoidCallback? onPressed) => IconButton(
+              onPressed: onPressed,
+              hoverColor: Colors.blue,
+              icon: const Icon.adaptive(
+                material: Icons.save,
+                sfSymbol: SFSymbols.squareAndArrowDown,
+              ),
+            ),
+          ),
+          (
+            'highlight',
+            (VoidCallback? onPressed) => IconButton(
+              onPressed: onPressed,
+              highlightColor: Colors.blue,
+              icon: const Icon.adaptive(
+                material: Icons.save,
+                sfSymbol: SFSymbols.squareAndArrowDown,
+              ),
+            ),
+          ),
+        ]) {
+          final fixture = _Fixture(button(() {}));
+          expect(
+            fixture.button.properties,
+            isNot(contains('buttonOverlay')),
+            reason: name,
+          );
+          fixture.update(button(null));
+          expect(
+            fixture.button.properties,
+            isNot(contains('buttonOverlay')),
+            reason: '$name disabled',
+          );
+          fixture.dispose();
+        }
+        final states = WidgetStatesController({WidgetState.pressed});
+        addTearDown(states.dispose);
+        final pressed = _Fixture(
+          IconButton(
+            onPressed: () {},
+            statesController: states,
+            highlightColor: Colors.blue,
+            icon: const Icon.adaptive(
+              material: Icons.save,
+              sfSymbol: SFSymbols.squareAndArrowDown,
+            ),
+          ),
+        );
+        addTearDown(pressed.dispose);
+        expect(
+          pressed.button.properties['buttonOverlay'],
+          NativeValue.color(Colors.blue.value),
+        );
+      },
+    );
+
+    test('compatible AppBar title updates enforce the creation contract', () {
+      final fixture = _Fixture(const AppBar(title: Text('Native title')));
+      addTearDown(fixture.dispose);
+      NativeNode bar() => fixture.engine.committedSnapshot.nodes.values
+          .singleWhere((node) => node.viewType.value == 'AppBar');
+      Element title() =>
+          fixture.elements.singleWhere((element) => element.widget is Text);
+      final id = bar().id;
+      final titleElement = title();
+      final snapshot = fixture.engine.committedSnapshot;
+      final batches = fixture.transport.batches.length;
+
+      for (final invalid in const [
+        Text.rich(TextSpan(text: 'Rich title')),
+        Text('Native title', textAlign: TextAlign.center),
+        Text('Native title', semanticsLabel: 'Spoken title'),
+        Text('Two\nlines'),
+      ]) {
+        expect(
+          () => fixture.update(AppBar(title: invalid)),
+          throwsUnsupportedError,
+          reason: '$invalid',
+        );
+        expect(fixture.engine.committedSnapshot, same(snapshot));
+        expect(fixture.transport.batches.length, batches);
+        expect(identical(title(), titleElement), isTrue);
+        expect((title().widget as Text).data, 'Native title');
+      }
+
+      final valid = fixture.update(const AppBar(title: Text('Updated title')));
+      expect(bar().id, id);
+      expect(identical(title(), titleElement), isTrue);
+      expect(
+        bar().properties['appBarTitle.text'],
+        const NativeValue.string('Updated title'),
+      );
+      expect(valid.mutations.whereType<CreateNodeMutation>(), isEmpty);
+    });
+
+    group('extracted AppBar uses the same managed-chrome ownership', () {
+      for (final behind in [false, true]) {
+        test('non-scroll body with explicit SafeArea, behind=$behind', () {
+          final results = <String, (double, double)>{};
+          for (final (name, appBar) in const [
+            ('direct', AppBar(title: Text('Managed'))),
+            ('extracted', _ExtractedBar()),
+          ]) {
+            MediaQueryData? media;
+            final fixture = _Fixture(
+              _ManagedScreen(
+                appBar: appBar,
+                behind: behind,
+                body: _BodyMedia(capture: (value) => media = value),
+              ),
+              constraints: const BoxConstraints.tightFor(
+                width: 400,
+                height: 800,
+              ),
+            );
+            final content = fixture.engine.committedSnapshot.nodes.values
+                .singleWhere(
+                  (node) =>
+                      node.properties['text'] ==
+                      const NativeValue.string('Body geometry'),
+                );
+            results[name] = (content.frame.top, media!.padding.top);
+            fixture.dispose();
+          }
+          expect(results['direct'], (106.0, 106.0));
+          expect(results['extracted'], results['direct']);
+        });
+      }
+
+      test('primary scroll body fills the route under managed chrome', () {
+        final frames = <String, (Rect, NativeValue?)>{};
+        for (final (name, appBar) in const [
+          ('direct', AppBar(title: Text('Managed'))),
+          ('extracted', _ExtractedBar()),
+        ]) {
+          final fixture = _Fixture(
+            _ManagedScreen(
+              appBar: appBar,
+              behind: false,
+              body: const _ScrollBody(),
+            ),
+            constraints: const BoxConstraints.tightFor(width: 400, height: 800),
+          );
+          final scroll = fixture.engine.committedSnapshot.nodes.values
+              .singleWhere((node) => node.viewType.value == 'UIScrollView');
+          frames[name] = (scroll.frame, scroll.properties['contentScrollView']);
+          fixture.dispose();
+        }
+        expect(frames['direct']!.$1, const Rect.fromLTWH(0, 0, 400, 800));
+        expect(frames['direct']!.$2, const NativeValue.bool(true));
+        expect(frames['extracted'], frames['direct']);
+      });
+
+      test(
+        'chrome changes keep geometry and an extracted bar keeps its State',
+        () {
+          _statefulBarStates = 0;
+          MediaQueryData? media;
+          Widget screen(Widget appBar) => _ManagedScreen(
+            appBar: appBar,
+            behind: false,
+            body: _BodyMedia(capture: (value) => media = value),
+          );
+          final fixture = _Fixture(
+            screen(const _StatefulBar()),
+            constraints: const BoxConstraints.tightFor(width: 400, height: 800),
+          );
+          addTearDown(fixture.dispose);
+          double top() => fixture.engine.committedSnapshot.nodes.values
+              .singleWhere(
+                (node) =>
+                    node.properties['text'] ==
+                    const NativeValue.string('Body geometry'),
+              )
+              .frame
+              .top;
+          expect(_statefulBarStates, 1);
+          expect((top(), media!.padding.top), (106.0, 106.0));
+
+          fixture.update(screen(const _StatefulBar()));
+          expect(_statefulBarStates, 1);
+          expect((top(), media!.padding.top), (106.0, 106.0));
+
+          fixture.update(screen(const AppBar(title: Text('Managed'))));
+          expect((top(), media!.padding.top), (106.0, 106.0));
+
+          // A generic top widget keeps the existing SafeArea slot contract.
+          fixture.update(screen(const SizedBox(height: 40)));
+          expect((top(), media!.padding.top), (146.0, 0.0));
+
+          fixture.update(screen(const _ExtractedBar()));
+          expect((top(), media!.padding.top), (106.0, 106.0));
+        },
+      );
+
+      test('an extracted bar switching itself reclassifies the slot', () {
+        MediaQueryData? media;
+        final fixture = _Fixture(
+          _ManagedScreen(
+            appBar: const _SwitchingBar(),
+            behind: false,
+            body: _BodyMedia(capture: (value) => media = value),
+          ),
+          constraints: const BoxConstraints.tightFor(width: 400, height: 800),
+        );
+        addTearDown(fixture.dispose);
+        double top() => fixture.engine.committedSnapshot.nodes.values
+            .singleWhere(
+              (node) =>
+                  node.properties['text'] ==
+                  const NativeValue.string('Body geometry'),
+            )
+            .frame
+            .top;
+        final state = _SwitchingBar.latest!;
+        expect((top(), media!.padding.top), (106.0, 106.0));
+
+        // Only the bar's own State rebuilds; Scaffold and its slot are not updated.
+        state.toggle();
+        fixture.engine.flush();
+        expect((top(), media!.padding.top), (146.0, 0.0));
+
+        state.toggle();
+        fixture.engine.flush();
+        expect((top(), media!.padding.top), (106.0, 106.0));
+        expect(identical(_SwitchingBar.latest, state), isTrue);
+      });
+    });
+  });
+
   test(
     'iOS title defaults preserve UIKit typography and explicit font clears',
     () {
@@ -321,6 +1798,221 @@ void main() {
     },
   );
 
+  test('lazy range shifts leave retained primary layout nodes clean', () {
+    final controller = ScrollController();
+    var rootWalks = 0;
+    final fixture = _Fixture(
+      _VisitCounter(
+        onVisit: () => rootWalks++,
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView.builder(
+            controller: controller,
+            itemCount: 100000,
+            itemExtent: 50,
+            itemBuilder: (_, index) => ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: 20,
+              itemExtent: 50,
+              itemBuilder: (_, index) => const Text('Item'),
+            ),
+          ),
+        ),
+      ),
+      constraints: const BoxConstraints.tightFor(width: 400, height: 850),
+    );
+    addTearDown(fixture.dispose);
+    for (final offset in [200.0, 400.0, 600.0]) {
+      final retained = fixture.elements
+          .where((element) => element.widget is NativelyPrimaryScroll)
+          .cast<LayoutElement>()
+          .toList();
+      rootWalks = 0;
+      controller.jumpTo(offset);
+      expect(rootWalks, 0, reason: 'range changes must not walk the root');
+      // Range reconciliation is synchronous; layout has not run yet. Existing
+      // primary wrappers did not change configuration or constraints.
+      expect(
+        retained
+            .where((element) => element.isActive)
+            .where((element) => element.layoutNode.needsLayout),
+        isEmpty,
+      );
+      fixture.engine.flush();
+    }
+  });
+
+  test(
+    'platform changes invalidate primary layout, metric-only changes do not',
+    () {
+      final fixture = _Fixture(
+        const Directionality(
+          textDirection: TextDirection.ltr,
+          child: SingleChildScrollView(child: SizedBox(height: 1200)),
+        ),
+      );
+      addTearDown(fixture.dispose);
+      final primary = fixture.elements
+          .where((element) => element.widget is NativelyPrimaryScroll)
+          .cast<LayoutElement>()
+          .single;
+      fixture.root.updateMeasurementContext(
+        const ConfiguredButtonMeasurementContext(
+          platform: 1,
+          mappingVersion: 8,
+          metricContextSerial: 8,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'fixture',
+        ),
+      );
+      expect(primary.layoutNode.needsLayout, isFalse);
+      fixture.root.updateMeasurementContext(
+        const ConfiguredButtonMeasurementContext(
+          platform: 2,
+          mappingVersion: 3,
+          metricContextSerial: 9,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'fixture',
+        ),
+      );
+      expect(primary.layoutNode.needsLayout, isTrue);
+      fixture.engine.flush();
+    },
+  );
+
+  test('large title rejects a nested scroll entering the lazy window', () {
+    final fixture = _Fixture(
+      _ManagedScreen(
+        behind: false,
+        appBar: const AppBar(titleSize: AppBarTitleSize.large),
+        body: ListView.builder(
+          itemCount: 100000,
+          itemExtent: 50,
+          itemBuilder: (_, index) => index < 100
+              ? const Text('Plain')
+              : ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: 20,
+                  itemExtent: 50,
+                  itemBuilder: (_, index) => const Text('Nested'),
+                ),
+        ),
+      ),
+      constraints: const BoxConstraints.tightFor(width: 400, height: 850),
+    );
+    addTearDown(fixture.dispose);
+    final scroll = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+      (node) => node.viewType.value == 'UIScrollView',
+    );
+    final payload = ByteData(8)..setFloat64(0, 6000, Endian.little);
+    fixture.root.dispatchEvent(
+      NativeEventDescriptor(nodeId: scroll.id, eventType: 'scroll'),
+      payload.buffer.asUint8List(),
+    );
+    expect(() => fixture.engine.flush(), throwsUnsupportedError);
+  });
+
+  test('primary selection follows candidate mount and removal', () {
+    final fixture = _Fixture(
+      const _SelectionChanges(first: false),
+      constraints: const BoxConstraints.tightFor(width: 400, height: 850),
+    );
+    addTearDown(fixture.dispose);
+    final second = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+      (node) => node.viewType.value == 'UIScrollView',
+    );
+    expect(
+      second.properties['contentScrollView'],
+      const NativeValue.bool(true),
+    );
+    fixture.update(const _SelectionChanges());
+    expect(
+      fixture
+          .engine
+          .committedSnapshot[second.id]!
+          .properties['contentScrollView'],
+      isNull,
+    );
+    fixture.update(const _SelectionChanges(first: false));
+    expect(
+      fixture
+          .engine
+          .committedSnapshot[second.id]!
+          .properties['contentScrollView'],
+      const NativeValue.bool(true),
+    );
+  });
+
+  test('primary selection follows retained keyed branch order', () {
+    final fixture = _Fixture(
+      const _SelectionChanges(),
+      constraints: const BoxConstraints.tightFor(width: 400, height: 850),
+    );
+    addTearDown(fixture.dispose);
+    final first = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+      (node) =>
+          node.properties['contentScrollView'] == const NativeValue.bool(true),
+    );
+    fixture.update(const _SelectionChanges(reversed: true));
+    expect(
+      fixture
+          .engine
+          .committedSnapshot[first.id]!
+          .properties['contentScrollView'],
+      isNull,
+    );
+    expect(
+      fixture.engine.committedSnapshot.nodes.values.where(
+        (node) =>
+            node.properties['contentScrollView'] ==
+            const NativeValue.bool(true),
+      ),
+      hasLength(1),
+    );
+  });
+
+  test('primary selection follows managed AppBar insertion and removal', () {
+    final fixture = _Fixture(
+      const _SelectionChanges(first: false, bar: false),
+      constraints: const BoxConstraints.tightFor(width: 400, height: 850),
+    );
+    addTearDown(fixture.dispose);
+    final scroll = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+      (node) => node.viewType.value == 'UIScrollView',
+    );
+    expect(scroll.properties['contentScrollView'], isNull);
+    fixture.update(const _SelectionChanges(first: false));
+    expect(
+      fixture
+          .engine
+          .committedSnapshot[scroll.id]!
+          .properties['contentScrollView'],
+      const NativeValue.bool(true),
+    );
+    fixture.update(const _SelectionChanges(first: false, bar: false));
+    expect(
+      fixture
+          .engine
+          .committedSnapshot[scroll.id]!
+          .properties['contentScrollView'],
+      isNull,
+    );
+  });
+
+  test('retained scrolls validate a change to large-title configuration', () {
+    final fixture = _Fixture(
+      const _SelectionChanges(),
+      constraints: const BoxConstraints.tightFor(width: 400, height: 850),
+    );
+    addTearDown(fixture.dispose);
+    expect(
+      () => fixture.update(const _SelectionChanges(large: true)),
+      throwsUnsupportedError,
+    );
+  });
+
   test('primary true with controller fails before native materialisation', () {
     final controller = ScrollController();
     expect(
@@ -369,6 +2061,14 @@ void main() {
           node.properties['contentScrollView'] == const NativeValue.bool(true),
     );
     expect(selected.length, 2);
+    final bars = fixture.elements.where(isManagedAppBarElement).toList();
+    final primary = fixture.elements
+        .where((element) => element.widget is NativelyPrimaryScroll)
+        .cast<LayoutElement>()
+        .toList();
+    invalidateNativelyPrimaryScrolls(bars.first);
+    expect(primary.first.layoutNode.needsLayout, isTrue);
+    expect(primary.last.layoutNode.needsLayout, isFalse);
     for (final node in selected) {
       expect(node.frame.top, 0);
       expect(node.frame.height, 800);
@@ -470,7 +2170,15 @@ void main() {
   test('retained AppBar title tracks ambient direction changes', () {
     const bar = AppBar(
       title: Text('Native actions'),
-      actions: [IconButton(onPressed: null, icon: Icon(Icons.save))],
+      actions: [
+        IconButton(
+          onPressed: null,
+          icon: Icon.adaptive(
+            material: Icons.save,
+            sfSymbol: SFSymbols.squareAndArrowDown,
+          ),
+        ),
+      ],
     );
     final fixture = _Fixture(
       const Directionality(textDirection: TextDirection.ltr, child: bar),
@@ -557,7 +2265,10 @@ void main() {
           foregroundColor: Colors.red,
           highlightColor: Colors.blue,
         ),
-        icon: const Icon(Icons.save),
+        icon: const Icon.adaptive(
+          material: Icons.save,
+          sfSymbol: SFSymbols.squareAndArrowDown,
+        ),
       ),
     );
     addTearDown(fixture.dispose);
@@ -572,10 +2283,34 @@ void main() {
 
   test('four standalone profiles use native fitting and retain their node', () {
     final controls = [
-      IconButton(onPressed: () {}, icon: const Icon(Icons.save)),
-      IconButton.filled(onPressed: () {}, icon: const Icon(Icons.save)),
-      IconButton.filledTonal(onPressed: () {}, icon: const Icon(Icons.save)),
-      IconButton.outlined(onPressed: () {}, icon: const Icon(Icons.save)),
+      IconButton(
+        onPressed: () {},
+        icon: const Icon.adaptive(
+          material: Icons.save,
+          sfSymbol: SFSymbols.squareAndArrowDown,
+        ),
+      ),
+      IconButton.filled(
+        onPressed: () {},
+        icon: const Icon.adaptive(
+          material: Icons.save,
+          sfSymbol: SFSymbols.squareAndArrowDown,
+        ),
+      ),
+      IconButton.filledTonal(
+        onPressed: () {},
+        icon: const Icon.adaptive(
+          material: Icons.save,
+          sfSymbol: SFSymbols.squareAndArrowDown,
+        ),
+      ),
+      IconButton.outlined(
+        onPressed: () {},
+        icon: const Icon.adaptive(
+          material: Icons.save,
+          sfSymbol: SFSymbols.squareAndArrowDown,
+        ),
+      ),
     ];
     final fixture = _Fixture(controls.first);
     addTearDown(fixture.dispose);
@@ -595,7 +2330,10 @@ void main() {
         onPressed: () {},
         iconSize: 16,
         style: IconButton.styleFrom(iconSize: 30),
-        icon: const Icon(Icons.save),
+        icon: const Icon.adaptive(
+          material: Icons.save,
+          sfSymbol: SFSymbols.squareAndArrowDown,
+        ),
       ),
     );
     addTearDown(fixture.dispose);
@@ -728,6 +2466,45 @@ void main() {
     },
   );
 
+  for (final parameter in ['ios: IOSIconButtonStyle', 'style', 'padding']) {
+    test('hosted action diagnostic names $parameter', () {
+      expect(
+        () => _Fixture(
+          AppBar(
+            actions: [
+              IconButton(
+                onPressed: () {},
+                icon: const Icon.adaptive(
+                  material: Icons.save,
+                  sfSymbol: SFSymbols.squareAndArrowDown,
+                ),
+                ios: parameter == 'ios: IOSIconButtonStyle'
+                    ? const IOSIconButtonStyle(
+                        backgroundColor: Color(0xff000000),
+                      )
+                    : null,
+                style: parameter == 'style' ? const ButtonStyle() : null,
+                padding: parameter == 'padding' ? EdgeInsets.zero : null,
+              ),
+            ],
+          ),
+        ),
+        throwsA(
+          isA<UnsupportedError>().having(
+            (e) => e.message,
+            'diagnostic',
+            allOf(
+              contains(parameter),
+              contains('Icon.color'),
+              contains('IconButton.color'),
+              contains('ios: IOSBarItemStyle'),
+            ),
+          ),
+        ),
+      );
+    });
+  }
+
   test(
     'title and action keys are independent; unsupported hosted styles fail before commit',
     () {
@@ -738,7 +2515,10 @@ void main() {
             IconButton(
               key: const ValueKey('same'),
               onPressed: () {},
-              icon: const Icon(Icons.save),
+              icon: const Icon.adaptive(
+                material: Icons.save,
+                sfSymbol: SFSymbols.squareAndArrowDown,
+              ),
             ),
           ],
         ),
@@ -749,7 +2529,13 @@ void main() {
         () => fixture.update(
           AppBar(
             actions: [
-              IconButton.filled(onPressed: () {}, icon: const Icon(Icons.save)),
+              IconButton.filled(
+                onPressed: () {},
+                icon: const Icon.adaptive(
+                  material: Icons.save,
+                  sfSymbol: SFSymbols.squareAndArrowDown,
+                ),
+              ),
             ],
           ),
         ),
@@ -794,4 +2580,76 @@ class _PrimaryCandidates extends StatelessWidget {
       ],
     ),
   );
+}
+
+// Counting the ordinary Element visitor observes a root walk without adding a
+// production test hook or deriving expectations from the selection algorithm.
+class _VisitCounter extends StatelessWidget {
+  const _VisitCounter({required this.onVisit, required this.child});
+
+  final void Function() onVisit;
+  final Widget child;
+
+  @override
+  StatelessElement createElement() => _VisitCounterElement(this);
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+class _VisitCounterElement extends StatelessElement {
+  _VisitCounterElement(_VisitCounter super.widget);
+
+  @override
+  void visitChildren(ElementVisitor visitor) {
+    (widget as _VisitCounter).onVisit();
+    super.visitChildren(visitor);
+  }
+}
+
+class _SelectionChanges extends StatelessWidget {
+  const _SelectionChanges({
+    this.first = true,
+    this.bar = true,
+    this.large = false,
+    this.reversed = false,
+  });
+
+  final bool reversed;
+  final bool first;
+  final bool bar;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final slots = <Widget>[
+      if (first)
+        const SizedBox(
+          key: ValueKey('first-slot'),
+          height: 200,
+          child: SingleChildScrollView(child: SizedBox(height: 900)),
+        ),
+      const SizedBox(
+        key: ValueKey('second-slot'),
+        height: 200,
+        child: SingleChildScrollView(child: SizedBox(height: 900)),
+      ),
+    ];
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: MediaQuery(
+        data: const MediaQueryData(size: Size(400, 850)),
+        child: Scaffold(
+          appBar: bar
+              ? AppBar(
+                  titleSize: large
+                      ? AppBarTitleSize.large
+                      : AppBarTitleSize.standard,
+                )
+              : null,
+          body: Column(children: reversed ? slots.reversed.toList() : slots),
+        ),
+      ),
+    );
+  }
 }

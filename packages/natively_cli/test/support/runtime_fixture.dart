@@ -69,6 +69,7 @@ RuntimeManifest createRuntimeFixture(
   ], workingDirectory: source.path).stdout.toString().trim();
   return RuntimeManifest.fromJson({
     ...RuntimeManifest.canonical.toJson(),
+    'toolingPatchDigest': null,
     'flutterZeroRevision': revision,
     'flutterZeroRemote': source.path,
   });

@@ -1,0 +1,9 @@
+native/ios/Sources/NativelyIos/NativelyIosHost.swift: restored byte-for-byte; SHA256 1ac2464671a9310e4f8e6a2fcd83b41152735934a25bcfecac3bf717dd96969a
+packages/natively/lib/src/bootstrap.dart: restored byte-for-byte; SHA256 2b997ad130a8d4a0426afb96c91b73e3dde023f540f3fbe236b48f08e907015b
+tool/ios_navigation_control/ControlTests.swift: restored byte-for-byte; SHA256 f5802e3201fc03ec5b2de46eab8e033b264721e141a2e151b9eda4fd9fcdff09
+tool/ios_navigation_control/AppDelegate.swift: restored byte-for-byte; SHA256 e30e482f69e1c99b7b98f17076cdc8854458a5bef223a29253978c590c8f295c
+examples/counter/lib/icon_button.dart: restored byte-for-byte; SHA256 a59493aead8c26cf8ce3cd14f9e2214c31a67daccfd13143cfe2550078ffeb44
+Disposable runtime test removed.
+Restored-source release build succeeded (58.4 s); installed on the approved USB iPhone after the instrumented run. Simulator installed probe binaries were not rebuilt; source restoration is verified independently above.
+Final git status retains every baseline entry; additional paths are only ADR-0043 and this evidence folder. ADR README has the intentional index addition.
+XCTestDevices directory was empty at final cleanup.

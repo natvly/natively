@@ -6,6 +6,7 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/src/native_control.dart';
+import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:natively_widgets/src/navigation/transaction.dart';
 import 'package:test/test.dart';
 
@@ -353,6 +354,7 @@ void main() {
     'query-only go updates builder state and retains mounted State',
     () async {
       var creations = 0;
+      var productCanImplyBack = false;
       final built = <NativeRouteState>[];
       final router = Router(
         defaultLocation: '/store/42?tag=a',
@@ -360,27 +362,44 @@ void main() {
           NativeRoute<String>(
             path: '/top-sheet',
             presentation: NavigationPresentation.sheet,
-            builder: (_, state) => const _Leaf(),
+            builder: (context, state) {
+              expect(NavigationActivity.canImplyPageBack(context), isFalse);
+              return const _Leaf();
+            },
           ),
           NativeRoute<Object?>(
             path: '/store/:storeId',
             name: 'store',
-            builder: (_, state) => _Page(state, () => creations++, built.add),
+            builder: (context, state) {
+              expect(NavigationActivity.canImplyPageBack(context), isFalse);
+              return _Page(state, () => creations++, built.add);
+            },
             routes: [
               NativeRoute<String>(
                 path: 'product/:productId',
                 name: 'product',
-                builder: (_, state) => const _Leaf(),
+                builder: (context, state) {
+                  productCanImplyBack = NavigationActivity.canImplyPageBack(
+                    context,
+                  );
+                  return const _Leaf();
+                },
               ),
               NativeRoute<String>(
                 path: 'modal',
                 presentation: NavigationPresentation.modal,
-                builder: (_, state) => const _Leaf(),
+                builder: (context, state) {
+                  expect(NavigationActivity.canImplyPageBack(context), isFalse);
+                  return const _Leaf();
+                },
               ),
               NativeRoute<String>(
                 path: 'sheet',
                 presentation: NavigationPresentation.sheet,
-                builder: (_, state) => const _Leaf(),
+                builder: (context, state) {
+                  expect(NavigationActivity.canImplyPageBack(context), isFalse);
+                  return const _Leaf();
+                },
               ),
             ],
           ),
@@ -697,6 +716,7 @@ void main() {
       );
       engine.flush();
       expect(navigator.committedLocation.toString(), '/store/42/product/100');
+      expect(productCanImplyBack, isTrue);
 
       navigator.pop('done');
       await Future<void>.delayed(Duration.zero);

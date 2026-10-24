@@ -4,6 +4,47 @@ import 'package:natively/natively.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test(
+    'public AppBar grouping and hosted styling compose without a new widget',
+    () {
+      const bar = AppBar(
+        ios: IOSAppBarStyle(
+          actionGroups: [
+            IOSBarActionGroup([ValueKey('save')]),
+          ],
+        ),
+        actions: [
+          IconButton(
+            key: ValueKey('save'),
+            onPressed: null,
+            icon: Icon(null),
+            ios: IOSBarItemStyle.prominent(fill: Colors.blue),
+          ),
+        ],
+      );
+      expect(bar.ios!.actionGroups!.single.keys.single, const ValueKey('save'));
+      expect(
+        (bar.actions!.single as IconButton).ios,
+        const IOSBarItemStyle.prominent(fill: Colors.blue),
+      );
+    },
+  );
+
+  test('public iOS icon styling exposes the sole control-size API', () {
+    const style = IOSIconButtonStyle(
+      controlSize: IOSControlSize.large,
+      appearance: IOSIconButtonAppearance.glass,
+      cornerStyle: IOSButtonCornerStyle.capsule,
+      foregroundStateColors: IOSButtonStateColors(),
+    );
+    const button = IconButton(onPressed: null, icon: Icon(null), ios: style);
+    expect(button.ios, same(style));
+    expect(
+      (button.ios! as IOSIconButtonStyle).controlSize,
+      IOSControlSize.large,
+    );
+  });
+
   test('canonical Button fields accept a required nullable callback', () {
     const disabled = Button(label: 'Save', onPressed: null);
     void save() {}
@@ -33,6 +74,8 @@ void main() {
     final fixtures = <String, String>{
       'positive':
           "const a = Button(label: 'Save', onPressed: null);\nfinal b = Button(label: 'Save', onPressed: () {});",
+      'old-icon-control-size':
+          'final a = IconButton(onPressed: null, icon: const Icon(null), iosControlSize: IOSControlSize.large);',
       'missing-label': 'final a = Button(onPressed: null);',
       'missing-callback': "final a = Button(label: 'Save');",
       'old-title': "final a = Button(title: 'Save', onPressed: null);",

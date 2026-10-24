@@ -1,0 +1,1404 @@
+# Excerpt: only probe messages from the identified final-run process; no build output.
+2026-10-24 02:29:47.034 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=-116.000 depth=0
+2026-10-24 02:29:47.082 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=-116.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:47.086 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=0 y=-116.000 depth=1
+2026-10-24 02:29:47.089 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=1 y=-116.000 depth=1
+2026-10-24 02:29:47.090 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=2 y=-116.000 depth=1
+2026-10-24 02:29:47.090 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3 y=-116.000 depth=1
+2026-10-24 02:29:47.091 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=4 y=-116.000 depth=1
+2026-10-24 02:29:47.091 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=5 y=-116.000 depth=1
+2026-10-24 02:29:47.092 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=6 y=-116.000 depth=1
+2026-10-24 02:29:47.092 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=-116.000 visible=7 depth=1
+2026-10-24 02:29:47.098 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=-116.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:47.101 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=-116.000 visible=7 depth=1
+2026-10-24 02:29:47.203 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=-116.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:47.204 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=-116.000 visible=7 depth=1
+2026-10-24 02:29:49.536 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=-116.000 drag=1 decel=0 depth=1
+2026-10-24 02:29:49.536 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=-116.000 visible=7 depth=1
+2026-10-24 02:29:49.537 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=7 y=-116.000 depth=0
+2026-10-24 02:29:49.538 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=-116.000 drag=1 decel=0 depth=1
+2026-10-24 02:29:49.539 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=-116.000 visible=7 depth=1
+2026-10-24 02:29:49.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=-21.667 depth=0
+2026-10-24 02:29:49.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=-21.667 drag=1 decel=0 depth=1
+2026-10-24 02:29:49.553 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=-21.667 visible=8 depth=1
+2026-10-24 02:29:49.555 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=8 y=-21.667 depth=0
+2026-10-24 02:29:49.556 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=-21.667 drag=1 decel=0 depth=1
+2026-10-24 02:29:49.557 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=-21.667 visible=8 depth=1
+2026-10-24 02:29:49.568 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=73.333 depth=0
+2026-10-24 02:29:49.569 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=73.333 drag=1 decel=0 depth=1
+2026-10-24 02:29:49.569 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=73.333 visible=9 depth=1
+2026-10-24 02:29:49.577 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=9 y=73.333 depth=0
+2026-10-24 02:29:49.578 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=73.333 drag=1 decel=0 depth=1
+2026-10-24 02:29:49.578 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=73.333 visible=9 depth=1
+2026-10-24 02:29:49.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=164.667 depth=0
+2026-10-24 02:29:49.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=164.667 drag=1 decel=0 depth=1
+2026-10-24 02:29:49.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=164.667 visible=8 depth=1
+2026-10-24 02:29:49.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=245.667 depth=0
+2026-10-24 02:29:49.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=245.667 drag=1 decel=0 depth=1
+2026-10-24 02:29:49.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=245.667 visible=9 depth=1
+2026-10-24 02:29:49.603 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=10 y=245.667 depth=0
+2026-10-24 02:29:49.603 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=245.667 drag=1 decel=0 depth=1
+2026-10-24 02:29:49.604 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=245.667 visible=9 depth=1
+2026-10-24 02:29:49.618 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=297.000 depth=0
+2026-10-24 02:29:49.619 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=297.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.619 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=297.000 visible=8 depth=1
+2026-10-24 02:29:49.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=372.667 depth=0
+2026-10-24 02:29:49.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=372.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.636 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=372.667 visible=9 depth=1
+2026-10-24 02:29:49.636 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=11 y=372.667 depth=0
+2026-10-24 02:29:49.637 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=372.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.637 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=372.667 visible=9 depth=1
+2026-10-24 02:29:49.668 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=530.667 depth=0
+2026-10-24 02:29:49.668 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=530.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.669 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=530.667 visible=8 depth=1
+2026-10-24 02:29:49.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=606.000 depth=0
+2026-10-24 02:29:49.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=606.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=12 y=606.000 depth=1
+2026-10-24 02:29:49.686 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=606.000 visible=9 depth=1
+2026-10-24 02:29:49.701 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=678.667 depth=0
+2026-10-24 02:29:49.702 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=678.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.702 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=678.667 visible=8 depth=1
+2026-10-24 02:29:49.718 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=749.000 depth=0
+2026-10-24 02:29:49.718 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=749.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.718 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=13 y=749.000 depth=1
+2026-10-24 02:29:49.719 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=749.000 visible=9 depth=1
+2026-10-24 02:29:49.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=817.000 depth=0
+2026-10-24 02:29:49.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=817.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=14 y=817.000 depth=1
+2026-10-24 02:29:49.736 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=817.000 visible=9 depth=1
+2026-10-24 02:29:49.751 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=883.000 depth=0
+2026-10-24 02:29:49.752 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=883.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.752 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=883.000 visible=8 depth=1
+2026-10-24 02:29:49.768 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=946.667 depth=0
+2026-10-24 02:29:49.768 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=946.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.768 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=15 y=946.667 depth=1
+2026-10-24 02:29:49.769 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=946.667 visible=9 depth=1
+2026-10-24 02:29:49.785 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1008.333 depth=0
+2026-10-24 02:29:49.785 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1008.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.785 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1008.333 visible=8 depth=1
+2026-10-24 02:29:49.801 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1067.667 depth=0
+2026-10-24 02:29:49.802 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1067.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.802 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=16 y=1067.667 depth=1
+2026-10-24 02:29:49.802 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1067.667 visible=9 depth=1
+2026-10-24 02:29:49.818 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1125.333 depth=0
+2026-10-24 02:29:49.818 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1125.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.818 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1125.333 visible=9 depth=1
+2026-10-24 02:29:49.835 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1181.000 depth=0
+2026-10-24 02:29:49.835 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1181.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.835 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1181.000 visible=8 depth=1
+2026-10-24 02:29:49.851 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1235.000 depth=0
+2026-10-24 02:29:49.852 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1235.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.852 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=17 y=1235.000 depth=1
+2026-10-24 02:29:49.852 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1235.000 visible=9 depth=1
+2026-10-24 02:29:49.868 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1287.000 depth=0
+2026-10-24 02:29:49.868 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1287.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.869 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1287.000 visible=8 depth=1
+2026-10-24 02:29:49.885 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1337.667 depth=0
+2026-10-24 02:29:49.885 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1337.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.885 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=18 y=1337.667 depth=1
+2026-10-24 02:29:49.886 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1337.667 visible=9 depth=1
+2026-10-24 02:29:49.901 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1386.333 depth=0
+2026-10-24 02:29:49.902 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1386.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.902 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1386.333 visible=8 depth=1
+2026-10-24 02:29:49.918 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1433.333 depth=0
+2026-10-24 02:29:49.918 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1433.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.919 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1433.333 visible=8 depth=1
+2026-10-24 02:29:49.935 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1479.000 depth=0
+2026-10-24 02:29:49.935 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1479.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.935 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=19 y=1479.000 depth=1
+2026-10-24 02:29:49.936 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1479.000 visible=9 depth=1
+2026-10-24 02:29:49.951 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1523.000 depth=0
+2026-10-24 02:29:49.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1523.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1523.000 visible=8 depth=1
+2026-10-24 02:29:49.968 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1565.667 depth=0
+2026-10-24 02:29:49.968 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1565.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.969 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=20 y=1565.667 depth=1
+2026-10-24 02:29:49.969 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1565.667 visible=9 depth=1
+2026-10-24 02:29:49.985 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1607.000 depth=0
+2026-10-24 02:29:49.985 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1607.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:49.985 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1607.000 visible=9 depth=1
+2026-10-24 02:29:50.001 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1647.000 depth=0
+2026-10-24 02:29:50.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1647.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1647.000 visible=8 depth=1
+2026-10-24 02:29:50.018 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1685.667 depth=0
+2026-10-24 02:29:50.018 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1685.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.019 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1685.667 visible=8 depth=1
+2026-10-24 02:29:50.035 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1723.000 depth=0
+2026-10-24 02:29:50.035 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1723.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.035 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=21 y=1723.000 depth=1
+2026-10-24 02:29:50.036 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1723.000 visible=9 depth=1
+2026-10-24 02:29:50.051 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1759.000 depth=0
+2026-10-24 02:29:50.052 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1759.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.052 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1759.000 visible=9 depth=1
+2026-10-24 02:29:50.068 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1794.000 depth=0
+2026-10-24 02:29:50.068 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1794.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.068 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1794.000 visible=8 depth=1
+2026-10-24 02:29:50.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1827.667 depth=0
+2026-10-24 02:29:50.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1827.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=22 y=1827.667 depth=1
+2026-10-24 02:29:50.086 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1827.667 visible=9 depth=1
+2026-10-24 02:29:50.101 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1860.333 depth=0
+2026-10-24 02:29:50.102 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1860.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.102 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1860.333 visible=9 depth=1
+2026-10-24 02:29:50.118 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1892.000 depth=0
+2026-10-24 02:29:50.118 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1892.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.119 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1892.000 visible=8 depth=1
+2026-10-24 02:29:50.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1922.667 depth=0
+2026-10-24 02:29:50.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1922.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1922.667 visible=8 depth=1
+2026-10-24 02:29:50.151 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1952.000 depth=0
+2026-10-24 02:29:50.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1952.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=23 y=1952.000 depth=1
+2026-10-24 02:29:50.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1952.000 visible=9 depth=1
+2026-10-24 02:29:50.168 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=1980.667 depth=0
+2026-10-24 02:29:50.168 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=1980.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.169 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=1980.667 visible=9 depth=1
+2026-10-24 02:29:50.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2008.333 depth=0
+2026-10-24 02:29:50.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2008.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2008.333 visible=9 depth=1
+2026-10-24 02:29:50.201 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2035.000 depth=0
+2026-10-24 02:29:50.201 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2035.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.202 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2035.000 visible=8 depth=1
+2026-10-24 02:29:50.218 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2061.000 depth=0
+2026-10-24 02:29:50.218 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2061.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.218 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2061.000 visible=8 depth=1
+2026-10-24 02:29:50.235 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2086.000 depth=0
+2026-10-24 02:29:50.235 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2086.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.235 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=24 y=2086.000 depth=1
+2026-10-24 02:29:50.236 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2086.000 visible=9 depth=1
+2026-10-24 02:29:50.251 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2110.000 depth=0
+2026-10-24 02:29:50.252 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2110.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.252 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2110.000 visible=9 depth=1
+2026-10-24 02:29:50.268 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2133.667 depth=0
+2026-10-24 02:29:50.268 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2133.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.268 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2133.667 visible=9 depth=1
+2026-10-24 02:29:50.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2156.333 depth=0
+2026-10-24 02:29:50.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2156.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2156.333 visible=8 depth=1
+2026-10-24 02:29:50.301 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2178.000 depth=0
+2026-10-24 02:29:50.302 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2178.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.302 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2178.000 visible=8 depth=1
+2026-10-24 02:29:50.318 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2199.333 depth=0
+2026-10-24 02:29:50.318 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2199.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.318 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=25 y=2199.333 depth=1
+2026-10-24 02:29:50.319 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2199.333 visible=9 depth=1
+2026-10-24 02:29:50.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2219.667 depth=0
+2026-10-24 02:29:50.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2219.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2219.667 visible=9 depth=1
+2026-10-24 02:29:50.351 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2239.667 depth=0
+2026-10-24 02:29:50.352 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2239.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.352 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2239.667 visible=9 depth=1
+2026-10-24 02:29:50.368 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2258.667 depth=0
+2026-10-24 02:29:50.368 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2258.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.369 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2258.667 visible=9 depth=1
+2026-10-24 02:29:50.385 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2277.333 depth=0
+2026-10-24 02:29:50.385 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2277.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.385 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2277.333 visible=8 depth=1
+2026-10-24 02:29:50.401 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2295.000 depth=0
+2026-10-24 02:29:50.402 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2295.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.402 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2295.000 visible=8 depth=1
+2026-10-24 02:29:50.418 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2312.333 depth=0
+2026-10-24 02:29:50.418 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2312.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.418 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2312.333 visible=8 depth=1
+2026-10-24 02:29:50.435 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2329.333 depth=0
+2026-10-24 02:29:50.435 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2329.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.436 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=26 y=2329.333 depth=1
+2026-10-24 02:29:50.437 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2329.333 visible=9 depth=1
+2026-10-24 02:29:50.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2345.333 depth=0
+2026-10-24 02:29:50.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2345.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2345.333 visible=9 depth=1
+2026-10-24 02:29:50.468 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2361.000 depth=0
+2026-10-24 02:29:50.469 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2361.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.469 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2361.000 visible=9 depth=1
+2026-10-24 02:29:50.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2376.333 depth=0
+2026-10-24 02:29:50.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2376.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.486 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2376.333 visible=9 depth=1
+2026-10-24 02:29:50.502 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2391.000 depth=0
+2026-10-24 02:29:50.503 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2391.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.503 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2391.000 visible=9 depth=1
+2026-10-24 02:29:50.518 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2405.000 depth=0
+2026-10-24 02:29:50.519 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2405.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.519 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2405.000 visible=8 depth=1
+2026-10-24 02:29:50.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2419.000 depth=0
+2026-10-24 02:29:50.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2419.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2419.000 visible=8 depth=1
+2026-10-24 02:29:50.551 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2432.000 depth=0
+2026-10-24 02:29:50.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2432.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2432.000 visible=8 depth=1
+2026-10-24 02:29:50.568 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2445.000 depth=0
+2026-10-24 02:29:50.569 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2445.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.569 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2445.000 visible=8 depth=1
+2026-10-24 02:29:50.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2457.333 depth=0
+2026-10-24 02:29:50.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2457.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=27 y=2457.333 depth=1
+2026-10-24 02:29:50.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2457.333 visible=9 depth=1
+2026-10-24 02:29:50.601 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2469.333 depth=0
+2026-10-24 02:29:50.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2469.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2469.333 visible=9 depth=1
+2026-10-24 02:29:50.618 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2481.000 depth=0
+2026-10-24 02:29:50.619 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2481.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.619 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2481.000 visible=9 depth=1
+2026-10-24 02:29:50.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2492.333 depth=0
+2026-10-24 02:29:50.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2492.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2492.333 visible=9 depth=1
+2026-10-24 02:29:50.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2503.000 depth=0
+2026-10-24 02:29:50.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2503.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2503.000 visible=9 depth=1
+2026-10-24 02:29:50.668 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2513.667 depth=0
+2026-10-24 02:29:50.669 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2513.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.669 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2513.667 visible=9 depth=1
+2026-10-24 02:29:50.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2523.667 depth=0
+2026-10-24 02:29:50.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2523.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2523.667 visible=8 depth=1
+2026-10-24 02:29:50.701 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2533.667 depth=0
+2026-10-24 02:29:50.702 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2533.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.702 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2533.667 visible=8 depth=1
+2026-10-24 02:29:50.718 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2543.000 depth=0
+2026-10-24 02:29:50.719 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2543.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.719 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2543.000 visible=8 depth=1
+2026-10-24 02:29:50.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2552.333 depth=0
+2026-10-24 02:29:50.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2552.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.736 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2552.333 visible=8 depth=1
+2026-10-24 02:29:50.752 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2561.333 depth=0
+2026-10-24 02:29:50.752 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2561.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.753 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2561.333 visible=8 depth=1
+2026-10-24 02:29:50.768 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2570.000 depth=0
+2026-10-24 02:29:50.769 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2570.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.770 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2570.000 visible=8 depth=1
+2026-10-24 02:29:50.785 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2578.000 depth=0
+2026-10-24 02:29:50.785 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2578.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.786 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=28 y=2578.000 depth=1
+2026-10-24 02:29:50.786 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2578.000 visible=9 depth=1
+2026-10-24 02:29:50.802 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2586.333 depth=0
+2026-10-24 02:29:50.802 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2586.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.805 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2586.333 visible=9 depth=1
+2026-10-24 02:29:50.818 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2594.000 depth=0
+2026-10-24 02:29:50.818 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2594.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.819 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2594.000 visible=9 depth=1
+2026-10-24 02:29:50.835 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2601.667 depth=0
+2026-10-24 02:29:50.836 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2601.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.836 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2601.667 visible=9 depth=1
+2026-10-24 02:29:50.851 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2608.667 depth=0
+2026-10-24 02:29:50.852 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2608.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.852 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2608.667 visible=9 depth=1
+2026-10-24 02:29:50.869 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2616.000 depth=0
+2026-10-24 02:29:50.869 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2616.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.870 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2616.000 visible=9 depth=1
+2026-10-24 02:29:50.885 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2622.667 depth=0
+2026-10-24 02:29:50.885 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2622.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.885 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2622.667 visible=9 depth=1
+2026-10-24 02:29:50.902 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2629.333 depth=0
+2026-10-24 02:29:50.902 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2629.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.903 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2629.333 visible=9 depth=1
+2026-10-24 02:29:50.918 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2635.667 depth=0
+2026-10-24 02:29:50.919 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2635.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.919 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2635.667 visible=9 depth=1
+2026-10-24 02:29:50.935 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2641.667 depth=0
+2026-10-24 02:29:50.936 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2641.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.936 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2641.667 visible=9 depth=1
+2026-10-24 02:29:50.951 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2647.667 depth=0
+2026-10-24 02:29:50.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2647.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2647.667 visible=8 depth=1
+2026-10-24 02:29:50.968 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2653.333 depth=0
+2026-10-24 02:29:50.968 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2653.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.969 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2653.333 visible=8 depth=1
+2026-10-24 02:29:50.985 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2659.000 depth=0
+2026-10-24 02:29:50.985 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2659.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:50.985 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2659.000 visible=8 depth=1
+2026-10-24 02:29:51.001 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2664.333 depth=0
+2026-10-24 02:29:51.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2664.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2664.333 visible=8 depth=1
+2026-10-24 02:29:51.018 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2669.667 depth=0
+2026-10-24 02:29:51.018 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2669.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.019 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2669.667 visible=8 depth=1
+2026-10-24 02:29:51.035 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2674.667 depth=0
+2026-10-24 02:29:51.035 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2674.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.035 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2674.667 visible=8 depth=1
+2026-10-24 02:29:51.051 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2679.667 depth=0
+2026-10-24 02:29:51.052 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2679.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.052 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2679.667 visible=8 depth=1
+2026-10-24 02:29:51.068 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2684.333 depth=0
+2026-10-24 02:29:51.068 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2684.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.069 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2684.333 visible=8 depth=1
+2026-10-24 02:29:51.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2689.000 depth=0
+2026-10-24 02:29:51.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2689.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2689.000 visible=8 depth=1
+2026-10-24 02:29:51.101 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2693.333 depth=0
+2026-10-24 02:29:51.102 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2693.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.102 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2693.333 visible=8 depth=1
+2026-10-24 02:29:51.118 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2697.667 depth=0
+2026-10-24 02:29:51.118 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2697.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.118 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2697.667 visible=8 depth=1
+2026-10-24 02:29:51.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2701.667 depth=0
+2026-10-24 02:29:51.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2701.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=29 y=2701.667 depth=1
+2026-10-24 02:29:51.136 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2701.667 visible=9 depth=1
+2026-10-24 02:29:51.151 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2705.667 depth=0
+2026-10-24 02:29:51.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2705.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2705.667 visible=9 depth=1
+2026-10-24 02:29:51.168 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2709.667 depth=0
+2026-10-24 02:29:51.168 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2709.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.168 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2709.667 visible=9 depth=1
+2026-10-24 02:29:51.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2713.333 depth=0
+2026-10-24 02:29:51.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2713.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2713.333 visible=9 depth=1
+2026-10-24 02:29:51.201 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2717.000 depth=0
+2026-10-24 02:29:51.202 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2717.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.202 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2717.000 visible=9 depth=1
+2026-10-24 02:29:51.218 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2720.333 depth=0
+2026-10-24 02:29:51.218 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2720.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.219 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2720.333 visible=9 depth=1
+2026-10-24 02:29:51.235 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2723.667 depth=0
+2026-10-24 02:29:51.235 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2723.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.235 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2723.667 visible=9 depth=1
+2026-10-24 02:29:51.251 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2727.000 depth=0
+2026-10-24 02:29:51.252 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2727.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.252 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2727.000 visible=9 depth=1
+2026-10-24 02:29:51.268 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2730.333 depth=0
+2026-10-24 02:29:51.268 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2730.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.268 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2730.333 visible=9 depth=1
+2026-10-24 02:29:51.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2733.333 depth=0
+2026-10-24 02:29:51.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2733.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2733.333 visible=9 depth=1
+2026-10-24 02:29:51.301 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2736.333 depth=0
+2026-10-24 02:29:51.302 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2736.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.302 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2736.333 visible=9 depth=1
+2026-10-24 02:29:51.318 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2739.000 depth=0
+2026-10-24 02:29:51.318 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2739.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.318 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2739.000 visible=9 depth=1
+2026-10-24 02:29:51.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2742.000 depth=0
+2026-10-24 02:29:51.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2742.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2742.000 visible=9 depth=1
+2026-10-24 02:29:51.351 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2744.667 depth=0
+2026-10-24 02:29:51.352 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2744.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.352 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2744.667 visible=9 depth=1
+2026-10-24 02:29:51.368 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2747.000 depth=0
+2026-10-24 02:29:51.368 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2747.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.369 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2747.000 visible=9 depth=1
+2026-10-24 02:29:51.385 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2749.667 depth=0
+2026-10-24 02:29:51.385 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2749.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.385 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2749.667 visible=9 depth=1
+2026-10-24 02:29:51.401 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2752.000 depth=0
+2026-10-24 02:29:51.402 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2752.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.402 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2752.000 visible=9 depth=1
+2026-10-24 02:29:51.418 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2754.333 depth=0
+2026-10-24 02:29:51.418 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2754.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.419 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2754.333 visible=9 depth=1
+2026-10-24 02:29:51.435 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2756.667 depth=0
+2026-10-24 02:29:51.436 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2756.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.437 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2756.667 visible=9 depth=1
+2026-10-24 02:29:51.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2759.000 depth=0
+2026-10-24 02:29:51.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2759.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.453 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2759.000 visible=9 depth=1
+2026-10-24 02:29:51.468 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2761.000 depth=0
+2026-10-24 02:29:51.469 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2761.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.469 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2761.000 visible=9 depth=1
+2026-10-24 02:29:51.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2763.000 depth=0
+2026-10-24 02:29:51.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2763.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.486 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2763.000 visible=9 depth=1
+2026-10-24 02:29:51.501 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2765.000 depth=0
+2026-10-24 02:29:51.502 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2765.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.502 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2765.000 visible=9 depth=1
+2026-10-24 02:29:51.518 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2767.000 depth=0
+2026-10-24 02:29:51.518 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2767.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.519 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2767.000 visible=9 depth=1
+2026-10-24 02:29:51.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2768.667 depth=0
+2026-10-24 02:29:51.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2768.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.536 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2768.667 visible=9 depth=1
+2026-10-24 02:29:51.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2770.667 depth=0
+2026-10-24 02:29:51.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2770.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2770.667 visible=9 depth=1
+2026-10-24 02:29:51.568 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2772.333 depth=0
+2026-10-24 02:29:51.569 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2772.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.570 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2772.333 visible=8 depth=1
+2026-10-24 02:29:51.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2774.000 depth=0
+2026-10-24 02:29:51.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2774.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.586 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2774.000 visible=8 depth=1
+2026-10-24 02:29:51.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2775.667 depth=0
+2026-10-24 02:29:51.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2775.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2775.667 visible=8 depth=1
+2026-10-24 02:29:51.618 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2777.000 depth=0
+2026-10-24 02:29:51.619 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2777.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.619 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2777.000 visible=8 depth=1
+2026-10-24 02:29:51.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2778.667 depth=0
+2026-10-24 02:29:51.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2778.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2778.667 visible=8 depth=1
+2026-10-24 02:29:51.651 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2780.000 depth=0
+2026-10-24 02:29:51.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2780.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2780.000 visible=8 depth=1
+2026-10-24 02:29:51.668 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2781.667 depth=0
+2026-10-24 02:29:51.668 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2781.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.669 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2781.667 visible=8 depth=1
+2026-10-24 02:29:51.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2783.000 depth=0
+2026-10-24 02:29:51.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2783.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.686 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2783.000 visible=8 depth=1
+2026-10-24 02:29:51.702 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2784.333 depth=0
+2026-10-24 02:29:51.703 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2784.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.703 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2784.333 visible=8 depth=1
+2026-10-24 02:29:51.718 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2785.667 depth=0
+2026-10-24 02:29:51.718 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2785.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.718 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2785.667 visible=8 depth=1
+2026-10-24 02:29:51.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2786.667 depth=0
+2026-10-24 02:29:51.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2786.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.736 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2786.667 visible=8 depth=1
+2026-10-24 02:29:51.752 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2788.000 depth=0
+2026-10-24 02:29:51.752 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2788.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.753 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2788.000 visible=8 depth=1
+2026-10-24 02:29:51.768 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2789.000 depth=0
+2026-10-24 02:29:51.769 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2789.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.770 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2789.000 visible=8 depth=1
+2026-10-24 02:29:51.785 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2790.333 depth=0
+2026-10-24 02:29:51.785 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2790.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.786 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2790.333 visible=8 depth=1
+2026-10-24 02:29:51.802 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2791.333 depth=0
+2026-10-24 02:29:51.802 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2791.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.802 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2791.333 visible=8 depth=1
+2026-10-24 02:29:51.818 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2792.333 depth=0
+2026-10-24 02:29:51.819 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2792.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.819 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2792.333 visible=8 depth=1
+2026-10-24 02:29:51.835 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2793.333 depth=0
+2026-10-24 02:29:51.835 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2793.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.835 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2793.333 visible=8 depth=1
+2026-10-24 02:29:51.851 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2794.333 depth=0
+2026-10-24 02:29:51.852 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2794.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.852 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2794.333 visible=8 depth=1
+2026-10-24 02:29:51.868 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2795.333 depth=0
+2026-10-24 02:29:51.869 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2795.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.869 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2795.333 visible=8 depth=1
+2026-10-24 02:29:51.885 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2796.333 depth=0
+2026-10-24 02:29:51.885 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2796.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.886 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2796.333 visible=8 depth=1
+2026-10-24 02:29:51.902 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2797.333 depth=0
+2026-10-24 02:29:51.902 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2797.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.903 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2797.333 visible=8 depth=1
+2026-10-24 02:29:51.918 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2798.000 depth=0
+2026-10-24 02:29:51.919 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2798.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.919 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2798.000 visible=8 depth=1
+2026-10-24 02:29:51.935 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2799.000 depth=0
+2026-10-24 02:29:51.935 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2799.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.936 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2799.000 visible=8 depth=1
+2026-10-24 02:29:51.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2799.667 depth=0
+2026-10-24 02:29:51.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2799.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2799.667 visible=8 depth=1
+2026-10-24 02:29:51.968 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2800.333 depth=0
+2026-10-24 02:29:51.969 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2800.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.969 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2800.333 visible=8 depth=1
+2026-10-24 02:29:51.985 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2801.333 depth=0
+2026-10-24 02:29:51.985 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2801.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:51.986 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2801.333 visible=8 depth=1
+2026-10-24 02:29:52.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2802.000 depth=0
+2026-10-24 02:29:52.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2802.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2802.000 visible=8 depth=1
+2026-10-24 02:29:52.018 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2802.667 depth=0
+2026-10-24 02:29:52.019 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2802.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.020 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2802.667 visible=8 depth=1
+2026-10-24 02:29:52.035 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2803.333 depth=0
+2026-10-24 02:29:52.035 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2803.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.035 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2803.333 visible=8 depth=1
+2026-10-24 02:29:52.051 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2804.000 depth=0
+2026-10-24 02:29:52.052 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2804.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.052 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2804.000 visible=8 depth=1
+2026-10-24 02:29:52.068 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2804.667 depth=0
+2026-10-24 02:29:52.068 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2804.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.069 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2804.667 visible=8 depth=1
+2026-10-24 02:29:52.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2805.333 depth=0
+2026-10-24 02:29:52.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2805.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.086 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2805.333 visible=8 depth=1
+2026-10-24 02:29:52.102 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2806.000 depth=0
+2026-10-24 02:29:52.102 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2806.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.103 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2806.000 visible=8 depth=1
+2026-10-24 02:29:52.118 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2806.333 depth=0
+2026-10-24 02:29:52.119 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2806.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.119 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2806.333 visible=8 depth=1
+2026-10-24 02:29:52.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2807.000 depth=0
+2026-10-24 02:29:52.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2807.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2807.000 visible=8 depth=1
+2026-10-24 02:29:52.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2807.667 depth=0
+2026-10-24 02:29:52.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2807.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2807.667 visible=8 depth=1
+2026-10-24 02:29:52.168 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2808.000 depth=0
+2026-10-24 02:29:52.169 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2808.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.169 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2808.000 visible=8 depth=1
+2026-10-24 02:29:52.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2808.667 depth=0
+2026-10-24 02:29:52.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2808.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.186 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2808.667 visible=8 depth=1
+2026-10-24 02:29:52.201 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2809.000 depth=0
+2026-10-24 02:29:52.202 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2809.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.202 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2809.000 visible=8 depth=1
+2026-10-24 02:29:52.218 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2809.667 depth=0
+2026-10-24 02:29:52.219 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2809.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.219 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2809.667 visible=8 depth=1
+2026-10-24 02:29:52.235 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2810.000 depth=0
+2026-10-24 02:29:52.236 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2810.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.236 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2810.000 visible=8 depth=1
+2026-10-24 02:29:52.252 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2810.333 depth=0
+2026-10-24 02:29:52.252 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2810.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.253 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2810.333 visible=8 depth=1
+2026-10-24 02:29:52.268 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2810.667 depth=0
+2026-10-24 02:29:52.269 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2810.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.269 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2810.667 visible=8 depth=1
+2026-10-24 02:29:52.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2811.333 depth=0
+2026-10-24 02:29:52.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2811.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2811.333 visible=8 depth=1
+2026-10-24 02:29:52.301 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2811.667 depth=0
+2026-10-24 02:29:52.302 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2811.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.302 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2811.667 visible=8 depth=1
+2026-10-24 02:29:52.319 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2812.000 depth=0
+2026-10-24 02:29:52.319 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2812.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.319 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2812.000 visible=8 depth=1
+2026-10-24 02:29:52.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2812.333 depth=0
+2026-10-24 02:29:52.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2812.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2812.333 visible=8 depth=1
+2026-10-24 02:29:52.352 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2812.667 depth=0
+2026-10-24 02:29:52.352 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2812.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.353 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2812.667 visible=8 depth=1
+2026-10-24 02:29:52.369 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2813.000 depth=0
+2026-10-24 02:29:52.369 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2813.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.370 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2813.000 visible=8 depth=1
+2026-10-24 02:29:52.386 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2813.333 depth=0
+2026-10-24 02:29:52.386 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2813.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.386 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2813.333 visible=8 depth=1
+2026-10-24 02:29:52.402 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2813.667 depth=0
+2026-10-24 02:29:52.403 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2813.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.404 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2813.667 visible=8 depth=1
+2026-10-24 02:29:52.418 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2814.000 depth=0
+2026-10-24 02:29:52.418 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2814.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.419 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2814.000 visible=8 depth=1
+2026-10-24 02:29:52.435 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2814.333 depth=0
+2026-10-24 02:29:52.436 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2814.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.436 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2814.333 visible=8 depth=1
+2026-10-24 02:29:52.451 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2814.667 depth=0
+2026-10-24 02:29:52.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2814.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2814.667 visible=8 depth=1
+2026-10-24 02:29:52.468 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2815.000 depth=0
+2026-10-24 02:29:52.470 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2815.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.470 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2815.000 visible=8 depth=1
+2026-10-24 02:29:52.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2815.333 depth=0
+2026-10-24 02:29:52.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2815.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.486 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2815.333 visible=8 depth=1
+2026-10-24 02:29:52.502 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2815.667 depth=0
+2026-10-24 02:29:52.502 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2815.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.503 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2815.667 visible=8 depth=1
+2026-10-24 02:29:52.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2816.000 depth=0
+2026-10-24 02:29:52.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2816.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.536 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2816.000 visible=8 depth=1
+2026-10-24 02:29:52.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2816.333 depth=0
+2026-10-24 02:29:52.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2816.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.553 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2816.333 visible=8 depth=1
+2026-10-24 02:29:52.568 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2816.667 depth=0
+2026-10-24 02:29:52.569 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2816.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.570 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2816.667 visible=8 depth=1
+2026-10-24 02:29:52.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2817.000 depth=0
+2026-10-24 02:29:52.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2817.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2817.000 visible=8 depth=1
+2026-10-24 02:29:52.618 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2817.333 depth=0
+2026-10-24 02:29:52.619 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2817.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.619 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2817.333 visible=8 depth=1
+2026-10-24 02:29:52.651 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2817.667 depth=0
+2026-10-24 02:29:52.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2817.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2817.667 visible=8 depth=1
+2026-10-24 02:29:52.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2818.000 depth=0
+2026-10-24 02:29:52.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2818.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.686 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2818.000 visible=8 depth=1
+2026-10-24 02:29:52.718 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2818.333 depth=0
+2026-10-24 02:29:52.719 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2818.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:52.719 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2818.333 visible=8 depth=1
+2026-10-24 02:29:52.736 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2818.333 drag=0 decel=0 depth=1
+2026-10-24 02:29:52.736 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2818.333 visible=8 depth=1
+2026-10-24 02:29:52.879 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2818.333 drag=0 decel=0 depth=1
+2026-10-24 02:29:52.879 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2818.333 visible=8 depth=1
+2026-10-24 02:29:52.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2818.333 drag=1 decel=0 depth=1
+2026-10-24 02:29:52.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2818.333 visible=8 depth=1
+2026-10-24 02:29:52.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=30 y=2818.333 depth=0
+2026-10-24 02:29:52.953 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2818.333 drag=1 decel=0 depth=1
+2026-10-24 02:29:52.953 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2818.333 visible=8 depth=1
+2026-10-24 02:29:52.968 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=2912.667 depth=0
+2026-10-24 02:29:52.969 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2912.667 drag=1 decel=0 depth=1
+2026-10-24 02:29:52.969 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2912.667 visible=8 depth=1
+2026-10-24 02:29:52.969 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=31 y=2912.667 depth=0
+2026-10-24 02:29:52.970 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=2912.667 drag=1 decel=0 depth=1
+2026-10-24 02:29:52.970 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=2912.667 visible=8 depth=1
+2026-10-24 02:29:52.985 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=3007.667 depth=0
+2026-10-24 02:29:52.985 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3007.667 drag=1 decel=0 depth=1
+2026-10-24 02:29:52.986 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3007.667 visible=9 depth=1
+2026-10-24 02:29:52.986 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=32 y=3007.667 depth=0
+2026-10-24 02:29:52.986 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3007.667 drag=1 decel=0 depth=1
+2026-10-24 02:29:52.986 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3007.667 visible=9 depth=1
+2026-10-24 02:29:53.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=3099.000 depth=0
+2026-10-24 02:29:53.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3099.000 drag=1 decel=0 depth=1
+2026-10-24 02:29:53.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3099.000 visible=9 depth=1
+2026-10-24 02:29:53.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=33 y=3099.000 depth=0
+2026-10-24 02:29:53.003 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3099.000 drag=1 decel=0 depth=1
+2026-10-24 02:29:53.003 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3099.000 visible=9 depth=1
+2026-10-24 02:29:53.018 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=3180.000 depth=0
+2026-10-24 02:29:53.018 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3180.000 drag=1 decel=0 depth=1
+2026-10-24 02:29:53.019 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3180.000 visible=8 depth=1
+2026-10-24 02:29:53.035 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=3231.333 depth=0
+2026-10-24 02:29:53.036 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3231.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.036 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3231.333 visible=9 depth=1
+2026-10-24 02:29:53.036 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=34 y=3231.333 depth=0
+2026-10-24 02:29:53.037 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3231.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.037 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3231.333 visible=9 depth=1
+2026-10-24 02:29:53.052 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=3310.333 depth=0
+2026-10-24 02:29:53.052 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3310.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.052 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3310.333 visible=8 depth=1
+2026-10-24 02:29:53.068 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=3394.333 depth=0
+2026-10-24 02:29:53.069 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3394.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.069 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3394.333 visible=9 depth=1
+2026-10-24 02:29:53.069 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=35 y=3394.333 depth=0
+2026-10-24 02:29:53.069 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3394.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.069 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3394.333 visible=9 depth=1
+2026-10-24 02:29:53.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=3475.333 depth=0
+2026-10-24 02:29:53.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3475.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.086 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3475.333 visible=9 depth=1
+2026-10-24 02:29:53.086 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=36 y=3475.333 depth=0
+2026-10-24 02:29:53.086 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3475.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.086 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3475.333 visible=9 depth=1
+2026-10-24 02:29:53.102 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=3554.000 depth=0
+2026-10-24 02:29:53.102 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3554.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.102 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3554.000 visible=8 depth=1
+2026-10-24 02:29:53.118 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=3629.667 depth=0
+2026-10-24 02:29:53.119 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3629.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.119 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3629.667 visible=9 depth=1
+2026-10-24 02:29:53.119 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=37 y=3629.667 depth=0
+2026-10-24 02:29:53.120 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3629.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.120 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3629.667 visible=9 depth=1
+2026-10-24 02:29:53.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=3703.333 depth=0
+2026-10-24 02:29:53.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3703.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.136 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3703.333 visible=8 depth=1
+2026-10-24 02:29:53.168 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=3843.000 depth=0
+2026-10-24 02:29:53.168 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3843.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.169 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=38 y=3843.000 depth=1
+2026-10-24 02:29:53.169 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3843.000 visible=9 depth=1
+2026-10-24 02:29:53.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=3909.333 depth=0
+2026-10-24 02:29:53.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3909.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3909.333 visible=8 depth=1
+2026-10-24 02:29:53.201 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=3973.667 depth=0
+2026-10-24 02:29:53.202 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=3973.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.202 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=39 y=3973.667 depth=1
+2026-10-24 02:29:53.202 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=3973.667 visible=9 depth=1
+2026-10-24 02:29:53.218 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4035.667 depth=0
+2026-10-24 02:29:53.218 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4035.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.219 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4035.667 visible=8 depth=1
+2026-10-24 02:29:53.235 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4096.000 depth=0
+2026-10-24 02:29:53.235 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4096.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.235 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=40 y=4096.000 depth=1
+2026-10-24 02:29:53.236 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4096.000 visible=9 depth=1
+2026-10-24 02:29:53.251 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4154.000 depth=0
+2026-10-24 02:29:53.252 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4154.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.252 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4154.000 visible=9 depth=1
+2026-10-24 02:29:53.268 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4210.333 depth=0
+2026-10-24 02:29:53.268 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4210.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.269 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=41 y=4210.333 depth=1
+2026-10-24 02:29:53.269 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4210.333 visible=9 depth=1
+2026-10-24 02:29:53.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4264.667 depth=0
+2026-10-24 02:29:53.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4264.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4264.667 visible=9 depth=1
+2026-10-24 02:29:53.301 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4317.333 depth=0
+2026-10-24 02:29:53.302 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4317.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.302 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4317.333 visible=8 depth=1
+2026-10-24 02:29:53.318 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4368.333 depth=0
+2026-10-24 02:29:53.318 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4368.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.318 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=42 y=4368.333 depth=1
+2026-10-24 02:29:53.319 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4368.333 visible=9 depth=1
+2026-10-24 02:29:53.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4417.333 depth=0
+2026-10-24 02:29:53.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4417.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4417.333 visible=8 depth=1
+2026-10-24 02:29:53.352 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4465.000 depth=0
+2026-10-24 02:29:53.353 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4465.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.353 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=43 y=4465.000 depth=1
+2026-10-24 02:29:53.354 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4465.000 visible=9 depth=1
+2026-10-24 02:29:53.368 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4511.000 depth=0
+2026-10-24 02:29:53.369 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4511.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.369 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4511.000 visible=9 depth=1
+2026-10-24 02:29:53.385 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4555.667 depth=0
+2026-10-24 02:29:53.385 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4555.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.386 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4555.667 visible=8 depth=1
+2026-10-24 02:29:53.402 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4598.667 depth=0
+2026-10-24 02:29:53.402 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4598.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.402 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=44 y=4598.667 depth=1
+2026-10-24 02:29:53.403 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4598.667 visible=9 depth=1
+2026-10-24 02:29:53.418 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4640.333 depth=0
+2026-10-24 02:29:53.419 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4640.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.419 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4640.333 visible=9 depth=1
+2026-10-24 02:29:53.435 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4680.667 depth=0
+2026-10-24 02:29:53.436 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4680.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.436 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4680.667 visible=8 depth=1
+2026-10-24 02:29:53.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4719.667 depth=0
+2026-10-24 02:29:53.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4719.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=45 y=4719.667 depth=1
+2026-10-24 02:29:53.453 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4719.667 visible=9 depth=1
+2026-10-24 02:29:53.468 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4757.333 depth=0
+2026-10-24 02:29:53.469 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4757.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.469 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4757.333 visible=9 depth=1
+2026-10-24 02:29:53.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4793.667 depth=0
+2026-10-24 02:29:53.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4793.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.486 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4793.667 visible=8 depth=1
+2026-10-24 02:29:53.501 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4829.000 depth=0
+2026-10-24 02:29:53.502 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4829.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.502 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4829.000 visible=8 depth=1
+2026-10-24 02:29:53.518 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4863.000 depth=0
+2026-10-24 02:29:53.519 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4863.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.519 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=46 y=4863.000 depth=1
+2026-10-24 02:29:53.519 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4863.000 visible=9 depth=1
+2026-10-24 02:29:53.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4896.000 depth=0
+2026-10-24 02:29:53.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4896.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.536 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4896.000 visible=9 depth=1
+2026-10-24 02:29:53.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4928.000 depth=0
+2026-10-24 02:29:53.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4928.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4928.000 visible=8 depth=1
+2026-10-24 02:29:53.568 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4959.000 depth=0
+2026-10-24 02:29:53.569 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4959.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.569 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4959.000 visible=8 depth=1
+2026-10-24 02:29:53.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=4988.667 depth=0
+2026-10-24 02:29:53.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=4988.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.586 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=47 y=4988.667 depth=1
+2026-10-24 02:29:53.586 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=4988.667 visible=9 depth=1
+2026-10-24 02:29:53.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5017.667 depth=0
+2026-10-24 02:29:53.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5017.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5017.667 visible=9 depth=1
+2026-10-24 02:29:53.618 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5045.333 depth=0
+2026-10-24 02:29:53.619 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5045.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.619 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5045.333 visible=8 depth=1
+2026-10-24 02:29:53.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5072.333 depth=0
+2026-10-24 02:29:53.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5072.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.636 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5072.333 visible=8 depth=1
+2026-10-24 02:29:53.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5098.667 depth=0
+2026-10-24 02:29:53.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5098.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=48 y=5098.667 depth=1
+2026-10-24 02:29:53.653 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5098.667 visible=9 depth=1
+2026-10-24 02:29:53.668 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5124.000 depth=0
+2026-10-24 02:29:53.669 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5124.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.669 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5124.000 visible=9 depth=1
+2026-10-24 02:29:53.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5148.333 depth=0
+2026-10-24 02:29:53.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5148.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.686 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5148.333 visible=9 depth=1
+2026-10-24 02:29:53.702 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5172.000 depth=0
+2026-10-24 02:29:53.702 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5172.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.703 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5172.000 visible=8 depth=1
+2026-10-24 02:29:53.718 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5194.667 depth=0
+2026-10-24 02:29:53.719 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5194.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.719 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5194.667 visible=8 depth=1
+2026-10-24 02:29:53.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5217.000 depth=0
+2026-10-24 02:29:53.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5217.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.736 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5217.000 visible=8 depth=1
+2026-10-24 02:29:53.751 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5238.333 depth=0
+2026-10-24 02:29:53.752 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5238.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.752 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=49 y=5238.333 depth=1
+2026-10-24 02:29:53.752 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5238.333 visible=9 depth=1
+2026-10-24 02:29:53.768 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5259.000 depth=0
+2026-10-24 02:29:53.768 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5259.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.768 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5259.000 visible=9 depth=1
+2026-10-24 02:29:53.785 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5279.000 depth=0
+2026-10-24 02:29:53.785 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5279.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.786 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5279.000 visible=9 depth=1
+2026-10-24 02:29:53.802 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5298.333 depth=0
+2026-10-24 02:29:53.802 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5298.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.803 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5298.333 visible=8 depth=1
+2026-10-24 02:29:53.818 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5317.000 depth=0
+2026-10-24 02:29:53.819 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5317.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.819 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5317.000 visible=8 depth=1
+2026-10-24 02:29:53.835 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5335.000 depth=0
+2026-10-24 02:29:53.836 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5335.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.836 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5335.000 visible=8 depth=1
+2026-10-24 02:29:53.852 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5352.667 depth=0
+2026-10-24 02:29:53.852 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5352.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.852 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=50 y=5352.667 depth=1
+2026-10-24 02:29:53.853 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5352.667 visible=9 depth=1
+2026-10-24 02:29:53.868 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5369.333 depth=0
+2026-10-24 02:29:53.869 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5369.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.869 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5369.333 visible=9 depth=1
+2026-10-24 02:29:53.885 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5385.667 depth=0
+2026-10-24 02:29:53.885 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5385.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.886 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5385.667 visible=9 depth=1
+2026-10-24 02:29:53.902 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5401.667 depth=0
+2026-10-24 02:29:53.902 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5401.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.902 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5401.667 visible=9 depth=1
+2026-10-24 02:29:53.918 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5417.000 depth=0
+2026-10-24 02:29:53.919 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5417.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.919 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5417.000 visible=9 depth=1
+2026-10-24 02:29:53.935 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5431.667 depth=0
+2026-10-24 02:29:53.935 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5431.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.935 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5431.667 visible=8 depth=1
+2026-10-24 02:29:53.951 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5446.000 depth=0
+2026-10-24 02:29:53.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5446.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5446.000 visible=8 depth=1
+2026-10-24 02:29:53.969 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5460.000 depth=0
+2026-10-24 02:29:53.969 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5460.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.970 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5460.000 visible=8 depth=1
+2026-10-24 02:29:53.985 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5473.333 depth=0
+2026-10-24 02:29:53.985 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5473.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:53.986 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=51 y=5473.333 depth=1
+2026-10-24 02:29:53.987 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5473.333 visible=9 depth=1
+2026-10-24 02:29:54.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5486.333 depth=0
+2026-10-24 02:29:54.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5486.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5486.333 visible=9 depth=1
+2026-10-24 02:29:54.018 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5499.000 depth=0
+2026-10-24 02:29:54.019 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5499.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.019 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5499.000 visible=9 depth=1
+2026-10-24 02:29:54.035 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5511.000 depth=0
+2026-10-24 02:29:54.036 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5511.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.036 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5511.000 visible=9 depth=1
+2026-10-24 02:29:54.052 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5522.667 depth=0
+2026-10-24 02:29:54.052 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5522.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.052 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5522.667 visible=9 depth=1
+2026-10-24 02:29:54.068 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5534.000 depth=0
+2026-10-24 02:29:54.068 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5534.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.068 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5534.000 visible=9 depth=1
+2026-10-24 02:29:54.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5545.000 depth=0
+2026-10-24 02:29:54.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5545.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5545.000 visible=8 depth=1
+2026-10-24 02:29:54.101 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5555.667 depth=0
+2026-10-24 02:29:54.102 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5555.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.102 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5555.667 visible=8 depth=1
+2026-10-24 02:29:54.118 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5566.000 depth=0
+2026-10-24 02:29:54.118 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5566.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.118 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5566.000 visible=8 depth=1
+2026-10-24 02:29:54.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5575.667 depth=0
+2026-10-24 02:29:54.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5575.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5575.667 visible=8 depth=1
+2026-10-24 02:29:54.151 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5585.333 depth=0
+2026-10-24 02:29:54.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5585.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5585.333 visible=8 depth=1
+2026-10-24 02:29:54.168 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5594.667 depth=0
+2026-10-24 02:29:54.168 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5594.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.169 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5594.667 visible=8 depth=1
+2026-10-24 02:29:54.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5603.667 depth=0
+2026-10-24 02:29:54.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5603.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=52 y=5603.667 depth=1
+2026-10-24 02:29:54.186 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5603.667 visible=9 depth=1
+2026-10-24 02:29:54.201 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5612.333 depth=0
+2026-10-24 02:29:54.202 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5612.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.202 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5612.333 visible=9 depth=1
+2026-10-24 02:29:54.218 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5620.667 depth=0
+2026-10-24 02:29:54.218 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5620.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.219 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5620.667 visible=9 depth=1
+2026-10-24 02:29:54.235 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5629.000 depth=0
+2026-10-24 02:29:54.235 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5629.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.235 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5629.000 visible=9 depth=1
+2026-10-24 02:29:54.251 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5636.667 depth=0
+2026-10-24 02:29:54.252 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5636.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.252 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5636.667 visible=9 depth=1
+2026-10-24 02:29:54.268 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5644.333 depth=0
+2026-10-24 02:29:54.268 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5644.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.268 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5644.333 visible=9 depth=1
+2026-10-24 02:29:54.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5651.667 depth=0
+2026-10-24 02:29:54.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5651.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5651.667 visible=9 depth=1
+2026-10-24 02:29:54.301 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5658.667 depth=0
+2026-10-24 02:29:54.302 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5658.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.302 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5658.667 visible=9 depth=1
+2026-10-24 02:29:54.318 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5665.667 depth=0
+2026-10-24 02:29:54.318 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5665.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.318 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5665.667 visible=9 depth=1
+2026-10-24 02:29:54.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5672.333 depth=0
+2026-10-24 02:29:54.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5672.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5672.333 visible=8 depth=1
+2026-10-24 02:29:54.351 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5678.667 depth=0
+2026-10-24 02:29:54.352 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5678.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.352 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5678.667 visible=8 depth=1
+2026-10-24 02:29:54.368 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5685.000 depth=0
+2026-10-24 02:29:54.368 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5685.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.368 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5685.000 visible=8 depth=1
+2026-10-24 02:29:54.385 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5691.000 depth=0
+2026-10-24 02:29:54.385 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5691.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.385 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5691.000 visible=8 depth=1
+2026-10-24 02:29:54.401 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5696.667 depth=0
+2026-10-24 02:29:54.402 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5696.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.402 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5696.667 visible=8 depth=1
+2026-10-24 02:29:54.418 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5702.333 depth=0
+2026-10-24 02:29:54.418 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5702.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.419 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5702.333 visible=8 depth=1
+2026-10-24 02:29:54.435 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5708.000 depth=0
+2026-10-24 02:29:54.435 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5708.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.435 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5708.000 visible=8 depth=1
+2026-10-24 02:29:54.451 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5713.000 depth=0
+2026-10-24 02:29:54.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5713.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5713.000 visible=8 depth=1
+2026-10-24 02:29:54.468 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5718.333 depth=0
+2026-10-24 02:29:54.468 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5718.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.469 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5718.333 visible=8 depth=1
+2026-10-24 02:29:54.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5723.333 depth=0
+2026-10-24 02:29:54.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5723.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=53 y=5723.333 depth=1
+2026-10-24 02:29:54.486 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5723.333 visible=9 depth=1
+2026-10-24 02:29:54.501 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5728.000 depth=0
+2026-10-24 02:29:54.502 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5728.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.502 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5728.000 visible=9 depth=1
+2026-10-24 02:29:54.518 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5732.667 depth=0
+2026-10-24 02:29:54.518 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5732.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.518 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5732.667 visible=9 depth=1
+2026-10-24 02:29:54.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5737.000 depth=0
+2026-10-24 02:29:54.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5737.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5737.000 visible=9 depth=1
+2026-10-24 02:29:54.551 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5741.333 depth=0
+2026-10-24 02:29:54.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5741.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5741.333 visible=9 depth=1
+2026-10-24 02:29:54.568 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5745.333 depth=0
+2026-10-24 02:29:54.568 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5745.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.568 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5745.333 visible=9 depth=1
+2026-10-24 02:29:54.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5749.667 depth=0
+2026-10-24 02:29:54.586 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5749.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.587 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5749.667 visible=9 depth=1
+2026-10-24 02:29:54.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5753.333 depth=0
+2026-10-24 02:29:54.603 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5753.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.604 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5753.333 visible=9 depth=1
+2026-10-24 02:29:54.618 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5757.333 depth=0
+2026-10-24 02:29:54.620 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5757.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.622 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5757.333 visible=9 depth=1
+2026-10-24 02:29:54.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5760.667 depth=0
+2026-10-24 02:29:54.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5760.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5760.667 visible=9 depth=1
+2026-10-24 02:29:54.651 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5764.333 depth=0
+2026-10-24 02:29:54.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5764.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5764.333 visible=9 depth=1
+2026-10-24 02:29:54.668 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5767.667 depth=0
+2026-10-24 02:29:54.668 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5767.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.668 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5767.667 visible=9 depth=1
+2026-10-24 02:29:54.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5771.000 depth=0
+2026-10-24 02:29:54.686 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5771.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.688 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5771.000 visible=9 depth=1
+2026-10-24 02:29:54.702 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5774.333 depth=0
+2026-10-24 02:29:54.703 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5774.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.704 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5774.333 visible=9 depth=1
+2026-10-24 02:29:54.718 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5777.333 depth=0
+2026-10-24 02:29:54.719 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5777.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.719 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5777.333 visible=9 depth=1
+2026-10-24 02:29:54.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5780.333 depth=0
+2026-10-24 02:29:54.736 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5780.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.737 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5780.333 visible=9 depth=1
+2026-10-24 02:29:54.752 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5783.333 depth=0
+2026-10-24 02:29:54.752 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5783.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.753 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5783.333 visible=9 depth=1
+2026-10-24 02:29:54.768 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5786.000 depth=0
+2026-10-24 02:29:54.769 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5786.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.770 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5786.000 visible=9 depth=1
+2026-10-24 02:29:54.785 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5788.667 depth=0
+2026-10-24 02:29:54.785 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5788.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.785 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5788.667 visible=9 depth=1
+2026-10-24 02:29:54.801 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5791.333 depth=0
+2026-10-24 02:29:54.802 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5791.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.802 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5791.333 visible=9 depth=1
+2026-10-24 02:29:54.818 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5794.000 depth=0
+2026-10-24 02:29:54.818 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5794.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.818 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5794.000 visible=9 depth=1
+2026-10-24 02:29:54.835 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5796.333 depth=0
+2026-10-24 02:29:54.836 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5796.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.837 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5796.333 visible=8 depth=1
+2026-10-24 02:29:54.852 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5798.667 depth=0
+2026-10-24 02:29:54.852 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5798.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.852 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5798.667 visible=8 depth=1
+2026-10-24 02:29:54.868 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5801.000 depth=0
+2026-10-24 02:29:54.868 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5801.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.869 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5801.000 visible=8 depth=1
+2026-10-24 02:29:54.885 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5803.000 depth=0
+2026-10-24 02:29:54.885 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5803.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.885 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5803.000 visible=8 depth=1
+2026-10-24 02:29:54.901 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5805.333 depth=0
+2026-10-24 02:29:54.902 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5805.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.902 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5805.333 visible=8 depth=1
+2026-10-24 02:29:54.918 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5807.333 depth=0
+2026-10-24 02:29:54.918 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5807.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.918 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5807.333 visible=8 depth=1
+2026-10-24 02:29:54.935 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5809.333 depth=0
+2026-10-24 02:29:54.935 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5809.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.935 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5809.333 visible=8 depth=1
+2026-10-24 02:29:54.951 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5811.333 depth=0
+2026-10-24 02:29:54.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5811.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5811.333 visible=8 depth=1
+2026-10-24 02:29:54.968 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5813.333 depth=0
+2026-10-24 02:29:54.968 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5813.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.969 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5813.333 visible=8 depth=1
+2026-10-24 02:29:54.985 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5815.000 depth=0
+2026-10-24 02:29:54.985 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5815.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:54.985 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5815.000 visible=8 depth=1
+2026-10-24 02:29:55.001 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5816.667 depth=0
+2026-10-24 02:29:55.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5816.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5816.667 visible=8 depth=1
+2026-10-24 02:29:55.018 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5818.333 depth=0
+2026-10-24 02:29:55.018 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5818.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.018 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5818.333 visible=8 depth=1
+2026-10-24 02:29:55.035 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5820.000 depth=0
+2026-10-24 02:29:55.035 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5820.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.035 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5820.000 visible=8 depth=1
+2026-10-24 02:29:55.051 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5821.667 depth=0
+2026-10-24 02:29:55.052 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5821.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.052 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5821.667 visible=8 depth=1
+2026-10-24 02:29:55.068 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5823.333 depth=0
+2026-10-24 02:29:55.068 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5823.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.069 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5823.333 visible=8 depth=1
+2026-10-24 02:29:55.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5824.667 depth=0
+2026-10-24 02:29:55.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5824.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.085 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5824.667 visible=8 depth=1
+2026-10-24 02:29:55.102 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5826.000 depth=0
+2026-10-24 02:29:55.103 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5826.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.103 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5826.000 visible=8 depth=1
+2026-10-24 02:29:55.118 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5827.333 depth=0
+2026-10-24 02:29:55.119 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5827.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.119 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5827.333 visible=8 depth=1
+2026-10-24 02:29:55.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5829.000 depth=0
+2026-10-24 02:29:55.135 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5829.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.136 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5829.000 visible=8 depth=1
+2026-10-24 02:29:55.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5830.000 depth=0
+2026-10-24 02:29:55.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5830.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5830.000 visible=8 depth=1
+2026-10-24 02:29:55.168 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5831.333 depth=0
+2026-10-24 02:29:55.169 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5831.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.170 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5831.333 visible=8 depth=1
+2026-10-24 02:29:55.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5832.667 depth=0
+2026-10-24 02:29:55.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5832.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.186 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5832.667 visible=8 depth=1
+2026-10-24 02:29:55.202 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5833.667 depth=0
+2026-10-24 02:29:55.202 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5833.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.202 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5833.667 visible=8 depth=1
+2026-10-24 02:29:55.218 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5835.000 depth=0
+2026-10-24 02:29:55.218 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5835.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.218 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5835.000 visible=8 depth=1
+2026-10-24 02:29:55.235 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5836.000 depth=0
+2026-10-24 02:29:55.236 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5836.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.236 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5836.000 visible=8 depth=1
+2026-10-24 02:29:55.252 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5837.000 depth=0
+2026-10-24 02:29:55.252 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5837.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.252 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5837.000 visible=8 depth=1
+2026-10-24 02:29:55.268 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5838.000 depth=0
+2026-10-24 02:29:55.269 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5838.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.269 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5838.000 visible=8 depth=1
+2026-10-24 02:29:55.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5839.000 depth=0
+2026-10-24 02:29:55.285 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5839.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.286 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5839.000 visible=8 depth=1
+2026-10-24 02:29:55.302 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5840.000 depth=0
+2026-10-24 02:29:55.303 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5840.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.303 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5840.000 visible=8 depth=1
+2026-10-24 02:29:55.318 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5841.000 depth=0
+2026-10-24 02:29:55.319 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5841.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.319 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5841.000 visible=8 depth=1
+2026-10-24 02:29:55.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5842.000 depth=0
+2026-10-24 02:29:55.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5842.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5842.000 visible=8 depth=1
+2026-10-24 02:29:55.351 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5842.667 depth=0
+2026-10-24 02:29:55.352 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5842.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.352 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5842.667 visible=8 depth=1
+2026-10-24 02:29:55.368 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5843.667 depth=0
+2026-10-24 02:29:55.368 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5843.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.368 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5843.667 visible=8 depth=1
+2026-10-24 02:29:55.385 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5844.333 depth=0
+2026-10-24 02:29:55.385 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5844.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.386 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5844.333 visible=8 depth=1
+2026-10-24 02:29:55.402 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5845.333 depth=0
+2026-10-24 02:29:55.402 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5845.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.403 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5845.333 visible=8 depth=1
+2026-10-24 02:29:55.418 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5846.000 depth=0
+2026-10-24 02:29:55.419 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5846.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.419 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5846.000 visible=8 depth=1
+2026-10-24 02:29:55.435 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5846.667 depth=0
+2026-10-24 02:29:55.436 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5846.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.436 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5846.667 visible=8 depth=1
+2026-10-24 02:29:55.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5847.333 depth=0
+2026-10-24 02:29:55.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5847.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5847.333 visible=8 depth=1
+2026-10-24 02:29:55.468 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5848.000 depth=0
+2026-10-24 02:29:55.469 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5848.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.469 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5848.000 visible=8 depth=1
+2026-10-24 02:29:55.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5848.667 depth=0
+2026-10-24 02:29:55.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5848.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.486 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=54 y=5848.667 depth=1
+2026-10-24 02:29:55.486 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5848.667 visible=9 depth=1
+2026-10-24 02:29:55.502 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5849.333 depth=0
+2026-10-24 02:29:55.502 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5849.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.503 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5849.333 visible=9 depth=1
+2026-10-24 02:29:55.518 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5850.000 depth=0
+2026-10-24 02:29:55.519 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5850.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.519 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5850.000 visible=9 depth=1
+2026-10-24 02:29:55.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5850.667 depth=0
+2026-10-24 02:29:55.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5850.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.536 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5850.667 visible=9 depth=1
+2026-10-24 02:29:55.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5851.333 depth=0
+2026-10-24 02:29:55.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5851.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5851.333 visible=9 depth=1
+2026-10-24 02:29:55.568 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5851.667 depth=0
+2026-10-24 02:29:55.568 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5851.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.569 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5851.667 visible=9 depth=1
+2026-10-24 02:29:55.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5852.333 depth=0
+2026-10-24 02:29:55.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5852.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5852.333 visible=9 depth=1
+2026-10-24 02:29:55.601 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5852.667 depth=0
+2026-10-24 02:29:55.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5852.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5852.667 visible=9 depth=1
+2026-10-24 02:29:55.618 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5853.333 depth=0
+2026-10-24 02:29:55.618 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5853.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.619 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5853.333 visible=9 depth=1
+2026-10-24 02:29:55.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5853.667 depth=0
+2026-10-24 02:29:55.636 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5853.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.636 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5853.667 visible=9 depth=1
+2026-10-24 02:29:55.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5854.333 depth=0
+2026-10-24 02:29:55.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5854.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.653 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5854.333 visible=9 depth=1
+2026-10-24 02:29:55.668 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5854.667 depth=0
+2026-10-24 02:29:55.669 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5854.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.669 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5854.667 visible=9 depth=1
+2026-10-24 02:29:55.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5855.333 depth=0
+2026-10-24 02:29:55.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5855.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.686 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5855.333 visible=9 depth=1
+2026-10-24 02:29:55.702 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5855.667 depth=0
+2026-10-24 02:29:55.702 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5855.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.703 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5855.667 visible=9 depth=1
+2026-10-24 02:29:55.718 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5856.000 depth=0
+2026-10-24 02:29:55.719 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5856.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.719 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5856.000 visible=9 depth=1
+2026-10-24 02:29:55.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5856.333 depth=0
+2026-10-24 02:29:55.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5856.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5856.333 visible=9 depth=1
+2026-10-24 02:29:55.751 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5857.000 depth=0
+2026-10-24 02:29:55.752 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5857.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.752 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5857.000 visible=9 depth=1
+2026-10-24 02:29:55.768 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5857.333 depth=0
+2026-10-24 02:29:55.769 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5857.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.770 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5857.333 visible=9 depth=1
+2026-10-24 02:29:55.785 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5857.667 depth=0
+2026-10-24 02:29:55.786 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5857.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.787 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5857.667 visible=9 depth=1
+2026-10-24 02:29:55.802 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5858.000 depth=0
+2026-10-24 02:29:55.803 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5858.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.803 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5858.000 visible=9 depth=1
+2026-10-24 02:29:55.818 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5858.333 depth=0
+2026-10-24 02:29:55.819 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5858.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.820 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5858.333 visible=9 depth=1
+2026-10-24 02:29:55.836 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5858.667 depth=0
+2026-10-24 02:29:55.836 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5858.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.837 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5858.667 visible=9 depth=1
+2026-10-24 02:29:55.852 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5859.000 depth=0
+2026-10-24 02:29:55.852 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5859.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.853 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5859.000 visible=9 depth=1
+2026-10-24 02:29:55.868 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5859.333 depth=0
+2026-10-24 02:29:55.869 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5859.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.870 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5859.333 visible=9 depth=1
+2026-10-24 02:29:55.885 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5859.667 depth=0
+2026-10-24 02:29:55.886 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5859.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.886 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5859.667 visible=9 depth=1
+2026-10-24 02:29:55.902 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5860.000 depth=0
+2026-10-24 02:29:55.903 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5860.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.904 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5860.000 visible=9 depth=1
+2026-10-24 02:29:55.935 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5860.333 depth=0
+2026-10-24 02:29:55.936 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5860.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.936 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5860.333 visible=9 depth=1
+2026-10-24 02:29:55.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5860.667 depth=0
+2026-10-24 02:29:55.952 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5860.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.953 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5860.667 visible=9 depth=1
+2026-10-24 02:29:55.968 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5861.000 depth=0
+2026-10-24 02:29:55.968 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5861.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:55.969 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5861.000 visible=9 depth=1
+2026-10-24 02:29:56.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5861.333 depth=0
+2026-10-24 02:29:56.002 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5861.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:56.003 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5861.333 visible=9 depth=1
+2026-10-24 02:29:56.018 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5861.667 depth=0
+2026-10-24 02:29:56.019 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5861.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:56.019 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5861.667 visible=9 depth=1
+2026-10-24 02:29:56.035 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5862.000 depth=0
+2026-10-24 02:29:56.036 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5862.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:56.036 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5862.000 visible=9 depth=1
+2026-10-24 02:29:56.068 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5862.333 depth=0
+2026-10-24 02:29:56.069 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5862.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:56.069 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5862.333 visible=9 depth=1
+2026-10-24 02:29:56.101 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5862.667 depth=0
+2026-10-24 02:29:56.102 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5862.667 drag=1 decel=1 depth=1
+2026-10-24 02:29:56.102 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5862.667 visible=9 depth=1
+2026-10-24 02:29:56.118 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5863.000 depth=0
+2026-10-24 02:29:56.119 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5863.000 drag=1 decel=1 depth=1
+2026-10-24 02:29:56.119 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5863.000 visible=9 depth=1
+2026-10-24 02:29:56.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5863.333 depth=0
+2026-10-24 02:29:56.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5863.333 drag=1 decel=1 depth=1
+2026-10-24 02:29:56.152 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5863.333 visible=9 depth=1
+2026-10-24 02:29:56.185 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=5863.667 depth=0
+2026-10-24 02:29:56.186 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=5863.667 drag=0 decel=0 depth=1
+2026-10-24 02:29:56.186 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=5863.667 visible=9 depth=1
+2026-10-24 02:29:56.335 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=500000.000 depth=0
+2026-10-24 02:29:56.336 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=500000.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:56.336 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3968 y=500000.000 depth=1
+2026-10-24 02:29:56.337 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3969 y=500000.000 depth=1
+2026-10-24 02:29:56.338 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3970 y=500000.000 depth=1
+2026-10-24 02:29:56.338 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3971 y=500000.000 depth=1
+2026-10-24 02:29:56.340 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3972 y=500000.000 depth=1
+2026-10-24 02:29:56.340 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3973 y=500000.000 depth=1
+2026-10-24 02:29:56.341 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3974 y=500000.000 depth=1
+2026-10-24 02:29:56.342 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3975 y=500000.000 depth=1
+2026-10-24 02:29:56.343 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=500000.000 visible=8 depth=1
+2026-10-24 02:29:57.436 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3976 y=500000.000 depth=0
+2026-10-24 02:29:57.436 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=500000.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.437 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=500000.000 visible=8 depth=1
+2026-10-24 02:29:57.451 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=499924.000 depth=0
+2026-10-24 02:29:57.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=499924.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3967 y=499924.000 depth=1
+2026-10-24 02:29:57.452 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=499924.000 visible=9 depth=1
+2026-10-24 02:29:57.453 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3966 y=499924.000 depth=0
+2026-10-24 02:29:57.453 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=499924.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.453 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=499924.000 visible=9 depth=1
+2026-10-24 02:29:57.468 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=499698.333 depth=0
+2026-10-24 02:29:57.468 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=499698.333 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.469 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3965 y=499698.333 depth=1
+2026-10-24 02:29:57.469 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=499698.333 visible=9 depth=1
+2026-10-24 02:29:57.470 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3964 y=499698.333 depth=0
+2026-10-24 02:29:57.470 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=499698.333 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.470 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=499698.333 visible=9 depth=1
+2026-10-24 02:29:57.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=499330.000 depth=0
+2026-10-24 02:29:57.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=499330.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.485 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3963 y=499330.000 depth=1
+2026-10-24 02:29:57.486 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3962 y=499330.000 depth=1
+2026-10-24 02:29:57.486 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=499330.000 visible=9 depth=1
+2026-10-24 02:29:57.487 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3961 y=499330.000 depth=0
+2026-10-24 02:29:57.487 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=499330.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.487 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=499330.000 visible=9 depth=1
+2026-10-24 02:29:57.501 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=498830.333 depth=0
+2026-10-24 02:29:57.502 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=498830.333 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.502 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3960 y=498830.333 depth=1
+2026-10-24 02:29:57.502 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3959 y=498830.333 depth=1
+2026-10-24 02:29:57.503 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3958 y=498830.333 depth=1
+2026-10-24 02:29:57.503 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=498830.333 visible=9 depth=1
+2026-10-24 02:29:57.504 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3957 y=498830.333 depth=0
+2026-10-24 02:29:57.504 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=498830.333 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.504 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=498830.333 visible=9 depth=1
+2026-10-24 02:29:57.518 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=498214.000 depth=0
+2026-10-24 02:29:57.518 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=498214.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.518 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3956 y=498214.000 depth=1
+2026-10-24 02:29:57.519 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3955 y=498214.000 depth=1
+2026-10-24 02:29:57.519 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3954 y=498214.000 depth=1
+2026-10-24 02:29:57.519 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=498214.000 visible=8 depth=1
+2026-10-24 02:29:57.520 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3953 y=498214.000 depth=0
+2026-10-24 02:29:57.521 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=498214.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.521 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=498214.000 visible=8 depth=1
+2026-10-24 02:29:57.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=497500.000 depth=0
+2026-10-24 02:29:57.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=497500.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.535 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3952 y=497500.000 depth=1
+2026-10-24 02:29:57.536 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3951 y=497500.000 depth=1
+2026-10-24 02:29:57.536 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3950 y=497500.000 depth=1
+2026-10-24 02:29:57.536 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3949 y=497500.000 depth=1
+2026-10-24 02:29:57.537 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3948 y=497500.000 depth=1
+2026-10-24 02:29:57.537 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=497500.000 visible=8 depth=1
+2026-10-24 02:29:57.538 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3947 y=497500.000 depth=0
+2026-10-24 02:29:57.538 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=497500.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.539 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=497500.000 visible=8 depth=1
+2026-10-24 02:29:57.551 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=496710.000 depth=0
+2026-10-24 02:29:57.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=496710.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3946 y=496710.000 depth=1
+2026-10-24 02:29:57.552 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3945 y=496710.000 depth=1
+2026-10-24 02:29:57.553 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3944 y=496710.000 depth=1
+2026-10-24 02:29:57.553 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3943 y=496710.000 depth=1
+2026-10-24 02:29:57.553 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3942 y=496710.000 depth=1
+2026-10-24 02:29:57.554 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=496710.000 visible=8 depth=1
+2026-10-24 02:29:57.554 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3941 y=496710.000 depth=0
+2026-10-24 02:29:57.555 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=496710.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.555 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=496710.000 visible=8 depth=1
+2026-10-24 02:29:57.568 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=495868.333 depth=0
+2026-10-24 02:29:57.568 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=495868.333 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.569 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3940 y=495868.333 depth=1
+2026-10-24 02:29:57.569 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3939 y=495868.333 depth=1
+2026-10-24 02:29:57.569 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3938 y=495868.333 depth=1
+2026-10-24 02:29:57.570 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3937 y=495868.333 depth=1
+2026-10-24 02:29:57.570 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3936 y=495868.333 depth=1
+2026-10-24 02:29:57.570 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3935 y=495868.333 depth=1
+2026-10-24 02:29:57.571 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=495868.333 visible=9 depth=1
+2026-10-24 02:29:57.571 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3934 y=495868.333 depth=0
+2026-10-24 02:29:57.572 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=495868.333 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.572 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=495868.333 visible=9 depth=1
+2026-10-24 02:29:57.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=495000.000 depth=0
+2026-10-24 02:29:57.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=495000.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3933 y=495000.000 depth=1
+2026-10-24 02:29:57.585 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3932 y=495000.000 depth=1
+2026-10-24 02:29:57.586 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3931 y=495000.000 depth=1
+2026-10-24 02:29:57.586 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3930 y=495000.000 depth=1
+2026-10-24 02:29:57.586 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3929 y=495000.000 depth=1
+2026-10-24 02:29:57.586 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3928 y=495000.000 depth=1
+2026-10-24 02:29:57.587 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=495000.000 visible=9 depth=1
+2026-10-24 02:29:57.588 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3927 y=495000.000 depth=0
+2026-10-24 02:29:57.588 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=495000.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.588 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=495000.000 visible=9 depth=1
+2026-10-24 02:29:57.601 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=494131.667 depth=0
+2026-10-24 02:29:57.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=494131.667 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3926 y=494131.667 depth=1
+2026-10-24 02:29:57.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3925 y=494131.667 depth=1
+2026-10-24 02:29:57.602 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3924 y=494131.667 depth=1
+2026-10-24 02:29:57.603 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3923 y=494131.667 depth=1
+2026-10-24 02:29:57.603 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3922 y=494131.667 depth=1
+2026-10-24 02:29:57.603 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3921 y=494131.667 depth=1
+2026-10-24 02:29:57.604 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=494131.667 visible=9 depth=1
+2026-10-24 02:29:57.604 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3920 y=494131.667 depth=0
+2026-10-24 02:29:57.605 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=494131.667 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.605 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=494131.667 visible=9 depth=1
+2026-10-24 02:29:57.618 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=493290.000 depth=0
+2026-10-24 02:29:57.618 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=493290.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.618 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3919 y=493290.000 depth=1
+2026-10-24 02:29:57.619 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3918 y=493290.000 depth=1
+2026-10-24 02:29:57.619 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3917 y=493290.000 depth=1
+2026-10-24 02:29:57.619 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3916 y=493290.000 depth=1
+2026-10-24 02:29:57.619 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3915 y=493290.000 depth=1
+2026-10-24 02:29:57.620 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=493290.000 visible=8 depth=1
+2026-10-24 02:29:57.621 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3914 y=493290.000 depth=0
+2026-10-24 02:29:57.621 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=493290.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.621 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=493290.000 visible=8 depth=1
+2026-10-24 02:29:57.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=492500.000 depth=0
+2026-10-24 02:29:57.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=492500.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.635 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3913 y=492500.000 depth=1
+2026-10-24 02:29:57.636 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3912 y=492500.000 depth=1
+2026-10-24 02:29:57.636 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3911 y=492500.000 depth=1
+2026-10-24 02:29:57.636 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3910 y=492500.000 depth=1
+2026-10-24 02:29:57.636 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3909 y=492500.000 depth=1
+2026-10-24 02:29:57.637 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3908 y=492500.000 depth=1
+2026-10-24 02:29:57.637 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=492500.000 visible=9 depth=1
+2026-10-24 02:29:57.638 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3907 y=492500.000 depth=0
+2026-10-24 02:29:57.638 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=492500.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.638 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=492500.000 visible=9 depth=1
+2026-10-24 02:29:57.651 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=491786.000 depth=0
+2026-10-24 02:29:57.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=491786.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3906 y=491786.000 depth=1
+2026-10-24 02:29:57.652 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3905 y=491786.000 depth=1
+2026-10-24 02:29:57.653 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3904 y=491786.000 depth=1
+2026-10-24 02:29:57.653 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3903 y=491786.000 depth=1
+2026-10-24 02:29:57.653 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=491786.000 visible=8 depth=1
+2026-10-24 02:29:57.654 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3902 y=491786.000 depth=0
+2026-10-24 02:29:57.655 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=491786.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.655 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=491786.000 visible=8 depth=1
+2026-10-24 02:29:57.668 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=491169.667 depth=0
+2026-10-24 02:29:57.668 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=491169.667 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.669 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3901 y=491169.667 depth=1
+2026-10-24 02:29:57.669 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3900 y=491169.667 depth=1
+2026-10-24 02:29:57.669 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3899 y=491169.667 depth=1
+2026-10-24 02:29:57.670 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3898 y=491169.667 depth=1
+2026-10-24 02:29:57.670 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=491169.667 visible=8 depth=1
+2026-10-24 02:29:57.671 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3897 y=491169.667 depth=0
+2026-10-24 02:29:57.671 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=491169.667 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.671 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=491169.667 visible=8 depth=1
+2026-10-24 02:29:57.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=490670.000 depth=0
+2026-10-24 02:29:57.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=490670.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.685 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3896 y=490670.000 depth=1
+2026-10-24 02:29:57.686 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3895 y=490670.000 depth=1
+2026-10-24 02:29:57.686 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3894 y=490670.000 depth=1
+2026-10-24 02:29:57.686 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=490670.000 visible=8 depth=1
+2026-10-24 02:29:57.687 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3893 y=490670.000 depth=0
+2026-10-24 02:29:57.687 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=490670.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.687 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=490670.000 visible=8 depth=1
+2026-10-24 02:29:57.701 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=490301.667 depth=0
+2026-10-24 02:29:57.702 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=490301.667 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.702 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3892 y=490301.667 depth=1
+2026-10-24 02:29:57.702 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3891 y=490301.667 depth=1
+2026-10-24 02:29:57.703 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=490301.667 visible=8 depth=1
+2026-10-24 02:29:57.703 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3890 y=490301.667 depth=0
+2026-10-24 02:29:57.703 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=490301.667 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.704 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=490301.667 visible=8 depth=1
+2026-10-24 02:29:57.718 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=490076.000 depth=0
+2026-10-24 02:29:57.718 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=490076.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.718 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3889 y=490076.000 depth=1
+2026-10-24 02:29:57.719 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=490076.000 visible=9 depth=1
+2026-10-24 02:29:57.719 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3888 y=490076.000 depth=0
+2026-10-24 02:29:57.720 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=490076.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.720 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=490076.000 visible=9 depth=1
+2026-10-24 02:29:57.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC did_scroll y=490000.000 depth=0
+2026-10-24 02:29:57.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=490000.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.735 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=490000.000 visible=9 depth=1
+2026-10-24 02:29:57.736 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC cell row=3887 y=490000.000 depth=0
+2026-10-24 02:29:57.736 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=490000.000 drag=0 decel=0 depth=1
+2026-10-24 02:29:57.736 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=490000.000 visible=9 depth=1
+2026-10-24 02:30:01.371 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=490000.000 drag=0 decel=0 depth=1
+2026-10-24 02:30:01.372 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=490000.000 visible=9 depth=1
+2026-10-24 02:30:01.490 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=490000.000 drag=0 decel=0 depth=1
+2026-10-24 02:30:01.490 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=490000.000 visible=9 depth=1
+2026-10-24 02:30:01.650 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_begin y=490000.000 drag=0 decel=0 depth=1
+2026-10-24 02:30:01.651 Df Control[29657:a652fb] (Foundation) UIKIT_SYNC layout_end y=490000.000 visible=9 depth=1

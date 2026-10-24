@@ -1,0 +1,17 @@
+# Excerpt: SLOW comparison observations and test outcome from the real-touch XCTest runs.
+## iOS 27.0
+SLOW_COMPARE attempt=0 collapseTravel=85.66666666666669 stableTravel=85.66666666666666 expanded=106.0 collapsed=54.0
+SLOW_EXPAND attempt=0 before=350.5 restored=350.5 bar=106.0
+SLOW_COMPARE attempt=1 collapseTravel=85.66666666666669 stableTravel=85.66666666666666 expanded=106.0 collapsed=54.0
+SLOW_EXPAND attempt=1 before=350.5 restored=350.5 bar=105.99999999999997
+SLOW_COMPARE attempt=2 collapseTravel=85.66666666666669 stableTravel=85.66666666666666 expanded=105.99999999999997 collapsed=54.000000000000014
+SLOW_EXPAND attempt=2 before=350.5 restored=350.5 bar=106.0
+Test Case '-[ControlTests.ControlTests testDisposableOffsetWorkloads]' passed (24.635 seconds).
+## iOS 26.4
+SLOW_COMPARE attempt=0 collapseTravel=85.66666666666669 stableTravel=85.66666666666666 expanded=106.0 collapsed=54.0
+SLOW_EXPAND attempt=0 before=352.0 restored=352.0 bar=106.0
+SLOW_COMPARE attempt=1 collapseTravel=85.66666666666669 stableTravel=85.66666666666666 expanded=106.0 collapsed=54.0
+SLOW_EXPAND attempt=1 before=352.0 restored=352.0 bar=106.0
+SLOW_COMPARE attempt=2 collapseTravel=85.66666666666669 stableTravel=85.66666666666666 expanded=106.0 collapsed=54.0
+SLOW_EXPAND attempt=2 before=352.0 restored=352.0 bar=106.0
+Test Case '-[ControlTests.ControlTests testDisposableOffsetWorkloads]' passed (25.432 seconds).

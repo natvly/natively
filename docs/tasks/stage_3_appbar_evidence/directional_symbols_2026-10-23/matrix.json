@@ -1,0 +1,770 @@
+[
+  {
+    "runtime": "ios26",
+    "case": 0,
+    "container": "leaf",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      5,
+      75,
+      59
+    ],
+    "source": "ios26/case0-leaf.png"
+  },
+  {
+    "runtime": "ios26",
+    "case": 0,
+    "container": "button",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      30,
+      37,
+      96,
+      91
+    ],
+    "source": "ios26/case0-button.png"
+  },
+  {
+    "runtime": "ios26",
+    "case": 0,
+    "container": "bar",
+    "expected": "arrow.left",
+    "expectedDiff": 0.04332107843137255,
+    "wrongDiff": 0.21932253370098037,
+    "passCell": true,
+    "inkBounds": [
+      1164,
+      43,
+      1224,
+      91
+    ],
+    "source": "ios26/case0-bar.png"
+  },
+  {
+    "runtime": "ios26",
+    "case": 1,
+    "container": "leaf",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      5,
+      75,
+      59
+    ],
+    "source": "ios26/case1-leaf.png"
+  },
+  {
+    "runtime": "ios26",
+    "case": 1,
+    "container": "button",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      31,
+      37,
+      97,
+      91
+    ],
+    "source": "ios26/case1-button.png"
+  },
+  {
+    "runtime": "ios26",
+    "case": 1,
+    "container": "bar",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0352261412377451,
+    "wrongDiff": 0.21856521905637255,
+    "passCell": true,
+    "inkBounds": [
+      96,
+      43,
+      156,
+      91
+    ],
+    "source": "ios26/case1-bar.png"
+  },
+  {
+    "runtime": "ios26",
+    "case": 2,
+    "container": "leaf",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      5,
+      75,
+      59
+    ],
+    "source": "ios26/case2-leaf.png"
+  },
+  {
+    "runtime": "ios26",
+    "case": 2,
+    "container": "button",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      31,
+      37,
+      97,
+      91
+    ],
+    "source": "ios26/case2-button.png"
+  },
+  {
+    "runtime": "ios26",
+    "case": 2,
+    "container": "bar",
+    "expected": "arrow.left",
+    "expectedDiff": 0.04332107843137255,
+    "wrongDiff": 0.21932253370098037,
+    "passCell": true,
+    "inkBounds": [
+      96,
+      43,
+      156,
+      91
+    ],
+    "source": "ios26/case2-bar.png"
+  },
+  {
+    "runtime": "ios26",
+    "case": 3,
+    "container": "leaf",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      5,
+      75,
+      59
+    ],
+    "source": "ios26/case3-leaf.png"
+  },
+  {
+    "runtime": "ios26",
+    "case": 3,
+    "container": "button",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      30,
+      37,
+      96,
+      91
+    ],
+    "source": "ios26/case3-button.png"
+  },
+  {
+    "runtime": "ios26",
+    "case": 3,
+    "container": "bar",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0352261412377451,
+    "wrongDiff": 0.21856521905637255,
+    "passCell": true,
+    "inkBounds": [
+      1164,
+      43,
+      1224,
+      91
+    ],
+    "source": "ios26/case3-bar.png"
+  },
+  {
+    "runtime": "ios27",
+    "case": 0,
+    "container": "leaf",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      6,
+      74,
+      60
+    ],
+    "source": "ios27/case0-leaf.png"
+  },
+  {
+    "runtime": "ios27",
+    "case": 0,
+    "container": "button",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      30,
+      37,
+      95,
+      91
+    ],
+    "source": "ios27/case0-button.png"
+  },
+  {
+    "runtime": "ios27",
+    "case": 0,
+    "container": "bar",
+    "expected": "arrow.left",
+    "expectedDiff": 0.04135359221813725,
+    "wrongDiff": 0.21585190716911765,
+    "passCell": true,
+    "inkBounds": [
+      1166,
+      44,
+      1221,
+      89
+    ],
+    "source": "ios27/case0-bar.png"
+  },
+  {
+    "runtime": "ios27",
+    "case": 1,
+    "container": "leaf",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      6,
+      74,
+      60
+    ],
+    "source": "ios27/case1-leaf.png"
+  },
+  {
+    "runtime": "ios27",
+    "case": 1,
+    "container": "button",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      31,
+      37,
+      96,
+      91
+    ],
+    "source": "ios27/case1-button.png"
+  },
+  {
+    "runtime": "ios27",
+    "case": 1,
+    "container": "bar",
+    "expected": "arrow.right",
+    "expectedDiff": 0.03768382352941176,
+    "wrongDiff": 0.2152401194852941,
+    "passCell": true,
+    "inkBounds": [
+      98,
+      44,
+      153,
+      89
+    ],
+    "source": "ios27/case1-bar.png"
+  },
+  {
+    "runtime": "ios27",
+    "case": 2,
+    "container": "leaf",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      6,
+      74,
+      60
+    ],
+    "source": "ios27/case2-leaf.png"
+  },
+  {
+    "runtime": "ios27",
+    "case": 2,
+    "container": "button",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      31,
+      37,
+      96,
+      91
+    ],
+    "source": "ios27/case2-button.png"
+  },
+  {
+    "runtime": "ios27",
+    "case": 2,
+    "container": "bar",
+    "expected": "arrow.left",
+    "expectedDiff": 0.04135359221813725,
+    "wrongDiff": 0.21585190716911765,
+    "passCell": true,
+    "inkBounds": [
+      98,
+      44,
+      153,
+      89
+    ],
+    "source": "ios27/case2-bar.png"
+  },
+  {
+    "runtime": "ios27",
+    "case": 3,
+    "container": "leaf",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      6,
+      74,
+      60
+    ],
+    "source": "ios27/case3-leaf.png"
+  },
+  {
+    "runtime": "ios27",
+    "case": 3,
+    "container": "button",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      30,
+      37,
+      95,
+      91
+    ],
+    "source": "ios27/case3-button.png"
+  },
+  {
+    "runtime": "ios27",
+    "case": 3,
+    "container": "bar",
+    "expected": "arrow.right",
+    "expectedDiff": 0.03768382352941176,
+    "wrongDiff": 0.2152401194852941,
+    "passCell": true,
+    "inkBounds": [
+      1166,
+      44,
+      1221,
+      89
+    ],
+    "source": "ios27/case3-bar.png"
+  },
+  {
+    "runtime": "ios26-rtl",
+    "case": 0,
+    "container": "leaf",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      5,
+      75,
+      59
+    ],
+    "source": "ios26-rtl/case0-leaf.png"
+  },
+  {
+    "runtime": "ios26-rtl",
+    "case": 0,
+    "container": "button",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      30,
+      37,
+      96,
+      91
+    ],
+    "source": "ios26-rtl/case0-button.png"
+  },
+  {
+    "runtime": "ios26-rtl",
+    "case": 0,
+    "container": "bar",
+    "expected": "arrow.left",
+    "expectedDiff": 0.04332107843137255,
+    "wrongDiff": 0.21932253370098037,
+    "passCell": true,
+    "inkBounds": [
+      1164,
+      43,
+      1224,
+      91
+    ],
+    "source": "ios26-rtl/case0-bar.png"
+  },
+  {
+    "runtime": "ios26-rtl",
+    "case": 1,
+    "container": "leaf",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      5,
+      75,
+      59
+    ],
+    "source": "ios26-rtl/case1-leaf.png"
+  },
+  {
+    "runtime": "ios26-rtl",
+    "case": 1,
+    "container": "button",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      31,
+      37,
+      97,
+      91
+    ],
+    "source": "ios26-rtl/case1-button.png"
+  },
+  {
+    "runtime": "ios26-rtl",
+    "case": 1,
+    "container": "bar",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0352261412377451,
+    "wrongDiff": 0.21856521905637255,
+    "passCell": true,
+    "inkBounds": [
+      96,
+      43,
+      156,
+      91
+    ],
+    "source": "ios26-rtl/case1-bar.png"
+  },
+  {
+    "runtime": "ios26-rtl",
+    "case": 2,
+    "container": "leaf",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      5,
+      75,
+      59
+    ],
+    "source": "ios26-rtl/case2-leaf.png"
+  },
+  {
+    "runtime": "ios26-rtl",
+    "case": 2,
+    "container": "button",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      31,
+      37,
+      97,
+      91
+    ],
+    "source": "ios26-rtl/case2-button.png"
+  },
+  {
+    "runtime": "ios26-rtl",
+    "case": 2,
+    "container": "bar",
+    "expected": "arrow.left",
+    "expectedDiff": 0.04332107843137255,
+    "wrongDiff": 0.21932253370098037,
+    "passCell": true,
+    "inkBounds": [
+      96,
+      43,
+      156,
+      91
+    ],
+    "source": "ios26-rtl/case2-bar.png"
+  },
+  {
+    "runtime": "ios26-rtl",
+    "case": 3,
+    "container": "leaf",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      5,
+      75,
+      59
+    ],
+    "source": "ios26-rtl/case3-leaf.png"
+  },
+  {
+    "runtime": "ios26-rtl",
+    "case": 3,
+    "container": "button",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21611998314950978,
+    "passCell": true,
+    "inkBounds": [
+      30,
+      37,
+      96,
+      91
+    ],
+    "source": "ios26-rtl/case3-button.png"
+  },
+  {
+    "runtime": "ios26-rtl",
+    "case": 3,
+    "container": "bar",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0352261412377451,
+    "wrongDiff": 0.21856521905637255,
+    "passCell": true,
+    "inkBounds": [
+      1164,
+      43,
+      1224,
+      91
+    ],
+    "source": "ios26-rtl/case3-bar.png"
+  },
+  {
+    "runtime": "ios27-rtl",
+    "case": 0,
+    "container": "leaf",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      6,
+      74,
+      60
+    ],
+    "source": "ios27-rtl/case0-leaf.png"
+  },
+  {
+    "runtime": "ios27-rtl",
+    "case": 0,
+    "container": "button",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      30,
+      37,
+      95,
+      91
+    ],
+    "source": "ios27-rtl/case0-button.png"
+  },
+  {
+    "runtime": "ios27-rtl",
+    "case": 0,
+    "container": "bar",
+    "expected": "arrow.left",
+    "expectedDiff": 0.04135359221813725,
+    "wrongDiff": 0.21585190716911765,
+    "passCell": true,
+    "inkBounds": [
+      1166,
+      44,
+      1221,
+      89
+    ],
+    "source": "ios27-rtl/case0-bar.png"
+  },
+  {
+    "runtime": "ios27-rtl",
+    "case": 1,
+    "container": "leaf",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      6,
+      74,
+      60
+    ],
+    "source": "ios27-rtl/case1-leaf.png"
+  },
+  {
+    "runtime": "ios27-rtl",
+    "case": 1,
+    "container": "button",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      31,
+      37,
+      96,
+      91
+    ],
+    "source": "ios27-rtl/case1-button.png"
+  },
+  {
+    "runtime": "ios27-rtl",
+    "case": 1,
+    "container": "bar",
+    "expected": "arrow.right",
+    "expectedDiff": 0.03768382352941176,
+    "wrongDiff": 0.2152401194852941,
+    "passCell": true,
+    "inkBounds": [
+      98,
+      44,
+      153,
+      89
+    ],
+    "source": "ios27-rtl/case1-bar.png"
+  },
+  {
+    "runtime": "ios27-rtl",
+    "case": 2,
+    "container": "leaf",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      6,
+      74,
+      60
+    ],
+    "source": "ios27-rtl/case2-leaf.png"
+  },
+  {
+    "runtime": "ios27-rtl",
+    "case": 2,
+    "container": "button",
+    "expected": "arrow.left",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      31,
+      37,
+      96,
+      91
+    ],
+    "source": "ios27-rtl/case2-button.png"
+  },
+  {
+    "runtime": "ios27-rtl",
+    "case": 2,
+    "container": "bar",
+    "expected": "arrow.left",
+    "expectedDiff": 0.04135359221813725,
+    "wrongDiff": 0.21585190716911765,
+    "passCell": true,
+    "inkBounds": [
+      98,
+      44,
+      153,
+      89
+    ],
+    "source": "ios27-rtl/case2-bar.png"
+  },
+  {
+    "runtime": "ios27-rtl",
+    "case": 3,
+    "container": "leaf",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      9,
+      6,
+      74,
+      60
+    ],
+    "source": "ios27-rtl/case3-leaf.png"
+  },
+  {
+    "runtime": "ios27-rtl",
+    "case": 3,
+    "container": "button",
+    "expected": "arrow.right",
+    "expectedDiff": 0.0,
+    "wrongDiff": 0.21950731464460785,
+    "passCell": true,
+    "inkBounds": [
+      30,
+      37,
+      95,
+      91
+    ],
+    "source": "ios27-rtl/case3-button.png"
+  },
+  {
+    "runtime": "ios27-rtl",
+    "case": 3,
+    "container": "bar",
+    "expected": "arrow.right",
+    "expectedDiff": 0.03768382352941176,
+    "wrongDiff": 0.2152401194852941,
+    "passCell": true,
+    "inkBounds": [
+      1166,
+      44,
+      1221,
+      89
+    ],
+    "source": "ios27-rtl/case3-bar.png"
+  }
+]

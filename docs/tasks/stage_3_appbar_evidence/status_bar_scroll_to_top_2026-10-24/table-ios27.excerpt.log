@@ -1,0 +1,7 @@
+# Excerpt: TABLE_TOP observations and XCTest case/result lines from the right-status-bar baseline run.
+Test Case '-[ControlTests.ControlTests testUIKitStatusBarScrollToTop]' started.
+Test Case '-[ControlTests.ControlTests testUIKitStatusBarScrollToTop]' passed (127.724 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 127.724 (127.727) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 127.724 (127.728) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 127.724 (127.729) seconds
+** TEST EXECUTE SUCCEEDED **

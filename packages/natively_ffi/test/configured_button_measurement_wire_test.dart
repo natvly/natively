@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ffi';
 import 'dart:typed_data';
 
@@ -52,6 +53,38 @@ NativeConfiguredButtonRequest _request(String title) =>
     );
 
 void main() {
+  test(
+    'v10 numeric version is separate and mandatory; legacy context omits it',
+    () {
+      const decoder = NativelyMeasurementDecoder();
+      final bytes = _hex(
+        '4e4154520a0000000100000037000000'
+        '3700000000000000000000000100000008000000'
+        '070000000000000000000000000000400200656e010072'
+        '1a0000000000000001000000',
+      );
+      final context = decoder.decodeButtonContext(bytes, version: 10);
+      expect(context.resourceIdentity, 'r');
+      expect(context.osMajorVersion, 26);
+      expect(context.osMinorVersion, 0);
+      expect(context.osPatchVersion, 1);
+      expect(
+        decoder.decodeButtonContext(_hex(_contextResponse)).osMajorVersion,
+        isNull,
+      );
+      for (final length in [bytes.length - 1, bytes.length - 12]) {
+        final truncated = Uint8List.fromList(bytes.take(length).toList());
+        final data = ByteData.sublistView(truncated);
+        data.setUint32(12, length - 16, Endian.little);
+        data.setUint32(16, length - 16, Endian.little);
+        expect(
+          () => decoder.decodeButtonContext(truncated, version: 10),
+          throwsA(isA<NativelyWireFormatException>()),
+        );
+      }
+    },
+  );
+
   const encoder = NativelyMeasurementEncoder();
   const decoder = NativelyMeasurementDecoder();
 
@@ -368,7 +401,7 @@ void main() {
       transport.measureButtonBatch([_request('')]);
       expect(bindings.observedVersions.last, 3);
 
-      for (final unsupported in [null, 4, 6]) {
+      for (final unsupported in [null, 4]) {
         final legacy = _Bindings(
           3,
           styledVersion: 4,
@@ -386,6 +419,130 @@ void main() {
       }
     },
   );
+
+  test('newer content host negotiates v10 without downgrading resources', () {
+    final bindings = _Bindings(3, styledVersion: 4, contentVersion: 11);
+    final transport = FfiMeasurementTransport(bindings: bindings);
+    final context = transport.queryButtonContext();
+    expect(context.mappingVersion, 8);
+    expect(context.osMajorVersion, 27);
+    expect(context.osMinorVersion, 0);
+    expect(context.osPatchVersion, 1);
+    expect(
+      transport
+          .measureButtonBatch([
+            NativeConfiguredButtonRequest(context: context, title: 'Save'),
+          ])
+          .single
+          .width,
+      82.5,
+    );
+    expect(bindings.observedVersions, [10, 10]);
+  });
+
+  test('v7 native size is distinct from an empty icon and gates old hosts', () {
+    final bindings = _Bindings(3, styledVersion: 4, contentVersion: 7);
+    final transport = FfiMeasurementTransport(bindings: bindings);
+    final context = transport.queryButtonContext();
+    expect(context.mappingVersion, 5);
+    final request = NativeConfiguredButtonRequest(
+      context: context,
+      title: '',
+      family: 2,
+      style: 1,
+      iconTag: 4,
+      iconSymbol: 'checkmark',
+      iconFontWeight: 400,
+    );
+    final bytes = const NativelyMeasurementEncoder().encodeButtons([request]);
+    expect(ByteData.sublistView(bytes).getUint32(4, Endian.little), 7);
+    expect(transport.measureButtonBatch([request]).single.width, 82.5);
+    expect(bindings.observedVersions, [7, 7]);
+    for (final cap in [5, 6]) {
+      final old = _Bindings(3, styledVersion: 4, contentVersion: cap);
+      expect(
+        () => FfiMeasurementTransport(
+          bindings: old,
+        ).measureButtonBatch([request]),
+        throwsUnsupportedError,
+      );
+      expect(old.calls, 0);
+    }
+  });
+
+  test('ADR-0038 v6 capability carries a system symbol as its own kind', () {
+    final bindings = _Bindings(3, styledVersion: 4, contentVersion: 6);
+    final transport = FfiMeasurementTransport(bindings: bindings);
+    final context = transport.queryButtonContext();
+    expect(context.mappingVersion, 4);
+
+    NativeConfiguredButtonRequest symbol({
+      String name = 'arrow.right',
+      int weight = 700,
+      int tag = 3,
+      NativeConfiguredButtonContext? on,
+    }) => NativeConfiguredButtonRequest(
+      context: on ?? context,
+      title: '',
+      family: 2,
+      style: 1,
+      iconTag: tag,
+      iconSymbol: name,
+      iconFontWeight: weight,
+      iconSize: 24,
+    );
+
+    // Expected bytes are derived from the v5 table, not from the encoder:
+    // the record prefix is 136 bytes plus its four strings, then the content.
+    final request = symbol();
+    final bytes = const NativelyMeasurementEncoder().encodeButtons([request]);
+    final data = ByteData.sublistView(bytes);
+    expect(data.getUint32(4, Endian.little), 6);
+    final strings = [
+      context.resourceIdentity,
+      context.locale,
+      '',
+      '',
+    ].fold<int>(0, (sum, value) => sum + utf8.encode(value).length);
+    final content = 16 + 136 + strings;
+    expect(bytes[content + 1], 3, reason: 'icon tag');
+    expect(bytes[content + 3], 0, reason: 'mirror');
+    expect(data.getUint32(content + 8, Endian.little), 0, reason: 'scalar');
+    expect(data.getFloat64(content + 12, Endian.little), 24);
+    expect(data.getUint32(content + 28, Endian.little), 11);
+    expect(data.getUint16(content + 32, Endian.little), 700);
+    expect(
+      utf8.decode(bytes.sublist(content + 40, content + 51)),
+      'arrow.right',
+    );
+
+    transport.measureButtonBatch([request]);
+    expect(bindings.observedVersions.last, 6);
+
+    // A symbol is never a font glyph, and needs v6.
+    for (final invalid in [
+      symbol(name: ''),
+      symbol(weight: 0),
+      symbol(weight: 450),
+    ]) {
+      expect(
+        () => const NativelyMeasurementEncoder().encodeButtons([invalid]),
+        throwsArgumentError,
+      );
+    }
+    const v5 = NativeConfiguredButtonContext(
+      platform: 1,
+      mappingVersion: 3,
+      metricContextSerial: 7,
+      density: 3,
+      locale: 'en_US',
+      resourceIdentity: 'UIKit/test',
+    );
+    expect(
+      () => const NativelyMeasurementEncoder().encodeButtons([symbol(on: v5)]),
+      throwsArgumentError,
+    );
+  });
 
   test('capacity is validated before reading native response memory', () {
     final bindings = _Bindings(3)..invalidLength = true;
@@ -437,10 +594,34 @@ class _Bindings implements NativelyFfiBindings {
         observedVersions.add(protocolVersion);
         final contextQuery =
             ByteData.sublistView(input).getUint16(20, Endian.little) == 0;
-        final bytes = _hex(contextQuery ? _contextResponse : _fitResponse)
+        var bytes = _hex(contextQuery ? _contextResponse : _fitResponse)
           ..[4] = protocolVersion;
         if (contextQuery && protocolVersion == 4) bytes[32] = 2;
         if (contextQuery && protocolVersion == 5) bytes[32] = 3;
+        if (contextQuery && protocolVersion == 6) bytes[32] = 4;
+        if (contextQuery && protocolVersion >= 7) {
+          bytes[32] = protocolVersion - 2;
+        }
+        if (contextQuery && protocolVersion >= 10) {
+          bytes = Uint8List.fromList([
+            ...bytes,
+            27,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+          ]);
+          final data = ByteData.sublistView(bytes);
+          data.setUint32(12, bytes.length - 16, Endian.little);
+          data.setUint32(16, bytes.length - 16, Endian.little);
+        }
         response.asTypedList(bytes.length).setAll(0, bytes);
         outLength.value = bytes.length;
         return 0;

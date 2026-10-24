@@ -1,0 +1,19 @@
+# Admit only the retained interruption evidence logs. Other logs stay ignored.
+!/BackgroundDismiss-foreground.log
+!/BackgroundDismiss-resumed.log
+!/BackgroundDismiss.log
+!/BackgroundPresent-foreground.log
+!/BackgroundPresent-resumed.log
+!/BackgroundPresent.log
+!/DisconnectDismiss.log
+!/DisconnectPresent.log
+!/Followup-Rotation.log
+!/Followup-RotationCleanup.log
+!/Followup-iPadDisconnectDismiss.log
+!/Followup-iPadDisconnectPresent.log
+!/RotationDismiss.log
+!/RotationPresent.log
+!/WindowDismiss.log
+!/WindowPresent.log
+!/instrumented-baseline.excerpt.log
+!/restored-build.excerpt.log

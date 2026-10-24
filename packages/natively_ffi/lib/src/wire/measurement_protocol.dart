@@ -24,7 +24,7 @@ abstract final class NativelyMeasurementProtocol {
   static const int styledButtonVersion = 4;
   static const int contentButtonVersion = 5;
   static const int buttonResultRecordLength = 52;
-  static const int buttonContextResponseCapacity = 131126;
+  static const int buttonContextResponseCapacity = 131138;
 
   /// Fixed header length in bytes.
   static const int headerLength = 16;

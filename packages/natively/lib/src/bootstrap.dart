@@ -689,6 +689,7 @@ void _runApp(Widget app) {
   ).createElement();
   engine.rootElement = root;
   FfiEventBridge? pendingBridge;
+  FfiLazyRangeBridge? pendingRangeBridge;
   RuntimeSession? pendingRuntime;
   final pendingPublished =
       <
@@ -1075,6 +1076,11 @@ void _runApp(Widget app) {
           }
         }
         try {
+          pendingRangeBridge?.close();
+        } catch (error) {
+          failures.add(error);
+        }
+        try {
           eventBridge.close();
         } catch (error) {
           failures.add(error);
@@ -1092,6 +1098,67 @@ void _runApp(Widget app) {
     root.onWorkScheduled = runtimeSession.requestFlush;
     engine.dirtyQueue.onWorkScheduled = runtimeSession.requestFlush;
     layoutOwner.onNeedsLayout = runtimeSession.requestFlush;
+
+    pendingRangeBridge = FfiLazyRangeBridge(
+      bindings: bindings,
+      onPrepare: (id, offset, width, height, start, end) =>
+          runtimeSession.prepareVisibleRange(() {
+            final viewport = root.nativeControl(NativeNodeId(id));
+            if (viewport is! LazyScrollViewElement || !viewport.isActive) {
+              return RangePreparationResult.closed;
+            }
+            if (!viewport.acceptsVisibleRange(
+              offset,
+              width,
+              height,
+              start,
+              end,
+            )) {
+              return RangePreparationResult.constraints;
+            }
+            if (!root.rangeWorkIsConfinedTo(viewport)) {
+              return RangePreparationResult.scope;
+            }
+            try {
+              return engine.prepareVisibleRange(
+                scope: viewport,
+                layoutScope: viewport.layoutNode,
+                nativeScope: viewport.nativeId,
+                prepare: () => viewport.prepareVisibleRange(offset, start, end),
+                isReady: () =>
+                    viewport.visibleRangeIsReady(offset, start, end) &&
+                    !root.hasRangeBlockingPublication,
+                materialise: (previous) {
+                  final observations = root.captureNativeObservations(previous);
+                  final snapshot = root.materialiseIncremental(previous);
+                  if (root.hasRangeBlockingPublication) {
+                    throw StateError(
+                      'Visible range escaped into publication work.',
+                    );
+                  }
+                  return NativeMaterializationResult(
+                    snapshot: snapshot,
+                    observedDiffBase: observations.snapshot,
+                    changeSet: root.changeSet,
+                    onCommitSuccess: () {
+                      observations.acknowledge();
+                      root.acknowledgePendingMutations(snapshot: snapshot);
+                    },
+                  );
+                },
+                onError: errorZone.handleUncaughtError,
+              );
+            } finally {
+              viewport.finishVisibleRange();
+            }
+          }).index,
+    );
+    if (!pendingRangeBridge.available) {
+      print(
+        'Natively: synchronous lazy-range preparation v1 unavailable; '
+        'using asynchronous preparation.',
+      );
+    }
 
     final session = sessionRef = NativelySession._(
       bindings: bindings,
@@ -1134,6 +1201,7 @@ void _runApp(Widget app) {
       if (pendingRuntime != null) {
         pendingRuntime.close();
       } else {
+        pendingRangeBridge?.close();
         pendingBridge?.close();
         resetHost();
         if (mounted) {

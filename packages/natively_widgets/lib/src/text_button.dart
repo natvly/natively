@@ -16,6 +16,8 @@ import 'media_query.dart';
 import 'native_control.dart';
 import 'native_theme.dart';
 import 'navigation/activity.dart';
+import 'navigation/navigator.dart';
+import 'primary_scroll.dart';
 import 'text.dart';
 import 'text_button_theme.dart';
 import 'text_style.dart';
@@ -23,6 +25,37 @@ import 'widget_state.dart';
 
 part 'icon_button.dart';
 part 'app_bar.dart';
+
+bool _orderedStyleValuesEqual<T>(List<T>? left, List<T>? right) {
+  if (identical(left, right)) return true;
+  if (left == null || right == null || left.length != right.length) {
+    return false;
+  }
+  for (var i = 0; i < left.length; i++) {
+    if (left[i] != right[i]) return false;
+  }
+  return true;
+}
+
+/// Availability uses numeric host facts, never the opaque cache identity.
+void _requireIOS26(ConfiguredButtonMeasurementContext context, String setting) {
+  if (context.osMajorVersion == null ||
+      context.osMinorVersion == null ||
+      context.osPatchVersion == null) {
+    throw UnsupportedError(
+      '$setting requires iOS 26 or later; the host did not report a numeric '
+      'device iOS version. Rebuild/update the iOS host to measurement ABI v10.',
+    );
+  }
+  if (context.osMajorVersion! < 26) {
+    final version =
+        '${context.osMajorVersion}.${context.osMinorVersion}.${context.osPatchVersion}';
+    throw UnsupportedError(
+      '$setting requires iOS 26 or later; this device runs iOS $version. '
+      'Remove this setting on older iOS versions.',
+    );
+  }
+}
 
 /// A retained native button with a Text title or a native Icon/title pair.
 ///
@@ -232,7 +265,9 @@ class _TextButtonOverlay extends WidgetStateProperty<Color?> {
     final explicit = _explicitColor(states);
     if (explicit != null) return explicit;
     if (fallback != null) return fallback!.resolve(states);
-    final value = color!;
+    // State colours without a fallback leave other states to the native default.
+    final value = color;
+    if (value == null) return null;
     if (value.value == 0) return value;
 
     final alpha =
@@ -520,6 +555,15 @@ class _TextButtonElement extends NativeControlElement implements FocusClient {
   @override
   void completeChildConfiguration() {
     _ready = false;
+    if (!hosted &&
+        button is IconButton &&
+        (button as IconButton)._iosBarItem != null) {
+      throw UnsupportedError(
+        'ios: IOSBarItemStyle requires an AppBar-hosted IconButton. '
+        'Use ios: IOSIconButtonStyle for a standalone button.',
+      );
+    }
+    if (hosted) (button as IconButton)._validateHosted();
     final source = _source;
     if (source is! _ProjectedTextElement || !_owns(source)) {
       throw StateError('TextButton has no current projected Text.');
@@ -545,30 +589,57 @@ class _TextButtonElement extends NativeControlElement implements FocusClient {
       brightness,
       this,
     );
-    if (hosted) {
-      (button as IconButton)._validateHosted();
-    } else {
+    final barStyle = hosted ? (button as IconButton)._iosBarItem : null;
+    if (barStyle?._prominent == true &&
+        ((_iconSource?.widget as Icon?)?.color != null ||
+            next.properties.containsKey('textColor'))) {
+      throw UnsupportedError(
+        'On a prominent AppBar action UIKit chooses the glyph colour; '
+        'Icon.color and textColor cannot be used. Use '
+        'ios: IOSBarItemStyle.prominent(fill: X) to colour the item.',
+      );
+    }
+    final prominent = context.platform == 1 && barStyle?._prominent == true;
+    if (context.platform == 1 && barStyle?._isolated == true) {
+      _requireIOS26(
+        context,
+        barStyle!._prominent
+            ? 'IOSBarItemStyle.prominent'
+            : 'IOSBarItemStyle.standalone',
+      );
+    }
+    if (!hosted) {
       (layoutNode as _ConfiguredButtonLayoutNode).configuration = next;
     }
     _configuration = hosted
         ? _ButtonConfiguration(
             next.request,
             Map.unmodifiable({
+              if (context.platform == 1 && barStyle?._isolated == true)
+                'buttonIOSBarSharesBackground': const NativeValue.bool(false),
+              if (prominent)
+                'buttonIOSBarProminent': const NativeValue.bool(true),
+              if (prominent && barStyle!.fill != null)
+                'buttonIconColor': NativeValue.color(barStyle.fill!.value),
               for (final entry in next.properties.entries)
                 if (const {
-                  'buttonIconTag',
-                  'buttonIconSelector',
-                  'buttonIconCodePoint',
-                  'buttonIconFontWeight',
-                  'buttonIconSize',
-                  'buttonIconMirror',
-                  'buttonIconColor',
-                  'textColor',
-                  'enabled',
-                  'buttonSelected',
-                  'semanticsLabel',
-                  'textDirection',
-                }.contains(entry.key))
+                      'buttonIconTag',
+                      'buttonIconSelector',
+                      'buttonIconSymbol',
+                      'buttonIconCodePoint',
+                      'buttonIconFontWeight',
+                      'buttonIconSize',
+                      'buttonIconMirror',
+                      'buttonIconColor',
+                      'textColor',
+                      'enabled',
+                      'buttonSelected',
+                      'semanticsLabel',
+                      'textDirection',
+                    }.contains(entry.key) &&
+                    !(prominent &&
+                        (entry.key == 'buttonIconColor' ||
+                            entry.key == 'textColor')))
                   entry.key: entry.value,
             }),
             next.styleConstraints,
@@ -677,8 +748,32 @@ class _ButtonConfiguration {
     final text = source.widget as Text;
     final resolved = source.resolved!;
     final iconButton = button is IconButton ? button : null;
-    final localStyle = iconButton?._localStyle ?? button.style;
-    final themeStyle = iconButton == null
+    iconButton?._validatePlatformStyle();
+    final iosStyle = context.platform == 1 ? iconButton?._iosStyle : null;
+    final appearance = iosStyle?.appearance;
+    if (appearance == IOSIconButtonAppearance.glass ||
+        appearance == IOSIconButtonAppearance.prominentGlass ||
+        appearance == IOSIconButtonAppearance.clearGlass ||
+        appearance == IOSIconButtonAppearance.prominentClearGlass) {
+      _requireIOS26(context, 'IOSIconButtonStyle.appearance ($appearance)');
+    }
+    if (iosStyle?._requiresNativeStyle == true && context.mappingVersion < 7) {
+      throw UnsupportedError(
+        'Expanded IOSIconButtonStyle requires iOS measurement ABI v9; rebuild the native host.',
+      );
+    }
+    final iosAppearance = iosStyle?.appearance == null
+        ? 0
+        : iosStyle!.appearance!.index + 1;
+    final iosCornerStyle = iosStyle?.cornerStyle == null
+        ? 0
+        : iosStyle!.cornerStyle!.index + 1;
+    final localStyle = iosStyle != null
+        ? null
+        : iconButton?._localStyle ?? button.style;
+    final themeStyle = iosStyle != null
+        ? null
+        : iconButton == null
         ? TextButtonTheme.of(element).style
         : IconButtonTheme.of(element).style;
     if (element.hosted && themeStyle != null) {
@@ -705,10 +800,9 @@ class _ButtonConfiguration {
             ? null
             : Theme.textStyleOf(source)) ??
         const TextStyle();
-    final foreground = resolve(
-      localStyle?.foregroundColor,
-      themeStyle?.foregroundColor,
-    );
+    final foreground =
+        iosStyle?.foregroundColor ??
+        resolve(localStyle?.foregroundColor, themeStyle?.foregroundColor);
     final effectiveStyle =
         (foreground == null ? baseStyle : baseStyle.copyWith(color: foreground))
             .merge(text.style);
@@ -719,12 +813,37 @@ class _ButtonConfiguration {
     final metrics = effectiveStyle.metricsIdentity;
     final iconSource = element._iconSource;
     final icon = iconSource?.widget as Icon?;
-    final iconSize =
-        icon?.resolvedSize(
-          iconSource,
-          resolve(localStyle?.iconSize, themeStyle?.iconSize),
-        ) ??
-        0.0;
+    final specifiedIconSize =
+        iosStyle?.symbolSize ??
+        resolve(localStyle?.iconSize, themeStyle?.iconSize);
+    final controlSize = iosStyle?.controlSize;
+    final iosControlSize = context.platform == 1 && controlSize != null
+        ? controlSize.index + 1
+        : 0;
+    if (iosControlSize != 0 && context.mappingVersion < 6) {
+      throw UnsupportedError(
+        'IOSIconButtonStyle.controlSize requires iOS measurement ABI v8.',
+      );
+    }
+    final nativeIconSize =
+        context.platform == 1 &&
+        icon?.sfSymbol != null &&
+        icon!.size == null &&
+        specifiedIconSize == null &&
+        icon.applyTextScaling != true;
+    if (nativeIconSize && context.mappingVersion < 5) {
+      throw UnsupportedError(
+        'Native button icon sizing requires iOS measurement ABI v7.',
+      );
+    }
+    final iconSize = nativeIconSize
+        ? 0.0
+        : icon?.resolvedSize(
+                iconSource,
+                buttonSize: specifiedIconSize,
+                overrideSize: iosStyle?.symbolSize,
+              ) ??
+              0.0;
     final iconOrder =
         (element._contentTerminal is _NativeIconTitleElement
             ? (element._contentTerminal!.widget as _NativeIconTitle).alignment
@@ -733,6 +852,7 @@ class _ButtonConfiguration {
         themeStyle?.iconAlignment ??
         IconAlignment.start;
     final iconColor =
+        iosStyle?.foregroundColor ??
         icon?.color ??
         resolve(localStyle?.iconColor, themeStyle?.iconColor) ??
         foreground;
@@ -760,7 +880,9 @@ class _ButtonConfiguration {
         button.clipBehavior == Clip.antiAliasWithSaveLayer) {
       throw UnsupportedError('Invalid border or unsupported button clipping.');
     }
-    final padding = resolve(localStyle?.padding, themeStyle?.padding);
+    final padding =
+        iosStyle?.contentInsets ??
+        resolve(localStyle?.padding, themeStyle?.padding);
     final minimum =
         resolve(localStyle?.minimumSize, themeStyle?.minimumSize) ?? Size.zero;
     final maximum =
@@ -775,10 +897,9 @@ class _ButtonConfiguration {
             [fixed.width, fixed.height].any((v) => v.isNaN || v < 0))) {
       throw ArgumentError('Invalid button style size bounds.');
     }
-    final background = resolve(
-      localStyle?.backgroundColor,
-      themeStyle?.backgroundColor,
-    );
+    final background =
+        iosStyle?.backgroundColor ??
+        resolve(localStyle?.backgroundColor, themeStyle?.backgroundColor);
 
     Color? nativeOverlay(WidgetStateProperty<Color?>? property) {
       // UIKit owns ordinary system-button feedback. A Material overlay derived
@@ -815,6 +936,13 @@ class _ButtonConfiguration {
         : contentAlignment.x > 0
         ? 2
         : 0;
+    // ADR-0038: the same resource resolution (and iOS rejection) as the Icon
+    // leaf, even for a zero-size square. An empty square keeps tag 2; a system
+    // symbol is its own kind (tag 3), never a glyph.
+    final iconResource = icon?.resolveResource(iconSource, context);
+    final resource = iconSize == 0 && !nativeIconSize ? null : iconResource;
+    final glyph = resource?.glyph;
+    final symbol = resource?.symbol;
     final request = ConfiguredButtonMeasurementRequest(
       context: context,
       family: iconButton == null ? 1 : 2,
@@ -824,26 +952,25 @@ class _ButtonConfiguration {
       spans: flattened?.toMetricRuns(source.scale) ?? const [],
       iconTag: icon == null
           ? 0
-          : icon.icon == null || iconSize == 0
+          : symbol != null
+          ? (nativeIconSize ? 4 : 3)
+          : glyph == null
           ? 2
           : 1,
-      iconSelector: icon == null || icon.icon == null || iconSize == 0
-          ? ''
-          : icon.icon!.selector(icon.fontWeight),
-      iconCodePoint: icon == null || iconSize == 0
+      iconSelector: glyph?.selector(icon!.fontWeight) ?? '',
+      iconSymbol: symbol ?? '',
+      iconCodePoint: glyph?.codePoint ?? 0,
+      iconFontWeight: resource == null
           ? 0
-          : icon.icon?.codePoint ?? 0,
-      iconFontWeight: icon == null || icon.icon == null || iconSize == 0
-          ? 0
-          : (icon.fontWeight ?? FontWeight.normal).value,
+          : (iosStyle?.symbolWeight ?? icon!.fontWeight ?? FontWeight.normal)
+                .value,
       iconSize: iconSize,
+      iosControlSize: iosControlSize,
+      iosAppearance: iosAppearance,
+      iosCornerStyle: iosCornerStyle,
       iconGap: iconGap,
       iconPlacement: icon == null ? 0 : iconOrder.index,
-      iconMirror:
-          icon != null &&
-          icon.icon != null &&
-          iconSize > 0 &&
-          icon.mirrored(iconSource),
+      iconMirror: glyph != null && icon!.mirrored(iconSource),
       paddingMode: padding == null ? 0 : 1,
       padding:
           padding?.resolve(
@@ -873,9 +1000,40 @@ class _ButtonConfiguration {
           'buttonAttributedTitle': NativeValue.attributedText(
             flattened.toNativeAttributedText(source.scale),
           ),
+        if (iosStyle?._requiresNativeStyle == true)
+          'buttonIOSNativeStyle': const NativeValue.bool(true),
+        if (iosAppearance != 0)
+          'buttonIOSAppearance': NativeValue.int(iosAppearance),
+        if (iosCornerStyle != 0)
+          'buttonIOSCornerStyle': NativeValue.int(iosCornerStyle),
+        if (iosStyle?.cornerRadius != null)
+          'buttonCornerRadius': NativeValue.double(iosStyle!.cornerRadius!),
+        if (iosStyle?.borderWidth != null)
+          'buttonBorderWidth': NativeValue.double(iosStyle!.borderWidth!),
+        if (iosStyle?.borderColor != null)
+          'buttonBorderColor': NativeValue.color(iosStyle!.borderColor!.value),
+        for (final group in ['Foreground', 'Background'])
+          for (final state in [
+            'Disabled',
+            'Highlighted',
+            'Selected',
+            'Focused',
+          ])
+            if (_iosStateColor(
+                  group == 'Foreground'
+                      ? iosStyle?.foregroundStateColors
+                      : iosStyle?.backgroundStateColors,
+                  state,
+                )
+                case final Color color)
+              'buttonIOS$group$state': NativeValue.color(color.value),
+        if (iosControlSize != 0)
+          'buttonIOSControlSize': NativeValue.int(iosControlSize),
         if (icon != null) ...{
           'buttonIconTag': NativeValue.int(request.iconTag),
           'buttonIconSelector': NativeValue.string(request.iconSelector),
+          if (request.iconTag >= 3)
+            'buttonIconSymbol': NativeValue.string(request.iconSymbol),
           'buttonIconCodePoint': NativeValue.int(request.iconCodePoint),
           'buttonIconFontWeight': NativeValue.int(request.iconFontWeight),
           'buttonIconSize': NativeValue.double(request.iconSize),
@@ -1037,9 +1195,13 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
       spans: base.spans,
       iconTag: base.iconTag,
       iconSelector: base.iconSelector,
+      iconSymbol: base.iconSymbol,
       iconCodePoint: base.iconCodePoint,
       iconFontWeight: base.iconFontWeight,
       iconSize: base.iconSize,
+      iosControlSize: base.iosControlSize,
+      iosAppearance: base.iosAppearance,
+      iosCornerStyle: base.iosCornerStyle,
       iconGap: base.iconGap,
       iconPlacement: base.iconPlacement,
       iconMirror: base.iconMirror,
@@ -1154,3 +1316,12 @@ class _ProjectedIconElement extends Element {
     button.markNeedsBuild();
   }
 }
+
+Color? _iosStateColor(IOSButtonStateColors? colors, String state) =>
+    switch (state) {
+      'Disabled' => colors?.disabled,
+      'Highlighted' => colors?.highlighted,
+      'Selected' => colors?.selected,
+      'Focused' => colors?.focused,
+      _ => null,
+    };

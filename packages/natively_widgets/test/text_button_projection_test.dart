@@ -10,7 +10,8 @@ import 'package:natively_widgets/src/native_control.dart';
 import 'package:test/test.dart';
 
 const _context = ConfiguredButtonMeasurementContext(
-  platform: 1,
+  // Font-glyph projection; unchanged on Android (ADR-0038).
+  platform: 2,
   mappingVersion: 1,
   metricContextSerial: 7,
   density: 2,
@@ -300,7 +301,8 @@ class _CallbackUpdatePageState extends State<_CallbackUpdatePage> {
 
 void main() {
   const contentContext = ConfiguredButtonMeasurementContext(
-    platform: 1,
+    // Font-glyph projection; unchanged on Android (ADR-0038).
+    platform: 2,
     mappingVersion: 3,
     metricContextSerial: 7,
     density: 2,

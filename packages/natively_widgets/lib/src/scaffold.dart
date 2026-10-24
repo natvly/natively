@@ -12,6 +12,7 @@ import 'multi_child_layout_widget.dart';
 import 'native_control.dart';
 import 'native_theme.dart';
 import 'padding.dart';
+import 'primary_scroll.dart';
 import 'safe_area.dart';
 import 'sized_box.dart';
 import 'stack.dart';
@@ -191,10 +192,13 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
     while (root != null && root is! NativeControlRootElement) {
       root = root.parent;
     }
+    // The top slot is laid out before the body, so its mounted subtree is
+    // authoritative here; the classification matches primary-scroll selection.
     final managedAppBar =
-        configuration.appBar is AppBar &&
+        configuration.appBar != null &&
         root is NativeControlRootElement &&
-        root.measurementContext?.platform == 1;
+        root.measurementContext?.platform == 1 &&
+        hostsManagedAppBar(children.elementAt(1));
     final extended =
         !managedAppBar &&
         configuration.extendBodyBehindAppBar &&
@@ -340,7 +344,7 @@ class _ScaffoldBody extends StatelessWidget {
       alignment: Alignment.topLeft,
       fit: StackFit.expand,
       children: [
-        body ?? const SizedBox.shrink(),
+        _ScaffoldBodyContent(child: body),
         Positioned(
           left: 0,
           top: 0,
@@ -354,6 +358,18 @@ class _ScaffoldBody extends StatelessWidget {
       ],
     );
   }
+}
+
+// Keep the fixed body slot compatible in Stack's child list. An incompatible
+// application body is then reconciled as one replacement, not an independent
+// list removal that accidentally opens a no-slot publication hold.
+class _ScaffoldBodyContent extends StatelessWidget {
+  const _ScaffoldBodyContent({required this.child});
+
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => child ?? const SizedBox.shrink();
 }
 
 class _ScaffoldFloatingAction extends StatelessWidget {
@@ -416,21 +432,110 @@ class _ScaffoldBar extends StatelessWidget {
     while (ancestor != null && ancestor is! NativeControlRootElement) {
       ancestor = ancestor.parent;
     }
-    if (content is AppBar &&
-        ancestor is NativeControlRootElement &&
-        ancestor.measurementContext?.platform == 1) {
-      // The controller owns the occupied region. Primary scroll bodies use
-      // UIKit adjustment; other consumers retain media for explicit SafeArea.
-      return SizedBox(height: 0, child: child);
-    }
-
-    final present = content != null;
-    return SafeArea(
-      left: present,
-      top: present,
-      right: present,
-      bottom: false,
-      child: child,
+    return _ScaffoldTopChrome(
+      present: content != null,
+      initiallyManaged:
+          content is AppBar &&
+          ancestor is NativeControlRootElement &&
+          ancestor.measurementContext?.platform == 1,
+      content: child,
     );
+  }
+}
+
+/// The top slot keeps one widget shape so the bar's Element and State persist.
+/// A controller-managed AppBar (direct or extracted) occupies no Dart rectangle:
+/// the controller owns that region. Primary scroll bodies use UIKit adjustment;
+/// other consumers retain media for explicit SafeArea. Generic top widgets keep
+/// the SafeArea slot contract.
+class _ScaffoldTopChrome extends MultiChildLayoutWidget {
+  const _ScaffoldTopChrome({
+    required this.present,
+    required this.initiallyManaged,
+    required this.content,
+  });
+
+  final bool present;
+  final bool initiallyManaged;
+  final Widget content;
+
+  @override
+  MultiChildLayoutElement createElement() => _ScaffoldTopChromeElement(this);
+
+  @override
+  LayoutNode createLayoutNode() =>
+      throw StateError('The top chrome Element installs its configuration.');
+
+  @override
+  void updateLayoutNode(BuildContext context, LayoutNode node) {}
+}
+
+class _ScaffoldTopChromeElement extends MultiChildLayoutElement {
+  _ScaffoldTopChromeElement(_ScaffoldTopChrome super.widget)
+    : _managed = widget.initiallyManaged;
+
+  bool _managed;
+  Widget? _configuration;
+
+  Widget _slot(bool managed) {
+    final configuration = widget as _ScaffoldTopChrome;
+    final safe = configuration.present && !managed;
+    return SafeArea(
+      left: safe,
+      top: safe,
+      right: safe,
+      bottom: false,
+      child: configuration.content,
+    );
+  }
+
+  @override
+  List<Widget> get childConfigurations {
+    final configuration = widget as _ScaffoldTopChrome;
+    final previous = _configuration;
+    if (previous is! SafeArea ||
+        !identical(previous.child, configuration.content)) {
+      _configuration = _slot(_managed);
+    }
+    return [_configuration!];
+  }
+
+  // Adopting or dropping the content's layout node (an iOS AppBar has none)
+  // already invalidates this slot, so classification re-runs in layout.
+  @override
+  MultiChildLayoutNode createLayoutNode() =>
+      _ScaffoldTopChromeLayoutNode(_configure);
+
+  void _configure() {
+    final managed = children.isNotEmpty && hostsManagedAppBar(children.first);
+    if (managed == _managed) return;
+
+    final currentScheduler = scheduler;
+    if (currentScheduler == null) {
+      throw StateError('Scaffold top chrome requires the framework scheduler.');
+    }
+    currentScheduler.runLayoutConfiguration(this, () {
+      final configuration = _slot(managed);
+      configureChild(0, configuration);
+      _configuration = configuration;
+      _managed = managed;
+    });
+  }
+}
+
+// Pass-through layout using the same bounded configuration operation as the
+// Scaffold body and primary scroll: classification precedes child layout.
+class _ScaffoldTopChromeLayoutNode extends MultiChildLayoutNode {
+  _ScaffoldTopChromeLayoutNode(this.configure);
+
+  final void Function() configure;
+
+  @override
+  void performLayout() {
+    configure();
+    final child = children.single;
+    child.layout(constraints!, parentUsesSize: true);
+    (child.parentData as BoxParentData).offset = Offset.zero;
+    size = child.size;
   }
 }

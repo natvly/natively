@@ -17,6 +17,9 @@ class NativeConfiguredButtonContext {
     required this.density,
     required this.locale,
     required this.resourceIdentity,
+    this.osMajorVersion,
+    this.osMinorVersion,
+    this.osPatchVersion,
   });
 
   final int platform;
@@ -26,15 +29,32 @@ class NativeConfiguredButtonContext {
   final String locale;
   final String resourceIdentity;
 
+  /// Numeric host OS version. Absent on measurement contexts before v10.
+  final int? osMajorVersion;
+  final int? osMinorVersion;
+  final int? osPatchVersion;
+
   void validate() {
     if ((platform != 1 && platform != 2) ||
-        (mappingVersion < 1 || mappingVersion > 3) ||
+        (mappingVersion < 1 || mappingVersion > 8) ||
         metricContextSerial <= 0 ||
         metricContextSerial > 0x7fffffffffffffff ||
         !density.isFinite ||
         density <= 0 ||
         locale.isEmpty ||
-        resourceIdentity.isEmpty) {
+        resourceIdentity.isEmpty ||
+        ((osMajorVersion != null ||
+                osMinorVersion != null ||
+                osPatchVersion != null) &&
+            (osMajorVersion == null ||
+                osMinorVersion == null ||
+                osPatchVersion == null ||
+                osMajorVersion! <= 0 ||
+                osMajorVersion! > 0xffffffff ||
+                osMinorVersion! < 0 ||
+                osMinorVersion! > 0xffffffff ||
+                osPatchVersion! < 0 ||
+                osPatchVersion! > 0xffffffff))) {
       throw ArgumentError('Invalid native configured-button context.');
     }
   }
@@ -98,6 +118,9 @@ class NativelyMeasurementDecoder {
       density: record.f64(),
       locale: record.string(),
       resourceIdentity: record.string(),
+      osMajorVersion: version >= 10 ? record.u32() : null,
+      osMinorVersion: version >= 10 ? record.u32() : null,
+      osPatchVersion: version >= 10 ? record.u32() : null,
     );
     if (record.offset != end) {
       record.fail('Noncanonical button context record.');
@@ -118,12 +141,27 @@ class NativelyMeasurementDecoder {
     List<int> serials, {
     int version = 3,
   }) {
+    return _decodeIntrinsicResults(bytes, serials, version: version, kind: 1);
+  }
+
+  List<NativeMeasurementResult> decodeSymbols(
+    Uint8List bytes,
+    List<int> serials, {
+    int version = 6,
+  }) => _decodeIntrinsicResults(bytes, serials, version: version, kind: 2);
+
+  List<NativeMeasurementResult> _decodeIntrinsicResults(
+    Uint8List bytes,
+    List<int> serials, {
+    required int version,
+    required int kind,
+  }) {
     _buttonEnvelope(bytes, serials.length, version);
     final results = <NativeMeasurementResult>[];
     var offset = 16;
     for (final serial in serials) {
       final record = _ButtonResponseReader(bytes, offset, bytes.length);
-      final end = _buttonRecord(record, 1);
+      final end = _buttonRecord(record, kind);
       if (end - offset != 52) record.fail('Noncanonical button fit record.');
       final width = record.f64();
       final height = record.f64();
@@ -149,7 +187,7 @@ class NativelyMeasurementDecoder {
     final record = _ButtonResponseReader(bytes, 0, bytes.length);
     if (record.u32() != NativelyMeasurementProtocol.responseMagic ||
         record.u32() != version ||
-        (version != 3 && version != 4 && version != 5)) {
+        (version < 3 || version > 10)) {
       record.fail('Invalid button response magic/version.');
     }
     if (record.u32() != count ||

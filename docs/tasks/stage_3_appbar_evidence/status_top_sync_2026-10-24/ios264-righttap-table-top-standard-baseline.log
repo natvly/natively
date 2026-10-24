@@ -1,0 +1,11 @@
+Excerpt: XCTest result/markers and fresh display-probe.csv samples; build chatter and stale range-probe.txt excluded.
+Test Case '-[ControlTests.ControlTests testRangeTableTop]' started.
+RANGE_READY table=true time=1792833407.2469912
+RANGE_BEGIN time=1792833415.2571821
+RANGE_END time=1792833423.362328
+Test Case '-[ControlTests.ControlTests testRangeTableTop]' passed (28.196 seconds).
+DISPLAY_PROBE offset is UIScrollView physical contentOffset.y; not Dart logical offset.
+initial epoch=1792833406.240106,offset=500000.0,inset=116.0,tracking=false,dragging=false,decelerating=false
+first movement epoch=1792833415.450018,offset=458284.6666666667,inset=116.0,tracking=false,dragging=false,decelerating=false
+last movement epoch=1792833417.050046,offset=-116.0,inset=116.0,tracking=false,dragging=false,decelerating=false
+final epoch=1792833431.416803,offset=-116.0,inset=116.0,tracking=false,dragging=false,decelerating=false

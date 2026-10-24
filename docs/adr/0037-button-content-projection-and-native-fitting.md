@@ -1215,7 +1215,12 @@ explicit Icon → button iconColor → button foreground → native tint. Explic
 applyTextScaling=true applies local linear scaling once; default false. A state
 change updates only children using that default. A child-explicit colour remains
 unchanged when button foreground changes. No glyph substitution with SF Symbols
-or Android named drawables. Mirror only matchTextDirection glyphs in RTL, not the
+or Android named drawables. *(Amended by
+[ADR-0038](0038-adaptive-native-icons.md), accepted for implementation
+2026-10-21: on iOS a built-in Material icon renders only through an explicit
+`Icon.adaptive` pairing, as a live SF Symbol (resource kind 3). iOS renders no
+icon fonts, custom fonts included; Android is unchanged. Directional symbols on
+iOS versions other than 27.0 are an open acceptance gate.)* Mirror only matchTextDirection glyphs in RTL, not the
 whole title or content tree. One accessible button combines label and meaningful
 icon semantic text; redundant images/child labels are not separate activation nodes.
 `isSemanticButton=false` removes the UIKit button trait / Android button class
@@ -1565,12 +1570,48 @@ the navigation delegate, including programmatic and interactive transitions.
 [ADR-0024's amendment](0024-ios-no-chrome-interactive-page-pop.md#phase-15-controller-managed-chrome--approved-ownership-2026-10-13)
 preserves no-chrome fallback and requires genuine built-in visible-bar proof.
 
-An AppBar without an eligible controller-managed page owner must be rejected,
-including an unowned root and the current directly presented modal/sheet route
-controllers, which have no navigation controller. Do not borrow the presenting
-page's bar or wrap those presentations in another controller. Their existing
-presentation lifecycle remains unchanged; the old sheet-AppBar demo is not
-evidence of eligibility under this corrected model.
+### Sheet-owned native chrome amendment — approved 2026-10-23
+
+**Navigation review qualification (2026-10-23):** feature approval below does not
+replace the Phase 14 navigation audit. The per-sheet containment mapping and
+extended asynchronous restoration guard are reviewed in
+[ADR-0040](0040-sheet-navigation-containment-and-recovery.md), **Proposed and
+awaiting owner review**. Existing working-tree behavior is not retroactively
+approved by that proposal; its completion-risk item remains open.
+
+The owner explicitly approved native AppBar support in iOS sheets. Each sheet
+presentation now owns one UINavigationController containing its existing route
+controller, including when its bar is hidden. This is UIKit containment, not an
+additional Dart Navigator or route stack. The wrapper identity remains stable
+when chrome changes. Full-screen modal and unowned-root AppBars remain rejected.
+This supersedes the earlier prohibition on wrapping sheets only.
+
+NativelyPageNavigation owns the wrapper under the existing presentation ID.
+Presentation, restoration, dismissal, rollback and release checks use that outer
+controller; content readiness, route metrics and UINavigationItem ownership stay
+with the contained route. Release requires the outer controller to be detached
+and its content off-window, then existing acknowledgement releases both. No new
+queue, transaction state, mutation or ABI is introduced. The existing restoration
+flag spans UIKit dismissal/presentation completion: child disappearance is an
+intermediate observation, not authority to declare a partially restored sheet
+stack faulty.
+
+UIKit owns the sheet presentation controller, medium/large detents, native drag
+and dismissal, navigation-bar layout and aggregate safe areas. Configure detents
+on the presented navigation controller, never the child. Do not borrow the page
+bar, simulate dismissal, add bar height to native safe areas, or attach the page
+pop delegate/gesture machinery to the sheet. Existing native dismissal callbacks
+continue to report the same logical presentation identity.
+
+Dart owns route configuration and structural layout; Natively correlates native
+containment with existing route identity. Android is unchanged. The existing
+AppBar public surface and its admitted title/actions remain unchanged.
+
+Verification must cover sheet chrome association, independent presenting-page
+chrome, hidden/visible updates, native detent geometry, programmatic and native
+dismissal acknowledgement, and release/rollback. Apple documents configuring
+[UISheetPresentationController](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller)
+on the controller being presented; its native geometry remains authoritative.
 
 The current frameless native-item representation is leaf-only. An AppBar
 configuration parent with action children therefore needs explicit geometry and
@@ -1742,3 +1783,11 @@ containment, direction and title mapping are unchanged. Android lift-on-scroll
 association is deferred. See the [API audit](../API_FIDELITY.md#primary-scroll-correction--2026-10-13)
 for the intentional Flutter deviations and the existing AppBar task record for
 verification; this amendment does not claim owner visual or swipe acceptance.
+
+### Hosted background grouping extension — 23 October 2026
+
+ADR-0038's owner-approved keyed AppBar amendment adds iOS-only declared action
+groups and `IOSBarItemStyle.sharesBackground`. It extends the admitted hosted
+configuration above without admitting standalone `IOSIconButtonStyle`,
+ButtonStyle, customView or Dart-owned item geometry. UIKit retains appearance,
+spacing and interaction ownership; Android's existing MenuItem path is unchanged.

@@ -1,0 +1,26 @@
+Scoped follow-up restoration — 2026-10-23
+All baseline file hashes match except the three authorized documentation updates.
+docs/adr/0040-sheet-navigation-containment-and-recovery.md
+docs/tasks/stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/README.md
+docs/tasks/stage_2_native_app_bar_api_preimplementation.md
+
+Restored byte-for-byte:
+native/ios/Sources/NativelyIos/NativelyPageNavigation.swift SHA256 24c810e7f2a7affd69e3141f68e9378178158106b0258e1e2852d4b64fcccdc3
+examples/counter/ios/RunnerTests/RunnerTests.swift SHA256 508c9d81f7dcc34c551a442bb8f2244a95b839306b127ce690eaaa1a86b83190
+examples/counter/ios/Runner/Info.plist SHA256 1efdd8999cb6e95f2b5431c845b3cd73c68882e0303cae32dc538ba0fdc14d59
+
+git status --short equals starting status: True (requested docs/evidence were already under pre-existing modified/untracked entries; hash comparison above distinguishes changes).
+New files:
+docs/tasks/stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/Followup-Rotation.log
+docs/tasks/stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/Followup-RotationCleanup.log
+docs/tasks/stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/Followup-iPadDisconnectDismiss.log
+docs/tasks/stage_3_appbar_evidence/sheet_recovery_interruptions_2026-10-23/Followup-iPadDisconnectPresent.log
+
+Restored fixture build-for-testing: succeeded; original Runner.app reinstalled on both probe devices.
+iPhone returned to portrait 440x956: Followup-RotationCleanup.log.
+Existing iPad returned to shutdown. No devices created or runtimes downloaded.
+com.apple.CoreSimulator.SimRuntime.iOS-27-0 394B2939-328F-412D-9199-74C45E9164E6 iPhone 18 Pro Max Booted
+com.apple.CoreSimulator.SimRuntime.iOS-27-0 70FF951C-1759-4E28-887B-6E90BE59BEFF iPad Pro 11-inch (M5) Shutdown
+XCTestDevices inventory: empty; no clone deletion necessary.
+Disposable instrumentation and /tmp/adr40-followup deleted after verification.
+No staging, commits, pushes, production changes or ADR decision changes.

@@ -1,0 +1,8 @@
+# Keep only the named compact evidence logs.
+!natively-264-touch.excerpt.log
+!natively-27-touch.excerpt.log
+!uikit-264-top.log
+!uikit-264-touch.log
+!uikit-27-top.log
+!uikit-27-touch.log
+!validation.excerpt.log

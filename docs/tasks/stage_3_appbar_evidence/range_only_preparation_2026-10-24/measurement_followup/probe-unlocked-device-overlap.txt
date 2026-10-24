@@ -1,0 +1,35 @@
+Excerpt: driver markers/results, Instruments status, and pan-start telemetry.
+2026-10-24 08:55:04.423962+0100 ControlTests-Runner[51102:7109449] RANGE_READY workload=overlap table=0 time=1792828504.423902
+2026-10-24 08:55:24.429790+0100 ControlTests-Runner[51102:7109449] RANGE_BEGIN time=1792828524.428953
+2026-10-24 08:55:24.449926+0100 ControlTests-Runner[51102:7109449] RANGE_STROKE index=0 time=1792828524.429922
+2026-10-24 08:55:24.872529+0100 ControlTests-Runner[51102:7109449] RANGE_STROKE index=1 time=1792828524.872479
+2026-10-24 08:55:25.301145+0100 ControlTests-Runner[51102:7109449] RANGE_STROKE index=2 time=1792828525.301082
+2026-10-24 08:55:25.734124+0100 ControlTests-Runner[51102:7109449] RANGE_STROKE index=3 time=1792828525.733934
+2026-10-24 08:55:26.161946+0100 ControlTests-Runner[51102:7109449] RANGE_STROKE index=4 time=1792828526.161869
+2026-10-24 08:55:26.581163+0100 ControlTests-Runner[51102:7109449] RANGE_STROKE index=5 time=1792828526.581065
+2026-10-24 08:55:27.004152+0100 ControlTests-Runner[51102:7109449] RANGE_STROKE index=6 time=1792828527.004080
+2026-10-24 08:55:27.429010+0100 ControlTests-Runner[51102:7109449] RANGE_STROKE index=7 time=1792828527.428970
+2026-10-24 08:55:27.843474+0100 ControlTests-Runner[51102:7109449] RANGE_STROKE index=8 time=1792828527.843436
+2026-10-24 08:55:28.262896+0100 ControlTests-Runner[51102:7109449] RANGE_STROKE index=9 time=1792828528.262860
+2026-10-24 08:55:28.686798+0100 ControlTests-Runner[51102:7109449] RANGE_STROKE index=10 time=1792828528.686760
+2026-10-24 08:55:29.105831+0100 ControlTests-Runner[51102:7109449] RANGE_STROKE index=11 time=1792828529.105793
+2026-10-24 08:55:47.534073+0100 ControlTests-Runner[51102:7109449] RANGE_END time=1792828547.533393
+Test Case '-[RangeTouchTests testRangeCounterOverlap]' passed (45.636 seconds).
+** TEST EXECUTE SUCCEEDED **
+Starting recording with the Animation Hitches template. Attaching to: Runner (51104). Time limit: 38.0 s
+Ctrl-C to stop the recording
+Reached specified time limit, ending recording...
+Recording completed. Saving output file...
+Output file saved as: hitches.trace
+PAN,1792828524.516813,previous_display_decelerating=false
+PAN,1792828524.932598,previous_display_decelerating=true
+PAN,1792828525.3836222,previous_display_decelerating=true
+PAN,1792828525.800322,previous_display_decelerating=true
+PAN,1792828526.2338219,previous_display_decelerating=true
+PAN,1792828526.650883,previous_display_decelerating=true
+PAN,1792828527.067628,previous_display_decelerating=true
+PAN,1792828527.502027,previous_display_decelerating=true
+PAN,1792828527.901514,previous_display_decelerating=true
+PAN,1792828528.335973,previous_display_decelerating=true
+PAN,1792828528.752163,previous_display_decelerating=true
+PAN,1792828529.169204,previous_display_decelerating=true

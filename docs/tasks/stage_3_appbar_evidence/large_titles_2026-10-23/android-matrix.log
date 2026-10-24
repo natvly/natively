@@ -1,0 +1,33 @@
+# Excerpt: final matrix PID 26262 only; LARGE_PROBE observations, omitting build/device noise.
+I/System.out(26262): LARGE_PROBE dark=false large=false rtl=false stage=expanded density=2.4375 barHeight=273 range=117 offset=0 toolbarHeight=156 scrollTop=273 scrollHeight=2268 scrollY=0 nested=false enabled=false titleSize=58.5
+I/System.out(26262): LARGE_PROBE dark=false large=false rtl=false stage=real-scroll-drag density=2.4375 barHeight=273 range=117 offset=0 toolbarHeight=156 scrollTop=273 scrollHeight=2268 scrollY=999 nested=false enabled=false titleSize=58.5
+I/System.out(26262): LARGE_PROBE dark=false large=false rtl=false stage=native-forced-collapse-control density=2.4375 barHeight=273 range=117 offset=-117 toolbarHeight=156 scrollTop=156 scrollHeight=2268 scrollY=999 nested=false enabled=false titleSize=58.5
+I/System.out(26262): LARGE_PROBE callbacks up=1 action=1
+I/System.out(26262): LARGE_PROBE dark=false large=false rtl=true stage=expanded density=2.4375 barHeight=273 range=117 offset=0 toolbarHeight=156 scrollTop=273 scrollHeight=2268 scrollY=0 nested=false enabled=false titleSize=58.5
+I/System.out(26262): LARGE_PROBE dark=false large=false rtl=true stage=real-scroll-drag density=2.4375 barHeight=273 range=117 offset=0 toolbarHeight=156 scrollTop=273 scrollHeight=2268 scrollY=855 nested=false enabled=false titleSize=58.5
+I/System.out(26262): LARGE_PROBE dark=false large=false rtl=true stage=native-forced-collapse-control density=2.4375 barHeight=273 range=117 offset=-117 toolbarHeight=156 scrollTop=156 scrollHeight=2268 scrollY=855 nested=false enabled=false titleSize=58.5
+I/System.out(26262): LARGE_PROBE callbacks up=1 action=1
+I/System.out(26262): LARGE_PROBE dark=false large=true rtl=false stage=expanded density=2.4375 barHeight=371 range=215 offset=0 toolbarHeight=156 scrollTop=371 scrollHeight=2268 scrollY=0 nested=false enabled=false titleSize=68.25
+I/System.out(26262): LARGE_PROBE dark=false large=true rtl=false stage=real-scroll-drag density=2.4375 barHeight=371 range=215 offset=0 toolbarHeight=156 scrollTop=371 scrollHeight=2268 scrollY=1016 nested=false enabled=false titleSize=68.25
+I/System.out(26262): LARGE_PROBE dark=false large=true rtl=false stage=native-forced-collapse-control density=2.4375 barHeight=371 range=215 offset=-215 toolbarHeight=156 scrollTop=156 scrollHeight=2268 scrollY=1016 nested=false enabled=false titleSize=68.25
+I/System.out(26262): LARGE_PROBE callbacks up=1 action=1
+I/System.out(26262): LARGE_PROBE dark=false large=true rtl=true stage=expanded density=2.4375 barHeight=371 range=215 offset=0 toolbarHeight=156 scrollTop=371 scrollHeight=2268 scrollY=0 nested=false enabled=false titleSize=68.25
+I/System.out(26262): LARGE_PROBE dark=false large=true rtl=true stage=real-scroll-drag density=2.4375 barHeight=371 range=215 offset=0 toolbarHeight=156 scrollTop=371 scrollHeight=2268 scrollY=1039 nested=false enabled=false titleSize=68.25
+I/System.out(26262): LARGE_PROBE dark=false large=true rtl=true stage=native-forced-collapse-control density=2.4375 barHeight=371 range=215 offset=-215 toolbarHeight=156 scrollTop=156 scrollHeight=2268 scrollY=1039 nested=false enabled=false titleSize=68.25
+I/System.out(26262): LARGE_PROBE callbacks up=1 action=1
+I/System.out(26262): LARGE_PROBE dark=true large=false rtl=false stage=expanded density=2.4375 barHeight=273 range=117 offset=0 toolbarHeight=156 scrollTop=273 scrollHeight=2268 scrollY=0 nested=false enabled=false titleSize=58.5
+I/System.out(26262): LARGE_PROBE dark=true large=false rtl=false stage=real-scroll-drag density=2.4375 barHeight=273 range=117 offset=0 toolbarHeight=156 scrollTop=273 scrollHeight=2268 scrollY=1028 nested=false enabled=false titleSize=58.5
+I/System.out(26262): LARGE_PROBE dark=true large=false rtl=false stage=native-forced-collapse-control density=2.4375 barHeight=273 range=117 offset=-117 toolbarHeight=156 scrollTop=156 scrollHeight=2268 scrollY=1028 nested=false enabled=false titleSize=58.5
+I/System.out(26262): LARGE_PROBE callbacks up=1 action=1
+I/System.out(26262): LARGE_PROBE dark=true large=false rtl=true stage=expanded density=2.4375 barHeight=273 range=117 offset=0 toolbarHeight=156 scrollTop=273 scrollHeight=2268 scrollY=0 nested=false enabled=false titleSize=58.5
+I/System.out(26262): LARGE_PROBE dark=true large=false rtl=true stage=real-scroll-drag density=2.4375 barHeight=273 range=117 offset=0 toolbarHeight=156 scrollTop=273 scrollHeight=2268 scrollY=1021 nested=false enabled=false titleSize=58.5
+I/System.out(26262): LARGE_PROBE dark=true large=false rtl=true stage=native-forced-collapse-control density=2.4375 barHeight=273 range=117 offset=-117 toolbarHeight=156 scrollTop=156 scrollHeight=2268 scrollY=1021 nested=false enabled=false titleSize=58.5
+I/System.out(26262): LARGE_PROBE callbacks up=1 action=1
+I/System.out(26262): LARGE_PROBE dark=true large=true rtl=false stage=expanded density=2.4375 barHeight=371 range=215 offset=0 toolbarHeight=156 scrollTop=371 scrollHeight=2268 scrollY=0 nested=false enabled=false titleSize=68.25
+I/System.out(26262): LARGE_PROBE dark=true large=true rtl=false stage=real-scroll-drag density=2.4375 barHeight=371 range=215 offset=0 toolbarHeight=156 scrollTop=371 scrollHeight=2268 scrollY=1046 nested=false enabled=false titleSize=68.25
+I/System.out(26262): LARGE_PROBE dark=true large=true rtl=false stage=native-forced-collapse-control density=2.4375 barHeight=371 range=215 offset=-215 toolbarHeight=156 scrollTop=156 scrollHeight=2268 scrollY=1046 nested=false enabled=false titleSize=68.25
+I/System.out(26262): LARGE_PROBE callbacks up=1 action=1
+I/System.out(26262): LARGE_PROBE dark=true large=true rtl=true stage=expanded density=2.4375 barHeight=371 range=215 offset=0 toolbarHeight=156 scrollTop=371 scrollHeight=2268 scrollY=0 nested=false enabled=false titleSize=68.25
+I/System.out(26262): LARGE_PROBE dark=true large=true rtl=true stage=real-scroll-drag density=2.4375 barHeight=371 range=215 offset=0 toolbarHeight=156 scrollTop=371 scrollHeight=2268 scrollY=988 nested=false enabled=false titleSize=68.25
+I/System.out(26262): LARGE_PROBE dark=true large=true rtl=true stage=native-forced-collapse-control density=2.4375 barHeight=371 range=215 offset=-215 toolbarHeight=156 scrollTop=156 scrollHeight=2268 scrollY=988 nested=false enabled=false titleSize=68.25
+I/System.out(26262): LARGE_PROBE callbacks up=1 action=1

@@ -1,0 +1,7 @@
+Excerpt from ios27-bar-probe.log; filter: STAGE1_IOS_PROBE|Test Case.*(?:passed|failed)|Executed
+STAGE1_IOS_PROBE os=NSOperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0) rtl=false effective=0 bar=(0.0, 62.0, 440.0, 106.0) title=(20.0, 58.66666666666667, 177.0, 39.66666666666667) font=33.0 safe=UIEdgeInsets(top: 168.0, left: 0.0, bottom: 34.0, right: 0.0) scroll=nil
+STAGE1_IOS_PROBE os=NSOperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0) rtl=true effective=1 bar=(0.0, 62.0, 440.0, 106.0) title=(243.0, 58.66666666666667, 177.0, 39.66666666666667) font=33.0 safe=UIEdgeInsets(top: 168.0, left: 0.0, bottom: 34.0, right: 0.0) scroll=nil
+Test Case '-[NativelyIosTests.LargeTitleStageOneProbeTests testFreshNonScrollingAndDirection]' passed (2.219 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.219 (2.220) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.219 (2.221) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.219 (2.221) seconds

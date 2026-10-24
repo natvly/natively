@@ -1,0 +1,140 @@
+Filtered per-attempt evidence: probe observations and XCTest disposition only. Build chatter omitted.
+Test Case '-[RunnerTests.RunnerTests testFollowRotationDismiss]' started.
+FOLLOW rotation transition id=ObjectIdentifier(0x0000000116cc8980) size=(956.0, 440.0) from=Optional(<_TtC11RunnerTestsP33_E7DF6673851524C3741F6A44878625BF24FollowRotationController: 0x104ec8000>) to=nil
+FOLLOW rotation done id=ObjectIdentifier(0x0000000116cc8980) cancelled=false
+FOLLOW preflight orientation=4
+FOLLOW rotation transition id=ObjectIdentifier(0x0000000116cca5c0) size=(440.0, 956.0) from=Optional(<_TtC11RunnerTestsP33_E7DF6673851524C3741F6A44878625BF24FollowRotationController: 0x104ec8000>) to=nil
+FOLLOW rotation done id=ObjectIdentifier(0x0000000116cca5c0) cancelled=false
+FOLLOW 158247.54221625 event=2 tags=[2]
+FOLLOW 158247.55316900002 event=2 tags=[2, 2]
+FOLLOW 158247.553461 event=3 tags=[2, 2, 3]
+FOLLOW 158247.55352845835 event=4 tags=[2, 2, 3, 4]
+FOLLOW 158247.55436929167 event=5 tags=[2, 2, 3, 4, 5]
+FOLLOW 158247.5993971667 event=2 tags=[2]
+FOLLOW 158247.60172612502 event=2 tags=[2, 2]
+FOLLOW 158247.60190720833 event=3 tags=[2, 2, 3]
+FOLLOW 158248.113370375 event=4 tags=[2, 2, 3, 4]
+FOLLOW 158248.11806566667 event=5 tags=[2, 2, 3, 4, 5]
+FOLLOW 158248.13615420833 event=2 tags=[2, 2, 3, 4, 5, 2]
+FOLLOW start=RotationDismiss os=27.0 scene=3D1EEF48-18F0-4603-811D-37615010B12C page=ObjectIdentifier(0x0000000104ea2400) original=ObjectIdentifier(0x0000000104ea3000) multiple=false
+FOLLOW masks parent=30 nav=30 page=30 sheet=30 content=30 app=26 priorRoot=30
+FOLLOW window=ObjectIdentifier(0x0000000104ec8800) hidden=false key=false root=Optional(<Runner.NativelyViewController: 0x104ec8c00>) mask=30
+FOLLOW window=ObjectIdentifier(0x0000000104ec8400) hidden=false key=true root=Optional(<_TtC11RunnerTestsP33_E7DF6673851524C3741F6A44878625BF24FollowRotationController: 0x104ec8000>) mask=30
+FOLLOW 158248.3728610417 event=2 tags=[2]
+FOLLOW 158248.37292104168 event closed=false faulted=false restoring=false phase=0 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=ObjectIdentifier(0x0000000116da4000) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW 158248.37461825 event=2 tags=[2, 2]
+FOLLOW 158248.37464504168 event closed=false faulted=false restoring=false phase=0 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=ObjectIdentifier(0x0000000116da4000) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW 158248.37468383333 dismiss before closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=ObjectIdentifier(0x0000000116da4000) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW dismiss before coordinator=ObjectIdentifier(0x0000000116d85700) from=ObjectIdentifier(0x0000000104ec8000) to=ObjectIdentifier(0x0000000116da4000) animated=true interactive=false
+FOLLOW dismiss before registered=true
+FOLLOW 158248.374737875 dismiss return closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=ObjectIdentifier(0x0000000116da4000) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW dismiss return coordinator=ObjectIdentifier(0x0000000116d85700) from=ObjectIdentifier(0x0000000104ec8000) to=ObjectIdentifier(0x0000000116da4000) animated=true interactive=false
+FOLLOW dismiss return registered=true
+FOLLOW 158248.37737604167 request RotationDismiss closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=ObjectIdentifier(0x0000000116da4000) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW active mask=30 autorotate=true
+FOLLOW rotation error=Error Domain=UISceneErrorDomain Code=101 "None of the requested orientations are supported by the view controller. Requested: landscapeLeft; Supported: portrait" UserInfo={NSLocalizedDescription=None of the requested orientations are supported by the view controller. Requested: landscapeLeft; Supported: portrait}
+FOLLOW rotation request parent coordinator=ObjectIdentifier(0x0000000116d85700) from=ObjectIdentifier(0x0000000104ec8000) to=ObjectIdentifier(0x0000000116da4000) animated=true interactive=false
+FOLLOW rotation request parent registered=true
+FOLLOW rotation request sheet coordinator=nil
+FOLLOW 158248.87807083334 dismiss before coordinatorDone=ObjectIdentifier(0x0000000116d85700) cancelled=false
+FOLLOW 158248.87812341668 coordinator callback closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=ObjectIdentifier(0x0000000116da4000) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW 158248.87838616667 dismiss return coordinatorDone=ObjectIdentifier(0x0000000116d85700) cancelled=false
+FOLLOW 158248.87840125 coordinator callback closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=ObjectIdentifier(0x0000000116da4000) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW 158248.87841758336 rotation request parent coordinatorDone=ObjectIdentifier(0x0000000116d85700) cancelled=false
+FOLLOW 158248.87842775002 coordinator callback closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=ObjectIdentifier(0x0000000116da4000) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW 158249.08848379168 dismiss completion closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=nil scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=false,detached=true
+FOLLOW 158249.08857108335 present before closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=nil scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=false,detached=true
+FOLLOW present before coordinator=nil
+FOLLOW 158249.08903658335 present return closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=ObjectIdentifier(0x0000000104ea3000) scene=0 routes=1:window=true,detached=false;2:window=false,detached=false;3:window=false,detached=true
+FOLLOW present return coordinator=ObjectIdentifier(0x0000000116d86a00) from=ObjectIdentifier(0x0000000104ec8000) to=ObjectIdentifier(0x0000000104ea3000) animated=false interactive=false
+FOLLOW present return registered=true
+FOLLOW 158249.30844775002 present completion closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=ObjectIdentifier(0x0000000104ea3000) scene=0 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW 158249.30861133334 event=4 tags=[2, 2, 4]
+FOLLOW 158249.30863275 event closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=ObjectIdentifier(0x0000000104ea3000) scene=0 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW 158249.30867020835 present return coordinatorDone=ObjectIdentifier(0x0000000116d86a00) cancelled=false
+FOLLOW 158249.308683 coordinator callback closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=ObjectIdentifier(0x0000000104ea3000) scene=0 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW settled rotation request
+FOLLOW settled rotation parent coordinator=nil
+FOLLOW settled rotation sheet coordinator=nil
+FOLLOW rotation transition id=ObjectIdentifier(0x0000000116ccbdc0) size=(956.0, 440.0) from=Optional(<_TtC11RunnerTestsP33_E7DF6673851524C3741F6A44878625BF24FollowRotationController: 0x104ec8000>) to=nil
+FOLLOW 158256.1880099167 event=2 tags=[2, 2, 4, 2]
+FOLLOW 158256.18805995834 event closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=ObjectIdentifier(0x0000000104ea3000) scene=0 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW 158256.18969004168 event=2 tags=[2, 2, 4, 2, 2]
+FOLLOW 158256.18971600002 event closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=ObjectIdentifier(0x0000000104ea3000) scene=0 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW rotation done id=ObjectIdentifier(0x0000000116ccbdc0) cancelled=false
+FOLLOW 158258.16480383335 final closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000104ea2400)"] overlay=ObjectIdentifier(0x0000000104ea3000) scene=0 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW final tags=[2, 2, 4, 2, 2] same=true detents=[__C.UISheetPresentationControllerDetentIdentifier(_rawValue: com.apple.UIKit.medium), __C.UISheetPresentationControllerDetentIdentifier(_rawValue: com.apple.UIKit.large)] selected=Optional(__C.UISheetPresentationControllerDetentIdentifier(_rawValue: com.apple.UIKit.large)) orientation=4 bounds=(0.0, 0.0, 956.0, 440.0) connected=true
+Test Case '-[RunnerTests.RunnerTests testFollowRotationDismiss]' passed (12.730 seconds).
+Test Case '-[RunnerTests.RunnerTests testFollowRotationPresent]' started.
+FOLLOW preflight orientation=4
+FOLLOW rotation transition id=ObjectIdentifier(0x0000000116d86780) size=(440.0, 956.0) from=Optional(<_TtC11RunnerTestsP33_E7DF6673851524C3741F6A44878625BF24FollowRotationController: 0x104ec8000>) to=nil
+FOLLOW rotation transition id=ObjectIdentifier(0x0000000116d856c0) size=(440.0, 956.0) from=Optional(<_TtC11RunnerTestsP33_E7DF6673851524C3741F6A44878625BF24FollowRotationController: 0x104ec9400>) to=nil
+FOLLOW rotation done id=ObjectIdentifier(0x0000000116d86780) cancelled=false
+FOLLOW rotation done id=ObjectIdentifier(0x0000000116d856c0) cancelled=false
+FOLLOW 158260.30050450002 event=2 tags=[2]
+FOLLOW 158260.30694279168 event=2 tags=[2, 2]
+FOLLOW 158260.30719095835 event=3 tags=[2, 2, 3]
+FOLLOW 158260.3072421667 event=4 tags=[2, 2, 3, 4]
+FOLLOW 158260.315232625 event=5 tags=[2, 2, 3, 4, 5]
+FOLLOW 158260.3333054167 event=2 tags=[2]
+FOLLOW 158260.33697616667 event=2 tags=[2, 2]
+FOLLOW 158260.33715733336 event=3 tags=[2, 2, 3]
+FOLLOW 158260.84368541668 event=4 tags=[2, 2, 3, 4]
+FOLLOW 158260.85186754167 event=5 tags=[2, 2, 3, 4, 5]
+FOLLOW 158260.87611870834 event=2 tags=[2, 2, 3, 4, 5, 2]
+FOLLOW start=RotationPresent os=27.0 scene=3D1EEF48-18F0-4603-811D-37615010B12C page=ObjectIdentifier(0x0000000116da4000) original=ObjectIdentifier(0x0000000116da4c00) multiple=false
+FOLLOW masks parent=30 nav=30 page=30 sheet=30 content=30 app=26 priorRoot=30
+FOLLOW window=ObjectIdentifier(0x0000000104ec8800) hidden=false key=false root=Optional(<Runner.NativelyViewController: 0x104ec8c00>) mask=30
+FOLLOW window=ObjectIdentifier(0x0000000104ec8400) hidden=true key=false root=Optional(<_TtC11RunnerTestsP33_E7DF6673851524C3741F6A44878625BF24FollowRotationController: 0x104ec8000>) mask=30
+FOLLOW window=ObjectIdentifier(0x0000000104ec9800) hidden=false key=true root=Optional(<_TtC11RunnerTestsP33_E7DF6673851524C3741F6A44878625BF24FollowRotationController: 0x104ec9400>) mask=30
+FOLLOW 158261.10684725002 event=2 tags=[2]
+FOLLOW 158261.10690141667 event closed=false faulted=false restoring=false phase=0 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da5800) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW 158261.1084861667 event=2 tags=[2, 2]
+FOLLOW 158261.108508625 event closed=false faulted=false restoring=false phase=0 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da5800) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW 158261.10854050002 dismiss before closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da5800) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW dismiss before coordinator=ObjectIdentifier(0x0000000116e10440) from=ObjectIdentifier(0x0000000104ec9400) to=ObjectIdentifier(0x0000000116da5800) animated=true interactive=false
+FOLLOW dismiss before registered=true
+FOLLOW 158261.10858108333 dismiss return closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da5800) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW dismiss return coordinator=ObjectIdentifier(0x0000000116e10440) from=ObjectIdentifier(0x0000000104ec9400) to=ObjectIdentifier(0x0000000116da5800) animated=true interactive=false
+FOLLOW dismiss return registered=true
+FOLLOW 158261.62417983334 dismiss before coordinatorDone=ObjectIdentifier(0x0000000116e10440) cancelled=false
+FOLLOW 158261.62422804168 coordinator callback closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da5800) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW 158261.62458233334 dismiss return coordinatorDone=ObjectIdentifier(0x0000000116e10440) cancelled=false
+FOLLOW 158261.62460308336 coordinator callback closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da5800) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW 158261.84050820835 dismiss completion closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=nil scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=false,detached=true
+FOLLOW 158261.84070395835 present before closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=nil scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=false,detached=true
+FOLLOW present before coordinator=nil
+FOLLOW 158261.84214195833 present return closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da4c00) scene=0 routes=1:window=true,detached=false;2:window=false,detached=false;3:window=false,detached=true
+FOLLOW present return coordinator=ObjectIdentifier(0x0000000116e11a80) from=ObjectIdentifier(0x0000000104ec9400) to=ObjectIdentifier(0x0000000116da4c00) animated=false interactive=false
+FOLLOW present return registered=true
+FOLLOW 158261.84296795834 request RotationPresent closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da4c00) scene=0 routes=1:window=true,detached=false;2:window=false,detached=false;3:window=false,detached=true
+FOLLOW active mask=30 autorotate=true
+FOLLOW rotation error=Error Domain=UISceneErrorDomain Code=101 "None of the requested orientations are supported by the view controller. Requested: landscapeLeft; Supported: portrait" UserInfo={NSLocalizedDescription=None of the requested orientations are supported by the view controller. Requested: landscapeLeft; Supported: portrait}
+FOLLOW rotation request parent coordinator=ObjectIdentifier(0x0000000116e11a80) from=ObjectIdentifier(0x0000000104ec9400) to=ObjectIdentifier(0x0000000116da4c00) animated=false interactive=false
+FOLLOW rotation request parent registered=true
+FOLLOW rotation request sheet coordinator=ObjectIdentifier(0x0000000116e11a80) from=ObjectIdentifier(0x0000000104ec9400) to=ObjectIdentifier(0x0000000116da4c00) animated=false interactive=false
+FOLLOW rotation request sheet registered=true
+FOLLOW 158262.0596846667 present completion closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da4c00) scene=0 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW 158262.05990583333 event=4 tags=[2, 2, 4]
+FOLLOW 158262.05994258335 event closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da4c00) scene=0 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW 158262.06000733335 present return coordinatorDone=ObjectIdentifier(0x0000000116e11a80) cancelled=false
+FOLLOW 158262.060034875 coordinator callback closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da4c00) scene=0 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW 158262.0600706667 rotation request parent coordinatorDone=ObjectIdentifier(0x0000000116e11a80) cancelled=false
+FOLLOW 158262.06009483334 coordinator callback closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da4c00) scene=0 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW 158262.06026091668 rotation request sheet coordinatorDone=ObjectIdentifier(0x0000000116e11a80) cancelled=false
+FOLLOW 158262.06029345834 coordinator callback closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da4c00) scene=0 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW settled rotation request
+FOLLOW settled rotation parent coordinator=nil
+FOLLOW settled rotation sheet coordinator=nil
+FOLLOW rotation transition id=ObjectIdentifier(0x0000000116e13480) size=(956.0, 440.0) from=Optional(<_TtC11RunnerTestsP33_E7DF6673851524C3741F6A44878625BF24FollowRotationController: 0x104ec8000>) to=nil
+FOLLOW rotation transition id=ObjectIdentifier(0x0000000116e13c40) size=(956.0, 440.0) from=Optional(<_TtC11RunnerTestsP33_E7DF6673851524C3741F6A44878625BF24FollowRotationController: 0x104ec9400>) to=nil
+FOLLOW 158268.93374420833 event=2 tags=[2, 2, 4, 2]
+FOLLOW 158268.93379500002 event closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da4c00) scene=0 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW 158268.93563175 event=2 tags=[2, 2, 4, 2, 2]
+FOLLOW 158268.93566004166 event closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da4c00) scene=0 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW rotation done id=ObjectIdentifier(0x0000000116e13480) cancelled=false
+FOLLOW rotation done id=ObjectIdentifier(0x0000000116e13c40) cancelled=false
+FOLLOW 158270.89894420834 final closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000116da4000)"] overlay=ObjectIdentifier(0x0000000116da4c00) scene=0 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW final tags=[2, 2, 4, 2, 2] same=true detents=[__C.UISheetPresentationControllerDetentIdentifier(_rawValue: com.apple.UIKit.medium), __C.UISheetPresentationControllerDetentIdentifier(_rawValue: com.apple.UIKit.large)] selected=Optional(__C.UISheetPresentationControllerDetentIdentifier(_rawValue: com.apple.UIKit.large)) orientation=4 bounds=(0.0, 0.0, 956.0, 440.0) connected=true
+Test Case '-[RunnerTests.RunnerTests testFollowRotationPresent]' passed (12.659 seconds).
+** TEST EXECUTE SUCCEEDED **

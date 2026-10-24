@@ -1,0 +1,50 @@
+[
+  {
+    "profile": 0,
+    "downInjectionMs": 10,
+    "changedPixels": 0,
+    "bounds": "[145,518][270,643]",
+    "frames": [
+      {
+        "requestedAfterDownMs": 16,
+        "returnedAfterDownMs": 33,
+        "changedPixels": 0
+      },
+      {
+        "requestedAfterDownMs": 65,
+        "returnedAfterDownMs": 81,
+        "changedPixels": 0
+      },
+      {
+        "requestedAfterDownMs": 129,
+        "returnedAfterDownMs": 149,
+        "changedPixels": 0
+      },
+      {
+        "requestedAfterDownMs": 800,
+        "returnedAfterDownMs": 861,
+        "changedPixels": 0
+      },
+      {
+        "requestedAfterReleaseMs": 17,
+        "returnedAfterReleaseMs": 120,
+        "changedPixels": 0
+      },
+      {
+        "requestedAfterReleaseMs": 120,
+        "returnedAfterReleaseMs": 163,
+        "changedPixels": 0
+      },
+      {
+        "requestedAfterReleaseMs": 163,
+        "returnedAfterReleaseMs": 175,
+        "changedPixels": 0
+      },
+      {
+        "requestedAfterReleaseMs": 241,
+        "returnedAfterReleaseMs": 260,
+        "changedPixels": 0
+      }
+    ]
+  }
+]

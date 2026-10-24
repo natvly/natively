@@ -15,6 +15,8 @@ public enum NativelyTextStyleResolver {
     #if canImport(UIKit)
     // Native resource cache belongs to the existing font resolver. Font bundle
     // changes require a native rebuild/restart; Dart reload never swaps faces.
+    // Packaged faces are registered for text fonts and the measurement
+    // context's identity. No icon font is drawn on iOS (ADR-0038).
     private struct BundledFace {
         let url: URL
         let postScriptName: String
@@ -23,34 +25,6 @@ public enum NativelyTextStyleResolver {
 
     private static var bundledFaces: [String: BundledFace]?
     private static var bundledDigest = "none"
-    private static let glyphImages: NSCache<NSString, UIImage> = {
-        let cache = NSCache<NSString, UIImage>()
-        cache.totalCostLimit = 16 * 1024 * 1024
-        cache.countLimit = 32
-        return cache
-    }()
-
-    static func glyphLabel(_ descriptor: String) throws -> (UIFont, String) {
-        guard let values = try JSONSerialization.jsonObject(with: Data(descriptor.utf8)) as? [Any],
-              values.count == 3, let selector = values[0] as? String,
-              let scalar = values[1] as? UInt32, let size = values[2] as? Double,
-              size.isFinite, size > 0, size <= 4096 else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
-        let font = try bundledGlyphFont(selector: selector, codePoint: scalar, size: size)
-        return (font, String(UnicodeScalar(scalar)!))
-    }
-
-    private static func bundledGlyphFont(selector: String, codePoint: UInt32, size: Double) throws -> UIFont {
-        try loadBundledFonts()
-        guard let face = bundledFaces?[selector], UnicodeScalar(codePoint) != nil,
-              let font = UIFont(name: face.postScriptName, size: CGFloat(size)) else {
-            throw NativelyMeasurementHost.ButtonFittingError.configuration
-        }
-        let ctFont = CTFontCreateWithName(face.postScriptName as CFString, CGFloat(size), nil)
-        guard CFCharacterSetIsLongCharacterMember(CTFontCopyCharacterSet(ctFont), codePoint) else {
-            throw NativelyMeasurementHost.ButtonFittingError.configuration
-        }
-        return font
-    }
 
     private static func boundedData(_ url: URL, maximum: Int) throws -> Data {
         let values = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
@@ -131,27 +105,82 @@ public enum NativelyTextStyleResolver {
         bundledFaces = faces
     }
 
-    static func bundledGlyph(selector: String, codePoint: UInt32, size: Double, mirrored: Bool) throws -> UIImage {
-        guard size.isFinite, size >= 0, size * Double(UIScreen.main.scale) <= 4096,
-              let scalar = UnicodeScalar(codePoint) else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
-        // Validate the selected face even when its allocated square is empty.
-        let font = try bundledGlyphFont(selector: selector, codePoint: codePoint, size: max(size, 1))
-        if size == 0 { return UIImage().withRenderingMode(.alwaysTemplate) }
+    // ADR-0038: an explicitly selected SF Symbol, resolved by name as a live
+    // template image. Direction is already resolved in Dart (a fixed symbol);
+    // nothing is mirrored or rasterised. An unavailable symbol fails.
+    struct UnavailableSymbol: Error, CustomStringConvertible {
+        let name: String
+        let introducedIn: String?
+        let running: OperatingSystemVersion
 
-        let key = "\(selector)/\(codePoint)/\(size)/\(mirrored)/\(UIScreen.main.scale)" as NSString
-        if let image = glyphImages.object(forKey: key) { return image }
-        let text = String(scalar) as NSString
-        let measured = text.size(withAttributes: [.font: font])
-        let format = UIGraphicsImageRendererFormat()
-        format.opaque = false
-        let image = UIGraphicsImageRenderer(size: CGSize(width: size, height: size), format: format).image { context in
-            if mirrored { context.cgContext.translateBy(x: size, y: 0); context.cgContext.scaleBy(x: -1, y: 1) }
-            text.draw(at: CGPoint(x: (size - measured.width) / 2, y: (size - measured.height) / 2),
-                      withAttributes: [.font: font, .foregroundColor: UIColor.black])
+        var description: String {
+            let requirement = introducedIn.map { "requires iOS \($0)" } ?? "is unavailable"
+            return "SF Symbol '\(name)' \(requirement); this device runs iOS " +
+                "\(running.majorVersion).\(running.minorVersion).\(running.patchVersion). " +
+                "Select an available SFSymbol explicitly. No substitute is rendered."
         }
-        let template = image.withRenderingMode(.alwaysTemplate)
-        glyphImages.setObject(template, forKey: key, cost: Int(image.size.width * image.size.height * image.scale * image.scale * 4))
-        return template
+    }
+
+    // Kept separate from UIImage lookup so availability boundaries can be tested
+    // without pretending a current simulator is an older operating system.
+    static func validateSymbolAvailability(name: String, running: OperatingSystemVersion) throws {
+        guard let introduction = NativelySymbolCatalogue.introduced[name] else { return }
+        let parts = introduction.split(separator: ".").compactMap { Int($0) }
+        let required = [parts[0], parts.count > 1 ? parts[1] : 0, parts.count > 2 ? parts[2] : 0]
+        let actual = [running.majorVersion, running.minorVersion, running.patchVersion]
+        if actual.lexicographicallyPrecedes(required) {
+            throw UnavailableSymbol(name: name, introducedIn: introduction, running: running)
+        }
+    }
+
+    static func systemSymbol(name: String, size: Double?, weight: UInt16) throws -> UIImage {
+        guard !name.isEmpty, name.utf8.count <= 65535, size == nil || (size!.isFinite && size! > 0 && size! <= 4096),
+              let symbolWeight = symbolWeight(weight)
+        else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
+        let running = ProcessInfo.processInfo.operatingSystemVersion
+        do {
+            try validateSymbolAvailability(name: name, running: running)
+            // An explicit point size must not acquire a larger contextual symbol
+            // scale when a glass button displays it. Native-size symbols retain
+            // the control's default configuration.
+            guard let image = UIImage(systemName: name, withConfiguration:
+                size.map { UIImage.SymbolConfiguration(pointSize: CGFloat($0), weight: symbolWeight, scale: .medium) }
+                    ?? UIImage.SymbolConfiguration(weight: symbolWeight)) else {
+                throw UnavailableSymbol(name: name,
+                    introducedIn: NativelySymbolCatalogue.introduced[name], running: running)
+            }
+            return image.withRenderingMode(.alwaysTemplate)
+        } catch let error as UnavailableSymbol {
+            // The v6 transport keeps its existing rejection status. Preserve the
+            // actionable resource/version reason in the native application log.
+            NSLog("Natively: %@", error.description)
+            throw error
+        }
+    }
+
+    /// The `Icon` leaf's `systemSymbol` descriptor: `[name, pointSize, weight]`.
+    static func systemSymbolLabel(_ descriptor: String) throws -> UIImage {
+        guard let values = try JSONSerialization.jsonObject(with: Data(descriptor.utf8)) as? [Any],
+              values.count == 3, let name = values[0] as? String,
+              let size = values[1] as? Double, let weight = values[2] as? Int,
+              (100...900).contains(weight), weight % 100 == 0
+        else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
+        return try systemSymbol(name: name, size: size, weight: UInt16(weight))
+    }
+
+    static func symbolWeight(_ value: UInt16) -> UIImage.SymbolWeight? {
+        switch value {
+        case 100: return .ultraLight
+        case 200: return .thin
+        case 300: return .light
+        case 400: return .regular
+        case 500: return .medium
+        case 600: return .semibold
+        case 700: return .bold
+        case 800: return .heavy
+        case 900: return .black
+        default: return nil
+        }
     }
 
     static func buildAttributedString(_ content: NativelyAttributedText) -> NSAttributedString {

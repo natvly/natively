@@ -1,0 +1,9 @@
+top requestedRotation=1 time=1792840613.7145731
+top settledDimensions=('2424', '1080') mode=lock 1
+top requestedRotation=0 time=1792840616.012238
+top settledDimensions=('1080', '2424') mode=lock 0
+distant requestedRotation=1 time=1792840624.5377321
+distant settledDimensions=('2424', '1080') mode=lock 1
+distant requestedRotation=0 time=1792840626.8287292
+distant settledDimensions=('1080', '2424') mode=lock 0
+Restored {'accelerometer_rotation': '1', 'user_rotation': '0'}

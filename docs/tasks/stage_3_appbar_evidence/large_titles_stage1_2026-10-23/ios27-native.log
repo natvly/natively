@@ -1,0 +1,6 @@
+# Excerpt: changed reference-comparison case, full-suite aggregate and result; build chatter omitted.
+Test Case '-[NativelyIosTests.NavigationPageTests testKeyedAppBarGroupsRetainItemsAndRejectConflictingBatches]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testKeyedAppBarGroupsRetainItemsAndRejectConflictingBatches]' passed (0.131 seconds).
+	 Executed 142 tests, with 1 test skipped and 0 failures (0 unexpected) in 20.373 (20.428) seconds
+	 Executed 142 tests, with 1 test skipped and 0 failures (0 unexpected) in 20.373 (20.429) seconds
+** TEST SUCCEEDED **

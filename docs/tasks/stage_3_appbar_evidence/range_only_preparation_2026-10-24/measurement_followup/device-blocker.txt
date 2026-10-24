@@ -1,0 +1,5 @@
+Excerpt: Xcode device-preflight blocker; no workload or trace began.
+Error Domain=com.apple.dt.deviceprep Code=-3 "Unlock Bin Emmanuel’s iPhone (new) to Continue" UserInfo={NSRecoveryAttempter=<_DVTErrorRecoveryAttempter: 0x74edffd500>, NSLocalizedRecoveryOptions=(
+), NSLocalizedRecoverySuggestion=Xcode cannot launch ControlTests on Bin Emmanuel’s iPhone (new) because the device is locked., DVTRecoveryBlockKey=<__NSMallocBlock__: 0x74ed9f63a0>, NSLocalizedDescription=Unlock Bin Emmanuel’s iPhone (new) to Continue}
+2026-10-24 04:17:00.876 xcodebuild[93543:11360492] [MT] Run Destination Preflight: Waiting for the destination to become ready.
+                                 <XCTHOperationGroup: 0x74edfa2a00>{name = 'com.apple.dt.xctest.target-runner'}(Finishing blocked for reasons:

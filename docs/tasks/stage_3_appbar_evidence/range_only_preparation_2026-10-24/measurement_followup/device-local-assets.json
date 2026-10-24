@@ -1,0 +1,128 @@
+{
+  "probe-unlocked-device-fast": {
+    "directory": "/tmp/adr43-final-measurements/probe-unlocked-device-fast",
+    "files": {
+      "toc.xml": {
+        "bytes": 16595,
+        "sha256": "c8eb8b6f6efc09451a1ae3064e06a02246707eb5e096124c145ffdd0411a5125"
+      },
+      "hitches.xml": {
+        "bytes": 1010,
+        "sha256": "65f4463e1b097a567071626be971c5f6d3740a39310d836aa3701119655a0df7"
+      },
+      "hitches-updates.xml": {
+        "bytes": 264916,
+        "sha256": "a5f788e8541ce0437544f5f98a3b5b47db4f2ebefe1b93e60a6e7a28b2248304"
+      },
+      "hitches-renders.xml": {
+        "bytes": 280442,
+        "sha256": "4ec5e479e8223f1aeff6364d7151ead6819c0e404c5102aea8f51c6aa3197868"
+      },
+      "hitches-gpu.xml": {
+        "bytes": 264591,
+        "sha256": "fcb5dd71e440fc29a84c7042418478cdcf6b11c16a8612de43ffab49e759151e"
+      },
+      "hitches-framewait.xml": {
+        "bytes": 270875,
+        "sha256": "a95da050d010ebaef304285a64f11554a25dde9f1c426ac45be525164a95e716"
+      },
+      "hitches-frame-lifetimes.xml": {
+        "bytes": 260803,
+        "sha256": "62c8c57ee5a3ba42e82cd6c795f720604a869d1a0092e030817814c37270cb0e"
+      },
+      "display-probe.csv": {
+        "bytes": 221014,
+        "sha256": "eb59f2c2de9e45b73b04c4d5d676061ac9a1a0c6d929a5d5ad40e53ceecea8a0"
+      },
+      "test.log": {
+        "bytes": 3805,
+        "sha256": "ec44eed33d4cd7766da315ab4fd0e3b59b4a634ec0ecabd96df11872b35a9c39"
+      }
+    },
+    "trace_bytes": 223814308
+  },
+  "probe-unlocked-device-overlap": {
+    "directory": "/tmp/adr43-final-measurements/probe-unlocked-device-overlap",
+    "files": {
+      "toc.xml": {
+        "bytes": 16412,
+        "sha256": "b6b3403913edf8b3cbec781b6ac895a939e6f74b7e13a4328e061c14ae1d7771"
+      },
+      "hitches.xml": {
+        "bytes": 1862,
+        "sha256": "fe8b4a40437e0eaf9970f53881e53b0ae3edcf0107f6dfea4bf8a2f4b40225fe"
+      },
+      "hitches-updates.xml": {
+        "bytes": 266959,
+        "sha256": "5fac04cf26652ecd9debb26c348f183b0c7ead3c618db36d5b768f7c55b764c0"
+      },
+      "hitches-renders.xml": {
+        "bytes": 295525,
+        "sha256": "9e2685bb7eb5a301abda38e712ca64314ad725decd04a28d6062a8861792ac83"
+      },
+      "hitches-gpu.xml": {
+        "bytes": 274936,
+        "sha256": "bb259557dd15792f1f9450a2836c7010a141c123b0b2cd73c8b5147f9843edc2"
+      },
+      "hitches-framewait.xml": {
+        "bytes": 283169,
+        "sha256": "533fa33e67ff06dfa32e7e45a6852fa496b89604bef2251deecbbcd78be74e3b"
+      },
+      "hitches-frame-lifetimes.xml": {
+        "bytes": 264919,
+        "sha256": "6d7b3d98e5644c90c2c4b758c04d193f16f3313b5c77bfd62532b583fd3091dd"
+      },
+      "display-probe.csv": {
+        "bytes": 232273,
+        "sha256": "b566dae3da70079aa17ee68af1a374ae7808a4a32e306b6e8ec15bda3160f5e3"
+      },
+      "test.log": {
+        "bytes": 4851,
+        "sha256": "f8573a904a602a44ff999e5f6275ce71853e5c8386aa79bf572ab1a75dc9b5f0"
+      }
+    },
+    "trace_bytes": 241848420
+  },
+  "probe-repeat-device-top": {
+    "directory": "/tmp/adr43-final-measurements/probe-repeat-device-top",
+    "files": {
+      "toc.xml": {
+        "bytes": 16558,
+        "sha256": "e6f637b5ba5eb417da5c19d361fc347183f177dc4f55b568f18fb76452063f8a"
+      },
+      "hitches.xml": {
+        "bytes": 1566,
+        "sha256": "a359dcf997ab8559aaa4948780fde5bc71d5b0eb3a8505f36196bb54c4df4dce"
+      },
+      "hitches-updates.xml": {
+        "bytes": 53682,
+        "sha256": "aa8fd38b67137d75e79da5b5dbc31a133effded46423e85a9a70501bee422449"
+      },
+      "hitches-renders.xml": {
+        "bytes": 75441,
+        "sha256": "bef446739eec11c4591d777087468726d72b7c5f0426ad6b14d5f5fceab79977"
+      },
+      "hitches-gpu.xml": {
+        "bytes": 71279,
+        "sha256": "b7c2254915af9ed72c2a3048a623cc15b8306355926e028e1712f6165202bf65"
+      },
+      "hitches-framewait.xml": {
+        "bytes": 72711,
+        "sha256": "ffb2fc76e6826221318b57526287e9e4abd75f7bf4cb64db8f5fdcbd8a48941d"
+      },
+      "hitches-frame-lifetimes.xml": {
+        "bytes": 72667,
+        "sha256": "92144ca7ec13373903d78175b8e0aae274709aef21bbb7db895d80e237faf88f"
+      },
+      "display-probe.csv": {
+        "bytes": 193552,
+        "sha256": "0feae1507f734c589ff203ad437e27dd31ca5eeca6f3667ccdc71900276f6a15"
+      },
+      "test.log": {
+        "bytes": 3583,
+        "sha256": "3ee9ee2895a54acd7bd23ff0209d5899d276297af5b91af6801f6599527ad11b"
+      }
+    },
+    "trace_bytes": 139219549
+  }
+}

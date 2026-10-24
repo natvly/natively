@@ -24,7 +24,8 @@ import xml.etree.ElementTree as ET
 
 directory, status, phase, exit_code, app = sys.argv[1:]
 result = {"status": status, "phase": phase, "exit": int(exit_code)}
-reports = list(Path(app).glob("build/app/outputs/androidTest-results/connected/debug/TEST-*.xml"))
+# The Dart runner keeps each fixture selection's reports separately.
+reports = list(Path(directory).glob("android-selections/*/TEST-*.xml"))
 if reports and phase != "emulator readiness":
     counts = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
     for report in reports:
@@ -65,12 +66,11 @@ fi
 
 adb -s "$ANDROID_SERIAL" shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 adb -s "$ANDROID_SERIAL" shell settings put global enable_back_animation 1
-cd "$NATIVELY_ACCEPTANCE_APP/android"
 outcome=FAIL
 phase=connectedDebugAndroidTest
-# Leave CPU and memory for SystemUI on the two-CPU, 8 GB private runner.
-./gradlew connectedDebugAndroidTest --no-daemon --max-workers=1 \
-  '-Dorg.gradle.jvmargs=-Xmx2G -XX:MaxMetaspaceSize=1G -XX:ReservedCodeCacheSize=256m -XX:+HeapDumpOnOutOfMemoryError'
+# Isolated application flows; see tool/src/android_acceptance_selection.dart.
+(cd "$repo" && dart run tool/test_generated_android.dart \
+  --app "$NATIVELY_ACCEPTANCE_APP" --results "$results")
 phase=smoke_launch_generated.dart
 dart "$repo/tool/smoke_launch_generated.dart" \
   --app "$NATIVELY_ACCEPTANCE_APP" --cli "$repo/bin/natively" --device "$ANDROID_SERIAL"

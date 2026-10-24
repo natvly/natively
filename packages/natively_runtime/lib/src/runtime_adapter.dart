@@ -109,9 +109,15 @@ class RuntimeSession {
     return true;
   }
 
+  /// Lifetime gate for the engine-owned synchronous range request. Existing
+  /// pending work and coalesced listener delivery remain scheduled normally.
+  RangePreparationResult prepareVisibleRange(
+    RangePreparationResult Function() prepare,
+  ) => _closed || _closing ? RangePreparationResult.closed : prepare();
+
   void _flushEngine() {
     engine.flush();
-    afterFlush?.call();
+    if (!engine.dirtyQueue.hasUnresolvedBuildFailure) afterFlush?.call();
   }
 
   void close() {

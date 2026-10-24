@@ -1292,7 +1292,7 @@ pass, alongside the unchanged 23-case H1–H3 evidence.
 | ButtonStyle methods | Existing copyWith/merge/equality/hash include admitted fields. lerp and Flutter diagnostics deferred to animation/value/diagnostic subsystem; no platform feedback timing control. |
 | Icon constructor | icon, key, size, color, semanticLabel, textDirection, applyTextScaling, fontWeight admitted. fill, weight, grade, opticalSize deferred to native variable-font support; shadows/blendMode not admitted without a native leaf mapping. |
 | IconData constructor/properties | codePoint, fontFamily, fontPackage, matchTextDirection admitted, equality/hash implemented. fontFamilyFallback deferred to native font-fallback verification. No silent fallback/substitution. |
-| Icons catalogue | Only save, check, arrow_back admitted with bundled MaterialIcons bytes/license. Remaining catalogue deferred to resource/catalogue admission, not fabricated native substitutes. |
+| Icons catalogue | All 8,825 pinned constants admitted on Android with original identifiers, code points and mirror flags; the existing `fontPackage: natively_widgets` deviation remains. Generated from the pinned source, with every scalar verified in the shipped font cmap. `Icons.adaptive` and its 20 getters remain deferred. On iOS use explicit `Icon.adaptive` pairing; Material identities are never reinterpreted. |
 | IconTheme / IconThemeData | Complete constructor/member inventory deferred to IconTheme foundation using existing inherited tracking. No implicit nonexistent IconTheme. |
 | Border/shape and density values | Uniform BorderSide, circular uniform RoundedRectangleBorder and StadiumBorder, VisualDensity standard/comfortable/compact and value arithmetic, MaterialTapTargetSize padded/shrinkWrap. Custom/unequal/elliptical paths and save-layer clip fail explicitly. |
 
@@ -1453,7 +1453,7 @@ arbitrary Widget icon composition is admitted by this task.
 AppBar's complete **34-entry** pinned constructor inventory remains recorded in
 [the existing audit](tasks/stage_2_native_app_bar_api_preimplementation.md#2-pinned-flutter-contract-and-complete-inventory).
 This slice admits only `key`, nullable `title`, nullable `actions`, and nullable
-`toolbarHeight`: Android defaults to 56 under Scaffold's existing slot constraints.
+`toolbarHeight`: standard Android mode defaults to 56 under Scaffold's existing slot constraints. ADR-0042 medium/large reject explicit toolbarHeight and allocate fixed MDC 112/152 dp slots.
 On iOS a non-null height is explicitly rejected: the eligible route's existing
 UINavigationController owns the bar and its measured aggregate safe area. AppBar
 configures that route's navigationItem without a UIView or allocated bar frame.
@@ -1478,3 +1478,389 @@ iOS uses
 real available Liquid Glass with older native fallbacks. Android uses installed
 MDC 1.13.0 and AppCompat Toolbar. No customView action substitute, Flutter Material
 renderer, navigation owner, native inset consumption or ABI framing change.
+
+### Review-finding re-audit — 2026-10-21
+
+**Re-audit after the three 2026-10-21 review corrections; no admission or
+classification is widened.** The corrections are recorded in the
+[task record](tasks/stage_2_native_app_bar_api_preimplementation.md#review-finding-corrections--2026-10-21).
+Public/runtime admission remains pending the open native gates listed there.
+
+Flutter API verified: constructor and public-member inventories re-extracted
+from `git show d3b14c876900e553bc736ca19295fc09e3853e8e:<file>` for
+`material/icon_button.dart`, `icon_button_theme.dart`, `app_bar.dart` and
+`scaffold.dart`. Counts confirmed: IconButton, `.filled`, `.filledTonal` and
+`.outlined` 26 each; `IconButton.styleFrom` 26; IconButtonThemeData 1;
+IconButtonTheme 3; AppBar 34; Scaffold 28.
+Flutter baseline: 3.47.2 / Dart 3.13.2,
+`d3b14c876900e553bc736ca19295fc09e3853e8e`.
+
+Classification key: **A** admitted now (implemented with the stated native
+mapping, experimental); **D** deferred to the named scope, which has a concrete
+native path; **N** not admitted, with the native-capability reason. An entry
+that is absent from the Natively constructor fails at Dart compilation; that is
+the enforcement mechanism, not the classification reason.
+
+#### IconButton — all four constructors (identical 26-entry inventory)
+
+The constructor selects a Material profile on Android. On iOS, standard,
+filledTonal and outlined use native glass (plain before iOS 26); filled uses
+prominent glass (filled before iOS 26). No implicit outline is drawn.
+An explicit side/shape remains an explicit override. Omitted icon sizes use
+native control sizing on iOS (measurement v7); explicit sizes remain honored.
+The complete 26-entry constructor and styleFrom inventories below remain
+unchanged by this default-mapping correction.
+
+| Entry | Class | Mapping or reason |
+|---|---|---|
+| `key` | A | Ordinary keyed Element/native identity. |
+| `onPressed` (required, nullable) | A | Current native activation callback. Null disables, even with `onLongPress`. |
+| `icon` (required) | A | Mounted glyph projected into the native image. |
+| `selectedIcon`, `isSelected` | A | Native selected state and glyph; null selection is non-selectable. |
+| `iconSize`, `padding`, `alignment` | A | Native image size, content insets and alignment through ButtonStyle. Standalone only; hosted items reject them. |
+| `constraints`, `visualDensity` | A | Dart outer constraints/density as min/max size; native whole-control fitting is separate. Standalone only. |
+| `color`, `disabledColor` | A | Native foreground tint per state. `color` is also admitted for hosted items (bar item tint). |
+| `focusColor`, `hoverColor`, `highlightColor` | A | State-resolved native overlay effect. **Corrected 2026-10-21:** without a fallback, unlisted states resolve to the native default instead of throwing. Standalone only. |
+| `style` | A | Existing ButtonStyle/native mapping, merged over the constructor values. Standalone only. |
+| `onHover`, `onLongPress`, `focusNode`, `autofocus` (false), `statesController` | A | Existing native event/focus owner; no Dart replay of native transient state. Standalone only. |
+| `tooltip` | A | Native accessibility/help text; the hosted bar item's accessibility label. |
+| `enableFeedback` | A | Android sound/haptic flags. iOS keeps system feedback. Standalone only. |
+| `splashRadius`, `splashColor` | N | Flutter ink-splash paint; native controls draw their own press feedback, and replacing it would require Natively-owned rendering. |
+| `mouseCursor` | N | No approved mapping to UIKit pointer interactions or Android PointerIcon for this control. |
+
+Hosted AppBar items admit `key`, `onPressed`, `icon`, `selectedIcon`, `isSelected`,
+`color` and `tooltip` on the default constructor only. Every other configured entry,
+and every non-default constructor, throws `UnsupportedError` before native
+materialisation. This is a hosting restriction on admitted entries, not a separate
+classification.
+
+#### `IconButton.styleFrom` (26 entries)
+
+| Entries | Class | Mapping or reason |
+|---|---|---|
+| `foregroundColor`, `backgroundColor`, `disabledForegroundColor`, `disabledBackgroundColor`, `overlayColor`, `minimumSize`, `fixedSize`, `maximumSize`, `iconSize`, `side`, `shape`, `padding`, `visualDensity`, `tapTargetSize`, `enableFeedback`, `alignment` | A | Existing TextButton/ButtonStyle native mapping. |
+| `focusColor`, `hoverColor`, `highlightColor` | A | State overlay on the base `overlayColor`; same null-fallback correction as the constructor. |
+| `shadowColor`, `surfaceTintColor`, `elevation` | N | Material shadow and surface-tint rendering; native button profiles own their appearance, and no native elevation mapping is approved. |
+| `enabledMouseCursor`, `disabledMouseCursor` | N | Same reason as `mouseCursor`. |
+| `animationDuration` | N | Native controls own their state-transition animation. Admitting it would need a Dart-driven animation path (ADR-0007). |
+| `splashFactory` | N | Flutter ink factory; no native equivalent. |
+
+#### IconButtonThemeData and IconButtonTheme
+
+| Entry | Class | Mapping or reason |
+|---|---|---|
+| `IconButtonThemeData({style})`, `style` | A | Inherited ButtonStyle, resolved under the local style. |
+| `==`, `hashCode` | A | Value equality on `style`. |
+| `IconButtonThemeData.lerp` | D | Theme interpolation scope; no animation owner is added. |
+| `IconButtonThemeData.debugFillProperties` | D | Diagnostics scope; Natively has no DiagnosticPropertiesBuilder surface yet. |
+| `IconButtonTheme({key, data, child})`, `data` | A | InheritedWidget dependency ownership. |
+| `IconButtonTheme.of` | A, deviation pending owner decision | Nearest theme data. Without an ancestor Natively returns empty data; Flutter returns `Theme.of(context).iconButtonTheme`. This has existed since Stage 3 (13 Oct) but no record approved it. Natively's ThemeData has no `iconButtonTheme` (TextButton's completion added `textButtonTheme`; Stage 3 added no counterpart). Impact: Flutter code setting `ThemeData(iconButtonTheme: …)` fails to compile here (loud); code that compiles resolves the same empty default as Flutter, so nothing diverges silently. Owner decides: add `ThemeData.iconButtonTheme`, or accept the deviation. |
+| `wrap`, `updateShouldNotify` | A | Same behaviour. Natively has no `InheritedTheme` supertype, so `wrap` is a member rather than an override. This follows the approved [15A deferral](tasks/phase_15a_theme_foundation_preimplementation.md) of the `InheritedTheme` capture API to overlay/detached-content integration; it is not a new deviation. `InheritedTheme.capture`/`captureAll` and `is InheritedTheme` checks fail at compile time; nothing behaves differently at runtime. |
+
+#### AppBar (34 entries)
+
+The 2026-10-11 proposal table in [§2](tasks/stage_2_native_app_bar_api_preimplementation.md#2-pinned-flutter-contract-and-complete-inventory)
+is preserved as history. Current classifications:
+
+| Entry | Class | Mapping or reason |
+|---|---|---|
+| `key` | A | Keyed Element identity; the native bar is owned by the route (iOS navigationItem) or the Toolbar (Android). |
+| `title` | A | Plain `Text` only (font, colour, direction). Rich text, `textAlign`, `semanticsLabel` and multi-line titles throw. **Corrected 2026-10-21:** the same contract is enforced on compatible updates, before the widget is adopted. |
+| `actions` | A | Keyed default IconButtons as native system items. Reorder and removal: UIKit retains items; Android replaces only the affected items under the accepted ADR-0037 exception. |
+| `toolbarHeight` | A | Android standard: explicit height or 56 in Scaffold's slot; ADR-0042 medium/large reject explicit height. iOS: a non-null value throws, because UINavigationController owns the bar height. |
+| `leading` | A | One hosted default IconButton, including admitted component wrappers, in a separate retained slot. UIKit left item replaces system back; Toolbar navigationIcon uses the explicit callback. Arbitrary widgets are not admitted. ADR-0041. |
+| `automaticallyImplyLeading` | A | Defaults true; native page-back inference in the nearest stack. False hides the native back item. Drawer and fullscreen-dialog CloseButton implication remain deferred to their scaffold/route scopes. UIKit custom/hidden back disables the tested edge/content swipes; no compensation. |
+| `leadingWidth` | N | Non-null throws; UIKit and Toolbar own leading geometry. |
+| `automaticallyImplyActions` | N | It infers an end-drawer button; `Scaffold.endDrawer` is not admitted (no native drawer mapping). |
+| `flexibleSpace` | D | Collapsing/large-header scope: large titles on UIKit, CollapsingToolbarLayout on Android. Arbitrary composition inside a native bar background is N unless that scope approves a host. |
+| `bottom` | D | Tabs scope: TabLayout in AppBarLayout on Android. An iOS mapping must be verified in that scope before admission. |
+| `backgroundColor`, `foregroundColor`, `shadowColor`, `iconTheme`, `actionsIconTheme`, `toolbarTextStyle`, `titleTextStyle` | D | AppBar native-appearance scope: UINavigationBarAppearance (standard and scroll-edge) and MaterialToolbar/AppBarLayout attributes. Explicit child Text styling stays authoritative. |
+| `elevation`, `scrolledUnderElevation` | D | Same appearance scope on Android (AppBarLayout elevation and lift-on-scroll). On iOS the nearest mapping is the appearance shadow; exact Material elevation is N. |
+| `notificationPredicate` | D | Scroll-linked appearance scope, through the existing native scroll owner (UIKit scroll-edge appearance; AppBarLayout `liftOnScrollTargetView`). It is not a Dart notification subscription. |
+| `centerTitle`, `titleSpacing`, `actionsPadding` | D | Native placement scope on Android (`isTitleCentered`, title margins, content insets). UIKit owns title and item placement, so these remain N on iOS. |
+| `systemOverlayStyle` | D | System UI overlay scope: the existing window/environment owner (status-bar style), not the bar. |
+| `surfaceTintColor` | N | Material surface tint; no native bar equivalent. |
+| `shape` | N | Arbitrary ShapeBorder clipping of a native bar requires custom rendering. |
+| `primary` | N | Scaffold and UINavigationController already own the top safe area; an inner switch would add a second inset owner. |
+| `excludeHeaderSemantics`, `useDefaultSemanticsOrder` | N | Native bars expose platform header semantics and ordering; overriding them would replace platform accessibility ownership. |
+| `toolbarOpacity`, `bottomOpacity` | N | Flutter toolbar fading has no native mapping that doesn't fight the platform's bar transitions. |
+| `forceMaterialTransparency` | N | Material-specific transparency contract; native bars use their own appearance. |
+| `clipBehavior` | N | Material-internal clipping toggle; native containment is platform-owned. |
+| `animateColor` | N | Material colour animation; native bars own their transitions. |
+
+AppBar members: `preferredSize` and static `preferredHeightFor`, together with
+PreferredSizeWidget/PreferredSize, are **D** to the preferred-size compatibility
+gate. Scaffold's measured `Widget?` slot does not need them. StatefulWidget
+`createState` compatibility is **N**: AppBar is configuration for a native-owned
+bar.
+
+#### Scaffold (28 entries) — classifications unchanged
+
+The 2026-10-21 correction changed only which layer owns the iOS top inset for a
+controller-managed AppBar, including one extracted behind a wrapper widget. No
+constructor entry or member changed. The admitted nine (`key`, `body`, `appBar`,
+`bottomNavigationBar`, `floatingActionButton`, `backgroundColor`,
+`resizeToAvoidBottomInset`, `extendBodyBehindAppBar`, `extendBody`) and the 19
+deferred/not-admitted entries keep the classifications and reasons in the
+[15E 28-entry audit](tasks/phase_15e_bottom_body_extension_preimplementation.md#3-pinned-flutter-api-audit-and-semantic-precedent):
+
+- **D:** `floatingActionButtonLocation`, `persistentFooterButtons`, `persistentFooterAlignment`, `persistentFooterDecoration`.
+- **N:** `floatingActionButtonAnimator`.
+- **N:** the ten drawer entries.
+- **N:** `bottomSheet`, `bottomSheetScrimBuilder`.
+- **N:** `primary`, `restorationId`.
+
+The re-extracted inventory matches that list entry for entry.
+
+TextButton is not re-audited: only its private `_TextButtonOverlay` null
+fallback changed, and that is reachable from TextButton only through
+`IconButton.styleFrom`.
+
+Intentional deviations: unchanged from the
+[Stage 3 audit](#stage-3-iconbutton-and-native-appbar-implementation-audit). Of the
+two IconButtonTheme items above, `wrap` follows an approved 15A deferral; the `of`
+fallback is pending an owner decision. Additionally, an AppBar placed behind a
+wrapper widget is treated exactly like a direct one. Flutter's Scaffold has no
+equivalent distinction, because it never delegates the bar to a native
+controller.
+
+## ADR-0038 adaptive icon audit — 2026-10-21
+
+Flutter API verified: pinned `Icon` (14 fields, no `Icon.adaptive`),
+`IconData`, `Icons` (8,825 constants), `Icons.adaptive` /
+`PlatformAdaptiveIcons` (20 getters) and `CupertinoIcons` (1,322 font
+constants).
+Flutter baseline: **3.47.2 / Dart 3.13.2**, revision
+`d3b14c876900e553bc736ca19295fc09e3853e8e`.
+Status: **experimental**. Directional symbols are verified on iOS 27.0 only;
+other iOS versions are an open acceptance gate (see
+[ADR-0038](adr/0038-adaptive-native-icons.md#open-acceptance-gate-directional-symbols-on-other-ios-versions)).
+
+| Entry | Classification |
+|---|---|
+| `Icon` (default constructor) | Unchanged admitted set (`icon`, `key`, `size`, `color`, `semanticLabel`, `textDirection`, `applyTextScaling`, `fontWeight`). Deferred and not-admitted entries as in the table above. |
+| `Icon.adaptive` | **Natively extension**, not a Flutter API. Admitted now: `key`, `material` (required; becomes `icon`), `sfSymbol` (required), `size`, `color`, `semanticLabel`, `textDirection`, `applyTextScaling`, `fontWeight`. `fill`, `weight`, `grade`, `opticalSize`, `shadows` and `blendMode` are not parameters, so none is silently ignored. |
+| `Icon.sfSymbol` | Natively extension property; null for a plain `Icon`. |
+| `SFSymbol`, `SFSymbols` | Natively extensions naming Apple system symbols. Catalogue-only (private constructor). 6,171 generated public entries with `introducedIn`; unavailable selections fail explicitly. Exclusions and the older-iOS directional gate remain explicit. |
+| `fontWeight` | Admitted on both resources: a declared static font face on Android, `UIImage.SymbolWeight` on iOS (100 ultraLight … 900 black; null means 400). Bundled MaterialIcons contains only weight 400; other weights fail explicitly in Dart, without synthetic bolding or fallback. |
+| `textDirection` / `Directionality` | Admitted per icon. A Material glyph keeps `matchTextDirection` mirroring. A directional SF Symbol resolves in Dart to its fixed LTR/RTL variant; nothing is mirrored and the bar and sibling actions are unaffected. |
+| `CupertinoIcons` | **Not admitted.** It is an icon font, not Apple's system symbols. |
+| `Icons.adaptive` / `PlatformAdaptiveIcons` | **Deferred**: unchanged Flutter selection among Material variants, outside this subphase. |
+| `IconButton.icon`, `selectedIcon`, `AppBar.actions` | Unchanged composition. They take any `Icon`, including `Icon.adaptive`, and share one resolution and measurement contract. No `sfSymbol` parameters on consumers. |
+
+Intentional deviations:
+
+- **Font-backed icons on iOS (SF Symbols only).** On iOS every non-null
+  `IconData` fails with an actionable `UnsupportedError` naming `Icon.adaptive`.
+  That includes `Icons.*`, application fonts and package fonts, in a standalone
+  `Icon`, `IconButton` and AppBar actions. Flutter would draw the glyph. This
+  supersedes the earlier custom-font exception. `Icon(null)` stays an empty
+  square, and Android renders font icons as before.
+- **`Icon.adaptive` needs a native platform.** It fails explicitly
+  (`StateError`) with no measurement context.
+- **Native SF Symbol sizing (owner-approved).** An adaptive icon's size is the
+  native symbol configuration's point size. It does not guarantee square image
+  bounds or identical button dimensions across platforms; symbols keep their
+  natural proportions.
+- **Standalone native symbol bounds (owner-approved).** The iOS leaf uses
+  the configured image's natural intrinsic bounds, measured through v6 record
+  kind 2. Dart applies parent constraints; maxima smaller than natural bounds
+  fail with an actionable layout error rather than clipping or rescaling. This intentionally differs from
+  Flutter's square icon box. Empty icons and Android retain square layout.
+  See ADR-0038, *Sizing*.
+- **iOS hosts below measurement v6** reject SF Symbol requests instead of
+  falling back.
+
+
+### Icon catalogue completion audit — 2026-10-21
+
+Flutter baseline: 3.47.2 / Dart 3.13.2,
+`d3b14c876900e553bc736ca19295fc09e3853e8e`. The importer inventories every
+`static const IconData` declaration and fails unless all 8,825 parse; all are
+admitted with unchanged names/scalars/directional flags. It preserves the
+previously recorded package-font namespace deviation. `Icons.adaptive` and
+`PlatformAdaptiveIcons`' complete 20-getter surface remain deferred to a separate
+Material adaptive-selection decision; explicit SF pairing does not implement it.
+The complete `Icon` and `IconData` parameter/property classifications above are
+unchanged; catalogue expansion adds no constructor parameter to either.
+
+`SFSymbol.introducedIn` and the generated `SFSymbols` names are intentional
+Natively extensions. The constructor remains private; identity, name, fixed
+variants, `directional`, `resolve`, equality and hash semantics are unchanged.
+All 6,171 public symbols have recorded introduction versions; 3,353 source names
+are explicitly excluded in the generated report. Numeric/keyword identifier
+prefixing is documented in the catalogue README. These names are not claimed to
+match Flutter's `CupertinoIcons`. SF-only iOS rendering, explicit independent
+pairing, and native symbol sizing remain intentional deviations.
+
+### IconButton: independent iOS control size (22 October 2026)
+
+Flutter API verified: IconButton's four constructors against the pinned Flutter
+3.47.2 `packages/flutter/lib/src/material/icon_button.dart` (26 parameters each).
+The existing complete parameter classifications remain unchanged; this amendment
+adds no admission or removal of a Flutter parameter. `Icon.size`, `iconSize`,
+constraints and padding retain their recorded contracts.
+
+Intentional deviation / Natively extension: all four constructors additionally
+accept `ios: IOSIconButtonStyle(controlSize: ...)` (mini, small, medium, large).
+The top-level `iosControlSize` was removed by owner approval on 23 October 2026.
+It selects UIKit buttonSize independently of the symbol's explicit point size.
+Omission preserves native default sizing. The explicitly platform-scoped option
+is inapplicable on Android and produces no Android configuration or measurement
+change. AppBar actions reject it because the native navigation bar owns item
+geometry. This is not a Flutter API or a claim of Flutter rendering equivalence.
+
+### IconButton: opt-in platform style separation (22 October 2026)
+
+Flutter API verified: all four pinned Flutter 3.47.2 IconButton constructors and
+relevant public properties, rechecked against material/icon_button.dart; existing
+full inventory classifications above remain unchanged. New intentional extension:
+`ios: IOSIconButtonStyle(controlSize:, symbolSize:)`. IOSIconButtonStyle is an
+immutable platform configuration, not a Flutter API. Both fields are admitted for
+standalone controls through existing native sizing/resource contracts.
+
+With ios present, iOS excludes ButtonStyle and IconButtonTheme.style; Android
+retains them unchanged. Without it, previous shared behavior remains. Under the
+owner-approved 23 October precedence amendment, explicit ios.symbolSize,
+symbolWeight and foregroundColor override shared Icon.size, fontWeight and color.
+Null retains the shared Icon value, then the native default. Empty ios
+selects native defaults while retaining explicit shared Icon values. Top-level visual
+options conflict and fail explicitly. AppBar actions
+reject ios: IOSIconButtonStyle. This initial size-only slice is extended by the audited native
+appearance amendment below. It makes no new Flutter rendering compatibility claim.
+
+
+### IconButton: audited UIKit styling extension (22 October 2026)
+
+Re-audit: all four pinned Flutter 3.47.2 constructors (26 entries each),
+styleFrom (26 entries), and public properties retain the complete classifications
+above. No Flutter parameter is reclassified or added from memory. This is a
+Natively-only experimental extension; Android behavior remains unchanged.
+
+Admitted IOSIconButtonStyle fields: controlSize, symbolSize, symbolWeight,
+appearance, foregroundColor, backgroundColor, foregroundStateColors,
+backgroundStateColors, contentInsets, cornerStyle, cornerRadius, borderColor,
+borderWidth. The full UIKit member classification and native ownership reasons
+are in [the styling audit](tasks/ios_icon_button_style_audit.md).
+
+Appearance is a UIKit factory, not a Material variant emulation. Explicit iOS
+fields override corresponding shared Icon values. Explicit iOS state colors are
+not suppressed by Icon.color and are resolved synchronously by UIKit;
+its base-color transformations, fitting and feedback remain authoritative. New
+fields require measurement v9/mapping 7. Old size-only style remains compatible
+with its previously admitted host versions. Explicit glass requires iOS 26+.
+Content insets are finite/nonnegative; borderColor requires borderWidth;
+cornerRadius requires fixed/dynamic cornerStyle. These restrictions fail loudly.
+
+Deferred: loading/menu content, semantic button roles, custom pointer styling,
+background images/outsets/shadows, symbol palette/variable/transition features,
+and expanded content alignment. Not admitted: arbitrary native background views,
+imperative native-object callbacks, legacy button effects and custom drawing to
+imitate another platform. See the audit for every individual member's disposition.
+
+ADR-0038 review correction (22 October 2026): weight-only IOSIconButtonStyle uses
+the existing symbol-weight field without enabling v9 appearance/background
+semantics. Font-icon rejection identifies the code point rather than retaining a
+Material-name catalogue solely for errors. Public constructor/property inventory
+and pinned Flutter 3.47.2 classifications remain unchanged.
+
+### Platform-style precedence clarification (23 October 2026)
+
+Flutter API verified: Icon.size/color, IconButton.style and Material 3's inherited
+icon styling against pinned Flutter 3.47.2 widgets/icon.dart,
+material/icon_button.dart and material/button_style_button.dart. Android retains
+explicit child Icon.size/color before button-style values; an unset child field
+inherits the resolved style. Button style overriding a button's own top-level
+options does not mean it overrides explicit child fields.
+
+Intentional deviation: IOSIconButtonStyle is a Natively platform override;
+explicit iOS symbolSize/weight/foregroundColor win over shared child values.
+When ios is supplied, Material style/theme do not participate on iOS.
+Existing full-surface classifications and experimental status are unchanged.
+
+### Native IconButton spacing (23 October 2026)
+
+Row.spacing applies between measured child layout bounds, not visible background
+edges. Android retains MaterialButton's native horizontal background insets;
+iOS retains UIKit's fitting and glass geometry. In the measured Material 1.13.0
+example, spacing 10 yields approximately 18 dp between painted Android circles
+because each contributes a 4 dp inset. Flutter with explicit Icon.size 40 instead
+has a 10 dp painted gap; Flutter's default-size case has an 18 dp painted gap.
+This is an intentional native-rendering difference, not exact Flutter geometry
+compatibility. Native dimensions may vary with theme/platform version.
+
+Flutter API verified: existing IconButton and Row spacing semantics; pinned
+baseline 3.47.2, relevant button sources unchanged in the 3.47.6 comparison run.
+No parameters or surface status changed. Flutter property precedence on Android
+does not imply identical painted geometry. See
+[ADR-0038](adr/0038-adaptive-native-icons.md#native-button-spacing-clarification--23-october-2026).
+
+### AppBar iOS grouping extensions — 23 October 2026
+
+The existing complete pinned Flutter 3.47.2 AppBar inventory (34 constructor
+entries) and IconButton inventories (26 entries per constructor, 26 styleFrom
+entries) remain the baseline audit. No baseline classification changes.
+`AppBar.ios`, `IconButton.ios: IOSIconButtonConfiguration`,
+`IOSAppBarStyle.actionGroups`, `IOSBarActionGroup.keys`, and the sealed cases
+`IOSIconButtonStyle` / `IOSBarItemStyle` are intentional Natively extensions.
+All four IconButton constructors expose the same field. Standalone buttons reject
+IOSBarItemStyle; hosted actions reject IOSIconButtonStyle, naming the correct case.
+
+IOSBarItemStyle.shared() retains native grouping; standalone() isolates a plain
+item; prominent({Color? fill}) requests native prominence with explicit fill.
+Standalone and prominent require singleton declared groups. Groups partition keys
+in order. Clearing restores plain styling on the retained item. Icon.color and
+IconButton.color remain glyph tint; prominent glyph contrast is system-chosen,
+and only fill selects its background. Null fill preserves the native default.
+Shared() alone requires no iOS 26 feature; explicit groups and isolated cases do.
+These iOS-only options emit no Android configuration, preserving its current
+MenuItem behavior. Partition and singleton validation applies on every platform.
+All configuration types have value equality and hashing, with ordered groups and
+null distinct from an empty group list. Native features require iOS 26+; Dart
+rejects older versions before transport with the setting, requirement and device
+version from the host context. Explicit IOSIconButtonStyle glass appearances
+use this same availability policy; absent appearances keep existing defaults.
+Absent numeric OS version fields (pre-v10 hosts) fail with a host-update diagnostic; resource identities are not parsed.
+See ADR-0038's approved
+keyed AppBar amendment; this does not admit standalone ButtonStyle on bar items
+or expand AppBar title, height or appearance semantics.
+
+
+### iOS sheet AppBar containment amendment — 23 October 2026
+
+The existing AppBar/Scaffold inventory against Flutter 3.47.2 remains unchanged:
+no constructor or property was added by this change. Under the owner-approved
+ADR-0037 amendment, the admitted title/actions now also attach to a sheet-owned
+UINavigationItem. UIKit supplies sheet chrome and aggregate safe areas; the
+existing zero-Dart-slot and explicit SafeArea/primary-scroll rules apply.
+This is native presentation behavior, not a claim of Flutter-painted geometry.
+Full-screen modal AppBar ownership remains not admitted. Android is unchanged.
+
+## PopScope — deferred navigation admission
+
+PopScope and WillPopScope are not currently implemented. Under ADR-0041's owner
+approval (2026-10-23), admitting PopScope or an equivalent onPopInvoked/canPop
+veto requires Android implied AppBar up, system back and predictive back to enter
+the same veto path. Up must never bypass a veto. Until that admission, implied up
+uses the existing guarded canPop/pop path. Admission tests must cover all three
+sources; this forward constraint does not claim current pop-veto compatibility.
+
+
+### ADR-0042 stage-1 large-title extension
+
+Complete AppBar 34-entry and Scaffold 28-entry classifications remain as above;
+no SliverAppBar/flexibleSpace widget surface is admitted. Verified pinned baseline:
+Flutter 3.47.2, d3b14c876900e553bc736ca19295fc09e3853e8e. AppBarTitleSize,
+IOSLargeTitleDisplayMode.always and AndroidAppBarStyle/AndroidCollapsingSize are
+intentional experimental Natively extensions, not Flutter constructors.
+
+Standard preserves existing behavior. Medium/large share UIKit's large-title
+appearance and native scroll collapse; Android uses static MDC 1.13 medium/large
+112/152 dp slots in Dart layout. Android's `collapsingSize` selects presentation
+only in stage 1; it does not enable collapse. Explicit toolbarHeight conflicts
+with expanded modes. Platform tuning is value-equal, validated everywhere, and a
+valid foreign-platform configuration is a documented no-op. Contradictory tuning
+throws. Automatic is omitted; inline and Android collapse remain deferred.
+
+[ADR-0042](adr/0042-native-appbar-large-titles.md) records the audit, ownership and
+[executed acceptance](tasks/stage_3_appbar_evidence/large_titles_stage1_2026-10-23/README.md).

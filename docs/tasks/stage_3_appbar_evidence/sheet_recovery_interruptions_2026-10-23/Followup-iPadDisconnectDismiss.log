@@ -1,0 +1,49 @@
+Filtered per-attempt evidence: probe observations and XCTest disposition only. Build chatter omitted.
+Test Case '-[RunnerTests.RunnerTests testFollowDisconnectDismiss]' started.
+FOLLOW 157729.80478929167 event=2 tags=[2]
+FOLLOW 157729.81001016666 event=2 tags=[2, 2]
+FOLLOW 157729.81033845834 event=3 tags=[2, 2, 3]
+FOLLOW 157729.81039633334 event=4 tags=[2, 2, 3, 4]
+FOLLOW 157729.81457333334 event=5 tags=[2, 2, 3, 4, 5]
+FOLLOW 157729.84406733335 event=2 tags=[2]
+FOLLOW 157729.847381625 event=2 tags=[2, 2]
+FOLLOW 157729.8475736667 event=3 tags=[2, 2, 3]
+FOLLOW 157730.35668925 event=4 tags=[2, 2, 3, 4]
+FOLLOW 157730.36513345834 event=5 tags=[2, 2, 3, 4, 5]
+FOLLOW 157730.36936770834 event=2 tags=[2, 2, 3, 4, 5, 2]
+FOLLOW start=DisconnectDismiss os=27.0 scene=22579078-464B-4589-BE95-773BEEEF619D page=ObjectIdentifier(0x0000000105aa2400) original=ObjectIdentifier(0x0000000105aa3000) multiple=true
+FOLLOW masks parent=30 nav=30 page=30 sheet=30 content=30 app=30 priorRoot=30
+FOLLOW 157730.606651125 event=2 tags=[2]
+FOLLOW 157730.60671895836 event closed=false faulted=false restoring=false phase=0 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=ObjectIdentifier(0x000000011795c600) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW 157730.609023 event=2 tags=[2, 2]
+FOLLOW 157730.6090590417 event closed=false faulted=false restoring=false phase=0 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=ObjectIdentifier(0x000000011795c600) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW 157730.6091015417 dismiss before closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=ObjectIdentifier(0x000000011795c600) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW dismiss before coordinator=ObjectIdentifier(0x0000000117931a40) from=ObjectIdentifier(0x0000000105ab0000) to=ObjectIdentifier(0x000000011795c600) animated=true interactive=false
+FOLLOW dismiss before registered=true
+FOLLOW 157730.60915920834 dismiss return closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=ObjectIdentifier(0x000000011795c600) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW dismiss return coordinator=ObjectIdentifier(0x0000000117931a40) from=ObjectIdentifier(0x0000000105ab0000) to=ObjectIdentifier(0x000000011795c600) animated=true interactive=false
+FOLLOW dismiss return registered=true
+FOLLOW 157730.61272354168 request DisconnectDismiss closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=ObjectIdentifier(0x000000011795c600) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW 157730.68149675 notification=UISceneWillDeactivateNotification owning=true connected=true
+FOLLOW 157730.6815580417 notification closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=ObjectIdentifier(0x000000011795c600) scene=0 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW 157731.112815875 dismiss before coordinatorDone=ObjectIdentifier(0x0000000117931a40) cancelled=false
+FOLLOW 157731.11287095834 coordinator callback closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=ObjectIdentifier(0x000000011795c600) scene=1 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW 157731.11318062502 dismiss return coordinatorDone=ObjectIdentifier(0x0000000117931a40) cancelled=false
+FOLLOW 157731.11320320834 coordinator callback closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=ObjectIdentifier(0x000000011795c600) scene=1 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=true,detached=false
+FOLLOW 157731.32070225 dismiss completion closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=nil scene=1 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=false,detached=true
+FOLLOW 157731.32079637502 present before closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=nil scene=1 routes=1:window=true,detached=false;2:window=false,detached=true;3:window=false,detached=true
+FOLLOW present before coordinator=nil
+FOLLOW 157731.32123545834 present return closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=ObjectIdentifier(0x0000000105aa3000) scene=1 routes=1:window=true,detached=false;2:window=false,detached=false;3:window=false,detached=true
+FOLLOW present return coordinator=ObjectIdentifier(0x0000000117932d40) from=ObjectIdentifier(0x0000000105ab0000) to=ObjectIdentifier(0x0000000105aa3000) animated=false interactive=false
+FOLLOW present return registered=true
+FOLLOW 157731.53978879168 present completion closed=false faulted=false restoring=true phase=0 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=ObjectIdentifier(0x0000000105aa3000) scene=1 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW 157731.53989779166 event=4 tags=[2, 2, 4]
+FOLLOW 157731.53991558333 event closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=ObjectIdentifier(0x0000000105aa3000) scene=1 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW 157731.53994454167 present return coordinatorDone=ObjectIdentifier(0x0000000117932d40) cancelled=false
+FOLLOW 157731.53995579167 coordinator callback closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=ObjectIdentifier(0x0000000105aa3000) scene=1 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW 157731.55396633333 notification=UIApplicationDidEnterBackgroundNotification owning=false connected=true
+FOLLOW 157731.55538075 notification closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=ObjectIdentifier(0x0000000105aa3000) scene=2 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+FOLLOW 157731.56808520833 notification=UISceneDidDisconnectNotification owning=true connected=false
+FOLLOW 157731.56815679168 notification closed=false faulted=false restoring=false phase=2 tx=5 pages=["ObjectIdentifier(0x0000000105aa2400)"] overlay=ObjectIdentifier(0x0000000105aa3000) scene=-1 routes=1:window=true,detached=false;2:window=true,detached=false;3:window=false,detached=true
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+** TEST EXECUTE FAILED **

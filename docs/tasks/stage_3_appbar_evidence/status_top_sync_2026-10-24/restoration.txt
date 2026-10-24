@@ -1,0 +1,5 @@
+Restoration check: SHA-256 compared with pre-probe backups (including approved production implementation).
+native/ios/Sources/NativelyIos/NativelyIosHost.swift 5ab9cee6b54e34564f8369e0422d0859178c524543b6e984787208f697b4f2c2 MATCH
+examples/counter/lib/icon_button.dart 2dd5055dcdee1db15abcc123a3aefdd63e6b055f74f85ae15ab9f37164aaea0d MATCH
+tool/ios_navigation_control/AppDelegate.swift e30e482f69e1c99b7b98f17076cdc8854458a5bef223a29253978c590c8f295c MATCH
+tool/ios_navigation_control/ControlTests.swift f5802e3201fc03ec5b2de46eab8e033b264721e141a2e151b9eda4fd9fcdff09 MATCH

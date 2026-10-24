@@ -431,7 +431,11 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   void updateMeasurementContext(ConfiguredButtonMeasurementContext? context) {
     context?.validate();
     if (_measurementContext == context) return;
+    final platformChanged = _measurementContext?.platform != context?.platform;
     _measurementContext = context;
+    if (platformChanged) {
+      invalidateNativelyPrimaryScrolls(this, allRoutes: true);
+    }
     final leasedIds = _leasedNativeIds();
     for (final element in _controls.values) {
       if (element is NativeControlElement &&
@@ -459,6 +463,24 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     } else {
       onWorkScheduled?.call();
     }
+  }
+
+  NativeHostElement? nativeControl(NativeNodeId id) => _controls[id];
+
+  bool get hasRangeBlockingPublication =>
+      _pendingMutations.isNotEmpty ||
+      _stagedMutations.isNotEmpty ||
+      _pendingPublications.isNotEmpty ||
+      _openPublications.isNotEmpty;
+
+  bool rangeWorkIsConfinedTo(Element scope) {
+    if (_full || hasRangeBlockingPublication) return false;
+    return {
+      ..._observedProperties.keys,
+      ..._frames,
+      ..._properties,
+      ..._events,
+    }.every((id) => _controls[id]?.isActiveDescendantOf(scope) == true);
   }
 
   NativeChangeSet get changeSet => _lastChanges;
@@ -681,10 +703,14 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     }
   }
 
+  // Layout-only hosts (an unclipped Stack) have no native node; both
+  // traversals look through them, as materialisation does.
   List<NativeNodeId> _immediateNativeRoots(Element branch) {
     final roots = <NativeNodeId>[];
     void visit(Element element) {
-      if (element is NativeHostElement && !element.isPresentationRoot) {
+      if (element is NativeHostElement &&
+          element.isNativeContainer &&
+          !element.isPresentationRoot) {
         roots.add(element.nativeId);
         return;
       }
@@ -699,7 +725,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     if (branch == null) return const {};
     final ids = <NativeNodeId>{};
     void visit(Element element) {
-      if (element is NativeHostElement) ids.add(element.nativeId);
+      if (element is NativeHostElement && element.isNativeContainer) {
+        ids.add(element.nativeId);
+      }
       element.visitChildren(visit);
     }
 
@@ -2411,7 +2439,6 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   @override
   void markNativeStructureChanged() {
     _full = true;
-    invalidateNativelyPrimaryScrolls(this);
   }
 
   void _collectNativeFrameIds(Element element) {

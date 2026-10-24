@@ -1,0 +1,31 @@
+# Excerpt: test outcomes and gesture/idle timing only.
+Test Case '-[ControlTests.ControlTests testSyncNativelyFarProbe]' started.
+    t =     0.75s         Wait for com.natively.example.counter to idle
+    t =     7.21s Swipe up ScrollView (First Match)
+    t =     7.21s     Wait for com.natively.example.counter to idle
+    t =     7.28s     Synthesize event
+    t =     7.57s     Wait for com.natively.example.counter to idle
+    t =     7.90s Swipe up ScrollView at {{0.0, 0.0}, {440.0, 956.0}}
+    t =     7.90s     Wait for com.natively.example.counter to idle
+    t =     7.96s     Synthesize event
+    t =     8.25s     Wait for com.natively.example.counter to idle
+    t =    11.34s Swipe up ScrollView at {{0.0, 0.0}, {440.0, 956.0}}
+    t =    11.34s     Wait for com.natively.example.counter to idle
+    t =    11.40s     Synthesize event
+    t =    11.68s     Wait for com.natively.example.counter to idle
+    t =    14.77s Swipe up ScrollView at {{0.0, 0.0}, {440.0, 956.0}}
+    t =    14.77s     Wait for com.natively.example.counter to idle
+    t =    14.83s     Synthesize event
+    t =    15.12s     Wait for com.natively.example.counter to idle
+    t =    18.20s Swipe up ScrollView at {{0.0, 0.0}, {440.0, 956.0}}
+    t =    18.20s     Wait for com.natively.example.counter to idle
+    t =    18.70s     Synthesize event
+    t =    18.99s     Wait for com.natively.example.counter to idle
+    t =    22.08s     Wait for com.natively.example.counter to idle
+    t =    22.14s     Synthesize event
+    t =    22.50s     Wait for com.natively.example.counter to idle
+Test Case '-[ControlTests.ControlTests testSyncNativelyFarProbe]' passed (25.095 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.095 (25.096) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.095 (25.096) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.095 (25.097) seconds
+** TEST SUCCEEDED **

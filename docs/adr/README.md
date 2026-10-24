@@ -71,7 +71,18 @@ If a decision needs to change:
 - ADR-0033: [Defer physical iOS Universal Link association proof](0033-deferred-physical-ios-universal-link-association.md) (accepted by explicit project-owner approval 2026-10-08; amends only ADR-0032's Phase 14E acceptance timing)
 - ADR-0034: [Configuration-only navigation transactions](0034-configuration-only-navigation-transactions.md) (accepted by explicit project-owner ADR/ABI approval 2026-10-08)
 - ADR-0037: [Lifecycle-preserving button-content projection and synchronous native fitting](0037-button-content-projection-and-native-fitting.md) (A–F and narrow UIKit fitting amendment accepted; first direct-plain-Text slice passes G1–G7. H1 styled-text v4 and H2 ordinary component wrappers accepted, H3 styling/interactions approved 2026-10-11; both expanded native flows pass after the approved coupled-removal correction, with later native appearance, quick-tap and text-scale checks recorded separately. H4 resource/v5, composed-content and remaining public semantics Proposed/unapproved; full TextButton production readiness is not claimed.)
+- ADR-0038: [Explicit adaptive icons (Material on Android, SF Symbols on iOS)](0038-adaptive-native-icons.md) (Accepted for implementation, revision 4, 2026-10-21: explicit `Icon.adaptive` pairing, independent selections, symbol weight and per-icon fixed-symbol direction; iOS icons are SF Symbols only, and every font-backed icon is rejected there; native symbol sizing approved as an intentional deviation. Implemented as experimental. Open: directional symbols verified on iOS 27.0 only; standalone-leaf clipping when symbol ink exceeds the square; catalogue expansion. Revision 1's automatic mapping is superseded and removed.)
+
+- ADR-0039: [Reproducible wireless-debugger toolchain correction](0039-wireless-debugger-runtime-correction.md) (Accepted by owner 2026-10-23; specific CoreDevice tunnel binding and matching discovery, with authentication and origin checks unchanged.)
 
 ## Proposed decisions awaiting review
 
+- ADR-0040: [iOS sheet navigation containment and recovery](0040-sheet-navigation-containment-and-recovery.md) (Accepted, owner 2026-10-23: per-sheet UIKit containment mapping; recovery liveness gate closed under option 2 for the tested iOS 27.0 scope, with recovery liveness on iOS 16–26 recorded as an unverified, accepted exception.)
+
 None for Phase 14E.
+
+- ADR-0041: [AppBar leading and native up navigation](0041-appbar-leading-and-native-up-navigation.md) (Accepted, owner 2026-10-23: one hosted leading IconButton, UIKit back replacement, Android native up through Dart; future pop veto must also govern implied up. Implementation follows the hidesBackButton probe.)
+
+- ADR-0042: [Native AppBar large titles — staged Android mapping](0042-native-appbar-large-titles.md) (Accepted for stage 1, owner 2026-10-23: UIKit large titles and static expanded Android medium/large bars within Dart layout, verified on iOS 26.4/27.0 and Pixel_9_Pro_Fold. Android collapsing ownership and nested scrolling are deferred to separately approved stage 2.)
+
+- ADR-0043: [Synchronous lazy-layout preparation](0043-synchronous-lazy-layout-preparation.md) (Accepted for status-bar scroll-to-top only, owner 2026-10-24. Optional v1 request/result boundary implemented; general synchronous touch preparation and release performance gates remain deferred.)

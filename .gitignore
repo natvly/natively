@@ -196,3 +196,5 @@ benchmark-results/
 # - Gradle wrapper files
 # - CMakeLists.txt / native build scripts
 # -----------------------------------------------------------------------------
+
+examples/navigation

@@ -1,0 +1,9 @@
+Excerpt: RANGE_TOP / RANGE_WRITE lines only; these attempts did not establish a progressing animation followed by a touch.
+right-interrupt27-native.log
+2026-10-24 10:18:30.558 Df Runner[52463:bf76d5] (Foundation) RANGE_WRITE status=0 offset=0.000000
+2026-10-24 10:18:30.679 Df Runner[52463:bf76d5] (Foundation) RANGE_WRITE status=0 offset=10699181.000000
+2026-10-24 10:18:40.219 Df Runner[52463:bf76d5] (Foundation) RANGE_TOP_BEGIN physical=10699235.000000 logical=500000.000000
+2026-10-24 10:18:40.228 Df Runner[52463:bf76d5] (Foundation) RANGE_TOP_END physical=10699235.000000 logical=500000.000000
+right-interrupt264-native.log
+2026-10-24 10:18:27.212 Df Runner[52451:bf7645] (Foundation) RANGE_WRITE status=0 offset=0.000000
+2026-10-24 10:18:27.347 Df Runner[52451:bf7645] (Foundation) RANGE_WRITE status=0 offset=10699192.000000

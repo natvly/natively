@@ -1,0 +1,33 @@
+import 'package:natively/natively.dart';
+
+void main() => runApp(NativeApp.router(router: Router(
+  defaultLocation: '/',
+  routes: [NativeRoute(path: '/', builder: (_, _) => const ButtonProbe())],
+)));
+
+class ButtonProbe extends StatefulWidget {
+  const ButtonProbe({super.key});
+
+  @override
+  State<ButtonProbe> createState() => ButtonProbeState();
+}
+
+class ButtonProbeState extends State<ButtonProbe> {
+  int taps = 0;
+
+  void pressed() => setState(() => taps++);
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Advertised ABI buttons'), actions: [
+      IconButton(onPressed: pressed, tooltip: 'Bar action',
+        icon: const Icon.adaptive(material: Icons.add, sfSymbol: SFSymbols.plus)),
+    ]),
+    body: Center(child: Column(mainAxisSize: MainAxisSize.min, spacing: 20, children: [
+      Text('Taps: $taps'),
+      TextButton(onPressed: pressed, child: const Text('TextButton works')),
+      IconButton(onPressed: pressed, tooltip: 'IconButton works',
+        icon: const Icon.adaptive(material: Icons.save, sfSymbol: SFSymbols.squareAndArrowDown)),
+    ])),
+  );
+}

@@ -99,6 +99,70 @@ flutter:
     expect(ios.readAsStringSync(), original);
   });
 
+  test('iOS omits only Natively\'s Material icon font (ADR-0038)', () {
+    final project = createProject("""
+name: font_app
+flutter:
+  fonts:
+    - family: AppIcons
+      fonts:
+        - asset: fonts/app.otf
+""");
+    final fontBytes = [0x4f, 0x54, 0x54, 0x4f, 0, 0, 0, 0, 0, 0, 0, 0];
+    File('${project.path}/fonts/app.otf')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(fontBytes);
+    final widgets = Directory('${tempDir.path}/natively_widgets')..createSync();
+    File('${widgets.path}/pubspec.yaml').writeAsStringSync("""
+name: natively_widgets
+flutter:
+  fonts:
+    - family: MaterialIcons
+      fonts:
+        - asset: assets/MaterialIcons-Regular.otf
+    - family: WidgetText
+      fonts:
+        - asset: assets/text.otf
+""");
+    for (final name in ['MaterialIcons-Regular.otf', 'text.otf']) {
+      File('${widgets.path}/assets/$name')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(fontBytes);
+    }
+    File('${project.path}/.dart_tool/package_config.json')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(
+        jsonEncode({
+          'configVersion': 2,
+          'packages': [
+            {'name': 'natively_widgets', 'rootUri': widgets.uri.toString()},
+          ],
+        }),
+      );
+
+    syncNativelyAssets(project);
+    final androidRoot =
+        '${project.path}/android/app/src/main/assets/natively_assets';
+    final iosRoot = '${project.path}/ios/Runner/NativelyAssets';
+    List<String> families(String root) => [
+      for (final face
+          in (jsonDecode(File('$root/font_manifest.json').readAsStringSync())
+                  as Map)['fonts']
+              as List)
+        (face as Map)['family'] as String,
+    ];
+    expect(families(androidRoot), ['AppIcons', 'MaterialIcons', 'WidgetText']);
+    expect(families(iosRoot), ['AppIcons', 'WidgetText']);
+    const icons = 'packages/natively_widgets/assets/MaterialIcons-Regular.otf';
+    expect(File('$androidRoot/$icons').existsSync(), isTrue);
+    expect(File('$iosRoot/$icons').existsSync(), isFalse);
+    expect(
+      File('$iosRoot/packages/natively_widgets/assets/text.otf').existsSync(),
+      isTrue,
+    );
+    expect(File('$iosRoot/fonts/app.otf').existsSync(), isTrue);
+  });
+
   test('duplicate font selectors fail before replacing managed evidence', () {
     final project = createProject("""
 name: duplicate_fonts

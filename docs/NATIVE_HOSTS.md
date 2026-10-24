@@ -290,10 +290,22 @@ behavior. Runtime evidence covers iOS 26.4 and 27.0, not older versions.
 
 Android retains one Toolbar and its MenuItems inside a native AppBar leaf.
 Expanded mode wraps it in MDC 1.13's medium/large CollapsingToolbarLayout style,
-with MDC's compact 64 dp action row. Dart supplies the complete fixed 112/152 dp
-slot. Body scroll never collapses it. Standard mode removes the expanded wrapper
-and uses the existing Toolbar behavior. No CoordinatorLayout or nested-scroll
-body ownership is admitted.
+with MDC's compact 64 dp action row pinned. Standalone, Dart supplies the complete
+fixed 112/152 dp slot and body scroll never collapses it. Standard mode removes the
+expanded wrapper and uses the existing Toolbar behavior.
+
+ADR-0042 stage 2 (amendment C): a Scaffold with a medium/large AppBar emits an
+`AppBarEnvelope` container (CoordinatorLayout) as ordinary route content, so route
+fragments and publication are unchanged. The envelope moves the AppBar's
+CollapsingToolbarLayout and Toolbar into its own AppBarLayout (identity retained;
+removal returns them) and gives the body ScrollingViewBehavior with Dart's size.
+The AppBarLayout does not consume insets. After each layout the envelope compares
+Dart's body height with MDC's allocation (envelope minus collapsed bar) and emits
+`__natively_diagnostic__` on a difference above one pixel. `NativelyScrollView`
+implements `NestedScrollingChild3`; nested scrolling is enabled only by
+`contentScrollView`, which Dart sets on the envelope body's primary scroll view.
+Flings offer pre-fling and fling to the touch-phase parent before sharing the
+remainder as non-touch scroll.
 
 ### Active iOS scroll mapping (2026-10-24)
 

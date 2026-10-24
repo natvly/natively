@@ -727,6 +727,26 @@ are render-only inputs, independently checked not to alter fitting. Explicit
 glass appearances fail below iOS 26; omitted appearance retains the existing
 version-adaptive constructor behavior. AppBar's property subset is unchanged.
 
+### Android AppBar envelope (ADR-0042 stage 2, 24 October 2026)
+
+The existing mutation vocabulary adds, on Android only:
+- View type `AppBarEnvelope`: a container admitting exactly one `AppBar` child and
+  one body child; a third child or a second child of the same kind is
+  `INVALID_PARENT`. The AppBar child has native-owned geometry and receives no
+  `SET_FRAME`. A body `SET_FRAME` applies its width and height; MDC owns its
+  position.
+- `appBarTopInset` on `AppBarEnvelope`: a finite, non-negative double in
+  logical pixels, or null for 0. The envelope fills the area behind the status
+  bar; the host dispatches the inset to MDC as a status-bar window inset, so
+  the bar's surface covers it, its content stays below it, and it never
+  scrolls away. The window's own insets do not reach the envelope.
+  Any other value is `INVALID_PROPERTY_TYPE`.
+- `contentScrollView` on `UIScrollView`/`ScrollView`: bool; true enables Android
+  nested scrolling; false or null disables it.
+
+None changes the batch format, the measurement ABI or any version number. Dart
+emits them only on Android, from a Scaffold with a medium/large AppBar.
+
 ### iOS AppBar group properties (ADR-0038, 23 October 2026)
 
 The existing SET_PROPERTY scalar vocabulary adds:

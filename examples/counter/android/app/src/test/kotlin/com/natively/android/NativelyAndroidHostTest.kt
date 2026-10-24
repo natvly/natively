@@ -1519,6 +1519,107 @@ class NativelyAndroidHostTest {
         assertTrue(diagnostics.toString(), diagnostics.isEmpty())
     }
 
+    /** MDC's collapsed-title anchors: plain Views it adds to the Toolbar. */
+    private fun titleAnchors(toolbar: androidx.appcompat.widget.Toolbar) =
+        (0 until toolbar.childCount).count { toolbar.getChildAt(it).javaClass == View::class.java }
+
+    /** The toolbar's top inside the envelope's AppBarLayout, in pixels. */
+    private fun toolbarTop(envelope: NativelyAppBarEnvelope, toolbar: View): Int {
+        val rect = android.graphics.Rect()
+        toolbar.getDrawingRect(rect)
+        envelope.appBarLayout.offsetDescendantRectToMyCoords(toolbar, rect)
+        return rect.top
+    }
+
+    @Test
+    fun appBarTopInsetExtendsTheBarSurfaceBehindTheStatusBar() {
+        val envelope = mountEnvelope()
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(990L, "appBarTopInset", NativelyValue.DoubleValue(24.0))
+        ))))
+        val inset = kotlin.math.round(24 * host.density).toInt()
+        // Independent of Dart: MDC's published collapsed token plus the inset.
+        val compact = context.resources.getDimensionPixelSize(
+            com.google.android.material.R.dimen.m3_appbar_size_compact)
+        val expanded = context.resources.getDimensionPixelSize(
+            com.google.android.material.R.dimen.m3_appbar_size_large)
+        layOut(envelope)
+        val toolbar = (host.registry.getValue(980L) as NativelyAppBar).toolbar
+        assertEquals("The bar's content sits below the inset", inset, toolbarTop(envelope, toolbar))
+        assertEquals("The surface covers the inset", expanded + inset, envelope.appBarLayout.height)
+        assertEquals("The inset never scrolls away", expanded - compact, envelope.appBarLayout.totalScrollRange)
+        assertEquals(envelope.height - inset - compact, envelope.nativeBodyHeight)
+
+        assertEquals(1, titleAnchors(toolbar))
+        // A rebuilt medium layout receives the inset too.
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(980L, "appBarTitleSize", NativelyValue.IntValue(1L))
+        ))))
+        layOut(envelope)
+        assertEquals(inset, toolbarTop(envelope, toolbar))
+        assertEquals(envelope.height - inset - compact, envelope.nativeBodyHeight)
+        assertEquals("One collapsed-title anchor after medium/large", 1, titleAnchors(toolbar))
+
+        for (invalid in listOf(NativelyValue.DoubleValue(-1.0), NativelyValue.IntValue(24L))) {
+            assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, host.applyMutations(buildBatch(listOf(
+                NativelyCommand.SetProperty(990L, "appBarTopInset", invalid)
+            ))))
+        }
+        layOut(envelope)
+        assertEquals(inset, toolbarTop(envelope, toolbar))
+    }
+
+    @Test
+    fun appBarEnvelopeFollowsLiveNightModeAndKeepsIdentity() {
+        // Expected colours come from the fixed Material 3 Light/Dark themes.
+        fun material(style: Int, attribute: Int) = com.google.android.material.color.MaterialColors.getColor(
+            android.view.ContextThemeWrapper(context, style), attribute, 0)
+        val dark = com.google.android.material.R.style.Theme_Material3_Dark_NoActionBar
+        val light = com.google.android.material.R.style.Theme_Material3_Light_NoActionBar
+        val onSurface = com.google.android.material.R.attr.colorOnSurface
+        val surface = com.google.android.material.R.attr.colorSurface
+        org.robolectric.RuntimeEnvironment.setQualifiers("notnight")
+        rootContainer.layout(0, 0, 800, 1600)
+        host.rootView = rootContainer
+        val envelope = mountEnvelope()
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(990L, "appBarTopInset", NativelyValue.DoubleValue(24.0))
+        ))))
+        val bar = host.registry.getValue(980L) as NativelyAppBar
+        val toolbar = bar.toolbar
+        val item = host.nativeItem(982L)
+        fun surfaceColour() = (envelope.appBarLayout.background as
+            com.google.android.material.shape.MaterialShapeDrawable).fillColor!!.defaultColor
+        fun collapsing() = toolbar.parent as com.google.android.material.appbar.CollapsingToolbarLayout
+        assertEquals(material(light, surface), surfaceColour())
+        // MDC resolves the title colours from the layout's theme when it is created.
+        fun titleTheme() = com.google.android.material.color.MaterialColors.getColor(collapsing(), onSurface)
+        assertEquals(material(light, onSurface), titleTheme())
+        val lightLayout = collapsing()
+
+        org.robolectric.RuntimeEnvironment.setQualifiers("night")
+        host.updateEnvironment()
+        assertSame(toolbar, bar.toolbar)
+        assertSame(item, host.nativeItem(982L))
+        assertTrue(bar.isCollapsingMounted)
+        assertSame(envelope.appBarLayout, collapsing().parent)
+        layOut(envelope)
+        assertEquals("The fresh layout keeps the inset", kotlin.math.round(24 * host.density).toInt(),
+            toolbarTop(envelope, toolbar))
+        assertEquals("Documents", collapsing().title.toString())
+        assertEquals(material(dark, surface), surfaceColour())
+        assertFalse("A fresh layout resolves the dark colours", lightLayout === collapsing())
+        assertEquals("One collapsed-title anchor, from the current layout", 1, titleAnchors(toolbar))
+        assertEquals(material(dark, onSurface), titleTheme())
+        org.junit.Assert.assertNotEquals(material(light, surface), material(dark, surface))
+        layOut(envelope)
+        assertTrue(envelope.appBarLayout.totalScrollRange > 0)
+
+        org.robolectric.RuntimeEnvironment.setQualifiers("notnight")
+        host.reset()
+        host.rootView = null
+    }
+
     @Test
     fun appBarRejectsItemFramesAndInvalidFinalParentBeforeReorder() {
         val bar = mountAppBar()

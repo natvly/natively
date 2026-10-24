@@ -14,10 +14,12 @@ import android.view.ViewGroup
 import android.view.animation.Interpolator
 import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
+import android.widget.EdgeEffect
 import android.widget.OverScroller
 import androidx.core.view.NestedScrollingChild3
 import androidx.core.view.NestedScrollingChildHelper
 import androidx.core.view.ViewCompat
+import androidx.core.widget.EdgeEffectCompat
 import android.view.inputmethod.InputMethodManager
 import kotlin.math.abs
 import kotlin.math.max
@@ -207,6 +209,16 @@ class NativelyScrollView @JvmOverloads constructor(
     private val maxFlingVelocity = viewConfig.scaledMaximumFlingVelocity
     private var velocityTracker: VelocityTracker? = null
 
+    // ADR-0017: Android owns edge overscroll. EdgeEffect stretches the content on
+    // Android 12+ and glows on earlier versions. Start is top/left; end is
+    // bottom/right.
+    private val edgeStart = EdgeEffect(context)
+    private val edgeEnd = EdgeEffect(context)
+
+    /** How far each edge is pulled, as a fraction of the viewport. */
+    internal val edgePull: Pair<Float, Float>
+        get() = EdgeEffectCompat.getDistance(edgeStart) to EdgeEffectCompat.getDistance(edgeEnd)
+
     private var isBeingDragged = false
     private var isTouchTracking = false
     private var lastTouchX = 0f
@@ -281,6 +293,8 @@ class NativelyScrollView @JvmOverloads constructor(
         clipToPadding = true
         isVerticalScrollBarEnabled = false
         isHorizontalScrollBarEnabled = false
+        // ViewGroups skip draw() by default; the edge effects are drawn there.
+        setWillNotDraw(false)
         addView(contentContainer)
     }
 
@@ -810,6 +824,7 @@ class NativelyScrollView @JvmOverloads constructor(
                         isBeingDragged = true
                         dismissImeForDragIfNeeded()
                         lastTouchY = y
+                        lastNestedRawY = ev.rawY
                         parent?.requestDisallowInterceptTouchEvent(true)
                     }
                 } else {
@@ -851,6 +866,8 @@ class NativelyScrollView @JvmOverloads constructor(
         if (velocityTracker == null) {
             velocityTracker = VelocityTracker.obtain()
         }
+        // A new gesture measures only its own movement.
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) velocityTracker?.clear()
         velocityTracker?.addMovement(ev)
 
         when (ev.actionMasked) {
@@ -883,30 +900,42 @@ class NativelyScrollView @JvmOverloads constructor(
                 val y = ev.getY(pointerIndex)
 
                 if (!isBeingDragged) {
-                    val distance = if (scrollDirection == 0) {
-                        abs(y - gestureStartY)
-                    } else {
-                        abs(x - gestureStartX)
-                    }
-                    if (distance > touchSlop) {
+                    val travel = if (scrollDirection == 0) y - gestureStartY else x - gestureStartX
+                    if (abs(travel) > touchSlop) {
                         isBeingDragged = true
+                        // As Android's scrolling views do, content moves only by
+                        // the distance travelled past the touch slop.
+                        val slop = if (travel > 0) touchSlop else -touchSlop
+                        if (scrollDirection == 0) {
+                            lastNestedRawY = ev.rawY - (y - gestureStartY) + slop
+                            lastTouchY = gestureStartY + slop
+                        } else {
+                            lastTouchX = gestureStartX + slop
+                        }
                     }
                 }
-                if (isBeingDragged) dismissImeForDragIfNeeded()
 
-                if (nestsVertically) {
-                    val dy = (lastNestedRawY - ev.rawY).toInt()
-                    lastNestedRawY -= dy
-                    lastTouchY = y
-                    scrollNested(dy, ViewCompat.TYPE_TOUCH)
-                } else if (scrollDirection == 0) {
-                    val dy = (lastTouchY - y).toInt()
-                    lastTouchY = y
-                    scrollBy(0, dy)
-                } else {
-                    val dx = (lastTouchX - x).toInt()
-                    lastTouchX = x
-                    scrollBy(dx, 0)
+                if (isBeingDragged) {
+                    dismissImeForDragIfNeeded()
+                    // Whole pixels are applied; the remainder carries to the next
+                    // move so slow drags keep pace with the finger.
+                    if (nestsVertically) {
+                        val dy = (lastNestedRawY - ev.rawY).toInt()
+                        lastNestedRawY -= dy
+                        lastTouchY = y
+                        val edgeX = x / width.coerceAtLeast(1)
+                        pullEdge(scrollNested(releaseEdge(dy, edgeX), ViewCompat.TYPE_TOUCH), edgeX)
+                    } else if (scrollDirection == 0) {
+                        val dy = (lastTouchY - y).toInt()
+                        lastTouchY -= dy
+                        val edgeX = x / width.coerceAtLeast(1)
+                        pullEdge(scrollWithinContent(releaseEdge(dy, edgeX)), edgeX)
+                    } else {
+                        val dx = (lastTouchX - x).toInt()
+                        lastTouchX -= dx
+                        val edgeY = y / height.coerceAtLeast(1)
+                        pullEdge(scrollWithinContent(releaseEdge(dx, 1f - edgeY)), 1f - edgeY)
+                    }
                 }
             }
 
@@ -960,11 +989,13 @@ class NativelyScrollView @JvmOverloads constructor(
                 activePointerId = MotionEvent.INVALID_POINTER_ID
                 velocityTracker?.recycle()
                 velocityTracker = null
+                releaseEdges()
                 if (!flingStarted) finishDeferredKeyboardWork()
             }
 
             MotionEvent.ACTION_CANCEL -> {
                 if (nestsVertically) nestedScroll.stopNestedScroll(ViewCompat.TYPE_TOUCH)
+                releaseEdges()
                 isTouchTracking = false
                 isBeingDragged = false
                 activePointerId = MotionEvent.INVALID_POINTER_ID
@@ -1059,9 +1090,9 @@ class NativelyScrollView @JvmOverloads constructor(
         if (dispatchNestedPreScroll(0, dy, nestedConsumed, null, type)) {
             dy -= nestedConsumed[1]
         }
-        val old = scrollY
-        scrollBy(0, dy)
-        val used = scrollY - old
+        // Measured against the content ends: a prepared-window hold in scrollTo
+        // is not unconsumed scroll and must not reach the parent bar.
+        val used = dy - scrollWithinContent(dy)
         nestedConsumed.fill(0)
         dispatchNestedScroll(0, used, 0, dy - used, null, type, nestedConsumed)
         return dy - used - nestedConsumed[1]
@@ -1075,6 +1106,96 @@ class NativelyScrollView @JvmOverloads constructor(
         }
     }
 
+    /** Scrolls by [delta] on the active axis; returns the part beyond the content ends. */
+    private fun scrollWithinContent(delta: Int): Int {
+        val vertical = scrollDirection == 0
+        val current = if (vertical) scrollY else scrollX
+        val end = if (vertical) maxScrollY else maxScrollX
+        val target = (current + delta).coerceIn(0, end)
+        if (vertical) scrollBy(0, target - current) else scrollBy(target - current, 0)
+        return current + delta - target
+    }
+
+    private val canOverscroll: Boolean
+        get() = overScrollMode == OVER_SCROLL_ALWAYS ||
+            overScrollMode == OVER_SCROLL_IF_CONTENT_SCROLLS &&
+            (if (scrollDirection == 0) maxScrollY else maxScrollX) > 0
+
+    private val edgeExtent: Float
+        get() = (if (scrollDirection == 0) height else width).toFloat()
+
+    /** Movement away from a stretched edge first relaxes it; returns the delta left. */
+    private fun releaseEdge(delta: Int, displacement: Float): Int {
+        val extent = edgeExtent
+        if (extent <= 0f || delta == 0) return delta
+        val edge = when {
+            delta > 0 && EdgeEffectCompat.getDistance(edgeStart) != 0f -> edgeStart
+            delta < 0 && EdgeEffectCompat.getDistance(edgeEnd) != 0f -> edgeEnd
+            else -> return delta
+        }
+        val pull = if (edge === edgeStart) -delta / extent else delta / extent
+        val released = EdgeEffectCompat.onPullDistance(edge, pull, displacement) * extent
+        postInvalidateOnAnimation()
+        return delta - (if (edge === edgeStart) -released else released).roundToInt()
+    }
+
+    /** Scroll beyond the content ends pulls the edge. */
+    private fun pullEdge(beyond: Int, displacement: Float) {
+        val extent = edgeExtent
+        if (beyond == 0 || extent <= 0f || !canOverscroll) return
+        if (beyond < 0) {
+            EdgeEffectCompat.onPullDistance(edgeStart, -beyond / extent, displacement)
+        } else {
+            EdgeEffectCompat.onPullDistance(edgeEnd, beyond / extent, 1f - displacement)
+        }
+        postInvalidateOnAnimation()
+    }
+
+    private fun releaseEdges() {
+        edgeStart.onRelease()
+        edgeEnd.onRelease()
+        postInvalidateOnAnimation()
+    }
+
+    private fun absorbAtEdge(atStart: Boolean, velocity: Float) {
+        if (!canOverscroll) return
+        (if (atStart) edgeStart else edgeEnd).onAbsorb(abs(velocity).toInt())
+        postInvalidateOnAnimation()
+    }
+
+    override fun draw(canvas: Canvas) {
+        super.draw(canvas)
+        val vertical = scrollDirection == 0
+        var animating = false
+        if (!edgeStart.isFinished) {
+            val save = canvas.save()
+            if (vertical) {
+                canvas.translate(scrollX.toFloat(), scrollY.toFloat())
+                edgeStart.setSize(width, height)
+            } else {
+                canvas.translate(scrollX.toFloat(), (scrollY + height).toFloat())
+                canvas.rotate(270f)
+                edgeStart.setSize(height, width)
+            }
+            animating = edgeStart.draw(canvas)
+            canvas.restoreToCount(save)
+        }
+        if (!edgeEnd.isFinished) {
+            val save = canvas.save()
+            canvas.translate((scrollX + width).toFloat(), (scrollY + if (vertical) height else 0).toFloat())
+            if (vertical) {
+                canvas.rotate(180f)
+                edgeEnd.setSize(width, height)
+            } else {
+                canvas.rotate(90f)
+                edgeEnd.setSize(height, width)
+            }
+            animating = edgeEnd.draw(canvas) || animating
+            canvas.restoreToCount(save)
+        }
+        if (animating) postInvalidateOnAnimation()
+    }
+
     override fun computeScroll() {
         if (nestedFling) {
             if (scroller.computeScrollOffset()) {
@@ -1082,7 +1203,13 @@ class NativelyScrollView @JvmOverloads constructor(
                 val dy = y - lastNestedFlingY
                 lastNestedFlingY = y
                 // Both owners exhausted: the fling has nowhere left to go.
-                if (dy != 0 && scrollNested(dy, ViewCompat.TYPE_NON_TOUCH) != 0) scroller.abortAnimation()
+                if (dy != 0) {
+                    val left = scrollNested(dy, ViewCompat.TYPE_NON_TOUCH)
+                    if (left != 0) {
+                        absorbAtEdge(left < 0, scroller.currVelocity)
+                        scroller.abortAnimation()
+                    }
+                }
                 postInvalidateOnAnimation()
             } else {
                 nestedScroll.stopNestedScroll(ViewCompat.TYPE_NON_TOUCH)
@@ -1099,6 +1226,14 @@ class NativelyScrollView @JvmOverloads constructor(
             if (oldX != x || oldY != y) {
                 scrollTo(x, y)
             }
+            // OverScroller stops at the content ends; the edge takes what remains.
+            val end = if (scrollDirection == 0) maxScrollY else maxScrollX
+            val position = if (scrollDirection == 0) y else x
+            val previous = if (scrollDirection == 0) oldY else oldX
+            if (position != previous && (position <= 0 || position >= end)) {
+                absorbAtEdge(position <= 0, scroller.currVelocity)
+                scroller.abortAnimation()
+            }
             postInvalidateOnAnimation()
         } else if (!isBeingDragged) {
             finishDeferredKeyboardWork()
@@ -1107,6 +1242,8 @@ class NativelyScrollView @JvmOverloads constructor(
 
     fun cleanup() {
         stopNestedScrolling()
+        edgeStart.finish()
+        edgeEnd.finish()
         cancelActiveAnimation(interruptedByUser = false)
         if (!scroller.isFinished) {
             scroller.abortAnimation()

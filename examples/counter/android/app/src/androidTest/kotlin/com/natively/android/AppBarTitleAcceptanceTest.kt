@@ -13,7 +13,7 @@ import org.junit.Test
 
 /** Real Dart fixture, JNI mutations and native input. */
 class AppBarTitleAcceptanceTest {
-    @Test fun staticTitles() {
+    @Test fun titleCallbacksDirectionAndImpliedUp() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.startActivitySync(Intent(instrumentation.targetContext, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -28,7 +28,15 @@ class AppBarTitleAcceptanceTest {
             while (!main(condition) && SystemClock.uptimeMillis() < end) SystemClock.sleep(50)
             assertTrue(message, main(condition))
         }
-        fun bar() = host.registry.values.filterIsInstance<NativelyAppBar>().last { it.isShown }
+        // A medium/large bar is mounted in its collapsing envelope (ADR-0042 stage 2);
+        // its own wrapper is then detached while its Toolbar is shown.
+        fun bar() = host.registry.values.filterIsInstance<NativelyAppBar>()
+            .last { it.isShown || (it.isCollapsingMounted && it.toolbar.isShown) }
+        // MDC grows the collapsing layout by the status-bar inset it covers.
+        fun expandedHeight() = (bar().toolbar.parent as View).let { layout ->
+            layout.height - (androidx.core.view.ViewCompat.getRootWindowInsets(layout)
+                ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars())?.top ?: 0)
+        }
         fun button(text: String) = host.registry.values.filterIsInstance<Button>().last { it.isShown && it.text.toString() == text }
         fun tap(getView: () -> View) {
             await("Navigation settled before touch") { host.pageNavigators.values.all { it.isIdle } }
@@ -42,12 +50,12 @@ class AppBarTitleAcceptanceTest {
         }
         fun navigation(): View = bar().toolbar.let { toolbar -> (0 until toolbar.childCount).map { toolbar.getChildAt(it) }
             .filterIsInstance<android.widget.ImageButton>().single { it.drawable === toolbar.navigationIcon } }
-        await("Medium page attached") { host.registry.values.filterIsInstance<NativelyAppBar>().any { it.isShown && it.toolbar.title.toString()=="Documents" } }
+        await("Medium page attached") { host.registry.values.filterIsInstance<NativelyAppBar>().any { it.isCollapsingMounted && it.toolbar.isShown && it.toolbar.title.toString()=="Documents" } }
         val original=main { bar() };val toolbar=original.toolbar
         val density=main { original.resources.displayMetrics.density }
         for ((size,height) in listOf("medium" to 112,"large" to 152)) {
             if(size=="large") tap { button("Toggle title size") }
-            await("Fixed expanded $size slot") { kotlin.math.abs(bar().height/density-height)<1 }
+            await("MDC expanded $size height") { kotlin.math.abs(expandedHeight()/density-height)<1 }
             assertSame(toolbar,main { bar().toolbar })
             tap { navigation() }
             val action=main { toolbar.menu.getItem(0).title.toString() }
@@ -60,11 +68,8 @@ class AppBarTitleAcceptanceTest {
             await("Native callbacks") { host.registry.values.filterIsInstance<TextView>().any { it.text.toString()=="Title callbacks: ${if(size=="medium") 1 else 2} / ${if(size=="medium") 1 else 2}" } }
             tap { button("Toggle title direction") }
             await("RTL changed") { bar().layoutDirection == if(size=="medium") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR }
-            val scroll=main { host.registry.values.filterIsInstance<NativelyScrollView>().first { it.isShown } }
-            main { scroll.scrollTo(0,300) };instrumentation.waitForIdleSync()
-            assertEquals(height.toFloat(),main { bar().height/density },1f)
-            main { scroll.scrollTo(0,0) };instrumentation.waitForIdleSync()
-            android.util.Log.i("NativelyTitle","STATIC_TITLE $size height=${main { bar().height/density }} toolbarRetained=true callbacks=true")
+            // Collapse under real touch is covered by AppBarCollapseAcceptanceTest.
+            android.util.Log.i("NativelyTitle","TITLE $size expanded=${main { expandedHeight()/density }} toolbarRetained=true callbacks=true")
         }
         tap { button("Open standard") }
         await("Standard route up arrow") { bar().toolbar.title.toString()=="Standard title" && bar().toolbar.navigationIcon!=null && host.pageNavigators.values.all { it.isIdle } }

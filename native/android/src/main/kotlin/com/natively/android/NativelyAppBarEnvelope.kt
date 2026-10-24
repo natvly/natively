@@ -3,7 +3,11 @@ package com.natively.android
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.appbar.AppBarLayout
 import kotlin.math.abs
 
@@ -21,10 +25,38 @@ import kotlin.math.abs
  * silently corrected.
  */
 internal class NativelyAppBarEnvelope(context: Context) : CoordinatorLayout(context) {
-    val appBarLayout: AppBarLayout = AppBarLayout(context).apply {
-        // Scaffold keeps top safe-area handling; the bar must not add insets.
-        fitsSystemWindows = false
+    /** The theme the AppBarLayout is created under; see [refreshTheme]. */
+    private var themeContext: Context = context
+
+    var appBarLayout: AppBarLayout = makeAppBarLayout()
+        private set
+
+    /**
+     * The top safe-area inset in pixels. The bar's surface extends behind the
+     * status bar, as Material app bars do. MDC keeps the inset out of the
+     * collapse range and pins the bar below it only when it arrives as window
+     * insets, so Dart's value is dispatched to the AppBarLayout that way; the
+     * window's own insets never reach it.
+     */
+    var topInset: Int = 0
+        set(value) {
+            if (field == value) return
+            field = value
+            dispatchTopInset()
+        }
+
+    private fun makeAppBarLayout() = AppBarLayout(themeContext).apply { fitsSystemWindows = true }
+
+    private fun dispatchTopInset() {
+        val insets = WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, topInset, 0, 0))
+            .build()
+        ViewCompat.dispatchApplyWindowInsets(appBarLayout, insets)
+        appBarLayout.requestLayout()
     }
+
+    // Dart owns safe areas; the window's insets are already in topInset.
+    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets = insets
 
     private var bar: NativelyAppBar? = null
     private var body: View? = null
@@ -43,7 +75,9 @@ internal class NativelyAppBarEnvelope(context: Context) : CoordinatorLayout(cont
             child is NativelyAppBar -> {
                 check(bar == null || bar === child) { "An AppBar envelope holds one AppBar." }
                 bar = child
+                child.onCollapsingLayoutAdded = ::dispatchTopInset
                 child.mountCollapsing(appBarLayout)
+                dispatchTopInset()
             }
             else -> {
                 check(body == null || body === child) { "An AppBar envelope holds one body." }
@@ -58,6 +92,7 @@ internal class NativelyAppBarEnvelope(context: Context) : CoordinatorLayout(cont
     override fun removeView(view: View) {
         when {
             view === bar -> {
+                bar?.onCollapsingLayoutAdded = null
                 bar?.unmountCollapsing()
                 bar = null
             }
@@ -68,6 +103,27 @@ internal class NativelyAppBarEnvelope(context: Context) : CoordinatorLayout(cont
             }
             else -> super.removeView(view)
         }
+    }
+
+    /**
+     * MDC resolves the bar's surface colour once, at creation. A live
+     * light/dark change replaces the AppBarLayout so MDC resolves it again
+     * under [theme]; the mounted AppBar moves across with its identity.
+     */
+    fun refreshTheme(theme: Context) {
+        themeContext = theme
+        val old = appBarLayout
+        // The collapse position belongs to the user's scroll, not the theme.
+        val offset = ((old.layoutParams as? LayoutParams)?.behavior as? AppBarLayout.Behavior)
+            ?.topAndBottomOffset ?: 0
+        val fresh = makeAppBarLayout()
+        appBarLayout = fresh
+        super.removeView(old)
+        val params = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+        params.behavior = AppBarLayout.Behavior().apply { topAndBottomOffset = offset }
+        super.addView(fresh, 0, params)
+        bar?.mountCollapsing(fresh)
+        dispatchTopInset()
     }
 
     /** Applies Dart's body size; MDC positions the body. */

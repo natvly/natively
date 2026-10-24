@@ -124,12 +124,14 @@ void main() {
     expect(envelope.children.first, bar.id);
     expect(bar.dartFrame, isNull, reason: 'MDC owns the bar geometry');
 
-    // Envelope below the 40 px status padding; body = envelope minus 64 dp.
-    expect(envelope.frame, const Rect.fromLTWH(0, 40, 400, 760));
+    // The bar's surface covers the 40 px status bar, so the envelope fills
+    // the screen; body = screen minus the status bar and the 64 dp bar.
+    expect(envelope.frame, const Rect.fromLTWH(0, 0, 400, 800));
+    expect(envelope.properties['appBarTopInset'], const NativeValue.double(40));
     final body = fixture.nodes.firstWhere(
       (node) => node.id == envelope.children.last,
     );
-    expect(body.frame.size, const Size(400, 760 - 64));
+    expect(body.frame.size, const Size(400, 800 - 40 - 64));
 
     final scroll = fixture.single('UIScrollView');
     expect(
@@ -158,11 +160,26 @@ void main() {
       ),
     );
     final envelope = fixture.single('AppBarEnvelope');
-    expect(envelope.frame.height, 800 - 40 - 300);
+    expect(envelope.frame.height, 800 - 300);
     final body = fixture.nodes.firstWhere(
       (node) => node.id == envelope.children.last,
     );
-    expect(body.frame.height, 800 - 40 - 300 - 64);
+    expect(body.frame.height, 800 - 300 - 40 - 64);
+  });
+
+  test('a changed status-bar inset updates the envelope in place', () {
+    final fixture = _Fixture(_screen());
+    final envelope = fixture.single('AppBarEnvelope').id;
+    fixture.update(
+      _screen(media: _media.copyWith(padding: const EdgeInsets.only(top: 24))),
+    );
+    final updated = fixture.single('AppBarEnvelope');
+    expect(updated.id, envelope);
+    expect(updated.properties['appBarTopInset'], const NativeValue.double(24));
+    final body = fixture.nodes.firstWhere(
+      (node) => node.id == updated.children.last,
+    );
+    expect(body.frame.height, 800 - 24 - 64);
   });
 
   test('standard Android titles and iOS keep their existing layouts', () {

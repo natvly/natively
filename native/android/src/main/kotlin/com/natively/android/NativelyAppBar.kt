@@ -20,6 +20,15 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     /** The envelope's AppBarLayout currently hosting [expanded], if any. */
     private var collapsingHost: AppBarLayout? = null
 
+    private var lastTitle: CharSequence = ""
+    private var lastDirection = LAYOUT_DIRECTION_LTR
+
+    /** Called after a new medium/large layout joins the collapsing host. */
+    var onCollapsingLayoutAdded: (() -> Unit)? = null
+
+    /** The theme the medium/large layout is created under; see [refreshTheme]. */
+    private var themeContext: Context = context
+
     init {
         addView(toolbar, LayoutParams(-1, -1))
     }
@@ -36,11 +45,14 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         }
 
     fun configure(size: Int, title: CharSequence, direction: Int) {
+        lastTitle = title
+        lastDirection = direction
         layoutDirection = direction
         toolbar.layoutDirection = direction
         if (size != titleSize) {
             val host = collapsingHost
             (toolbar.parent as? ViewGroup)?.removeView(toolbar)
+            if (expanded != null) removeTitleAnchors()
             expanded?.let { (it.parent as? ViewGroup)?.removeView(it) }
             removeAllViews()
             expanded = if (size == 0) {
@@ -51,7 +63,11 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
                 } else {
                     com.google.android.material.R.attr.collapsingToolbarLayoutLargeStyle
                 }
-                CollapsingToolbarLayout(context, null, style)
+                CollapsingToolbarLayout(themeContext, null, style).apply {
+                    // One title moves from the expanded slot into the bar, instead of
+                    // M3's default cross-fade between two titles.
+                    titleCollapseMode = CollapsingToolbarLayout.TITLE_COLLAPSE_MODE_SCALE
+                }
             }
             titleSize = size
             val container = expanded
@@ -68,6 +84,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
                 })
                 if (host != null) {
                     host.addView(container, collapsingParams())
+                    onCollapsingLayoutAdded?.invoke()
                 } else {
                     addView(container, LayoutParams(-1, -1))
                 }
@@ -96,6 +113,20 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         host.addView(container, collapsingParams())
     }
 
+    /**
+     * MDC resolves the expanded layout's title colours and scrims once, at
+     * creation. A live light/dark change rebuilds it so MDC resolves them
+     * again under [theme]; the Toolbar, its items and callbacks keep their
+     * identity.
+     */
+    fun refreshTheme(theme: Context) {
+        themeContext = theme
+        if (titleSize == 0) return
+        val size = titleSize
+        titleSize = -1
+        configure(size, lastTitle, lastDirection)
+    }
+
     /** Returns the medium/large layout to this bar's own fixed slot. */
     fun unmountCollapsing() {
         val host = collapsingHost ?: return
@@ -103,6 +134,17 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         val container = expanded ?: return
         host.removeView(container)
         addView(container, LayoutParams(-1, -1))
+    }
+
+    /**
+     * A CollapsingToolbarLayout adds a plain View to its Toolbar to locate the
+     * collapsed title. A rebuilt layout adds its own, so the previous one must go,
+     * or it takes the space and the collapsed title gets zero width.
+     */
+    private fun removeTitleAnchors() {
+        (toolbar.childCount - 1 downTo 0).map { toolbar.getChildAt(it) }
+            .filter { it.javaClass == android.view.View::class.java }
+            .forEach { toolbar.removeView(it) }
     }
 
     private fun collapsingParams() = AppBarLayout.LayoutParams(-1, expandedHeight).apply {

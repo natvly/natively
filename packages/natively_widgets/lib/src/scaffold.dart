@@ -136,6 +136,8 @@ class Scaffold extends StatelessWidget {
     final content = body ?? const SizedBox.shrink();
     Widget envelope = AppBarEnvelope(
       appBar: bar,
+      // The bar's surface covers the status bar, as Material app bars do.
+      topInset: media?.padding.top ?? 0,
       body: DecoratedBox(
         decoration: const BoxDecoration(),
         child: bodyMedia == null
@@ -145,7 +147,6 @@ class Scaffold extends StatelessWidget {
     );
     envelope = Padding(
       padding: EdgeInsets.only(
-        top: media?.padding.top ?? 0,
         bottom: resize ? media?.viewInsets.bottom ?? 0 : 0,
       ),
       child: envelope,

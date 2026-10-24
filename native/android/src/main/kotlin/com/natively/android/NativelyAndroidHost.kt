@@ -1994,7 +1994,13 @@ class NativelyAndroidHost(
             registry.forEach { (id, view) ->
                 if (view is TextView && view !is Button && view !is NativelyEditText &&
                     textStyles[id]?.colorOverridden != true) view.setTextColor(currentTextColors(view))
-                if (view is NativelyAppBar) applyAppBarDefaults(id, view.toolbar)
+                if (view is NativelyAppBar) {
+                    applyAppBarDefaults(id, view.toolbar)
+                    view.refreshTheme(liveAppBarTheme(view.context))
+                }
+            }
+            registry.values.filterIsInstance<NativelyAppBarEnvelope>().forEach {
+                it.refreshTheme(liveAppBarTheme(it.context))
             }
         }
         lastEnvironmentSnapshot = snapshot
@@ -3093,11 +3099,14 @@ class NativelyAndroidHost(
      * configuration. Resolved fresh, because the Activity handles uiMode itself
      * and a Toolbar's own theme is fixed when it is created.
      */
+    /** The AppBar theme resolved against the current configuration, not a cached theme. */
+    private fun liveAppBarTheme(context: Context): Context = ContextThemeWrapper(
+        context.createConfigurationContext(context.resources.configuration),
+        com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
+    )
+
     private fun appBarDefaults(context: Context): Pair<Int, Int> {
-        val themed = ContextThemeWrapper(
-            context.createConfigurationContext(context.resources.configuration),
-            com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
-        )
+        val themed = liveAppBarTheme(context)
         return MaterialColors.getColor(themed, com.google.android.material.R.attr.colorOnSurface, Color.BLACK) to
             MaterialColors.getColor(themed, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.BLACK)
     }
@@ -3200,6 +3209,9 @@ class NativelyAndroidHost(
         if (viewType in setOf("TextButton", "IconButton")) return NativelyMeasurementHost.validButtonProperty(name, value)
         if (viewType == "AppBarIconButton") return name in NativelyMeasurementHost.barItemProperties &&
             NativelyMeasurementHost.validButtonProperty(name, value)
+        if (viewType == "AppBarEnvelope") return name == "appBarTopInset" &&
+            (value is NativelyValue.NullValue ||
+                value is NativelyValue.DoubleValue && value.value.isFinite() && value.value >= 0.0)
         if (viewType == "AppBar") return when (name) {
             "appBarTitleSize" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value in 0L..2L
             "appBarLeadingId" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value > 0
@@ -4138,6 +4150,11 @@ class NativelyAndroidHost(
 
             // Dart marks only the primary scroll view inside a collapsing AppBar
             // envelope; nested scrolling stays off everywhere else (ADR-0042).
+            "appBarTopInset" -> if (view is NativelyAppBarEnvelope) {
+                view.topInset = ((value as? NativelyValue.DoubleValue)?.value ?: 0.0)
+                    .let { kotlin.math.round(it * density).toInt() }
+            }
+
             "contentScrollView" -> if (view is NativelyScrollView) {
                 view.isNestedScrollingEnabled = value == NativelyValue.BoolValue(true)
             }

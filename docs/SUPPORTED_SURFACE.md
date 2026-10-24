@@ -139,7 +139,7 @@ distinguish geometry verification from owner visual/swipe acceptance.
 | TextField | experimental | One retained directly decorated UITextField (single-line) / UITextView (fixed or unbounded multiline with native overflow scrolling); native focus, selection, composition, secure entry and IME traits; surrounding Natively scrollables reveal focused editors above `viewInsets` (ADR-0021) | One retained directly decorated EditText configured single-line or fixed/unbounded multiline with native overflow scrolling; native focus, selection/composing spans, secure entry and IME flags; surrounding Natively scrollables reveal focused editors above `viewInsets` (ADR-0021) |
 | Switch | planned | UISwitch | native switch |
 | Image | planned | UIImageView | ImageView |
-| SingleChildScrollView / ScrollView | experimental | UIScrollView; native touch handling, momentum, active-axis bounce for long and short content, viewport clipping, zero-mutation active scrolling (Phase 11) | NativelyScrollView; OverScroller touch/fling momentum, multi-pointer tracking, viewport clipping, zero-mutation active scrolling (Phase 11); EdgeEffect/stretch overscroll deferred |
+| SingleChildScrollView / ScrollView | experimental | UIScrollView; native touch handling, momentum, active-axis bounce for long and short content, viewport clipping, zero-mutation active scrolling (Phase 11) | NativelyScrollView; OverScroller touch/fling momentum, multi-pointer tracking, viewport clipping, zero-mutation active scrolling (Phase 11); platform EdgeEffect edge overscroll (stretch on Android 12+) and Android touch-slop drag start (Phase 15, verified on the Fold) |
 
 
 ## Runtime and tooling
@@ -1149,9 +1149,19 @@ Phase 15 remains in progress.
 
 `AppBar.titleSize` admits `AppBarTitleSize.standard` (default), `.medium`, `.large`.
 Standard remains unchanged. iOS medium/large share one UIKit large-title appearance
-and collapse natively on scroll. Android medium/large remain statically expanded
-at MDC 1.13's 112/152 dp in Dart structural layout; no nested scrolling or native
-body-layout ownership is introduced. This temporary platform difference is intentional.
+and collapse natively on scroll.
+
+Android medium/large (ADR-0042 stage 2, experimental): when a `Scaffold`'s `appBar`
+is an `AppBar` with a medium/large title, the bar collapses natively with the
+body's primary vertical scroll view, as Material 3 `exitUntilCollapsed`. MDC owns
+the bar's height and the body's vertical position; Dart lays the body out at the
+Scaffold area (below the top safe area, above the keyboard) minus MDC 1.13's 64 dp
+collapsed bar. The host reports loudly if MDC ever allocates a different body
+height. These compositions throw on Android until verified: `bottomNavigationBar`,
+`floatingActionButton`, `extendBodyBehindAppBar`, and presentation in a sheet. An
+AppBar outside a Scaffold, or wrapped in another widget, keeps the stage-1 static
+112/152 dp layout. Switching between standard and medium/large rebuilds the bar's
+native views; medium↔large keeps them.
 
 `IOSAppBarStyle.largeTitleDisplayMode` admits `.always` for expanded modes.
 `AndroidAppBarStyle(collapsingSize: AndroidCollapsingSize.medium/large)` optionally
@@ -1162,17 +1172,18 @@ no-op, but contradictory sizes, non-null tuning with standard, and explicit
 action-group and prominence rules remain. Explicit title styling applies to both
 iOS appearances; native defaults remain native when no style is supplied.
 
-On iOS an expanded route admits a non-scrolling body or one vertical primary
-scroll owner. Competing or nested-horizontal primary scroll compositions throw.
+On iOS, and on Android in collapsing mode, an expanded route admits a
+non-scrolling body or one vertical primary scroll owner. Competing or nested-horizontal primary scroll compositions throw.
 Owner decision (2026-10-23): a nested scroll first created in a lazy window is
 rejected on its own first layout, before successful publication. An iOS route
 can therefore fail when that item scrolls into view, rather than at initial
 build. Builder content is not statically prevalidated.
-Automatic is omitted; inline and Android collapsing stage 2 are deferred. No
+Automatic is omitted; inline is deferred. No
 Flutter SliverAppBar equivalence is claimed. UIKit keeps geometry, scrolling,
 back gestures and sheet detents/dismissal; Natively does not replay scroll state.
 
-[Acceptance evidence](tasks/stage_3_appbar_evidence/large_titles_stage1_2026-10-23/README.md)
+[Acceptance evidence](tasks/stage_3_appbar_evidence/large_titles_stage1_2026-10-23/README.md);
+[Android stage-2 evidence](tasks/stage_3_appbar_evidence/android_collapse_stage2_2026-10-24/README.md)
 covers iOS 26.4/27.0 native suites and touch flows, larger text, effective RTL,
 fresh non-scrolling layout, groups/prominence and sheets, plus Fold light/dark
 static-bar flows. iOS 16–25 integration/direction remain unverified. Phase 15 is

@@ -60,7 +60,8 @@ Native platform owns:
 - momentum & deceleration curves (OverScroller on Android)
 - platform bounce physics (iOS `UIScrollView` bounce remains drag-responsive
   on the active axis even when the content extent is smaller than the
-  viewport; Android EdgeEffect/stretch overscroll deferred)
+  viewport; Android EdgeEffect edge overscroll, stretch on Android 12+, admitted
+  24 October 2026 under the same platform ownership)
 - viewport clipping
 - native scroll animations
 ```

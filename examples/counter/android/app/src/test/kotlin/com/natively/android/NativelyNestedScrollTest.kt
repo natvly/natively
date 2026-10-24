@@ -114,7 +114,13 @@ class NativelyNestedScrollTest {
     }
 
     /** Down, one move of [deltaY] (positive = finger up), then [end]. */
+    /** Each gesture starts after the previous one, as real input does. */
+    private fun nextGesture() = ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
+
+    private val slop get() = android.view.ViewConfiguration.get(context).scaledTouchSlop
+
     private fun drag(scroll: NativelyScrollView, deltaY: Float, end: Int = MotionEvent.ACTION_UP) {
+        nextGesture()
         val t = SystemClock.uptimeMillis()
         val events = listOf(
             MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 50f, 150f, 0),
@@ -131,6 +137,7 @@ class NativelyNestedScrollTest {
 
     /** A fast release: [distance] px in 25 ms (positive = finger up). */
     private fun fling(scroll: NativelyScrollView, distance: Float) {
+        nextGesture()
         val t = SystemClock.uptimeMillis()
         val events = listOf(
             MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 50f, 150f, 0),
@@ -221,9 +228,17 @@ class NativelyNestedScrollTest {
     fun disabledByDefaultAndScrollsWithoutAParent() {
         val (parent, scroll) = scrollInParent(nested = false)
         drag(scroll, 100f)
-        assertEquals(100, scroll.scrollY)
+        // Android's rule: content moves by the travel past the touch slop.
+        assertEquals(100 - slop, scroll.scrollY)
         assertTrue(parent.started.isEmpty())
         assertEquals(0, parent.collapsed)
+    }
+
+    @Test
+    fun contentStaysStillWithinTheTouchSlop() {
+        val (_, scroll) = scrollInParent(nested = false)
+        drag(scroll, slop.toFloat())
+        assertEquals("No movement within the slop", 0, scroll.scrollY)
     }
 
     @Test
@@ -231,7 +246,7 @@ class NativelyNestedScrollTest {
         val (parent, scroll) = scrollInParent(nested = true)
         drag(scroll, 100f)
         assertEquals(30, parent.collapsed)
-        assertEquals(70, scroll.scrollY)
+        assertEquals(70 - slop, scroll.scrollY)
         // View.dispatchTouchEvent defensively stops on ACTION_DOWN, so the parent
         // may see the touch phase restart; the contract is that it ends stopped.
         assertEquals(setOf(ViewCompat.TYPE_TOUCH), parent.started.toSet())

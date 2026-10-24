@@ -2227,6 +2227,28 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(host.sampleEnvironment().logicalHeight, 800)
     }
 
+    #if canImport(UIKit)
+    /// Direction forced on navigation chrome from one route's AppBar is host
+    /// output. It must not become the next route's measured environment.
+    func testRouteEnvironmentDirectionIgnoresChromeForcedOnItsContainer() {
+        let host = NativelyIosHost.shared
+        host.reset()
+        let root = UIView(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        host.rootView = root
+        let route = UIView(frame: root.bounds)
+        root.addSubview(route)
+
+        route.semanticContentAttribute = .forceRightToLeft
+        XCTAssertEqual(route.effectiveUserInterfaceLayoutDirection, .rightToLeft)
+        XCTAssertEqual(host.sampleEnvironment(in: route).textDirection, 1)
+
+        route.semanticContentAttribute = .forceLeftToRight
+        root.semanticContentAttribute = .forceRightToLeft
+        XCTAssertEqual(root.effectiveUserInterfaceLayoutDirection, .rightToLeft)
+        XCTAssertEqual(host.sampleEnvironment(in: route).textDirection, 0)
+    }
+    #endif
+
     func testSampleEnvironmentAndDeduplication() {
         NativelyIosHost.shared.reset()
         sEventCount = 0

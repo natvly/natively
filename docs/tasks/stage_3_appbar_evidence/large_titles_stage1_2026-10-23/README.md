@@ -72,3 +72,49 @@ Persistent changes are the approved implementation, regression tests, acceptance
 fixture and documentation. Unrelated pre-existing changes, including the owner's
 `icon_button.dart` edits, are preserved. Simulator content sizes are restored to
 27.0 medium / 26.4 large, Android night mode to no; XCTest clones are cleaned.
+
+## Follow-up — route direction leak (2026-10-24)
+
+Review finding: a controller-wide direction set from one route's AppBar could
+affect other routes. Real-touch checks on iOS 27.0 found a stronger defect than
+the transient swipe flip that was predicted: after the large route was switched
+to RTL, the pushed standard route (no `Directionality` of its own) was built RTL.
+
+Cause: `sampleEnvironment(in:)` read the route view's effective layout direction.
+That view inherits the direction Natively forces on navigation chrome from the
+previous route's AppBar, so host output became the next route's measured
+environment, and Dart built the route's `Directionality` from it. The fix reads
+the text direction from the host root view, which chrome direction never reaches.
+`applyChrome` and the ADR-0042 standard-route rule are unchanged.
+
+| Check | iOS 27.0 | iOS 26.4 |
+|---|---|---|
+| `testNativelyRouteDirectionDoesNotLeakIntoPushedRoute` (real touch) | Passed; failed with the fix removed | Passed |
+| `testNativelyLargeTitleStageOne` (RTL, collapse, native back) | Passed | Passed |
+| Native suite (adds `testRouteEnvironmentDirectionIgnoresChromeForcedOnItsContainer`) | 155 tests, 1 skipped, 0 failures | 155 tests, 1 skipped, 0 failures |
+
+Known limitation: in a stack that mixes directions, the shared navigation bar
+animates a back transition in the destination's direction, so the outgoing
+route's bar briefly mirrors during an interactive pop. A cancelled pop settles
+back correctly. Uniform-direction stacks are unaffected. No coordination
+mechanism was added for this.
+
+## Follow-up — Android rendering checks (2026-10-24, Pixel_9_Pro_Fold emulator-5554)
+
+Production-path screenshots of `app_bar_title_acceptance.dart` (not a standalone probe):
+
+- **Duplicate title:** none. Medium and large draw "Documents" once, in the
+  expanded area; the 64 dp action row shows only the leading and action items.
+  MDC draws the expanded title on its canvas, so it is not a separate view in the
+  accessibility hierarchy.
+- **Largest font scale (2.0):** medium and large titles fit their fixed
+  112/152 dp slots without clipping or overlapping the action row. Android's
+  non-linear font scaling limits large-text growth. The font scale was restored
+  to 1.0. A title long enough to wrap was not tested; the fixture has no such title.
+- **Explicit title styling** (disposable probe, deleted): `fontSize: 22`, bold and
+  a red colour apply in both medium and large, matching the iOS contract that
+  explicit styling covers both appearances. An explicit size therefore makes
+  medium and large titles the same size; only the slot height differs.
+  Stage-2 caveat: once Android collapses, MDC interpolates the title size, and an
+  explicit size span would conflict with that interpolation. Revisit before
+  stage 2.

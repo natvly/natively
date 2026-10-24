@@ -2716,7 +2716,11 @@ public final class NativelyIosHost: NSObject {
         #endif
 
         let orientation: UInt32 = width > height ? 1 : 0
-        let textDirection: UInt32 = (rootView.effectiveUserInterfaceLayoutDirection == .rightToLeft) ? 0 : 1
+        // Route containers inherit direction that Natively forces on navigation
+        // chrome from a route's AppBar. That is output, never environment input:
+        // read the host root, which chrome direction does not reach.
+        let directionSource = self.rootView ?? rootView
+        let textDirection: UInt32 = (directionSource.effectiveUserInterfaceLayoutDirection == .rightToLeft) ? 0 : 1
 
         return NativelyEnvironmentSnapshot(
             logicalWidth: width,

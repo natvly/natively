@@ -83,6 +83,6 @@ None for Phase 14E.
 
 - ADR-0041: [AppBar leading and native up navigation](0041-appbar-leading-and-native-up-navigation.md) (Accepted, owner 2026-10-23: one hosted leading IconButton, UIKit back replacement, Android native up through Dart; future pop veto must also govern implied up. Implementation follows the hidesBackButton probe.)
 
-- ADR-0042: [Native AppBar large titles — staged Android mapping](0042-native-appbar-large-titles.md) (Accepted for stage 1, owner 2026-10-23: UIKit large titles and static expanded Android medium/large bars within Dart layout, verified on iOS 26.4/27.0 and Pixel_9_Pro_Fold. Android collapsing ownership and nested scrolling are deferred to separately approved stage 2.)
+- ADR-0042: [Native AppBar large titles — staged Android mapping](0042-native-appbar-large-titles.md) (Accepted for stage 1, owner 2026-10-23: UIKit large titles and static expanded Android medium/large bars within Dart layout, verified on iOS 26.4/27.0 and Pixel_9_Pro_Fold. Android collapsing ownership and nested scrolling are deferred to separately approved stage 2; stage-2 decisions 1–6 accepted by the owner 2026-10-24, not yet implemented.)
 
 - ADR-0043: [Synchronous lazy-layout preparation](0043-synchronous-lazy-layout-preparation.md) (Accepted for status-bar scroll-to-top only, owner 2026-10-24. Optional v1 request/result boundary implemented; general synchronous touch preparation and release performance gates remain deferred.)

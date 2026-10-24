@@ -1,0 +1,280 @@
+diff --git a/examples/counter/android/app/src/debug/AndroidManifest.xml b/examples/counter/android/app/src/debug/AndroidManifest.xml
+index 3ac21f2..cf34755 100644
+--- a/examples/counter/android/app/src/debug/AndroidManifest.xml
++++ b/examples/counter/android/app/src/debug/AndroidManifest.xml
+@@ -4,5 +4,5 @@
+          to allow setting breakpoints, to provide hot reload, etc.
+     -->
+     <uses-permission android:name="android.permission.INTERNET"/>
+-    <application><activity android:name=".NavigationRuntimeProbeActivity" android:configChanges="orientation|screenSize|smallestScreenSize" android:theme="@style/NavigationProbeTheme" android:enableOnBackInvokedCallback="true" android:exported="false" /></application>
++    <application><activity android:name=".CollapseProbeActivity" android:exported="false" /><activity android:name=".NavigationRuntimeProbeActivity" android:configChanges="orientation|screenSize|smallestScreenSize" android:theme="@style/NavigationProbeTheme" android:enableOnBackInvokedCallback="true" android:exported="false" /></application>
+ </manifest>
+diff --git a/native/android/src/main/kotlin/com/natively/android/NativelyScrollView.kt b/native/android/src/main/kotlin/com/natively/android/NativelyScrollView.kt
+index 6e68eb2..dac361a 100644
+--- a/native/android/src/main/kotlin/com/natively/android/NativelyScrollView.kt
++++ b/native/android/src/main/kotlin/com/natively/android/NativelyScrollView.kt
+@@ -15,6 +15,8 @@ import android.view.animation.Interpolator
+ import android.view.animation.LinearInterpolator
+ import android.view.animation.PathInterpolator
+ import android.widget.OverScroller
++import androidx.core.view.NestedScrollingChildHelper
++import androidx.core.view.ViewCompat
+ import android.view.inputmethod.InputMethodManager
+ import kotlin.math.abs
+ import kotlin.math.max
+@@ -180,6 +182,13 @@ class NativelyScrollView @JvmOverloads constructor(
+     }
+ 
+     private val scroller = OverScroller(context)
++    // DISPOSABLE NESTED-SCROLL PROBE — remove.
++    private val nestedHelper = NestedScrollingChildHelper(this).also { it.isNestedScrollingEnabled = true }
++    private val nestedConsumed = IntArray(2)
++    private var lastRawY = 0f
++    private var lastFlingY = 0
++    private var nestedFling = false
++    var probeNestedEnabled = false
+     private val viewConfig = ViewConfiguration.get(context)
+     private val touchSlop = viewConfig.scaledTouchSlop
+     private val minFlingVelocity = viewConfig.scaledMinimumFlingVelocity
+@@ -758,6 +767,11 @@ class NativelyScrollView @JvmOverloads constructor(
+                 gestureStartY = ev.y
+                 imeDismissedForGesture = false
+                 cancelActiveAnimation(interruptedByUser = true)
++                if (probeNestedEnabled && scrollDirection == 0) {
++                    lastRawY = ev.rawY
++                    if (nestedFling) { nestedHelper.stopNestedScroll(ViewCompat.TYPE_NON_TOUCH); nestedFling = false }
++                    nestedHelper.startNestedScroll(ViewCompat.SCROLL_AXIS_VERTICAL, ViewCompat.TYPE_TOUCH)
++                }
+                 if (!scroller.isFinished) {
+                     scroller.abortAnimation()
+                     isBeingDragged = true
+@@ -838,6 +852,11 @@ class NativelyScrollView @JvmOverloads constructor(
+                 gestureStartY = ev.y
+                 imeDismissedForGesture = false
+                 cancelActiveAnimation(interruptedByUser = true)
++                if (probeNestedEnabled && scrollDirection == 0) {
++                    lastRawY = ev.rawY
++                    if (nestedFling) { nestedHelper.stopNestedScroll(ViewCompat.TYPE_NON_TOUCH); nestedFling = false }
++                    nestedHelper.startNestedScroll(ViewCompat.SCROLL_AXIS_VERTICAL, ViewCompat.TYPE_TOUCH)
++                }
+                 if (!scroller.isFinished) {
+                     scroller.abortAnimation()
+                 }
+@@ -868,7 +887,21 @@ class NativelyScrollView @JvmOverloads constructor(
+                 }
+                 if (isBeingDragged) dismissImeForDragIfNeeded()
+ 
+-                if (scrollDirection == 0) {
++                if (scrollDirection == 0 && probeNestedEnabled) {
++                    // Raw coordinates: the body moves while the bar collapses.
++                    var dy = (lastRawY - ev.rawY).toInt()
++                    lastRawY -= dy
++                    lastTouchY = y
++                    nestedConsumed.fill(0)
++                    if (nestedHelper.dispatchNestedPreScroll(0, dy, nestedConsumed, null, ViewCompat.TYPE_TOUCH)) {
++                        dy -= nestedConsumed[1]
++                    }
++                    val old = scrollY
++                    scrollBy(0, dy)
++                    val used = scrollY - old
++                    nestedConsumed.fill(0)
++                    nestedHelper.dispatchNestedScroll(0, used, 0, dy - used, null, ViewCompat.TYPE_TOUCH, nestedConsumed)
++                } else if (scrollDirection == 0) {
+                     val dy = (lastTouchY - y).toInt()
+                     lastTouchY = y
+                     scrollBy(0, dy)
+@@ -896,7 +929,15 @@ class NativelyScrollView @JvmOverloads constructor(
+                 var flingStarted = false
+                 if (scrollDirection == 0) {
+                     val vy = velocityTracker?.getYVelocity(activePointerId)?.toInt() ?: 0
+-                    if (abs(vy) > minFlingVelocity) {
++                    if (probeNestedEnabled) nestedHelper.stopNestedScroll(ViewCompat.TYPE_TOUCH)
++                    if (abs(vy) > minFlingVelocity && probeNestedEnabled) {
++                        nestedHelper.startNestedScroll(ViewCompat.SCROLL_AXIS_VERTICAL, ViewCompat.TYPE_NON_TOUCH)
++                        nestedFling = true
++                        lastFlingY = scrollY
++                        scroller.fling(scrollX, scrollY, 0, -vy, 0, 0, Int.MIN_VALUE / 2, Int.MAX_VALUE / 2)
++                        postInvalidateOnAnimation()
++                        flingStarted = true
++                    } else if (abs(vy) > minFlingVelocity) {
+                         scroller.fling(scrollX, scrollY, 0, -vy, 0, 0, 0, maxScrollY)
+                         postInvalidateOnAnimation()
+                         flingStarted = true
+@@ -917,6 +958,7 @@ class NativelyScrollView @JvmOverloads constructor(
+             }
+ 
+             MotionEvent.ACTION_CANCEL -> {
++                if (probeNestedEnabled) nestedHelper.stopNestedScroll(ViewCompat.TYPE_TOUCH)
+                 isTouchTracking = false
+                 isBeingDragged = false
+                 activePointerId = MotionEvent.INVALID_POINTER_ID
+@@ -930,6 +972,28 @@ class NativelyScrollView @JvmOverloads constructor(
+     }
+ 
+     override fun computeScroll() {
++        if (nestedFling) {
++            if (scroller.computeScrollOffset()) {
++                val y = scroller.currY
++                var dy = y - lastFlingY
++                lastFlingY = y
++                nestedConsumed.fill(0)
++                if (nestedHelper.dispatchNestedPreScroll(0, dy, nestedConsumed, null, ViewCompat.TYPE_NON_TOUCH)) {
++                    dy -= nestedConsumed[1]
++                }
++                val old = scrollY
++                scrollBy(0, dy)
++                val used = scrollY - old
++                nestedConsumed.fill(0)
++                nestedHelper.dispatchNestedScroll(0, used, 0, dy - used, null, ViewCompat.TYPE_NON_TOUCH, nestedConsumed)
++                if (dy - used - nestedConsumed[1] != 0) scroller.abortAnimation()
++                postInvalidateOnAnimation()
++            } else {
++                nestedHelper.stopNestedScroll(ViewCompat.TYPE_NON_TOUCH)
++                nestedFling = false
++            }
++            return
++        }
+         if (scroller.computeScrollOffset()) {
+             val oldX = scrollX
+             val oldY = scrollY
+diff --git a/examples/counter/android/app/src/debug/java/com/natively/counter/CollapseProbeActivity.kt b/examples/counter/android/app/src/debug/java/com/natively/counter/CollapseProbeActivity.kt
+new file mode 100644
+index 0000000..06a74d3
+--- /dev/null
++++ b/examples/counter/android/app/src/debug/java/com/natively/counter/CollapseProbeActivity.kt
+@@ -0,0 +1,54 @@
++// DISPOSABLE NESTED-SCROLL PROBE — delete.
++package com.natively.counter
++
++import android.app.Activity
++import android.graphics.drawable.GradientDrawable
++import android.os.Bundle
++import android.view.ViewGroup
++import androidx.appcompat.widget.Toolbar
++import androidx.coordinatorlayout.widget.CoordinatorLayout
++import com.google.android.material.appbar.AppBarLayout
++import com.google.android.material.appbar.CollapsingToolbarLayout
++import com.natively.android.NativelyScrollView
++
++class CollapseProbeActivity : Activity() {
++    lateinit var appBar: AppBarLayout
++    lateinit var body: NativelyScrollView
++    lateinit var coordinator: CoordinatorLayout
++    var offset = 0
++
++    override fun onCreate(savedInstanceState: Bundle?) {
++        setTheme(com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
++        super.onCreate(savedInstanceState)
++        val d = resources.displayMetrics.density
++        coordinator = CoordinatorLayout(this)
++        appBar = AppBarLayout(this)
++        val collapsing = CollapsingToolbarLayout(this, null,
++            com.google.android.material.R.attr.collapsingToolbarLayoutLargeStyle)
++        collapsing.title = "Documents"
++        val toolbar = Toolbar(this)
++        toolbar.title = "Documents"
++        val pin = CollapsingToolbarLayout.LayoutParams(-1,
++            resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_appbar_size_compact))
++        pin.collapseMode = CollapsingToolbarLayout.LayoutParams.COLLAPSE_MODE_PIN
++        collapsing.addView(toolbar, pin)
++        val cl = AppBarLayout.LayoutParams(-1,
++            resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_appbar_size_large))
++        cl.scrollFlags = AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL or
++            AppBarLayout.LayoutParams.SCROLL_FLAG_EXIT_UNTIL_COLLAPSED
++        appBar.addView(collapsing, cl)
++        appBar.addOnOffsetChangedListener { _, v -> offset = v }
++        coordinator.addView(appBar, CoordinatorLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT))
++
++        body = NativelyScrollView(this)
++        body.density = d
++        body.contentHeight = 6000.0
++        body.probeNestedEnabled = true
++        body.contentContainer.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
++            intArrayOf(0xFF3F51B5.toInt(), 0xFF4CAF50.toInt(), 0xFFFF9800.toInt(), 0xFF9C27B0.toInt()))
++        val bl = CoordinatorLayout.LayoutParams(-1, -1)
++        bl.behavior = AppBarLayout.ScrollingViewBehavior()
++        coordinator.addView(body, bl)
++        setContentView(coordinator)
++    }
++}
+diff --git a/examples/counter/android/app/src/androidTest/kotlin/com/natively/android/CollapseProbeTest.kt b/examples/counter/android/app/src/androidTest/kotlin/com/natively/android/CollapseProbeTest.kt
+new file mode 100644
+index 0000000..5aaff20
+--- /dev/null
++++ b/examples/counter/android/app/src/androidTest/kotlin/com/natively/android/CollapseProbeTest.kt
+@@ -0,0 +1,75 @@
++// DISPOSABLE NESTED-SCROLL PROBE — delete.
++package com.natively.android
++
++import android.content.Intent
++import android.os.SystemClock
++import android.util.Log
++import android.view.MotionEvent
++import androidx.test.platform.app.InstrumentationRegistry
++import com.natively.counter.CollapseProbeActivity
++import org.junit.Test
++
++class CollapseProbeTest {
++    private val inst = InstrumentationRegistry.getInstrumentation()
++
++    private fun state(a: CollapseProbeActivity, label: String) {
++        inst.waitForIdleSync()
++        inst.runOnMainSync {
++            val d = a.resources.displayMetrics.density
++            Log.i("CollapseProbe", "%s offsetDp=%.1f rangeDp=%.1f barBottomDp=%.1f bodyTopDp=%.1f bodyHeightDp=%.1f parentHeightDp=%.1f scrollYDp=%.1f".format(
++                label, a.offset / d, a.appBar.totalScrollRange / d, a.appBar.bottom / d,
++                a.body.top / d, a.body.height / d, a.coordinator.height / d, a.body.scrollY / d))
++        }
++    }
++
++    private fun swipe(x: Float, fromY: Float, toY: Float, durationMs: Long, steps: Int, holdMs: Long = 0) {
++        val down = SystemClock.uptimeMillis()
++        inst.sendPointerSync(MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, x, fromY, 0))
++        for (i in 1..steps) {
++            val t = down + durationMs * i / steps
++            val y = fromY + (toY - fromY) * i / steps
++            while (SystemClock.uptimeMillis() < t) SystemClock.sleep(1)
++            inst.sendPointerSync(MotionEvent.obtain(down, t, MotionEvent.ACTION_MOVE, x, y, 0))
++        }
++        if (holdMs > 0) {
++            SystemClock.sleep(holdMs)
++            val t = SystemClock.uptimeMillis()
++            inst.sendPointerSync(MotionEvent.obtain(down, t, MotionEvent.ACTION_MOVE, x, toY, 0))
++        }
++        val up = SystemClock.uptimeMillis()
++        inst.sendPointerSync(MotionEvent.obtain(down, up, MotionEvent.ACTION_UP, x, toY, 0))
++    }
++
++    @Test fun nestedCollapse() {
++        val intent = Intent(inst.targetContext, CollapseProbeActivity::class.java)
++            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
++        val a = inst.startActivitySync(intent) as CollapseProbeActivity
++        SystemClock.sleep(800)
++        val d = a.resources.displayMetrics.density
++        val x = 200 * d
++        state(a, "initial")
++        // 1. Slow drag up 60dp (less than the collapse range): only the bar should move.
++        swipe(x, 700 * d, 640 * d, 400, 20, holdMs = 300); SystemClock.sleep(300)
++        state(a, "drag-up-60")
++        // 2. Slow drag up another 200dp: bar finishes collapsing, then content scrolls.
++        swipe(x, 700 * d, 500 * d, 800, 40, holdMs = 300); SystemClock.sleep(300)
++        state(a, "drag-up-260")
++        // 3. Slow drag down 150dp: content returns first; bar stays collapsed until content is at top.
++        swipe(x, 400 * d, 550 * d, 800, 40, holdMs = 300); SystemClock.sleep(300)
++        state(a, "drag-down-150")
++        // 4. Slow drag down 300dp more: content reaches top, then bar expands.
++        swipe(x, 300 * d, 600 * d, 1000, 50, holdMs = 300); SystemClock.sleep(300)
++        state(a, "drag-down-450")
++        // 5. Fling up from expanded.
++        swipe(x, 700 * d, 300 * d, 80, 6); SystemClock.sleep(2500)
++        state(a, "fling-up")
++        // 6. Fling down from scrolled content: content reaches top, bar should expand from the fling.
++        swipe(x, 300 * d, 700 * d, 80, 6); SystemClock.sleep(2500)
++        state(a, "fling-down")
++        // 7. Rapid repeated flicks during deceleration.
++        repeat(4) { swipe(x, 650 * d, 350 * d, 60, 5); SystemClock.sleep(120) }
++        SystemClock.sleep(2500)
++        state(a, "rapid-flicks-up")
++        a.finish()
++    }
++}

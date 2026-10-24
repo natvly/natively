@@ -92,6 +92,35 @@ final class ControlTests: XCTestCase {
         add(capture)
     }
 
+    /// An RTL AppBar on one route must not make the next LTR route RTL: chrome
+    /// direction is host output, not the pushed route's measured environment.
+    func testNativelyRouteDirectionDoesNotLeakIntoPushedRoute() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        let bar = app.navigationBars["Documents"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 25))
+        func wait(_ message: String, _ condition: @escaping () -> Bool) {
+            let check = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in condition() }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [check], timeout: 10), .completed, message)
+        }
+        app.buttons["Toggle title direction"].tap()
+        wait("Large route is RTL") { bar.staticTexts["Documents"].frame.midX > bar.frame.midX }
+
+        app.buttons["Open standard"].tap()
+        let standard = app.navigationBars["Standard title"]
+        XCTAssertTrue(standard.waitForExistence(timeout: 10))
+        let back = standard.buttons.element(boundBy: 0)
+        wait("Pushed LTR route keeps a leading-edge back button") {
+            back.exists && back.frame.midX < standard.frame.midX
+        }
+
+        back.tap()
+        XCTAssertTrue(bar.waitForExistence(timeout: 10))
+        wait("Returned route remains RTL") { bar.staticTexts["Documents"].frame.midX > bar.frame.midX }
+        print("ROUTE_DIRECTION_LEAK standardBackLeading=pass returnedRTL=pass")
+    }
+
     func testNativelyLargeTitleFreshAndSheet() throws {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)

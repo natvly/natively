@@ -1,6 +1,6 @@
 # ADR-0042: Native AppBar large titles — staged Android mapping
 
-- Status: **Accepted for stage 1, owner 2026-10-23; stage-1 implementation and integration verified on iOS 26.4/27.0 and Pixel_9_Pro_Fold. Stage 2 is deferred and not approved.**
+- Status: **Accepted for stage 1, owner 2026-10-23; stage-1 implementation and integration verified on iOS 26.4/27.0 and Pixel_9_Pro_Fold. Stage-2 decisions 1–6 accepted by the owner 2026-10-24; stage 2 is not yet implemented or verified.**
 - Date: 2026-10-23
 - Scope: Phase 15 AppBar extension; neither this subphase nor Phase 15 is complete.
 - Evidence: [disposable probes](../tasks/stage_3_appbar_evidence/large_titles_2026-10-23/README.md).
@@ -379,6 +379,124 @@ leaf only. No new synchronization mechanism or layout-ownership exception.
 Open: Android stage 2 requires separate approval. Automatic is omitted, inline
 deferred, competing/nested-horizontal primary scroll compositions rejected.
 Runtime acceptance does not extend to iOS 16–25. Phase 15 remains in progress.
+
+## Proposed amendment — Android stage 2: native collapsing (2026-10-24)
+
+**Status: Accepted, owner 2026-10-24 (decisions 1–6 as written).** The
+implementation must meet the acceptance gates below before stage 2 is complete.
+It builds on the stage-2 analysis above with new evidence.
+
+### Evidence
+
+[Android collapse probe](../tasks/stage_3_appbar_evidence/android_collapse_probe_2026-10-24/README.md)
+(Pixel_9_Pro_Fold, MDC 1.13, disposable, restored). It closes the gap noted
+above ("the current probe did not implement it"):
+
+- The production `NativelyScrollView` gained about 60 lines of AndroidX
+  `NestedScrollingChildHelper` dispatch: touch pre/post scroll, unbounded flings
+  reported as non-touch scroll, and stop.
+- Real MDC `CoordinatorLayout` / `AppBarLayout` / large `CollapsingToolbarLayout`
+  then behaved like Material 3 `exitUntilCollapsed` under injected touch:
+  - the bar consumes upward drags first, then the list scrolls;
+  - downward drags return the list first, and the bar expands only at the top;
+  - flings collapse and expand the bar;
+  - rapid repeated flicks stay coherent.
+- `ScrollingViewBehavior` keeps the body height constant (parent height minus
+  the collapsed bar) and moves only its top. Collapse never resizes the Dart
+  viewport, so Dart does no per-frame work.
+
+Not yet covered: route fragments and Scaffold integration, the prepared-window
+gate during collapse, RTL, insets, IME, predictive back, sheets and
+accessibility scrolling.
+
+### Proposed decisions
+
+1. **Same ownership model as the iOS managed AppBar.** For Android medium/large,
+   the AppBar has native-owned geometry and no Dart structural slot. The route's
+   top chrome lives in a native envelope inside the existing route fragment
+   viewport: `CoordinatorLayout` → `AppBarLayout` → `CollapsingToolbarLayout`
+   (MDC 1.13 medium/large style) → the retained `Toolbar`, with its existing
+   leading/menu items and callbacks. The route's Dart content root is the
+   envelope's body (`ScrollingViewBehavior`). Standard titles keep today's path.
+2. **Layout boundary.** Android/MDC owns the bar's height and the body's vertical
+   position. Dart owns the body's size and everything inside it. The body
+   viewport reported to Dart is the stable value MDC measures (parent height
+   minus the collapsed bar), published through the existing route-environment
+   path only when it actually changes, never per animation frame. The bar is not
+   added to `viewPadding`. System insets stay on the existing edge-to-edge path.
+   This is the narrow LAYOUT.md exception stage 2 needs.
+3. **Nested scrolling in `NativelyScrollView`.** Vertical scroll views dispatch
+   the standard `NestedScrollingChild3` contract, as the probe did. The bar
+   consumes its share and the list consumes the rest. No Dart offset
+   synchronisation, replay, timer, queue or state machine.
+4. **Admission, failing loudly first.** The first slice admits only the
+   composition proven on iOS: one vertical primary scroll view or a
+   non-scrolling body, matching the iOS large-title rule, with the same late
+   nested-scroll rejection. These are rejected with a clear error on Android
+   medium/large until each is separately verified:
+   - `bottomNavigationBar` and `floatingActionButton`, because bottom-anchored
+     body content would sit 88 dp below the screen while the bar is expanded;
+   - `extendBodyBehindAppBar`;
+   - use inside sheets.
+5. **Nested scrolling outside the envelope.** Decide whether every vertical
+   `NativelyScrollView` dispatches nested scrolling, or only one inside a
+   collapsing envelope. Dispatching everywhere is the native default, but it
+   changes existing behaviour: inside a modal bottom sheet, `BottomSheetBehavior`
+   would start consuming list scrolls to drag the sheet. Recommendation: enable it
+   only inside the collapsing envelope in this slice, and decide sheet behaviour
+   separately.
+6. **Style scope.** MDC 1.13 medium/large styles only, as in stage 1. No library
+   upgrade or Expressive styles.
+
+### Ownership analysis
+
+- Dart owns: public configuration, widget identity, body structure, and layout
+  inside the supplied stable viewport.
+- Natively owns: the native resources and their identity, building the
+  envelope, the primary-scroll association, admission checks, and reporting
+  measured viewport changes.
+- Android/MDC owns: chrome height and collapse, body placement, nested-scroll
+  consumption, and fling physics. `NativelyScrollView` keeps content scrolling.
+- Existing owners keep route lifecycle, back policy, and implied up (ADR-0041,
+  including its future pop-veto condition).
+
+Platform requirement being satisfied: MDC's collapsing components only work
+through their real containment and nested-scrolling contracts. Existing ownership
+is insufficient because a fixed Dart slot plus a scroll view that doesn't
+dispatch nested scrolling cannot express that contract.
+
+### Acceptance gates before stage 2 is complete
+
+All on Pixel_9_Pro_Fold `emulator-5554`, driven by automated real touch:
+
+- Collapse and expand by drag, fling and rapid repeated flicks, through the real
+  Natively route.
+- The body viewport reported to Dart is stable during collapse: no relayout per
+  frame.
+- The prepared-window gate does not fight the collapse (no offset writes while
+  the bar consumes scroll).
+- RTL, dark mode, largest font scale, IME, rotation and system insets.
+- Push, pop, implied up and predictive back with a collapsed bar, with retained
+  identity.
+- Each admission rejection fails loudly.
+- Existing standard-title, sheet and scrolling suites stay unchanged and pass.
+
+Tests that assume a fixed 112/152 dp slot for this mode encode the stage-1
+implementation, not the stage-2 contract, and are replaced.
+
+### Owner decision — 2026-10-24
+
+The owner approved stage-2 decisions 1–6 as written:
+1. the iOS-style managed ownership model for Android medium/large;
+2. the layout boundary, with a stable body viewport and no `viewPadding` for the bar;
+3. `NestedScrollingChild3` dispatch in `NativelyScrollView`;
+4. loud admission rejections for bottom content, `extendBodyBehindAppBar` and sheets;
+5. nested scrolling only inside the collapsing envelope in this slice;
+6. MDC 1.13 styles only.
+
+This accepts the narrow LAYOUT.md exception in decision 2. The "Android stage 2 —
+deferred, NOT approved" heading above is superseded by this amendment for
+these decisions. Anything outside decisions 1–6 still needs approval.
 
 ## Primary sources
 

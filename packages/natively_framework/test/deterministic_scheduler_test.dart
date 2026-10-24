@@ -295,6 +295,39 @@ void main() {
         expect(scheduler.hasScheduledWork, isFalse);
       },
     );
+    test('rebuild limit preserves queued work for a later flush', () {
+      final scheduler = DeterministicScheduler();
+      final orderLog = <String>[];
+      final hostElement =
+          TestMultiChildWidget(
+                children: [
+                  OrderLoggingWidget(id: 'A', orderLog: orderLog),
+                  OrderLoggingWidget(id: 'B', orderLog: orderLog),
+                ],
+              ).createElement()
+              as TestMultiChildElement;
+      hostElement.assignScheduler(scheduler);
+      hostElement.mount(null, null);
+
+      final elementA = hostElement.children[0] as StatefulElement;
+      final elementB = hostElement.children[1] as StatefulElement;
+      orderLog.clear();
+      (elementA.state as _OrderLoggingState).triggerRebuild();
+      (elementB.state as _OrderLoggingState).triggerRebuild();
+
+      expect(() => scheduler.flush(maxRebuilds: 1), throwsStateError);
+
+      expect(orderLog, equals(['A']));
+      expect(scheduler.isFlushing, isFalse);
+      expect(scheduler.scheduledCount, equals(1));
+      expect(elementB.dirty, isTrue);
+
+      scheduler.flush();
+
+      expect(orderLog, equals(['A', 'B']));
+      expect(scheduler.hasScheduledWork, isFalse);
+      expect(elementB.dirty, isFalse);
+    });
   });
 }
 

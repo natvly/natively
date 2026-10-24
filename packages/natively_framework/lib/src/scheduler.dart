@@ -55,18 +55,21 @@ class DeterministicScheduler implements ElementScheduler {
           return _scheduleOrder[a]!.compareTo(_scheduleOrder[b]!);
         });
 
-        final element = _dirtyElements.removeAt(0);
+        final element = _dirtyElements.first;
+        final shouldRebuild = element.mounted && element.dirty;
+        if (shouldRebuild && rebuilds >= maxRebuilds) {
+          throw StateError(
+            'DeterministicScheduler exceeded maximum rebuild limit '
+            '($maxRebuilds). Possible unbounded rebuild loop detected.',
+          );
+        }
+
+        _dirtyElements.removeAt(0);
         _scheduled.remove(element);
         _scheduleOrder.remove(element);
 
-        if (element.mounted && element.dirty) {
+        if (shouldRebuild) {
           rebuilds++;
-          if (rebuilds > maxRebuilds) {
-            throw StateError(
-              'DeterministicScheduler exceeded maximum rebuild limit '
-              '($maxRebuilds). Possible unbounded rebuild loop detected.',
-            );
-          }
           element.rebuild();
         }
       }

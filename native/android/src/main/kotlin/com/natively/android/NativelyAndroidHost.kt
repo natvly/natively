@@ -2186,6 +2186,7 @@ class NativelyAndroidHost(
                     else -> "UILabel"
                 }
                 is NativelyScrollView -> "UIScrollView"
+                is NativelyAppBarEnvelope -> "AppBarEnvelope"
                 is NativelyViewGroup -> "UIView"
                 else -> "UIView"
             }
@@ -2352,6 +2353,16 @@ class NativelyAndroidHost(
                     }
                     if (shadowParents[cmd.childId] != null) {
                         return NativelyWireError.INVALID_PARENT
+                    }
+                    // An AppBar envelope holds exactly one AppBar and one body.
+                    if (parentType == "AppBarEnvelope") {
+                        val siblings = shadowChildren[cmd.parentId].orEmpty()
+                        val isBar = shadowTypes[cmd.childId] == "AppBar"
+                        if (siblings.size >= 2 ||
+                            siblings.any { (shadowTypes[it] == "AppBar") == isBar }
+                        ) {
+                            return NativelyWireError.INVALID_PARENT
+                        }
                     }
                     // Validate against earlier operations in this batch as well
                     // as the committed hierarchy before touching Android Views.
@@ -2650,8 +2661,11 @@ class NativelyAndroidHost(
                         recycled
                     } else {
                         lastMutationBatchCreatedViewCount++
-                        if (cmd.type == "AppBar") makeAppBar(context, cmd.id)
-                        else createPlatformView(context, cmd.type, currentDensity)
+                        when (cmd.type) {
+                            "AppBar" -> makeAppBar(context, cmd.id)
+                            "AppBarEnvelope" -> makeAppBarEnvelope(context, cmd.id)
+                            else -> createPlatformView(context, cmd.type, currentDensity)
+                        }
                     }
 
                     platformNodes[cmd.id] = PlatformNode.NativeView(view)
@@ -2749,7 +2763,11 @@ class NativelyAndroidHost(
                         scrollBatchNeedsRemap[cmd.id] = true
                     }
                     val parent = view.parent as? NativelyViewGroup
-                    if (parent != null) {
+                    val envelope = view.parent as? NativelyAppBarEnvelope
+                    if (envelope != null) {
+                        // Dart owns the body's size; MDC positions it while collapsing.
+                        envelope.setBodySize(view, rect.width, rect.height)
+                    } else if (parent != null) {
                         parent.setChildFrame(view, rect.x, rect.y, rect.width, rect.height)
                     } else {
                         val lp = (view.layoutParams as? NativelyViewGroup.LayoutParams)
@@ -2995,6 +3013,26 @@ class NativelyAndroidHost(
         return result
     }
 
+    private fun makeAppBarEnvelope(context: Context, id: Long): NativelyAppBarEnvelope {
+        val themed = ContextThemeWrapper(context,
+            com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
+        return NativelyAppBarEnvelope(themed).apply {
+            onBodyMismatch = { dart, native ->
+                emitHostDiagnostic(id, "Natively AppBar envelope mismatch [node=$id]: Dart sized the body " +
+                    "${dart}px, but MDC allocates ${native}px (envelope minus collapsed bar).")
+            }
+        }
+    }
+
+    private fun emitHostDiagnostic(nodeId: Long, message: String) {
+        val dispatcher = eventDispatcher
+        if (dispatcher != null) {
+            dispatcher(nodeId, "__natively_diagnostic__", message.toByteArray(Charsets.UTF_8))
+            return
+        }
+        Log.e("Natively", message)
+    }
+
     private fun makeAppBar(context: Context, id: Long): NativelyAppBar {
         val themed = ContextThemeWrapper(context,
             com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
@@ -3144,7 +3182,8 @@ class NativelyAndroidHost(
         type == "UIButton" || type == "Button" || type == "TextButton" || type == "IconButton" || type == "AppBarIconButton"
 
     private fun isContainerType(type: String): Boolean =
-        type == "UIView" || type == "ViewGroup" || type == "FrameLayout" || type == "View" || type == "AppBar" || isScrollType(type)
+        type == "UIView" || type == "ViewGroup" || type == "FrameLayout" || type == "View" || type == "AppBar" ||
+            type == "AppBarEnvelope" || isScrollType(type)
 
     private fun isValidEventForType(type: String?, eventType: String): Boolean {
         if (eventType == "navigation" && type == "UIView") return true
@@ -3246,6 +3285,8 @@ class NativelyAndroidHost(
                     ((value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue)
             "contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax" -> (value is NativelyValue.DoubleValue && !value.value.isNaN() && !value.value.isInfinite() && value.value >= 0.0) || value is NativelyValue.NullValue
             "scrollEnabled", "scrollbarVisible" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
+            "contentScrollView" -> (viewType == null || isScrollType(viewType)) &&
+                (value is NativelyValue.BoolValue || value is NativelyValue.NullValue)
             "placeholder" -> (viewType == null || isEditableTextType(viewType)) &&
                 (value is NativelyValue.StringValue || value is NativelyValue.NullValue)
             "placeholderColor" -> (viewType == null || isEditableTextType(viewType)) &&
@@ -4095,6 +4136,12 @@ class NativelyAndroidHost(
                 }
             }
 
+            // Dart marks only the primary scroll view inside a collapsing AppBar
+            // envelope; nested scrolling stays off everywhere else (ADR-0042).
+            "contentScrollView" -> if (view is NativelyScrollView) {
+                view.isNestedScrollingEnabled = value == NativelyValue.BoolValue(true)
+            }
+
             "preparedScrollMax" -> if (view is NativelyScrollView) {
                 when (value) {
                     is NativelyValue.DoubleValue -> view.preparedScrollMax = value.value
@@ -4830,6 +4877,7 @@ class NativelyAndroidHost(
             entry.parentId = null
         }
         (registry[nodeId] as? NativelyAppBar)?.toolbar?.setOnMenuItemClickListener(null)
+        (registry[nodeId] as? NativelyAppBar)?.unmountCollapsing()
         val view = registry[nodeId]
         (view as? NativelyScrollView)?.cleanup()
         (view as? NativelyEditText)?.cleanup()

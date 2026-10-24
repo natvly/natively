@@ -1399,6 +1399,126 @@ class NativelyAndroidHostTest {
         assertNull(host.nativeItem(982L))
     }
 
+    /** ADR-0042 stage 2 envelope: AppBar 980 and body 991 inside envelope 990. */
+    private fun mountEnvelope(size: Long = 2L, bodyHeight: Double = 536.0): NativelyAppBarEnvelope {
+        mountAppBar()
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(990L, "AppBarEnvelope"),
+            NativelyCommand.SetFrame(990L, 0.0, 0.0, 320.0, 600.0),
+            NativelyCommand.CreateNode(991L, "UIView"),
+            NativelyCommand.InsertChild(990L, 980L, 0),
+            NativelyCommand.InsertChild(990L, 991L, 1),
+            NativelyCommand.SetFrame(991L, 0.0, 0.0, 320.0, bodyHeight),
+            NativelyCommand.SetProperty(980L, "appBarTitleSize", NativelyValue.IntValue(size)),
+            NativelyCommand.SetProperty(980L, "appBarTitle.text", NativelyValue.StringValue("Documents"))
+        ))))
+        return host.registry.getValue(990L) as NativelyAppBarEnvelope
+    }
+
+    /** Lays the envelope out at its Dart frame, in pixels at the host density. */
+    private fun layOut(envelope: NativelyAppBarEnvelope) {
+        val width = envelope.layoutParams.width
+        val height = envelope.layoutParams.height
+        envelope.measure(
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
+        )
+        envelope.layout(0, 0, width, height)
+    }
+
+    @Test
+    fun appBarEnvelopeMountsCollapsingLayoutAndKeepsIdentity() {
+        val envelope = mountEnvelope()
+        val toolbar = (host.registry.getValue(980L) as NativelyAppBar).toolbar
+        val item = host.nativeItem(982L)
+        val bar = host.registry.getValue(980L) as NativelyAppBar
+        val collapsing = toolbar.parent as com.google.android.material.appbar.CollapsingToolbarLayout
+        assertSame(envelope.appBarLayout, collapsing.parent)
+        assertTrue(bar.isCollapsingMounted)
+        assertSame(toolbar, bar.toolbar)
+        assertSame(item, host.nativeItem(982L))
+        val body = host.registry.getValue(991L)
+        val params = body.layoutParams as androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams
+        assertTrue(params.behavior is com.google.android.material.appbar.AppBarLayout.ScrollingViewBehavior)
+        assertEquals((536 * host.density).toInt(), params.height)
+        // Medium/large changes keep the Toolbar and stay in the envelope.
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(980L, "appBarTitleSize", NativelyValue.IntValue(1L))
+        ))))
+        assertSame(envelope.appBarLayout, (toolbar.parent as View).parent)
+        assertSame(toolbar, bar.toolbar)
+    }
+
+    @Test
+    fun removingTheAppBarFromItsEnvelopeReturnsTheLayoutToTheBar() {
+        val envelope = mountEnvelope()
+        val toolbar = (host.registry.getValue(980L) as NativelyAppBar).toolbar
+        val bar = host.registry.getValue(980L) as NativelyAppBar
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.RemoveChild(990L, 980L)
+        ))))
+        assertFalse(bar.isCollapsingMounted)
+        assertSame(bar, (toolbar.parent as View).parent)
+        assertEquals(0, envelope.appBarLayout.childCount)
+    }
+
+    @Test
+    fun appBarEnvelopeAdmitsOneAppBarAndOneBody() {
+        mountEnvelope()
+        assertEquals(NativelyWireError.INVALID_PARENT, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(992L, "UIView"),
+            NativelyCommand.InsertChild(990L, 992L, 2)
+        ))))
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.RemoveChild(990L, 991L)
+        ))))
+        assertEquals(NativelyWireError.INVALID_PARENT, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(993L, "AppBar"),
+            NativelyCommand.InsertChild(990L, 993L, 1)
+        ))))
+    }
+
+    @Test
+    fun contentScrollViewControlsNestedScrolling() {
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(995L, "UIScrollView")
+        ))))
+        val scroll = host.registry.getValue(995L) as NativelyScrollView
+        assertFalse(scroll.isNestedScrollingEnabled)
+        for (enabled in listOf(true, false)) {
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                NativelyCommand.SetProperty(995L, "contentScrollView", NativelyValue.BoolValue(enabled))
+            ))))
+            assertEquals(enabled, scroll.isNestedScrollingEnabled)
+        }
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(995L, "contentScrollView", NativelyValue.IntValue(1L))
+        ))))
+    }
+
+    @Test
+    fun appBarEnvelopeReportsBodyHeightThatDisagreesWithMdc() {
+        val diagnostics = mutableListOf<String>()
+        host.eventDispatcher = { _, type, payload ->
+            if (type == "__natively_diagnostic__") diagnostics += String(payload ?: ByteArray(0), Charsets.UTF_8)
+        }
+        val envelope = mountEnvelope(bodyHeight = 600.0)
+        layOut(envelope)
+        // Independent of Dart: MDC allocates the envelope minus the visible collapsed bar.
+        val collapsed = envelope.appBarLayout.height - envelope.appBarLayout.totalScrollRange
+        assertTrue("MDC reports a collapsing range", envelope.appBarLayout.totalScrollRange > 0)
+        val allocated = envelope.height - collapsed
+        assertEquals(1, diagnostics.size)
+        assertTrue(diagnostics.single(), diagnostics.single().contains("MDC allocates ${allocated}px"))
+
+        diagnostics.clear()
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetFrame(991L, 0.0, 0.0, 320.0, allocated / host.density.toDouble())
+        ))))
+        layOut(envelope)
+        assertTrue(diagnostics.toString(), diagnostics.isEmpty())
+    }
+
     @Test
     fun appBarRejectsItemFramesAndInvalidFinalParentBeforeReorder() {
         val bar = mountAppBar()

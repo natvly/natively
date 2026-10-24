@@ -15,6 +15,9 @@ import android.view.animation.Interpolator
 import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.OverScroller
+import androidx.core.view.NestedScrollingChild3
+import androidx.core.view.NestedScrollingChildHelper
+import androidx.core.view.ViewCompat
 import android.view.inputmethod.InputMethodManager
 import kotlin.math.abs
 import kotlin.math.max
@@ -57,7 +60,7 @@ class NativelyScrollView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = android.R.attr.scrollViewStyle
-) : ViewGroup(context, attrs, defStyleAttr) {
+) : ViewGroup(context, attrs, defStyleAttr), NestedScrollingChild3 {
 
     val contentContainer: NativelyViewGroup = NativelyViewGroup(context)
 
@@ -138,6 +141,7 @@ class NativelyScrollView @JvmOverloads constructor(
 
     var isScrollEnabled: Boolean = true
 
+
     /** 0 = manual, 1 = dismiss the IME once touch slop establishes a drag. */
     var keyboardDismissBehavior: Int = 0
     var imeDismissHandler: (() -> Unit)? = null
@@ -180,6 +184,23 @@ class NativelyScrollView @JvmOverloads constructor(
     }
 
     private val scroller = OverScroller(context)
+    // ADR-0042 stage 2: Android's nested-scrolling contract with a collapsing
+    // app bar parent. Disabled by default; the host enables it only inside the
+    // collapsing envelope. Created on first use because View's constructor may
+    // already call setNestedScrollingEnabled, before property initializers run.
+    private lateinit var nestedScrollStorage: NestedScrollingChildHelper
+    private val nestedScroll: NestedScrollingChildHelper
+        get() {
+            if (!::nestedScrollStorage.isInitialized) {
+                nestedScrollStorage = NestedScrollingChildHelper(this)
+            }
+            return nestedScrollStorage
+        }
+    private val nestedConsumed = IntArray(2)
+    // Raw screen coordinates: the body moves while the parent bar collapses.
+    private var lastNestedRawY = 0f
+    private var lastNestedFlingY = 0
+    private var nestedFling = false
     private val viewConfig = ViewConfiguration.get(context)
     private val touchSlop = viewConfig.scaledTouchSlop
     private val minFlingVelocity = viewConfig.scaledMinimumFlingVelocity
@@ -739,6 +760,9 @@ class NativelyScrollView @JvmOverloads constructor(
         // A descendant may disallow interception for its complete gesture.
         // In that case onInterceptTouchEvent never receives the terminal event.
         if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
+            // The touch phase always ends here, including when a descendant owned
+            // the gesture; a fling continues as its own non-touch phase.
+            nestedScroll.stopNestedScroll(ViewCompat.TYPE_TOUCH)
             isTouchTracking = false
             if (!isBeingDragged && scroller.isFinished) finishDeferredKeyboardWork()
         }
@@ -758,6 +782,7 @@ class NativelyScrollView @JvmOverloads constructor(
                 gestureStartY = ev.y
                 imeDismissedForGesture = false
                 cancelActiveAnimation(interruptedByUser = true)
+                beginNestedTouch(ev)
                 if (!scroller.isFinished) {
                     scroller.abortAnimation()
                     isBeingDragged = true
@@ -838,6 +863,7 @@ class NativelyScrollView @JvmOverloads constructor(
                 gestureStartY = ev.y
                 imeDismissedForGesture = false
                 cancelActiveAnimation(interruptedByUser = true)
+                beginNestedTouch(ev)
                 if (!scroller.isFinished) {
                     scroller.abortAnimation()
                 }
@@ -868,7 +894,12 @@ class NativelyScrollView @JvmOverloads constructor(
                 }
                 if (isBeingDragged) dismissImeForDragIfNeeded()
 
-                if (scrollDirection == 0) {
+                if (nestsVertically) {
+                    val dy = (lastNestedRawY - ev.rawY).toInt()
+                    lastNestedRawY -= dy
+                    lastTouchY = y
+                    scrollNested(dy, ViewCompat.TYPE_TOUCH)
+                } else if (scrollDirection == 0) {
                     val dy = (lastTouchY - y).toInt()
                     lastTouchY = y
                     scrollBy(0, dy)
@@ -896,7 +927,23 @@ class NativelyScrollView @JvmOverloads constructor(
                 var flingStarted = false
                 if (scrollDirection == 0) {
                     val vy = velocityTracker?.getYVelocity(activePointerId)?.toInt() ?: 0
-                    if (abs(vy) > minFlingVelocity) {
+                    if (nestsVertically) {
+                        // Fling callbacks go to the touch-phase parent, so they are
+                        // dispatched before that phase ends. A parent may take the
+                        // whole fling; otherwise it shares it as non-touch scroll.
+                        val offered = abs(vy) > minFlingVelocity && !dispatchNestedPreFling(0f, -vy.toFloat())
+                        if (offered) dispatchNestedFling(0f, -vy.toFloat(), true)
+                        stopNestedScroll(ViewCompat.TYPE_TOUCH)
+                        if (offered) {
+                            // Unbounded: the parent may consume part of the fling.
+                            startNestedScroll(ViewCompat.SCROLL_AXIS_VERTICAL, ViewCompat.TYPE_NON_TOUCH)
+                            nestedFling = true
+                            lastNestedFlingY = scrollY
+                            scroller.fling(scrollX, scrollY, 0, -vy, 0, 0, Int.MIN_VALUE / 2, Int.MAX_VALUE / 2)
+                            postInvalidateOnAnimation()
+                            flingStarted = true
+                        }
+                    } else if (abs(vy) > minFlingVelocity) {
                         scroller.fling(scrollX, scrollY, 0, -vy, 0, 0, 0, maxScrollY)
                         postInvalidateOnAnimation()
                         flingStarted = true
@@ -917,6 +964,7 @@ class NativelyScrollView @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_CANCEL -> {
+                if (nestsVertically) nestedScroll.stopNestedScroll(ViewCompat.TYPE_TOUCH)
                 isTouchTracking = false
                 isBeingDragged = false
                 activePointerId = MotionEvent.INVALID_POINTER_ID
@@ -929,7 +977,120 @@ class NativelyScrollView @JvmOverloads constructor(
         return true
     }
 
+    private val nestsVertically: Boolean
+        get() = isNestedScrollingEnabled && scrollDirection == 0
+
+    override fun setNestedScrollingEnabled(enabled: Boolean) {
+        if (!enabled) stopNestedScrolling()
+        nestedScroll.isNestedScrollingEnabled = enabled
+    }
+
+    override fun isNestedScrollingEnabled(): Boolean = nestedScroll.isNestedScrollingEnabled
+
+    override fun startNestedScroll(axes: Int): Boolean =
+        nestedScroll.startNestedScroll(axes, ViewCompat.TYPE_TOUCH)
+
+    override fun startNestedScroll(axes: Int, type: Int): Boolean =
+        nestedScroll.startNestedScroll(axes, type)
+
+    override fun stopNestedScroll() = nestedScroll.stopNestedScroll(ViewCompat.TYPE_TOUCH)
+
+    override fun stopNestedScroll(type: Int) = nestedScroll.stopNestedScroll(type)
+
+    override fun hasNestedScrollingParent(): Boolean =
+        nestedScroll.hasNestedScrollingParent(ViewCompat.TYPE_TOUCH)
+
+    override fun hasNestedScrollingParent(type: Int): Boolean = nestedScroll.hasNestedScrollingParent(type)
+
+    override fun dispatchNestedScroll(
+        dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int,
+        offsetInWindow: IntArray?, type: Int, consumed: IntArray
+    ) = nestedScroll.dispatchNestedScroll(
+        dxConsumed, dyConsumed, dxUnconsumed, dyUnconsumed, offsetInWindow, type, consumed
+    )
+
+    override fun dispatchNestedScroll(
+        dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int,
+        offsetInWindow: IntArray?, type: Int
+    ): Boolean = nestedScroll.dispatchNestedScroll(
+        dxConsumed, dyConsumed, dxUnconsumed, dyUnconsumed, offsetInWindow, type
+    )
+
+    override fun dispatchNestedScroll(
+        dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int,
+        offsetInWindow: IntArray?
+    ): Boolean = nestedScroll.dispatchNestedScroll(
+        dxConsumed, dyConsumed, dxUnconsumed, dyUnconsumed, offsetInWindow, ViewCompat.TYPE_TOUCH
+    )
+
+    override fun dispatchNestedPreScroll(
+        dx: Int, dy: Int, consumed: IntArray?, offsetInWindow: IntArray?, type: Int
+    ): Boolean = nestedScroll.dispatchNestedPreScroll(dx, dy, consumed, offsetInWindow, type)
+
+    override fun dispatchNestedPreScroll(
+        dx: Int, dy: Int, consumed: IntArray?, offsetInWindow: IntArray?
+    ): Boolean = nestedScroll.dispatchNestedPreScroll(dx, dy, consumed, offsetInWindow, ViewCompat.TYPE_TOUCH)
+
+    override fun dispatchNestedFling(velocityX: Float, velocityY: Float, consumed: Boolean): Boolean =
+        nestedScroll.dispatchNestedFling(velocityX, velocityY, consumed)
+
+    override fun dispatchNestedPreFling(velocityX: Float, velocityY: Float): Boolean =
+        nestedScroll.dispatchNestedPreFling(velocityX, velocityY)
+
+    override fun onDetachedFromWindow() {
+        stopNestedScrolling()
+        super.onDetachedFromWindow()
+    }
+
+    private fun beginNestedTouch(ev: MotionEvent) {
+        if (!nestsVertically) return
+        lastNestedRawY = ev.rawY
+        if (nestedFling) {
+            nestedScroll.stopNestedScroll(ViewCompat.TYPE_NON_TOUCH)
+            nestedFling = false
+        }
+        startNestedScroll(ViewCompat.SCROLL_AXIS_VERTICAL, ViewCompat.TYPE_TOUCH)
+    }
+
+    /** Offers [dy] to the parent first, scrolls the remainder, then reports what is left. */
+    private fun scrollNested(requested: Int, type: Int): Int {
+        var dy = requested
+        nestedConsumed.fill(0)
+        if (dispatchNestedPreScroll(0, dy, nestedConsumed, null, type)) {
+            dy -= nestedConsumed[1]
+        }
+        val old = scrollY
+        scrollBy(0, dy)
+        val used = scrollY - old
+        nestedConsumed.fill(0)
+        dispatchNestedScroll(0, used, 0, dy - used, null, type, nestedConsumed)
+        return dy - used - nestedConsumed[1]
+    }
+
+    private fun stopNestedScrolling() {
+        nestedScroll.stopNestedScroll(ViewCompat.TYPE_TOUCH)
+        if (nestedFling) {
+            nestedScroll.stopNestedScroll(ViewCompat.TYPE_NON_TOUCH)
+            nestedFling = false
+        }
+    }
+
     override fun computeScroll() {
+        if (nestedFling) {
+            if (scroller.computeScrollOffset()) {
+                val y = scroller.currY
+                val dy = y - lastNestedFlingY
+                lastNestedFlingY = y
+                // Both owners exhausted: the fling has nowhere left to go.
+                if (dy != 0 && scrollNested(dy, ViewCompat.TYPE_NON_TOUCH) != 0) scroller.abortAnimation()
+                postInvalidateOnAnimation()
+            } else {
+                nestedScroll.stopNestedScroll(ViewCompat.TYPE_NON_TOUCH)
+                nestedFling = false
+                if (!isBeingDragged) finishDeferredKeyboardWork()
+            }
+            return
+        }
         if (scroller.computeScrollOffset()) {
             val oldX = scrollX
             val oldY = scrollY
@@ -945,6 +1106,7 @@ class NativelyScrollView @JvmOverloads constructor(
     }
 
     fun cleanup() {
+        stopNestedScrolling()
         cancelActiveAnimation(interruptedByUser = false)
         if (!scroller.isFinished) {
             scroller.abortAnimation()

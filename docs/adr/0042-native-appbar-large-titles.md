@@ -1,6 +1,6 @@
 # ADR-0042: Native AppBar large titles — staged Android mapping
 
-- Status: **Accepted for stage 1, owner 2026-10-23; stage-1 implementation and integration verified on iOS 26.4/27.0 and Pixel_9_Pro_Fold. Stage-2 decisions 1–6 accepted by the owner 2026-10-24; stage 2 is not yet implemented or verified.**
+- Status: **Accepted for stage 1, owner 2026-10-23; stage-1 implementation and integration verified on iOS 26.4/27.0 and Pixel_9_Pro_Fold. Stage-2 decisions 1–6 accepted by the owner 2026-10-24, with decisions 1–2 amended by accepted amendment C (envelope inside Scaffold, natively measured bar heights); stage 2 is not yet implemented or verified.**
 - Date: 2026-10-23
 - Scope: Phase 15 AppBar extension; neither this subphase nor Phase 15 is complete.
 - Evidence: [disposable probes](../tasks/stage_3_appbar_evidence/large_titles_2026-10-23/README.md).
@@ -464,6 +464,90 @@ Platform requirement being satisfied: MDC's collapsing components only work
 through their real containment and nested-scrolling contracts. Existing ownership
 is insufficient because a fixed Dart slot plus a scroll view that doesn't
 dispatch nested scrolling cannot express that contract.
+
+### Proposed amendment C — envelope placement and body viewport (2026-10-24)
+
+**Status: Accepted, owner 2026-10-24 (approved as drafted).** It amends
+accepted decisions 1 and 2 above; where they conflict, this amendment wins.
+Implementation must meet its proof obligation and the acceptance gates below.
+
+#### Why decisions 1 and 2 need changing
+
+Android route publication requires each route's content to stay a direct child
+of its fragment viewport. `NativelyRouteFragment` checks
+`content.parent === viewport` before staged publication counts as drawable.
+Decision 1 places the envelope around the route content root, which would mean
+reparenting live route content and changing those Phase 14 publication checks.
+A route's need for a collapsing bar is also only known after Dart builds the
+route, later than when the fragment creates its viewport.
+
+#### Amended decision 1 — placement
+
+In Android medium/large mode, Scaffold emits one native envelope container
+(`CoordinatorLayout`) as ordinary route content. It holds two children:
+
+- the bar: `AppBarLayout` → `CollapsingToolbarLayout` (MDC 1.13 medium/large
+  style, `SCROLL | EXIT_UNTIL_COLLAPSED`) → the retained `Toolbar`, with its
+  existing leading/menu items and callbacks;
+- the Scaffold body (`ScrollingViewBehavior`).
+
+The envelope is the body's parent, instead of the route content root. Route
+fragments, the content root's parent, route publication, and route
+environment metrics are unchanged. The envelope is a new native container type
+with one purpose: MDC's collapsing containment. Its admission is part of this
+amendment.
+
+#### Amended decision 2 — body viewport
+
+The stable body viewport comes from Scaffold layout, not from the route
+environment path:
+
+- Dart gives the envelope its full Scaffold area. Scaffold keeps its existing
+  top safe-area handling; `AppBarLayout` does not consume window insets
+  (`fitsSystemWindows = false`).
+- Dart sizes the body to the envelope height minus the bar's **measured**
+  collapsed height, and lays out everything inside it.
+- MDC (`ScrollingViewBehavior`) positions the body vertically while collapsing.
+  Collapse never changes the body size, so there is no Dart relayout per frame.
+
+The bar's expanded and collapsed heights come from native measurement of the
+configured bar, through the existing intrinsic-measurement path (as configured
+buttons do), not from constants. They are measured for the current density,
+font scale, configuration and title. The 112/152/64 dp MDC tokens are expected
+values, not inputs.
+
+#### Proof obligation (before acceptance)
+
+Dart's body size must agree with what MDC measures:
+
+- After each layout, the host compares `ScrollingViewBehavior`'s measured body
+  height with Dart's body frame. A difference above 1 physical pixel fails
+  loudly (a reported error, not a silent correction).
+- The Fold acceptance matrix asserts agreement with independent measurements of
+  the native views, across:
+  - status-bar and display-cutout insets, and gesture and three-button
+    navigation;
+  - IME closed and open;
+  - portrait and landscape, folded and unfolded;
+  - font scale 1.0 and 2.0;
+  - LTR and RTL;
+  - medium and large, and live medium↔large changes.
+
+If agreement can't be shown for one of these, stop and report rather than
+compensate.
+
+#### Unchanged
+
+Decisions 3–6 stand: nested scrolling is enabled only on the primary vertical
+scroll view inside the envelope; admission rejections are loud; MDC 1.13 styles
+only. Route publication checks are preserved.
+
+Slice-1 status: `NativelyScrollView` implements `NestedScrollingChild3` by
+delegating to `NestedScrollingChildHelper`, with nested scrolling off by
+default. Flings dispatch pre-fling and fling to the touch-phase parent before
+non-touch scrolling. Robolectric tests cover drags, cancel, disabling, flings,
+a parent taking the whole fling, downward-fling expansion and touch
+interruption (11 tests; Android host suite 217 passed). Nothing enables it yet.
 
 ### Acceptance gates before stage 2 is complete
 

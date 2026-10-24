@@ -1,0 +1,281 @@
+package com.natively.android
+
+import android.content.Context
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import android.widget.FrameLayout
+import androidx.core.view.NestedScrollingParent3
+import androidx.core.view.ViewCompat
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
+import java.util.concurrent.TimeUnit
+
+/**
+ * ADR-0042 stage 2: the scroll view's side of Android's nested-scrolling
+ * contract. The fake parent stands in for MDC's AppBarLayout: it consumes the
+ * first [collapseRange] px of upward scroll before the list, and expands from
+ * whatever downward scroll the list leaves unconsumed.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = android.app.Application::class, sdk = [34], manifest = Config.NONE)
+class NativelyNestedScrollTest {
+    private lateinit var context: Context
+
+    private class FakeCollapsingParent(context: Context, var collapseRange: Int) :
+        FrameLayout(context), NestedScrollingParent3 {
+        var collapsed = 0
+        val started = mutableListOf<Int>()
+        val stopped = mutableListOf<Int>()
+        val unconsumed = mutableListOf<Pair<Int, Int>>()
+        val preFlings = mutableListOf<Float>()
+        val flings = mutableListOf<Float>()
+        var takesWholeFling = false
+
+        override fun onNestedPreFling(target: View, velocityX: Float, velocityY: Float): Boolean {
+            preFlings += velocityY
+            return takesWholeFling
+        }
+
+        override fun onNestedFling(target: View, velocityX: Float, velocityY: Float, consumed: Boolean): Boolean {
+            flings += velocityY
+            return false
+        }
+
+        override fun onStartNestedScroll(child: View, target: View, axes: Int, type: Int): Boolean {
+            val vertical = axes and ViewCompat.SCROLL_AXIS_VERTICAL != 0
+            if (vertical) started += type
+            return vertical
+        }
+
+        override fun onNestedScrollAccepted(child: View, target: View, axes: Int, type: Int) {}
+
+        override fun onStopNestedScroll(target: View, type: Int) {
+            stopped += type
+        }
+
+        override fun onNestedPreScroll(target: View, dx: Int, dy: Int, consumed: IntArray, type: Int) {
+            if (dy > 0) {
+                val take = minOf(dy, collapseRange - collapsed)
+                collapsed += take
+                consumed[1] = take
+            }
+        }
+
+        override fun onNestedScroll(
+            target: View, dxConsumed: Int, dyConsumed: Int,
+            dxUnconsumed: Int, dyUnconsumed: Int, type: Int, consumed: IntArray
+        ) {
+            if (dyUnconsumed != 0) unconsumed += dyUnconsumed to type
+            if (dyUnconsumed < 0) {
+                val give = maxOf(dyUnconsumed, -collapsed)
+                collapsed += give
+                consumed[1] = give
+            }
+        }
+
+        override fun onNestedScroll(
+            target: View, dxConsumed: Int, dyConsumed: Int,
+            dxUnconsumed: Int, dyUnconsumed: Int, type: Int
+        ) = onNestedScroll(target, dxConsumed, dyConsumed, dxUnconsumed, dyUnconsumed, type, IntArray(2))
+    }
+
+    @Before
+    fun setUp() {
+        context = RuntimeEnvironment.getApplication()
+    }
+
+    private fun scrollInParent(
+        nested: Boolean,
+        direction: Int = 0
+    ): Pair<FakeCollapsingParent, NativelyScrollView> {
+        val parent = FakeCollapsingParent(context, collapseRange = 30)
+        val scroll = NativelyScrollView(context).apply {
+            density = 1.0f
+            scrollDirection = direction
+            contentWidth = if (direction == 0) 100.0 else 1000.0
+            contentHeight = if (direction == 0) 1000.0 else 200.0
+            isNestedScrollingEnabled = nested
+        }
+        parent.addView(scroll, FrameLayout.LayoutParams(100, 200))
+        parent.measure(
+            View.MeasureSpec.makeMeasureSpec(100, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY)
+        )
+        parent.layout(0, 0, 100, 200)
+        return parent to scroll
+    }
+
+    /** Down, one move of [deltaY] (positive = finger up), then [end]. */
+    private fun drag(scroll: NativelyScrollView, deltaY: Float, end: Int = MotionEvent.ACTION_UP) {
+        val t = SystemClock.uptimeMillis()
+        val events = listOf(
+            MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 50f, 150f, 0),
+            MotionEvent.obtain(t, t + 400, MotionEvent.ACTION_MOVE, 50f, 150f - deltaY, 0),
+            // A late, motionless release: no fling.
+            MotionEvent.obtain(t, t + 900, end, 50f, 150f - deltaY, 0)
+        )
+        try {
+            events.forEach { scroll.dispatchTouchEvent(it) }
+        } finally {
+            events.forEach { it.recycle() }
+        }
+    }
+
+    /** A fast release: [distance] px in 25 ms (positive = finger up). */
+    private fun fling(scroll: NativelyScrollView, distance: Float) {
+        val t = SystemClock.uptimeMillis()
+        val events = listOf(
+            MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 50f, 150f, 0),
+            MotionEvent.obtain(t, t + 10, MotionEvent.ACTION_MOVE, 50f, 150f - distance * 0.4f, 0),
+            MotionEvent.obtain(t, t + 20, MotionEvent.ACTION_MOVE, 50f, 150f - distance * 0.8f, 0),
+            MotionEvent.obtain(t, t + 25, MotionEvent.ACTION_UP, 50f, 150f - distance, 0)
+        )
+        try {
+            events.forEach { scroll.dispatchTouchEvent(it) }
+        } finally {
+            events.forEach { it.recycle() }
+        }
+    }
+
+    /** Runs the scroller's animation frames until it settles or [frames] elapse. */
+    private fun animate(scroll: NativelyScrollView, frames: Int = 400) {
+        repeat(frames) {
+            ShadowLooper.idleMainLooper(16, TimeUnit.MILLISECONDS)
+            scroll.computeScroll()
+        }
+    }
+
+    @Test
+    fun nestedScrollingIsOffByDefault() {
+        assertEquals(false, NativelyScrollView(context).isNestedScrollingEnabled)
+    }
+
+    @Test
+    fun flingIsOfferedFirstThenSharedAsNonTouchScroll() {
+        val (parent, scroll) = scrollInParent(nested = true)
+        fling(scroll, 100f)
+        assertEquals(1, parent.preFlings.size)
+        assertEquals(1, parent.flings.size)
+        assertTrue("Fling velocity scrolls content down", parent.preFlings.single() > 0f)
+        assertTrue(ViewCompat.TYPE_NON_TOUCH in parent.started)
+        animate(scroll)
+        assertEquals(30, parent.collapsed)
+        assertTrue("List consumes the rest of the fling", scroll.scrollY > 100 - 30)
+        assertTrue(ViewCompat.TYPE_NON_TOUCH in parent.stopped)
+    }
+
+    @Test
+    fun parentCanTakeTheWholeFling() {
+        val (parent, scroll) = scrollInParent(nested = true)
+        parent.takesWholeFling = true
+        fling(scroll, 100f)
+        assertTrue(parent.flings.isEmpty())
+        assertTrue(ViewCompat.TYPE_NON_TOUCH !in parent.started)
+        val afterDrag = scroll.scrollY
+        animate(scroll)
+        assertEquals(afterDrag, scroll.scrollY)
+    }
+
+    @Test
+    fun downwardFlingExpandsTheParentWithItsRemainder() {
+        val (parent, scroll) = scrollInParent(nested = true)
+        drag(scroll, 100f)
+        assertEquals(30, parent.collapsed)
+        fling(scroll, -100f)
+        animate(scroll)
+        assertEquals(0, scroll.scrollY)
+        assertEquals(0, parent.collapsed)
+        assertTrue(parent.unconsumed.any { it.first < 0 && it.second == ViewCompat.TYPE_NON_TOUCH })
+    }
+
+    @Test
+    fun touchInterruptsAFlingAndStartsATouchPhase() {
+        val (parent, scroll) = scrollInParent(nested = true)
+        fling(scroll, 100f)
+        animate(scroll, frames = 2)
+        parent.started.clear()
+        parent.stopped.clear()
+        val t = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 50f, 150f, 0)
+        try {
+            scroll.dispatchTouchEvent(down)
+        } finally {
+            down.recycle()
+        }
+        assertTrue(ViewCompat.TYPE_NON_TOUCH in parent.stopped)
+        assertEquals(setOf(ViewCompat.TYPE_TOUCH), parent.started.toSet())
+        val held = scroll.scrollY
+        animate(scroll, frames = 20)
+        assertEquals("The interrupted fling no longer moves content", held, scroll.scrollY)
+    }
+
+    @Test
+    fun disabledByDefaultAndScrollsWithoutAParent() {
+        val (parent, scroll) = scrollInParent(nested = false)
+        drag(scroll, 100f)
+        assertEquals(100, scroll.scrollY)
+        assertTrue(parent.started.isEmpty())
+        assertEquals(0, parent.collapsed)
+    }
+
+    @Test
+    fun parentConsumesUpwardScrollBeforeTheList() {
+        val (parent, scroll) = scrollInParent(nested = true)
+        drag(scroll, 100f)
+        assertEquals(30, parent.collapsed)
+        assertEquals(70, scroll.scrollY)
+        // View.dispatchTouchEvent defensively stops on ACTION_DOWN, so the parent
+        // may see the touch phase restart; the contract is that it ends stopped.
+        assertEquals(setOf(ViewCompat.TYPE_TOUCH), parent.started.toSet())
+        assertEquals(ViewCompat.TYPE_TOUCH, parent.stopped.last())
+    }
+
+    @Test
+    fun listReturnsFirstThenParentExpandsFromTheRemainder() {
+        val (parent, scroll) = scrollInParent(nested = true)
+        drag(scroll, 100f)
+        drag(scroll, -100f)
+        assertEquals(0, scroll.scrollY)
+        assertEquals(listOf(-30 to ViewCompat.TYPE_TOUCH), parent.unconsumed)
+        assertEquals(0, parent.collapsed)
+    }
+
+    @Test
+    fun cancelEndsTheTouchPhase() {
+        val (parent, scroll) = scrollInParent(nested = true)
+        drag(scroll, 10f, end = MotionEvent.ACTION_CANCEL)
+        assertEquals(ViewCompat.TYPE_TOUCH, parent.stopped.last())
+        assertEquals(parent.started.count { it == ViewCompat.TYPE_TOUCH },
+            parent.stopped.count { it == ViewCompat.TYPE_TOUCH })
+    }
+
+    @Test
+    fun disablingStopsTheNestedPhase() {
+        val (parent, scroll) = scrollInParent(nested = true)
+        val t = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 50f, 150f, 0)
+        try {
+            scroll.dispatchTouchEvent(down)
+            parent.stopped.clear()
+            scroll.isNestedScrollingEnabled = false
+            assertEquals(listOf(ViewCompat.TYPE_TOUCH), parent.stopped)
+        } finally {
+            down.recycle()
+        }
+    }
+
+    @Test
+    fun horizontalScrollViewsDoNotDispatchVerticalNesting() {
+        val (parent, scroll) = scrollInParent(nested = true, direction = 1)
+        drag(scroll, 100f)
+        assertTrue(parent.started.isEmpty())
+    }
+}

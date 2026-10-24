@@ -6,6 +6,7 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 
 import 'layout_element.dart';
+import 'native_control.dart';
 import 'primary_scroll.dart';
 
 /// Abstract base class for widgets that configure a [MultiChildLayoutNode].
@@ -208,6 +209,11 @@ class MultiChildLayoutElement extends LayoutElement {
   }
 
   static LayoutNode? _findDescendantLayoutNode(Element element) {
+    // Native-owned geometry (managed AppBars, bar items) has no Dart layout
+    // node by contract; it takes no part in its parent's layout.
+    if (element is NativeHostElement && element.hasNativeOwnedGeometry) {
+      return null;
+    }
     if (element is LayoutElement) {
       return element.layoutNode;
     }

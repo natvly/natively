@@ -101,8 +101,11 @@ void invalidateNativelyPrimaryScrolls(
   while (root != null && root is! NativeControlRootElement) {
     root = root.parent;
   }
-  if (!allRoutes &&
-      (root as NativeControlRootElement?)?.measurementContext?.platform != 1) {
+  // Managed AppBars exist on iOS and, inside a collapsing envelope, on
+  // Android (ADR-0042 stage 2).
+  final platform =
+      (root as NativeControlRootElement?)?.measurementContext?.platform;
+  if (!allRoutes && platform != 1 && platform != 2) {
     return;
   }
 
@@ -223,8 +226,10 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
     while (root != null && root is! NativeControlRootElement) {
       root = root.parent;
     }
-    if (root is! NativeControlRootElement ||
-        root.measurementContext?.platform != 1) {
+    final platform = root is NativeControlRootElement
+        ? root.measurementContext?.platform
+        : null;
+    if (platform != 1 && platform != 2) {
       return false;
     }
 
@@ -260,7 +265,7 @@ class _PrimaryScrollElement extends MultiChildLayoutElement {
         (scrolls.length != 1 ||
             !(scrolls.single.widget as NativelyPrimaryScroll).candidate)) {
       throw UnsupportedError(
-        'iOS medium/large AppBar titles require one vertical primary scroll '
+        'Medium/large AppBar titles require one vertical primary scroll '
         'view or a non-scrolling body. Nested, horizontal and competing '
         'scroll views are not admitted.',
       );

@@ -277,6 +277,9 @@ class _MountedNavigationState extends State<NavigationMountedHost> {
                   navigation.measuredEnvironment(entry.presentationId) == null
                   ? null
                   : NavigationActivity(
+                      isSheet:
+                          entry.spec.presentation ==
+                          NavigationPresentation.sheet,
                       pageCanPop:
                           entry.spec.presentation ==
                               NavigationPresentation.page &&

@@ -1,0 +1,240 @@
+import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+import 'package:natively_widgets/natively_widgets.dart';
+import 'package:natively_widgets/src/navigation/activity.dart';
+import 'package:test/test.dart';
+
+// ADR-0042 stage 2 (amendment C, M2): Android medium/large AppBars collapse
+// natively inside an MDC envelope. Expected geometry is derived from the test
+// inputs and MDC 1.13's published 64 dp collapsed token, not from Natively.
+
+ConfiguredButtonMeasurementContext _context(int platform) =>
+    ConfiguredButtonMeasurementContext(
+      platform: platform,
+      mappingVersion: 8,
+      osMajorVersion: platform == 1 ? 27 : 36,
+      osMinorVersion: 0,
+      osPatchVersion: 0,
+      metricContextSerial: 1,
+      density: 2,
+      locale: 'en',
+      resourceIdentity: 'fixture',
+    );
+
+class _Measurement extends IntrinsicMeasurementService {
+  @override
+  MeasurementResult measure(MeasurementRequest request) =>
+      const MeasurementResult(size: Size(50, 20));
+
+  @override
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
+      requests.map(measure).toList();
+
+  @override
+  MeasurementResult measureButton(ConfiguredButtonMeasurementRequest request) =>
+      const MeasurementResult(size: Size(48, 48));
+}
+
+class _Transport implements MutationConsumer {
+  @override
+  void consume(MutationBatch batch) {}
+}
+
+class _Fixture {
+  _Fixture(Widget child, {int platform = 2}) {
+    engine = NativelyEngine(layoutOwner: owner, consumer: _Transport());
+    root =
+        NativeControlRoot(
+            measurementService: _service,
+            child: child,
+          ).createElement()
+          ..assignScheduler(engine.dirtyQueue)
+          ..updateMeasurementContext(_context(platform))
+          ..mount(null, null);
+    engine.rootElement = root;
+    engine.materializer = DelegateNativeTreeMaterializer(
+      root.materialise,
+      materialiseIncrementalCallback: (_, previous) {
+        final next = root.materialiseIncremental(previous);
+        return NativeMaterializationResult(
+          snapshot: next,
+          changeSet: root.changeSet,
+        );
+      },
+    );
+    owner.rootNode = root.layoutNode;
+    owner.stageRootConstraints(BoxConstraints.tight(const Size(400, 800)));
+    engine.flush();
+  }
+
+  final owner = LayoutOwner();
+  final _service = _Measurement();
+  late final NativelyEngine engine;
+  late final NativeControlRootElement root;
+
+  Iterable<NativeNode> get nodes => engine.committedSnapshot.nodes.values;
+
+  NativeNode single(String type) =>
+      nodes.singleWhere((node) => node.viewType.value == type);
+
+  void update(Widget child) {
+    root.update(NativeControlRoot(measurementService: _service, child: child));
+    engine.flush();
+  }
+}
+
+const _media = MediaQueryData(
+  size: Size(400, 800),
+  padding: EdgeInsets.only(top: 40, bottom: 20),
+  viewPadding: EdgeInsets.only(top: 40, bottom: 20),
+);
+
+Widget _screen({
+  AppBarTitleSize size = AppBarTitleSize.large,
+  Widget? body,
+  MediaQueryData media = _media,
+  Widget? bottomNavigationBar,
+  Widget? floatingActionButton,
+  bool extendBodyBehindAppBar = false,
+}) => MediaQuery(
+  data: media,
+  child: Scaffold(
+    appBar: AppBar(title: const Text('Documents'), titleSize: size),
+    body:
+        body ??
+        ListView.builder(
+          itemCount: 200,
+          itemExtent: 50,
+          itemBuilder: (_, index) => Text('Row $index'),
+        ),
+    bottomNavigationBar: bottomNavigationBar,
+    floatingActionButton: floatingActionButton,
+    extendBodyBehindAppBar: extendBodyBehindAppBar,
+  ),
+);
+
+void main() {
+  test('Android large title builds an envelope with a native-owned bar', () {
+    final fixture = _Fixture(_screen());
+    final envelope = fixture.single('AppBarEnvelope');
+    final bar = fixture.single('AppBar');
+    expect(envelope.children, hasLength(2));
+    expect(envelope.children.first, bar.id);
+    expect(bar.dartFrame, isNull, reason: 'MDC owns the bar geometry');
+
+    // Envelope below the 40 px status padding; body = envelope minus 64 dp.
+    expect(envelope.frame, const Rect.fromLTWH(0, 40, 400, 760));
+    final body = fixture.nodes.firstWhere(
+      (node) => node.id == envelope.children.last,
+    );
+    expect(body.frame.size, const Size(400, 760 - 64));
+
+    final scroll = fixture.single('UIScrollView');
+    expect(
+      scroll.properties['contentScrollView'],
+      const NativeValue.bool(true),
+    );
+  });
+
+  test('medium and large keep the same envelope and bar identity', () {
+    final fixture = _Fixture(_screen());
+    final envelope = fixture.single('AppBarEnvelope').id;
+    final bar = fixture.single('AppBar').id;
+    fixture.update(_screen(size: AppBarTitleSize.medium));
+    expect(fixture.single('AppBarEnvelope').id, envelope);
+    expect(fixture.single('AppBar').id, bar);
+    expect(
+      fixture.single('AppBar').properties['appBarTitleSize'],
+      NativeValue.int(AppBarTitleSize.medium.index),
+    );
+  });
+
+  test('the keyboard shrinks the envelope, never the collapsed-bar offset', () {
+    final fixture = _Fixture(
+      _screen(
+        media: _media.copyWith(viewInsets: const EdgeInsets.only(bottom: 300)),
+      ),
+    );
+    final envelope = fixture.single('AppBarEnvelope');
+    expect(envelope.frame.height, 800 - 40 - 300);
+    final body = fixture.nodes.firstWhere(
+      (node) => node.id == envelope.children.last,
+    );
+    expect(body.frame.height, 800 - 40 - 300 - 64);
+  });
+
+  test('standard Android titles and iOS keep their existing layouts', () {
+    final standard = _Fixture(_screen(size: AppBarTitleSize.standard));
+    expect(
+      standard.nodes.where((n) => n.viewType.value == 'AppBarEnvelope'),
+      isEmpty,
+    );
+    expect(standard.single('AppBar').dartFrame, isNotNull);
+    expect(
+      standard.single('UIScrollView').properties['contentScrollView'],
+      isNull,
+      reason: 'nested scrolling stays off outside the envelope',
+    );
+
+    final ios = _Fixture(_screen(), platform: 1);
+    expect(
+      ios.nodes.where((n) => n.viewType.value == 'AppBarEnvelope'),
+      isEmpty,
+    );
+  });
+
+  test('unverified compositions are rejected loudly', () {
+    final cases = <String, Widget>{
+      'bottomNavigationBar': _screen(bottomNavigationBar: const Text('Tabs')),
+      'floatingActionButton': _screen(floatingActionButton: const Text('Add')),
+      'extendBodyBehindAppBar': _screen(extendBodyBehindAppBar: true),
+      'presentation in a sheet': NavigationActivity(
+        active: true,
+        isSheet: true,
+        child: _screen(),
+      ),
+    };
+    for (final entry in cases.entries) {
+      expect(
+        () => _Fixture(entry.value),
+        throwsA(
+          isA<UnsupportedError>().having(
+            (e) => e.message,
+            'message',
+            contains(entry.key),
+          ),
+        ),
+        reason: entry.key,
+      );
+    }
+  });
+
+  test('a nested horizontal scroll view is rejected, as on iOS', () {
+    expect(
+      () => _Fixture(
+        _screen(
+          body: ListView(
+            children: [
+              SizedBox(
+                height: 80,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: const [Text('Card')],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      throwsA(
+        isA<UnsupportedError>().having(
+          (e) => e.message,
+          'message',
+          contains('one vertical primary scroll'),
+        ),
+      ),
+    );
+  });
+}

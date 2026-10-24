@@ -5,6 +5,7 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
+import 'app_bar_envelope.dart';
 import 'attributed_text.dart';
 import 'borders.dart';
 import 'button_style.dart';

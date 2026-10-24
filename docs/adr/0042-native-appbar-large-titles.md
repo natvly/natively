@@ -536,6 +536,28 @@ Dart's body size must agree with what MDC measures:
 If agreement can't be shown for one of these, stop and report rather than
 compensate.
 
+#### Owner amendment M2 — bar heights (2026-10-24)
+
+The owner replaced "native measurement of the bar heights" with MDC 1.13's
+published token values, used in Dart: `m3_appbar_size_compact` 64 dp,
+`m3_appbar_size_medium` 112 dp and `m3_appbar_size_large` 152 dp. Stage 1
+already uses the same values. Measuring natively would have needed a
+cross-platform measurement ABI bump (v11), for values MDC 1.13 fixes as dp
+resources that don't vary with font scale, locale or configuration.
+`AppBarLayout` does not consume insets, so MDC allocates exactly the envelope
+height minus 64 dp.
+
+Agreement is proven where it matters rather than assumed:
+
+- the host's runtime check compares Dart's body height with MDC's real
+  allocation after every layout and reports any disagreement loudly;
+- the Fold acceptance matrix above asserts agreement across insets, IME,
+  rotation, folding, font scale and direction.
+
+A disagreement in either is the trigger to add native measurement through a
+reviewed ABI change. Upgrading MDC beyond 1.13 requires re-checking these
+values (decision 6).
+
 #### Unchanged
 
 Decisions 3–6 stand: nested scrolling is enabled only on the primary vertical

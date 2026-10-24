@@ -178,7 +178,7 @@ class _AppBarElement extends NativeControlElement {
 
   @override
   Map<String, Function> get callbacks => {
-    if (!hasNativeOwnedGeometry &&
+    if (!_iosManaged &&
         _configuration?['appBarImpliedUp'] == const NativeValue.bool(true))
       'onPressed': () {
         if (!mounted ||
@@ -191,8 +191,16 @@ class _AppBarElement extends NativeControlElement {
       },
   };
 
+  /// UIKit's navigation controller owns every iOS AppBar's chrome.
+  bool get _iosManaged => root.measurementContext?.platform == 1;
+
+  /// ADR-0042 stage 2: inside an Android collapsing envelope, MDC owns the
+  /// bar's height and collapse; it has no Dart slot.
+  bool get _androidCollapsing =>
+      root.measurementContext?.platform == 2 && parent is AppBarEnvelopeElement;
+
   @override
-  bool get hasNativeOwnedGeometry => root.measurementContext?.platform == 1;
+  bool get hasNativeOwnedGeometry => _iosManaged || _androidCollapsing;
 
   @override
   bool get reconcileChildBeforeProperties => true;
@@ -245,7 +253,7 @@ class _AppBarElement extends NativeControlElement {
         'AppBar.leadingWidth is owned by UIKit and Android Toolbar; omit leadingWidth.',
       );
     }
-    if (hasNativeOwnedGeometry && bar.toolbarHeight != null) {
+    if (_iosManaged && bar.toolbarHeight != null) {
       throw UnsupportedError(
         'iOS AppBar.toolbarHeight is owned by UINavigationController.',
       );
@@ -316,7 +324,7 @@ class _AppBarElement extends NativeControlElement {
         }
       }
     }
-    if (hasNativeOwnedGeometry && groups != null) {
+    if (_iosManaged && groups != null) {
       _requireIOS26(root.measurementContext!, 'IOSAppBarStyle.actionGroups');
     }
     final pageBack = NavigationActivity.canImplyPageBack(this);
@@ -326,15 +334,15 @@ class _AppBarElement extends NativeControlElement {
         'appBarTitleSize': NativeValue.int(bar.titleSize.index),
       if (leadingItem != null)
         'appBarLeadingId': NativeValue.int(leadingItem.nativeId.value),
-      if (hasNativeOwnedGeometry)
+      if (_iosManaged)
         'appBarAutomaticallyImplyLeading': NativeValue.bool(
           bar.automaticallyImplyLeading,
         ),
-      if (!hasNativeOwnedGeometry)
+      if (!_iosManaged)
         'appBarImpliedUp': NativeValue.bool(
           leadingItem == null && bar.automaticallyImplyLeading && pageBack,
         ),
-      if (hasNativeOwnedGeometry && groups != null)
+      if (_iosManaged && groups != null)
         'appBarIOSActionGroups': NativeValue.string(
           groups.map((group) => group.keys.length).join(','),
         ),

@@ -7,12 +7,23 @@ class NavigationActivity extends InheritedWidget {
     required this.active,
     this.nativeActionEligible,
     this.pageCanPop = false,
+    this.isSheet = false,
     required super.child,
   });
   final bool active;
 
   /// Page-stack position only; a presented sheet is not an implied up target.
   final bool pageCanPop;
+
+  /// Whether this route is presented as a sheet. Internal: Scaffold uses it to
+  /// reject compositions not admitted inside sheets (ADR-0042 stage 2).
+  final bool isSheet;
+
+  static bool isSheetOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<NavigationActivity>()
+          ?.isSheet ??
+      false;
 
   static bool canImplyPageBack(BuildContext context) =>
       context
@@ -39,5 +50,7 @@ class NavigationActivity extends InheritedWidget {
 
   @override
   bool updateShouldNotify(NavigationActivity oldWidget) =>
-      active != oldWidget.active || pageCanPop != oldWidget.pageCanPop;
+      active != oldWidget.active ||
+      pageCanPop != oldWidget.pageCanPop ||
+      isSheet != oldWidget.isSheet;
 }

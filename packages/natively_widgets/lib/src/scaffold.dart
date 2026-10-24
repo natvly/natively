@@ -5,12 +5,14 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 
 import 'align.dart';
+import 'app_bar_envelope.dart';
 import 'decorated_box.dart';
 import 'decoration.dart';
 import 'media_query.dart';
 import 'multi_child_layout_widget.dart';
 import 'native_control.dart';
 import 'native_theme.dart';
+import 'navigation/activity.dart';
 import 'padding.dart';
 import 'primary_scroll.dart';
 import 'safe_area.dart';
@@ -68,6 +70,13 @@ class Scaffold extends StatelessWidget {
             ? null
             : Theme.backgroundColorOf(context));
 
+    final bar = appBar;
+    if (bar is AppBar &&
+        bar.titleSize != AppBarTitleSize.standard &&
+        _measurementPlatform(context) == 2) {
+      return _collapsingScaffold(context, bar, media, resize, color);
+    }
+
     Widget column = _ScaffoldSlots(
       media: media,
       resize: resize,
@@ -87,6 +96,64 @@ class Scaffold extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(color: color),
       child: Padding(padding: EdgeInsets.zero, child: column),
+    );
+  }
+
+  static int? _measurementPlatform(BuildContext context) {
+    Element? element = context as Element;
+    while (element != null && element is! NativeControlRootElement) {
+      element = element.parent;
+    }
+    return (element as NativeControlRootElement?)?.measurementContext?.platform;
+  }
+
+  /// ADR-0042 stage 2 (amendment C): Android medium/large AppBars collapse
+  /// natively inside an MDC envelope that holds the bar and the body.
+  Widget _collapsingScaffold(
+    BuildContext context,
+    AppBar bar,
+    MediaQueryData? media,
+    bool resize,
+    Color? color,
+  ) {
+    final unsupported = <String>[
+      if (bottomNavigationBar != null) 'bottomNavigationBar',
+      if (floatingActionButton != null) 'floatingActionButton',
+      if (extendBodyBehindAppBar) 'extendBodyBehindAppBar',
+      if (NavigationActivity.isSheetOf(context)) 'presentation in a sheet',
+    ];
+    if (unsupported.isNotEmpty) {
+      throw UnsupportedError(
+        'An Android medium/large AppBar collapses natively and does not yet '
+        'admit: ${unsupported.join(', ')}. Use AppBarTitleSize.standard, or '
+        'remove these until they are verified (ADR-0042 stage 2).',
+      );
+    }
+
+    // The bar covers the top safe area; the keyboard shrinks the envelope.
+    var bodyMedia = media?.removePadding(removeTop: true);
+    if (resize) bodyMedia = bodyMedia?.removeViewInsets(removeBottom: true);
+    final content = body ?? const SizedBox.shrink();
+    Widget envelope = AppBarEnvelope(
+      appBar: bar,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(),
+        child: bodyMedia == null
+            ? content
+            : MediaQuery(data: bodyMedia, child: content),
+      ),
+    );
+    envelope = Padding(
+      padding: EdgeInsets.only(
+        top: media?.padding.top ?? 0,
+        bottom: resize ? media?.viewInsets.bottom ?? 0 : 0,
+      ),
+      child: envelope,
+    );
+    if (media != null) envelope = MediaQuery(data: media, child: envelope);
+    return DecoratedBox(
+      decoration: BoxDecoration(color: color),
+      child: envelope,
     );
   }
 }

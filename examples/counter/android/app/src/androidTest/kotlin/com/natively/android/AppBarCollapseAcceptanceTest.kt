@@ -95,10 +95,16 @@ class AppBarCollapseAcceptanceTest {
         val e = envelope(); val d = e.resources.displayMetrics.density
         val bar = e.appBarLayout
         val list = scroll(body(e))!!
-        val agree = abs(e.nativeBodyHeight - body(e).height) <= 1
+        val agree = e.requestedBodyHeight >= 0 && e.requestedBodyWidth >= 0 &&
+            abs(e.nativeBodyHeight - e.requestedBodyHeight) <= 1 &&
+            abs(body(e).height - e.requestedBodyHeight) <= 1 &&
+            abs(e.width - e.requestedBodyWidth) <= 1 &&
+            abs(body(e).width - e.requestedBodyWidth) <= 1
         State(bar.top / d, bar.totalScrollRange / d, list.scrollY / d, agree).also {
             Log.i("CollapseAcceptance", "$label offset=${it.offsetDp} range=${it.rangeDp} scroll=${it.scrollDp} " +
-                "bodyHeightPx=${body(e).height} mdcAllocationPx=${e.nativeBodyHeight} agree=$agree")
+                "bodyHeightPx=${body(e).height} dartHeightPx=${e.requestedBodyHeight} " +
+                "bodyWidthPx=${body(e).width} dartWidthPx=${e.requestedBodyWidth} " +
+                "mdcAllocationPx=${e.nativeBodyHeight} agree=$agree")
         }
     }
 

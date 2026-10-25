@@ -673,6 +673,19 @@ Evidence:
 Not covered: the owner's iPhone, a real finger, iOS 26.4 RunnerTests, and the
 mounted inspections run per fixture. Phase 15 remains open.
 
+### Geometry-order correction checkpoint — 2026-10-25
+
+The relative correction baseline is the live logical offset at outer host-batch
+entry, before any extent/direction properties in that batch. Both hosts retain
+that baseline until batch completion. This fixes double-counting an extent change
+for reversed/horizontal RTL lists; it does not change the approved interaction
+policy or wire semantics. Real property-before-correction regression tests pass
+on Android and iOS 27.0/26.4. See the [review evidence](../tasks/stage_3_appbar_evidence/scroll_geometry_review_2026-10-25/README.md),
+and the [scoped commit validation](../tasks/stage_3_appbar_evidence/scroll_geometry_review_2026-10-25/commit-validation.md).
+The stale wire headers introduced by b34f006 are repaired in the test fixtures;
+no production decoder change was needed. Indicator scrubbing has not been
+accepted by this geometry checkpoint.
+
 ### Proposed amendment — absolute indicator scrubbing (2026-10-25)
 
 **Proposed; awaiting owner review.** This section does not amend any accepted

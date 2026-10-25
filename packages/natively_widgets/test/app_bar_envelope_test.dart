@@ -91,37 +91,138 @@ const _media = MediaQueryData(
   viewPadding: EdgeInsets.only(top: 40, bottom: 20),
 );
 
-Widget _screen({
-  AppBarTitleSize size = AppBarTitleSize.large,
-  Widget? body,
-  MediaQueryData media = _media,
-  Widget? bottomNavigationBar,
-  Widget? floatingActionButton,
-  bool extendBodyBehindAppBar = false,
-}) => MediaQuery(
-  data: media,
-  child: Scaffold(
-    appBar: AppBar(title: const Text('Documents'), titleSize: size),
-    body:
-        body ??
-        ListView.builder(
-          itemCount: 200,
-          itemExtent: 50,
-          itemBuilder: (_, index) => Text('Row $index'),
-        ),
-    bottomNavigationBar: bottomNavigationBar,
-    floatingActionButton: floatingActionButton,
-    extendBodyBehindAppBar: extendBodyBehindAppBar,
-  ),
-);
+class _Screen extends StatelessWidget {
+  const _Screen({
+    this.size = AppBarTitleSize.large,
+    this.body,
+    this.media = _media,
+    this.bottomNavigationBar,
+    this.floatingActionButton,
+    this.extendBodyBehindAppBar = false,
+  });
+
+  final AppBarTitleSize size;
+  final Widget? body;
+  final MediaQueryData media;
+  final Widget? bottomNavigationBar;
+  final Widget? floatingActionButton;
+  final bool extendBodyBehindAppBar;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery(
+    data: media,
+    child: Scaffold(
+      appBar: AppBar(title: const Text('Documents'), titleSize: size),
+      body:
+          body ??
+          ListView.builder(
+            itemCount: 200,
+            itemExtent: 50,
+            itemBuilder: (_, index) => Text('Row $index'),
+          ),
+      bottomNavigationBar: bottomNavigationBar,
+      floatingActionButton: floatingActionButton,
+      extendBodyBehindAppBar: extendBodyBehindAppBar,
+    ),
+  );
+}
+
+class _RetainedBody extends StatefulWidget {
+  const _RetainedBody();
+
+  @override
+  State<_RetainedBody> createState() => _RetainedBodyState();
+}
+
+class _RetainedBodyState extends State<_RetainedBody> {
+  static final instances = <_RetainedBodyState>[];
+  int value = 0;
+  bool disposed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    instances.add(this);
+  }
+
+  void increment() => setState(() => value++);
+
+  @override
+  void dispose() {
+    disposed = true;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Text('Retained $value');
+}
 
 void main() {
+  for (final platform in [1, 2]) {
+    test(
+      'body identity survives standard/expanded transitions on $platform',
+      () {
+        _RetainedBodyState.instances.clear();
+        final fixture = _Fixture(
+          const _Screen(size: AppBarTitleSize.standard, body: _RetainedBody()),
+          platform: platform,
+        );
+        final state = _RetainedBodyState.instances.single;
+        final element = state.context;
+        final bodyId = fixture.nodes
+            .singleWhere(
+              (node) =>
+                  node.properties['text'] ==
+                  const NativeValue.string('Retained 0'),
+            )
+            .id;
+        state.increment();
+        fixture.engine.flush();
+        for (final size in [
+          AppBarTitleSize.medium,
+          AppBarTitleSize.large,
+          AppBarTitleSize.standard,
+          AppBarTitleSize.large,
+          AppBarTitleSize.standard,
+        ]) {
+          fixture.update(_Screen(size: size, body: const _RetainedBody()));
+          expect(_RetainedBodyState.instances, [state]);
+          expect(state.disposed, isFalse);
+          expect(identical(state.context, element), isTrue);
+          expect(state.value, 1);
+          expect(
+            fixture.nodes
+                .singleWhere(
+                  (node) =>
+                      node.properties['text'] ==
+                      const NativeValue.string('Retained 1'),
+                )
+                .id,
+            bodyId,
+          );
+        }
+        state.increment();
+        fixture.engine.flush();
+        expect(
+          fixture.nodes
+              .singleWhere(
+                (node) =>
+                    node.properties['text'] ==
+                    const NativeValue.string('Retained 2'),
+              )
+              .id,
+          bodyId,
+        );
+      },
+    );
+  }
+
   test('Android large title builds an envelope with a native-owned bar', () {
-    final fixture = _Fixture(_screen());
+    final fixture = _Fixture(const _Screen());
     final envelope = fixture.single('AppBarEnvelope');
     final bar = fixture.single('AppBar');
     expect(envelope.children, hasLength(2));
-    expect(envelope.children.first, bar.id);
+    expect(envelope.children.last, bar.id);
     expect(bar.dartFrame, isNull, reason: 'MDC owns the bar geometry');
 
     // The bar's surface covers the 40 px status bar, so the envelope fills
@@ -129,7 +230,7 @@ void main() {
     expect(envelope.frame, const Rect.fromLTWH(0, 0, 400, 800));
     expect(envelope.properties['appBarTopInset'], const NativeValue.double(40));
     final body = fixture.nodes.firstWhere(
-      (node) => node.id == envelope.children.last,
+      (node) => node.id == envelope.children.first,
     );
     expect(body.frame.size, const Size(400, 800 - 40 - 64));
 
@@ -141,10 +242,10 @@ void main() {
   });
 
   test('medium and large keep the same envelope and bar identity', () {
-    final fixture = _Fixture(_screen());
+    final fixture = _Fixture(const _Screen());
     final envelope = fixture.single('AppBarEnvelope').id;
     final bar = fixture.single('AppBar').id;
-    fixture.update(_screen(size: AppBarTitleSize.medium));
+    fixture.update(const _Screen(size: AppBarTitleSize.medium));
     expect(fixture.single('AppBarEnvelope').id, envelope);
     expect(fixture.single('AppBar').id, bar);
     expect(
@@ -155,35 +256,35 @@ void main() {
 
   test('the keyboard shrinks the envelope, never the collapsed-bar offset', () {
     final fixture = _Fixture(
-      _screen(
+      _Screen(
         media: _media.copyWith(viewInsets: const EdgeInsets.only(bottom: 300)),
       ),
     );
     final envelope = fixture.single('AppBarEnvelope');
     expect(envelope.frame.height, 800 - 300);
     final body = fixture.nodes.firstWhere(
-      (node) => node.id == envelope.children.last,
+      (node) => node.id == envelope.children.first,
     );
     expect(body.frame.height, 800 - 300 - 40 - 64);
   });
 
   test('a changed status-bar inset updates the envelope in place', () {
-    final fixture = _Fixture(_screen());
+    final fixture = _Fixture(const _Screen());
     final envelope = fixture.single('AppBarEnvelope').id;
     fixture.update(
-      _screen(media: _media.copyWith(padding: const EdgeInsets.only(top: 24))),
+      _Screen(media: _media.copyWith(padding: const EdgeInsets.only(top: 24))),
     );
     final updated = fixture.single('AppBarEnvelope');
     expect(updated.id, envelope);
     expect(updated.properties['appBarTopInset'], const NativeValue.double(24));
     final body = fixture.nodes.firstWhere(
-      (node) => node.id == updated.children.last,
+      (node) => node.id == updated.children.first,
     );
     expect(body.frame.height, 800 - 24 - 64);
   });
 
   test('standard Android titles and iOS keep their existing layouts', () {
-    final standard = _Fixture(_screen(size: AppBarTitleSize.standard));
+    final standard = _Fixture(const _Screen(size: AppBarTitleSize.standard));
     expect(
       standard.nodes.where((n) => n.viewType.value == 'AppBarEnvelope'),
       isEmpty,
@@ -195,7 +296,7 @@ void main() {
       reason: 'nested scrolling stays off outside the envelope',
     );
 
-    final ios = _Fixture(_screen(), platform: 1);
+    final ios = _Fixture(const _Screen(), platform: 1);
     expect(
       ios.nodes.where((n) => n.viewType.value == 'AppBarEnvelope'),
       isEmpty,
@@ -204,13 +305,13 @@ void main() {
 
   test('unverified compositions are rejected loudly', () {
     final cases = <String, Widget>{
-      'bottomNavigationBar': _screen(bottomNavigationBar: const Text('Tabs')),
-      'floatingActionButton': _screen(floatingActionButton: const Text('Add')),
-      'extendBodyBehindAppBar': _screen(extendBodyBehindAppBar: true),
-      'presentation in a sheet': NavigationActivity(
+      'bottomNavigationBar': const _Screen(bottomNavigationBar: Text('Tabs')),
+      'floatingActionButton': const _Screen(floatingActionButton: Text('Add')),
+      'extendBodyBehindAppBar': const _Screen(extendBodyBehindAppBar: true),
+      'presentation in a sheet': const NavigationActivity(
         active: true,
         isSheet: true,
-        child: _screen(),
+        child: _Screen(),
       ),
     };
     for (final entry in cases.entries) {
@@ -231,7 +332,7 @@ void main() {
   test('a nested horizontal scroll view is rejected, as on iOS', () {
     expect(
       () => _Fixture(
-        _screen(
+        _Screen(
           body: ListView(
             children: [
               SizedBox(

@@ -273,11 +273,15 @@ class NativelyScrollView @JvmOverloads constructor(
     }
 
     fun beginHostBatchUpdate() {
+        if (hostBatchDepth == 0) {
+            batchInitialLogicalOffset = currentLogicalOffset()
+        }
         hostBatchDepth++
     }
 
     // ADR-0018: a batch's relative correction, as a logical target captured
     // against the geometry the user saw before the batch.
+    private var batchInitialLogicalOffset: Double? = null
     private var pendingCorrectionTarget: Double? = null
 
     // Added to the OverScroller's position so a running fling continues from a
@@ -287,7 +291,7 @@ class NativelyScrollView @JvmOverloads constructor(
 
     /** Shifts the current logical offset by [delta] once this batch's geometry is applied. */
     fun correctOffset(delta: Double) {
-        pendingCorrectionTarget = (pendingCorrectionTarget ?: currentLogicalOffset()) + delta
+        pendingCorrectionTarget = (pendingCorrectionTarget ?: batchInitialLogicalOffset ?: currentLogicalOffset()) + delta
         // The held destination shares the newly measured rows' coordinates.
         pendingPreparedLogicalOffset = pendingPreparedLogicalOffset?.plus(delta)
     }
@@ -316,6 +320,7 @@ class NativelyScrollView @JvmOverloads constructor(
             hostBatchDepth--
         }
         if (hostBatchDepth == 0) {
+            batchInitialLogicalOffset = null
             if (applyOffset) {
                 applyCurrentLogicalOffset()
             }

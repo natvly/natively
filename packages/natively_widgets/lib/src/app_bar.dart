@@ -196,8 +196,17 @@ class _AppBarElement extends NativeControlElement {
 
   /// ADR-0042 stage 2: inside an Android collapsing envelope, MDC owns the
   /// bar's height and collapse; it has no Dart slot.
-  bool get _androidCollapsing =>
-      root.measurementContext?.platform == 2 && parent is AppBarEnvelopeElement;
+  bool get _androidCollapsing {
+    if (root.measurementContext?.platform != 2) return false;
+    for (
+      Element? ancestor = parent;
+      ancestor != null;
+      ancestor = ancestor.parent
+    ) {
+      if (ancestor is AppBarEnvelopeElement) return ancestor.isNativeContainer;
+    }
+    return false;
+  }
 
   @override
   bool get hasNativeOwnedGeometry => _iosManaged || _androidCollapsing;

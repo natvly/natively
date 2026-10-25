@@ -1,0 +1,38 @@
+# Excerpt: fresh isolated-tree suite totals and the initial Android setup failure; build output omitted.
+
+natively_widgets.log:
+00:04 +947: All tests passed!
+
+natively_layout.log:
+00:00 +292: All tests passed!
+
+natively_engine.log:
+00:00 +105: All tests passed!
+
+natively_framework.log:
+00:00 +55: All tests passed!
+
+natively.log:
+00:13 +110: All tests passed!
+
+tool.log:
+00:01 +34: All tests passed!
+
+analyze.log:
+No issues found!
+
+ios27-full.log:
+Executed 157 tests, with 1 test skipped and 0 failures (0 unexpected) in 23.185 (23.249) seconds
+** TEST SUCCEEDED **
+
+ios26-full.log:
+Executed 157 tests, with 1 test skipped and 0 failures (0 unexpected) in 21.559 (21.635) seconds
+** TEST SUCCEEDED **
+
+android-full.log (initial setup):
+NativelyAndroidHostTest > appBarNavigationSlotKeepsTrailingItemsAndRoutesNativeClicks FAILED
+232 tests completed, 1 failed
+
+android-full-ready.log (after asset sync):
+JUnit XML totals: tests=232 failures=0 errors=0 skipped=0
+BUILD SUCCESSFUL in 19s

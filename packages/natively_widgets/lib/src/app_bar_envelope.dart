@@ -16,33 +16,24 @@ import 'native_control.dart';
 /// reports loudly if MDC ever allocates a different body height.
 const double androidCollapsedAppBarHeight = 64.0;
 
-/// A native MDC envelope (CoordinatorLayout) holding the [appBar] and [body].
-///
-/// The AppBar has native-owned geometry inside it: Android owns the bar's
-/// height and collapse. The bar's surface extends behind the status bar
-/// ([topInset]), as Material app bars do. Dart lays the body out at the
-/// envelope height minus [topInset] and the collapsed bar; Android positions
-/// it while the bar collapses.
+/// Stable Scaffold containment. Only Android collapsing mode projects an MDC
+/// envelope; changing that containment does not replace the body Element path.
 class AppBarEnvelope extends MultiChildLayoutWidget {
   const AppBarEnvelope({
-    required this.appBar,
-    required this.body,
+    required this.enabled,
+    required this.child,
     this.topInset = 0,
   });
 
-  final Widget appBar;
-  final Widget body;
-
-  /// The top safe-area inset the bar's surface covers, in logical pixels.
+  final bool enabled;
+  final Widget child;
   final double topInset;
 
   @override
-  LayoutNode createLayoutNode() => _AppBarEnvelopeLayoutNode(topInset);
+  LayoutNode createLayoutNode() => StackLayoutNode(fit: StackFit.expand);
 
   @override
-  void updateLayoutNode(BuildContext context, LayoutNode layoutNode) {
-    (layoutNode as _AppBarEnvelopeLayoutNode).topInset = topInset;
-  }
+  void updateLayoutNode(BuildContext context, LayoutNode layoutNode) {}
 
   @override
   MultiChildLayoutElement createElement() => AppBarEnvelopeElement(this);
@@ -58,7 +49,7 @@ class AppBarEnvelopeElement extends MultiChildLayoutElement
   @override
   List<Widget> get childConfigurations {
     final envelope = widget as AppBarEnvelope;
-    return [envelope.appBar, envelope.body];
+    return [envelope.child];
   }
 
   @override
@@ -76,7 +67,7 @@ class AppBarEnvelopeElement extends MultiChildLayoutElement
   Map<String, Function> get callbacks => const {};
 
   @override
-  bool get isNativeContainer => true;
+  bool get isNativeContainer => (widget as AppBarEnvelope).enabled;
 
   @override
   bool get isPresentationRoot => false;
@@ -92,7 +83,7 @@ class AppBarEnvelopeElement extends MultiChildLayoutElement
       ancestor = ancestor.parent;
     }
     _root = ancestor as NativeControlRootElement?;
-    if (_root != null) {
+    if (_root != null && isNativeContainer) {
       _nativeId = _root!.allocateId();
       _root!.registerControl(_nativeId!, this);
     }
@@ -100,11 +91,21 @@ class AppBarEnvelopeElement extends MultiChildLayoutElement
 
   @override
   void update(MultiChildLayoutWidget newWidget) {
-    final previous = (widget as AppBarEnvelope).topInset;
+    final previous = widget as AppBarEnvelope;
+    final next = newWidget as AppBarEnvelope;
+    // Change native containment before reconciling the bar. The retained body
+    // stays at the same Element path and is reparented by the normal diff.
+    if (previous.enabled != next.enabled && _root != null) {
+      if (next.enabled) {
+        _nativeId = _root!.allocateId();
+        _root!.registerControl(_nativeId!, this);
+      } else if (_nativeId != null) {
+        _root!.unregisterControl(_nativeId!);
+        _nativeId = null;
+      }
+    }
     super.update(newWidget);
-    if (previous != (newWidget as AppBarEnvelope).topInset &&
-        _root != null &&
-        _nativeId != null) {
+    if (previous.topInset != next.topInset && _nativeId != null) {
       _root!.markPropertyChanged(_nativeId!);
     }
   }
@@ -116,41 +117,5 @@ class AppBarEnvelopeElement extends MultiChildLayoutElement
       _nativeId = null;
     }
     super.unmount();
-  }
-}
-
-// The AppBar child has no Dart layout node, so the body is the only child.
-class _AppBarEnvelopeLayoutNode extends MultiChildLayoutNode {
-  _AppBarEnvelopeLayoutNode(this._topInset);
-
-  double _topInset;
-  set topInset(double value) {
-    if (value == _topInset) return;
-    _topInset = value;
-    markNeedsLayout();
-  }
-
-  @override
-  void performLayout() {
-    final constraints = this.constraints!;
-    if (!constraints.hasBoundedWidth || !constraints.hasBoundedHeight) {
-      throw StateError(
-        'A collapsing AppBar Scaffold needs bounded constraints; '
-        'got $constraints.',
-      );
-    }
-    size = constraints.biggest;
-    final body = children.single;
-    final collapsedBar = _topInset + androidCollapsedAppBarHeight;
-    final bodyHeight = size.height - collapsedBar;
-    if (bodyHeight < 0) {
-      throw StateError(
-        'A collapsing AppBar Scaffold needs at least $collapsedBar logical '
-        'pixels of height; got ${size.height}.',
-      );
-    }
-    body.layout(BoxConstraints.tight(Size(size.width, bodyHeight)));
-    // Android positions the body while collapsing; this is its collapsed slot.
-    (body.parentData as BoxParentData).offset = Offset(0, collapsedBar);
   }
 }

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
 
 import 'align.dart';
 import 'app_bar_envelope.dart';
@@ -71,21 +72,40 @@ class Scaffold extends StatelessWidget {
             : Theme.backgroundColorOf(context));
 
     final bar = appBar;
-    if (bar is AppBar &&
+    final collapsing =
+        bar is AppBar &&
         bar.titleSize != AppBarTitleSize.standard &&
-        _measurementPlatform(context) == 2) {
-      return _collapsingScaffold(context, bar, media, resize, color);
+        _measurementPlatform(context) == 2;
+    if (collapsing) {
+      final unsupported = <String>[
+        if (bottomNavigationBar != null) 'bottomNavigationBar',
+        if (floatingActionButton != null) 'floatingActionButton',
+        if (extendBodyBehindAppBar) 'extendBodyBehindAppBar',
+        if (NavigationActivity.isSheetOf(context)) 'presentation in a sheet',
+      ];
+      if (unsupported.isNotEmpty) {
+        throw UnsupportedError(
+          'An Android medium/large AppBar collapses natively and does not yet '
+          'admit: ${unsupported.join(', ')}. Use AppBarTitleSize.standard, or '
+          'remove these until they are verified (ADR-0042 stage 2).',
+        );
+      }
     }
 
-    Widget column = _ScaffoldSlots(
-      media: media,
-      resize: resize,
-      body: body,
-      appBar: appBar,
-      bottomNavigationBar: bottomNavigationBar,
-      floatingActionButton: floatingActionButton,
-      extendBodyBehindAppBar: extendBodyBehindAppBar,
-      extendBody: extendBody,
+    Widget column = AppBarEnvelope(
+      enabled: collapsing,
+      topInset: media?.padding.top ?? 0,
+      child: _ScaffoldSlots(
+        collapsing: collapsing,
+        media: media,
+        resize: resize,
+        body: body,
+        appBar: appBar,
+        bottomNavigationBar: bottomNavigationBar,
+        floatingActionButton: floatingActionButton,
+        extendBodyBehindAppBar: extendBodyBehindAppBar,
+        extendBody: extendBody,
+      ),
     );
     if (media != null) {
       column = MediaQuery(data: media, child: column);
@@ -95,7 +115,12 @@ class Scaffold extends StatelessWidget {
     // use full incoming constraints; only the body/action pocket excludes IME.
     return DecoratedBox(
       decoration: BoxDecoration(color: color),
-      child: Padding(padding: EdgeInsets.zero, child: column),
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: collapsing && resize ? media?.viewInsets.bottom ?? 0 : 0,
+        ),
+        child: column,
+      ),
     );
   }
 
@@ -106,57 +131,6 @@ class Scaffold extends StatelessWidget {
     }
     return (element as NativeControlRootElement?)?.measurementContext?.platform;
   }
-
-  /// ADR-0042 stage 2 (amendment C): Android medium/large AppBars collapse
-  /// natively inside an MDC envelope that holds the bar and the body.
-  Widget _collapsingScaffold(
-    BuildContext context,
-    AppBar bar,
-    MediaQueryData? media,
-    bool resize,
-    Color? color,
-  ) {
-    final unsupported = <String>[
-      if (bottomNavigationBar != null) 'bottomNavigationBar',
-      if (floatingActionButton != null) 'floatingActionButton',
-      if (extendBodyBehindAppBar) 'extendBodyBehindAppBar',
-      if (NavigationActivity.isSheetOf(context)) 'presentation in a sheet',
-    ];
-    if (unsupported.isNotEmpty) {
-      throw UnsupportedError(
-        'An Android medium/large AppBar collapses natively and does not yet '
-        'admit: ${unsupported.join(', ')}. Use AppBarTitleSize.standard, or '
-        'remove these until they are verified (ADR-0042 stage 2).',
-      );
-    }
-
-    // The bar covers the top safe area; the keyboard shrinks the envelope.
-    var bodyMedia = media?.removePadding(removeTop: true);
-    if (resize) bodyMedia = bodyMedia?.removeViewInsets(removeBottom: true);
-    final content = body ?? const SizedBox.shrink();
-    Widget envelope = AppBarEnvelope(
-      appBar: bar,
-      // The bar's surface covers the status bar, as Material app bars do.
-      topInset: media?.padding.top ?? 0,
-      body: DecoratedBox(
-        decoration: const BoxDecoration(),
-        child: bodyMedia == null
-            ? content
-            : MediaQuery(data: bodyMedia, child: content),
-      ),
-    );
-    envelope = Padding(
-      padding: EdgeInsets.only(
-        bottom: resize ? media?.viewInsets.bottom ?? 0 : 0,
-      ),
-      child: envelope,
-    );
-    if (media != null) envelope = MediaQuery(data: media, child: envelope);
-    return DecoratedBox(
-      decoration: BoxDecoration(color: color),
-      child: envelope,
-    );
-  }
 }
 
 // Stable logical slots are body, top, bottom. Native projection paints bar
@@ -164,6 +138,7 @@ class Scaffold extends StatelessWidget {
 class _ScaffoldSlots extends MultiChildLayoutWidget {
   const _ScaffoldSlots({
     required this.media,
+    required this.collapsing,
     required this.resize,
     required this.body,
     required this.appBar,
@@ -174,6 +149,7 @@ class _ScaffoldSlots extends MultiChildLayoutWidget {
   });
 
   final MediaQueryData? media;
+  final bool collapsing;
   final bool resize;
   final Widget? body;
   final Widget? appBar;
@@ -200,10 +176,12 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
   List<Widget> get childConfigurations {
     final configuration = widget as _ScaffoldSlots;
     return [
-      const _ScaffoldBodyBoundary(),
+      _ScaffoldBodyBoundary(collapsing: configuration.collapsing),
       _ScaffoldBar(
         content: configuration.appBar,
         top: true,
+        collapsing: configuration.collapsing,
+        topInset: configuration.media?.padding.top ?? 0,
         hasMedia: configuration.media != null,
       ),
       _ScaffoldBar(
@@ -223,7 +201,7 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
 
   double _bottomObstruction() {
     final configuration = widget as _ScaffoldSlots;
-    return configuration.resize
+    return configuration.resize && !configuration.collapsing
         ? configuration.media?.viewInsets.bottom ?? 0
         : 0;
   }
@@ -232,6 +210,7 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
   void update(covariant _ScaffoldSlots newWidget) {
     final previous = widget as _ScaffoldSlots;
     if (previous.media != newWidget.media ||
+        previous.collapsing != newWidget.collapsing ||
         previous.resize != newWidget.resize ||
         !identical(previous.body, newWidget.body) ||
         !identical(
@@ -327,7 +306,9 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
 }
 
 class _ScaffoldBodyBoundary extends MultiChildLayoutWidget {
-  const _ScaffoldBodyBoundary();
+  const _ScaffoldBodyBoundary({required this.collapsing});
+
+  final bool collapsing;
 
   @override
   MultiChildLayoutElement createElement() => _ScaffoldBodyBoundaryElement(this);
@@ -339,8 +320,72 @@ class _ScaffoldBodyBoundary extends MultiChildLayoutWidget {
   void updateLayoutNode(BuildContext context, LayoutNode layoutNode) {}
 }
 
-class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement {
+class _ScaffoldBodyBoundaryElement extends MultiChildLayoutElement
+    implements NativeHostElement {
   _ScaffoldBodyBoundaryElement(_ScaffoldBodyBoundary super.widget);
+
+  NativeNodeId? _nativeId;
+  NativeControlRootElement? _root;
+
+  @override
+  NativeNodeId get nativeId => _nativeId!;
+
+  @override
+  NativeViewType get viewType => const NativeViewType('UIView');
+
+  @override
+  Map<String, NativeValue> get properties => const {};
+
+  @override
+  Map<String, Function> get callbacks => const {};
+
+  @override
+  bool get isNativeContainer => (widget as _ScaffoldBodyBoundary).collapsing;
+
+  @override
+  bool get isPresentationRoot => false;
+
+  @override
+  bool get hasNativeOwnedGeometry => false;
+
+  @override
+  void mount(Element? parent, Object? newSlot) {
+    super.mount(parent, newSlot);
+    Element? ancestor = parent;
+    while (ancestor != null && ancestor is! NativeControlRootElement) {
+      ancestor = ancestor.parent;
+    }
+    _root = ancestor as NativeControlRootElement?;
+    if (_root != null && isNativeContainer) {
+      _nativeId = _root!.allocateId();
+      _root!.registerControl(_nativeId!, this);
+    }
+  }
+
+  @override
+  void update(covariant _ScaffoldBodyBoundary newWidget) {
+    final previous = widget as _ScaffoldBodyBoundary;
+    // Keep the logical body path; only native containment changes with chrome.
+    if (previous.collapsing != newWidget.collapsing && _root != null) {
+      if (newWidget.collapsing) {
+        _nativeId = _root!.allocateId();
+        _root!.registerControl(_nativeId!, this);
+      } else if (_nativeId != null) {
+        _root!.unregisterControl(_nativeId!);
+        _nativeId = null;
+      }
+    }
+    super.update(newWidget);
+  }
+
+  @override
+  void unmount() {
+    if (_root != null && _nativeId != null) {
+      _root!.unregisterControl(_nativeId!);
+      _nativeId = null;
+    }
+    super.unmount();
+  }
 
   Widget? _configuration;
   MediaQueryData? _media;
@@ -474,17 +519,21 @@ class _ScaffoldBar extends StatelessWidget {
     required this.top,
     required this.hasMedia,
     this.preserveBottomViewPadding = false,
+    this.collapsing = false,
+    this.topInset = 0,
   });
 
   final Widget? content;
   final bool top;
   final bool hasMedia;
   final bool preserveBottomViewPadding;
+  final bool collapsing;
+  final double topInset;
 
   @override
   Widget build(BuildContext context) {
     final child = content ?? const SizedBox.shrink();
-    if (!hasMedia) return child;
+    if (!hasMedia && !collapsing) return child;
 
     if (!top) {
       var media = MediaQuery.of(context).removePadding(removeTop: true);
@@ -501,6 +550,11 @@ class _ScaffoldBar extends StatelessWidget {
       ancestor = ancestor.parent;
     }
     return _ScaffoldTopChrome(
+      key: ValueKey(collapsing),
+      reservedHeight: collapsing
+          ? topInset + androidCollapsedAppBarHeight
+          : null,
+      hasMedia: hasMedia,
       present: content != null,
       initiallyManaged:
           content is AppBar &&
@@ -518,11 +572,16 @@ class _ScaffoldBar extends StatelessWidget {
 /// the SafeArea slot contract.
 class _ScaffoldTopChrome extends MultiChildLayoutWidget {
   const _ScaffoldTopChrome({
+    super.key,
+    this.reservedHeight,
+    required this.hasMedia,
     required this.present,
     required this.initiallyManaged,
     required this.content,
   });
 
+  final double? reservedHeight;
+  final bool hasMedia;
   final bool present;
   final bool initiallyManaged;
   final Widget content;
@@ -535,7 +594,9 @@ class _ScaffoldTopChrome extends MultiChildLayoutWidget {
       throw StateError('The top chrome Element installs its configuration.');
 
   @override
-  void updateLayoutNode(BuildContext context, LayoutNode node) {}
+  void updateLayoutNode(BuildContext context, LayoutNode node) {
+    node.markNeedsLayout();
+  }
 }
 
 class _ScaffoldTopChromeElement extends MultiChildLayoutElement {
@@ -547,6 +608,9 @@ class _ScaffoldTopChromeElement extends MultiChildLayoutElement {
 
   Widget _slot(bool managed) {
     final configuration = widget as _ScaffoldTopChrome;
+    if (!configuration.hasMedia) {
+      return Padding(padding: EdgeInsets.zero, child: configuration.content);
+    }
     final safe = configuration.present && !managed;
     return SafeArea(
       left: safe,
@@ -561,8 +625,12 @@ class _ScaffoldTopChromeElement extends MultiChildLayoutElement {
   List<Widget> get childConfigurations {
     final configuration = widget as _ScaffoldTopChrome;
     final previous = _configuration;
-    if (previous is! SafeArea ||
-        !identical(previous.child, configuration.content)) {
+    final previousContent = switch (previous) {
+      SafeArea() => previous.child,
+      Padding() => previous.child,
+      _ => null,
+    };
+    if (!identical(previousContent, configuration.content)) {
       _configuration = _slot(_managed);
     }
     return [_configuration!];
@@ -574,9 +642,10 @@ class _ScaffoldTopChromeElement extends MultiChildLayoutElement {
   MultiChildLayoutNode createLayoutNode() =>
       _ScaffoldTopChromeLayoutNode(_configure);
 
-  void _configure() {
+  double? _configure() {
     final managed = children.isNotEmpty && hostsManagedAppBar(children.first);
-    if (managed == _managed) return;
+    final reserved = (widget as _ScaffoldTopChrome).reservedHeight;
+    if (managed == _managed) return reserved;
 
     final currentScheduler = scheduler;
     if (currentScheduler == null) {
@@ -588,6 +657,7 @@ class _ScaffoldTopChromeElement extends MultiChildLayoutElement {
       _configuration = configuration;
       _managed = managed;
     });
+    return reserved;
   }
 }
 
@@ -596,14 +666,16 @@ class _ScaffoldTopChromeElement extends MultiChildLayoutElement {
 class _ScaffoldTopChromeLayoutNode extends MultiChildLayoutNode {
   _ScaffoldTopChromeLayoutNode(this.configure);
 
-  final void Function() configure;
+  final double? Function() configure;
 
   @override
   void performLayout() {
-    configure();
+    final reserved = configure();
     final child = children.single;
     child.layout(constraints!, parentUsesSize: true);
     (child.parentData as BoxParentData).offset = Offset.zero;
-    size = child.size;
+    size = reserved == null
+        ? child.size
+        : constraints!.constrain(Size(constraints!.maxWidth, reserved));
   }
 }

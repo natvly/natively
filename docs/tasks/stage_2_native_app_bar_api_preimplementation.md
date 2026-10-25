@@ -2946,6 +2946,23 @@ real-touch overlap limitation, not release-performance or general-touch gates.
 Disposable fixture edits restored byte for byte; unrelated work preserved.
 No stage, commit or Phase 15 completion.
 
+
+## Scroll geometry / Scaffold identity review — 2026-10-25
+
+Fixed the pre-batch baseline for relative corrections on both hosts, retained
+Scaffold body identity across title-size mode changes, and preserved/checked the
+actual Dart-requested envelope body dimensions during insertion and reattachment.
+Initial validation: widgets 946, layout 292, engine 105, framework 55, natively
+110; Android host 231; four Fold collapse flows passed. The initial full iOS
+runs failed on stale ABI-v5 fixture headers introduced by b34f006. These were
+subsequently repaired without a production decoder change. Fresh validation of
+the scoped commit tree and remaining limits are recorded in the
+[commit validation](stage_3_appbar_evidence/scroll_geometry_review_2026-10-25/commit-validation.md).
+This checkpoint does not mark Phase 15 complete.
+
+[Evidence and acceptance limits](stage_3_appbar_evidence/scroll_geometry_review_2026-10-25/README.md).
+Indicator-scrubbing investigation is separate and not accepted by these results.
+
 ## Indicator scrub diagnosis / ownership stop — 2026-10-25
 
 Exact b34f006 versus its parent, with the same owner fixture on iOS 27.0:

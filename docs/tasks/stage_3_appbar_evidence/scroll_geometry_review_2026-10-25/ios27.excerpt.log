@@ -1,0 +1,18 @@
+# Excerpt: correction-test results, failures and suite totals; build output omitted.
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyWire.swift:465: error: -[NativelyIosTests.NativelyIosTests testCanonicalAbiGoldenVectors] : failed: caught error: "unsupportedVersion"
+Test Case '-[NativelyIosTests.NativelyIosTests testCanonicalAbiGoldenVectors]' failed (0.173 seconds).
+2026-10-25 09:14:48.539103+0100 xctest[79836:17354151] [Pasteboard] ...requesting item failed with error: Error Domain=PBErrorDomain Code=13 "Operation not authorized." UserInfo={NSLocalizedDescription=Operation not authorized.}
+Test Case '-[NativelyIosTests.NativelyIosTests testGeometryBeforeCorrectionUsesThePreBatchLiveLogicalOffset]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testGeometryBeforeCorrectionUsesThePreBatchLiveLogicalOffset]' passed (0.005 seconds).
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:574: error: -[NativelyIosTests.NativelyIosTests testMalformedHugeCountDoesNotAllocateFromUntrustedHeader] : XCTAssertEqual failed: ("Optional(NativelyIos.NativelyWireError.unsupportedVersion)") is not equal to ("Optional(NativelyIos.NativelyWireError.truncatedBuffer)")
+Test Case '-[NativelyIosTests.NativelyIosTests testMalformedHugeCountDoesNotAllocateFromUntrustedHeader]' failed (0.005 seconds).
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:334: error: -[NativelyIosTests.NativelyIosTests testRegistryLifecycleAndSameObjectIdentity] : XCTAssertEqual failed: ("unsupportedVersion") is not equal to ("ok")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:337: error: -[NativelyIosTests.NativelyIosTests testRegistryLifecycleAndSameObjectIdentity] : XCTAssertEqual failed: ("0") is not equal to ("1")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:339: error: -[NativelyIosTests.NativelyIosTests testRegistryLifecycleAndSameObjectIdentity] : failed - View 42 must exist
+Test Case '-[NativelyIosTests.NativelyIosTests testRegistryLifecycleAndSameObjectIdentity]' failed (0.014 seconds).
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyWire.swift:465: error: -[NativelyIosTests.NavigationWireTests testCanonicalBeginAndAllTruncatedPrefixes] : failed: caught error: "unsupportedVersion"
+Test Case '-[NativelyIosTests.NavigationWireTests testCanonicalBeginAndAllTruncatedPrefixes]' failed (0.007 seconds).
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyWire.swift:465: error: -[NativelyIosTests.NavigationWireTests testZeroEditPrepareLiteralFrameRejectsInvalidIdentityAndTruncation] : failed: caught error: "unsupportedVersion"
+Test Case '-[NativelyIosTests.NavigationWireTests testZeroEditPrepareLiteralFrameRejectsInvalidIdentityAndTruncation]' failed (0.002 seconds).
+	 Executed 156 tests, with 1 test skipped and 7 failures (3 unexpected) in 26.918 (26.986) seconds
+	 Executed 156 tests, with 1 test skipped and 7 failures (3 unexpected) in 26.918 (26.987) seconds

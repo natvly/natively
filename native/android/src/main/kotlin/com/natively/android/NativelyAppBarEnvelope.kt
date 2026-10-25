@@ -60,10 +60,14 @@ internal class NativelyAppBarEnvelope(context: Context) : CoordinatorLayout(cont
 
     private var bar: NativelyAppBar? = null
     private var body: View? = null
-    private var requestedBodyHeight = -1
+    var requestedBodyWidth = -1
+        private set
+
+    var requestedBodyHeight = -1
+        private set
 
     /** Dart's body height and MDC's allocation, both in pixels. */
-    var onBodyMismatch: ((dartHeight: Int, nativeHeight: Int) -> Unit)? = null
+    var onBodyMismatch: ((dartWidth: Int, nativeWidth: Int, dartHeight: Int, nativeHeight: Int) -> Unit)? = null
 
     init {
         super.addView(appBarLayout, -1, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
@@ -82,7 +86,11 @@ internal class NativelyAppBarEnvelope(context: Context) : CoordinatorLayout(cont
             else -> {
                 check(body == null || body === child) { "An AppBar envelope holds one body." }
                 body = child
-                val lp = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+                // Frames are normally assigned before insertion. Preserve that Dart
+                // request, including when an existing body is reattached.
+                val lp = LayoutParams(params.width, params.height)
+                requestedBodyWidth = params.width
+                requestedBodyHeight = params.height
                 lp.behavior = AppBarLayout.ScrollingViewBehavior()
                 super.addView(child, -1, lp)
             }
@@ -98,6 +106,7 @@ internal class NativelyAppBarEnvelope(context: Context) : CoordinatorLayout(cont
             }
             view === body -> {
                 body = null
+                requestedBodyWidth = -1
                 requestedBodyHeight = -1
                 super.removeView(view)
             }
@@ -135,6 +144,7 @@ internal class NativelyAppBarEnvelope(context: Context) : CoordinatorLayout(cont
             lp.height = height
             view.layoutParams = lp
         }
+        requestedBodyWidth = width
         requestedBodyHeight = height
     }
 
@@ -146,6 +156,8 @@ internal class NativelyAppBarEnvelope(context: Context) : CoordinatorLayout(cont
         super.onLayout(changed, l, t, r, b)
         if (body == null || requestedBodyHeight < 0 || appBarLayout.height == 0) return
         val native = nativeBodyHeight
-        if (abs(native - requestedBodyHeight) > 1) onBodyMismatch?.invoke(requestedBodyHeight, native)
+        if (abs(native - requestedBodyHeight) > 1 || abs(width - requestedBodyWidth) > 1) {
+            onBodyMismatch?.invoke(requestedBodyWidth, width, requestedBodyHeight, native)
+        }
     }
 }

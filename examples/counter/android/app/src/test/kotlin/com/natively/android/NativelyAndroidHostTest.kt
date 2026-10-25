@@ -1407,8 +1407,8 @@ class NativelyAndroidHostTest {
             NativelyCommand.SetFrame(990L, 0.0, 0.0, 320.0, 600.0),
             NativelyCommand.CreateNode(991L, "UIView"),
             NativelyCommand.InsertChild(990L, 980L, 0),
-            NativelyCommand.InsertChild(990L, 991L, 1),
             NativelyCommand.SetFrame(991L, 0.0, 0.0, 320.0, bodyHeight),
+            NativelyCommand.InsertChild(990L, 991L, 1),
             NativelyCommand.SetProperty(980L, "appBarTitleSize", NativelyValue.IntValue(size)),
             NativelyCommand.SetProperty(980L, "appBarTitle.text", NativelyValue.StringValue("Documents"))
         ))))
@@ -1447,6 +1447,39 @@ class NativelyAndroidHostTest {
         ))))
         assertSame(envelope.appBarLayout, (toolbar.parent as View).parent)
         assertSame(toolbar, bar.toolbar)
+    }
+
+    @Test
+    fun envelopeReattachmentKeepsTheDetachedDartFrameAndChecksBothDimensions() {
+        val envelope = mountEnvelope()
+        val body = host.registry.getValue(991L)
+        val diagnostics = mutableListOf<String>()
+        host.eventDispatcher = { _, type, payload ->
+            if (type == "__natively_diagnostic__") diagnostics += String(payload ?: ByteArray(0), Charsets.UTF_8)
+        }
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.RemoveChild(990L, 991L),
+            NativelyCommand.SetFrame(991L, 0.0, 0.0, 300.0, 536.0),
+            NativelyCommand.InsertChild(990L, 991L, 1)
+        ))))
+        assertSame(body, host.registry.getValue(991L))
+        assertEquals((300 * host.density).toInt(), body.layoutParams.width)
+        assertEquals((536 * host.density).toInt(), body.layoutParams.height)
+        layOut(envelope)
+        assertEquals(1, diagnostics.size)
+        assertTrue(diagnostics.single(), diagnostics.single().contains("Dart width ${(300 * host.density).toInt()}px"))
+        diagnostics.clear()
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetFrame(991L, 0.0, 0.0, 320.0, 536.0)
+        ))))
+        layOut(envelope)
+        assertEquals((320 * host.density).toInt(), envelope.requestedBodyWidth)
+        assertEquals((536 * host.density).toInt(), envelope.requestedBodyHeight)
+        // Robolectric's toolbar resources can still produce a height mismatch;
+        // the corrected width must now agree in every diagnostic.
+        for (diagnostic in diagnostics) {
+            assertTrue(diagnostic, diagnostic.contains("Dart width ${envelope.width}px, native width ${envelope.width}px"))
+        }
     }
 
     @Test
@@ -3153,6 +3186,46 @@ class NativelyAndroidHostTest {
             NativelyCommand.CorrectScrollOffset(9300L, Double.NaN)))))
         assertEquals((1040 + 100) * 2, scroll.scrollY)
         host.reset()
+    }
+
+    @Test
+    fun geometryBeforeCorrectionUsesThePreBatchLiveLogicalOffset() {
+        for (horizontal in listOf(false, true)) {
+            for (reverse in listOf(false, true)) {
+                for (rtl in listOf(false, true)) {
+                    for (delta in listOf(-100.0, 100.0)) {
+                        host.reset()
+                        host.density = 1.0f
+                        val extent = if (horizontal) "contentWidth" else "contentHeight"
+                        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                            NativelyCommand.CreateNode(9300L, "UIScrollView"),
+                            NativelyCommand.SetFrame(9300L, 0.0, 0.0, 200.0, 200.0),
+                            NativelyCommand.SetProperty(9300L, "scrollDirection", NativelyValue.IntValue(if (horizontal) 1L else 0L)),
+                            NativelyCommand.SetProperty(9300L, "reverse", NativelyValue.BoolValue(reverse)),
+                            NativelyCommand.SetProperty(9300L, "textDirection", NativelyValue.IntValue(if (rtl) 0L else 1L)),
+                            NativelyCommand.SetProperty(9300L, "contentWidth", NativelyValue.DoubleValue(if (horizontal) 1200.0 else 200.0)),
+                            NativelyCommand.SetProperty(9300L, "contentHeight", NativelyValue.DoubleValue(if (horizontal) 200.0 else 1200.0))
+                        ))))
+                        val scroll = host.registry.getValue(9300L) as NativelyScrollView
+                        scroll.measure(View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY))
+                        scroll.layout(0, 0, 200, 200)
+                        val reversed = if (horizontal) rtl != reverse else reverse
+                        // Live logical 400, independently mapped with the old maximum 1000.
+                        val physical = if (reversed) 600 else 400
+                        scroll.scrollTo(if (horizontal) physical else 0, if (horizontal) 0 else physical)
+                        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                            NativelyCommand.SetProperty(9300L, extent, NativelyValue.DoubleValue(1200.0 + delta)),
+                            NativelyCommand.CorrectScrollOffset(9300L, delta)
+                        ))))
+                        // New logical 400 + delta; a reverse extent change cancels physically.
+                        val expected = if (reversed) 600 else (400 + delta).toInt()
+                        assertEquals("horizontal=$horizontal reverse=$reverse rtl=$rtl delta=$delta",
+                            expected, if (horizontal) scroll.scrollX else scroll.scrollY)
+                    }
+                }
+            }
+        }
     }
 
     @Test

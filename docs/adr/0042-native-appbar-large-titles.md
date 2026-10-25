@@ -604,6 +604,19 @@ This accepts the narrow LAYOUT.md exception in decision 2. The "Android stage 2 
 deferred, NOT approved" heading above is superseded by this amendment for
 these decisions. Anything outside decisions 1–6 still needs approval.
 
+### Identity and requested-frame correction checkpoint — 2026-10-25
+
+Scaffold retains its logical body slot across standard/medium/large changes;
+changing native containment must not dispose body State or replace retained body
+controls. The bar may still be replaced when its geometry ownership changes.
+Envelope insertion and reattachment preserve the body frame supplied before
+insertion. The runtime mismatch check compares both requested dimensions against
+MDC’s allocation, and the Fold acceptance reads the actual recorded Dart request.
+This enforces the existing contract without an ownership or ABI amendment.
+
+[Tests and remaining runtime limits](../tasks/stage_3_appbar_evidence/scroll_geometry_review_2026-10-25/README.md).
+The subphase and Phase 15 remain open.
+
 ## Primary sources
 
 - [Apple prefersLargeTitles](https://developer.apple.com/documentation/uikit/uinavigationbar/preferslargetitles)

@@ -999,17 +999,21 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     public func beginHostBatchUpdate() {
+        if hostBatchDepth == 0 {
+            batchInitialLogicalOffset = currentLogicalOffset()
+        }
         hostBatchDepth += 1
     }
 
     // ADR-0018: a batch's relative correction, as a logical target captured
     // against the geometry the user saw before the batch.
+    private var batchInitialLogicalOffset: Double?
     private var pendingCorrectionTarget: Double?
 
     /// Shifts the current logical offset by [delta] once this batch's geometry
     /// is applied. Relative to the live position, never a jump.
     public func correctOffset(logicalDelta delta: Double) {
-        pendingCorrectionTarget = (pendingCorrectionTarget ?? currentLogicalOffset()) + delta
+        pendingCorrectionTarget = (pendingCorrectionTarget ?? batchInitialLogicalOffset ?? currentLogicalOffset()) + delta
         // Leading measurements translate the held offset and any destination
         // waiting for its prepared window into the same content coordinates.
         if let pending = pendingPreparedLogicalOffset {
@@ -1026,6 +1030,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             hostBatchDepth -= 1
         }
         if hostBatchDepth == 0 {
+            batchInitialLogicalOffset = nil
             if applyOffset {
                 applyCurrentLogicalOffset()
             }
@@ -2058,17 +2063,21 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     public func beginHostBatchUpdate() {
+        if hostBatchDepth == 0 {
+            batchInitialLogicalOffset = currentLogicalOffset()
+        }
         hostBatchDepth += 1
     }
 
     // ADR-0018: a batch's relative correction, as a logical target captured
     // against the geometry the user saw before the batch.
+    private var batchInitialLogicalOffset: Double?
     private var pendingCorrectionTarget: Double?
 
     /// Shifts the current logical offset by [delta] once this batch's geometry
     /// is applied. Relative to the live position, never a jump.
     public func correctOffset(logicalDelta delta: Double) {
-        pendingCorrectionTarget = (pendingCorrectionTarget ?? currentLogicalOffset()) + delta
+        pendingCorrectionTarget = (pendingCorrectionTarget ?? batchInitialLogicalOffset ?? currentLogicalOffset()) + delta
         // Leading measurements translate the held offset and any destination
         // waiting for its prepared window into the same content coordinates.
         if let pending = pendingPreparedLogicalOffset {
@@ -2085,6 +2094,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             hostBatchDepth -= 1
         }
         if hostBatchDepth == 0 {
+            batchInitialLogicalOffset = nil
             if applyOffset {
                 applyCurrentLogicalOffset()
             }

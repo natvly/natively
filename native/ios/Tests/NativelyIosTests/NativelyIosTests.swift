@@ -90,6 +90,46 @@ final class NativelyIosTests: XCTestCase {
 
     #if canImport(UIKit)
     @MainActor
+    func testGeometryBeforeCorrectionUsesThePreBatchLiveLogicalOffset() {
+        for horizontal in [false, true] {
+            for reverse in [false, true] {
+                for rtl in [false, true] {
+                    for delta in [-100.0, 100.0] {
+                        let host = NativelyIosHost()
+                        let setup = buildBatchBuffer(commands: [
+                            .createNode(id: 1, viewType: "UIScrollView"),
+                            .setFrame(id: 1, x: 0, y: 0, width: 200, height: 200),
+                            .setProperty(id: 1, name: "scrollDirection", value: .intValue(horizontal ? 1 : 0)),
+                            .setProperty(id: 1, name: "reverse", value: .boolValue(reverse)),
+                            .setProperty(id: 1, name: "textDirection", value: .intValue(rtl ? 0 : 1)),
+                            .setProperty(id: 1, name: "contentWidth", value: .doubleValue(horizontal ? 1200 : 200)),
+                            .setProperty(id: 1, name: "contentHeight", value: .doubleValue(horizontal ? 200 : 1200)),
+                        ])
+                        setup.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+                        guard let scroll = host.nativeView(1) as? NativelyScrollView else {
+                            return XCTFail("Expected scroll view")
+                        }
+                        scroll.contentInsetAdjustmentBehavior = .never
+                        let reversed = horizontal ? rtl != reverse : reverse
+                        let physical: CGFloat = reversed ? 600 : 400
+                        scroll.contentOffset = horizontal ? CGPoint(x: physical, y: 0) : CGPoint(x: 0, y: physical)
+                        let update = buildBatchBuffer(commands: [
+                            .setProperty(id: 1, name: horizontal ? "contentWidth" : "contentHeight", value: .doubleValue(1200 + delta)),
+                            .correctScrollOffset(id: 1, delta: delta),
+                        ])
+                        update.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+                        // Old max=1000, live logical=400; new logical=400+delta.
+                        let expected = reversed ? 600 : 400 + delta
+                        XCTAssertEqual(Double(horizontal ? scroll.contentOffset.x : scroll.contentOffset.y), expected,
+                            accuracy: 0.001, "horizontal=\(horizontal) reverse=\(reverse) rtl=\(rtl) delta=\(delta)")
+                        host.reset()
+                    }
+                }
+            }
+        }
+    }
+
+    @MainActor
     func testLeadingCorrectionTranslatesPendingPreparedDestination() {
         for horizontal in [false, true] {
             for reverse in [false, true] {
@@ -240,7 +280,7 @@ final class NativelyIosTests: XCTestCase {
         let decoder = NativelyWireDecoder()
 
         // 1. empty_batch
-        let emptyHex = "4e415456050000000000000000000000"
+        let emptyHex = "4e415456060000000000000000000000"
         let emptyData = dataFromHex(emptyHex)
         try emptyData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -248,7 +288,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 2. create_single_view
-        let createHex = "4e415456050000000100000011000000012a000000000000000600554956696577"
+        let createHex = "4e415456060000000100000011000000012a000000000000000600554956696577"
         let createData = dataFromHex(createHex)
         try createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -257,7 +297,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 3. set_frame_basic
-        let frameHex = "4e415456050000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940"
+        let frameHex = "4e415456060000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940"
         let frameData = dataFromHex(frameHex)
         try frameData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -266,7 +306,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 4. set_property_int_color
-        let propHex = "4e41545605000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff"
+        let propHex = "4e41545606000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff"
         let propData = dataFromHex(propHex)
         try propData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -275,7 +315,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 5. insert_child_basic
-        let insertHex = "4e4154560500000001000000150000000301000000000000002a0000000000000000000000"
+        let insertHex = "4e4154560600000001000000150000000301000000000000002a0000000000000000000000"
         let insertData = dataFromHex(insertHex)
         try insertData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -284,7 +324,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 6. register_event_tap
-        let regHex = "4e415456050000000100000010000000082a0000000000000005006f6e546170"
+        let regHex = "4e415456060000000100000010000000082a0000000000000005006f6e546170"
         let regData = dataFromHex(regHex)
         try regData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -344,7 +384,7 @@ final class NativelyIosTests: XCTestCase {
         let host = NativelyIosHost.shared
 
         // Create node 42
-        let createData = dataFromHex("4e415456050000000100000011000000012a000000000000000600554956696577")
+        let createData = dataFromHex("4e415456060000000100000011000000012a000000000000000600554956696577")
         createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
@@ -363,7 +403,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // Update frame on node 42
-        let frameData = dataFromHex("4e415456050000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940")
+        let frameData = dataFromHex("4e415456060000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940")
         frameData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
@@ -379,7 +419,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(view2.frame, CGRect(x: 10, y: 20, width: 100, height: 200))
 
         // Update backgroundColor property on node 42
-        let propData = dataFromHex("4e41545605000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff")
+        let propData = dataFromHex("4e41545606000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff")
         propData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
@@ -393,7 +433,7 @@ final class NativelyIosTests: XCTestCase {
 
         // Delete node 42
         // Header (16) + opcode 0x02 + id 42 (8) = 25 bytes. payload = 9
-        let deleteHex = "4e415456050000000100000009000000022a00000000000000"
+        let deleteHex = "4e415456060000000100000009000000022a00000000000000"
         let deleteData = dataFromHex(deleteHex)
         deleteData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
@@ -584,7 +624,7 @@ final class NativelyIosTests: XCTestCase {
     }
 
     func testMalformedHugeCountDoesNotAllocateFromUntrustedHeader() throws {
-        let bytes = dataFromHex("4e41545605000000ffffffff00000000")
+        let bytes = dataFromHex("4e41545606000000ffffffff00000000")
         try bytes.withUnsafeBytes { raw in
             XCTAssertThrowsError(try NativelyWireDecoder().decode(buffer: raw)) { error in
                 XCTAssertEqual(error as? NativelyWireError, .truncatedBuffer)

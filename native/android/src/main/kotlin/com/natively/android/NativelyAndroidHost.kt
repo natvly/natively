@@ -2803,16 +2803,6 @@ class NativelyAndroidHost(
                 is NativelyCommand.SetProperty -> {
                     if (cmd.id in liveConfiguredButtons || cmd.id in changedButtons) continue
                     val view = registry[cmd.id] ?: continue
-                    applyProperty(view, cmd.id, cmd.name, cmd.value)
-                    if (view is NativelyEditText &&
-                        (cmd.name == "text" ||
-                            cmd.name == "selectionBase" ||
-                            cmd.name == "selectionExtent" ||
-                            cmd.name == "composingStart" ||
-                            cmd.name == "composingEnd")
-                    ) {
-                        editingStateNodes.add(cmd.id)
-                    }
                     if (view is NativelyScrollView &&
                         (cmd.name == "scrollDirection" ||
                             cmd.name == "reverse" ||
@@ -2826,6 +2816,16 @@ class NativelyAndroidHost(
                             view.beginHostBatchUpdate()
                         }
                         scrollBatchNeedsRemap[cmd.id] = true
+                    }
+                    applyProperty(view, cmd.id, cmd.name, cmd.value)
+                    if (view is NativelyEditText &&
+                        (cmd.name == "text" ||
+                            cmd.name == "selectionBase" ||
+                            cmd.name == "selectionExtent" ||
+                            cmd.name == "composingStart" ||
+                            cmd.name == "composingEnd")
+                    ) {
+                        editingStateNodes.add(cmd.id)
                     }
                 }
 
@@ -3043,9 +3043,10 @@ class NativelyAndroidHost(
         val themed = ContextThemeWrapper(context,
             com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
         return NativelyAppBarEnvelope(themed).apply {
-            onBodyMismatch = { dart, native ->
+            onBodyMismatch = { dartWidth, nativeWidth, dart, native ->
                 emitHostDiagnostic(id, "Natively AppBar envelope mismatch [node=$id]: Dart sized the body " +
-                    "${dart}px, but MDC allocates ${native}px (envelope minus collapsed bar).")
+                    "${dart}px, but MDC allocates ${native}px (envelope minus collapsed bar); " +
+                    "Dart width ${dartWidth}px, native width ${nativeWidth}px.")
             }
         }
     }

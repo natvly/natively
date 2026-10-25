@@ -1,0 +1,90 @@
+import 'dart:typed_data';
+
+import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_foundation/natively_foundation.dart' show Color;
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+import 'package:natively_widgets/natively_widgets.dart';
+import 'package:test/test.dart';
+
+class _Transport implements MutationConsumer {
+  @override
+  void consume(MutationBatch batch) {}
+}
+
+void main() {
+  test('probe: rows entering from the top after a deep jump', () {
+    final controller = ScrollController();
+    final owner = LayoutOwner();
+    final engine = NativelyEngine(layoutOwner: owner, consumer: _Transport());
+    final root = NativeControlRoot(
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: ListView.builder(
+          controller: controller,
+          itemCount: 100000,
+          itemBuilder: (context, index) => Container(
+            key: ValueKey(index),
+            height: 112,
+            color: Color(0xFF000000 | index),
+          ),
+        ),
+      ),
+    ).createElement()..assignScheduler(engine.dirtyQueue)..mount(null, null);
+    engine.rootElement = root;
+    engine.materializer = DelegateNativeTreeMaterializer(
+      root.materialise,
+      materialiseIncrementalCallback: (_, previous) {
+        final next = root.materialiseIncremental(previous);
+        return NativeMaterializationResult(snapshot: next, changeSet: root.changeSet);
+      },
+    );
+    owner.rootNode = root.layoutNode;
+    owner.stageRootConstraints(BoxConstraints.tight(const Size(300, 900)));
+    engine.flush();
+
+    final scrollId = (controller.position as LazyScrollViewElement).nativeId;
+    void report(double offset) {
+      final payload = ByteData(8)..setFloat64(0, offset, Endian.little);
+      root.dispatchEvent(NativeEventDescriptor(nodeId: scrollId, eventType: 'scroll'), payload.buffer.asUint8List());
+      engine.flush();
+    }
+
+    List<(Color?, Rect)> visibleRows(double offset) {
+      final nodes = engine.committedSnapshot.nodes;
+      final scroll = nodes[scrollId]!;
+      final rows = <(Color?, Rect)>[];
+      void walk(NativeNodeId id) {
+        final n = nodes[id]!;
+        if (n.properties['backgroundColor'] != null && n.dartFrame != null) {
+          rows.add((null, n.frame));
+          return;
+        }
+        n.children.forEach(walk);
+      }
+      scroll.children.forEach(walk);
+      return rows.where((r) => r.$2.bottom > offset && r.$2.top < offset + 900).toList()
+        ..sort((a, b) => a.$2.top.compareTo(b.$2.top));
+    }
+
+    controller.jumpTo(56 * 50000.0);
+    engine.flush();
+    report(controller.offset);
+    var offset = controller.offset;
+    print('after jump offset=$offset rows=${visibleRows(offset).map((r) => r.$2.top.toStringAsFixed(0)).join(',')}');
+    // Momentum upward: ~40 pt per frame for 60 frames.
+    var overlaps = 0;
+    for (var frame = 0; frame < 60; frame++) {
+      offset -= 40;
+      report(offset);
+      final rows = visibleRows(offset);
+      for (var i = 0; i + 1 < rows.length; i++) {
+        if (rows[i].$2.bottom > rows[i + 1].$2.top + 0.5) overlaps++;
+      }
+    }
+    final rows = visibleRows(offset);
+    print('settled offset=$offset tops=${rows.map((r) => r.$2.top.toStringAsFixed(0)).join(',')} heights=${rows.map((r) => r.$2.height.toStringAsFixed(0)).join(',')}');
+    print('overlapping visible pairs during momentum: $overlaps');
+  });
+}

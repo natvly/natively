@@ -123,12 +123,20 @@ void main() {
       expect(layoutOwner.hasPendingLayout, isTrue);
       layoutOwner.flushLayout();
 
-      // Layout/measurement must never fight the platform by issuing a
-      // programmatic correction during user-driven scrolling. Keeping this at
-      // the native-reported value also preserves UIKit/Android deceleration.
-      expect(controller.offset, equals(backScroll));
+      // User scrolling never gets an absolute SCROLL_TO: it would replace
+      // UIKit/Android momentum. Rows measured above the visible anchor are
+      // compensated by one relative correction instead (ADR-0018).
       final backMutations = root.takePendingMutations();
       expect(backMutations.whereType<ScrollToMutation>(), isEmpty);
+      final corrections = backMutations
+          .whereType<CorrectScrollOffsetMutation>()
+          .toList();
+      expect(corrections, hasLength(1));
+      final delta = corrections.single.delta;
+      expect(controller.offset, equals(backScroll + delta));
+      // Each measured 50 px row replaced a 56 px estimate above the anchor.
+      expect(delta, lessThan(0));
+      expect(delta % 6, 0);
     },
   );
 }

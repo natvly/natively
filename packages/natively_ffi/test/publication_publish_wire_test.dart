@@ -31,12 +31,12 @@ void main() {
     ],
   );
 
-  test('PUBLISH matches the literal Android ABI-v5 fixture', () {
+  test('PUBLISH matches the literal Android ABI-v6 fixture', () {
     final fixture =
-        File('test/fixtures/publication_publish_v5.hex').existsSync()
-        ? File('test/fixtures/publication_publish_v5.hex')
+        File('test/fixtures/publication_publish_v6.hex').existsSync()
+        ? File('test/fixtures/publication_publish_v6.hex')
         : File(
-            'packages/natively_ffi/test/fixtures/publication_publish_v5.hex',
+            'packages/natively_ffi/test/fixtures/publication_publish_v6.hex',
           );
     final literal = fixture
         .readAsStringSync()

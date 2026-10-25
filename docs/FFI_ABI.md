@@ -66,7 +66,9 @@ The host interaction requires explicit version negotiation:
 uint32_t natively_ios_abi_version(void);
 ```
 
-The current mutation protocol is ABI `5` in Dart, Android, and iOS. Phase 14B
+The current mutation protocol is ABI `6` in Dart, Android, and iOS. ABI `6`
+adds `CORRECT_SCROLL_OFFSET` (`0x0E`, ADR-0018) to ABI `5`; nothing else
+changed, and shared publication fixtures differ only in the header version. Phase 14B
 ADR-0027 publication uses ABI `5`. It
 implements `PUBLICATION OPEN`, `STAGE`, candidate-scoped `DRAWABLE`, `PUBLISH`,
 and exact `PUBLISHED` evidence. `STAGE` carries the accepted identity, increasing
@@ -157,6 +159,7 @@ Each mutation record begins with a 1-byte opcode (`uint8_t`):
 | `0x08` | `REGISTER_EVENT` | `nodeId: uint64`, `eventLength: uint16`, `eventUtf8: bytes` |
 | `0x09` | `UNREGISTER_EVENT` | `nodeId: uint64`, `eventLength: uint16`, `eventUtf8: bytes` |
 | `0x0A` | `SCROLL_TO` | `nodeId: uint64`, `offset: float64`, `animated: uint8` [, `durationMicros: uint32`, `curveId: uint8` if `animated == 1`] |
+| `0x0E` | `CORRECT_SCROLL_OFFSET` | `nodeId: uint64`, `delta: float64` |
 | `0x0B` | `ENSURE_VISIBLE` | `nodeId: uint64`, 12x `float64` (`descendantX`, `descendantY`, `descendantWidth`, `descendantHeight`, `paddingLeft`, `paddingTop`, `paddingRight`, `paddingBottom`, `viewportInsetLeft`, `viewportInsetTop`, `viewportInsetRight`, `viewportInsetBottom`), `animated: uint8` [, `durationMicros: uint32`, `curveId: uint8` if `animated == 1`] |
 
 For `SCROLL_TO` (`0x0A`), `offset` must be a finite, non-negative IEEE-754 `float64` (`offset >= 0.0`). If `offset` is negative, NaN, or Infinite (`+Inf`, `-Inf`), hosts return `NATIVELY_ERROR_INVALID_GEOMETRY (-13)` without applying the mutation. `animated` must be `0` (false) or `1` (true). When `animated == 1`, the payload includes `durationMicros` (`uint32` Little-Endian) and `curveId` (`uint8`).
@@ -169,6 +172,18 @@ Valid `curveId` values:
 If `curveId > 0x04`, hosts return `NATIVELY_ERROR_INVALID_PROPERTY_TYPE (-12)`.
 
 When an animation completes or is cancelled/interrupted, the native host dispatches a `scrollAnimationEnd` event with an 8-byte Little-Endian IEEE-754 `float64` payload representing the final logical offset.
+
+`CORRECT_SCROLL_OFFSET` (`0x0E`, ADR-0018) shifts a scroll host's current
+logical offset by `delta`, a finite `float64` (otherwise
+`NATIVELY_ERROR_INVALID_GEOMETRY`); the target must be an existing scroll view
+(`UNKNOWN_NODE_ID` / `UNSUPPORTED_VIEW_TYPE`). It is relative to the live
+offset, not to the offset Dart last observed, and applies once the batch's
+geometry has been applied, so the shift and the content change appear in the
+same frame. It never stops a running deceleration or fling: iOS assigns
+`contentOffset` (not `setContentOffset(_:animated:)`), and Android shifts the
+fling's origin. During the iOS status-bar scroll-to-top exception the offset
+shift is not applied; UIKit keeps the offset. It emits no `scroll` event of its
+own. It is not admitted in publication staging.
 
 `ENSURE_VISIBLE` (`0x0B`) is a native-backed visibility command, not a second
 layout path and not a scroll-offset query. Descendant geometry is expressed in

@@ -14,6 +14,7 @@ export 'src/event.dart' show NativeEventDescriptor;
 export 'src/id.dart' show NativeNodeId, NativeNodeIdAllocator;
 export 'src/mutation.dart'
     show
+        CorrectScrollOffsetMutation,
         CreateNodeMutation,
         DeleteNodeMutation,
         EnsureVisibleMutation,

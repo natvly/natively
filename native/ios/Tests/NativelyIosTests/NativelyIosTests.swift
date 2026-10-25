@@ -1356,6 +1356,13 @@ final class NativelyIosTests: XCTestCase {
                     payload.append(Data(bytes: &cByte, count: 1))
                 }
 
+            case .correctScrollOffset(let id, let delta):
+                payload.append(0x0E)
+                var idLE = id.littleEndian
+                var deltaLE = delta.bitPattern.littleEndian
+                payload.append(Data(bytes: &idLE, count: 8))
+                payload.append(Data(bytes: &deltaLE, count: 8))
+
             case .ensureVisible(
                 let id, let x, let y, let width, let height,
                 let paddingLeft, let paddingTop, let paddingRight, let paddingBottom,

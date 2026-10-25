@@ -383,6 +383,33 @@ final class ScrollToMutation extends NativeMutation {
       : 'ScrollToMutation($id, offset: $offset, animated: false)';
 }
 
+/// Shifts a native scroll container [id]'s current offset by [delta] logical
+/// pixels, together with the content geometry in the same batch.
+///
+/// Unlike [ScrollToMutation], this is not a jump: it is relative to whatever
+/// physical offset the host has when the batch applies, and native momentum
+/// continues (ADR-0018, leading-measurement correction). A host never stops a
+/// deceleration, fling or animation to apply it.
+final class CorrectScrollOffsetMutation extends NativeMutation {
+  const CorrectScrollOffsetMutation({required this.id, required this.delta});
+
+  final NativeNodeId id;
+  final double delta;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CorrectScrollOffsetMutation &&
+          other.id == id &&
+          other.delta == delta);
+
+  @override
+  int get hashCode => Object.hash(id, delta);
+
+  @override
+  String toString() => 'CorrectScrollOffsetMutation($id, delta: $delta)';
+}
+
 /// Asks a native scroll host to reveal a descendant using its actual physical
 /// scroll position.
 ///

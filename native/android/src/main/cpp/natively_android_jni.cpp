@@ -207,7 +207,7 @@ Java_com_natively_android_NativelyAndroidBridge_nativeDispatchEvent(
 
 __attribute__((visibility("default")))
 uint32_t natively_android_abi_version(void) {
-    return 5;
+    return 6;
 }
 
 __attribute__((visibility("default")))

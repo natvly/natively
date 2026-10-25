@@ -46,7 +46,10 @@ enum NativeOpcode {
   navigation(0x0C, 'NAVIGATION'),
 
   /// Scope-local publication control, initially OPEN only.
-  publication(0x0D, 'PUBLICATION');
+  publication(0x0D, 'PUBLICATION'),
+
+  /// Shifts a native scroll container's current offset, preserving momentum.
+  correctScrollOffset(0x0E, 'CORRECT_SCROLL_OFFSET');
 
   const NativeOpcode(this.code, this.wireName);
 
@@ -223,7 +226,7 @@ enum NativeHostErrorCode {
 const int nativelyWireMagic = 0x5654414E;
 
 /// Current supported wire protocol ABI version.
-const int nativelyWireAbiVersion = 5;
+const int nativelyWireAbiVersion = 6;
 
 /// Fixed length of the binary wire header in bytes.
 const int nativelyWireHeaderLength = 16;

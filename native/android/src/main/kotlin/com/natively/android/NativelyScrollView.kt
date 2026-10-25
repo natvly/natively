@@ -276,7 +276,40 @@ class NativelyScrollView @JvmOverloads constructor(
         hostBatchDepth++
     }
 
+    // ADR-0018: a batch's relative correction, as a logical target captured
+    // against the geometry the user saw before the batch.
+    private var pendingCorrectionTarget: Double? = null
+
+    // Added to the OverScroller's position so a running fling continues from a
+    // corrected offset with its curve unchanged (ADR-0018 momentum probe).
+    private var flingShiftX = 0
+    private var flingShiftY = 0
+
+    /** Shifts the current logical offset by [delta] once this batch's geometry is applied. */
+    fun correctOffset(delta: Double) {
+        pendingCorrectionTarget = (pendingCorrectionTarget ?: currentLogicalOffset()) + delta
+    }
+
+    private fun applyCorrection(target: Double) {
+        val currentDensity = density.toDouble()
+        if (currentDensity <= 0.0) return
+        val maxLogical = (if (scrollDirection == 0) maxScrollY else maxScrollX) / currentDensity
+        currentLogical = target.coerceIn(0.0, maxLogical.coerceAtLeast(0.0))
+        val (targetX, targetY) = physicalOffsetForLogical(currentLogical)
+        if (targetX == scrollX && targetY == scrollY) return
+        flingShiftX += targetX - scrollX
+        flingShiftY += targetY - scrollY
+        // Not a user scroll: Dart already holds the corrected offset.
+        super.scrollTo(targetX, targetY)
+    }
+
     fun endHostBatchUpdate(applyOffset: Boolean) {
+        if (hostBatchDepth == 1) {
+            pendingCorrectionTarget?.let {
+                pendingCorrectionTarget = null
+                applyCorrection(it)
+            }
+        }
         if (hostBatchDepth > 0) {
             hostBatchDepth--
         }
@@ -968,11 +1001,13 @@ class NativelyScrollView @JvmOverloads constructor(
                             startNestedScroll(ViewCompat.SCROLL_AXIS_VERTICAL, ViewCompat.TYPE_NON_TOUCH)
                             nestedFling = true
                             lastNestedFlingY = scrollY
+                            flingShiftX = 0; flingShiftY = 0
                             scroller.fling(scrollX, scrollY, 0, -vy, 0, 0, Int.MIN_VALUE / 2, Int.MAX_VALUE / 2)
                             postInvalidateOnAnimation()
                             flingStarted = true
                         }
                     } else if (abs(vy) > minFlingVelocity) {
+                        flingShiftX = 0; flingShiftY = 0
                         scroller.fling(scrollX, scrollY, 0, -vy, 0, 0, 0, maxScrollY)
                         postInvalidateOnAnimation()
                         flingStarted = true
@@ -980,6 +1015,7 @@ class NativelyScrollView @JvmOverloads constructor(
                 } else {
                     val vx = velocityTracker?.getXVelocity(activePointerId)?.toInt() ?: 0
                     if (abs(vx) > minFlingVelocity) {
+                        flingShiftX = 0; flingShiftY = 0
                         scroller.fling(scrollX, scrollY, -vx, 0, 0, maxScrollX, 0, 0)
                         postInvalidateOnAnimation()
                         flingStarted = true
@@ -1221,8 +1257,8 @@ class NativelyScrollView @JvmOverloads constructor(
         if (scroller.computeScrollOffset()) {
             val oldX = scrollX
             val oldY = scrollY
-            val x = scroller.currX
-            val y = scroller.currY
+            val x = scroller.currX + flingShiftX
+            val y = scroller.currY + flingShiftY
             if (oldX != x || oldY != y) {
                 scrollTo(x, y)
             }

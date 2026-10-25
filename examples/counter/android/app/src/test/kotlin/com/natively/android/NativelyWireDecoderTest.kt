@@ -66,9 +66,9 @@ class NativelyWireDecoderTest {
 
     @Test
     fun navigationBeginUsesCanonicalIdentityAndRejectsEveryTruncation() {
-        // Literal ABI-v5 fixture, independent of the production encoder.
+        // Literal ABI-v6 fixture, independent of the production encoder.
         val bytes = """
-            4e 41 54 56 05 00 00 00 01 00 00 00 26 00 00 00
+            4e 41 54 56 06 00 00 00 01 00 00 00 26 00 00 00
             0c 03 20 00 00 00
             01 00 00 00 00 00 00 00
             02 00 00 00 00 00 00 00
@@ -94,7 +94,7 @@ class NativelyWireDecoderTest {
     @Test
     fun zeroEditPrepareLiteralFrameRejectsInvalidIdentityAndTruncation() {
         val bytes = """
-            4e 41 54 56 05 00 00 00 01 00 00 00 28 00 00 00
+            4e 41 54 56 06 00 00 00 01 00 00 00 28 00 00 00
             0c 01 22 00 00 00
             01 00 00 00 00 00 00 00
             02 00 00 00 00 00 00 00
@@ -126,9 +126,9 @@ class NativelyWireDecoderTest {
 
     @Test
     fun publicationOpenMatchesLiteralDartFixtureAndRejectsTruncation() {
-        // Same literal bytes as packages/natively_ffi/test/fixtures/publication_open_v5.hex.
+        // Same literal bytes as packages/natively_ffi/test/fixtures/publication_open_v6.hex.
         val bytes = """
-            4e 41 54 56 05 00 00 00 01 00 00 00 37 00 00 00
+            4e 41 54 56 06 00 00 00 01 00 00 00 37 00 00 00
             0d 01 31 00 00 00
             01 00 00 00 00 00 00 00
             02 00 00 00 00 00 00 00
@@ -158,7 +158,7 @@ class NativelyWireDecoderTest {
 
     @Test
     fun publicationStageMatchesLiteralDartFixtureAndRejectsMalformedBodies() {
-        val hex = javaClass.getResourceAsStream("/publication_stage_v5.hex")!!
+        val hex = javaClass.getResourceAsStream("/publication_stage_v6.hex")!!
             .bufferedReader().use { it.readText() }
         val bytes = hex.trim().split(Regex("\\s+")).map { it.toInt(16).toByte() }.toByteArray()
         val stage = decoder.decode(ByteBuffer.wrap(bytes)).single() as NativelyCommand.PublicationStage
@@ -200,7 +200,7 @@ class NativelyWireDecoderTest {
 
     @Test
     fun publicationPublishMatchesLiteralDartFixtureAndRejectsMalformedBodies() {
-        val hex = javaClass.getResourceAsStream("/publication_publish_v5.hex")!!
+        val hex = javaClass.getResourceAsStream("/publication_publish_v6.hex")!!
             .bufferedReader().use { it.readText() }
         val bytes = hex.trim().split(Regex("\\s+")).map { it.toInt(16).toByte() }.toByteArray()
         val publish = decoder.decode(ByteBuffer.wrap(bytes)).single() as NativelyCommand.PublicationPublish
@@ -244,7 +244,7 @@ class NativelyWireDecoderTest {
             .bufferedReader().use { it.readText() }
             .trim().split(Regex("\\s+")).map { it.toInt(16).toByte() }.toByteArray()
 
-        val abortBytes = fixture("publication_abort_v5")
+        val abortBytes = fixture("publication_abort_v6")
         val abort = decoder.decode(ByteBuffer.wrap(abortBytes)).single() as NativelyCommand.PublicationAbort
         assertEquals(1L, abort.sessionEpoch)
         assertEquals(2L, abort.boundaryNodeId)
@@ -253,7 +253,7 @@ class NativelyWireDecoderTest {
         assertEquals(4L, abort.candidateRootId)
         assertEquals(1, abort.reason)
 
-        val queryBytes = fixture("publication_query_status_v5")
+        val queryBytes = fixture("publication_query_status_v6")
         val query = decoder.decode(ByteBuffer.wrap(queryBytes)).single() as NativelyCommand.PublicationQueryStatus
         assertEquals(1L, query.sessionEpoch)
         assertEquals(2L, query.boundaryNodeId)
@@ -289,6 +289,28 @@ class NativelyWireDecoderTest {
         buf.putInt(mutationCount)
         buf.putInt(payloadLength)
         return buf
+    }
+
+    @Test
+    fun correctScrollOffsetDecodesAndRejectsNonFiniteDeltas() {
+        fun record(delta: Double): ByteBuffer {
+            val buf = header(1, 17)
+            buf.put(0x0E)
+            buf.putLong(77L)
+            buf.putDouble(delta)
+            buf.flip()
+            return buf
+        }
+        assertEquals(
+            NativelyCommand.CorrectScrollOffset(77L, -560.5),
+            decoder.decode(record(-560.5)).single()
+        )
+        for (delta in listOf(Double.NaN, Double.POSITIVE_INFINITY)) {
+            try {
+                decoder.decode(record(delta))
+                fail("Accepted non-finite delta $delta")
+            } catch (_: NativelyWireException) {}
+        }
     }
 
     @Test

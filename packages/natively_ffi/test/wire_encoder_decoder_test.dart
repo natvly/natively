@@ -544,6 +544,50 @@ void main() {
         expect(decoded.mutations, equals([mutation]));
       });
 
+      test('CORRECT_SCROLL_OFFSET is a relative 17-byte record', () {
+        const mutation = CorrectScrollOffsetMutation(
+          id: NativeNodeId(77),
+          delta: -560.5,
+        );
+        final bytes = encoder.encode(MutationBatch([mutation]));
+        final data = ByteData.sublistView(bytes);
+        expect(data.getUint32(4, Endian.little), 6);
+        expect(data.getUint32(12, Endian.little), 17);
+        expect(data.getUint8(16), 0x0E);
+        expect(data.getUint64(17, Endian.little), 77);
+        expect(data.getFloat64(25, Endian.little), -560.5);
+        expect(decoder.decode(bytes).mutations, equals([mutation]));
+      });
+
+      test('CORRECT_SCROLL_OFFSET rejects a non-finite delta', () {
+        for (final delta in [double.nan, double.infinity]) {
+          expect(
+            () => encoder.encode(
+              MutationBatch([
+                CorrectScrollOffsetMutation(
+                  id: const NativeNodeId(1),
+                  delta: delta,
+                ),
+              ]),
+            ),
+            throwsArgumentError,
+          );
+          final bytes = Uint8List(nativelyWireHeaderLength + 17);
+          final data = ByteData.sublistView(bytes);
+          data.setUint32(0, nativelyWireMagic, Endian.little);
+          data.setUint32(4, nativelyWireAbiVersion, Endian.little);
+          data.setUint32(8, 1, Endian.little);
+          data.setUint32(12, 17, Endian.little);
+          data.setUint8(16, NativeOpcode.correctScrollOffset.code);
+          data.setUint64(17, 1, Endian.little);
+          data.setFloat64(25, delta, Endian.little);
+          expect(
+            () => decoder.decode(bytes),
+            throwsA(isA<NativelyWireFormatException>()),
+          );
+        }
+      });
+
       test('decoder rejects negative scroll offset in wire bytes', () {
         const payloadLength = 1 + 8 + 8 + 1;
         final bytes = Uint8List(nativelyWireHeaderLength + payloadLength);

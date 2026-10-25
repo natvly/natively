@@ -344,3 +344,18 @@ retain the existing asynchronous path and transient-unprepared-row exception;
 they are not readiness. UIKit remains owner of animation, insets and settlement.
 Touch drag/fling protection and active-gesture mapping remain unchanged. Runtime
 integration evidence is iOS 26.4 and 27.0 only; release performance is still open.
+
+## Scroll offset corrections (ADR-0018, 24 October 2026)
+
+`CORRECT_SCROLL_OFFSET` is applied by `NativelyScrollView` at the end of the
+batch that carries it, after the batch's geometry:
+
+- **Target.** The host captures the live logical offset when the command
+  arrives, adds `delta`, and maps it to a physical offset with the batch's final
+  extents. Reversed lists therefore keep their logical meaning.
+- **iOS.** It assigns `contentOffset` inside `applyHostMapping`, so UIKit
+  deceleration continues and no user-scroll event or prepared-window clamp
+  results. During status-bar scroll-to-top it applies no offset shift.
+- **Android.** It shifts `scrollX`/`scrollY` and adds the same shift to the
+  running fling's origin (`flingShiftX/Y`), so the `OverScroller` curve
+  continues unchanged. Nested flings are delta-based and need no origin shift.

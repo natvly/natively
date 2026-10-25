@@ -2259,6 +2259,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     PublicationQueryStatusMutation(:final identity) => identity.boundaryNodeId,
     PublicationAbortMutation(:final identity) => identity.boundaryNodeId,
     ScrollToMutation(:final id) => id,
+    CorrectScrollOffsetMutation(:final id) => id,
     EnsureVisibleMutation(:final id) => id,
     SetPropertyMutation(:final id) => id,
     _ => null,

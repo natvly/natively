@@ -914,7 +914,8 @@ class NativelyAndroidHost(
                 is NativelyCommand.PublicationOpen, is NativelyCommand.PublicationStage,
                 is NativelyCommand.PublicationPublish, is NativelyCommand.PublicationAbort,
                 is NativelyCommand.PublicationQueryStatus,
-                is NativelyCommand.ScrollTo, is NativelyCommand.EnsureVisible ->
+                is NativelyCommand.ScrollTo, is NativelyCommand.EnsureVisible,
+                is NativelyCommand.CorrectScrollOffset ->
                     return NativelyWireError.INVALID_PUBLICATION
             }
             if (ids.any { !staged(it) } ||
@@ -2161,6 +2162,7 @@ class NativelyAndroidHost(
                 is NativelyCommand.RegisterEvent -> listOf(command.id)
                 is NativelyCommand.UnregisterEvent -> listOf(command.id)
                 is NativelyCommand.ScrollTo -> listOf(command.id)
+                is NativelyCommand.CorrectScrollOffset -> listOf(command.id)
                 is NativelyCommand.EnsureVisible -> listOf(command.id)
             }
             if (affected.any(::blocked)) return NativelyWireError.INVALID_PUBLICATION
@@ -2502,6 +2504,15 @@ class NativelyAndroidHost(
                     }
                 }
 
+                is NativelyCommand.CorrectScrollOffset -> {
+                    if (!shadowNodes.contains(cmd.id)) return NativelyWireError.UNKNOWN_NODE_ID
+                    val type = shadowTypes[cmd.id]
+                    if (type == null || !isScrollType(type)) {
+                        return NativelyWireError.UNSUPPORTED_VIEW_TYPE
+                    }
+                    if (!cmd.delta.isFinite()) return NativelyWireError.INVALID_GEOMETRY
+                }
+
                 is NativelyCommand.EnsureVisible -> {
                     if (!shadowNodes.contains(cmd.id)) return NativelyWireError.UNKNOWN_NODE_ID
                     val type = shadowTypes[cmd.id]
@@ -2835,6 +2846,15 @@ class NativelyAndroidHost(
                     // Explicit scroll is authoritative at this point in command
                     // order. Later geometry/mapping commands can request remap.
                     scrollBatchNeedsRemap[cmd.id] = false
+                }
+
+                is NativelyCommand.CorrectScrollOffset -> {
+                    val scrollView = registry[cmd.id] as? NativelyScrollView ?: continue
+                    if (!scrollBatchNeedsRemap.containsKey(cmd.id)) {
+                        scrollView.beginHostBatchUpdate()
+                        scrollBatchNeedsRemap[cmd.id] = false
+                    }
+                    scrollView.correctOffset(cmd.delta)
                 }
 
                 is NativelyCommand.EnsureVisible -> {

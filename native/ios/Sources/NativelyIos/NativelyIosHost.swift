@@ -1002,7 +1002,21 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         hostBatchDepth += 1
     }
 
+    // ADR-0018: a batch's relative correction, as a logical target captured
+    // against the geometry the user saw before the batch.
+    private var pendingCorrectionTarget: Double?
+
+    /// Shifts the current logical offset by [delta] once this batch's geometry
+    /// is applied. Relative to the live position, never a jump.
+    public func correctOffset(logicalDelta delta: Double) {
+        pendingCorrectionTarget = (pendingCorrectionTarget ?? currentLogicalOffset()) + delta
+    }
+
     public func endHostBatchUpdate(applyOffset: Bool) {
+        if hostBatchDepth == 1, let target = pendingCorrectionTarget {
+            pendingCorrectionTarget = nil
+            applyCorrection(to: target)
+        }
         if hostBatchDepth > 0 {
             hostBatchDepth -= 1
         }
@@ -1346,6 +1360,21 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         } else {
             return max(0.0, Double(contentSize.width - bounds.width + adjustedContentInset.left + adjustedContentInset.right))
         }
+    }
+
+    private func applyCorrection(to target: Double) {
+        // UIKit owns the offset during status-bar scroll-to-top: the batch's
+        // content change applies, the physical offset is left to UIKit.
+        guard !statusBarScrollToTopActive else {
+            currentLogical = currentLogicalOffset()
+            return
+        }
+        currentLogical = max(0.0, min(target, maxLogicalOffset()))
+        let offset = physicalOffset(from: currentLogical)
+        guard contentOffset != offset else { return }
+        // Assigning contentOffset keeps UIKit's deceleration;
+        // setContentOffset(_:animated:) would end it (ADR-0018 momentum probe).
+        applyHostMapping { contentOffset = offset }
     }
 
     public func applyCurrentLogicalOffset() {
@@ -2027,7 +2056,21 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         hostBatchDepth += 1
     }
 
+    // ADR-0018: a batch's relative correction, as a logical target captured
+    // against the geometry the user saw before the batch.
+    private var pendingCorrectionTarget: Double?
+
+    /// Shifts the current logical offset by [delta] once this batch's geometry
+    /// is applied. Relative to the live position, never a jump.
+    public func correctOffset(logicalDelta delta: Double) {
+        pendingCorrectionTarget = (pendingCorrectionTarget ?? currentLogicalOffset()) + delta
+    }
+
     public func endHostBatchUpdate(applyOffset: Bool) {
+        if hostBatchDepth == 1, let target = pendingCorrectionTarget {
+            pendingCorrectionTarget = nil
+            applyCorrection(to: target)
+        }
         if hostBatchDepth > 0 {
             hostBatchDepth -= 1
         }
@@ -2156,6 +2199,14 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
             return max(0.0, Double(contentSize.height - bounds.height))
         }
         return max(0.0, Double(contentSize.width - bounds.width))
+    }
+
+    private func applyCorrection(to target: Double) {
+        currentLogical = max(0.0, min(target, maxLogicalOffset()))
+        let offset = physicalOffset(from: currentLogical)
+        if contentOffset != offset {
+            applyHostMapping { contentOffset = offset }
+        }
     }
 
     public func applyCurrentLogicalOffset() {
@@ -3142,7 +3193,7 @@ public final class NativelyIosHost: NSObject {
             case .publicationOpen, .publicationStage, .publicationPublish,
                  .publicationAbort, .publicationQueryStatus:
                 return .invalidPublication
-            case .scrollTo, .ensureVisible:
+            case .scrollTo, .ensureVisible, .correctScrollOffset:
                 return .invalidPublication
             }
             guard ids.allSatisfy(staged) else { return .invalidPublication }
@@ -5618,6 +5669,7 @@ public final class NativelyIosHost: NSObject {
                 case .createNode(let id, _), .deleteNode(let id), .setFrame(let id, _, _, _, _),
                      .setProperty(let id, _, _), .registerEvent(let id, _),
                      .unregisterEvent(let id, _), .scrollTo(let id, _, _, _, _),
+                     .correctScrollOffset(let id, _),
                      .ensureVisible(let id, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _):
                     ids = [id]
                 case .insertChild(let parent, let child, _),
@@ -5878,6 +5930,18 @@ public final class NativelyIosHost: NSObject {
                 }
                 if animated && curveId > 4 {
                     return .invalidPropertyType
+                }
+
+            case .correctScrollOffset(let id, let delta):
+                guard !isInsideHeldBranch(id) else { return .invalidPublication }
+                guard nodes.contains(id) else {
+                    return .unknownNodeId
+                }
+                guard types[id] == "UIScrollView" || types[id] == "ScrollView" else {
+                    return .unsupportedViewType
+                }
+                guard delta.isFinite else {
+                    return .invalidGeometry
                 }
 
             case .ensureVisible(
@@ -6353,6 +6417,15 @@ public final class NativelyIosHost: NSObject {
                     // in command order. Later geometry/mapping commands can set
                     // this back to true and request a final remap.
                     scrollBatchNeedsRemap[id] = false
+                }
+
+            case .correctScrollOffset(let id, let delta):
+                if let scroll = nativeView(id) as? NativelyScrollView {
+                    if scrollBatchNeedsRemap[id] == nil {
+                        scroll.beginHostBatchUpdate()
+                        scrollBatchNeedsRemap[id] = false
+                    }
+                    scroll.correctOffset(logicalDelta: delta)
                 }
 
             case .ensureVisible(

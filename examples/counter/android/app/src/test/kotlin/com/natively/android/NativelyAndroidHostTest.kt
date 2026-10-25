@@ -2485,6 +2485,11 @@ class NativelyAndroidHostTest {
                         payload.put(cmd.curveId.toByte())
                     }
                 }
+                is NativelyCommand.CorrectScrollOffset -> {
+                    payload.put(0x0E)
+                    payload.putLong(cmd.id)
+                    payload.putDouble(cmd.delta)
+                }
                 is NativelyCommand.EnsureVisible -> {
                     payload.put(0x0B)
                     payload.putLong(cmd.id)
@@ -3107,6 +3112,47 @@ class NativelyAndroidHostTest {
         val smallBuf = ByteBuffer.allocateDirect(100)
         val errRes = NativelyAndroidBridge.getEnvironment(smallBuf)
         assertEquals(-2, errRes)
+    }
+
+    // ADR-0018: CORRECT_SCROLL_OFFSET is relative to the live offset and applies
+    // after the batch's geometry; invalid targets are rejected before applying.
+    @Test
+    fun correctScrollOffsetIsRelativeAndRejectsInvalidTargets() {
+        host.reset()
+        host.density = 2.0f
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(9300L, "UIScrollView"),
+            NativelyCommand.SetFrame(9300L, 0.0, 0.0, 390.0, 844.0),
+            NativelyCommand.SetProperty(9300L, "contentWidth", NativelyValue.DoubleValue(390.0)),
+            NativelyCommand.SetProperty(9300L, "contentHeight", NativelyValue.DoubleValue(5000.0)),
+            NativelyCommand.CreateNode(9301L, "UIView")
+        ))))
+        val scroll = host.registry[9300L] as NativelyScrollView
+        scroll.measure(
+            View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1688, View.MeasureSpec.EXACTLY)
+        )
+        scroll.layout(0, 0, 780, 1688)
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.ScrollTo(9300L, 1000.0, false)
+        ))))
+        // The live offset moved since Dart's last observation: the shift still lands.
+        scroll.scrollTo(0, 2080)
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CorrectScrollOffset(9300L, 112.0),
+            NativelyCommand.SetProperty(9300L, "contentHeight", NativelyValue.DoubleValue(5112.0)),
+            NativelyCommand.CorrectScrollOffset(9300L, -12.0)
+        ))))
+        assertEquals((1040 + 100) * 2, scroll.scrollY)
+
+        assertEquals(NativelyWireError.UNKNOWN_NODE_ID, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CorrectScrollOffset(9999L, 1.0)))))
+        assertEquals(NativelyWireError.UNSUPPORTED_VIEW_TYPE, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CorrectScrollOffset(9301L, 1.0)))))
+        assertEquals(NativelyWireError.INVALID_GEOMETRY, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CorrectScrollOffset(9300L, Double.NaN)))))
+        assertEquals((1040 + 100) * 2, scroll.scrollY)
+        host.reset()
     }
 
     @Test

@@ -740,6 +740,14 @@ class LazyScrollViewElement extends NativeControlElement
   EdgeInsets _resolvedPadding = EdgeInsets.zero;
   bool _initialJumpPending = false;
   bool _geometryScrollCorrectionPending = false;
+
+  // ADR-0018: the relative correction that keeps the visible anchor still
+  // after measurements before it, sent with this layout's geometry.
+  double _pendingScrollCorrection = 0.0;
+
+  // A Dart-owned SCROLL_TO not yet applied natively: nothing is on screen at
+  // its destination yet, so the destination offset, not a row, is the anchor.
+  int _uncommittedScrollTos = 0;
   Completer<void>? _activeAnimationCompleter;
   Completer<void>? _pendingAnimationCompleter;
 
@@ -1032,12 +1040,17 @@ class LazyScrollViewElement extends NativeControlElement
         _geometryScrollCorrectionPending = false;
         _synchroniseNativeOffset(_pixels);
       } else if (_geometryScrollCorrectionPending && _lazyLayoutNode.hasSize) {
-        // Child measurement may change the content-space position of the
-        // currently visible anchor. Keep that anchor stationary in the
-        // viewport by applying the matching logical offset correction to the
-        // native scroll host after this layout has converged.
+        // Child measurement moved the visible anchor in content space. A
+        // relative correction keeps it stationary on screen without replacing
+        // native momentum, unlike an absolute SCROLL_TO (ADR-0018).
         _geometryScrollCorrectionPending = false;
-        _synchroniseNativeOffset(_pixels);
+        final delta = _pendingScrollCorrection;
+        _pendingScrollCorrection = 0.0;
+        if (delta != 0.0) {
+          root.queueMutation(
+            CorrectScrollOffsetMutation(id: nativeId, delta: delta),
+          );
+        }
       }
     };
 
@@ -1151,6 +1164,7 @@ class LazyScrollViewElement extends NativeControlElement
     // range; only a changed content model requires this geometry correction.
     if (contentSizeChanged && _pixels > maxScrollExtent) {
       _geometryScrollCorrectionPending = false;
+      _pendingScrollCorrection = 0.0;
       jumpTo(maxScrollExtent);
       return true;
     }
@@ -1219,13 +1233,16 @@ class LazyScrollViewElement extends NativeControlElement
 
     var measurementChanged = false;
     for (final entry in _childElements.entries) {
-      // Do not let prefetched children before the first visible child refine
-      // the sparse extent model yet. Their extents contribute to the visible
-      // anchor's content-space offset, so recording them while UIKit/Android
-      // is actively scrolling would require a programmatic offset correction
-      // and would interrupt native momentum. They are measured when they
-      // actually enter the viewport instead.
-      if (visibleStart <= visibleEnd && entry.key < visibleStart) continue;
+      // Every laid-out child is measured, so no row is drawn in an estimated
+      // slot (ADR-0018). Children before the visible anchor move it in content
+      // space; the relative correction below keeps it still on screen. ADR-0043
+      // scoped preparation keeps its approved shape: it records no leading
+      // children, because its batch admits no correction.
+      if (_requiredVisibleInterval != null &&
+          visibleStart <= visibleEnd &&
+          entry.key < visibleStart) {
+        continue;
+      }
       final layoutRoot = _layoutRootForBranch(entry.value);
       if (layoutRoot == null || !layoutRoot.layoutNode.hasSize) continue;
       final extent = lazyWidget.scrollDirection == Axis.vertical
@@ -1243,7 +1260,12 @@ class LazyScrollViewElement extends NativeControlElement
       return false;
     }
 
-    if (anchorIndex != null && anchorOffsetBefore != null) {
+    // Dart owns the offset during its own jumps and animations; the native
+    // animator replays absolute positions, so a relative shift would be lost.
+    if (anchorIndex != null &&
+        anchorOffsetBefore != null &&
+        _uncommittedScrollTos == 0 &&
+        !_isAnimating) {
       final anchorOffsetAfter = lazyWidget.strategy.logicalOffsetForIndex(
         anchorIndex,
       );
@@ -1253,7 +1275,9 @@ class LazyScrollViewElement extends NativeControlElement
           // Do not notify ScrollController listeners here. This is a geometry
           // correction performed during layout, not user scroll input. Flutter
           // uses the same distinction for sliver scroll-offset corrections.
-          _pixels = max(0.0, _pixels + correction);
+          final corrected = max(0.0, _pixels + correction);
+          _pendingScrollCorrection += corrected - _pixels;
+          _pixels = corrected;
           _geometryScrollCorrectionPending = true;
         }
       }
@@ -1771,9 +1795,11 @@ class LazyScrollViewElement extends NativeControlElement
   void _queueScrollTo(double clamped, {required bool notifyImmediately}) {
     final previousConfirmed = _confirmedPixels;
     _pixels = clamped;
+    _uncommittedScrollTos++;
     root.queueMutation(
       ScrollToMutation(id: nativeId, offset: clamped, animated: false),
       onSuccess: () {
+        _uncommittedScrollTos--;
         _confirmedPixels = clamped;
         if (_pixels != clamped) {
           _pixels = clamped;
@@ -1781,6 +1807,7 @@ class LazyScrollViewElement extends NativeControlElement
         }
       },
       onFailure: () {
+        _uncommittedScrollTos--;
         if (_pixels != previousConfirmed) {
           _pixels = previousConfirmed;
           _controller?.notifyListeners();

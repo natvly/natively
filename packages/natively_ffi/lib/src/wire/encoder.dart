@@ -365,6 +365,16 @@ class BinaryMutationBatchEncoder {
           builder.add(data.buffer.asUint8List());
         }
 
+      case CorrectScrollOffsetMutation(:final id, :final delta):
+        if (!delta.isFinite) {
+          throw ArgumentError('Invalid scroll correction: $delta');
+        }
+        final data = ByteData(1 + 8 + 8);
+        data.setUint8(0, NativeOpcode.correctScrollOffset.code);
+        data.setUint64(1, id.value, Endian.little);
+        data.setFloat64(9, delta, Endian.little);
+        builder.add(data.buffer.asUint8List());
+
       case EnsureVisibleMutation(
         :final id,
         :final descendantRect,

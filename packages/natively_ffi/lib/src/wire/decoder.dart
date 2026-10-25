@@ -646,6 +646,22 @@ class BinaryMutationBatchDecoder {
             );
           }
 
+        case NativeOpcode.correctScrollOffset:
+          _requireRemaining(bytes, offset, 8 + 8);
+          final id = byteData.getUint64(offset, Endian.little);
+          offset += 8;
+          final delta = byteData.getFloat64(offset, Endian.little);
+          if (!delta.isFinite) {
+            throw NativelyWireFormatException(
+              'Invalid delta in CORRECT_SCROLL_OFFSET record: $delta',
+              offset,
+            );
+          }
+          offset += 8;
+          mutations.add(
+            CorrectScrollOffsetMutation(id: NativeNodeId(id), delta: delta),
+          );
+
         case NativeOpcode.ensureVisible:
           _requireRemaining(bytes, offset, 8 + 12 * 8 + 1);
           final id = byteData.getUint64(offset, Endian.little);

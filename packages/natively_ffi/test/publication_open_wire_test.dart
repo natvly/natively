@@ -6,10 +6,10 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:test/test.dart';
 
 Uint8List _literalFixture() {
-  final local = File('test/fixtures/publication_open_v5.hex');
+  final local = File('test/fixtures/publication_open_v6.hex');
   final fixture = local.existsSync()
       ? local
-      : File('packages/natively_ffi/test/fixtures/publication_open_v5.hex');
+      : File('packages/natively_ffi/test/fixtures/publication_open_v6.hex');
   final hex = fixture.readAsStringSync().trim();
 
   return Uint8List.fromList([
@@ -32,7 +32,7 @@ void main() {
   );
 
   test(
-    'PUBLICATION OPEN matches the literal ABI-v5 cross-language fixture',
+    'PUBLICATION OPEN matches the literal ABI-v6 cross-language fixture',
     () {
       final fixture = _literalFixture();
       final encoded = const BinaryMutationBatchEncoder().encode(
@@ -42,7 +42,7 @@ void main() {
       expect(encoded, fixture);
       final decoded = const BinaryMutationBatchDecoder().decode(fixture);
       expect(decoded.mutations, [open]);
-      expect(ByteData.sublistView(fixture).getUint32(4, Endian.little), 5);
+      expect(ByteData.sublistView(fixture).getUint32(4, Endian.little), 6);
     },
   );
 

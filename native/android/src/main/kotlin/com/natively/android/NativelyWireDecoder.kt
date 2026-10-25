@@ -151,6 +151,8 @@ sealed class NativelyCommand {
     data class RegisterEvent(val id: Long, val eventType: String) : NativelyCommand()
     data class UnregisterEvent(val id: Long, val eventType: String) : NativelyCommand()
     data class ScrollTo(val id: Long, val offset: Double, val animated: Boolean, val durationMicros: Long = 0L, val curveId: Int = 0) : NativelyCommand()
+    /** ADR-0018: relative, momentum-preserving logical offset correction. */
+    data class CorrectScrollOffset(val id: Long, val delta: Double) : NativelyCommand()
     data class EnsureVisible(
         val id: Long,
         val descendantX: Double,
@@ -177,7 +179,7 @@ sealed class NativelyCommand {
 class NativelyWireDecoder {
     companion object {
         const val MAGIC = 0x5654414E // 'NATV' in Little-Endian
-        const val ABI_VERSION = 5
+        const val ABI_VERSION = 6
         const val HEADER_SIZE = 16
 
         const val OPCODE_CREATE_NODE: Byte = 0x01
@@ -191,6 +193,7 @@ class NativelyWireDecoder {
         const val OPCODE_UNREGISTER_EVENT: Byte = 0x09
         const val OPCODE_SCROLL_TO: Byte = 0x0A
         const val OPCODE_ENSURE_VISIBLE: Byte = 0x0B
+        const val OPCODE_CORRECT_SCROLL_OFFSET: Byte = 0x0E
 
         const val TAG_NULL: Byte = 0x00
         const val TAG_BOOL: Byte = 0x01
@@ -317,6 +320,14 @@ class NativelyWireDecoder {
                     val id = le.getLong()
                     val eventType = readString(le)
                     commands.add(NativelyCommand.UnregisterEvent(id, eventType))
+                }
+
+                OPCODE_CORRECT_SCROLL_OFFSET -> {
+                    if (le.remaining() < 8 + 8) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val id = le.getLong()
+                    val delta = le.getDouble()
+                    if (!delta.isFinite()) throw NativelyWireException(NativelyWireError.INVALID_GEOMETRY)
+                    commands.add(NativelyCommand.CorrectScrollOffset(id, delta))
                 }
 
                 OPCODE_SCROLL_TO -> {

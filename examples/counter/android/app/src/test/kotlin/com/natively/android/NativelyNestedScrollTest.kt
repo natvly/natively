@@ -179,6 +179,60 @@ class NativelyNestedScrollTest {
         assertTrue(ViewCompat.TYPE_NON_TOUCH in parent.stopped)
     }
 
+    // ADR-0018: a host correction during a fling shifts the content without
+    // changing the fling's remaining travel. Expected travel is a control fling.
+    @Test
+    fun aCorrectionMidFlingKeepsTheFlingTravel() {
+        for (nested in listOf(false, true)) {
+            fun flung(correct: Boolean): Int {
+                val (_, scroll) = scrollInParent(nested = nested)
+                scroll.contentHeight = 100000.0
+                scroll.scrollTo(0, 50000)
+                fling(scroll, 100f)
+                val start = scroll.scrollY
+                animate(scroll, frames = 3)
+                if (correct) {
+                    scroll.beginHostBatchUpdate()
+                    scroll.correctOffset(112.0)
+                    scroll.endHostBatchUpdate(applyOffset = false)
+                }
+                animate(scroll)
+                return scroll.scrollY - start - if (correct) 112 else 0
+            }
+            val control = flung(correct = false)
+            assertTrue("The control fling travels", control > 100)
+            assertEquals("nested=$nested", control, flung(correct = true))
+        }
+    }
+
+    // ADR-0018: a correction during an active drag shifts the content once;
+    // the rest of the drag keeps following the finger from the new position.
+    @Test
+    fun aCorrectionMidDragKeepsFollowingTheFinger() {
+        for (nested in listOf(false, true)) {
+            val (_, scroll) = scrollInParent(nested = nested)
+            scroll.contentHeight = 100000.0
+            scroll.scrollTo(0, 50000)
+            nextGesture()
+            val t = SystemClock.uptimeMillis()
+            fun send(action: Int, y: Float, dt: Long) {
+                val event = MotionEvent.obtain(t, t + dt, action, 50f, y, 0)
+                try { scroll.dispatchTouchEvent(event) } finally { event.recycle() }
+            }
+            send(MotionEvent.ACTION_DOWN, 180f, 0)
+            send(MotionEvent.ACTION_MOVE, 180f - slop - 40f, 400)
+            // A nesting parent collapses its 30 px first.
+            val collapsed = if (nested) 30 else 0
+            assertEquals("nested=$nested", 50000 + 40 - collapsed, scroll.scrollY)
+            scroll.beginHostBatchUpdate()
+            scroll.correctOffset(112.0)
+            scroll.endHostBatchUpdate(applyOffset = false)
+            send(MotionEvent.ACTION_MOVE, 180f - slop - 70f, 800)
+            assertEquals("nested=$nested", 50000 + 40 - collapsed + 112 + 30, scroll.scrollY)
+            send(MotionEvent.ACTION_UP, 180f - slop - 70f, 1600)
+        }
+    }
+
     @Test
     fun parentCanTakeTheWholeFling() {
         val (parent, scroll) = scrollInParent(nested = true)

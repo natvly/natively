@@ -103,6 +103,8 @@ public enum NativelyCommand: Equatable {
     case registerEvent(id: UInt64, eventType: String)
     case unregisterEvent(id: UInt64, eventType: String)
     case scrollTo(id: UInt64, offset: Double, animated: Bool, durationMicros: UInt32, curveId: UInt8)
+    /// ADR-0018: relative, momentum-preserving logical offset correction.
+    case correctScrollOffset(id: UInt64, delta: Double)
     case ensureVisible(
         id: UInt64,
         descendantX: Double, descendantY: Double,
@@ -256,7 +258,7 @@ enum NativelyPublicationEvents {
 /// UTF-8 validation, and geometry finiteness checks.
 public final class NativelyWireDecoder {
     public static let magic: UInt32 = 0x5654414E // 'NATV'
-    public static let abiVersion: UInt32 = 5
+    public static let abiVersion: UInt32 = 6
     public static let headerLength = 16
 
     public init() {}
@@ -575,6 +577,11 @@ public final class NativelyWireDecoder {
                 } else {
                     commands.append(.scrollTo(id: id, offset: scrollOffset, animated: false, durationMicros: 0, curveId: 0))
                 }
+
+            case 0x0E: // CORRECT_SCROLL_OFFSET
+                let id = try readUInt64LE(buffer, at: &offset)
+                let delta = try readFiniteDouble(buffer, at: &offset)
+                commands.append(.correctScrollOffset(id: id, delta: delta))
 
             case 0x0B: // ENSURE_VISIBLE
                 let id = try readUInt64LE(buffer, at: &offset)

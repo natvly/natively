@@ -1,0 +1,65 @@
+# Excerpt: original native lines in two selected hold windows, plus PHYSICAL/test-result lines; all other lines omitted.
+CLOCK uptime=651129.7477860417 wall=1792923451.644022
+N 651142.5062123333 dragBegin offset=5610.666666666667
+N 651142.5071322083 clamp requested=10539.0 held=5832.059344196338 lower=5310.333333333333 upper=5832.059344196338 pending=-1.0 tracking=true dragging=true decelerating=false
+N 651142.5077551667 dispatch requested=10539.0
+N 651142.5255775417 batchBegin bytes=22708
+N 651142.5404738333 correction delta=275.0 pending=10539.0 held=5832.0
+N 651142.5409341668 release pending=10814.0 held=6107.0 lower=10564.0 upper=16656.0
+N 651142.5410565 batchEnd
+N 651142.5415200001 clamp requested=20689.0 held=16656.0 lower=10564.0 upper=16656.0 pending=-1.0 tracking=true dragging=true decelerating=false
+N 651142.541608875 dispatch requested=20689.0
+N 651174.2964933334 clamp requested=4244290.0 held=4259696.666666667 lower=4259696.666666667 upper=4260196.666666667 pending=-1.0 tracking=true dragging=true decelerating=false
+N 651174.2966108334 dispatch requested=4244290.0
+N 651174.2983530001 batchBegin bytes=5262
+N 651174.2999087917 correction delta=220.0 pending=4244290.0 held=4259696.666666667
+N 651174.3000031667 release pending=4244510.0 held=4259916.666666667 lower=4244260.0 upper=4244760.0
+N 651174.3000595417 batchEnd
+--- full4 test milestones ---
+PHYSICAL mode=full wall=1792923453.8923678 normalBegin rows=Item 0
+PHYSICAL mode=full wall=1792923460.731432 normalEnd rows=Item 42
+PHYSICAL mode=full wall=1792923460.815682 downBegin attempt=1 rows=Item 42
+PHYSICAL mode=full wall=1792923468.872878 downEnd attempt=1 rows=Item 80126
+PHYSICAL reverseGrab y=743.9576 item=80126.0
+PHYSICAL mode=full wall=1792923469.1025429 upBegin attempt=1 rows=Item 80126
+PHYSICAL mode=full wall=1792923476.811625 upEnd attempt=1 rows=Item 9118
+PHYSICAL mode=full wall=1792923483.034976 downBegin attempt=2 rows=Item 21
+PHYSICAL mode=full wall=1792923491.149963 downEnd attempt=2 rows=Item 76922
+PHYSICAL reverseGrab y=719.6072 item=76922.0
+PHYSICAL mode=full wall=1792923491.371369 upBegin attempt=2 rows=Item 76922
+PHYSICAL mode=full wall=1792923498.9622269 upEnd attempt=2 rows=Item 11453
+PHYSICAL mode=full wall=1792923505.050246 downBegin attempt=3 rows=Item 21
+PHYSICAL mode=full wall=1792923513.139781 downEnd attempt=3 rows=Item 76549
+PHYSICAL reverseGrab y=716.7724 item=76549.0
+PHYSICAL mode=full wall=1792923513.368072 upBegin attempt=3 rows=Item 76549
+PHYSICAL mode=full wall=1792923520.963223 upEnd attempt=3 rows=Item 15926
+PHYSICAL mode=full wall=1792923521.0505772 statusBegin rows=Item 15926
+PHYSICAL mode=full wall=1792923525.430355 statusEnd stable=1.2 rows=Item 0
+Test Case '-[ControlTests.ControlTests testPhysicalClampFull]' passed (75.620 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 75.620 (75.621) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 75.620 (75.621) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 75.620 (75.622) seconds
+--- minimal1 test milestones ---
+PHYSICAL mode=minimal wall=1792923696.416523 normalBegin rows=Item 0
+PHYSICAL mode=minimal wall=1792923703.549063 normalEnd rows=Item 48
+PHYSICAL mode=minimal wall=1792923703.6329598 downBegin attempt=1 rows=Item 48
+PHYSICAL mode=minimal wall=1792923711.6597462 downEnd attempt=1 rows=Item 83024
+PHYSICAL reverseGrab y=765.9824 item=83024.0
+PHYSICAL mode=minimal wall=1792923711.888134 upBegin attempt=1 rows=Item 83024
+PHYSICAL mode=minimal wall=1792923719.68223 upEnd attempt=1 rows=Item 9504
+PHYSICAL mode=minimal wall=1792923725.687423 downBegin attempt=2 rows=Item 18
+PHYSICAL mode=minimal wall=1792923733.79215 downEnd attempt=2 rows=Item 77028
+PHYSICAL reverseGrab y=720.4128 item=77028.0
+PHYSICAL mode=minimal wall=1792923734.0219579 upBegin attempt=2 rows=Item 77028
+PHYSICAL mode=minimal wall=1792923741.5657349 upEnd attempt=2 rows=Item 8784
+PHYSICAL mode=minimal wall=1792923747.64062 downBegin attempt=3 rows=Item 21
+PHYSICAL mode=minimal wall=1792923755.777199 downEnd attempt=3 rows=Item 76985
+PHYSICAL reverseGrab y=720.086 item=76985.0
+PHYSICAL mode=minimal wall=1792923755.990758 upBegin attempt=3 rows=Item 76985
+PHYSICAL mode=minimal wall=1792923763.582928 upEnd attempt=3 rows=Item 13797
+PHYSICAL mode=minimal wall=1792923763.702966 statusBegin rows=Item 13797
+PHYSICAL mode=minimal wall=1792923768.181143 statusEnd stable=1.2 rows=Item 0
+Test Case '-[ControlTests.ControlTests testPhysicalClampMinimal]' passed (75.701 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 75.701 (75.702) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 75.701 (75.702) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 75.701 (75.703) seconds

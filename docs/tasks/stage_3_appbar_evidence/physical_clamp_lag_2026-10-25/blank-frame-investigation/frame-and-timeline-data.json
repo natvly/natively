@@ -1,0 +1,479 @@
+{
+  "full4": {
+    "candidateIndexZeroBased": 1573,
+    "candidatePtsTicks": 2680131,
+    "timescale": 60000,
+    "candidatePtsSeconds": 44.66885,
+    "movieSHA256": "6eedeb0446652795c23fb60f41a88134923750ff4c4d955f0d8addc172a8f2a8",
+    "decodedFramesFFmpeg": 5347,
+    "appleDecode": {
+      "count": 5347,
+      "error": "none",
+      "near": [
+        {
+          "indexZeroBased": 1571,
+          "pts": 44.60211666666667,
+          "timeScale": 60000,
+          "timeValue": 2676127
+        },
+        {
+          "indexZeroBased": 1572,
+          "pts": 44.6188,
+          "timeScale": 60000,
+          "timeValue": 2677128
+        },
+        {
+          "indexZeroBased": 1573,
+          "pts": 44.66885,
+          "timeScale": 60000,
+          "timeValue": 2680131
+        },
+        {
+          "indexZeroBased": 1574,
+          "pts": 44.685516666666665,
+          "timeScale": 60000,
+          "timeValue": 2681131
+        },
+        {
+          "indexZeroBased": 1575,
+          "pts": 44.735566666666664,
+          "timeScale": 60000,
+          "timeValue": 2684134
+        }
+      ],
+      "run": "full4",
+      "status": 2
+    },
+    "originalDetectorCandidate": {
+      "pts": 44.66885,
+      "bodyColorFraction": 0.0,
+      "underBarColorFraction": 0.029
+    },
+    "independentFrames": [
+      {
+        "indexZeroBased": 1570,
+        "ptsTicks": 2673125,
+        "ptsTimescale": 60000,
+        "ptsSeconds": 44.552083333333336,
+        "visibleFirstLabel": "76931",
+        "fullResolutionBodyColorFraction": 0.844732905982906,
+        "fullResolutionBodyWhiteFraction": 0.0,
+        "appleDecoderBodyMetrics": null
+      },
+      {
+        "indexZeroBased": 1571,
+        "ptsTicks": 2676127,
+        "ptsTimescale": 60000,
+        "ptsSeconds": 44.60211666666667,
+        "visibleFirstLabel": "76931",
+        "fullResolutionBodyColorFraction": 0.8447353988603988,
+        "fullResolutionBodyWhiteFraction": 0.0,
+        "appleDecoderBodyMetrics": null
+      },
+      {
+        "indexZeroBased": 1572,
+        "ptsTicks": 2677128,
+        "ptsTimescale": 60000,
+        "ptsSeconds": 44.6188,
+        "visibleFirstLabel": "76931",
+        "fullResolutionBodyColorFraction": 0.8447606837606838,
+        "fullResolutionBodyWhiteFraction": 0.0,
+        "appleDecoderBodyMetrics": null
+      },
+      {
+        "indexZeroBased": 1573,
+        "ptsTicks": 2680131,
+        "ptsTimescale": 60000,
+        "ptsSeconds": 44.66885,
+        "visibleFirstLabel": "none",
+        "fullResolutionBodyColorFraction": 0.0,
+        "fullResolutionBodyWhiteFraction": 1.0,
+        "appleDecoderBodyMetrics": {
+          "colorFraction": 0.0,
+          "whiteFraction": 1.0
+        }
+      },
+      {
+        "indexZeroBased": 1574,
+        "ptsTicks": 2681131,
+        "ptsTimescale": 60000,
+        "ptsSeconds": 44.685516666666665,
+        "visibleFirstLabel": "76373",
+        "fullResolutionBodyColorFraction": 0.9854618945868946,
+        "fullResolutionBodyWhiteFraction": 0.0,
+        "appleDecoderBodyMetrics": null
+      },
+      {
+        "indexZeroBased": 1575,
+        "ptsTicks": 2684134,
+        "ptsTimescale": 60000,
+        "ptsSeconds": 44.735566666666664,
+        "visibleFirstLabel": "75928",
+        "fullResolutionBodyColorFraction": 0.9829821937321938,
+        "fullResolutionBodyWhiteFraction": 0.0,
+        "appleDecoderBodyMetrics": null
+      },
+      {
+        "indexZeroBased": 1576,
+        "ptsTicks": 2686135,
+        "ptsTimescale": 60000,
+        "ptsSeconds": 44.76891666666667,
+        "visibleFirstLabel": "75335",
+        "fullResolutionBodyColorFraction": 0.9850530626780627,
+        "fullResolutionBodyWhiteFraction": 0.0,
+        "appleDecoderBodyMetrics": null
+      }
+    ],
+    "nominalNativeTime_UNCALIBRATED": 651173.5899448,
+    "workloadWindow": {
+      "begin": {
+        "time": 651169.4751329422,
+        "wall": 1792923491.371369,
+        "event": "upBegin",
+        "attempt": "2",
+        "item": 76922
+      },
+      "end": {
+        "time": 651177.0659909248,
+        "wall": 1792923498.9622269,
+        "event": "upEnd",
+        "attempt": "2",
+        "item": 11453
+      },
+      "acquired": true,
+      "observationSeconds": 7.590857982635498,
+      "holds": 328,
+      "holdMs": {
+        "n": 328,
+        "median": 3.6389792221598327,
+        "p95Observed": 11.608791653998196,
+        "max": 21.524874959141016
+      },
+      "totalHeldSeconds": 1.5751787519548088,
+      "displacementPt": {
+        "n": 383,
+        "median": 15328.333333333489,
+        "p95Observed": 16381.666666666511,
+        "max": 21383.666666666977
+      }
+    },
+    "nativeRecordsInWindow": 2258,
+    "nativeCountsInWindow": {
+      "batchBegin": 329,
+      "batchEnd": 329,
+      "clamp": 383,
+      "correction": 205,
+      "dispatch": 481,
+      "dragBegin": 2,
+      "dragEnd": 2,
+      "progress": 199,
+      "release": 328
+    },
+    "nominalTimeExcerpt_NOT_FRAME_ASSIGNMENT": [
+      {
+        "t": 651173.5875754583,
+        "event": "clamp",
+        "fields": {
+          "requested": "5320207.333333333",
+          "held": "5332277.333333333",
+          "lower": "5332277.333333333",
+          "upper": "5332777.333333333",
+          "pending": "-1.0",
+          "tracking": "true",
+          "dragging": "true",
+          "decelerating": "false"
+        },
+        "line": "N 651173.5875754583 clamp requested=5320207.333333333 held=5332277.333333333 lower=5332277.333333333 upper=5332777.333333333 pending=-1.0 tracking=true dragging=true decelerating=false"
+      },
+      {
+        "t": 651173.5877252084,
+        "event": "dispatch",
+        "fields": {
+          "requested": "5320207.333333333"
+        },
+        "line": "N 651173.5877252084 dispatch requested=5320207.333333333"
+      },
+      {
+        "t": 651173.5901593334,
+        "event": "batchBegin",
+        "fields": {
+          "bytes": "5600"
+        },
+        "line": "N 651173.5901593334 batchBegin bytes=5600"
+      },
+      {
+        "t": 651173.5917625834,
+        "event": "correction",
+        "fields": {
+          "delta": "275.0",
+          "pending": "5320207.333333333",
+          "held": "5332277.333333333"
+        },
+        "line": "N 651173.5917625834 correction delta=275.0 pending=5320207.333333333 held=5332277.333333333"
+      },
+      {
+        "t": 651173.5918549167,
+        "event": "release",
+        "fields": {
+          "pending": "5320482.333333333",
+          "held": "5332552.333333333",
+          "lower": "5320232.333333333",
+          "upper": "5320732.333333333"
+        },
+        "line": "N 651173.5918549167 release pending=5320482.333333333 held=5332552.333333333 lower=5320232.333333333 upper=5320732.333333333"
+      },
+      {
+        "t": 651173.591908375,
+        "event": "batchEnd",
+        "fields": {},
+        "line": "N 651173.591908375 batchEnd "
+      }
+    ],
+    "alignedDartExcerpt_NOT_FRAME_ASSIGNMENT": [
+      {
+        "nativeAlignedTime": 651173.5877360418,
+        "source": "lazy_viewport",
+        "line": "D 904042379070 event offset=5320207.333333333"
+      },
+      {
+        "nativeAlignedTime": 651173.5891780417,
+        "source": "runtime_adapter",
+        "line": "D 904042380512 flushBegin"
+      },
+      {
+        "nativeAlignedTime": 651173.5891940417,
+        "source": "lazy_viewport",
+        "line": "D 904042380528 layoutBegin pixels=5320207.333333333"
+      },
+      {
+        "nativeAlignedTime": 651173.5898500418,
+        "source": "lazy_viewport",
+        "line": "D 904042381184 layoutEnd pixels=5320482.333333333"
+      },
+      {
+        "nativeAlignedTime": 651173.5901520418,
+        "source": "ffi_consumer",
+        "line": "D 904042381486 ffiBefore bytes=5600"
+      },
+      {
+        "nativeAlignedTime": 651173.5919100418,
+        "source": "ffi_consumer",
+        "line": "D 904042383244 ffiAfter result=0"
+      },
+      {
+        "nativeAlignedTime": 651173.5921680417,
+        "source": "runtime_adapter",
+        "line": "D 904042383502 flushBegin"
+      }
+    ]
+  },
+  "minimal1": {
+    "candidateIndexZeroBased": 556,
+    "candidatePtsTicks": 854684,
+    "timescale": 60000,
+    "candidatePtsSeconds": 14.244733333333333,
+    "movieSHA256": "9dc06d23ed9cc4c32fd6d330fe601f5099026f0204911271474e67921a47d90a",
+    "decodedFramesFFmpeg": 3492,
+    "appleDecode": {
+      "count": 3492,
+      "error": "none",
+      "near": [
+        {
+          "indexZeroBased": 553,
+          "pts": 14.161333333333333,
+          "timeScale": 60000,
+          "timeValue": 849680
+        },
+        {
+          "indexZeroBased": 554,
+          "pts": 14.178016666666666,
+          "timeScale": 60000,
+          "timeValue": 850681
+        },
+        {
+          "indexZeroBased": 555,
+          "pts": 14.211383333333334,
+          "timeScale": 60000,
+          "timeValue": 852683
+        },
+        {
+          "indexZeroBased": 556,
+          "pts": 14.244733333333333,
+          "timeScale": 60000,
+          "timeValue": 854684
+        },
+        {
+          "indexZeroBased": 557,
+          "pts": 14.2781,
+          "timeScale": 60000,
+          "timeValue": 856686
+        },
+        {
+          "indexZeroBased": 558,
+          "pts": 14.311466666666666,
+          "timeScale": 60000,
+          "timeValue": 858688
+        }
+      ],
+      "run": "minimal1",
+      "status": 2
+    },
+    "originalDetectorCandidate": {
+      "pts": 14.244733,
+      "bodyColorFraction": 0.0,
+      "underBarColorFraction": 0.029
+    },
+    "independentFrames": [
+      {
+        "indexZeroBased": 553,
+        "ptsTicks": 849680,
+        "ptsTimescale": 60000,
+        "ptsSeconds": 14.161333333333333,
+        "visibleFirstLabel": "57",
+        "fullResolutionBodyColorFraction": 0.9901766381766381,
+        "fullResolutionBodyWhiteFraction": 0.0,
+        "appleDecoderBodyMetrics": null
+      },
+      {
+        "indexZeroBased": 554,
+        "ptsTicks": 850681,
+        "ptsTimescale": 60000,
+        "ptsSeconds": 14.178016666666666,
+        "visibleFirstLabel": "57",
+        "fullResolutionBodyColorFraction": 0.9901766381766381,
+        "fullResolutionBodyWhiteFraction": 0.0,
+        "appleDecoderBodyMetrics": null
+      },
+      {
+        "indexZeroBased": 555,
+        "ptsTicks": 852683,
+        "ptsTimescale": 60000,
+        "ptsSeconds": 14.211383333333334,
+        "visibleFirstLabel": "57",
+        "fullResolutionBodyColorFraction": 0.9901780626780626,
+        "fullResolutionBodyWhiteFraction": 0.0,
+        "appleDecoderBodyMetrics": null
+      },
+      {
+        "indexZeroBased": 556,
+        "ptsTicks": 854684,
+        "ptsTimescale": 60000,
+        "ptsSeconds": 14.244733333333333,
+        "visibleFirstLabel": "none",
+        "fullResolutionBodyColorFraction": 0.0,
+        "fullResolutionBodyWhiteFraction": 1.0,
+        "appleDecoderBodyMetrics": {
+          "colorFraction": 0.0,
+          "whiteFraction": 1.0
+        }
+      },
+      {
+        "indexZeroBased": 557,
+        "ptsTicks": 856686,
+        "ptsTimescale": 60000,
+        "ptsSeconds": 14.2781,
+        "visibleFirstLabel": "538",
+        "fullResolutionBodyColorFraction": 0.9889722222222223,
+        "fullResolutionBodyWhiteFraction": 0.0,
+        "appleDecoderBodyMetrics": null
+      },
+      {
+        "indexZeroBased": 558,
+        "ptsTicks": 858688,
+        "ptsTimescale": 60000,
+        "ptsSeconds": 14.311466666666666,
+        "visibleFirstLabel": "1666",
+        "fullResolutionBodyColorFraction": 0.987829415954416,
+        "fullResolutionBodyWhiteFraction": 0.0,
+        "appleDecoderBodyMetrics": null
+      },
+      {
+        "indexZeroBased": 559,
+        "ptsTicks": 860689,
+        "ptsTimescale": 60000,
+        "ptsSeconds": 14.344816666666667,
+        "visibleFirstLabel": "1984",
+        "fullResolutionBodyColorFraction": 0.985892094017094,
+        "fullResolutionBodyWhiteFraction": 0.0,
+        "appleDecoderBodyMetrics": null
+      }
+    ],
+    "nominalNativeTime_UNCALIBRATED": 651386.2469735,
+    "workloadWindow": {
+      "begin": {
+        "time": 651381.739331007,
+        "wall": 1792923703.6329598,
+        "event": "downBegin",
+        "attempt": "1",
+        "item": 48
+      },
+      "end": {
+        "time": 651389.7661173344,
+        "wall": 1792923711.6597462,
+        "event": "downEnd",
+        "attempt": "1",
+        "item": 83024
+      },
+      "acquired": true,
+      "observationSeconds": 8.02678632736206,
+      "holds": 394,
+      "holdMs": {
+        "n": 394,
+        "median": 3.8145208382047713,
+        "p95Observed": 11.650791624560952,
+        "max": 44.290916761383414
+      },
+      "totalHeldSeconds": 1.9308932926505804,
+      "displacementPt": {
+        "n": 452,
+        "median": 12739.333333333372,
+        "p95Observed": 15860.333333333489,
+        "max": 29195.0
+      }
+    },
+    "nativeRecordsInWindow": 1242,
+    "nativeCountsInWindow": {
+      "clamp": 452,
+      "correction": 396,
+      "release": 394
+    },
+    "nominalTimeExcerpt_NOT_FRAME_ASSIGNMENT": [
+      {
+        "t": 651386.245404,
+        "event": "clamp",
+        "fields": {
+          "requested": "1122979.3333333333",
+          "held": "1110276.3333333333",
+          "lower": "1109776.3333333333",
+          "upper": "1110276.3333333333",
+          "pending": "-1.0",
+          "tracking": "true",
+          "dragging": "true",
+          "decelerating": "false"
+        },
+        "line": "N 651386.245404 clamp requested=1122979.3333333333 held=1110276.3333333333 lower=1109776.3333333333 upper=1110276.3333333333 pending=-1.0 tracking=true dragging=true decelerating=false"
+      },
+      {
+        "t": 651386.2481879167,
+        "event": "correction",
+        "fields": {
+          "delta": "275.0",
+          "pending": "1122979.3333333333",
+          "held": "1110276.3333333333"
+        },
+        "line": "N 651386.2481879167 correction delta=275.0 pending=1122979.3333333333 held=1110276.3333333333"
+      },
+      {
+        "t": 651386.2482560833,
+        "event": "release",
+        "fields": {
+          "pending": "1123254.3333333333",
+          "held": "1110551.3333333333",
+          "lower": "1123004.3333333333",
+          "upper": "1123504.3333333333"
+        },
+        "line": "N 651386.2482560833 release pending=1123254.3333333333 held=1110551.3333333333 lower=1123004.3333333333 upper=1123504.3333333333"
+      }
+    ]
+  }
+}

@@ -89,6 +89,62 @@ private func testEventDispatcher(
 final class NativelyIosTests: XCTestCase {
 
     #if canImport(UIKit)
+    @MainActor
+    func testLeadingCorrectionTranslatesPendingPreparedDestination() {
+        for horizontal in [false, true] {
+            for reverse in [false, true] {
+                for rtl in [false, true] {
+                    let scroll = NativelyScrollView(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+                    scroll.contentInsetAdjustmentBehavior = .never
+                    scroll.scrollDirection = horizontal ? 1 : 0
+                    scroll.isReverse = reverse
+                    scroll.textDirection = rtl ? 0 : 1
+                    scroll.updateContentSize(width: horizontal ? 1000000 : 200,
+                        height: horizontal ? 200 : 1000000)
+
+                    // Independent oracle: extent 1,000,000 minus viewport 200.
+                    // Horizontal RTL reverses the axis once; reverse reverses it again.
+                    let reversed = horizontal ? rtl != reverse : reverse
+                    let maximum = 999800.0
+                    scroll.contentOffset = horizontal
+                        ? CGPoint(x: reversed ? maximum : 0, y: 0)
+                        : CGPoint(x: 0, y: reversed ? maximum : 0)
+                    scroll.preparedScrollMin = 0
+                    scroll.preparedScrollMax = 500
+
+                    for (requested, delta) in [(20000.0, 300.0), (80000, -300), (15000, 500), (4000, -400)] {
+                        let context = "horizontal=\(horizontal) reverse=\(reverse) rtl=\(rtl) request=\(requested) delta=\(delta)"
+                        let physicalRequest = reversed ? maximum - requested : requested
+                        scroll.contentOffset = horizontal
+                            ? CGPoint(x: physicalRequest, y: 0)
+                            : CGPoint(x: 0, y: physicalRequest)
+                        XCTAssertNotEqual(scroll.currentLogicalOffset(), requested, "Async gate must hold: \(context)")
+
+                        // The committed interval and its pending destination share the
+                        // correction. Two commands must accumulate, not overwrite.
+                        let corrected = requested + delta
+                        let expectedPhysical = reversed ? maximum - corrected : corrected
+                        scroll.beginHostBatchUpdate()
+                        scroll.preparedScrollMin = corrected - 250
+                        scroll.preparedScrollMax = corrected + 250
+                        scroll.correctOffset(logicalDelta: delta / 2)
+                        scroll.correctOffset(logicalDelta: delta / 2)
+                        scroll.endHostBatchUpdate(applyOffset: false)
+                        XCTAssertEqual(scroll.currentLogicalOffset(), corrected, accuracy: 0.001, context)
+                        XCTAssertEqual(Double(horizontal ? scroll.contentOffset.x : scroll.contentOffset.y),
+                            expectedPhysical, accuracy: 0.001, context)
+
+                        scroll.beginHostBatchUpdate()
+                        scroll.endHostBatchUpdate(applyOffset: false)
+                        XCTAssertEqual(scroll.currentLogicalOffset(), corrected, accuracy: 0.001, context)
+                        XCTAssertEqual(Double(horizontal ? scroll.contentOffset.x : scroll.contentOffset.y),
+                            expectedPhysical, accuracy: 0.001, context)
+                    }
+                }
+            }
+        }
+    }
+
     func testCustomFamilyResolvesWeightAndStyleTogether() {
         let font = NativelyTextStyleResolver.resolveFont(
             fontFamily: "Helvetica Neue",

@@ -2945,3 +2945,81 @@ real-touch overlap limitation, not release-performance or general-touch gates.
 [Evidence, exact callback ordering, scope and restoration](stage_3_appbar_evidence/status_top_lifetime_2026-10-24/README.md).
 Disposable fixture edits restored byte for byte; unrelated work preserved.
 No stage, commit or Phase 15 completion.
+
+## Indicator scrub diagnosis / ownership stop — 2026-10-25
+
+Exact b34f006 versus its parent, with the same owner fixture on iOS 27.0:
+21/168 versus 0/169 encoded frames screened as blank body viewports during an
+acquired downward indicator scrub. Current checkout on iOS 26.4: 16/196.
+These are variable-rate encoded frame counts, not display refresh/hitch counts.
+Clamp lag exists on the parent. Leading corrections introduce a pending-target /
+prepared-range coordinate mismatch on HEAD; native position can be shifted
+outside the rows just committed. Both root and exact-HEAD builds reproduce it.
+
+Fold's edge gesture was ordinary pan on both builds, not an equivalent native
+interactive fast-scroll feature. No Android scrub acceptance claim is made.
+Probe edits restored; owner example preserved. No production scrub fix applied:
+ADR-0018 now contains a Proposed amendment, because lag-free readiness would
+extend ADR-0043 beyond its approved status-bar-only scope. Owner review is the
+next step. Existing leading measurement/overlap fixes remain intact.
+
+[Comparison, correlated excerpts, frame sheets and limits](stage_3_appbar_evidence/scroll_indicator_scrub_2026-10-25/README.md).
+
+
+## Indicator scrub coordinate-consistency fix — 2026-10-25
+
+Implemented the owner's narrow ADR-0018 decision: each relative correction also
+translates the existing pending prepared destination on both hosts. Prepared
+admission and release now use the same content coordinates as Dart's corrected
+rows. This narrow fix adds no new state, ABI or synchronous scope; the existing
+clamp lag is retained. The earlier geometry-baseline change separately added
+`batchInitialLogicalOffset` and is not part of this translation.
+
+Encoded blank-viewport candidates: iOS 27.0 fixed downward 0/194, upward 0/246
+(previous HEAD downward 21/168; parent 0/169); iOS 26.4 fixed downward 0/226,
+upward 0/382 (previous checkout downward 16/196; parent not measured). These
+counts mean zero complete blank-body candidates detected in the recorded fixed
+runs, not universal absence of blanks. They exclude partial gaps and are not
+display-refresh/hitch/latency evidence.
+
+All 11 Dart package suites pass (widgets 947); Android unit suite 232 passes;
+full iOS suites each execute 157 tests, one skipped, zero failures. Analysis clean.
+Host regressions fail before/pass after. The pure Dart coverage passes before
+too: it verifies emitted coordinates, not the host's pending destination.
+At that checkpoint the extra root tool run had 30 passes/3 failures from two
+correction RunnerTests missing classification in HEAD. The review follow-up
+below supersedes that result with the classification repair and fresh validation.
+
+[Traces, counts, live checks and limits](stage_3_appbar_evidence/scroll_indicator_scrub_2026-10-25/README.md#approved-coordinate-consistency-fix).
+No staging, commit or Phase 15 completion.
+
+## Pending-destination review follow-up — 2026-10-25
+
+Extended each host regression to eight axis/reverse/LTR/RTL configurations × four
+positive/negative correction cases. Expected physical positions use independent
+extent-minus-viewport arithmetic. Two half-corrections accumulate; the following
+empty batch must remain stable. Removing only pending-destination translation
+fails the Swift test on iOS 27.0 (32 cases, 128 assertions) and the Kotlin test
+(first assertion: expected 20,300, actual 800). Production files restored byte
+for byte before final green suites. This narrow fix adds no new state; the earlier
+geometry-baseline field remains a separate change.
+
+Reproduced the original root tool result (30 pass / 3 fail): two self-contained
+native correction RunnerTests were unclassified. Verified and retained the
+checkout's two-entry native classification repair, added a focused regression,
+and kept the complete-inventory/duplicate/wrong-fixture checks intact. No tests
+excluded. Fresh root tool result: 34 passed.
+
+Fresh full suites: iOS 27.0 and 26.4 each 157 executed / 1 existing pasteboard skip /
+0 failures; Android host 232 passed; widgets 947; layout 292. Analysis of these
+Dart packages and selection tooling is clean. No unexpected final failures.
+Existing video evidence is reused: zero complete blank-body candidates detected
+in the recorded fixed runs, not universal absence of blanks. Clamp lag and
+physical-device cost/latency remain unmeasured here; Android interactive fast-scroll
+is not admitted. No production behavior changed in this follow-up.
+
+[Evidence, commands, removal controls and limits](stage_3_appbar_evidence/scroll_indicator_scrub_2026-10-25/README.md#review-follow-up--2026-10-25),
+[file/hunk inventory](stage_3_appbar_evidence/scroll_indicator_scrub_2026-10-25/review-follow-up-inventory.md).
+Unrelated geometry/Scaffold/AppBar/example changes preserved. The separate next
+task is owner-approved physical-device clamp-lag measurement, without silently
+broadening synchronous preparation. Phase 15 stays open; no staging or commit.

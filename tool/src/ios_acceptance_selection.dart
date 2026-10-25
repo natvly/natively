@@ -13,6 +13,8 @@ const iosNativeTests = <String>[
   'testBackgroundDecorationPaintsBelowNativeChildContent',
   'testClipNoneAllowsOverflowAndExplicitGeometryClipCanBeRemoved',
   'testContainerPaddingTextNativeFrameAcceptance',
+  'testCorrectScrollOffsetIsRelativeAndRejectsInvalidTargets',
+  'testCorrectScrollOffsetLeavesStatusBarScrollToTopOffsetToUIKit',
   'testCustomFamilyResolvesWeightAndStyleTogether',
   'testEnsureVisibleUsesRealUIKitOffsetAndTemporaryRange',
   'testExternalPublicationHandoffUsesTheRealSceneAndEventPath',

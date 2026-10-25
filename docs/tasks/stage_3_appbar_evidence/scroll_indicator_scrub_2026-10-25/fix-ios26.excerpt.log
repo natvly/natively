@@ -1,0 +1,33 @@
+# Excerpt: first 32 SCRUB native/Dart observations from the acquired downward/upward run; no behaviour instrumentation.
+2026-10-25 10:08:25.277 Df Runner[15844:10cbbdc] (Foundation) SCRUB clamp t=1792919305.302099 physical=16932.333 request=17048.333 prepared=2203.667..2736.008 tracking=1 dragging=1 decel=0
+2026-10-25 10:08:25.278 Df Runner[15844:10cbbdc] (Flutter) flutter: SCRUB_DART t=1792919305.302991 previous=2535.3333333333335 pixels=17048.333333333332 random=true
+2026-10-25 10:08:25.304 Df Runner[15844:10cbbdc] (Foundation) SCRUB correct t=1792919305.328508 physical=2620.000 logical=2736.000 pending=Optional(17048.333333333332) delta=300.000 prepared=17098.333..17598.333
+2026-10-25 10:08:25.304 Df Runner[15844:10cbbdc] (Foundation) SCRUB release t=1792919305.328953 physical=2920.000 logical=3036.000 pending=17348.333 prepared=17098.333..17598.333
+2026-10-25 10:08:25.305 Df Runner[15844:10cbbdc] (Foundation) SCRUB clamp t=1792919305.329598 physical=65627.667 request=65743.667 prepared=17098.333..17598.333 tracking=1 dragging=1 decel=0
+2026-10-25 10:08:25.305 Df Runner[15844:10cbbdc] (Flutter) flutter: SCRUB_DART t=1792919305.329969 previous=17348.333333333332 pixels=65743.66666666667 random=true
+2026-10-25 10:08:25.316 Df Runner[15844:10cbbdc] (Foundation) SCRUB correct t=1792919305.341051 physical=17482.333 logical=17598.333 pending=Optional(65743.66666666667) delta=240.000 prepared=65733.667..66233.667
+2026-10-25 10:08:25.317 Df Runner[15844:10cbbdc] (Foundation) SCRUB release t=1792919305.341532 physical=17722.333 logical=17838.333 pending=65983.667 prepared=65733.667..66233.667
+2026-10-25 10:08:25.317 Df Runner[15844:10cbbdc] (Foundation) SCRUB clamp t=1792919305.342211 physical=90088.667 request=90204.667 prepared=65733.667..66233.667 tracking=1 dragging=1 decel=0
+2026-10-25 10:08:25.318 Df Runner[15844:10cbbdc] (Flutter) flutter: SCRUB_DART t=1792919305.342451 previous=65983.66666666667 pixels=90204.66666666667 random=true
+2026-10-25 10:08:25.325 Df Runner[15844:10cbbdc] (Foundation) SCRUB correct t=1792919305.350176 physical=66117.667 logical=66233.667 pending=Optional(90204.66666666667) delta=240.000 prepared=90194.667..90694.667
+2026-10-25 10:08:25.326 Df Runner[15844:10cbbdc] (Foundation) SCRUB release t=1792919305.350519 physical=66357.667 logical=66473.667 pending=90444.667 prepared=90194.667..90694.667
+2026-10-25 10:08:25.332 Df Runner[15844:10cbbdc] (Foundation) SCRUB clamp t=1792919305.356891 physical=114563.333 request=114679.333 prepared=90194.667..90694.667 tracking=1 dragging=1 decel=0
+2026-10-25 10:08:25.333 Df Runner[15844:10cbbdc] (Flutter) flutter: SCRUB_DART t=1792919305.357369 previous=90444.66666666667 pixels=114679.33333333333 random=true
+2026-10-25 10:08:25.341 Df Runner[15844:10cbbdc] (Foundation) SCRUB correct t=1792919305.365507 physical=90578.667 logical=90694.667 pending=Optional(114679.33333333333) delta=240.000 prepared=114669.333..115169.333
+2026-10-25 10:08:25.341 Df Runner[15844:10cbbdc] (Foundation) SCRUB release t=1792919305.365973 physical=90818.667 logical=90934.667 pending=114919.333 prepared=114669.333..115169.333
+2026-10-25 10:08:25.342 Df Runner[15844:10cbbdc] (Foundation) SCRUB clamp t=1792919305.366935 physical=139052.000 request=139168.000 prepared=114669.333..115169.333 tracking=1 dragging=1 decel=0
+2026-10-25 10:08:25.342 Df Runner[15844:10cbbdc] (Flutter) flutter: SCRUB_DART t=1792919305.367234 previous=114919.33333333333 pixels=139168.0 random=true
+2026-10-25 10:08:25.352 Df Runner[15844:10cbbdc] (Foundation) SCRUB correct t=1792919305.376721 physical=115053.333 logical=115169.333 pending=Optional(139168.0) delta=300.000 prepared=139218.000..139718.000
+2026-10-25 10:08:25.352 Df Runner[15844:10cbbdc] (Foundation) SCRUB release t=1792919305.377175 physical=115353.333 logical=115469.333 pending=139468.000 prepared=139218.000..139718.000
+2026-10-25 10:08:25.376 Df Runner[15844:10cbbdc] (Foundation) SCRUB clamp t=1792919305.400451 physical=166037.000 request=166153.000 prepared=139218.000..139718.000 tracking=1 dragging=1 decel=0
+2026-10-25 10:08:25.376 Df Runner[15844:10cbbdc] (Flutter) flutter: SCRUB_DART t=1792919305.400913 previous=139468.0 pixels=166153.0 random=true
+2026-10-25 10:08:25.385 Df Runner[15844:10cbbdc] (Foundation) SCRUB correct t=1792919305.410023 physical=139602.000 logical=139718.000 pending=Optional(166153.0) delta=300.000 prepared=166203.000..166703.000
+2026-10-25 10:08:25.386 Df Runner[15844:10cbbdc] (Foundation) SCRUB release t=1792919305.410597 physical=139902.000 logical=140018.000 pending=166453.000 prepared=166203.000..166703.000
+2026-10-25 10:08:25.392 Df Runner[15844:10cbbdc] (Foundation) SCRUB clamp t=1792919305.417129 physical=190614.333 request=190730.333 prepared=166203.000..166703.000 tracking=1 dragging=1 decel=0
+2026-10-25 10:08:25.393 Df Runner[15844:10cbbdc] (Flutter) flutter: SCRUB_DART t=1792919305.417518 previous=166453.0 pixels=190730.33333333334 random=true
+2026-10-25 10:08:25.413 Df Runner[15844:10cbbdc] (Foundation) SCRUB correct t=1792919305.437428 physical=166587.000 logical=166703.000 pending=Optional(190730.33333333334) delta=300.000 prepared=190780.333..191280.333
+2026-10-25 10:08:25.413 Df Runner[15844:10cbbdc] (Foundation) SCRUB release t=1792919305.437798 physical=166887.000 logical=167003.000 pending=191030.333 prepared=190780.333..191280.333
+2026-10-25 10:08:25.413 Df Runner[15844:10cbbdc] (Foundation) SCRUB clamp t=1792919305.438336 physical=244290.667 request=244406.667 prepared=190780.333..191280.333 tracking=1 dragging=1 decel=0
+2026-10-25 10:08:25.414 Df Runner[15844:10cbbdc] (Flutter) flutter: SCRUB_DART t=1792919305.438698 previous=191030.33333333334 pixels=244406.66666666666 random=true
+2026-10-25 10:08:25.421 Df Runner[15844:10cbbdc] (Foundation) SCRUB correct t=1792919305.446016 physical=191164.333 logical=191280.333 pending=Optional(244406.66666666666) delta=240.000 prepared=244396.667..244896.667
+2026-10-25 10:08:25.422 Df Runner[15844:10cbbdc] (Foundation) SCRUB release t=1792919305.446492 physical=191404.333 logical=191520.333 pending=244646.667 prepared=244396.667..244896.667

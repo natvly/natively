@@ -1,0 +1,22 @@
+{
+  "video": "fix26-valid.mov (raw capture outside repository)",
+  "creation_time": 1792919293.0,
+  "windows": {
+    "down": {
+      "start": 11.220934867858887,
+      "end": 15.689663887023926,
+      "frames": 226,
+      "blank": 0,
+      "blank_pts": [],
+      "min_colored": 0.6827066666666667
+    },
+    "up": {
+      "start": 15.850379943847656,
+      "end": 20.838862895965576,
+      "frames": 382,
+      "blank": 0,
+      "blank_pts": [],
+      "min_colored": 0.22754666666666667
+    }
+  }
+}

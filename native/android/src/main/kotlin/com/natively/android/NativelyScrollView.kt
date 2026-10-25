@@ -288,6 +288,8 @@ class NativelyScrollView @JvmOverloads constructor(
     /** Shifts the current logical offset by [delta] once this batch's geometry is applied. */
     fun correctOffset(delta: Double) {
         pendingCorrectionTarget = (pendingCorrectionTarget ?: currentLogicalOffset()) + delta
+        // The held destination shares the newly measured rows' coordinates.
+        pendingPreparedLogicalOffset = pendingPreparedLogicalOffset?.plus(delta)
     }
 
     private fun applyCorrection(target: Double) {

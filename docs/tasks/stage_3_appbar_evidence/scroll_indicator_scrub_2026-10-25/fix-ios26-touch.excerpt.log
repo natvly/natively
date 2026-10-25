@@ -1,0 +1,10 @@
+# Excerpt: gesture timestamps and test summary; used to select encoded video frames.
+SCRUB_UI initial=(0.0, 0.0, 440.0, 956.0) time=1792919300.95645
+SCRUB_UI down_begin=1792919304.2209349
+SCRUB_UI down_end=1792919308.689664
+SCRUB_UI up_begin=1792919308.85038
+SCRUB_UI up_end=1792919313.838863
+SCRUB_UI visible=["Chats", "Item 0", "Item 1", "Item 2", "Item 3", "Item 4", "Item 5", "Item 6", "Item 7", "Item 8", "Item 9", "Item 10"]
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.631 (18.632) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.631 (18.633) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.631 (18.633) seconds

@@ -1,0 +1,17 @@
+{
+  "checkedTrackedFiles": 2551,
+  "changedTrackedFiles": [],
+  "temporaryFileRestoration": {
+    "native/ios/Sources/NativelyIos/NativelyIosHost.swift": true,
+    "packages/natively_widgets/lib/src/lazy_viewport.dart": true,
+    "packages/natively_ffi/lib/src/transport/ffi_consumer.dart": true,
+    "packages/natively_runtime/lib/src/runtime_adapter.dart": true,
+    "tool/ios_navigation_control/ControlTests.swift": true
+  },
+  "newStatusLines": [
+    "?? docs/tasks/stage_3_appbar_evidence/physical_clamp_lag_2026-10-25/"
+  ],
+  "missingBaselineStatusLines": [],
+  "xctestClonesDirectoryExists": false,
+  "ownerExampleSha256": "61dd0010a9025324b9b850eb067b15dc100fc08c9431e5fb6aca022e4925c88c"
+}

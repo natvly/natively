@@ -1,0 +1,27 @@
+# Excerpt: final summary lines and named pending-destination regression from fresh suites; build chatter omitted. Commands and destinations are recorded in README.md.
+iOS 27.0 full native
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:3450: -[NativelyIosTests.NativelyIosTests testClipboardCAbiFunctions] : Test skipped - System pasteboard reads are unavailable to this non-application test runner
+Test Case '-[NativelyIosTests.NativelyIosTests testLeadingCorrectionTranslatesPendingPreparedDestination]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testLeadingCorrectionTranslatesPendingPreparedDestination]' passed (0.002 seconds).
+	 Executed 157 tests, with 1 test skipped and 0 failures (0 unexpected) in 23.237 (23.301) seconds
+	 Executed 157 tests, with 1 test skipped and 0 failures (0 unexpected) in 23.237 (23.302) seconds
+** TEST SUCCEEDED **
+iOS 26.4 full native
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:3450: -[NativelyIosTests.NativelyIosTests testClipboardCAbiFunctions] : Test skipped - System pasteboard reads are unavailable to this non-application test runner
+Test Case '-[NativelyIosTests.NativelyIosTests testLeadingCorrectionTranslatesPendingPreparedDestination]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testLeadingCorrectionTranslatesPendingPreparedDestination]' passed (0.002 seconds).
+	 Executed 157 tests, with 1 test skipped and 0 failures (0 unexpected) in 19.358 (19.416) seconds
+	 Executed 157 tests, with 1 test skipped and 0 failures (0 unexpected) in 19.358 (19.420) seconds
+** TEST SUCCEEDED **
+Android full host
+BUILD SUCCESSFUL in 21s
+JUnit XML total: 232 tests; failures=0, errors=0, skipped=0.
+Dart widgets
+00:03 +947: All tests passed!
+Dart layout
+00:00 +292: All tests passed!
+Root tool
+00:01 +34: All tests passed!
+Analysis
+Analyzing natively_widgets, natively_layout, tool, ios_acceptance_selection.dart...
+No issues found!

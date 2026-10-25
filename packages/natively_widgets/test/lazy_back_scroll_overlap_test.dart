@@ -152,6 +152,44 @@ void main() {
     }
   });
 
+  test(
+    'absolute scrub destinations and committed rows share corrected coordinates',
+    () {
+      final fixture = _Fixture();
+      fixture.flush();
+      var corrections = 0;
+      for (final requested in [20000.0, 80000.0, 15000.0, 4000.0, 500000.0]) {
+        // The async host reports the requested absolute position while holding
+        // its old position. A leading correction translates that pending request.
+        fixture.nativeScrollBy(requested - fixture.nativeOffset);
+        final deltas = fixture.host.received
+            .whereType<CorrectScrollOffsetMutation>()
+            .map((mutation) => mutation.delta);
+        final delta = deltas.fold(0.0, (sum, value) => sum + value);
+        if (delta != 0) corrections++;
+        expect(fixture.controller.offset, closeTo(requested + delta, 0.001));
+        expect(fixture.nativeOffset, closeTo(requested + delta, 0.001));
+        final rows = fixture.visibleRows();
+        expect(rows, isNotEmpty);
+        expect(rows.first.$2, lessThanOrEqualTo(0));
+        expect(rows.last.$2 + rows.last.$3, greaterThanOrEqualTo(_viewport));
+        for (var i = 1; i < rows.length; i++) {
+          expect(rows[i].$2, closeTo(rows[i - 1].$2 + _rowHeight, 0.001));
+        }
+        final scroll =
+            fixture.engine.committedSnapshot.nodes[fixture.scrollId]!;
+        final min = scroll.properties['preparedScrollMin'] as NativeDoubleValue;
+        final max = scroll.properties['preparedScrollMax'] as NativeDoubleValue;
+        expect(fixture.nativeOffset, inInclusiveRange(min.value, max.value));
+      }
+      expect(
+        corrections,
+        greaterThan(0),
+        reason: 'Exercise exact leading measurement',
+      );
+    },
+  );
+
   test('momentum receives relative corrections, never a jump', () {
     final fixture = _Fixture();
     fixture.controller.jumpTo(56 * 50000.0);

@@ -3156,6 +3156,59 @@ class NativelyAndroidHostTest {
     }
 
     @Test
+    fun leadingCorrectionTranslatesPendingPreparedDestination() {
+        for (horizontal in listOf(false, true)) {
+            for (reverse in listOf(false, true)) {
+                for (rtl in listOf(false, true)) {
+                    val scroll = NativelyScrollView(context)
+                    scroll.density = 1.0f
+                    scroll.scrollDirection = if (horizontal) 1 else 0
+                    scroll.isReverse = reverse
+                    scroll.logicalTextDirection = if (rtl) 0 else 1
+                    scroll.contentWidth = if (horizontal) 1000000.0 else 200.0
+                    scroll.contentHeight = if (horizontal) 200.0 else 1000000.0
+                    scroll.measure(View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY))
+                    scroll.layout(0, 0, 200, 200)
+
+                    // Independent oracle: content extent minus viewport is 999800.
+                    // RTL and reverse each invert the horizontal axis once.
+                    val reversed = if (horizontal) rtl != reverse else reverse
+                    val maximum = 999800
+                    val origin = if (reversed) maximum else 0
+                    scroll.scrollTo(if (horizontal) origin else 0, if (horizontal) 0 else origin)
+                    scroll.preparedScrollMin = 0.0
+                    scroll.preparedScrollMax = 500.0
+
+                    for ((requested, delta) in listOf(20000.0 to 300.0, 80000.0 to -300.0,
+                        15000.0 to 500.0, 4000.0 to -400.0)) {
+                        val context = "horizontal=$horizontal reverse=$reverse rtl=$rtl request=$requested delta=$delta"
+                        val physicalRequest = (if (reversed) maximum - requested else requested).toInt()
+                        scroll.scrollTo(if (horizontal) physicalRequest else 0, if (horizontal) 0 else physicalRequest)
+                        assertTrue("Async gate must hold: $context", scroll.currentLogicalOffset() != requested)
+
+                        val corrected = requested + delta
+                        val expectedPhysical = (if (reversed) maximum - corrected else corrected).toInt()
+                        scroll.beginHostBatchUpdate()
+                        scroll.preparedScrollMin = corrected - 250.0
+                        scroll.preparedScrollMax = corrected + 250.0
+                        scroll.correctOffset(delta / 2)
+                        scroll.correctOffset(delta / 2)
+                        scroll.endHostBatchUpdate(false)
+                        assertEquals(context, corrected, scroll.currentLogicalOffset(), 0.001)
+                        assertEquals(context, expectedPhysical, if (horizontal) scroll.scrollX else scroll.scrollY)
+
+                        scroll.beginHostBatchUpdate()
+                        scroll.endHostBatchUpdate(false)
+                        assertEquals(context, corrected, scroll.currentLogicalOffset(), 0.001)
+                        assertEquals(context, expectedPhysical, if (horizontal) scroll.scrollX else scroll.scrollY)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     fun testScrollingNodeCreationAndJumpTo() {
         host.reset()
         host.density = 2.0f

@@ -672,3 +672,118 @@ Evidence:
 
 Not covered: the owner's iPhone, a real finger, iOS 26.4 RunnerTests, and the
 mounted inspections run per fixture. Phase 15 remains open.
+
+### Proposed amendment — absolute indicator scrubbing (2026-10-25)
+
+**Proposed; awaiting owner review.** This section does not amend any accepted
+interaction policy. ADR-0043 remains approved for status-bar scroll-to-top only.
+
+The [disposable comparison](../tasks/stage_3_appbar_evidence/scroll_indicator_scrub_2026-10-25/README.md)
+reproduced blank viewports on b34f006 on iOS 27.0, absent in the same downward
+indicator gesture on its parent. The prepared-window clamp already caused lag
+on the parent. With leading corrections, Dart's prepared interval can move past
+the pending absolute scrub request while a correction shifts the held native
+position far outside that interval. iOS 26.4 reproduced the same mismatch.
+This evidence does not authorize removing leading measurements or the overlap fix.
+
+Ownership analysis:
+- Dart owns row measurements, structure and canonical frames.
+- Natively owns content-coordinate mapping and readiness acknowledgement.
+- UIKit owns the absolute offset during indicator dragging.
+- Android's current Scrollbar mapping supplies an indicator, not an admitted
+  interactive fast-scroller; no Android ownership change is proposed here.
+
+Platform requirement being satisfied: do not clamp, shift or replay a competing
+position over UIKit's absolute indicator interaction.
+Why existing ownership is insufficient: asynchronous protection can hold an
+offset for rows no longer retained by a corrected random-access preparation.
+Ordinary tracking/dragging flags do not distinguish indicator dragging, so a
+private knob-recognizer class check is not an acceptable narrow guard.
+
+Existing abstractions inspected: random-access base cache, leading measurement,
+CORRECT_SCROLL_OFFSET, preparedBounds/pending prepared offsets, and ADR-0043's
+existing range-only request/result boundary. No new abstraction is implemented.
+
+**Proposed direction for review:** reuse ADR-0043's native-layout visible-range
+readiness boundary for native absolute scrub progress. A Complete result must
+cover the position actually owned by UIKit, including rows behind translucent
+chrome; content-coordinate updates must not leave the pending position and
+committed range referring to different coordinates. A native-owned absolute
+interaction must not receive an anchor-preserving offset shift. Preserve exact
+leading measurement and ordinary momentum behavior. Do not merely drop the
+correction while leaving Dart pixels/ranges inconsistent.
+
+There is no verified public indicator-only lifetime. Applying that boundary in
+general native visible layout instead would broaden synchronous preparation to
+ordinary touch/fling too. That requires explicit approval of ADR-0043's broader
+scope and its still-open release cost gates; it must not be smuggled into a
+scrub-specific boolean. Reuse its admission/failure results and canonical
+transport; no new timer, queue, epoch, retry, prediction or replay is proposed.
+Not-admitted behavior retains the currently approved asynchronous protection
+until an owner decision specifies otherwise. That fallback does not promise
+continuous, lag-free scrubbing.
+
+An alternative is a narrower coordinate-consistency correction within the
+existing asynchronous policy. It can target the new blank-viewport regression,
+but cannot establish lag-free native scrubbing while the prepared-window clamp
+continues to oppose UIKit. A concrete design for either option must preserve
+the leading-measurement invariant, acknowledgement and listener ordering.
+
+**Owner decision required:** approve investigation/design of the broader existing
+range-only boundary (recommended for both responsiveness and readiness), or
+limit the next fix to coordinate consistency and explicitly retain clamp lag.
+Implementation and permanent scrub acceptance remain pending that decision.
+Neither option changes ABI by this proposal alone; any discovered wire change
+needs separate approval before implementation.
+
+Acceptance after approval must cover acquired thumb motion in both directions
+on iOS 27.0/26.4, prepared-range/content-coordinate consistency, displayed blank
+rows and finger tracking, busy/failure admission, and the existing deep-jump
+overlap, drag/fling momentum and status-bar return regressions. Simulator capture
+is not device hitch/latency evidence. No physical device was used in this pass.
+
+#### Owner decision — 2026-10-25
+
+The owner approved the narrower option only: a coordinate-consistency fix,
+within the existing asynchronous policy, for the blank viewports that b34f006
+introduced during indicator scrubbing. The parent commit's prepared-window clamp
+lag is explicitly retained for now. Lag-free scrubbing (broadening ADR-0043's
+synchronous preparation to native scrolling) is a separate decision, taken after
+measurement; it is not approved. No ABI change, new timer, queue, epoch, retry,
+prediction or replay is approved by this decision.
+
+#### Coordinate-consistency implementation checkpoint — 2026-10-25
+
+The approved narrow fix translates an existing pending prepared destination by
+every relative correction, alongside the held offset. Both hosts do this in
+`correctOffset`, using the existing batch completion and prepared-range admission.
+Multiple corrections accumulate on both targets. After the corrected geometry is
+installed, the translated destination is admitted against the corrected prepared
+interval and released within the batch. This narrow fix adds no new state,
+interaction classifier, ownership exception, ABI, or synchronous preparation
+scope. The earlier geometry-baseline fix separately introduced
+`batchInitialLogicalOffset`; that field is not part of this pending-destination
+translation.
+
+The asynchronous clamp and its lag remain unchanged and observable. Exact leading
+measurements, relative drag/fling corrections and the status-bar-only scope remain.
+The iOS implementation and its non-UIKit counterpart use the same rule; Android
+uses its existing correction/fling mapping.
+
+[Evidence](../tasks/stage_3_appbar_evidence/scroll_indicator_scrub_2026-10-25/README.md#approved-coordinate-consistency-fix):
+zero complete blank-body candidates were detected in the recorded runs in either
+direction on iOS 27.0 or 26.4. This is bounded recording evidence, not a claim of
+universal absence of blanks. Host regressions fail before and pass after the fix. Dart coverage
+checks the emitted corrected range but cannot alone reproduce a stale host-held
+destination. Physical-device latency, partial missing rows beneath chrome and
+lag-free scrubbing remain outside this acceptance. Phase 15 remains open.
+
+Review follow-up: the native regression now covers vertical forward/reverse and
+horizontal LTR/RTL with both reverse settings, positive/negative corrections,
+two-command accumulation and stability after an empty batch. Expected physical
+positions are derived independently from fixed content and viewport dimensions.
+Removing only the pending-destination translation fails the Swift and Kotlin
+regressions; restoring it passes. The two self-contained correction RunnerTests
+are explicitly classified as native, rather than deferred or excluded. Fresh
+suite results and the separation from earlier working changes are recorded in
+the [follow-up evidence](../tasks/stage_3_appbar_evidence/scroll_indicator_scrub_2026-10-25/README.md#review-follow-up--2026-10-25).

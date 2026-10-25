@@ -1,0 +1,7 @@
+# Excerpt: failing test names, classification exceptions and final result from original inventory (two native entries removed, original 33-test suite).
+00:00 +20 -1: test/tool/ios_acceptance_selection_test.dart: fixture selection AppBar acceptance tests launch the demo or their own fixtures [E]
+  FormatException: RunnerTests classification is incomplete. Unclassified (would otherwise run against main.dart): [testCorrectScrollOffsetIsRelativeAndRejectsInvalidTargets, testCorrectScrollOffsetLeavesStatusBarScrollToTopOffsetToUIKit]; classified more than once: []; missing from RunnerTests: []
+00:00 +23 -2: test/tool/ios_acceptance_selection_test.dart: fixture selection a test classified twice or mapped to the wrong fixture fails [E]
+00:00 +24 -3: test/tool/ios_acceptance_selection_test.dart: fixture selection selections and deferrals partition the whole inventory [E]
+  FormatException: RunnerTests classification is incomplete. Unclassified (would otherwise run against main.dart): [testCorrectScrollOffsetIsRelativeAndRejectsInvalidTargets, testCorrectScrollOffsetLeavesStatusBarScrollToTopOffsetToUIKit]; classified more than once: []; missing from RunnerTests: []
+00:01 +30 -3: Some tests failed.

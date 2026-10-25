@@ -1,0 +1,822 @@
+{
+  "artifactDirectory": "/Users/binemmanuel/.codex/artifacts/natively/physical_clamp_lag_2026-10-25",
+  "sourceHead": "b34f0063281bc3aa9adcd59cb2f7118025d12467",
+  "runs": {
+    "full4": {
+      "events": {
+        "batchBegin": 2731,
+        "batchEnd": 2731,
+        "progress": 2834,
+        "dispatch": 4325,
+        "dragBegin": 16,
+        "dragEnd": 16,
+        "clamp": 2549,
+        "correction": 1379,
+        "release": 2173
+      },
+      "range": [
+        651129.7478024167,
+        651201.2429154167
+      ],
+      "episodeMs": {
+        "n": 2173,
+        "median": 3.660083282738924,
+        "p95_observed": 11.55383326113224,
+        "max": 33.80195843055844
+      },
+      "latestWaitMs": {
+        "n": 2173,
+        "median": 3.378374967724085,
+        "p95_observed": 4.330291645601392,
+        "max": 33.80195843055844
+      },
+      "displacementPt": {
+        "n": 2549,
+        "median": 13970.0,
+        "p95_observed": 16973.0,
+        "max": 34291.333333333336
+      },
+      "unclosed": null,
+      "windows": [
+        {
+          "begin": {
+            "time": 651131.996131897,
+            "wall": 1792923453.8923678,
+            "event": "normalBegin",
+            "attempt": null,
+            "item": 0
+          },
+          "end": {
+            "time": 651138.8351960182,
+            "wall": 1792923460.731432,
+            "event": "normalEnd",
+            "attempt": null,
+            "item": 42
+          },
+          "acquired": null,
+          "observationSeconds": 6.839064121246338,
+          "holds": 0,
+          "holdMs": {
+            "n": 0,
+            "median": null,
+            "p95Observed": null,
+            "max": null
+          },
+          "totalHeldSeconds": 0.0,
+          "displacementPt": {
+            "n": 0,
+            "median": null,
+            "p95Observed": null,
+            "max": null
+          }
+        },
+        {
+          "begin": {
+            "time": 651138.9194459915,
+            "wall": 1792923460.815682,
+            "event": "downBegin",
+            "attempt": "1",
+            "item": 42
+          },
+          "end": {
+            "time": 651146.9766421318,
+            "wall": 1792923468.872878,
+            "event": "downEnd",
+            "attempt": "1",
+            "item": 80126
+          },
+          "acquired": true,
+          "observationSeconds": 8.057196140289307,
+          "holds": 402,
+          "holdMs": {
+            "n": 402,
+            "median": 3.636854176875204,
+            "p95Observed": 11.54845836572349,
+            "max": 33.80195843055844
+          },
+          "totalHeldSeconds": 1.9437641245312989,
+          "displacementPt": {
+            "n": 470,
+            "median": 12741.666666666628,
+            "p95Observed": 14248.0,
+            "max": 34291.333333333336
+          }
+        },
+        {
+          "begin": {
+            "time": 651147.2063069344,
+            "wall": 1792923469.1025429,
+            "event": "upBegin",
+            "attempt": "1",
+            "item": 80126
+          },
+          "end": {
+            "time": 651154.915389061,
+            "wall": 1792923476.811625,
+            "event": "upEnd",
+            "attempt": "1",
+            "item": 9118
+          },
+          "acquired": true,
+          "observationSeconds": 7.709082126617432,
+          "holds": 325,
+          "holdMs": {
+            "n": 325,
+            "median": 3.7155000027269125,
+            "p95Observed": 11.647708364762366,
+            "max": 21.581708337180316
+          },
+          "totalHeldSeconds": 1.5791406255448237,
+          "displacementPt": {
+            "n": 376,
+            "median": 13732.666666666511,
+            "p95Observed": 25178.0,
+            "max": 31152.0
+          }
+        },
+        {
+          "begin": {
+            "time": 651161.1387400627,
+            "wall": 1792923483.034976,
+            "event": "downBegin",
+            "attempt": "2",
+            "item": 21
+          },
+          "end": {
+            "time": 651169.2537269592,
+            "wall": 1792923491.149963,
+            "event": "downEnd",
+            "attempt": "2",
+            "item": 76922
+          },
+          "acquired": true,
+          "observationSeconds": 8.114986896514893,
+          "holds": 396,
+          "holdMs": {
+            "n": 396,
+            "median": 3.611708292737603,
+            "p95Observed": 11.49720826651901,
+            "max": 19.487541751004755
+          },
+          "totalHeldSeconds": 1.9188942917389795,
+          "displacementPt": {
+            "n": 467,
+            "median": 14613.666666666744,
+            "p95Observed": 16036.333333333954,
+            "max": 22882.666666666686
+          }
+        },
+        {
+          "begin": {
+            "time": 651169.4751329422,
+            "wall": 1792923491.371369,
+            "event": "upBegin",
+            "attempt": "2",
+            "item": 76922
+          },
+          "end": {
+            "time": 651177.0659909248,
+            "wall": 1792923498.9622269,
+            "event": "upEnd",
+            "attempt": "2",
+            "item": 11453
+          },
+          "acquired": true,
+          "observationSeconds": 7.590857982635498,
+          "holds": 328,
+          "holdMs": {
+            "n": 328,
+            "median": 3.6389792221598327,
+            "p95Observed": 11.608791653998196,
+            "max": 21.524874959141016
+          },
+          "totalHeldSeconds": 1.5751787519548088,
+          "displacementPt": {
+            "n": 383,
+            "median": 15328.333333333489,
+            "p95Observed": 16381.666666666511,
+            "max": 21383.666666666977
+          }
+        },
+        {
+          "begin": {
+            "time": 651183.1540100574,
+            "wall": 1792923505.050246,
+            "event": "downBegin",
+            "attempt": "3",
+            "item": 21
+          },
+          "end": {
+            "time": 651191.2435450554,
+            "wall": 1792923513.139781,
+            "event": "downEnd",
+            "attempt": "3",
+            "item": 76549
+          },
+          "acquired": true,
+          "observationSeconds": 8.089534997940063,
+          "holds": 407,
+          "holdMs": {
+            "n": 407,
+            "median": 3.6157916765660048,
+            "p95Observed": 11.42770831938833,
+            "max": 12.286208337172866
+          },
+          "totalHeldSeconds": 1.9171708755893633,
+          "displacementPt": {
+            "n": 473,
+            "median": 15940.0,
+            "p95Observed": 17129.333333333023,
+            "max": 19939.66666666651
+          }
+        },
+        {
+          "begin": {
+            "time": 651191.4718360901,
+            "wall": 1792923513.368072,
+            "event": "upBegin",
+            "attempt": "3",
+            "item": 76549
+          },
+          "end": {
+            "time": 651199.0669870377,
+            "wall": 1792923520.963223,
+            "event": "upEnd",
+            "attempt": "3",
+            "item": 15926
+          },
+          "acquired": true,
+          "observationSeconds": 7.595150947570801,
+          "holds": 315,
+          "holdMs": {
+            "n": 315,
+            "median": 3.7199166836217046,
+            "p95Observed": 11.551083298400044,
+            "max": 18.3176250429824
+          },
+          "totalHeldSeconds": 1.6249662500340492,
+          "displacementPt": {
+            "n": 380,
+            "median": 16383.0,
+            "p95Observed": 17426.0,
+            "max": 22825.0
+          }
+        },
+        {
+          "begin": {
+            "time": 651199.1543412209,
+            "wall": 1792923521.0505772,
+            "event": "statusBegin",
+            "attempt": null,
+            "item": 15926
+          },
+          "end": {
+            "time": 651203.5341191292,
+            "wall": 1792923525.430355,
+            "event": "statusEnd",
+            "attempt": null,
+            "item": 0
+          },
+          "acquired": null,
+          "observationSeconds": 4.379777908325195,
+          "holds": 0,
+          "holdMs": {
+            "n": 0,
+            "median": null,
+            "p95Observed": null,
+            "max": null
+          },
+          "totalHeldSeconds": 0.0,
+          "displacementPt": {
+            "n": 0,
+            "median": null,
+            "p95Observed": null,
+            "max": null
+          }
+        }
+      ],
+      "video": [
+        {
+          "event": "normalBegin",
+          "attempt": null,
+          "frames": 268,
+          "blankCandidates": [],
+          "minBodyColorFraction": 0.8359452054794521
+        },
+        {
+          "event": "downBegin",
+          "attempt": "1",
+          "frames": 253,
+          "blankCandidates": [],
+          "minBodyColorFraction": 0.6853698630136986
+        },
+        {
+          "event": "upBegin",
+          "attempt": "1",
+          "frames": 257,
+          "blankCandidates": [],
+          "minBodyColorFraction": 0.687972602739726
+        },
+        {
+          "event": "downBegin",
+          "attempt": "2",
+          "frames": 255,
+          "blankCandidates": [],
+          "minBodyColorFraction": 0.5324109589041096
+        },
+        {
+          "event": "upBegin",
+          "attempt": "2",
+          "frames": 259,
+          "blankCandidates": [
+            44.66885
+          ],
+          "minBodyColorFraction": 0.0
+        },
+        {
+          "event": "downBegin",
+          "attempt": "3",
+          "frames": 251,
+          "blankCandidates": [],
+          "minBodyColorFraction": 0.6880958904109589
+        },
+        {
+          "event": "upBegin",
+          "attempt": "3",
+          "frames": 253,
+          "blankCandidates": [],
+          "minBodyColorFraction": 0.6911780821917808
+        },
+        {
+          "event": "statusBegin",
+          "attempt": null,
+          "frames": 178,
+          "blankCandidates": [],
+          "minBodyColorFraction": 0.7793424657534247
+        }
+      ]
+    },
+    "minimal1": {
+      "events": {
+        "clamp": 2536,
+        "correction": 1386,
+        "release": 2177
+      },
+      "range": [
+        651385.3128780833,
+        651441.1911213334
+      ],
+      "episodeMs": {
+        "n": 2177,
+        "median": 3.9175833808258176,
+        "p95_observed": 11.749708326533437,
+        "max": 44.290916761383414
+      },
+      "latestWaitMs": {
+        "n": 2177,
+        "median": 3.6670416593551636,
+        "p95_observed": 4.6187499538064,
+        "max": 21.84599998872727
+      },
+      "displacementPt": {
+        "n": 2536,
+        "median": 14039.666666666511,
+        "p95_observed": 17411.66666666651,
+        "max": 33555.0
+      },
+      "unclosed": null,
+      "windows": [
+        {
+          "begin": {
+            "time": 651374.5228941441,
+            "wall": 1792923696.416523,
+            "event": "normalBegin",
+            "attempt": null,
+            "item": 0
+          },
+          "end": {
+            "time": 651381.6554341316,
+            "wall": 1792923703.549063,
+            "event": "normalEnd",
+            "attempt": null,
+            "item": 48
+          },
+          "acquired": null,
+          "observationSeconds": 7.132539987564087,
+          "holds": 0,
+          "holdMs": {
+            "n": 0,
+            "median": null,
+            "p95Observed": null,
+            "max": null
+          },
+          "totalHeldSeconds": 0.0,
+          "displacementPt": {
+            "n": 0,
+            "median": null,
+            "p95Observed": null,
+            "max": null
+          }
+        },
+        {
+          "begin": {
+            "time": 651381.739331007,
+            "wall": 1792923703.6329598,
+            "event": "downBegin",
+            "attempt": "1",
+            "item": 48
+          },
+          "end": {
+            "time": 651389.7661173344,
+            "wall": 1792923711.6597462,
+            "event": "downEnd",
+            "attempt": "1",
+            "item": 83024
+          },
+          "acquired": true,
+          "observationSeconds": 8.02678632736206,
+          "holds": 394,
+          "holdMs": {
+            "n": 394,
+            "median": 3.8145208382047713,
+            "p95Observed": 11.650791624560952,
+            "max": 44.290916761383414
+          },
+          "totalHeldSeconds": 1.9308932926505804,
+          "displacementPt": {
+            "n": 452,
+            "median": 12739.333333333372,
+            "p95Observed": 15860.333333333489,
+            "max": 29195.0
+          }
+        },
+        {
+          "begin": {
+            "time": 651389.994505167,
+            "wall": 1792923711.888134,
+            "event": "upBegin",
+            "attempt": "1",
+            "item": 83024
+          },
+          "end": {
+            "time": 651397.78860116,
+            "wall": 1792923719.68223,
+            "event": "upEnd",
+            "attempt": "1",
+            "item": 9504
+          },
+          "acquired": true,
+          "observationSeconds": 7.794095993041992,
+          "holds": 344,
+          "holdMs": {
+            "n": 344,
+            "median": 3.8815833395347,
+            "p95Observed": 11.762625072151423,
+            "max": 21.279625012539327
+          },
+          "totalHeldSeconds": 1.7118122489191592,
+          "displacementPt": {
+            "n": 398,
+            "median": 13756.833333333721,
+            "p95Observed": 16953.666666666977,
+            "max": 30323.0
+          }
+        },
+        {
+          "begin": {
+            "time": 651403.7937941551,
+            "wall": 1792923725.687423,
+            "event": "downBegin",
+            "attempt": "2",
+            "item": 18
+          },
+          "end": {
+            "time": 651411.8985211849,
+            "wall": 1792923733.79215,
+            "event": "downEnd",
+            "attempt": "2",
+            "item": 77028
+          },
+          "acquired": true,
+          "observationSeconds": 8.104727029800415,
+          "holds": 397,
+          "holdMs": {
+            "n": 397,
+            "median": 3.942374954931438,
+            "p95Observed": 11.75154175143689,
+            "max": 12.86200003232807
+          },
+          "totalHeldSeconds": 2.0589090414578095,
+          "displacementPt": {
+            "n": 472,
+            "median": 14535.666666666686,
+            "p95Observed": 15868.333333333023,
+            "max": 18324.0
+          }
+        },
+        {
+          "begin": {
+            "time": 651412.1283290386,
+            "wall": 1792923734.0219579,
+            "event": "upBegin",
+            "attempt": "2",
+            "item": 77028
+          },
+          "end": {
+            "time": 651419.6721060276,
+            "wall": 1792923741.5657349,
+            "event": "upEnd",
+            "attempt": "2",
+            "item": 8784
+          },
+          "acquired": true,
+          "observationSeconds": 7.543776988983154,
+          "holds": 325,
+          "holdMs": {
+            "n": 325,
+            "median": 3.891166648827493,
+            "p95Observed": 11.68100000359118,
+            "max": 19.90304165519774
+          },
+          "totalHeldSeconds": 1.5582486659986898,
+          "displacementPt": {
+            "n": 368,
+            "median": 15340.5,
+            "p95Observed": 18815.66666666651,
+            "max": 31931.0
+          }
+        },
+        {
+          "begin": {
+            "time": 651425.7469911575,
+            "wall": 1792923747.64062,
+            "event": "downBegin",
+            "attempt": "3",
+            "item": 21
+          },
+          "end": {
+            "time": 651433.8835701942,
+            "wall": 1792923755.777199,
+            "event": "downEnd",
+            "attempt": "3",
+            "item": 76985
+          },
+          "acquired": true,
+          "observationSeconds": 8.136579036712646,
+          "holds": 393,
+          "holdMs": {
+            "n": 393,
+            "median": 3.9477082900702953,
+            "p95Observed": 11.790458345785737,
+            "max": 12.590250000357628
+          },
+          "totalHeldSeconds": 2.026688499841839,
+          "displacementPt": {
+            "n": 462,
+            "median": 15968.0,
+            "p95Observed": 19221.333333333256,
+            "max": 33555.0
+          }
+        },
+        {
+          "begin": {
+            "time": 651434.0971291065,
+            "wall": 1792923755.990758,
+            "event": "upBegin",
+            "attempt": "3",
+            "item": 76985
+          },
+          "end": {
+            "time": 651441.6892991066,
+            "wall": 1792923763.582928,
+            "event": "upEnd",
+            "attempt": "3",
+            "item": 13797
+          },
+          "acquired": true,
+          "observationSeconds": 7.592170000076294,
+          "holds": 324,
+          "holdMs": {
+            "n": 324,
+            "median": 4.011979210190475,
+            "p95Observed": 11.745791765861213,
+            "max": 21.84599998872727
+          },
+          "totalHeldSeconds": 1.7040972507093102,
+          "displacementPt": {
+            "n": 384,
+            "median": 16461.83333333349,
+            "p95Observed": 17482.333333333023,
+            "max": 22895.0
+          }
+        },
+        {
+          "begin": {
+            "time": 651441.8093371391,
+            "wall": 1792923763.702966,
+            "event": "statusBegin",
+            "attempt": null,
+            "item": 13797
+          },
+          "end": {
+            "time": 651446.2875142097,
+            "wall": 1792923768.181143,
+            "event": "statusEnd",
+            "attempt": null,
+            "item": 0
+          },
+          "acquired": null,
+          "observationSeconds": 4.478177070617676,
+          "holds": 0,
+          "holdMs": {
+            "n": 0,
+            "median": null,
+            "p95Observed": null,
+            "max": null
+          },
+          "totalHeldSeconds": 0.0,
+          "displacementPt": {
+            "n": 0,
+            "median": null,
+            "p95Observed": null,
+            "max": null
+          }
+        }
+      ],
+      "video": [
+        {
+          "event": "normalBegin",
+          "attempt": null,
+          "frames": 297,
+          "blankCandidates": [],
+          "minBodyColorFraction": 0.8370958904109589
+        },
+        {
+          "event": "downBegin",
+          "attempt": "1",
+          "frames": 256,
+          "blankCandidates": [
+            14.244733
+          ],
+          "minBodyColorFraction": 0.0
+        },
+        {
+          "event": "upBegin",
+          "attempt": "1",
+          "frames": 273,
+          "blankCandidates": [],
+          "minBodyColorFraction": 0.715917808219178
+        },
+        {
+          "event": "downBegin",
+          "attempt": "2",
+          "frames": 267,
+          "blankCandidates": [],
+          "minBodyColorFraction": 0.6996712328767123
+        },
+        {
+          "event": "upBegin",
+          "attempt": "2",
+          "frames": 260,
+          "blankCandidates": [],
+          "minBodyColorFraction": 0.684082191780822
+        },
+        {
+          "event": "downBegin",
+          "attempt": "3",
+          "frames": 273,
+          "blankCandidates": [],
+          "minBodyColorFraction": 0.6793287671232877
+        },
+        {
+          "event": "upBegin",
+          "attempt": "3",
+          "frames": 277,
+          "blankCandidates": [],
+          "minBodyColorFraction": 0.6839041095890411
+        },
+        {
+          "event": "statusBegin",
+          "attempt": null,
+          "frames": 176,
+          "blankCandidates": [],
+          "minBodyColorFraction": 0.6868356164383561
+        }
+      ]
+    }
+  },
+  "clockAndCoordinateAudit": {
+    "clockOffsetNativeMinusDartSeconds": {
+      "lower": -252868.7913342499,
+      "upper": -252868.79133366665,
+      "widthMicroseconds": 0.5832407623529434
+    },
+    "pairedBatches": 2731,
+    "nativeBatch": {
+      "n": 2731,
+      "medianMs": 1.7027499852702022,
+      "p95ObservedMs": 2.2062083007767797,
+      "maxMs": 17.119916738010943
+    },
+    "ffiCall": {
+      "n": 2731,
+      "medianMs": 1.7130000051110983,
+      "p95ObservedMs": 2.2219999227672815,
+      "maxMs": 17.149999970570207
+    },
+    "layout": {
+      "n": 2728,
+      "medianMs": 0.5029999883845448,
+      "p95ObservedMs": 0.8839999791234732,
+      "maxMs": 13.442000024951994
+    },
+    "dispatchToDartEvent": {
+      "n": 4325,
+      "medianMs": 0.021000043489038944,
+      "p95ObservedMs": 0.09650003630667925,
+      "maxMs": 0.5128333577886224
+    },
+    "clampToDispatch": {
+      "n": 2179,
+      "medianMs": 0.11533335782587528,
+      "p95ObservedMs": 0.15550001990050077,
+      "maxMs": 8.293000049889088
+    },
+    "pendingTranslationsObserved": 1379,
+    "pendingConsistencyViolations": [],
+    "releaseOutsideCommittedInterval": []
+  },
+  "matchedSingleRequestStages": {
+    "singleRequestEpisodesMatched": 1797,
+    "stages": {
+      "clampToDispatch": {
+        "n": 1797,
+        "medianMs": 0.11300004553049803,
+        "p95ObservedMs": 0.15416659880429506,
+        "maxMs": 8.293000049889088
+      },
+      "dispatchToDart": {
+        "n": 1797,
+        "medianMs": 0.009041745215654373,
+        "p95ObservedMs": 0.020124949514865875,
+        "maxMs": 0.16850000247359276
+      },
+      "dartEventToLayout": {
+        "n": 1797,
+        "medianMs": 1.1090000625699759,
+        "p95ObservedMs": 1.5320000238716602,
+        "maxMs": 7.794999983161688
+      },
+      "layout": {
+        "n": 1797,
+        "medianMs": 0.5230000242590904,
+        "p95ObservedMs": 0.8790000574663281,
+        "maxMs": 13.442000024951994
+      },
+      "layoutToNativeBatch": {
+        "n": 1797,
+        "medianMs": 0.23520831018686295,
+        "p95ObservedMs": 0.4311667289584875,
+        "maxMs": 2.2254999494180083
+      },
+      "batchToRelease": {
+        "n": 1797,
+        "medianMs": 1.6344999894499779,
+        "p95ObservedMs": 2.046625013463199,
+        "maxMs": 16.876833396963775
+      },
+      "total": {
+        "n": 1797,
+        "medianMs": 3.5098332446068525,
+        "p95ObservedMs": 4.373000003397465,
+        "maxMs": 33.80195843055844
+      }
+    },
+    "worst": {
+      "start": 651142.5071322083,
+      "end": 651142.5409341668,
+      "request": 10539.0,
+      "clampToDispatch": 0.0006229584105312824,
+      "dispatchToDart": 8.787494152784348e-05,
+      "dartEventToLayout": 0.0020670000230893493,
+      "layout": 0.013442000024951994,
+      "layoutToNativeBatch": 0.0022254999494180083,
+      "batchToRelease": 0.015356625081039965,
+      "total": 0.03380195843055844,
+      "batchIndex": 29
+    },
+    "representative": {
+      "start": 651174.2964933334,
+      "end": 651174.3000031667,
+      "request": 4244290.0,
+      "clampToDispatch": 0.00011749996338039637,
+      "dispatchToDart": 7.208320312201977e-06,
+      "dartEventToLayout": 0.0011090000625699759,
+      "layout": 0.00039900001138448715,
+      "layoutToNativeBatch": 0.00022695830557495356,
+      "batchToRelease": 0.0016501665813848376,
+      "total": 0.0035098332446068525,
+      "batchIndex": 1427
+    }
+  }
+}

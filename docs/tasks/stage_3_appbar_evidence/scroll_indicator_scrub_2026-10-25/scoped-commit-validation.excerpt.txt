@@ -1,0 +1,78 @@
+Excerpt: final scoped-tree and clean-HEAD result lines only; build chatter and full local logs omitted.
+
+tool-tests.log
+00:01 +34: All tests passed!
+
+widgets-tests.log
+00:04 +945: All tests passed!
+
+layout-tests.log
+00:00 +292: All tests passed!
+
+analyze.log
+No issues found!
+
+android-scoped-final.log
+BUILD SUCCESSFUL in 20s
+
+ios27-scoped.log
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+Test Case '-[NativelyIosTests.NativelyIosTests testCanonicalAbiGoldenVectors]' failed (0.209 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMalformedHugeCountDoesNotAllocateFromUntrustedHeader]' failed (0.010 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testRegistryLifecycleAndSameObjectIdentity]' failed (0.014 seconds).
+Test Case '-[NativelyIosTests.NavigationWireTests testCanonicalBeginAndAllTruncatedPrefixes]' failed (0.007 seconds).
+Test Case '-[NativelyIosTests.NavigationWireTests testZeroEditPrepareLiteralFrameRejectsInvalidIdentityAndTruncation]' failed (0.001 seconds).
+	 Executed 5 tests, with 2 failures (2 unexpected) in 0.011 (0.013) seconds
+	 Executed 156 tests, with 1 test skipped and 7 failures (3 unexpected) in 26.926 (26.995) seconds
+	 Executed 156 tests, with 1 test skipped and 7 failures (3 unexpected) in 26.926 (26.997) seconds
+** TEST FAILED **
+
+ios26-scoped.log
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.004 (0.007) seconds
+Test Case '-[NativelyIosTests.NativelyIosTests testCanonicalAbiGoldenVectors]' failed (0.484 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMalformedHugeCountDoesNotAllocateFromUntrustedHeader]' failed (0.008 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testRegistryLifecycleAndSameObjectIdentity]' failed (0.011 seconds).
+Test Case '-[NativelyIosTests.NavigationWireTests testCanonicalBeginAndAllTruncatedPrefixes]' failed (0.006 seconds).
+Test Case '-[NativelyIosTests.NavigationWireTests testZeroEditPrepareLiteralFrameRejectsInvalidIdentityAndTruncation]' failed (0.001 seconds).
+	 Executed 5 tests, with 2 failures (2 unexpected) in 0.010 (0.012) seconds
+	 Executed 156 tests, with 1 test skipped and 7 failures (3 unexpected) in 21.914 (21.988) seconds
+	 Executed 156 tests, with 1 test skipped and 7 failures (3 unexpected) in 21.914 (21.994) seconds
+** TEST FAILED **
+
+ios27-baseline.log
+Test Case '-[NativelyIosTests.NativelyIosTests testCanonicalAbiGoldenVectors]' failed (0.194 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMalformedHugeCountDoesNotAllocateFromUntrustedHeader]' failed (0.014 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testRegistryLifecycleAndSameObjectIdentity]' failed (0.030 seconds).
+Test Case '-[NativelyIosTests.NavigationWireTests testCanonicalBeginAndAllTruncatedPrefixes]' failed (0.014 seconds).
+Test Case '-[NativelyIosTests.NavigationWireTests testZeroEditPrepareLiteralFrameRejectsInvalidIdentityAndTruncation]' failed (0.003 seconds).
+	 Executed 5 tests, with 7 failures (3 unexpected) in 0.257 (0.266) seconds
+	 Executed 5 tests, with 7 failures (3 unexpected) in 0.257 (0.271) seconds
+** TEST FAILED **
+
+ios26-baseline.log
+Test Case '-[NativelyIosTests.NativelyIosTests testCanonicalAbiGoldenVectors]' failed (0.258 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMalformedHugeCountDoesNotAllocateFromUntrustedHeader]' failed (0.013 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testRegistryLifecycleAndSameObjectIdentity]' failed (0.007 seconds).
+Test Case '-[NativelyIosTests.NavigationWireTests testCanonicalBeginAndAllTruncatedPrefixes]' failed (0.005 seconds).
+Test Case '-[NativelyIosTests.NavigationWireTests testZeroEditPrepareLiteralFrameRejectsInvalidIdentityAndTruncation]' failed (0.001 seconds).
+	 Executed 5 tests, with 7 failures (3 unexpected) in 0.285 (0.288) seconds
+	 Executed 5 tests, with 7 failures (3 unexpected) in 0.285 (0.289) seconds
+
+ios27-ablation.log
+Test Case '-[NativelyIosTests.NativelyIosTests testLeadingCorrectionTranslatesPendingPreparedDestination]' failed (0.548 seconds).
+	 Executed 1 test, with 128 failures (0 unexpected) in 0.548 (0.550) seconds
+	 Executed 1 test, with 128 failures (0 unexpected) in 0.548 (0.551) seconds
+** TEST FAILED **
+
+android-ablation.log
+BUILD FAILED in 5s
+
+ios27-restored.log
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.037 (0.038) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.037 (0.039) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.037 (0.040) seconds
+** TEST SUCCEEDED **
+
+ios26-restored.log
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.402 (0.403) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.402 (0.404) seconds

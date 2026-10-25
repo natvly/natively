@@ -1,0 +1,22 @@
+{
+  "baselineFilesChecked": 2559,
+  "originalFilesChanged": [],
+  "preExistingStatusEntriesRemovedOrChanged": [],
+  "newStatusEntries": [
+    "?? docs/tasks/stage_3_appbar_evidence/physical_clamp_lag_2026-10-25/blank-frame-investigation/README.md",
+    "?? docs/tasks/stage_3_appbar_evidence/physical_clamp_lag_2026-10-25/blank-frame-investigation/frame-and-timeline-data.json",
+    "?? docs/tasks/stage_3_appbar_evidence/physical_clamp_lag_2026-10-25/blank-frame-investigation/full4-neighbours.png",
+    "?? docs/tasks/stage_3_appbar_evidence/physical_clamp_lag_2026-10-25/blank-frame-investigation/illustrative-traces.txt",
+    "?? docs/tasks/stage_3_appbar_evidence/physical_clamp_lag_2026-10-25/blank-frame-investigation/minimal1-neighbours.png",
+    "?? docs/tasks/stage_3_appbar_evidence/physical_clamp_lag_2026-10-25/blank-frame-investigation/restoration-audit.json"
+  ],
+  "head": "b34f0063281bc3aa9adcd59cb2f7118025d12467",
+  "ownerExampleSHA256": "61dd0010a9025324b9b850eb067b15dc100fc08c9431e5fb6aca022e4925c88c",
+  "scope": "Only the new blank-frame-investigation subdirectory; no production/test/tool or original evidence edits. No device operation.",
+  "checks": [
+    "Original baseline hashes unchanged",
+    "Original git status entries preserved",
+    "All added git status entries inside new investigation subdirectory",
+    "Movie hashes in frame-and-timeline-data.json verified during offline analysis"
+  ]
+}

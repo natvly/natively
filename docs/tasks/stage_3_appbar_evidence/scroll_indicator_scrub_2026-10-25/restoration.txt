@@ -1,0 +1,20 @@
+Final restoration check, 2026-10-25
+ControlTests.swift: byte-identical to pre-probe backup.
+SHA256: 2341dad36210b2b4e1651223e23b80dc4d4776abaa234c91a43153c12b81c556
+Disposable Android instrumentation source: deleted.
+Disposable host/Dart diagnostic edits: restored; no SCRUB diagnostics remain in production sources.
+Counter .kotlin cache and XCTestDevices clones: absent.
+Owner example SHA256: 61dd0010a9025324b9b850eb067b15dc100fc08c9431e5fb6aca022e4925c88c (unchanged).
+All unrelated initially modified tracked files match their pre-task hashes.
+Previous correction-baseline, Scaffold identity and envelope-size fixes retained.
+Ignored examples/navigation untouched. No stage, commit or push.
+
+Review follow-up restoration check, 2026-10-25
+Both native production sources match the follow-up-entry SHA256 after the intentional removal controls:
+NativelyIosHost.swift: cd2d0f6f04ab635b488fe51ec05f68fab92c3f3cbad1d141ef2d307cb64f59ad
+NativelyScrollView.kt: d8b5be75e8dcef72d7e5a6f7b6ec5e023adfa496830ea075a7e57e36283bac56
+No disposable probe source added in this follow-up. No app fixture edits.
+Unrelated tracked changes and prior geometry-review evidence match entry hashes.
+Only the intended test/doc follow-up changes and new evidence remain; see review-follow-up-inventory.md.
+XCTestDevices clones and generated examples/counter/android/.kotlin are absent after runs.
+No staged changes, commit, push or Phase 15 completion. Clamp lag deliberately retained.

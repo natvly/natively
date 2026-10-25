@@ -1,0 +1,20 @@
+Saved-source excerpts only. Nominal wall-clock alignment does not identify a video frame with a native batch. No new capture.
+
+=== full4: illustrative cycle around UNCALIBRATED nominal video time; NOT the candidate batch ===
+N 651173.5875754583 clamp requested=5320207.333333333 held=5332277.333333333 lower=5332277.333333333 upper=5332777.333333333 pending=-1.0 tracking=true dragging=true decelerating=false
+N 651173.5877252084 dispatch requested=5320207.333333333
+N 651173.5901593334 batchBegin bytes=5600
+N 651173.5917625834 correction delta=275.0 pending=5320207.333333333 held=5332277.333333333
+N 651173.5918549167 release pending=5320482.333333333 held=5332552.333333333 lower=5320232.333333333 upper=5320732.333333333
+N 651173.591908375 batchEnd
+N-aligned 651173.587736042 [lazy_viewport] D 904042379070 event offset=5320207.333333333
+N-aligned 651173.589178042 [runtime_adapter] D 904042380512 flushBegin
+N-aligned 651173.589194042 [lazy_viewport] D 904042380528 layoutBegin pixels=5320207.333333333
+N-aligned 651173.589850042 [lazy_viewport] D 904042381184 layoutEnd pixels=5320482.333333333
+N-aligned 651173.590152042 [ffi_consumer] D 904042381486 ffiBefore bytes=5600
+N-aligned 651173.591910042 [ffi_consumer] D 904042383244 ffiAfter result=0
+N-aligned 651173.592168042 [runtime_adapter] D 904042383502 flushBegin
+=== minimal1: illustrative cycle around UNCALIBRATED nominal video time; NOT the candidate batch ===
+N 651386.245404 clamp requested=1122979.3333333333 held=1110276.3333333333 lower=1109776.3333333333 upper=1110276.3333333333 pending=-1.0 tracking=true dragging=true decelerating=false
+N 651386.2481879167 correction delta=275.0 pending=1122979.3333333333 held=1110276.3333333333
+N 651386.2482560833 release pending=1123254.3333333333 held=1110551.3333333333 lower=1123004.3333333333 upper=1123504.3333333333

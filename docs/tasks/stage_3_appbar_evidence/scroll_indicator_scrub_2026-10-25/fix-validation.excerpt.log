@@ -1,0 +1,79 @@
+# Excerpt: regression failures before the fix and final test summaries; filtered to assertion, completion and acceptance lines.
+
+## ios-before-valid.log
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:152: error: -[NativelyIosTests.NativelyIosTests testLeadingCorrectionTranslatesPendingPreparedDestination] : XCTAssertEqualWithAccuracy failed: ("800.0") is not equal to ("20300.0") +/- ("0.001")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:155: error: -[NativelyIosTests.NativelyIosTests testLeadingCorrectionTranslatesPendingPreparedDestination] : XCTAssertEqualWithAccuracy failed: ("800.0") is not equal to ("20300.0") +/- ("0.001")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:152: error: -[NativelyIosTests.NativelyIosTests testLeadingCorrectionTranslatesPendingPreparedDestination] : XCTAssertEqualWithAccuracy failed: ("20250.0") is not equal to ("79700.0") +/- ("0.001")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:155: error: -[NativelyIosTests.NativelyIosTests testLeadingCorrectionTranslatesPendingPreparedDestination] : XCTAssertEqualWithAccuracy failed: ("20250.0") is not equal to ("79700.0") +/- ("0.001")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:152: error: -[NativelyIosTests.NativelyIosTests testLeadingCorrectionTranslatesPendingPreparedDestination] : XCTAssertEqualWithAccuracy failed: ("79950.0") is not equal to ("15500.0") +/- ("0.001")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:155: error: -[NativelyIosTests.NativelyIosTests testLeadingCorrectionTranslatesPendingPreparedDestination] : XCTAssertEqualWithAccuracy failed: ("79950.0") is not equal to ("15500.0") +/- ("0.001")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:152: error: -[NativelyIosTests.NativelyIosTests testLeadingCorrectionTranslatesPendingPreparedDestination] : XCTAssertEqualWithAccuracy failed: ("14850.0") is not equal to ("3600.0") +/- ("0.001")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:155: error: -[NativelyIosTests.NativelyIosTests testLeadingCorrectionTranslatesPendingPreparedDestination] : XCTAssertEqualWithAccuracy failed: ("14850.0") is not equal to ("3600.0") +/- ("0.001")
+Test Case '-[NativelyIosTests.NativelyIosTests testLeadingCorrectionTranslatesPendingPreparedDestination]' failed (0.437 seconds).
+Test Suite 'NativelyIosTests' failed at 2026-10-25 10:05:36.116.
+	 Executed 1 test, with 8 failures (0 unexpected) in 0.437 (0.438) seconds
+Test Suite 'NativelyIosTests.xctest' failed at 2026-10-25 10:05:36.118.
+	 Executed 1 test, with 8 failures (0 unexpected) in 0.437 (0.440) seconds
+Test Suite 'Selected tests' failed at 2026-10-25 10:05:36.118.
+	 Executed 1 test, with 8 failures (0 unexpected) in 0.437 (0.443) seconds
+** TEST FAILED **
+
+## android-before.log
+NativelyAndroidHostTest > leadingCorrectionTranslatesPendingPreparedDestination FAILED
+1 test completed, 1 failed
+> Task :app:testDebugUnitTest FAILED
+FAILURE: Build failed with an exception.
+Execution failed for task ':app:testDebugUnitTest'.
+BUILD FAILED in 8s
+
+## ios27-suite-final.log
+2026-10-25 10:07:39.429905+0100 xctest[15418:17608854] [Pasteboard] ...requesting item failed with error: Error Domain=PBErrorDomain Code=13 "Operation not authorized." UserInfo={NSLocalizedDescription=Operation not authorized.}
+	 Executed 157 tests, with 1 test skipped and 0 failures (0 unexpected) in 26.373 (26.436) seconds
+	 Executed 157 tests, with 1 test skipped and 0 failures (0 unexpected) in 26.373 (26.437) seconds
+** TEST SUCCEEDED **
+
+## ios26-suite.log
+2026-10-25 10:04:14.568079+0100 xctest[12429:17590898] [Pasteboard] ...requesting item failed with error: Error Domain=PBErrorDomain Code=13 "Operation not authorized." UserInfo={NSLocalizedDescription=Operation not authorized.}
+	 Executed 157 tests, with 1 test skipped and 0 failures (0 unexpected) in 20.428 (20.485) seconds
+	 Executed 157 tests, with 1 test skipped and 0 failures (0 unexpected) in 20.428 (20.489) seconds
+** TEST SUCCEEDED **
+
+## fix27-status-top.log
+STATUS_TOP distant_row=200_or_more
+STATUS_TOP settled_first=(20.0, 207.66666666666666, 400.0, 35.0) stable_seconds=1.2
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.914 (46.918) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.914 (46.919) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.914 (46.923) seconds
+** TEST EXECUTE SUCCEEDED **
+
+## fix26-status-top.log
+STATUS_TOP distant_row=200_or_more
+STATUS_TOP settled_first=(20.0, 207.66666666666666, 400.0, 36.0) stable_seconds=1.2
+	 Executed 1 test, with 0 failures (0 unexpected) in 50.753 (50.754) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 50.753 (50.754) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 50.753 (50.755) seconds
+** TEST EXECUTE SUCCEEDED **
+
+## fix27-deep.log
+DEEP_REVERSE step=0 rows=["Item 91000", "Item 91001", "Item 91002", "Item 91003", "Item 91004", "Item 91005", "Item 91006", "Item 91007", "Item 91008"] tops=[-12.666666666977108, 102.33333333302289, 217.3333333330229, 332.3333333330229, 447.3333333330229, 562.3333333330229, 677.3333333330229, 792.3333333330229, 907.3333333330229]
+DEEP_REVERSE step=1 rows=["Item 90978", "Item 90979", "Item 90980", "Item 90981", "Item 90982", "Item 90983", "Item 90984", "Item 90985", "Item 90986"] tops=[-22.666666666977108, 92.33333333302289, 207.3333333330229, 322.3333333330229, 437.3333333330229, 552.3333333330229, 667.3333333330229, 782.3333333330229, 897.3333333330229]
+DEEP_REVERSE step=2 rows=["Item 90956", "Item 90957", "Item 90958", "Item 90959", "Item 90960", "Item 90961", "Item 90962", "Item 90963", "Item 90964"] tops=[-32.66666666697711, 82.33333333302289, 197.3333333330229, 312.3333333330229, 427.3333333330229, 542.3333333330229, 657.3333333330229, 772.3333333330229, 887.3333333330229]
+DEEP_REVERSE step=3 rows=["Item 90935", "Item 90936", "Item 90937", "Item 90938", "Item 90939", "Item 90940", "Item 90941", "Item 90942"] tops=[72.33333333302289, 187.3333333330229, 302.3333333330229, 417.3333333330229, 532.3333333330229, 647.3333333330229, 762.3333333330229, 877.3333333330229]
+	 Executed 1 test, with 0 failures (0 unexpected) in 36.193 (36.199) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 36.193 (36.209) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 36.193 (36.210) seconds
+** TEST EXECUTE SUCCEEDED **
+
+## fold-live.log
+OK (1 test)
+
+## fix26-deep-verified.log
+DEEP_ACQUIRE attempt=0 deep=true rows=["Item 91095", "Item 91096", "Item 91097", "Item 91098", "Item 91099", "Item 91100", "Item 91101", "Item 91102", "Item 91103", "Item 91104", "Item 91105", "Item 91106", "Item 91107", "Item 91108"]
+DEEP_REVERSE step=0 rows=["Item 91075", "Item 91076", "Item 91077", "Item 91078", "Item 91079", "Item 91080", "Item 91081", "Item 91082", "Item 91083"] tops=[-6.6666666669771075, 109.33333333302289, 225.3333333330229, 341.3333333330229, 457.3333333330229, 573.3333333330229, 689.3333333330229, 805.3333333330229, 921.3333333330229]
+DEEP_REVERSE step=1 rows=["Item 91054", "Item 91055", "Item 91056", "Item 91057", "Item 91058", "Item 91059", "Item 91060", "Item 91061"] tops=[77.33333333302289, 193.3333333330229, 309.3333333330229, 425.3333333330229, 541.3333333330229, 657.3333333330229, 773.3333333330229, 889.3333333330229]
+DEEP_REVERSE step=2 rows=["Item 91032", "Item 91033", "Item 91034", "Item 91035", "Item 91036", "Item 91037", "Item 91038", "Item 91039"] tops=[45.33333333302289, 161.3333333330229, 277.3333333330229, 393.3333333330229, 509.3333333330229, 625.3333333330229, 741.3333333330229, 857.3333333330229]
+DEEP_REVERSE step=3 rows=["Item 91010", "Item 91011", "Item 91012", "Item 91013", "Item 91014", "Item 91015", "Item 91016", "Item 91017", "Item 91018"] tops=[13.333333333022892, 129.3333333330229, 245.3333333330229, 361.3333333330229, 477.3333333330229, 593.3333333330229, 709.3333333330229, 825.3333333330229, 941.3333333330229]
+	 Executed 1 test, with 0 failures (0 unexpected) in 41.150 (41.151) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 41.150 (41.152) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 41.150 (41.153) seconds
+** TEST EXECUTE SUCCEEDED **

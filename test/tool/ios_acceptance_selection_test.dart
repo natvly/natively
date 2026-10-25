@@ -105,6 +105,27 @@ void main() {
       }
     });
 
+    test('relative correction tests use their self-contained native setup', () {
+      const correctionTests = [
+        'testCorrectScrollOffsetIsRelativeAndRejectsInvalidTargets',
+        'testCorrectScrollOffsetLeavesStatusBarScrollToTopOffsetToUIKit',
+      ];
+      final groups = selectIosGroups(source);
+      final native = groups.singleWhere(
+        (group) => group.name == nativeSelection,
+      );
+      for (final method in correctionTests) {
+        expect(native.tests, contains(method));
+        expect(
+          groups
+              .where((group) => group.name != nativeSelection)
+              .expand((group) => group.tests),
+          isNot(contains(method)),
+        );
+        expect(iosDeferredTests, isNot(contains(method)));
+      }
+    });
+
     test('paired drivers exist in ControlTests', () {
       final control = File(
         'tool/ios_navigation_control/ControlTests.swift',

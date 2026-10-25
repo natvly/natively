@@ -1010,6 +1010,11 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     /// is applied. Relative to the live position, never a jump.
     public func correctOffset(logicalDelta delta: Double) {
         pendingCorrectionTarget = (pendingCorrectionTarget ?? currentLogicalOffset()) + delta
+        // Leading measurements translate the held offset and any destination
+        // waiting for its prepared window into the same content coordinates.
+        if let pending = pendingPreparedLogicalOffset {
+            pendingPreparedLogicalOffset = pending + delta
+        }
     }
 
     public func endHostBatchUpdate(applyOffset: Bool) {
@@ -2064,6 +2069,11 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     /// is applied. Relative to the live position, never a jump.
     public func correctOffset(logicalDelta delta: Double) {
         pendingCorrectionTarget = (pendingCorrectionTarget ?? currentLogicalOffset()) + delta
+        // Leading measurements translate the held offset and any destination
+        // waiting for its prepared window into the same content coordinates.
+        if let pending = pendingPreparedLogicalOffset {
+            pendingPreparedLogicalOffset = pending + delta
+        }
     }
 
     public func endHostBatchUpdate(applyOffset: Bool) {

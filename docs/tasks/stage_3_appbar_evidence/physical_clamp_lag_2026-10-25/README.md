@@ -13,7 +13,7 @@ Measurement only. No retained production, test, ABI, public API or ownership cha
 
 ## Device, source and builds
 
-- Connected USB device: iPhone 14 Pro Max (`iPhone15,3`), actual iOS **27.0.1 (24A446)**. The build SDK is 27.1; that is not the device runtime. No simulator evidence is substituted here.
+- Connected USB device: iPhone 14 Pro Max (`iPhone15,3`), UDID `00008120-000C4CA61168C01E`, actual iOS **27.0.1 (24A446)**. The build SDK is 27.1; that is not the device runtime. No simulator evidence is substituted here.
 - Branch `phase/15-android-page-transition`; HEAD `b34f0063281bc3aa9adcd59cb2f7118025d12467` **plus the pre-existing working changes**, including the completed coordinate fix, earlier geometry/Scaffold/AppBar work and owner example. This is not a clean-HEAD benchmark. `baseline.patch`, `baseline-status.txt` and `baseline-hashes.json` in the artifact directory identify that exact starting source.
 - Pinned Flutter Zero: `~/.natively/runtimes/0.1.0-c61ae743ad8c7cf5ebd3152dd62442708f9987c7-f98b486b54eb4fa6237be0c29842fd0ef5c76412/flutter-zero/bin/flutter`.
 - Signed **release** builds of `examples/counter`, entrypoint `lib/icon_button.dart`, bundle `com.natively.example.counter`. No debug timing is used. Detailed run: `--dart-define=CLAMP_DART_TRACE=true`; minimal run: no Dart tracing define. Both include disposable native instrumentation and USB recording.

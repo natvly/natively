@@ -15,7 +15,7 @@ No concrete production defect causing either sample was demonstrated. In particu
 
 The source is HEAD `b34f0063281bc3aa9adcd59cb2f7118025d12467` plus the existing working changes, including the pending-destination fix, earlier geometry/Scaffold/AppBar changes and the owner's example. The measurement's baseline patch/hashes identify the recorded build; this investigation separately hashed the starting checkout before analysis.
 
-Both original runs were signed **release** builds of `examples/counter/lib/icon_button.dart` on the physical iPhone 14 Pro Max (`iPhone15,3`), **iOS 27.0.1 (24A446)**. SDK 27.1 is not the runtime. Detailed logging was enabled only for `full4`; both builds had disposable native tracing and USB video capture. No simulator result is substituted here.
+Both original runs were signed **release** builds of `examples/counter/lib/icon_button.dart` on the physical iPhone 14 Pro Max (`iPhone15,3`, `00008120-000C4CA61168C01E`), **iOS 27.0.1 (24A446)**. SDK 27.1 is not the runtime. Detailed logging was enabled only for `full4`; both builds had disposable native tracing and USB video capture. No simulator result is substituted here.
 
 Raw inputs remain in `/Users/binemmanuel/.codex/artifacts/natively/physical_clamp_lag_2026-10-25/`:
 

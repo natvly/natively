@@ -6,7 +6,7 @@ N 651142.5077551667 dispatch requested=10539.0
 N 651142.5255775417 batchBegin bytes=22708
 N 651142.5404738333 correction delta=275.0 pending=10539.0 held=5832.0
 N 651142.5409341668 release pending=10814.0 held=6107.0 lower=10564.0 upper=16656.0
-N 651142.5410565 batchEnd
+N 651142.5410565 batchEnd 
 N 651142.5415200001 clamp requested=20689.0 held=16656.0 lower=10564.0 upper=16656.0 pending=-1.0 tracking=true dragging=true decelerating=false
 N 651142.541608875 dispatch requested=20689.0
 N 651174.2964933334 clamp requested=4244290.0 held=4259696.666666667 lower=4259696.666666667 upper=4260196.666666667 pending=-1.0 tracking=true dragging=true decelerating=false
@@ -14,7 +14,7 @@ N 651174.2966108334 dispatch requested=4244290.0
 N 651174.2983530001 batchBegin bytes=5262
 N 651174.2999087917 correction delta=220.0 pending=4244290.0 held=4259696.666666667
 N 651174.3000031667 release pending=4244510.0 held=4259916.666666667 lower=4244260.0 upper=4244760.0
-N 651174.3000595417 batchEnd
+N 651174.3000595417 batchEnd 
 --- full4 test milestones ---
 PHYSICAL mode=full wall=1792923453.8923678 normalBegin rows=Item 0
 PHYSICAL mode=full wall=1792923460.731432 normalEnd rows=Item 42

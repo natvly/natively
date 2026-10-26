@@ -1,0 +1,72 @@
+// Disposable methods inserted into the existing ControlTests class; uses its acceptanceBundleIdentifier.
+    /// Scroll-focused tests use the retained status-return fixture.
+    func testNativelyDeepStatusBarReturnCauseProbe() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.activate()
+        let openProbe = app.buttons["Open probe"]
+        XCTAssertTrue(openProbe.waitForExistence(timeout: 20))
+        openProbe.tap()
+        XCTAssertTrue(app.staticTexts["Item 0"].waitForExistence(timeout: 30))
+        let scroll = app.scrollViews.firstMatch
+        XCTAssertTrue(scroll.exists)
+        for run in 0..<4 {
+            if run == 2 { app.buttons["Toggle mixed"].tap() }
+            app.buttons["Jump deep"].tap()
+            let distant = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Item '")).allElementsBoundByIndex.contains { (Int($0.label.dropFirst(5)) ?? 0) > 99970 && $0.frame.intersects(scroll.frame) }
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [distant], timeout: 20), .completed)
+            print("RETURN_DRIVER run=\(run) mixed=\(run < 2)")
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 80, dy: 24)).tap()
+        let first = app.staticTexts["Item 0"]
+        let restored = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            first.exists && first.frame.intersects(scroll.frame)
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [restored], timeout: 15), .completed)
+        var lastFrame = first.frame
+        var unchangedSince = Date()
+        let settleDeadline = Date().addingTimeInterval(5)
+        while Date() < settleDeadline && Date().timeIntervalSince(unchangedSince) < 0.5 {
+            let next = first.frame
+            if abs(next.minY - lastFrame.minY) > 0.334 { unchangedSince = Date() }
+            lastFrame = next
+        }
+        let settledFrame = first.frame
+        let until = Date().addingTimeInterval(1.2)
+        while Date() < until {
+            XCTAssertEqual(first.frame.minY, settledFrame.minY, accuracy: 1.0 / 3.0 + 0.001, "No movement beyond pixel rounding after UIKit settles")
+        }
+        print("STATUS_TOP settled_first=\(settledFrame) stable_seconds=1.2")
+        }
+    }
+
+
+    func testNativelyReturnInterruptionCauseProbe() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.activate()
+        if app.buttons["Open probe"].waitForExistence(timeout: 2) { app.buttons["Open probe"].tap() }
+        let scroll = app.scrollViews.firstMatch
+        XCTAssertTrue(scroll.waitForExistence(timeout: 15))
+        app.buttons["Jump deep"].tap()
+        let deep = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Item '")).allElementsBoundByIndex.contains {
+                (Int($0.label.dropFirst(5)) ?? 0) > 99970 && $0.frame.intersects(scroll.frame)
+            }
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [deep], timeout: 15), .completed)
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 80, dy: 24)).tap()
+        scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).tap()
+        let rows = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Item '")).allElementsBoundByIndex.filter { $0.frame.intersects(scroll.frame) }
+        XCTAssertFalse(rows.isEmpty)
+        print("RETURN_INTERRUPTION visible=\(rows.map { $0.label }) first=\(rows.first?.frame ?? .zero)")
+        XCTAssertFalse(app.staticTexts["Item 0"].exists && app.staticTexts["Item 0"].frame.intersects(scroll.frame), "Content tap must interrupt before arrival")
+        let anchor = rows[rows.count / 2]
+        let initial = anchor.frame
+        scroll.swipeUp(velocity: .fast)
+        let moved = !anchor.exists || abs(anchor.frame.minY - initial.minY) > 20
+        XCTAssertTrue(moved, "Ordinary finger scrolling resumes after interruption")
+        scroll.swipeDown(velocity: .fast)
+        print("RETURN_INTERRUPTION ordinary-finger-scrolling=pass")
+    }

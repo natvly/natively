@@ -1,0 +1,18 @@
+{
+  "after27": {
+    "samples": 384,
+    "complete": 384,
+    "nonComplete": 0,
+    "zeroVisibleSamples": 0,
+    "maxMissingVerticalPoints": 0.0,
+    "minimumVisibleRows": 7
+  },
+  "after264": {
+    "samples": 383,
+    "complete": 383,
+    "nonComplete": 0,
+    "zeroVisibleSamples": 0,
+    "maxMissingVerticalPoints": 0.0,
+    "minimumVisibleRows": 7
+  }
+}

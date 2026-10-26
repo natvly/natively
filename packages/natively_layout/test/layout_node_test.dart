@@ -29,6 +29,50 @@ class MockLayoutNode extends SingleChildLayoutNode {
 
 void main() {
   test(
+    'lazy viewport isolates row work under loose cross-axis constraints',
+    () {
+      final owner = LayoutOwner();
+      final column = FlexLayoutNode(direction: Axis.vertical);
+      final viewport = LazyScrollLayoutNode();
+      column.addChild(viewport);
+      final data = viewport.parentData! as FlexParentData;
+      data.flex = 1;
+      data.fit = FlexFit.tight;
+      owner.rootNode = column;
+      owner.stageRootConstraints(BoxConstraints.tight(const Size(100, 200)));
+      owner.flushLayout();
+      expect(viewport.constraints!.isTight, isFalse);
+      expect(viewport.size, const Size(100, 200));
+
+      final row = MockLayoutNode(fixedSize: const Size(100, 50));
+      viewport.addChild(row);
+      expect(column.needsLayout, isFalse);
+      expect(owner.workIsConfinedTo(viewport), isTrue);
+      owner.flushLayout();
+      row.fixedSize = const Size(100, 80);
+      row.markNeedsLayout();
+      expect(column.needsLayout, isFalse);
+      owner.flushLayout();
+      expect(row.size, const Size(100, 80));
+      expect(viewport.size, const Size(100, 200));
+
+      // A real parent/environment change still escapes the scoped request and
+      // recomputes both the viewport and its children's cross-axis dimensions.
+      owner.stageRootConstraints(BoxConstraints.tight(const Size(160, 300)));
+      expect(owner.workIsConfinedTo(viewport), isFalse);
+      owner.flushLayout();
+      expect(column.size, const Size(160, 300));
+      expect(viewport.size, const Size(160, 300));
+      expect(row.size, const Size(160, 80));
+      viewport.removeChild(row);
+      expect(column.needsLayout, isFalse);
+      expect(owner.workIsConfinedTo(viewport), isTrue);
+      owner.flushLayout();
+      expect(owner.hasPendingLayout, isFalse);
+    },
+  );
+
+  test(
     'failed clean node with new constraints retries identical constraints',
     () {
       final node = MockLayoutNode();

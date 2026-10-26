@@ -1,0 +1,125 @@
+// Packaging reproduction: system-only AppBar, compatible with the scoped commit.
+// Adapted from the recorded fixture; not the source of the historical captures.
+import 'dart:math';
+
+import 'package:natively/natively.dart';
+
+final _router = Router(
+  defaultLocation: '/',
+  routes: [
+    NativeRoute(path: '/', builder: (_, _) => const _Home()),
+    NativeRoute(path: '/probe', builder: (_, _) => const _Probe()),
+  ],
+);
+void main() => runApp(NativeApp.router(router: _router));
+
+class _Home extends StatelessWidget {
+  const _Home();
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: const AppBar(title: Text('Probe home')),
+    body: Center(
+      child: TextButton(
+        onPressed: () => Navigator.pushPath(context, '/probe'),
+        child: const Text('Open probe'),
+      ),
+    ),
+  );
+}
+
+class _Probe extends StatefulWidget {
+  const _Probe();
+  @override
+  State<_Probe> createState() => _ProbeState();
+}
+
+class _ProbeState extends State<_Probe> {
+  void jumpDeep() {
+    void visit(Element element) {
+      if (element is ScrollPosition) {
+        final position = element as ScrollPosition;
+        position.jumpTo(position.maxScrollExtent);
+        return;
+      }
+      element.visitChildren(visit);
+    }
+
+    (context as Element).visitChildren(visit);
+  }
+
+  bool extraAction = true;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('Chats'),
+      titleSize: .large,
+      leading: IconButton(
+        onPressed: () {},
+        icon: const Icon.adaptive(
+          sfSymbol: SFSymbols.ellipsis,
+          material: Icons.more_horiz,
+        ),
+      ),
+      actions: [
+        IconButton(
+          onPressed: () {},
+          ios: const IOSBarItemStyle.standalone(),
+          icon: const Icon.adaptive(
+            sfSymbol: SFSymbols.cameraFill,
+            material: Icons.camera,
+          ),
+        ),
+        if (extraAction)
+          IconButton(
+            onPressed: () {},
+            tooltip: 'Add',
+            icon: const Icon.adaptive(
+              sfSymbol: SFSymbols.plus,
+              material: Icons.add,
+            ),
+          ),
+        IconButton(
+          onPressed: () {},
+          ios: const IOSBarItemStyle.prominent(fill: Color(0xFF00AF5A)),
+          icon: const Icon.adaptive(
+            sfSymbol: SFSymbols.plus,
+            material: Icons.add,
+          ),
+        ),
+      ],
+    ),
+    body: Scrollbar(
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView.builder(
+                itemCount: 100000,
+                itemBuilder: (_, index) => Container(
+                  key: ValueKey('Item $index'),
+                  padding: const .symmetric(horizontal: 20, vertical: 40),
+                  color: Color(0xFF000000 | Random(index).nextInt(0x01000000)),
+                  child: Text(
+                    'Item $index',
+                    style: const TextStyle(fontSize: 30),
+                  ),
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                TextButton(onPressed: jumpDeep, child: const Text('Jump deep')),
+                TextButton(
+                  onPressed: () => setState(() => extraAction = !extraAction),
+                  child: const Text('Toggle actions'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

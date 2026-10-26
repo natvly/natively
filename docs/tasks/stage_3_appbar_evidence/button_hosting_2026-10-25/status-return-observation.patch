@@ -1,0 +1,38 @@
+--- a/native/ios/Sources/NativelyIos/NativelyIosHost.swift
++++ b/native/ios/Sources/NativelyIos/NativelyIosHost.swift
+@@ -1472,7 +1472,34 @@
+             }
+             currentLogical = currentLogicalOffset()
+             dispatchScrollCoalesced(currentLogical, deferred: true)
+-            _ = prepare(currentLogical, Double(bounds.width), Double(bounds.height), start, end)
++            let probeStart = CACurrentMediaTime()
++            let probeResult = prepare(currentLogical, Double(bounds.width), Double(bounds.height), start, end)
++            var probeRows: [CGRect] = []
++            func collect(_ view: UIView) {
++                if let label = view as? UILabel, label.text?.hasPrefix("Item ") == true {
++                    var row: UIView = label
++                    while let parent = row.superview, parent !== self {
++                        row = parent
++                        if let background = row.backgroundColor, background.cgColor.alpha > 0 { break }
++                    }
++                    probeRows.append(row.convert(row.bounds, to: self))
++                }
++                for child in view.subviews { collect(child) }
++            }
++            for child in subviews { collect(child) }
++            let visibleRows = probeRows.filter { $0.intersects(bounds) }
++            let low = max(0, bounds.minY)
++            let high = min(contentSize.height, bounds.maxY)
++            var edge = low
++            var uncovered: CGFloat = 0
++            for row in visibleRows.sorted(by: { $0.minY < $1.minY }) {
++                let begin = max(low, row.minY)
++                let end = min(high, row.maxY)
++                uncovered += max(0, begin - edge)
++                edge = max(edge, end)
++            }
++            uncovered += max(0, high - edge)
++            NSLog("RETURN_COVERAGE t=\(probeStart) offset=\(currentLogical) start=\(start) end=\(end) result=\(probeResult) ms=\((CACurrentMediaTime()-probeStart)*1000) prepared=\(preparedScrollMin):\(preparedScrollMax) attached=\(probeRows.count) visible=\(visibleRows.count) missing=\(uncovered) bounds=\(bounds)")
+             // Replace any older queued sample after the acknowledged layout.
+             // Listener delivery stays on the existing coalesced event path.
+             currentLogical = currentLogicalOffset()

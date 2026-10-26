@@ -1,0 +1,26 @@
+# Excerpt: full fail-before result, followed by pass-after test summaries; no implementation-derived expected geometry.
+00:00 +0: loading packages/natively_widgets/test/visible_range_preparation_test.dart
+00:00 +0: scoped real layout covers physical bounds and defers listeners (Column: false)
+00:00 +1: scoped real layout covers physical bounds and defers listeners (Column: true)
+00:00 +1 -1: scoped real layout covers physical bounds and defers listeners (Column: true) [E]
+  Expected: true
+    Actual: <false>
+
+  package:matcher                                                           expect
+  packages/natively_widgets/test/visible_range_preparation_test.dart 124:9  main.<fn>
+
+00:00 +1 -1: Some tests failed.
+
+Failing tests:
+  packages/natively_widgets/test/visible_range_preparation_test.dart: scoped real layout covers physical bounds and defers listeners (Column: true)
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.
+
+00:00 +15: packages/natively_layout/test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries LayoutOwner restores failed layout work for deterministic retry
+00:00 +16: packages/natively_layout/test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries LayoutOwner handles large dirty sets without selection scans
+00:00 +17: packages/natively_layout/test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries LayoutOwner re-buckets scheduled nodes across depth changes
+00:00 +18: packages/natively_layout/test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries LayoutOwner flushes nodes in depth order (shallowest first)
+00:00 +19: packages/natively_widgets/test/visible_range_preparation_test.dart: scoped real layout covers physical bounds and defers listeners (Column: false)
+00:00 +20: packages/natively_widgets/test/visible_range_preparation_test.dart: scoped real layout covers physical bounds and defers listeners (Column: true)
+00:00 +21: All tests passed!

@@ -77,6 +77,13 @@ abstract class LayoutNode {
   /// Whether this node needs a layout pass.
   bool get needsLayout => _needsLayout;
 
+  /// Whether this node's own size depends only on its incoming constraints.
+  ///
+  /// Child or content changes can then be laid out without relaying out the
+  /// parent, even when the parent supplies loose constraints and uses the size.
+  /// Overrides must remain constant for the lifetime of the node.
+  bool get sizedByConstraints => false;
+
   LayoutNode? _relayoutBoundary;
 
   /// The root of the subtree that must be relaid out when this node is marked dirty.
@@ -165,7 +172,8 @@ abstract class LayoutNode {
   /// Computes the layout for this node under the given [constraints].
   ///
   /// If [parentUsesSize] is false, or if constraints are tight, or if this node
-  /// has no parent, this node becomes a relayout boundary.
+  /// is [sizedByConstraints], or has no parent, this node becomes a relayout
+  /// boundary.
   void layout(BoxConstraints constraints, {bool parentUsesSize = false}) {
     assert(
       constraints.isNormalized,
@@ -173,7 +181,10 @@ abstract class LayoutNode {
     );
 
     final isBoundary =
-        !parentUsesSize || constraints.isTight || _parent == null;
+        !parentUsesSize ||
+        constraints.isTight ||
+        sizedByConstraints ||
+        _parent == null;
     final newRelayoutBoundary = isBoundary ? this : _parent!._relayoutBoundary;
 
     // Clean subtree optimization: if already clean, constraints are identical,

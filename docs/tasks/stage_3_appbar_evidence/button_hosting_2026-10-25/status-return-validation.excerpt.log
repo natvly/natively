@@ -1,0 +1,89 @@
+# Excerpt: test totals, terminal results and named input observations only; full logs retained locally.
+
+layout-suite.log
+00:00 +293: All tests passed!
+
+widgets-suite.log
+00:03 +999: All tests passed!
+
+engine-suite.log
+00:00 +105: All tests passed!
+
+framework-suite.log
+00:00 +55: All tests passed!
+
+natively-suite.log
+00:09 +110: All tests passed!
+
+tool-suite.log
+00:01 +34: All tests passed!
+
+native27-suite.log
+	 Executed 14 tests, with 0 failures (0 unexpected) in 2.948 (2.957) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 3.423 (3.431) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.009 (0.010) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.071 (0.077) seconds
+	 Executed 86 tests, with 1 test skipped and 0 failures (0 unexpected) in 4.559 (4.605) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 11.719 (11.728) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.007 (0.009) seconds
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 22.741 (22.826) seconds
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 22.741 (22.828) seconds
+** TEST SUCCEEDED **
+
+native264-suite.log
+	 Executed 14 tests, with 0 failures (0 unexpected) in 1.776 (1.781) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 3.558 (3.565) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.034 (0.036) seconds
+	 Executed 86 tests, with 1 test skipped and 0 failures (0 unexpected) in 2.522 (2.550) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 11.646 (11.656) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.005 (0.008) seconds
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 19.551 (19.609) seconds
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 19.551 (19.614) seconds
+** TEST SUCCEEDED **
+
+after27-driver.log
+RETURN_DRIVER run=0 mixed=true
+STATUS_TOP settled_first=(20.0, 208.0, 400.0, 35.0) stable_seconds=1.2
+RETURN_DRIVER run=1 mixed=true
+STATUS_TOP settled_first=(20.0, 208.0, 400.0, 35.0) stable_seconds=1.2
+RETURN_DRIVER run=2 mixed=false
+STATUS_TOP settled_first=(20.0, 208.0, 400.0, 35.0) stable_seconds=1.2
+RETURN_DRIVER run=3 mixed=false
+STATUS_TOP settled_first=(20.0, 208.0, 400.0, 35.0) stable_seconds=1.2
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.131 (27.134) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.131 (27.135) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.131 (27.135) seconds
+** TEST SUCCEEDED **
+
+after264-driver.log
+RETURN_DRIVER run=0 mixed=true
+STATUS_TOP settled_first=(20.0, 208.0, 400.0, 31.0) stable_seconds=1.2
+RETURN_DRIVER run=1 mixed=true
+STATUS_TOP settled_first=(20.0, 208.0, 400.0, 31.0) stable_seconds=1.2
+RETURN_DRIVER run=2 mixed=false
+STATUS_TOP settled_first=(20.0, 208.0, 400.0, 31.0) stable_seconds=1.2
+RETURN_DRIVER run=3 mixed=false
+STATUS_TOP settled_first=(20.0, 208.0, 400.0, 31.0) stable_seconds=1.2
+	 Executed 1 test, with 0 failures (0 unexpected) in 32.125 (32.126) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 32.125 (32.127) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 32.125 (32.128) seconds
+** TEST SUCCEEDED **
+
+interruption264-driver.log
+RETURN_INTERRUPTION visible=["Item 767", "Item 768", "Item 769", "Item 770", "Item 771", "Item 772", "Item 773", "Item 774", "Item 775", "Item 776"] first=(20.0, 19.0, 400.0, 31.0)
+RETURN_INTERRUPTION ordinary-finger-scrolling=pass
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.015 (12.016) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.015 (12.017) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.015 (12.018) seconds
+** TEST SUCCEEDED **
+
+interruption27-retry-driver.log
+RETURN_INTERRUPTION visible=["Item 571", "Item 572", "Item 573", "Item 574", "Item 575", "Item 576", "Item 577", "Item 578", "Item 579", "Item 580"] first=(20.0, -12.0, 400.0, 35.0)
+RETURN_INTERRUPTION ordinary-finger-scrolling=pass
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.621 (19.625) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.621 (19.627) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.621 (19.628) seconds
+** TEST SUCCEEDED **

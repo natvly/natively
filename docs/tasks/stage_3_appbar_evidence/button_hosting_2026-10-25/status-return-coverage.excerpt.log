@@ -1,0 +1,11 @@
+# Excerpt: first and last post-preparation coverage records per runtime; all-sample counts in status-return-coverage.json.
+after27
+RETURN_COVERAGE t=385336.9846915001 offset=5148352.666666667 start=5148236.666666667 end=5149164.666666667 result=0 ms=17.461500014178455 prepared=5148102.666666667:5148602.666666667 attached=15 visible=11 missing=0.0 bounds=(0.0, 5148236.666666667, 440.0, 928.0)
+RETURN_COVERAGE t=385337.0108535001 offset=4338768.333333333 start=4338652.333333333 end=4339580.333333333 result=0 ms=11.350791668519378 prepared=4338518.333333333:4339018.333333333 attached=15 visible=11 missing=0.0 bounds=(0.0, 4338652.333333333, 440.0, 928.0)
+RETURN_COVERAGE t=385355.88417062507 offset=6.0 start=0.0 end=766.0 result=0 ms=0.5113750230520964 prepared=0.0:256.0 attached=11 visible=7 missing=0.0 bounds=(0.0, -162.0, 440.0, 928.0)
+RETURN_COVERAGE t=385355.9073428334 offset=5.333333333333343 start=0.0 end=765.3333333333334 result=0 ms=0.7365416968241334 prepared=0.0:255.33333333333334 attached=11 visible=7 missing=0.0 bounds=(0.0, -162.66666666666666, 440.0, 928.0)
+after264
+RETURN_COVERAGE t=385524.63475429174 offset=5119945.0 start=5119829.0 end=5120758.0 result=0 ms=17.056666663847864 prepared=5119695.0:5120195.0 attached=16 visible=11 missing=0.0 bounds=(0.0, 5119829.0, 440.0, 929.0)
+RETURN_COVERAGE t=385524.6570885834 offset=4315239.0 start=4315123.0 end=4316052.0 result=0 ms=10.189708380494267 prepared=4314989.0:4315489.0 attached=16 visible=11 missing=0.0 bounds=(0.0, 4315123.0, 440.0, 929.0)
+RETURN_COVERAGE t=385547.5928392501 offset=6.0 start=0.0 end=767.0 result=0 ms=1.1254583369009197 prepared=0.0:256.0 attached=11 visible=7 missing=0.0 bounds=(0.0, -162.0, 440.0, 929.0)
+RETURN_COVERAGE t=385547.60101916676 offset=5.333333333333343 start=0.0 end=766.3333333333334 result=0 ms=0.6964583299122751 prepared=0.0:255.33333333333334 attached=11 visible=7 missing=0.0 bounds=(0.0, -162.66666666666666, 440.0, 929.0)

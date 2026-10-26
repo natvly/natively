@@ -3040,3 +3040,33 @@ is not admitted. No production behavior changed in this follow-up.
 Unrelated geometry/Scaffold/AppBar/example changes preserved. The separate next
 task is owner-approved physical-device clamp-lag measurement, without silently
 broadening synchronous preparation. Phase 15 stays open; no staging or commit.
+
+
+### Status-bar return layout-boundary correction — 2026-10-26
+
+Follow-up resolves the earlier unproven invalidation origin: row/viewport work
+propagated through loose cross-axis constraints to the tight 440 × 956 body
+Column, although children cannot affect viewport size. The lazy viewport now
+uses the existing relayout boundary on that constraint-sizing fact. Genuine
+ancestor size changes still refuse scoped preparation. No native scrolling,
+ABI, engine admission or ownership change; no broader synchronous scope.
+
+[Evidence and exact source inventory](stage_3_appbar_evidence/button_hosting_2026-10-25/status-return-layout-boundary.md):
+fail-before/pass-after regression; layout 293, widgets 999, engine 105, framework
+55, natively 110, tool 34 passed. Both full iOS native suites: 158 tests, one
+skipped, zero failures each. Four deep returns per runtime pass; post-preparation
+coverage samples 384/384 (27.0) and 383/383 (26.4) complete with no uncovered
+vertical interval. Zero complete blank-body candidates detected in the recorded
+runs; partial-row/display-refresh coverage and release costs are not established.
+Real-touch interruption and ordinary finger scrolling pass on both runtimes.
+Six existing analysis infos, no errors/warnings. These results came from the
+combined diagnostic checkout. The isolated scoped snapshot subsequently passed
+434 layout/visible-range/engine/tool tests and layout/widgets analysis with no
+issues; no excluded toolbar/native/ABI change is required.
+
+Temporary diagnostics/fixtures restored; owner example and unrelated work
+preserved. No agent-operated physical-device run occurred during diagnostics or
+packaging. Historical introducing commit unproven. The owner subsequently verified status-bar
+scroll-to-top on their physical iPhone in profile mode (2026-10-26). This is owner
+interaction testing, not an instrumented release-performance measurement.
+Toolbar visual acceptance and Phase 15 remain open.

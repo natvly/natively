@@ -64,6 +64,11 @@ class LazyScrollLayoutNode extends MultiChildLayoutNode {
     _contentSize = value;
   }
 
+  // The viewport fills the finite constraints (or their minimum on an
+  // unbounded axis). Row measurements change content geometry, never its size.
+  @override
+  bool get sizedByConstraints => true;
+
   @override
   void performLayout() {
     final c = constraints!;

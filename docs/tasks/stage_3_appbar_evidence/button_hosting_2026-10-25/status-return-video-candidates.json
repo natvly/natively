@@ -1,0 +1,16 @@
+{
+  "after27": {
+    "frames": 761,
+    "firstColoredFrame": 21,
+    "whiteInteriorCandidateFrames": 0,
+    "spans": [],
+    "method": "original decoded frames; interior crop x100 y650 w1100 h1800 scaled to110x180; >=99.5% pixels with everyRGB>245; exclude startup before first colored body"
+  },
+  "after264": {
+    "frames": 1114,
+    "firstColoredFrame": 21,
+    "whiteInteriorCandidateFrames": 0,
+    "spans": [],
+    "method": "original decoded frames; interior crop x100 y650 w1100 h1800 scaled to110x180; >=99.5% pixels with everyRGB>245; exclude startup before first colored body"
+  }
+}

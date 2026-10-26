@@ -313,3 +313,26 @@ Release acceptance, overlapping-flick attribution and the matched production
 release comparator are deferred by the owner's simulator-only instruction.
 General synchronous touch preparation remains unapproved; no frame-budget or
 Phase 15 completion claim is made.
+
+
+## Layout-boundary correction — 2026-10-26
+
+The approved status-bar-only scope is unchanged. A lazy viewport whose size is
+determined only by incoming constraints now forms its own relayout boundary
+even with loose cross-axis constraints. Row adoption, measurement and scroll
+virtualisation therefore do not unnecessarily invalidate a surrounding Column.
+Actual ancestor constraint changes still escape the viewport scope; no admission
+check is bypassed, and busy/failure/reentrancy policies remain unchanged.
+
+[Cause, regression and simulator evidence](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/status-return-layout-boundary.md)
+records the fail-before/pass-after case and four deep returns per runtime on
+iOS 26.4 and 27.0. Every sampled post-preparation viewport was covered, including
+behind translucent chrome; zero complete blank-body candidates were detected in
+the recorded runs. This is bounded debug correctness evidence, not universal
+absence of blanks or release frame-budget acceptance. General synchronous
+preparation remains unapproved; no new state, ABI or ownership change is added.
+
+Owner verification (2026-10-26): the owner tested the correction on their physical
+iPhone in profile mode and reports scroll-to-top working correctly. This is not
+an instrumented release-performance measurement and does not expand the approved
+synchronous-preparation scope.

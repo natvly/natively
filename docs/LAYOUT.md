@@ -400,6 +400,13 @@ A layout node is marked dirty when an input affecting its geometry changes.
 
 Dirty layout propagates only as far as required.
 
+A node whose own size depends only on its incoming constraints may declare
+`sizedByConstraints` (constant for the node's lifetime). It is a relayout
+boundary even under loose constraints: content changes cannot change the size
+used by its parent. The lazy viewport has this property; its rows affect content
+extent, not viewport size. Parent constraint changes still lay out that boundary
+with the new constraints and must not be admitted as viewport-only work.
+
 Changing a colour must not trigger layout.
 
 Changing text may trigger intrinsic remeasurement and ancestor relayout.

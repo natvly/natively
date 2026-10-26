@@ -1,0 +1,83 @@
+--- a/tool/ios_navigation_control/AppDelegate.swift
++++ b/tool/ios_navigation_control/AppDelegate.swift
+@@ -70,6 +70,10 @@
+         if ProcessInfo.processInfo.arguments.contains("-managed-appbar-reference") {
+             let reference = ManagedAppBarReferenceController()
+             pendingRoot = UINavigationController(rootViewController: reference)
++            return true
++        }
++        if #available(iOS 26.0, *), ProcessInfo.processInfo.arguments.contains("-presentation-dimming-reference") {
++            pendingRoot = UINavigationController(rootViewController: DimmingReferenceController())
+             return true
+         }
+         let captureReference = ProcessInfo.processInfo.arguments.contains("-capture-interactive-reference")
+@@ -307,3 +311,69 @@
+         app.afterWindow = nil
+     }
+ }
++
++@available(iOS 26.0, *)
++private final class DimmingReferenceController: UIViewController {
++    @objc private func noop() {}
++    override func viewDidLoad() {
++        super.viewDidLoad()
++        title = "FG"
++        view.backgroundColor = .systemBackground
++        let green = UIColor(red: 0, green: 175.0/255, blue: 90.0/255, alpha: 1)
++        func item(_ title: String, original: Bool) -> UIBarButtonItem {
++            var config = UIButton.Configuration.plain()
++            config.title = title
++            config.baseForegroundColor = .white
++            config.image = UIImage(systemName: "plus", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18))
++            if original { config.image = config.image?.withTintColor(.white, renderingMode: .alwaysOriginal) }
++            else {
++                config.image = config.image?.withTintColor(.white, renderingMode: .alwaysOriginal)
++                config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
++                    var outgoing = incoming
++                    outgoing.uiKit.foregroundColor = UIColor(red: 0.6, green: 0.2, blue: 0.6, alpha: 1)
++                    return outgoing
++                }
++            }
++            if !original {
++                config.image = config.image?.withTintColor(UIColor(red: 0.6, green: 0.2, blue: 0.6, alpha: 1), renderingMode: .alwaysOriginal)
++            }
++            if title == "Attr" {
++                config.attributedTitle = AttributedString(NSAttributedString(string: title, attributes: [.foregroundColor: UIColor(red: 0.6, green: 0.2, blue: 0.6, alpha: 1)]))
++            }
++            config.imagePadding = 4
++            let button = UIButton(configuration: config)
++            button.sizeToFit()
++            let item = UIBarButtonItem(customView: button)
++            item.style = .prominent
++            item.tintColor = green
++            item.sharesBackground = false
++            return item
++        }
++        let house = UIBarButtonItem(image: UIImage(systemName: "house"), style: .plain, target: self, action: #selector(noop))
++        house.style = .prominent
++        let leadingGroup = UIBarButtonItemGroup(barButtonItems: [house], representativeItem: nil)
++        leadingGroup.menuRepresentation = UIAction(title: "House") { _ in }
++        navigationItem.leadingItemGroups = [leadingGroup]
++        navigationItem.rightBarButtonItems = [UIBarButtonItem(image: UIImage(systemName: "plus"), primaryAction: UIAction(title: "Native reference") { _ in }), item("Add", original: false), item("Attr", original: false)]
++        navigationItem.rightBarButtonItems?.first?.style = .prominent
++        navigationItem.rightBarButtonItems?.first?.tintColor = nil
++        navigationItem.rightBarButtonItems?.first?.sharesBackground = false
++        let open = UIButton(type: .system)
++        open.setTitle("Open sheet", for: .normal)
++        open.frame = CGRect(x: 100, y: 250, width: 200, height: 50)
++        open.addAction(UIAction { [weak self] _ in
++            let sheetRoot = UIViewController()
++            let sheet = UINavigationController(rootViewController: sheetRoot)
++            sheet.view.backgroundColor = .systemBackground
++            sheet.modalPresentationStyle = .pageSheet
++            sheet.sheetPresentationController?.detents = [.medium()]
++            let close = UIButton(type: .system)
++            close.setTitle("Dismiss sheet", for: .normal)
++            close.frame = CGRect(x: 100, y: 100, width: 200, height: 50)
++            close.addAction(UIAction { _ in sheet.dismiss(animated: true) }, for: .touchUpInside)
++            sheetRoot.view.addSubview(close)
++            self?.present(sheet, animated: true)
++        }, for: .touchUpInside)
++        view.addSubview(open)
++    }
++}

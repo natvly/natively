@@ -1,0 +1,27 @@
+import subprocess,sys,pathlib,re,threading,time
+udid,tag,test_method=sys.argv[1:]
+root=pathlib.Path('/tmp/natively-presentation-dimming')
+out=root/tag;out.mkdir(exist_ok=True)
+subprocess.run(['xcrun','simctl','ui',udid,'appearance','light'],check=True)
+threads=[]
+def shot(name,delay=0):
+ def capture():
+  time.sleep(delay)
+  subprocess.run(['xcrun','simctl','io',udid,'screenshot',str(out/(name+'.png'))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+ t=threading.Thread(target=capture);t.start();threads.append(t)
+cmd=['xcodebuild','test','-project','Control.xcodeproj','-scheme','Control','-destination','platform=iOS Simulator,id='+udid,'-derivedDataPath',str(root/('control-'+tag)),'-parallel-testing-enabled','NO','-only-testing:ControlTests/ControlTests/'+test_method]
+with (out/'full.log').open('w') as log:
+ p=subprocess.Popen(cmd,cwd='/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control',stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
+ for line in p.stdout:
+  log.write(line);log.flush()
+  if 'FG_' in line or 'error:' in line or '** TEST' in line: print(line,end='',flush=True)
+  m=re.search(r'FG_THEME (light|dark)',line)
+  if m: subprocess.run(['xcrun','simctl','ui',udid,'appearance',m[1]],check=True)
+  m=re.search(r'FG_CAPTURE (\S+)',line)
+  if m: shot(m[1])
+  m=re.search(r'FG_PRESS (\S+)',line)
+  if m: shot(m[1]+'-pressed',1.2)
+ code=p.wait()
+for t in threads:t.join()
+print('EXIT',code,flush=True)
+sys.exit(code)

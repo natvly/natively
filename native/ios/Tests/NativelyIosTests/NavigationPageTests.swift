@@ -41,6 +41,12 @@ final class NavigationPageTests: XCTestCase {
                 "buttonBrightness": .intValue(1), "buttonPaddingMode": .intValue(0),
                 "buttonHostedMinWidth": .doubleValue(44), "buttonHostedMinHeight": .doubleValue(44)]
             for edge in ["Left", "Top", "Right", "Bottom"] { result["buttonPadding" + edge] = .doubleValue(0) }
+            if variant == 4 {
+                result.merge([
+                    "buttonIOSAppearance": .intValue(1), "buttonIOSNativeStyle": .boolValue(true),
+                    "buttonIOSBarProminent": .boolValue(true), "buttonIOSBarSharesBackground": .boolValue(false)
+                ], uniquingKeysWith: { _, new in new })
+            }
             if variant == 0 { result["buttonHostedGeneric"] = .boolValue(true) }
             if variant >= 2 {
                 result.merge(["buttonIconTag": .intValue(3), "buttonIconSelector": .stringValue(""),
@@ -87,6 +93,65 @@ final class NavigationPageTests: XCTestCase {
             XCTAssertNil(host.nativeItem(UInt64(id))?.target, "The custom control owns visible activation")
             return button
         }
+        // Dart's contextual filled default transports semantic bar prominence.
+        // Explicit button appearances keep their independently requested factory.
+        let filledItem = try XCTUnwrap(host.nativeItem(16))
+        let filledControl = originals[4]
+        for leading in [false, true] {
+            XCTAssertEqual(apply(batch([
+                barProperty(11, "appBarLeadingId", .intValue(leading ? 16 : 12))
+            ]), host), .ok)
+            let cases: [(Int64, Bool, Bool)] = [
+                (1, true, false), (1, false, false), (9, false, false),
+                (10, false, true), (11, false, false), (12, false, true),
+                (1, true, false)
+            ]
+            for (appearance, prominent, controlOwnsBackground) in cases {
+                XCTAssertEqual(apply(batch([
+                    barProperty(16, "buttonIOSAppearance", .intValue(appearance)),
+                    barProperty(16, "buttonIOSNativeStyle", .boolValue(true)),
+                    barProperty(16, "buttonIOSBarProminent", prominent ? .boolValue(true) : .nullValue),
+                    barProperty(16, "buttonIOSBarSharesBackground", prominent ? .boolValue(false) : .nullValue)
+                ]), host), .ok)
+                XCTAssertEqual(filledItem.hidesSharedBackground, controlOwnsBackground)
+                XCTAssertEqual(filledItem.style, prominent ? .prominent : .plain)
+                if prominent {
+                    XCTAssertNil(filledControl.configuration?.baseBackgroundColor,
+                        "The bar, not the content button, supplies filled toolbar appearance")
+                }
+                let groups = leading ? bar.leadingItemGroups : bar.trailingItemGroups
+                let group = try XCTUnwrap(groups.first { $0.barButtonItems.contains(filledItem) })
+                if prominent || controlOwnsBackground { XCTAssertEqual(group.barButtonItems.count, 1) }
+                XCTAssertTrue(host.nativeItem(16) === filledItem)
+                XCTAssertTrue(filledItem.customView === filledControl)
+                XCTAssertTrue(filledControl.isEnabled)
+                XCTAssertNotNil(group.menuRepresentation)
+            }
+            for profile: Int64 in [1, 3, 4, 2] {
+                let prominent = profile == 2
+                XCTAssertEqual(apply(batch([
+                    barProperty(16, "buttonStyle", .intValue(profile)),
+                    barProperty(16, "buttonIOSAppearance", prominent ? .intValue(1) : .nullValue),
+                    barProperty(16, "buttonIOSNativeStyle", prominent ? .boolValue(true) : .nullValue),
+                    barProperty(16, "buttonIOSBarProminent", prominent ? .boolValue(true) : .nullValue),
+                    barProperty(16, "buttonIOSBarSharesBackground", prominent ? .boolValue(false) : .nullValue)
+                ]), host), .ok)
+                XCTAssertFalse(filledItem.hidesSharedBackground)
+                XCTAssertEqual(filledItem.style, prominent ? .prominent : .plain)
+                XCTAssertTrue(host.nativeItem(16) === filledItem)
+                XCTAssertTrue(filledItem.customView === filledControl)
+            }
+        }
+        // Subsequent cases independently exercise explicitly requested bar styles.
+        XCTAssertEqual(apply(batch([
+            barProperty(16, "buttonIOSAppearance", .intValue(1)),
+            barProperty(16, "buttonIOSNativeStyle", .boolValue(true)),
+            barProperty(16, "buttonIOSBarProminent", .boolValue(true)),
+            barProperty(16, "buttonIOSBarSharesBackground", .boolValue(false))
+        ]), host), .ok)
+        XCTAssertEqual(apply(batch([
+            barProperty(11, "appBarLeadingId", .intValue(12))
+        ]), host), .ok)
         let originalConfigurations = originals.map(\.configuration)
         // Independent native configuration is the oracle for default toolbar tint.
         let textImage = originals[2]
@@ -120,6 +185,111 @@ final class NavigationPageTests: XCTestCase {
         for key in standaloneValues.keys.filter({ $0.hasPrefix("buttonHosted") }) { standaloneValues.removeValue(forKey: key) }
         let standalone = try NativelyMeasurementHost.buttonConfiguration(standaloneValues)
         XCTAssertNil(standalone.foreground, "Standalone defaults must not acquire a toolbar foreground")
+        // Exercise actual image-view ink, not only baseForegroundColor: UIKit
+        // can independently resolve a template image against the toolbar tint.
+        func assertRenderedSymbol(_ button: UIButton, color: UIColor) throws {
+            button.layoutIfNeeded()
+            let imageView = try XCTUnwrap(button.imageView)
+            XCTAssertGreaterThan(imageView.bounds.width, 0)
+            XCTAssertGreaterThan(imageView.bounds.height, 0)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(bounds: imageView.bounds, format: format).image { context in
+                imageView.layer.render(in: context.cgContext)
+            }
+            let cg = try XCTUnwrap(image.cgImage)
+            var pixels = [UInt8](repeating: 0, count: cg.width * cg.height * 4)
+            let context = try XCTUnwrap(CGContext(data: &pixels, width: cg.width, height: cg.height,
+                bitsPerComponent: 8, bytesPerRow: cg.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+            var er: CGFloat = 0, eg: CGFloat = 0, eb: CGFloat = 0, ea: CGFloat = 0
+            XCTAssertTrue(color.resolvedColor(with: button.traitCollection).getRed(&er, green: &eg, blue: &eb, alpha: &ea))
+            var ink = 0
+            var greatestError: CGFloat = 0
+            for i in stride(from: 0, to: pixels.count, by: 4) where pixels[i + 3] > 128 {
+                let alpha = CGFloat(pixels[i + 3])
+                greatestError = max(greatestError, abs(CGFloat(pixels[i]) / alpha - er),
+                    abs(CGFloat(pixels[i + 1]) / alpha - eg), abs(CGFloat(pixels[i + 2]) / alpha - eb))
+                ink += 1
+            }
+            XCTAssertGreaterThan(ink, 0, "The image must actually draw")
+            XCTAssertLessThanOrEqual(greatestError, 0.03, "Rendered symbol must use its resolved foreground")
+        }
+        // Identical mounted control, both slots, light -> dark -> light. Explicit
+        // title-only colour must not become an implicit shared image override.
+        for leading in [true, false] {
+            XCTAssertEqual(apply(batch([barProperty(11, "appBarLeadingId", .intValue(leading ? 14 : 12))]), host), .ok)
+            for (symbol, title) in [(nil, nil), (UInt32(0xffff3300), UInt32(0xff33ccff)),
+                                    (UInt32(0xff993399), UInt32(0xff993399)), (nil, UInt32(0xff33ccff)), (nil, nil)] {
+                for brightness: Int64 in [1, 0, 1] {
+                    XCTAssertEqual(apply(batch([
+                        barProperty(14, "buttonIOSBarProminent", .boolValue(true)),
+                        barProperty(14, "buttonBackground", .colorValue(0xff00af5a)),
+                        barProperty(14, "buttonBrightness", .intValue(brightness)),
+                        barProperty(14, "buttonResolvedForeground", .boolValue(title != nil)),
+                        barProperty(14, "textColor", title.map { .colorValue($0) } ?? .nullValue),
+                        barProperty(14, "buttonIconColor", symbol.map { .colorValue($0) } ?? .nullValue)
+                    ]), host), .ok)
+                    XCTAssertTrue(host.nativeItem(14)?.customView === textImage)
+                    for enabled in [true, false, true] {
+                        textImage.isEnabled = enabled
+                        for pressed in [false, true, false] {
+                            textImage.isHighlighted = pressed
+                            textImage.updateConfiguration()
+                            textImage.layoutIfNeeded()
+                            func uiColor(_ value: UInt32?) -> UIColor {
+                                guard let value else { return .white }
+                                return UIColor(red: CGFloat((value >> 16) & 255) / 255,
+                                    green: CGFloat((value >> 8) & 255) / 255, blue: CGFloat(value & 255) / 255, alpha: 1)
+                            }
+                            try assertRenderedSymbol(textImage, color: uiColor(symbol))
+                            let actual = try XCTUnwrap(textImage.titleLabel?.textColor).resolvedColor(with: textImage.traitCollection)
+                            var ar: CGFloat = 0, ag: CGFloat = 0, ab: CGFloat = 0, aa: CGFloat = 0
+                            var er: CGFloat = 0, eg: CGFloat = 0, eb: CGFloat = 0, ea: CGFloat = 0
+                            XCTAssertTrue(actual.getRed(&ar, green: &ag, blue: &ab, alpha: &aa))
+                            // UIKit owns the disabled-title transformation; it is not
+                            // the requested active foreground. Check active ink against
+                            // independent requested colours, and keep disabled content
+                            // present without replacing UIKit's state palette.
+                            if enabled {
+                                let expected = uiColor(title).resolvedColor(with: textImage.traitCollection)
+                                XCTAssertTrue(expected.getRed(&er, green: &eg, blue: &eb, alpha: &ea))
+                                XCTAssertEqual(ar, er, accuracy: 0.03)
+                                XCTAssertEqual(ag, eg, accuracy: 0.03)
+                                XCTAssertEqual(ab, eb, accuracy: 0.03)
+                            }
+                            XCTAssertGreaterThan(aa, 0)
+                            // UIKit's bar supplies presentation dimming to both
+                            // content views. The configured title must retain the
+                            // same requested input as its independent image; the
+                            // native bar then applies its presentation treatment.
+                            textImage.tintAdjustmentMode = .dimmed
+                            textImage.setNeedsUpdateConfiguration()
+                            textImage.updateConfiguration()
+                            textImage.layoutIfNeeded()
+                            let attributes = try XCTUnwrap(textImage.titleLabel?.attributedText)
+                            let drawn = try XCTUnwrap(attributes.attribute(.foregroundColor, at: 0,
+                                effectiveRange: nil) as? UIColor).resolvedColor(with: textImage.traitCollection)
+                            let expectedTitle = uiColor(title).resolvedColor(with: textImage.traitCollection)
+                            XCTAssertEqual(drawn, expectedTitle,
+                                "Presentation must not replace the title foreground independently of the symbol")
+                            textImage.tintAdjustmentMode = .automatic
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(apply(batch([
+            barProperty(11, "appBarLeadingId", .intValue(12)),
+            barProperty(14, "buttonIOSBarProminent", .nullValue),
+            barProperty(14, "buttonBackground", .nullValue),
+            barProperty(14, "textColor", .nullValue),
+            barProperty(14, "buttonIconColor", .nullValue),
+            barProperty(14, "buttonResolvedForeground", .boolValue(false)),
+            barProperty(14, "buttonBrightness", .intValue(1))
+        ]), host), .ok)
+        try assertAdaptivePressForeground(textImage)
         let green = UIColor(red: 0, green: 175.0 / 255, blue: 90.0 / 255, alpha: 1)
         // All seven constructor profiles use the same
         // configured-content contract. Compare against an independent plain
@@ -186,22 +356,22 @@ final class NavigationPageTests: XCTestCase {
                 XCTAssertFalse(control.isEnabled)
                 XCTAssertEqual(apply(batch([
                     barProperty(id, "enabled", .boolValue(true)),
-                    barProperty(id, "buttonIOSNativeStyle", .nullValue),
-                    barProperty(id, "buttonIOSBarProminent", .nullValue),
-                    barProperty(id, "buttonIOSAppearance", .nullValue),
+                    barProperty(id, "buttonIOSNativeStyle", id == 16 ? .boolValue(true) : .nullValue),
+                    barProperty(id, "buttonIOSBarProminent", id == 16 ? .boolValue(true) : .nullValue),
+                    barProperty(id, "buttonIOSAppearance", id == 16 ? .intValue(1) : .nullValue),
                     barProperty(id, "buttonBackground", .nullValue),
                     barProperty(id, "textColor", .nullValue),
                     barProperty(id, "buttonResolvedForeground", .boolValue(false)),
                     barProperty(id, "textDirection", .intValue(1)),
-                    barProperty(id, "buttonIOSBarSharesBackground", .nullValue)
+                    barProperty(id, "buttonIOSBarSharesBackground", id == 16 ? .boolValue(false) : .nullValue)
                 ]), host), .ok)
                 XCTAssertTrue(host.nativeItem(id)?.customView === control)
-                XCTAssertEqual(host.nativeItem(id)!.style, .plain)
+                XCTAssertEqual(host.nativeItem(id)!.style, id == 16 ? .prominent : .plain)
                 let original = originalConfigurations[Int(id - 12)]
                 XCTAssertEqual(control.configuration?.baseForegroundColor, original?.baseForegroundColor)
                 XCTAssertEqual(control.configuration?.baseBackgroundColor, original?.baseBackgroundColor)
                 XCTAssertFalse(host.nativeItem(id)!.hidesSharedBackground,
-                    "Clearing prominence restores the ordinary toolbar background")
+                    "Clearing explicit styling restores the contextual toolbar defaults")
             }
         }
         XCTAssertEqual(apply(batch([
@@ -216,6 +386,16 @@ final class NavigationPageTests: XCTestCase {
         ]), host), .ok)
         XCTAssertEqual(textImage.configuration?.baseBackgroundColor, green)
         XCTAssertEqual(textImage.configuration?.baseForegroundColor, UIColor(red: 0.6, green: 0.6, blue: 0.6, alpha: 1))
+        try assertRenderedSymbol(textImage, color: UIColor(red: 0.6, green: 0.6, blue: 0.6, alpha: 1))
+        textImage.tintAdjustmentMode = .dimmed
+        textImage.setNeedsUpdateConfiguration()
+        textImage.updateConfiguration()
+        textImage.layoutIfNeeded()
+        let disabledTitle = try XCTUnwrap(textImage.titleLabel?.attributedText)
+        XCTAssertEqual(disabledTitle.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor,
+            UIColor(red: 0.6, green: 0.6, blue: 0.6, alpha: 1),
+            "An explicit disabled foreground remains shared by the image and title during presentation")
+        textImage.tintAdjustmentMode = .automatic
         XCTAssertTrue(host.nativeItem(14)!.hidesSharedBackground)
         XCTAssertEqual(bar.trailingItemGroups.first { $0.barButtonItems.contains(host.nativeItem(14)!) }?.barButtonItems.count, 1,
             "Direct prominent configuration also isolates its background without explicit bar metadata")

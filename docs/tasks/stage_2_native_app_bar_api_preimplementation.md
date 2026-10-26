@@ -3371,3 +3371,134 @@ packaging. Historical introducing commit unproven. The owner subsequently verifi
 scroll-to-top on their physical iPhone in profile mode (2026-10-26). This is owner
 interaction testing, not an instrumented release-performance measurement.
 Toolbar visual acceptance and Phase 15 remain open.
+
+### Default filled-button background completion — 2026-10-26
+
+**Superseded:** the owner rejected the retained standalone capsule. This checkpoint
+records the prior implementation, not accepted default toolbar presentation. The
+contextual correction below replaces its filled-default mapping.
+
+The existing shared-background suppression missed `IconButton.filled`'s implicit
+prominent-glass factory. Native construction and the shared leading/actions
+projection now use the same effective appearance after constructor defaults and
+explicit overrides. Semantic bar prominence retains its bar-owned background;
+plain overrides restore shared hosting and clearing restores the filled default.
+No new state, public API, ABI, Android or scrolling change.
+
+[Focused evidence and reproducible disposable sources](stage_3_appbar_evidence/button_hosting_2026-10-25/filled-background-followup.md):
+the expanded regression failed 10 assertions before the correction. Both full
+native suites passed: 158 tests, one existing skip, zero failures on each of iOS
+27.0 and 26.4. One focused real-input flow passed per runtime, covering both slots,
+style clearing, disabled/re-enabled state, callback updates and RTL. Resting and
+held captures show a single configured prominent surface, ordinary shared hosting
+after a plain override, and retained green bar-owned semantic prominence. The 34
+tool tests passed. Native identity and menu regressions passed; no fresh crowded
+overflow interaction, dark-mode or physical-device measurement is claimed.
+
+Disposable fixture removed and driver restored byte for byte; owner example and
+unrelated work preserved. No staging, commit or push. Phase 15 and owner visual
+acceptance remain open.
+
+
+### Contextual filled toolbar mapping — 2026-10-26
+
+**Superseded for simple default selection/geometry:** the subsequent consistency
+checkpoint corrects the still-divergent implicit configured-control selection.
+Prior observations are retained; they do not establish equivalent default sizing.
+
+Owner-requested correction supersedes the preceding standalone-capsule result.
+Default `IconButton.filled` in either AppBar slot now uses content-only configured
+content and the existing prominent UIBarButtonItem surface. Explicit button/bar
+appearances win; clearing restores this toolbar default. Colors, configured
+identity, callbacks and menu representation keep their existing paths. Other
+constructor defaults, standalone buttons and Android output are unchanged.
+No new native mechanism, public API, ABI, scrolling or interaction state.
+
+[Focused report, reproducible sources and captures](stage_3_appbar_evidence/button_hosting_2026-10-25/filled-toolbar-default-followup.md):
+widgets 1,001, natively 110 and root tool 34 tests passed; changed-package analysis
+is clean. Focused native hosting regression passed on each runtime. Four real-input
+runs passed (one light and one dark on each of iOS 26.4 and 27.0), covering both
+slots, expanded/collapsed bars, held states, plain overrides/clearing, green semantic
+fill, disabled/re-enabled state, current callbacks and RTL. Agent visually compared
+the captures with the retained native bar-prominence reference. Initial 26.4
+zero-test invocations were excluded and rerun with fresh test discovery.
+The previous full native suite evidence is reused, not claimed as a fresh run.
+No fresh crowded-overflow interaction or physical-device result is claimed.
+
+Disposable fixture removed and ControlTests restored byte for byte. Owner example,
+Xcode project and unrelated changes preserved. No staging, commit or push.
+Phase 15 and owner visual acceptance remain open.
+
+
+### Equivalent implicit/explicit filled toolbar hosting — 2026-10-26
+
+The contextual style is now resolved before representation selection. Simple
+icon-only `IconButton.filled` uses the existing system prominent UIBarButtonItem
+in both slots, whether prominence is implicit or explicit. Explicit fill is the
+only projected-property difference. Real sizing, style and secondary-interaction
+requests retain configured hosting; clearing them restores the system path on the
+same native node. No native production, standalone, Android, ABI or scrolling
+change was made in this follow-up.
+
+[Focused report and reproducible evidence](stage_3_appbar_evidence/button_hosting_2026-10-25/filled-hosting-consistency.md):
+the two direct slot comparisons failed before correction. Fresh results: widgets
+1,005, natively 110, tool 34, focused Dart file 143; analysis clean. Two focused
+native hosting/group tests passed per runtime. Four real-input flows passed
+(light/dark on each of iOS 27.0 and 26.4), with the exact house-symbol examples,
+expanded/collapsed bars, held states, clearing, current callbacks and disabled
+state. Both slots measured 36 × 36 point accessibility item frames in every phase;
+agent-inspected resting/held captures show circular toolbar surfaces, without the
+default capsule. These frames do not measure the complete painted glass or hit
+region. Previous full native-suite evidence is reused, not a fresh full run.
+No fresh crowded overflow, RTL, Android-native or physical-device run is claimed.
+
+Disposable fixture removed; ControlTests and Xcode project match their starting
+bytes. The owner example was not edited by this task; concurrent owner edits were
+preserved. Existing native changes remain intact. No staging, commit or push.
+Owner visual acceptance and Phase 15 remain open.
+
+### Prominent image-and-text foreground — 2026-10-26
+
+The configured prominent title already defaulted to white, but its template
+image inherited adaptive bar tint. The shared native resolver now supplies the
+missing image-color default independently, preserving explicit symbol, text-only
+and shared overrides. System icon-item hosting, prior filled selection, standalone
+defaults, Android and scrolling are unchanged.
+
+[Focused report, source patches and close-ups](stage_3_appbar_evidence/button_hosting_2026-10-25/prominent-foreground-followup.md):
+fresh full native suites on iOS 26.4 and 27.0 each passed 158 tests with 1 skip;
+final focused regressions passed on both after an extra disabled-state assertion.
+The focused Dart AppBar file passed 143 tests; root tool tests passed 34.
+Widget-package analysis is clean. Real-input flows on both runtimes
+kept one mounted route through default, independent/shared overrides and clearing,
+each light → dark → light, including held/released/disabled states and current
+callbacks in both slots. Agent-inspected captures show consistent white default
+symbol/text, adaptive plain controls and native press feedback. Explicit colors
+remain configurable; exact composited image/text RGB parity is not established.
+
+Disposable ControlTests restored byte-for-byte; separate fixture retained as a
+patch and removed. Concurrent owner example edits and the Xcode project were
+preserved. No physical-device operations, staging, commit or push. Owner visual acceptance and Phase 15 stay open.
+
+
+### Hosted presentation dimming — 2026-10-26
+
+The title's base foreground allowed UIButton to replace it with a tint-derived
+color while the image retained its separately resolved input. The existing hosted
+title transformer now carries that input explicitly, including state-palette
+updates. No sheet replay, interaction observer, hosting-selection, Android or
+scrolling change. Rich attributed content retains its own attributes.
+
+[Report and independent UIKit comparisons](stage_3_appbar_evidence/button_hosting_2026-10-25/presentation-dimming-followup.md):
+new dimmed-title regression fails before the correction; five focused native tests
+pass on each of iOS 26.4 and 27.0. Real-input flows pass on both, with both slots,
+default/independent/shared/cleared colors, same-mounted light → dark → light,
+pressed and disabled states, repeated sheets and current callbacks. Annotated
+captures show the anomalous default dark-green title corrected. Native inherited
+blue prominence dims grey on iOS 27.0 but not 26.4 in the exact reference; explicit
+fills and explicit-color composition differ legitimately. No universal identical
+image/text RGB or new full-suite claim.
+
+Disposable fixtures restored/removed; owner example, Xcode project and unrelated
+work preserved. No physical-device operation, staging, commit or push. Owner
+visual acceptance and Phase 15 stay open.

@@ -1,0 +1,22 @@
+--- a/examples/counter/lib/app_bar_button_hosting_acceptance.dart
++++ b/examples/counter/lib/app_bar_button_hosting_acceptance.dart
+@@ -56,7 +56,7 @@
+ }
+ 
+ class _ButtonsState extends State<_Buttons> {
+-  int variant = 0;
++  int variant = 4;
+   int generation = 0;
+   int leading = 0;
+   int action = 0;
+@@ -240,7 +240,9 @@
+         icon: image,
+       ),
+       4 => IconButton.filled(
+-        ios: barStyle,
++        ios: styled
++            ? const IOSButtonStyle(appearance: IOSButtonAppearance.plain)
++            : barStyle,
+         onPressed: onPressed,
+         tooltip: label,
+         icon: image,

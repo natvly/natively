@@ -1,0 +1,75 @@
+# Excerpt: assertion failures, suite summaries and FILLED_VISUAL/press observations only; build output omitted.
+
+## /tmp/natively-filled-regression.log
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:106: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertEqual failed: ("false") is not equal to ("true") - Filled in actions, override nil
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:110: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertEqual failed: ("7") is not equal to ("1")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:106: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertEqual failed: ("false") is not equal to ("true") - Filled in actions, override nil
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:110: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertEqual failed: ("7") is not equal to ("1")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:131: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertTrue failed
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:106: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertEqual failed: ("false") is not equal to ("true") - Filled in leading, override nil
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:106: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertEqual failed: ("false") is not equal to ("true") - Filled in leading, override nil
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:131: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertTrue failed
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:249: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertEqual failed: ("false") is not equal to ("true") - Clearing bar prominence restores each constructor's background ownership
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:249: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertEqual failed: ("false") is not equal to ("true") - Clearing bar prominence restores each constructor's background ownership
+
+## /tmp/natively-filled-suite27.log
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 23.178 (23.238) seconds
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 23.178 (23.239) seconds
+** TEST SUCCEEDED **
+
+## /tmp/natively-filled-suite264.log
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 25.354 (25.552) seconds
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 25.354 (25.553) seconds
+** TEST SUCCEEDED **
+
+## /tmp/natively-filled-input27.log
+FILLED_VISUAL phase=default-filled leading=(20.0, 66.66666666666667, 44.0, 34.66666666666666) actions=(320.0, 66.66666666666667, 44.0, 34.66666666666666)
+    t =     8.09s Press "Lead 0" Button for 1.5 seconds
+    t =    10.68s Press "Action 0" Button for 1.5 seconds
+FILLED_VISUAL phase=explicit-plain leading=(24.0, 66.66666666666667, 48.33333333333334, 34.66666666666666) actions=(314.66666666666663, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+    t =    15.31s Press "Lead 0" Button for 1.5 seconds
+    t =    17.81s Press "Action 0" Button for 1.5 seconds
+FILLED_VISUAL phase=cleared-to-filled leading=(20.0, 66.66666666666667, 44.0, 34.66666666666666) actions=(320.0, 66.66666666666667, 44.0, 34.66666666666666)
+    t =    22.35s Press "Lead 0" Button for 1.5 seconds
+    t =    24.95s Press "Action 0" Button for 1.5 seconds
+FILLED_VISUAL phase=shared leading=(24.0, 66.0, 36.0, 36.0) actions=(324.66666666666663, 66.0, 38.333333333333314, 36.0)
+    t =    29.53s Press "Lead 0" Button for 1.5 seconds
+    t =    32.01s Press "Action 0" Button for 1.5 seconds
+FILLED_VISUAL phase=standalone leading=(24.0, 66.0, 36.0, 36.0) actions=(324.0, 66.0, 36.0, 36.0)
+    t =    36.56s Press "Lead 0" Button for 1.5 seconds
+    t =    39.04s Press "Action 0" Button for 1.5 seconds
+FILLED_VISUAL phase=system-prominent leading=(24.0, 66.0, 36.0, 36.0) actions=(324.0, 66.0, 36.0, 36.0)
+    t =    43.56s Press "Lead 0" Button for 1.5 seconds
+    t =    46.05s Press "Action 0" Button for 1.5 seconds
+FILLED_VISUAL phase=cleared-bar leading=(20.0, 66.66666666666667, 44.0, 34.66666666666666) actions=(320.0, 66.66666666666667, 44.0, 34.66666666666666)
+    t =    50.59s Press "Lead 0" Button for 1.5 seconds
+    t =    53.17s Press "Action 0" Button for 1.5 seconds
+FILLED_VISUAL callbacks=once current-callback=pass disabled=pass rtl=pass
+Test Case '-[ControlTests.ControlTests testNativelyFilledBackgroundCompletion]' passed (63.635 seconds).
+** TEST SUCCEEDED **
+
+## /tmp/natively-filled-input264.log
+FILLED_VISUAL phase=default-filled leading=(24.0, 66.66666666666667, 36.0, 34.66666666666666) actions=(324.0, 66.66666666666667, 36.0, 34.66666666666666)
+    t =     6.41s Press "Lead 0" Button for 1.5 seconds
+    t =     9.02s Press "Action 0" Button for 1.5 seconds
+FILLED_VISUAL phase=explicit-plain leading=(24.000000000000004, 66.66666666666667, 48.33333333333334, 34.66666666666666) actions=(314.6666666666667, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+    t =    13.65s Press "Lead 0" Button for 1.5 seconds
+    t =    16.23s Press "Action 0" Button for 1.5 seconds
+FILLED_VISUAL phase=cleared-to-filled leading=(24.0, 66.66666666666667, 36.0, 34.66666666666666) actions=(324.0, 66.66666666666667, 36.0, 34.66666666666666)
+    t =    20.77s Press "Lead 0" Button for 1.5 seconds
+    t =    23.38s Press "Action 0" Button for 1.5 seconds
+FILLED_VISUAL phase=shared leading=(24.0, 66.0, 36.0, 36.0) actions=(324.6666666666667, 66.0, 38.333333333333314, 36.0)
+    t =    28.00s Press "Lead 0" Button for 1.5 seconds
+    t =    30.59s Press "Action 0" Button for 1.5 seconds
+FILLED_VISUAL phase=standalone leading=(24.0, 66.0, 36.0, 36.0) actions=(323.0, 66.0, 36.0, 36.0)
+    t =    35.09s Press "Lead 0" Button for 1.5 seconds
+    t =    37.68s Press "Action 0" Button for 1.5 seconds
+FILLED_VISUAL phase=system-prominent leading=(24.0, 66.0, 36.0, 36.0) actions=(323.0, 66.0, 36.0, 36.0)
+    t =    42.31s Press "Lead 0" Button for 1.5 seconds
+    t =    44.89s Press "Action 0" Button for 1.5 seconds
+FILLED_VISUAL phase=cleared-bar leading=(24.0, 66.66666666666667, 36.0, 34.66666666666666) actions=(324.0, 66.66666666666667, 36.0, 34.66666666666666)
+    t =    49.60s Press "Lead 0" Button for 1.5 seconds
+    t =    52.21s Press "Action 0" Button for 1.5 seconds
+FILLED_VISUAL callbacks=once current-callback=pass disabled=pass rtl=pass
+Test Case '-[ControlTests.ControlTests testNativelyFilledBackgroundCompletion]' passed (64.439 seconds).
+** TEST SUCCEEDED **

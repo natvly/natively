@@ -1,0 +1,42 @@
+    func testNativelyFilledBackgroundCompletion() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open hosted buttons"].waitForExistence(timeout: 30))
+        app.buttons["Open hosted buttons"].tap()
+        let bar = app.navigationBars["Buttons"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        var count = 0
+        for phase in ["default-filled", "explicit-plain", "cleared-to-filled", "shared", "standalone", "system-prominent", "cleared-bar"] {
+            if phase == "explicit-plain" || phase == "cleared-to-filled" {
+                app.buttons["Toggle style"].tap()
+            } else if ["shared", "standalone", "system-prominent", "cleared-bar"].contains(phase) {
+                app.buttons["Next bar appearance"].tap()
+            }
+            let leading = bar.buttons["Lead 0"]
+            let action = bar.buttons["Action 0"]
+            XCTAssertTrue(leading.isHittable && action.isHittable)
+            XCTAssertFalse(leading.frame.intersects(action.frame))
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "filled-" + phase
+            shot.lifetime = .keepAlways
+            add(shot)
+            print("FILLED_VISUAL phase=\(phase) leading=\(leading.frame) actions=\(action.frame)")
+            leading.press(forDuration: 1.5)
+            action.press(forDuration: 1.5)
+            count += 1
+            XCTAssertTrue(app.staticTexts["Counts \(count)/\(count)/0"].waitForExistence(timeout: 5))
+        }
+        app.buttons["Toggle enabled"].tap()
+        XCTAssertFalse(bar.buttons["Lead 0"].isEnabled)
+        XCTAssertFalse(bar.buttons["Action 0"].isEnabled)
+        app.buttons["Toggle enabled"].tap()
+        app.buttons["Update callback"].tap()
+        bar.buttons["Lead 1"].tap()
+        bar.buttons["Action 1"].tap()
+        XCTAssertTrue(app.staticTexts["Counts 9/9/0"].waitForExistence(timeout: 5))
+        app.buttons["Toggle RTL"].tap()
+        XCTAssertTrue(bar.buttons["Lead 1"].isHittable && bar.buttons["Action 1"].isHittable)
+        print("FILLED_VISUAL callbacks=once current-callback=pass disabled=pass rtl=pass")
+    }
+

@@ -1,0 +1,57 @@
+    // Disposable probe: paired default/explicit house-symbol toolbar items.
+    func testNativelyFilledHostingConsistency() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open comparison"].waitForExistence(timeout: 30))
+        app.buttons["Open comparison"].tap()
+        let bar = app.navigationBars["Houses"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        let scroll = app.scrollViews.firstMatch
+        var count = 0
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        for phase in 0...2 {
+            if phase > 0 { app.buttons["Next phase"].tap() }
+            for state in ["expanded", "collapsed"] {
+                if state == "collapsed" {
+                    scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)).press(forDuration: 0.05,
+                        thenDragTo: scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55)))
+                }
+                let lead = bar.buttons["Leading house"]
+                let action = bar.buttons["Action house"]
+                XCTAssertTrue(lead.isHittable && action.isHittable)
+                XCTAssertEqual(lead.frame.width, action.frame.width, accuracy: 0.01)
+                XCTAssertEqual(lead.frame.height, action.frame.height, accuracy: 0.01)
+                XCTAssertEqual(lead.frame.width, lead.frame.height, accuracy: 0.01, "Native circular default, not a capsule")
+                XCTAssertFalse(lead.frame.intersects(action.frame))
+                print("HOSTING phase=\(phase) state=\(state) bar=\(bar.frame) leading=\(lead.frame) action=\(action.frame)")
+                capture("hosting-\(phase)-\(state)")
+                for (slot, button) in [("leading", lead), ("action", action)] {
+                    print("HOSTING_HOLD phase=\(phase) state=\(state) slot=\(slot) epoch=\(Date().timeIntervalSince1970)")
+                    button.press(forDuration: 1.2)
+                }
+                count += 1
+                if state == "collapsed" {
+                    scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).press(forDuration: 0.05,
+                        thenDragTo: scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)))
+                }
+                XCTAssertTrue(app.staticTexts["Counts \(count)/\(count)"].waitForExistence(timeout: 5), "Exactly one callback per activation")
+            }
+        }
+        app.buttons["Toggle enabled"].tap()
+        XCTAssertFalse(bar.buttons["Leading house"].isEnabled)
+        XCTAssertFalse(bar.buttons["Action house"].isEnabled)
+        capture("hosting-disabled")
+        app.buttons["Toggle enabled"].tap()
+        app.buttons["Update callback"].tap()
+        bar.buttons["Leading house"].tap()
+        bar.buttons["Action house"].tap()
+        XCTAssertTrue(app.staticTexts["Counts 8/8"].waitForExistence(timeout: 5))
+        print("HOSTING callbacks=once current-callback=pass disabled=pass")
+    }
+

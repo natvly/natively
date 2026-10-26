@@ -396,15 +396,31 @@ class _TextButtonElement extends NativeControlElement implements FocusClient {
       (root.measurementContext?.platform != 1 ||
           (super.control as Button).ios == null);
 
+  // Constructor defaults are contextual; explicit button or bar appearances win.
+  // Resolve this before selecting a representation; style resolution must not
+  // depend on whether the requested features require a configured control.
+  IOSBarItemStyle? get _hostedBarStyle {
+    if (!hosted) return null;
+    if (button._iosBarItem case final explicit?) return explicit;
+    if (root.measurementContext?.platform == 1 &&
+        button is IconButton &&
+        (button as IconButton)._profile == 2 &&
+        button._iosStyle?.appearance == null) {
+      return const IOSBarItemStyle.prominent();
+    }
+    return null;
+  }
+
   bool get _hostedControl =>
       hosted &&
       (button is! IconButton ||
           (button as IconButton)._requiresHostedControl(
             useBarItemAppearance:
                 root.measurementContext?.platform == 1 &&
-                button._iosBarItem != null,
+                _hostedBarStyle != null,
           ) ||
           IconButtonTheme.of(this).style != null);
+
   WidgetStatesController get states =>
       button.statesController ??
       (_internalController ??= WidgetStatesController());
@@ -701,7 +717,7 @@ class _TextButtonElement extends NativeControlElement implements FocusClient {
       brightness,
       this,
     );
-    final barStyle = hosted ? button._iosBarItem : null;
+    final barStyle = _hostedBarStyle;
     if (_hostedControl && context.appBarButtonHostingVersion != 1) {
       throw UnsupportedError(
         'Configured AppBar.leading/actions buttons require AppBar button hosting ABI v1. Rebuild/update the native host.',
@@ -899,15 +915,16 @@ class _ButtonConfiguration {
     final iconButton = button is IconButton ? button : null;
     button._validatePlatformStyle();
     final iosStyle = context.platform == 1 ? button._iosStyle : null;
-    // Explicit bar appearances keep configured content. UIKit's bar
+    // Semantic bar appearances keep configured content. UIKit's bar
     // item owns the background and toolbar interaction, not a standalone glass
     // button nested inside it. Explicit button factories remain independent.
+    final barStyle = element._hostedBarStyle;
     final barAppearance =
         context.platform == 1 &&
         element.hosted &&
         element._hostedControl &&
-        button._iosBarItem != null;
-    final prominentControl = barAppearance && button._iosBarItem!._prominent;
+        barStyle != null;
+    final prominentControl = barAppearance && barStyle._prominent;
     final appearance = barAppearance
         ? IOSButtonAppearance.plain
         : iosStyle?.appearance;
@@ -923,7 +940,8 @@ class _ButtonConfiguration {
             : 'IOSButtonStyle.appearance ($appearance)',
       );
     }
-    if (iosStyle?._requiresNativeStyle == true && context.mappingVersion < 7) {
+    if ((barAppearance || iosStyle?._requiresNativeStyle == true) &&
+        context.mappingVersion < 7) {
       throw UnsupportedError(
         'Expanded IOSIconButtonStyle requires iOS measurement ABI v9; rebuild the native host.',
       );
@@ -1098,7 +1116,7 @@ class _ButtonConfiguration {
       throw ArgumentError('Invalid button style size bounds.');
     }
     final background =
-        (prominentControl ? button._iosBarItem!.fill : null) ??
+        (prominentControl ? barStyle.fill : null) ??
         iosStyle?.backgroundColor ??
         resolve(localStyle?.backgroundColor, themeStyle?.backgroundColor);
 

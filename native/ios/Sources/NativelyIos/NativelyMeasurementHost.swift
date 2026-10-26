@@ -102,6 +102,7 @@ public enum NativelyMeasurementHost {
         var semanticsLabel: String? = nil
         var padding: UIEdgeInsets? = nil
         var resolvedForeground: Bool = false
+        var hosted = false
         var background: UIColor? = nil
         var overlay: UIColor? = nil
         var verticalAlignment: Int = 0
@@ -132,6 +133,15 @@ public enum NativelyMeasurementHost {
         var cornerRadius: Double = 0
         var clips: Bool = false
         var semanticRole: Bool = true
+
+        /// Constructor defaults and explicit overrides resolve once for both
+        /// native construction and hosted toolbar background ownership.
+        var effectiveIOSAppearance: UInt8 {
+            if iosAppearance != 0 { return iosAppearance }
+            if family == 1 { return 1 }
+            if #available(iOS 26.0, *) { return profile == 2 ? 10 : 9 }
+            return profile == 2 ? 4 : 1
+        }
     }
 
     static func configureButton(_ button: UIButton, input: ButtonConfiguration) {
@@ -211,21 +221,8 @@ public enum NativelyMeasurementHost {
     }
 
     private static func iconConfiguration(_ input: ButtonConfiguration) -> UIButton.Configuration {
-        var configuration: UIButton.Configuration
-        if input.family == 1 {
-            configuration = .plain()
-        } else if #available(iOS 26.0, *) {
-            switch input.profile {
-            case 2: configuration = .prominentGlass()
-            default: configuration = .glass()
-            }
-        } else {
-            switch input.profile {
-            case 2: configuration = .filled()
-            default: configuration = .plain()
-            }
-        }
-        switch input.iosAppearance {
+        var configuration: UIButton.Configuration = .plain()
+        switch input.effectiveIOSAppearance {
         case 1: configuration = .plain()
         case 2: configuration = .gray()
         case 3: configuration = .tinted()
@@ -236,7 +233,7 @@ public enum NativelyMeasurementHost {
         case 8: configuration = .borderedProminent()
         case 9...12:
             if #available(iOS 26.0, *) {
-                switch input.iosAppearance {
+                switch input.effectiveIOSAppearance {
                 case 9: configuration = .glass()
                 case 10: configuration = .prominentGlass()
                 case 11: configuration = .clearGlass()
@@ -274,6 +271,12 @@ public enum NativelyMeasurementHost {
             configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
                 var outgoing = incoming
                 outgoing.font = font
+                // Match the separately resolved image input. A base colour alone
+                // lets UIButton substitute a tint-derived title during native
+                // presentation dimming, before the toolbar dims both content views.
+                if input.hosted, input.attributedTitle == nil, let foreground = input.foreground {
+                    outgoing.uiKit.foregroundColor = foreground
+                }
                 return outgoing
             }
             configuration.imagePadding = input.iconGap
@@ -323,11 +326,18 @@ public enum NativelyMeasurementHost {
                 if control.isFocused, let value = palette["Focused"] { return value }
                 return nil
             }
-            var configuration = base
             let foreground = color(input.foregroundStates)
-            configuration.baseForegroundColor = foreground ?? base.baseForegroundColor
-            if input.family == 1, let foreground {
-                configuration.image = input.iconImage?.withTintColor(foreground, renderingMode: .alwaysOriginal)
+            var configuration = base
+            if input.hosted, input.family == 1, let foreground {
+                var stateInput = input
+                stateInput.foreground = foreground
+                stateInput.iconColor = foreground
+                configuration = iconConfiguration(stateInput)
+            } else {
+                configuration.baseForegroundColor = foreground ?? base.baseForegroundColor
+                if input.family == 1, let foreground {
+                    configuration.image = input.iconImage?.withTintColor(foreground, renderingMode: .alwaysOriginal)
+                }
             }
             configuration.baseBackgroundColor = color(input.backgroundStates) ?? base.baseBackgroundColor
             if control.configuration != configuration { control.configuration = configuration }
@@ -728,6 +738,7 @@ public enum NativelyMeasurementHost {
         var input = try buttonConfiguration(properties.filter {
             $0.key != "buttonHostedControl" && $0.key != "buttonHostedGeneric" && !barProperties.contains($0.key) && !hostedBoundsProperties.contains($0.key)
         })
+        input.hosted = true
         if let generic = properties["buttonHostedGeneric"] {
             guard generic == .boolValue(true), input.family == 1 else { throw ButtonFittingError.configuration }
         }
@@ -738,6 +749,10 @@ public enum NativelyMeasurementHost {
             input.iosAppearance = 1
             input.background = nil
             if !input.resolvedForeground { input.foreground = .white }
+            // A template image otherwise inherits the bar's adaptive tint,
+            // independently of the prominent label's foreground. Resolve its
+            // default separately so explicit text-only colours stay text-only.
+            if input.family == 1 && input.iconColor == nil { input.iconColor = .white }
         }
         if input.family == 1 {
             guard case .intValue(let mapping)? = properties["buttonMappingVersion"], mapping >= 9 else {

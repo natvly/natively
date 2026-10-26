@@ -1,0 +1,73 @@
+Excerpt: filtered test summaries, one pre-fix rendered-ink failure, and FG observations; build commands/noise omitted.
+
+PRE-FIX RENDERING REGRESSION
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:211: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertEqualWithAccuracy failed: ("0.24444444444444444") is not equal to ("1.0") +/- ("0.03")
+
+native264.log
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 22.959 (23.022) seconds
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 22.959 (23.026) seconds
+** TEST SUCCEEDED **
+
+native27-full.log
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 25.046 (25.116) seconds
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 25.046 (25.119) seconds
+** TEST SUCCEEDED **
+
+final264.log
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.696 (0.697) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.696 (0.697) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.696 (0.698) seconds
+** TEST SUCCEEDED **
+
+final27.log
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.482 (0.484) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.482 (0.485) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.482 (0.486) seconds
+** TEST SUCCEEDED **
+
+dart-widgets.log
+00:00 +143: All tests passed!
+
+ios264/full.log
+FG_FRAMES p0-t0-light lead=(24.0, 66.66666666666667, 89.0, 34.66666666666666) action=(175.0, 66.66666666666667, 83.0, 34.66666666666666) reference=(278.0, 66.0, 36.0, 36.0)
+FG_FRAMES p0-t1-dark lead=(24.0, 66.66666666666667, 89.0, 34.66666666666666) action=(175.0, 66.66666666666667, 83.0, 34.66666666666666) reference=(278.0, 66.0, 36.0, 36.0)
+FG_FRAMES p0-t2-light lead=(24.0, 66.66666666666667, 89.0, 34.66666666666666) action=(175.0, 66.66666666666667, 83.0, 34.66666666666666) reference=(278.0, 66.0, 36.0, 36.0)
+FG_FRAMES p1-t0-light lead=(24.0, 66.66666666666667, 89.0, 34.66666666666666) action=(175.0, 66.66666666666667, 83.0, 34.66666666666666) reference=(278.0, 66.0, 36.0, 36.0)
+FG_FRAMES p1-t1-dark lead=(24.0, 66.66666666666667, 89.0, 34.66666666666666) action=(175.0, 66.66666666666667, 83.0, 34.66666666666666) reference=(278.0, 66.0, 36.0, 36.0)
+FG_FRAMES p1-t2-light lead=(24.0, 66.66666666666667, 89.0, 34.66666666666666) action=(175.0, 66.66666666666667, 83.0, 34.66666666666666) reference=(278.0, 66.0, 36.0, 36.0)
+FG_FRAMES p2-t0-light lead=(24.0, 66.66666666666667, 89.0, 34.66666666666666) action=(175.0, 66.66666666666667, 83.0, 34.66666666666666) reference=(278.0, 66.0, 36.0, 36.0)
+FG_FRAMES p2-t1-dark lead=(24.0, 66.66666666666667, 89.0, 34.66666666666666) action=(175.0, 66.66666666666667, 83.0, 34.66666666666666) reference=(278.0, 66.0, 36.0, 36.0)
+FG_FRAMES p2-t2-light lead=(24.0, 66.66666666666667, 89.0, 34.66666666666666) action=(175.0, 66.66666666666667, 83.0, 34.66666666666666) reference=(278.0, 66.0, 36.0, 36.0)
+FG_FRAMES p3-t0-light lead=(24.0, 66.66666666666667, 89.0, 34.66666666666666) action=(175.0, 66.66666666666667, 83.0, 34.66666666666666) reference=(278.0, 66.0, 36.0, 36.0)
+FG_FRAMES p3-t1-dark lead=(24.0, 66.66666666666667, 89.0, 34.66666666666666) action=(175.0, 66.66666666666667, 83.0, 34.66666666666666) reference=(278.0, 66.0, 36.0, 36.0)
+FG_FRAMES p3-t2-light lead=(24.0, 66.66666666666667, 89.0, 34.66666666666666) action=(175.0, 66.66666666666667, 83.0, 34.66666666666666) reference=(278.0, 66.0, 36.0, 36.0)
+FG_DONE callbacks=18/18/12 current-once disabled both-slots light-dark-light
+	 Executed 1 test, with 0 failures (0 unexpected) in 159.529 (159.530) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 159.529 (159.531) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 159.529 (159.532) seconds
+** TEST SUCCEEDED **
+
+ios27b/full.log
+FG_FRAMES p0-t0-light lead=(24.0, 66.66666666666667, 91.66666666666667, 34.66666666666666) action=(171.33333333333334, 66.66666666666667, 84.99999999999997, 34.66666666666666) reference=(276.3333333333333, 66.0, 36.0, 36.0)
+FG_FRAMES p0-t1-dark lead=(24.0, 66.66666666666667, 91.66666666666667, 34.66666666666666) action=(171.33333333333334, 66.66666666666667, 84.99999999999997, 34.66666666666666) reference=(276.3333333333333, 66.0, 36.0, 36.0)
+FG_FRAMES p0-t2-light lead=(24.0, 66.66666666666667, 91.66666666666667, 34.66666666666666) action=(171.33333333333334, 66.66666666666667, 84.99999999999997, 34.66666666666666) reference=(276.3333333333333, 66.0, 36.0, 36.0)
+FG_FRAMES p1-t0-light lead=(24.0, 66.66666666666667, 91.66666666666667, 34.66666666666666) action=(171.33333333333334, 66.66666666666667, 84.99999999999997, 34.66666666666666) reference=(276.3333333333333, 66.0, 36.0, 36.0)
+FG_FRAMES p1-t1-dark lead=(24.0, 66.66666666666667, 91.66666666666667, 34.66666666666666) action=(171.33333333333334, 66.66666666666667, 84.99999999999997, 34.66666666666666) reference=(276.3333333333333, 66.0, 36.0, 36.0)
+FG_FRAMES p1-t2-light lead=(24.0, 66.66666666666667, 91.66666666666667, 34.66666666666666) action=(171.33333333333334, 66.66666666666667, 84.99999999999997, 34.66666666666666) reference=(276.3333333333333, 66.0, 36.0, 36.0)
+FG_FRAMES p2-t0-light lead=(24.0, 66.66666666666667, 91.66666666666667, 34.66666666666666) action=(171.33333333333334, 66.66666666666667, 84.99999999999997, 34.66666666666666) reference=(276.3333333333333, 66.0, 36.0, 36.0)
+FG_FRAMES p2-t1-dark lead=(24.0, 66.66666666666667, 91.66666666666667, 34.66666666666666) action=(171.33333333333334, 66.66666666666667, 84.99999999999997, 34.66666666666666) reference=(276.3333333333333, 66.0, 36.0, 36.0)
+FG_FRAMES p2-t2-light lead=(24.0, 66.66666666666667, 91.66666666666667, 34.66666666666666) action=(171.33333333333334, 66.66666666666667, 84.99999999999997, 34.66666666666666) reference=(276.3333333333333, 66.0, 36.0, 36.0)
+FG_FRAMES p3-t0-light lead=(24.0, 66.66666666666667, 91.66666666666667, 34.66666666666666) action=(171.33333333333334, 66.66666666666667, 84.99999999999997, 34.66666666666666) reference=(276.3333333333333, 66.0, 36.0, 36.0)
+FG_FRAMES p3-t1-dark lead=(24.0, 66.66666666666667, 91.66666666666667, 34.66666666666666) action=(171.33333333333334, 66.66666666666667, 84.99999999999997, 34.66666666666666) reference=(276.3333333333333, 66.0, 36.0, 36.0)
+FG_FRAMES p3-t2-light lead=(24.0, 66.66666666666667, 91.66666666666667, 34.66666666666666) action=(171.33333333333334, 66.66666666666667, 84.99999999999997, 34.66666666666666) reference=(276.3333333333333, 66.0, 36.0, 36.0)
+FG_DONE callbacks=18/18/12 current-once disabled both-slots light-dark-light
+	 Executed 1 test, with 0 failures (0 unexpected) in 158.101 (158.105) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 158.101 (158.105) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 158.101 (158.107) seconds
+** TEST SUCCEEDED **
+
+ROOT TOOL: 00:01 +34: All tests passed!
+
+Static analysis: dart analyze packages/natively_widgets
+Analyzing natively_widgets...
+No issues found!

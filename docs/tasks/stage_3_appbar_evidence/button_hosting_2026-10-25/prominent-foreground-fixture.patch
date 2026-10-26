@@ -1,0 +1,151 @@
+diff --git a/examples/counter/lib/prominent_foreground_probe.dart b/examples/counter/lib/prominent_foreground_probe.dart
+new file mode 100644
+index 0000000..26741d7
+--- /dev/null
++++ b/examples/counter/lib/prominent_foreground_probe.dart
+@@ -0,0 +1,145 @@
++import 'package:natively/natively.dart';
++
++final _router = Router(
++  defaultLocation: '/',
++  routes: [
++    NativeRoute(path: '/', builder: (_, _) => const _Home()),
++    NativeRoute(path: '/foreground', builder: (_, _) => const _Foreground()),
++  ],
++);
++
++void main() => runApp(NativeApp.router(router: _router));
++
++class _Home extends StatelessWidget {
++  const _Home();
++
++  @override
++  Widget build(BuildContext context) => Scaffold(
++    appBar: const AppBar(title: Text('Home')),
++    body: Center(
++      child: TextButton(
++        onPressed: () => Navigator.pushPath(context, '/foreground'),
++        child: const Text('Open foreground'),
++      ),
++    ),
++  );
++}
++
++class _Foreground extends StatefulWidget {
++  const _Foreground();
++
++  @override
++  State<_Foreground> createState() => _ForegroundState();
++}
++
++class _ForegroundState extends State<_Foreground> {
++  int phase = 0;
++  int leading = 0;
++  int action = 0;
++  int plain = 0;
++  int generation = 0;
++  bool enabled = true;
++
++  @override
++  Widget build(BuildContext context) {
++    final callbackGeneration = generation;
++    return Scaffold(
++      appBar: AppBar(
++        title: const Text('FG'),
++        leading: _LabelAction(
++          key: const ValueKey('lead'),
++          label: 'Lead',
++          phase: phase,
++          onPressed: enabled
++              ? () => setState(() => leading += callbackGeneration + 1)
++              : null,
++        ),
++        actions: [
++          _LabelAction(
++            key: const ValueKey('add'),
++            label: 'Add',
++            phase: phase,
++            onPressed: enabled
++                ? () => setState(() => action += callbackGeneration + 1)
++                : null,
++          ),
++          IconButton(
++            key: const ValueKey('reference'),
++            tooltip: 'Native reference',
++            ios: const IOSBarItemStyle.prominent(fill: Color(0xFF00AF5A)),
++            onPressed: () {},
++            icon: const Icon.adaptive(
++              sfSymbol: SFSymbols.plus,
++              material: Icons.add,
++            ),
++          ),
++          TextButton.icon(
++            key: const ValueKey('plain'),
++            onPressed: () => setState(() => plain++),
++            icon: const Icon.adaptive(
++              sfSymbol: SFSymbols.plus,
++              material: Icons.add,
++            ),
++            label: const Text('Edit', style: TextStyle(fontSize: 18)),
++          ),
++        ],
++      ),
++      body: Padding(
++        padding: const EdgeInsets.only(top: 160),
++        child: Column(
++          children: [
++            Text('Generation $generation'),
++            Text('Appearance ${Theme.brightnessOf(context).name}'),
++            Text('Phase $phase Counts $leading/$action/$plain'),
++            TextButton(
++              onPressed: () => setState(() => phase++),
++              child: const Text('Next colors'),
++            ),
++            TextButton(
++              onPressed: () => setState(() => enabled = !enabled),
++              child: const Text('Toggle enabled'),
++            ),
++            TextButton(
++              onPressed: () => setState(() => generation++),
++              child: const Text('Update callback'),
++            ),
++          ],
++        ),
++      ),
++    );
++  }
++}
++
++class _LabelAction extends StatelessWidget {
++  const _LabelAction({
++    super.key,
++    required this.label,
++    required this.phase,
++    required this.onPressed,
++  });
++
++  final String label;
++  final int phase;
++  final void Function()? onPressed;
++
++  @override
++  Widget build(BuildContext context) => TextButton.icon(
++    onPressed: onPressed,
++    ios: const IOSBarItemStyle.prominent(fill: Color(0xFF00AF5A)),
++    style: phase == 2
++        ? TextButton.styleFrom(foregroundColor: const Color(0xFF993399))
++        : null,
++    label: Text(
++      label,
++      style: TextStyle(
++        fontSize: 18,
++        color: phase == 1 ? const Color(0xFF33CCFF) : null,
++      ),
++    ),
++    icon: Icon.adaptive(
++      sfSymbol: SFSymbols.plus,
++      material: Icons.add,
++      color: phase == 1 ? const Color(0xFFFF3300) : null,
++    ),
++  );
++}

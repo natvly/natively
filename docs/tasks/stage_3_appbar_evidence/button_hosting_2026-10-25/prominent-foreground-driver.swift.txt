@@ -1,0 +1,47 @@
+    // Uses the disposable prominent_foreground_probe.dart fixture.
+    func testNativelyProminentForeground() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open foreground"].waitForExistence(timeout: 30))
+        app.buttons["Open foreground"].tap()
+        let bar = app.navigationBars["FG"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        var count = 0
+        var plainCount = 0
+        func capture(_ name: String) {
+            print("FG_CAPTURE \(name)")
+            Thread.sleep(forTimeInterval: 0.8) // external screenshot evidence only
+        }
+        for phase in 0...3 {
+            if phase > 0 { app.buttons["Next colors"].tap() }
+            if phase == 2 { app.buttons["Update callback"].tap() }
+            for (index, appearance) in ["light", "dark", "light"].enumerated() {
+                print("FG_THEME \(appearance)")
+                XCTAssertTrue(app.staticTexts["Appearance \(appearance)"].waitForExistence(timeout: 10))
+                let prefix = "p\(phase)-t\(index)-\(appearance)"
+                let lead = bar.buttons["Lead"]
+                let add = bar.buttons["Add"]
+                XCTAssertTrue(lead.isHittable && add.isHittable)
+                XCTAssertFalse(lead.frame.intersects(add.frame))
+                print("FG_FRAMES \(prefix) lead=\(lead.frame) action=\(add.frame) reference=\(bar.buttons["Native reference"].frame)")
+                capture(prefix + "-rest")
+                for (slot, button) in [("lead", lead), ("action", add)] {
+                    print("FG_PRESS \(prefix)-\(slot)")
+                    button.press(forDuration: 1.5)
+                }
+                bar.buttons["Edit"].tap()
+                count += phase >= 2 ? 2 : 1
+                plainCount += 1
+                XCTAssertTrue(app.staticTexts["Phase \(phase) Counts \(count)/\(count)/\(plainCount)"].waitForExistence(timeout: 5), "Only the current callback once per activation")
+                capture(prefix + "-released")
+                app.buttons["Toggle enabled"].tap()
+                XCTAssertFalse(bar.buttons["Lead"].isEnabled)
+                XCTAssertFalse(bar.buttons["Add"].isEnabled)
+                capture(prefix + "-disabled")
+                app.buttons["Toggle enabled"].tap()
+            }
+        }
+        print("FG_DONE callbacks=\(count)/\(count)/\(plainCount) current-once disabled both-slots light-dark-light")
+    }
+

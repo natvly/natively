@@ -1895,10 +1895,65 @@ template image; plain hosted actions retain adaptive `.label`. Leaving a plain
 custom button's foreground unset reintroduces its standalone blue accent. Clearing
 the bar request restores the ordinary hosted presentation without replacement.
 
+Implementation clarification — 2026-10-26: resolve the missing image color as
+well as the missing title foreground for text-bearing prominent content. A nil
+template-image color otherwise inherits the bar's adaptive tint, producing a
+black symbol beside white text in light appearance. Explicit image and text-only
+colors remain independent; shared foreground retains its existing precedence.
+The existing image-color and native state paths implement this policy, without
+changing system icon-item hosting or standalone defaults. Live light → dark →
+light transitions in both slots are verified on iOS 26.4 and 27.0; see the
+[foreground follow-up](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/prominent-foreground-followup.md)
+for rendered-ink regressions, pressed/disabled evidence and visual limitations.
+
+Presentation-dimming clarification — 2026-10-26: hosted non-attributed titles
+carry the resolved foreground in the existing native title-attribute transformer,
+as their images already do. State palette overrides use the same resolver. A base
+foreground alone allowed UIButton to substitute a tint-derived title independently
+during sheet presentation. UIKit retains dimming and compositing ownership;
+inherited system tint and explicit fills need not dim identically, and explicit
+image/text colors need not have identical displayed RGB values. Independent UIKit
+and same-mounted sheet cycles on iOS 26.4 and 27.0 establish these distinctions;
+see the [presentation follow-up](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/presentation-dimming-followup.md).
+No hosting-selection, public API or ownership change is introduced.
+
 An explicit `IOSButtonStyle` glass/prominentGlass appearance remains a configured
 control request: its native button factory owns that requested appearance, with
 the bar background suppressed as previously verified. Do not silently rewrite
 that explicit request. System icon-only prominent items remain unchanged.
+
+Superseded — 2026-10-26: the preceding filled-background follow-up preserved
+`IconButton.filled`'s standalone prominent-glass factory by hiding the toolbar
+background. The owner rejected that capsule as a hosted default. Its captures
+remain historical evidence, not accepted toolbar appearance.
+
+#### Owner correction — contextual filled toolbar default (2026-10-26)
+
+Approved by the owner: with no explicit iOS appearance, `IconButton.filled` in
+either AppBar slot expresses its filled intent through the existing semantic
+bar-prominence path. Resolve the effective toolbar style before selecting hosting.
+Simple icon-only defaults and explicit prominence use the same system
+UIBarButtonItem, including its native circular default geometry. Retain configured
+content only for requested features that require it (such as sizing, styling or
+secondary interactions), with plain/content-only UIButton configuration inside a
+prominent UIBarButtonItem. UIKit owns the toolbar surface,
+placement, press interaction and overflow. No nested glass or standalone capsule
+is the default. The same iOS 26 numeric availability gate applies.
+
+Explicit IOSButtonStyle appearances and IOSBarItemStyle requests take precedence.
+Clearing an explicit appearance restores this contextual default. Other iOS button
+fields, shared styles, foreground/symbol colors, background fill, secondary
+interactions and configured identity remain effective through the existing path.
+An explicit bar fill retains its existing precedence. Standalone filled controls
+and Android Material profiles are unchanged. Ordinary, tonal and outlined defaults
+are not promoted: their existing native mappings remain unchanged.
+
+This is a contextual configuration mapping, not a new representation, background,
+sizing, rendering or coordination mechanism. The earlier filled-background result
+is superseded by the [hosting-consistency follow-up](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/filled-hosting-consistency.md).
+The preceding report's simple-default configured selection and geometry claims
+are superseded: implicit and explicit prominence select equivalent hosting.
+These are agent visual checks, not owner acceptance.
 
 This reuses the existing bar prominence property, configuration, fitting and event
 paths. There is no public API, wire version, layout ownership, custom rendering,

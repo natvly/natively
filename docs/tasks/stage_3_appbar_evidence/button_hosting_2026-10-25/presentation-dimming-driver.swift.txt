@@ -1,0 +1,77 @@
+import XCTest
+import UIKit
+
+final class ControlTests: XCTestCase {
+    // Generated acceptance supplies the built app's identity through the
+    // scheme. Direct example runs retain their existing counter target.
+    private var acceptanceBundleIdentifier: String {
+        let value = ProcessInfo.processInfo.environment["NATIVELY_ACCEPTANCE_BUNDLE_ID"] ?? ""
+        return value.isEmpty || value.hasPrefix("$(") ? "com.natively.example.counter" : value
+    }
+
+    func testPresentationDimmingReference() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["-presentation-dimming-reference"]
+        app.launch()
+        for (index, theme) in ["light", "dark", "light"].enumerated() {
+            print("FG_THEME \(theme)")
+            Thread.sleep(forTimeInterval: 1)
+            print("FG_CAPTURE native-t\(index)-\(theme)-rest")
+            Thread.sleep(forTimeInterval: 1)
+            app.buttons["Open sheet"].tap()
+            XCTAssertTrue(app.buttons["Dismiss sheet"].waitForExistence(timeout: 5))
+            print("FG_CAPTURE native-t\(index)-\(theme)-sheet")
+            Thread.sleep(forTimeInterval: 1)
+            app.buttons["Dismiss sheet"].tap()
+            print("FG_CAPTURE native-t\(index)-\(theme)-dismiss")
+            Thread.sleep(forTimeInterval: 1)
+        }
+    }
+
+    func testNativelyPresentationDimming() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open foreground"].waitForExistence(timeout: 30))
+        app.buttons["Open foreground"].tap()
+        let bar = app.navigationBars["FG"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        var count = 0
+        for phase in 0...3 {
+            if phase > 0 { app.buttons["Next colors"].tap() }
+            if phase == 2 { app.buttons["Update callback"].tap() }
+            for (index, theme) in ["light", "dark", "light"].enumerated() {
+                print("FG_THEME \(theme)")
+                XCTAssertTrue(app.staticTexts["Appearance \(theme)"].waitForExistence(timeout: 10))
+                let prefix = "p\(phase)-t\(index)-\(theme)"
+                print("FG_CAPTURE \(prefix)-rest")
+                Thread.sleep(forTimeInterval: 0.8)
+                for (slot, name) in [("lead", "Lead"), ("action", "Add")] {
+                    XCTAssertTrue(bar.buttons[name].isHittable)
+                    print("FG_PRESS \(prefix)-\(slot)")
+                    bar.buttons[name].press(forDuration: 1.5)
+                }
+                count += phase >= 2 ? 2 : 1
+                XCTAssertTrue(app.staticTexts["Phase \(phase) Counts \(count)/\(count)/0"].waitForExistence(timeout: 5))
+                for disabled in [false, true] {
+                    if disabled { app.buttons["Toggle enabled"].tap() }
+                    let state = disabled ? "disabled" : "enabled"
+                    app.buttons["Open sheet"].tap()
+                    XCTAssertTrue(app.buttons["Dismiss sheet"].waitForExistence(timeout: 10))
+                    print("FG_CAPTURE \(prefix)-\(state)-sheet")
+                    Thread.sleep(forTimeInterval: 0.8)
+                    app.buttons["Dismiss sheet"].tap()
+                    XCTAssertTrue(bar.waitForExistence(timeout: 10))
+                    XCTAssertEqual(bar.buttons["Lead"].isEnabled, !disabled)
+                    XCTAssertEqual(bar.buttons["Add"].isEnabled, !disabled)
+                    print("FG_CAPTURE \(prefix)-\(state)-dismiss")
+                    Thread.sleep(forTimeInterval: 0.8)
+                    if disabled { app.buttons["Toggle enabled"].tap() }
+                }
+            }
+        }
+        print("FG_DONE callbacks=\(count)/\(count) both-slots mounted light-dark-light sheet enabled-disabled press")
+    }
+
+}

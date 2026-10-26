@@ -1055,10 +1055,35 @@ interaction. Omitted fill uses the native default. Explicit foreground precedenc
 and separate symbol/text colors remain supported; absent foreground uses the
 observed white prominent contrast. The system icon-item contrast restriction does
 not apply to these controls. Prominent items occupy singleton native groups.
+Both missing content-color fields are resolved explicitly, so an unstyled symbol
+does not independently inherit light/dark bar tint. Live appearance transitions,
+override clearing and native pressed states in both slots are verified on
+iOS 26.4 and 27.0 in the
+[foreground follow-up](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/prominent-foreground-followup.md).
+Hosted non-attributed titles and images retain their resolved foreground inputs
+during sheet presentation; state overrides and clearing use the same native
+resolver. UIKit still owns dimming/compositing: inherited tint and explicit fill,
+or explicitly colored symbol and label, may receive different visible treatment.
+This is verified on iOS 26.4 and 27.0 in the
+[presentation follow-up](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/presentation-dimming-followup.md);
+exact composited color parity is not promised.
 Clearing prominence restores ordinary adaptive toolbar foreground/background on
 the retained item and control. Explicit IOSButtonStyle glass/prominentGlass
 requests instead retain their configured native button factory, suppressing the
-outer bar background. System prominent icon items remain unchanged. Android ignores ios rendering configuration, preserving Material
+outer bar background for explicitly requested prominent-glass factories.
+With no explicit iOS appearance or bar style, `IconButton.filled` resolves native
+bar prominence before selecting hosting in either slot. Simple icon-only defaults
+and explicit prominence use the same system UIBarButtonItem and native circular
+default geometry. Requested sizing, styling or secondary interactions retain
+content-only configured hosting where needed. Its default fill and requested
+background belong to the toolbar surface. Explicit button/bar appearances win;
+clearing them restores this contextual default. The bar-item identity is retained;
+a configured UIButton is retained while the representation remains configured.
+Standalone filled buttons, other constructor defaults and
+Android Material behavior are unchanged. Plain hosted controls retain shared
+toolbar backgrounds; semantic bar prominence retains its bar-owned background.
+System prominent icon items remain unchanged.
+Android ignores ios rendering configuration, preserving Material
 system-menu properties and shared glyph tint. Configured hosting separately admits the existing Material button profiles as action views.
 
 Explicit groups, standalone(), prominent(), and standalone glass appearances

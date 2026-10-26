@@ -499,16 +499,22 @@ class _BarVariant extends StatelessWidget {
     this.appearance, {
     required this.leading,
     this.configured = false,
+    this.iosStyle,
     this.selected = false,
     this.onPressed,
+    this.onLongPress,
+    this.iconSize,
   });
 
   final int profile;
   final IOSBarItemStyle? appearance;
   final bool leading;
   final bool configured;
+  final IOSButtonStyle? iosStyle;
   final bool selected;
   final VoidCallback? onPressed;
+  final VoidCallback? onLongPress;
+  final double? iconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -521,12 +527,17 @@ class _BarVariant extends StatelessWidget {
     final button = constructor(
       key: const ValueKey('retained'),
       onPressed: onPressed,
-      ios: appearance,
+      onLongPress: onLongPress,
+      iconSize: iconSize,
+      ios: appearance ?? iosStyle,
       isSelected: selected,
       style: configured
           ? IconButton.styleFrom(foregroundColor: Colors.red)
           : null,
-      icon: const Icon.adaptive(material: Icons.add, sfSymbol: SFSymbols.plus),
+      icon: const Icon.adaptive(
+        material: Icons.home,
+        sfSymbol: SFSymbols.house,
+      ),
     );
     return AppBar(
       leading: leading ? button : null,
@@ -536,6 +547,229 @@ class _BarVariant extends StatelessWidget {
 }
 
 void main() {
+  for (final leading in [false, true]) {
+    test(
+      'filled toolbar default and explicit overrides in leading $leading',
+      () {
+        final fixture = _Fixture(const AppBar());
+        addTearDown(fixture.dispose);
+        NativeNodeId? retained;
+        var calls = 0;
+        for (final appearance in [
+          null,
+          IOSButtonAppearance.plain,
+          IOSButtonAppearance.prominentGlass,
+          IOSButtonAppearance.glass,
+          null,
+        ]) {
+          fixture.update(
+            _BarVariant(
+              2,
+              null,
+              leading: leading,
+              iosStyle: IOSButtonStyle(
+                appearance: appearance,
+                foregroundColor: Colors.red,
+                backgroundColor: appearance == IOSButtonAppearance.glass
+                    ? null
+                    : Colors.green,
+              ),
+              onPressed: () => calls++,
+            ),
+          );
+          final node = fixture.engine.committedSnapshot.nodes.values
+              .singleWhere((node) => node.viewType.value == 'AppBarIconButton');
+          retained ??= node.id;
+          expect(node.id, retained);
+          expect(
+            node.properties['buttonHostedControl'],
+            const NativeValue.int(1),
+          );
+          expect(
+            node.properties['buttonIOSBarProminent'],
+            appearance == null ? const NativeValue.bool(true) : null,
+          );
+          expect(
+            node.properties['buttonIOSAppearance'],
+            NativeValue.int(
+              appearance == null || appearance == IOSButtonAppearance.plain
+                  ? 1
+                  : appearance == IOSButtonAppearance.glass
+                  ? 9
+                  : 10,
+            ),
+          );
+          expect(
+            node.properties['buttonBackground'],
+            appearance == IOSButtonAppearance.glass
+                ? null
+                : const NativeValue.color(0xff00ff00),
+          );
+          expect(
+            node.properties['buttonIconColor'],
+            const NativeValue.color(0xffff0000),
+          );
+          final before = calls;
+          fixture.root.dispatchEvent(
+            NativeEventDescriptor(nodeId: node.id, eventType: 'onPressed'),
+          );
+          expect(calls, before + 1);
+        }
+      },
+    );
+  }
+
+  for (final leading in [false, true]) {
+    test(
+      'implicit and explicit filled prominence share system hosting leading $leading',
+      () {
+        final fixture = _Fixture(const AppBar());
+        addTearDown(fixture.dispose);
+        NativeNodeId? retained;
+        var oldCalls = 0;
+        var currentCalls = 0;
+        Map<String, NativeValue>? implicit;
+        for (final appearance in const [
+          null,
+          IOSBarItemStyle.prominent(fill: Color(0xFF00AF5A)),
+          null,
+        ]) {
+          fixture.update(
+            _BarVariant(
+              2,
+              appearance,
+              leading: leading,
+              onPressed: () => oldCalls++,
+            ),
+          );
+          final node = fixture.engine.committedSnapshot.nodes.values
+              .singleWhere((node) => node.viewType.value == 'AppBarIconButton');
+          retained ??= node.id;
+          expect(node.id, retained);
+          expect(node.properties['buttonHostedControl'], isNull);
+          expect(node.properties['buttonStyle'], isNull);
+          expect(node.properties['buttonIOSAppearance'], isNull);
+          expect(
+            node.properties['buttonIOSBarProminent'],
+            const NativeValue.bool(true),
+          );
+          expect(
+            node.properties['buttonIconSymbol'],
+            const NativeValue.string('house'),
+          );
+          expect(
+            node.properties['buttonIconColor'],
+            appearance == null ? null : const NativeValue.color(0xFF00AF5A),
+          );
+          final withoutFill = Map<String, NativeValue>.of(node.properties)
+            ..remove('buttonIconColor');
+          implicit ??= withoutFill;
+          expect(withoutFill, implicit);
+
+          fixture.update(
+            _BarVariant(
+              2,
+              appearance,
+              leading: leading,
+              onPressed: () => currentCalls++,
+            ),
+          );
+          fixture.root.dispatchEvent(
+            NativeEventDescriptor(nodeId: node.id, eventType: 'onPressed'),
+          );
+          expect(oldCalls, 0);
+          fixture.update(_BarVariant(2, appearance, leading: leading));
+          expect(
+            fixture
+                .engine
+                .committedSnapshot
+                .nodes[node.id]!
+                .properties['enabled'],
+            const NativeValue.bool(false),
+          );
+          fixture.root.dispatchEvent(
+            NativeEventDescriptor(nodeId: node.id, eventType: 'onPressed'),
+          );
+        }
+        expect(currentCalls, 3);
+      },
+    );
+  }
+
+  for (final leading in [false, true]) {
+    test(
+      'filled requested features retain configured hosting leading $leading',
+      () {
+        final fixture = _Fixture(const AppBar());
+        addTearDown(fixture.dispose);
+        NativeNodeId? retained;
+        var longCalls = 0;
+        for (final appearance in const [
+          null,
+          IOSBarItemStyle.prominent(),
+          null,
+        ]) {
+          for (final feature in ['size', 'secondary', 'style']) {
+            fixture.update(
+              _BarVariant(
+                2,
+                appearance,
+                leading: leading,
+                onPressed: () {},
+                iconSize: feature == 'size' ? 30 : null,
+                onLongPress: feature == 'secondary' ? () => longCalls++ : null,
+                configured: feature == 'style',
+              ),
+            );
+            final node = fixture.engine.committedSnapshot.nodes.values
+                .singleWhere(
+                  (node) => node.viewType.value == 'AppBarIconButton',
+                );
+            retained ??= node.id;
+            expect(node.id, retained);
+            expect(
+              node.properties['buttonHostedControl'],
+              const NativeValue.int(1),
+            );
+            expect(
+              node.properties['buttonIOSBarProminent'],
+              const NativeValue.bool(true),
+            );
+            expect(
+              node.properties['buttonIOSAppearance'],
+              const NativeValue.int(1),
+            );
+            if (feature == 'size') {
+              expect(
+                node.properties['buttonIconSize'],
+                const NativeValue.double(30),
+              );
+            } else if (feature == 'secondary') {
+              fixture.root.dispatchEvent(
+                NativeEventDescriptor(
+                  nodeId: node.id,
+                  eventType: 'onLongPress',
+                ),
+              );
+            }
+          }
+          fixture.update(
+            _BarVariant(2, appearance, leading: leading, onPressed: () {}),
+          );
+          final simple = fixture.engine.committedSnapshot.nodes[retained]!;
+          expect(simple.properties['buttonHostedControl'], isNull);
+          expect(simple.properties['buttonIOSAppearance'], isNull);
+          expect(simple.properties['buttonForeground'], isNull);
+          expect(
+            simple.properties['buttonIconSize'],
+            const NativeValue.double(0),
+          );
+        }
+        expect(longCalls, 3);
+      },
+    );
+  }
+
   for (final platform in [1, 2]) {
     for (final leading in [false, true]) {
       for (final configured in [false, true]) {
@@ -583,7 +817,9 @@ void main() {
                 expect(node.id, retained);
                 final control =
                     configured ||
-                    (profile != 1 && (platform != 1 || appearance == null));
+                    (profile != 1 &&
+                        (platform != 1 ||
+                            (appearance == null && profile != 2)));
                 expect(
                   node.properties['buttonHostedControl'],
                   control ? const NativeValue.int(1) : null,
@@ -593,7 +829,7 @@ void main() {
                     node.properties['buttonStyle'],
                     NativeValue.int(profile),
                   );
-                  if (platform == 1 && appearance != null) {
+                  if (platform == 1 && (appearance != null || profile == 2)) {
                     expect(
                       node.properties['buttonIOSAppearance'],
                       const NativeValue.int(1),
@@ -607,10 +843,11 @@ void main() {
                 expect(
                   node.properties['buttonIOSBarProminent'],
                   platform == 1 &&
-                          appearance ==
-                              const IOSBarItemStyle.prominent(
-                                fill: Colors.green,
-                              )
+                          (appearance ==
+                                  const IOSBarItemStyle.prominent(
+                                    fill: Colors.green,
+                                  ) ||
+                              (appearance == null && profile == 2))
                       ? const NativeValue.bool(true)
                       : null,
                 );
@@ -903,7 +1140,9 @@ void main() {
             expect(item.dartFrame, isNull);
             expect(
               item.properties['buttonHostedControl'],
-              variant == 3 ? isNull : const NativeValue.int(1),
+              variant == 3 || (variant == 4 && platform == 1)
+                  ? isNull
+                  : const NativeValue.int(1),
             );
             if (variant == 0) {
               expect(

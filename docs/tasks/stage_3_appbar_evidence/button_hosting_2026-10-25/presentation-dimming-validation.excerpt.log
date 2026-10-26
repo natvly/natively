@@ -1,0 +1,56 @@
+# Excerpt: test-case results, final suite count, FG_DONE and test result only; build chatter and repeated suite summaries omitted.
+
+## red.log
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' failed (0.965 seconds).
+** TEST FAILED **
+	 Executed 1 test, with 270 failures (0 unexpected) in 0.965 (0.970) seconds
+
+## final264.log
+Test Case '-[NativelyIosTests.AdaptiveIconTests testStatePaletteUsesUIKitUpdatesAndClearsWithoutReplacingButton]' passed (0.076 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonRetainedFontAndForegroundClear]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHeldStyleUpdateRetainsNativeStateAndDisabledForeground]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemForegroundClearingAndNativeTintInheritance]' passed (0.128 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' passed (0.389 seconds).
+** TEST SUCCEEDED **
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.601 (0.605) seconds
+
+## final27.log
+Test Case '-[NativelyIosTests.AdaptiveIconTests testStatePaletteUsesUIKitUpdatesAndClearsWithoutReplacingButton]' passed (0.597 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonRetainedFontAndForegroundClear]' passed (0.041 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHeldStyleUpdateRetainsNativeStateAndDisabledForeground]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemForegroundClearingAndNativeTintInheritance]' passed (0.170 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' passed (0.810 seconds).
+** TEST SUCCEEDED **
+	 Executed 5 tests, with 0 failures (0 unexpected) in 1.621 (1.628) seconds
+
+## after264/full.log
+FG_DONE callbacks=18/18 both-slots mounted light-dark-light sheet enabled-disabled press
+Test Case '-[ControlTests.ControlTests testNativelyPresentationDimming]' passed (251.678 seconds).
+** TEST SUCCEEDED **
+	 Executed 1 test, with 0 failures (0 unexpected) in 251.678 (251.681) seconds
+
+## after27/full.log
+FG_DONE callbacks=18/18 both-slots mounted light-dark-light sheet enabled-disabled press
+Test Case '-[ControlTests.ControlTests testNativelyPresentationDimming]' passed (250.293 seconds).
+** TEST SUCCEEDED **
+	 Executed 1 test, with 0 failures (0 unexpected) in 250.293 (250.300) seconds
+
+## title264/full.log
+Test Case '-[ControlTests.ControlTests testPresentationDimmingReference]' passed (24.822 seconds).
+** TEST SUCCEEDED **
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.822 (24.825) seconds
+
+## title27/full.log
+Test Case '-[ControlTests.ControlTests testPresentationDimmingReference]' passed (28.971 seconds).
+** TEST SUCCEEDED **
+	 Executed 1 test, with 0 failures (0 unexpected) in 28.971 (28.977) seconds
+
+## exact-reference264/full.log
+Test Case '-[ControlTests.ControlTests testPresentationDimmingReference]' passed (23.248 seconds).
+** TEST SUCCEEDED **
+	 Executed 1 test, with 0 failures (0 unexpected) in 23.248 (23.251) seconds
+
+## exact-reference27/full.log
+Test Case '-[ControlTests.ControlTests testPresentationDimmingReference]' passed (26.792 seconds).
+** TEST SUCCEEDED **
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.792 (26.811) seconds

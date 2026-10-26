@@ -1,0 +1,151 @@
+--- a/examples/counter/lib/app_bar_button_hosting_acceptance.dart
++++ b/examples/counter/lib/filled_toolbar_default_probe.dart
+@@ -56,7 +56,7 @@
+ }
+ 
+ class _ButtonsState extends State<_Buttons> {
+-  int variant = 0;
++  int variant = 4;
+   int generation = 0;
+   int leading = 0;
+   int action = 0;
+@@ -76,6 +76,7 @@
+     child: Scaffold(
+       appBar: AppBar(
+         title: const Text('Buttons'),
++        titleSize: AppBarTitleSize.large,
+         automaticallyImplyLeading: imply,
+         leading: explicit
+             ? _HostedButton(
+@@ -119,60 +120,64 @@
+           ),
+         ],
+       ),
+-      body: Center(
+-        child: Column(
+-          mainAxisSize: MainAxisSize.min,
+-          children: [
+-            Text('Counts $leading/$action/$system'),
+-            Text('Extras ${extras.join("/")}'),
+-            Text('Variant $variant generation $generation'),
+-            TextButton(
+-              onPressed: () => setState(() {
+-                variant = (variant + 1) % 7;
+-                generation = 0;
+-                leading = action = system = 0;
+-              }),
+-              child: const Text('Next variant'),
+-            ),
+-            TextButton(
+-              onPressed: () => setState(() => generation++),
+-              child: const Text('Update callback'),
+-            ),
+-            TextButton(
+-              onPressed: () => setState(() => enabled = !enabled),
+-              child: const Text('Toggle enabled'),
+-            ),
+-            TextButton(
+-              onPressed: () => setState(() => rtl = !rtl),
+-              child: const Text('Toggle RTL'),
+-            ),
+-            TextButton(
+-              onPressed: () => setState(() => explicit = !explicit),
+-              child: const Text('Toggle explicit'),
+-            ),
+-            TextButton(
+-              onPressed: () => setState(() => imply = !imply),
+-              child: const Text('Toggle implied'),
+-            ),
+-            TextButton(
+-              onPressed: () => setState(() => overflow = !overflow),
+-              child: const Text('Toggle overflow'),
+-            ),
+-            TextButton(
+-              onPressed: () => setState(() => styled = !styled),
+-              child: const Text('Toggle style'),
+-            ),
+-            TextButton(
+-              onPressed: () =>
+-                  setState(() => barAppearance = (barAppearance + 1) % 4),
+-              child: const Text('Next bar appearance'),
+-            ),
+-            TextButton(
+-              onPressed: () => Navigator.pop(context),
+-              child: const Text('Explicit pop'),
+-            ),
+-          ],
+-        ),
++      body: ListView(
++        children: [
++          Column(
++            mainAxisSize: MainAxisSize.min,
++            children: [
++              Text('Counts $leading/$action/$system'),
++              Text('Extras ${extras.join("/")}'),
++              Text('Variant $variant generation $generation'),
++              TextButton(
++                onPressed: () => setState(() {
++                  variant = (variant + 1) % 7;
++                  generation = 0;
++                  leading = action = system = 0;
++                }),
++                child: const Text('Next variant'),
++              ),
++              TextButton(
++                onPressed: () => setState(() => generation++),
++                child: const Text('Update callback'),
++              ),
++              TextButton(
++                onPressed: () => setState(() => enabled = !enabled),
++                child: const Text('Toggle enabled'),
++              ),
++              TextButton(
++                onPressed: () => setState(() => rtl = !rtl),
++                child: const Text('Toggle RTL'),
++              ),
++              TextButton(
++                onPressed: () => setState(() => explicit = !explicit),
++                child: const Text('Toggle explicit'),
++              ),
++              TextButton(
++                onPressed: () => setState(() => imply = !imply),
++                child: const Text('Toggle implied'),
++              ),
++              TextButton(
++                onPressed: () => setState(() => overflow = !overflow),
++                child: const Text('Toggle overflow'),
++              ),
++              TextButton(
++                onPressed: () => setState(() => styled = !styled),
++                child: const Text('Toggle style'),
++              ),
++              TextButton(
++                onPressed: () =>
++                    setState(() => barAppearance = (barAppearance + 1) % 4),
++                child: const Text('Next bar appearance'),
++              ),
++              TextButton(
++                onPressed: () => Navigator.pop(context),
++                child: const Text('Explicit pop'),
++              ),
++            ],
++          ),
++          for (var i = 0; i < 60; i++)
++            SizedBox(height: 60, child: Text('Row $i')),
++        ],
+       ),
+     ),
+   );
+@@ -240,7 +245,11 @@
+         icon: image,
+       ),
+       4 => IconButton.filled(
+-        ios: barStyle,
++        ios:
++            barStyle ??
++            (styled
++                ? const IOSButtonStyle(appearance: IOSButtonAppearance.plain)
++                : null),
+         onPressed: onPressed,
+         tooltip: label,
+         icon: image,

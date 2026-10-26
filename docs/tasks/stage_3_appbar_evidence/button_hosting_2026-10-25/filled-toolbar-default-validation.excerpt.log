@@ -1,0 +1,100 @@
+# Excerpt: selected test start/result, geometry phases and final input assertions only; build noise, paths and device identifiers omitted.
+
+## natively-filled-toolbar-native27-final
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' passed (0.317 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.317 (0.318) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.317 (0.319) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.317 (0.320) seconds
+** TEST SUCCEEDED **
+
+## natively-filled-toolbar-native264-final
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' passed (0.291 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.291 (0.291) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.291 (0.292) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.291 (0.292) seconds
+** TEST SUCCEEDED **
+
+## natively-filled-toolbar-27-light
+Test Case '-[ControlTests.ControlTests testNativelyFilledToolbarDefault]' started.
+FILLED_TOOLBAR phase=default-filled state=expanded bar=(0.0, 62.0, 440.0, 106.0) leading=(24.0, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(311.66666666666663, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=default-filled state=collapsed bar=(0.0, 62.0, 440.0, 54.0) leading=(24.0, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(311.66666666666663, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=explicit-plain state=expanded bar=(0.0, 62.0, 440.0, 106.0) leading=(24.0, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(314.66666666666663, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=explicit-plain state=collapsed bar=(0.0, 62.0, 440.0, 54.0) leading=(24.0, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(314.66666666666663, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=cleared-default state=expanded bar=(0.0, 62.00000000000002, 440.0, 105.99999999999997) leading=(24.0, 66.66666666666669, 48.33333333333334, 34.66666666666664) action=(311.66666666666663, 66.66666666666669, 48.333333333333314, 34.66666666666664)
+FILLED_TOOLBAR phase=cleared-default state=collapsed bar=(0.0, 62.0, 440.0, 54.0) leading=(24.0, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(311.66666666666663, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=semantic-green state=expanded bar=(0.0, 62.0, 440.0, 106.0) leading=(24.0, 66.0, 36.0, 36.0) action=(324.0, 66.0, 36.0, 36.0)
+FILLED_TOOLBAR phase=semantic-green state=collapsed bar=(0.0, 62.0, 440.0, 54.0) leading=(24.0, 66.0, 36.0, 36.0) action=(324.0, 66.0, 36.0, 36.0)
+FILLED_TOOLBAR phase=cleared-bar state=expanded bar=(0.0, 62.0, 440.0, 106.0) leading=(24.0, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(311.66666666666663, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=cleared-bar state=collapsed bar=(0.0, 62.0, 440.0, 54.0) leading=(24.0, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(311.66666666666663, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR callbacks=once current-callback=pass disabled=pass rtl=pass
+Test Case '-[ControlTests.ControlTests testNativelyFilledToolbarDefault]' passed (100.679 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 100.679 (100.682) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 100.679 (100.686) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 100.679 (100.687) seconds
+** TEST SUCCEEDED **
+
+## natively-filled-toolbar-27-dark
+Test Case '-[ControlTests.ControlTests testNativelyFilledToolbarDefault]' started.
+FILLED_TOOLBAR phase=default-filled state=expanded bar=(0.0, 62.0, 440.0, 106.0) leading=(24.0, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(311.66666666666663, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=default-filled state=collapsed bar=(0.0, 62.0, 440.0, 54.0) leading=(24.0, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(311.66666666666663, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=explicit-plain state=expanded bar=(0.0, 62.0, 440.0, 106.0) leading=(24.0, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(314.66666666666663, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=explicit-plain state=collapsed bar=(0.0, 62.0, 440.0, 54.0) leading=(24.0, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(314.66666666666663, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=cleared-default state=expanded bar=(0.0, 62.0, 440.0, 106.0) leading=(24.0, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(311.66666666666663, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=cleared-default state=collapsed bar=(0.0, 62.0, 440.0, 54.0) leading=(24.0, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(311.66666666666663, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=semantic-green state=expanded bar=(0.0, 61.99999999999998, 440.0, 106.00000000000003) leading=(24.0, 65.99999999999999, 36.0, 36.0) action=(324.0, 65.99999999999999, 36.0, 36.0)
+FILLED_TOOLBAR phase=semantic-green state=collapsed bar=(0.0, 61.99999999999997, 440.0, 53.999999999999986) leading=(24.0, 65.99999999999997, 36.0, 35.999999999999986) action=(324.0, 65.99999999999997, 36.0, 35.999999999999986)
+FILLED_TOOLBAR phase=cleared-bar state=expanded bar=(0.0, 61.99999999999994, 440.0, 106.0) leading=(24.0, 66.66666666666661, 48.33333333333334, 34.666666666666686) action=(311.66666666666663, 66.66666666666661, 48.333333333333314, 34.666666666666686)
+FILLED_TOOLBAR phase=cleared-bar state=collapsed bar=(0.0, 61.99999999999994, 440.0, 54.0) leading=(24.0, 66.66666666666661, 48.33333333333334, 34.666666666666686) action=(311.66666666666663, 66.66666666666661, 48.333333333333314, 34.666666666666686)
+FILLED_TOOLBAR callbacks=once current-callback=pass disabled=pass rtl=pass
+Test Case '-[ControlTests.ControlTests testNativelyFilledToolbarDefault]' passed (100.670 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 100.670 (100.674) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 100.670 (100.675) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 100.670 (100.677) seconds
+** TEST SUCCEEDED **
+
+## natively-filled-toolbar-264-light-verified
+Test Case '-[ControlTests.ControlTests testNativelyFilledToolbarDefault]' started.
+FILLED_TOOLBAR phase=default-filled state=expanded bar=(0.0, 62.0, 440.0, 106.0) leading=(24.000000000000004, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(311.6666666666667, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=default-filled state=collapsed bar=(0.0, 62.0, 440.0, 54.0) leading=(24.000000000000004, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(311.6666666666667, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=explicit-plain state=expanded bar=(0.0, 61.99999999999998, 440.0, 106.00000000000003) leading=(24.000000000000004, 66.66666666666666, 48.33333333333334, 34.66666666666666) action=(314.6666666666667, 66.66666666666666, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=explicit-plain state=collapsed bar=(0.0, 61.99999999999997, 440.0, 53.999999999999986) leading=(24.000000000000004, 66.66666666666664, 48.33333333333334, 34.66666666666667) action=(314.6666666666667, 66.66666666666664, 48.333333333333314, 34.66666666666667)
+FILLED_TOOLBAR phase=cleared-default state=expanded bar=(0.0, 61.99999999999994, 440.0, 106.0) leading=(24.000000000000004, 66.66666666666661, 48.33333333333334, 34.666666666666686) action=(311.6666666666667, 66.66666666666661, 48.333333333333314, 34.666666666666686)
+FILLED_TOOLBAR phase=cleared-default state=collapsed bar=(0.0, 61.99999999999994, 440.0, 54.0) leading=(24.000000000000004, 66.66666666666661, 48.33333333333334, 34.666666666666686) action=(311.6666666666667, 66.66666666666661, 48.333333333333314, 34.666666666666686)
+FILLED_TOOLBAR phase=semantic-green state=expanded bar=(0.0, 61.99999999999994, 440.0, 106.0) leading=(24.0, 65.99999999999994, 36.0, 36.0) action=(323.0, 65.99999999999994, 36.0, 36.0)
+FILLED_TOOLBAR phase=semantic-green state=collapsed bar=(0.0, 61.99999999999994, 440.0, 54.0) leading=(24.0, 65.99999999999994, 36.0, 36.0) action=(323.0, 65.99999999999994, 36.0, 36.0)
+FILLED_TOOLBAR phase=cleared-bar state=expanded bar=(0.0, 61.999999999999964, 440.0, 105.99999999999997) leading=(24.000000000000004, 66.66666666666663, 48.33333333333334, 34.66666666666667) action=(311.6666666666667, 66.66666666666663, 48.333333333333314, 34.66666666666667)
+FILLED_TOOLBAR phase=cleared-bar state=collapsed bar=(0.0, 61.99999999999994, 440.0, 54.0) leading=(24.000000000000004, 66.66666666666661, 48.33333333333334, 34.666666666666686) action=(311.6666666666667, 66.66666666666661, 48.333333333333314, 34.666666666666686)
+FILLED_TOOLBAR callbacks=once current-callback=pass disabled=pass rtl=pass
+Test Case '-[ControlTests.ControlTests testNativelyFilledToolbarDefault]' passed (99.347 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 99.347 (99.348) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 99.347 (99.348) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 99.347 (99.349) seconds
+** TEST SUCCEEDED **
+
+## natively-filled-toolbar-264-dark-verified
+Test Case '-[ControlTests.ControlTests testNativelyFilledToolbarDefault]' started.
+FILLED_TOOLBAR phase=default-filled state=expanded bar=(0.0, 62.0, 440.0, 106.0) leading=(24.000000000000004, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(311.6666666666667, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=default-filled state=collapsed bar=(0.0, 62.0, 440.0, 54.0) leading=(24.000000000000004, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(311.6666666666667, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=explicit-plain state=expanded bar=(0.0, 62.0, 440.0, 106.0) leading=(24.000000000000004, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(314.6666666666667, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=explicit-plain state=collapsed bar=(0.0, 62.0, 440.0, 54.0) leading=(24.000000000000004, 66.66666666666667, 48.33333333333334, 34.66666666666666) action=(314.6666666666667, 66.66666666666667, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=cleared-default state=expanded bar=(0.0, 61.99999999999998, 440.0, 106.00000000000003) leading=(24.000000000000004, 66.66666666666666, 48.33333333333334, 34.66666666666666) action=(311.6666666666667, 66.66666666666666, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=cleared-default state=collapsed bar=(0.0, 61.99999999999997, 440.0, 53.999999999999986) leading=(24.000000000000004, 66.66666666666664, 48.33333333333334, 34.66666666666667) action=(311.6666666666667, 66.66666666666664, 48.333333333333314, 34.66666666666667)
+FILLED_TOOLBAR phase=semantic-green state=expanded bar=(0.0, 61.99999999999992, 440.0, 106.00000000000003) leading=(24.0, 65.99999999999993, 36.0, 36.0) action=(323.0, 65.99999999999993, 36.0, 36.0)
+FILLED_TOOLBAR phase=semantic-green state=collapsed bar=(0.0, 61.999999999999915, 440.0, 54.000000000000014) leading=(24.0, 65.99999999999991, 36.0, 36.000000000000014) action=(323.0, 65.99999999999991, 36.0, 36.000000000000014)
+FILLED_TOOLBAR phase=cleared-bar state=expanded bar=(0.0, 61.999999999999865, 440.0, 106.00000000000003) leading=(24.000000000000004, 66.66666666666654, 48.33333333333334, 34.66666666666666) action=(311.6666666666667, 66.66666666666654, 48.333333333333314, 34.66666666666666)
+FILLED_TOOLBAR phase=cleared-bar state=collapsed bar=(0.0, 61.99999999999986, 440.0, 53.999999999999986) leading=(24.000000000000004, 66.66666666666653, 48.33333333333334, 34.66666666666667) action=(311.6666666666667, 66.66666666666653, 48.333333333333314, 34.66666666666667)
+FILLED_TOOLBAR callbacks=once current-callback=pass disabled=pass rtl=pass
+Test Case '-[ControlTests.ControlTests testNativelyFilledToolbarDefault]' passed (101.372 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 101.372 (101.374) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 101.372 (101.374) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 101.372 (101.375) seconds
+** TEST SUCCEEDED **
+
+## Dart validation
+natively_widgets: 1001 passed
+natively: 110 passed
+test/tool: 34 passed
+dart analyze packages/natively_widgets: No issues found.
+Before correction: focused Dart expectations failed (six assertions).

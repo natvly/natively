@@ -63,3 +63,13 @@
 !status-return-regression.excerpt.log
 !status-return-coverage.excerpt.log
 !status-return-validation.excerpt.log
+
+!filled-background-validation.excerpt.log
+
+!filled-toolbar-default-validation.excerpt.log
+
+!filled-hosting-consistency-validation.excerpt.log
+
+!prominent-foreground-validation.excerpt.log
+
+!presentation-dimming-validation.excerpt.log

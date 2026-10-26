@@ -6537,9 +6537,10 @@ public final class NativelyIosHost: NSObject {
             if item.isSelected != input.selected { item.isSelected = input.selected }
             if item.accessibilityLabel != input.semanticsLabel { item.accessibilityLabel = input.semanticsLabel }
             if #available(iOS 26.0, *) {
-                // Explicit button factories draw their own glass. Semantic bar
-                // prominence instead keeps the bar's background and interaction.
-                let hidesBackground = preparedButtons[id] != nil && [10, 12].contains(input.iosAppearance)
+                // Resolved prominent-glass factories, including constructor defaults,
+                // own their background. Semantic bar prominence instead keeps
+                // the bar's background and interaction.
+                let hidesBackground = preparedButtons[id] != nil && [10, 12].contains(input.effectiveIOSAppearance)
                 if item.hidesSharedBackground != hidesBackground { item.hidesSharedBackground = hidesBackground }
                 let shares: Bool
                 if case .boolValue(let value)? = shadowButtonProperties[id]?["buttonIOSBarSharesBackground"] {

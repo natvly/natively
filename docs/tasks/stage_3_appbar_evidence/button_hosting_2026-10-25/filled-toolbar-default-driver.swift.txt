@@ -1,0 +1,64 @@
+    func testNativelyFilledToolbarDefault() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open hosted buttons"].waitForExistence(timeout: 30))
+        app.buttons["Open hosted buttons"].tap()
+        let bar = app.navigationBars["Buttons"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        let scroll = app.scrollViews.firstMatch
+        XCTAssertTrue(scroll.exists)
+        var count = 0
+        func capture(_ name: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = name
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        for phase in ["default-filled", "explicit-plain", "cleared-default", "semantic-green", "cleared-bar"] {
+            if phase == "explicit-plain" || phase == "cleared-default" {
+                app.buttons["Toggle style"].tap()
+            } else if phase == "semantic-green" {
+                for _ in 0..<3 { app.buttons["Next bar appearance"].tap() }
+            } else if phase == "cleared-bar" {
+                app.buttons["Next bar appearance"].tap()
+            }
+            for state in ["expanded", "collapsed"] {
+                if state == "collapsed" {
+                    scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85)).press(forDuration: 0.05,
+                        thenDragTo: scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55)))
+                }
+                let leading = bar.buttons["Lead 0"]
+                let action = bar.buttons["Action 0"]
+                XCTAssertTrue(leading.isHittable && action.isHittable)
+                XCTAssertFalse(leading.frame.intersects(action.frame))
+                capture("toolbar-\(phase)-\(state)")
+                print("FILLED_TOOLBAR phase=\(phase) state=\(state) bar=\(bar.frame) leading=\(leading.frame) action=\(action.frame)")
+                for (slot, button) in [("leading", leading), ("action", action)] {
+                    print("FILLED_HOLD_BEGIN phase=\(phase) state=\(state) slot=\(slot) epoch=\(Date().timeIntervalSince1970)")
+                    button.press(forDuration: 1.2)
+                    print("FILLED_HOLD_END phase=\(phase) state=\(state) slot=\(slot) epoch=\(Date().timeIntervalSince1970)")
+                }
+                count += 1
+                if state == "collapsed" {
+                    scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).press(forDuration: 0.05,
+                        thenDragTo: scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)))
+                }
+                XCTAssertTrue(app.staticTexts["Counts \(count)/\(count)/0"].waitForExistence(timeout: 5), "One current callback per activation")
+            }
+        }
+        app.buttons["Toggle enabled"].tap()
+        XCTAssertFalse(bar.buttons["Lead 0"].isEnabled)
+        XCTAssertFalse(bar.buttons["Action 0"].isEnabled)
+        capture("toolbar-disabled")
+        app.buttons["Toggle enabled"].tap()
+        app.buttons["Update callback"].tap()
+        bar.buttons["Lead 1"].tap()
+        bar.buttons["Action 1"].tap()
+        XCTAssertTrue(app.staticTexts["Counts 12/12/0"].waitForExistence(timeout: 5))
+        app.buttons["Toggle RTL"].tap()
+        XCTAssertTrue(bar.buttons["Lead 1"].isHittable && bar.buttons["Action 1"].isHittable)
+        capture("toolbar-rtl")
+        print("FILLED_TOOLBAR callbacks=once current-callback=pass disabled=pass rtl=pass")
+    }
+

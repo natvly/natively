@@ -3522,3 +3522,25 @@ Failing-before characterization/grouping regressions and mounted selected-icon
 State tests protect the changed boundary. Prior native visual evidence is reused;
 no fresh real-touch, full-suite, physical-device or final visual acceptance claim.
 Owner example/Xcode changes preserved. No staging, commit or push. Phase 15 open.
+
+
+### Repeated managed asset image scrolling — 2026-10-26
+
+The equal-geometry disposable image/empty fixture confirmed repeated independent
+UIImage file loads on mounting. The managed resolver now reuses UIKit's named
+resource cache with full-path identity; no Natively cache, async loader, image
+resampling, scrolling or toolbar change. Owner example and Xcode edits preserved.
+
+[Report, source probes and limitations](stage_3_appbar_evidence/image_scroll_2026-10-26/README.md):
+Release native probe retained 120 image backings before vs one with resource
+reuse. Debug simulator image-mode completed clamp holds on iOS 27 had descriptive
+p95 70.894 ms before vs 7.806 ms after; not physical finger latency or device
+release timing. iOS 26.4 fixed p95 8.849 ms. No RSS reduction demonstrated; no
+complete blank-body candidates detected at 10 fps in the recorded runs, without
+a universal coverage claim. Exact Dart/event attribution remains unmeasured.
+
+New resource sharing regression fails before and passes after. Final focused
+Release native selections passed 8 each on iOS 27.0/26.4; tool tests 34 passed.
+Real-input empty/image, acquired scrub/reversal and status-bar return flows passed
+on both runtimes. Disposable instrumentation restored; no physical operations,
+staging, commits or pushes. No full-suite or Phase 15 completion claim.

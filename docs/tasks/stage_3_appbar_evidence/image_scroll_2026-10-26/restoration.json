@@ -1,0 +1,25 @@
+{
+  "examples/counter/lib/icon_button.dart": {
+    "baseline_sha256": "642601f57960e61cbd994095bb93e93b70b95a25ff9f3b0d0ab9108b0af04894",
+    "final_sha256": "721b012348516ee037520ae2cd2f07a324770f0b3dd5dcf1209eca93a7945868",
+    "status": "concurrent owner example edits preserved; task did not edit this file"
+  },
+  "examples/counter/ios/Runner.xcodeproj/project.pbxproj": {
+    "baseline_sha256": "3a52ef51eadd37f7061aa5ef45c3cf4c692346dda24f7761f5a6f23d99a09eb8",
+    "final_sha256": "3a52ef51eadd37f7061aa5ef45c3cf4c692346dda24f7761f5a6f23d99a09eb8",
+    "status": "byte-for-byte restored or unchanged"
+  },
+  "native/ios/Tests/NativelyIosTests/NativelyIosTests.swift": {
+    "baseline_sha256": "43d0b5dacd6450df0e1ca58e8c3c3a7a2c8b7db5a5995807d9a769d10192550a",
+    "final_sha256": "43d0b5dacd6450df0e1ca58e8c3c3a7a2c8b7db5a5995807d9a769d10192550a",
+    "status": "byte-for-byte restored or unchanged"
+  },
+  "tool/ios_navigation_control/ControlTests.swift": {
+    "baseline_sha256": "e7ae22d9b243cc7dd1b76edd5e5e0eedaf0a754b150dc410166fd558cd383e8a",
+    "final_sha256": "e7ae22d9b243cc7dd1b76edd5e5e0eedaf0a754b150dc410166fd558cd383e8a",
+    "status": "byte-for-byte restored or unchanged"
+  },
+  "packages/natively_engine/lib/src/engine.dart": {
+    "byte_for_byte_restored": true
+  }
+}

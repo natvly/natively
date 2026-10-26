@@ -1,0 +1,4 @@
+*.log
+!runs.excerpt.log
+!resource-cost.excerpt.log
+!checks.excerpt.log

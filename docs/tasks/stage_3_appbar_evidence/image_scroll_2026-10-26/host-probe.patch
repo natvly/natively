@@ -1,0 +1,120 @@
+--- a/native/ios/Sources/NativelyIos/NativelyIosHost.swift
++++ b/native/ios/Sources/NativelyIos/NativelyIosHost.swift
+@@ -1425,12 +1425,21 @@
+         return (lower, upper)
+     }
+ 
++    private var imageProbeHolds = 0
++    private var imageProbeHoldStart = 0.0
++    private var imageProbeLastLog = 0.0
++
+     private func applyPendingPreparedOffsetIfPossible() {
+         guard !statusBarScrollToTopActive else { return }
+         guard let pending = pendingPreparedLogicalOffset else { return }
+         let (lower, upper) = preparedBounds()
+         guard pending >= lower && pending <= upper else { return }
+ 
++        let probeNow = ProcessInfo.processInfo.systemUptime
++        if imageProbeHoldStart > 0 {
++            NSLog("IMG_RELEASE t=%.6f heldMS=%.3f pending=%.3f prepared=%.3f:%.3f holds=%d", probeNow, (probeNow-imageProbeHoldStart)*1000, pending, lower, upper, imageProbeHolds)
++        }
++        imageProbeHoldStart = 0
+         pendingPreparedLogicalOffset = nil
+         currentLogical = pending
+         let target = physicalOffset(from: pending)
+@@ -1515,11 +1524,23 @@
+             return
+         }
+         let (lower, upper) = preparedBounds()
++        let sampleTime = ProcessInfo.processInfo.systemUptime
++        if sampleTime - imageProbeLastLog > 0.1 {
++            imageProbeLastLog = sampleTime
++            NSLog("IMG_PROGRESS t=%.6f requested=%.3f prepared=%.3f:%.3f pending=%.3f tracking=%d dragging=%d decel=%d top=%d", sampleTime, requested, lower, upper, pendingPreparedLogicalOffset ?? -1, isTracking ? 1 : 0, isDragging ? 1 : 0, isDecelerating ? 1 : 0, statusBarScrollToTopActive ? 1 : 0)
++        }
+         if !statusBarScrollToTopActive && hostBatchDepth == 0 && (requested < lower || requested > upper) {
+             // The physical viewport has outrun the children committed by Dart.
+             // Keep UIKit on the nearest fully-backed offset, but report the real
+             // requested destination. Dart prepares that destination on the next
+             // platform-frame flush; endHostBatchUpdate then releases it.
++            let probeNow = ProcessInfo.processInfo.systemUptime
++            imageProbeHolds += 1
++            if imageProbeHoldStart == 0 { imageProbeHoldStart = probeNow }
++            if probeNow - imageProbeLastLog > 0.1 {
++                imageProbeLastLog = probeNow
++                NSLog("IMG_CLAMP t=%.6f requested=%.3f held=%.3f prepared=%.3f:%.3f pending=%.3f holds=%d", probeNow, requested, max(lower,min(requested,upper)), lower, upper, pendingPreparedLogicalOffset ?? -1, imageProbeHolds)
++            }
+             pendingPreparedLogicalOffset = requested
+             let safeLogical = max(lower, min(requested, upper))
+             currentLogical = safeLogical
+@@ -4556,18 +4577,32 @@
+         return message
+     }
+ 
+-    private func bundledAssetImage(named assetName: String, nodeId: UInt64) -> UIImage? {
++    private static var imageProbeLoads = 0
++    private static var imageProbeLoadMS = 0.0
++    private static var imageProbeBatches = 0
++    private static var imageProbeBatchMS = 0.0
++    private static var imageProbeLastLog = 0.0
++
++    func bundledAssetImage(named assetName: String, nodeId: UInt64, bundle: Bundle = .main) -> UIImage? {
++        let probeStart = ProcessInfo.processInfo.systemUptime
++        defer {
++            Self.imageProbeLoads += 1
++            Self.imageProbeLoadMS += (ProcessInfo.processInfo.systemUptime - probeStart) * 1000
++        }
+         let normalized = assetName.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+ 
+         // Assets declared under `natively.assets` are copied into one managed
+         // folder reference so their project-relative keys stay intact without
+         // adding every file individually to the Xcode project.
+-        if let resourceRoot = Bundle.main.resourceURL {
++        if let resourceRoot = bundle.resourceURL {
+             let managedURL = resourceRoot
+                 .appendingPathComponent("NativelyAssets", isDirectory: true)
+                 .appendingPathComponent(normalized)
+             if FileManager.default.fileExists(atPath: managedURL.path),
+-               let image = UIImage(contentsOfFile: managedURL.path) {
++               // UIKit shares immutable bundled resources and can evict unused images
++               // under memory pressure. Keep the full managed path as the key so
++               // assets in different folders cannot alias by basename.
++               let image = UIImage(named: managedURL.path, in: bundle, compatibleWith: nil) {
+                 return image
+             }
+         }
+@@ -4580,7 +4615,7 @@
+         }
+ 
+         for candidate in candidates {
+-            if let image = UIImage(named: candidate) {
++            if let image = UIImage(named: candidate, in: bundle, compatibleWith: nil) {
+                 if candidate != normalized {
+                     emitImageDiagnostic(
+                         "Natively Image Warning [node=\(nodeId)]: asset \"\(assetName)\" " +
+@@ -4592,7 +4627,7 @@
+                 return image
+             }
+ 
+-            if let resourceRoot = Bundle.main.resourceURL {
++            if let resourceRoot = bundle.resourceURL {
+                 let url = resourceRoot.appendingPathComponent(candidate)
+                 if FileManager.default.fileExists(atPath: url.path),
+                    let image = UIImage(contentsOfFile: url.path) {
+@@ -5512,6 +5547,17 @@
+         }
+         #endif
+ 
++        #if canImport(UIKit)
++        let probeStart = ProcessInfo.processInfo.systemUptime
++        defer {
++            Self.imageProbeBatches += 1
++            Self.imageProbeBatchMS += (ProcessInfo.processInfo.systemUptime - probeStart) * 1000
++            if probeStart - Self.imageProbeLastLog > 0.5 {
++                Self.imageProbeLastLog = probeStart
++                NSLog("IMG_BATCH t=%.6f batches=%d batchMS=%.3f loads=%d loadMS=%.3f", probeStart, Self.imageProbeBatches, Self.imageProbeBatchMS, Self.imageProbeLoads, Self.imageProbeLoadMS)
++            }
++        }
++        #endif
+         let commands: [NativelyCommand]
+         do {
+             commands = try decoder.decode(buffer: buffer)

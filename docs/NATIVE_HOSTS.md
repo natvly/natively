@@ -51,6 +51,16 @@ Navigation -> UINavigationController where specified
 
 A mapping may vary by API design and platform version.
 
+### Managed bundled image resources
+
+The iOS managed-asset resolver uses UIKit's named-image resource cache, keyed by
+full managed bundle path. Equal immutable asset keys can share image backing
+across nodes and revisits; UIKit controls eviction under memory pressure. This
+is not an unbounded Natively cache or a hard memory-budget guarantee. Per-node
+fitting, clipping, scale, disposal and error reporting remain unchanged; mutable
+file, memory and network providers retain their existing paths. No scrolling or
+preparation policy is changed. [Measured evidence](tasks/stage_3_appbar_evidence/image_scroll_2026-10-26/README.md).
+
 ## Android Host Implementation
 
 The canonical Android host consists of:

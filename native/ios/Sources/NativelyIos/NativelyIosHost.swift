@@ -4556,18 +4556,20 @@ public final class NativelyIosHost: NSObject {
         return message
     }
 
-    private func bundledAssetImage(named assetName: String, nodeId: UInt64) -> UIImage? {
+    func bundledAssetImage(named assetName: String, nodeId: UInt64, bundle: Bundle = .main) -> UIImage? {
         let normalized = assetName.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
 
         // Assets declared under `natively.assets` are copied into one managed
         // folder reference so their project-relative keys stay intact without
         // adding every file individually to the Xcode project.
-        if let resourceRoot = Bundle.main.resourceURL {
+        if let resourceRoot = bundle.resourceURL {
             let managedURL = resourceRoot
                 .appendingPathComponent("NativelyAssets", isDirectory: true)
                 .appendingPathComponent(normalized)
             if FileManager.default.fileExists(atPath: managedURL.path),
-               let image = UIImage(contentsOfFile: managedURL.path) {
+               // UIKit shares immutable bundled resources and evicts unused images under
+               // memory pressure. Full paths keep distinct asset keys independent.
+               let image = UIImage(named: managedURL.path, in: bundle, compatibleWith: nil) {
                 return image
             }
         }
@@ -4592,7 +4594,7 @@ public final class NativelyIosHost: NSObject {
                 return image
             }
 
-            if let resourceRoot = Bundle.main.resourceURL {
+            if let resourceRoot = bundle.resourceURL {
                 let url = resourceRoot.appendingPathComponent(candidate)
                 if FileManager.default.fileExists(atPath: url.path),
                    let image = UIImage(contentsOfFile: url.path) {

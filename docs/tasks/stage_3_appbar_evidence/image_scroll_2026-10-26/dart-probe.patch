@@ -1,0 +1,49 @@
+--- a/packages/natively_engine/lib/src/engine.dart
++++ b/packages/natively_engine/lib/src/engine.dart
+@@ -328,6 +328,10 @@
+       );
+     }
+ 
++    final imageProbeWatch = Stopwatch()..start();
++    var imageProbeBuild = 0;
++    var imageProbeLayout = 0;
++    var imageProbeCommit = 0;
+     dirtyQueue.beginTransaction(maxRebuilds);
+     _state = EngineState.flushingFramework;
+     try {
+@@ -339,6 +343,7 @@
+         dirtyQueue.runLayoutConfiguration(scope, prepare!);
+       }
+ 
++      imageProbeBuild = imageProbeWatch.elapsedMicroseconds;
+       // A failed projection is not a successful empty frame. Healthy Dart
+       // builds may advance, but the shared native snapshot waits for recovery.
+       if (dirtyQueue.hasUnresolvedBuildFailure) return MutationBatch.empty;
+@@ -351,6 +356,7 @@
+       } finally {
+         dirtyQueue.permitLayoutConfiguration(false);
+       }
++      imageProbeLayout = imageProbeWatch.elapsedMicroseconds - imageProbeBuild;
+       final rebuilt = dirtyQueue.transactionRebuilds;
+       if (metrics != null) {
+         metrics.elementsRebuilt += rebuilt;
+@@ -478,7 +484,9 @@
+             'a MutationConsumer.',
+           );
+         }
++        final imageProbeBeforeCommit = imageProbeWatch.elapsedMicroseconds;
+         activeConsumer.consume(finalBatch);
++        imageProbeCommit = imageProbeWatch.elapsedMicroseconds - imageProbeBeforeCommit;
+         // Step 6: Staging commits do not replace the published baseline.
+         if (matResult.promoteSnapshotOnCommit) {
+           _committedSnapshot = nextSnapshot;
+@@ -494,6 +502,9 @@
+         rethrow;
+       }
+     } finally {
++      if (imageProbeWatch.elapsedMicroseconds > 8000) {
++        print('IMG_DART buildUS=$imageProbeBuild layoutUS=$imageProbeLayout commitUS=$imageProbeCommit totalUS=${imageProbeWatch.elapsedMicroseconds}');
++      }
+       dirtyQueue.endTransaction();
+       _state = EngineState.idle;
+       if (scope == null && !_hasPendingFailedCommit) {

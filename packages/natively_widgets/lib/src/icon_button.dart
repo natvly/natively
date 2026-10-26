@@ -195,11 +195,11 @@ final class IOSBarItemStyle extends IOSButtonConfiguration {
 }
 
 /// A native icon control. AppBar hosts the default variant as a system item.
-class IconButton extends TextButton {
+class IconButton extends NativeControl {
   const IconButton({
     super.key,
     this.iconSize,
-    super.ios,
+    this.ios,
     this.visualDensity,
     this.padding,
     this.alignment,
@@ -209,25 +209,24 @@ class IconButton extends TextButton {
     this.focusColor,
     this.hoverColor,
     this.highlightColor,
-    required super.onPressed,
-    super.onHover,
-    super.onLongPress,
-    super.focusNode,
-    super.autofocus = false,
+    required this.onPressed,
+    this.onHover,
+    this.onLongPress,
+    this.focusNode,
+    this.autofocus = false,
     this.tooltip,
     this.enableFeedback,
-    super.style,
-    super.statesController,
+    this.style,
+    this.statesController,
     this.isSelected,
     this.selectedIcon,
     required this.icon,
-  }) : _profile = 1,
-       super(child: const Text(''));
+  }) : _profile = 1;
 
   const IconButton.filled({
     super.key,
     this.iconSize,
-    super.ios,
+    this.ios,
     this.visualDensity,
     this.padding,
     this.alignment,
@@ -237,25 +236,24 @@ class IconButton extends TextButton {
     this.focusColor,
     this.hoverColor,
     this.highlightColor,
-    required super.onPressed,
-    super.onHover,
-    super.onLongPress,
-    super.focusNode,
-    super.autofocus = false,
+    required this.onPressed,
+    this.onHover,
+    this.onLongPress,
+    this.focusNode,
+    this.autofocus = false,
     this.tooltip,
     this.enableFeedback,
-    super.style,
-    super.statesController,
+    this.style,
+    this.statesController,
     this.isSelected,
     this.selectedIcon,
     required this.icon,
-  }) : _profile = 2,
-       super(child: const Text(''));
+  }) : _profile = 2;
 
   const IconButton.filledTonal({
     super.key,
     this.iconSize,
-    super.ios,
+    this.ios,
     this.visualDensity,
     this.padding,
     this.alignment,
@@ -265,25 +263,24 @@ class IconButton extends TextButton {
     this.focusColor,
     this.hoverColor,
     this.highlightColor,
-    required super.onPressed,
-    super.onHover,
-    super.onLongPress,
-    super.focusNode,
-    super.autofocus = false,
+    required this.onPressed,
+    this.onHover,
+    this.onLongPress,
+    this.focusNode,
+    this.autofocus = false,
     this.tooltip,
     this.enableFeedback,
-    super.style,
-    super.statesController,
+    this.style,
+    this.statesController,
     this.isSelected,
     this.selectedIcon,
     required this.icon,
-  }) : _profile = 3,
-       super(child: const Text(''));
+  }) : _profile = 3;
 
   const IconButton.outlined({
     super.key,
     this.iconSize,
-    super.ios,
+    this.ios,
     this.visualDensity,
     this.padding,
     this.alignment,
@@ -293,20 +290,19 @@ class IconButton extends TextButton {
     this.focusColor,
     this.hoverColor,
     this.highlightColor,
-    required super.onPressed,
-    super.onHover,
-    super.onLongPress,
-    super.focusNode,
-    super.autofocus = false,
+    required this.onPressed,
+    this.onHover,
+    this.onLongPress,
+    this.focusNode,
+    this.autofocus = false,
     this.tooltip,
     this.enableFeedback,
-    super.style,
-    super.statesController,
+    this.style,
+    this.statesController,
     this.isSelected,
     this.selectedIcon,
     required this.icon,
-  }) : _profile = 4,
-       super(child: const Text(''));
+  }) : _profile = 4;
 
   final int _profile;
   final double? iconSize;
@@ -327,13 +323,53 @@ class IconButton extends TextButton {
   final Widget? selectedIcon;
   final Widget icon;
 
-  @override
-  Widget get child => _NativeIconTitle(
-    icon: isSelected == true ? selectedIcon ?? icon : icon,
-    label: const Text(''),
-  );
+  final IOSButtonConfiguration? ios;
+  final VoidCallback? onPressed;
+  final VoidCallback? onLongPress;
+  final ValueChanged<bool>? onHover;
+  final FocusNode? focusNode;
+  final bool autofocus;
+  final ButtonStyle? style;
+  final WidgetStatesController? statesController;
+
+  // These readable defaults were previously inherited from TextButton. They
+  // remain public without adding new constructor parameters.
+  ValueChanged<bool>? get onFocusChange => null;
+  Clip? get clipBehavior => Clip.none;
+  bool? get isSemanticButton => true;
+
+  IOSButtonStyle? get _iosStyle =>
+      ios is IOSButtonStyle ? ios as IOSButtonStyle : null;
 
   @override
+  Widget get child => isSelected == true ? selectedIcon ?? icon : icon;
+
+  @override
+  Map<String, Function> get callbacks => {
+    'onPressed': ?onPressed,
+    'onLongPress': ?onLongPress,
+  };
+
+  @override
+  Map<String, NativeValue> get properties =>
+      throw StateError('IconButton requires mounted projected content.');
+
+  @override
+  Map<String, NativeValue> computeProperties(BuildContext? context) {
+    if (context is! _ConfiguredButtonElement) {
+      throw StateError('IconButton requires its configured element.');
+    }
+    context.ensureNativeConfigurationReady();
+    return context._configuration!.properties;
+  }
+
+  @override
+  LayoutNode createLayoutNode(NativeControlRootElement root) =>
+      _ConfiguredButtonLayoutNode(root);
+
+  @override
+  NativeControlElement createElement() => _ConfiguredButtonElement(this);
+
   bool get enabled => onPressed != null;
 
   @override
@@ -358,9 +394,7 @@ class IconButton extends TextButton {
     return style?.merge(legacy) ?? legacy;
   }
 
-  @override
   void _validatePlatformStyle() {
-    super._validatePlatformStyle();
     final nativeStyle = _iosStyle;
     if (nativeStyle == null) return;
 

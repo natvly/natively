@@ -1930,3 +1930,31 @@ appearance; Android retains Material constructor styling. This is an existing
 Natively extension, not a new Flutter API or a constructor whitelist. The complete
 pinned Flutter 3.47.2 classification above is reused unchanged. See
 [verified matrix and limits](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/icon-variants-scroll-return-followup.md).
+
+### Independent public button widgets — 26 October 2026
+
+Flutter API verified: the complete TextButton/TextButton.icon and four IconButton
+constructor inventories above were rechecked against pinned Flutter 3.47.2
+(`d3b14c876900e553bc736ca19295fc09e3853e8e`). Flutter IconButton extends
+StatelessWidget; TextButton extends ButtonStyleButton. Neither public class is a
+subtype of the other. Natively now independently derives both from NativeControl,
+retaining its existing native-control lifecycle rather than Flutter's internal
+widget implementation. All existing parameter admission classifications remain.
+
+Owner-approved source incompatibility: IconButton is no longer assignable to
+TextButton; use Widget/NativeControl for heterogeneous button references. Existing
+constructors and usable inherited properties remain available: ios, style,
+onPressed/onLongPress/onHover, focusNode, autofocus, statesController, enabled,
+callbacks, child and the native layout/configuration hooks. The readable defaults
+onFocusChange=null, clipBehavior=Clip.none and isSemanticButton=true remain; they
+do not become new IconButton constructor parameters. IconButton.child exposes
+its actual selected icon rather than a private wrapper with an empty Text label.
+No additional supported constructor or readable member is removed.
+
+Intentional deviations: experimental native measurement/appearance/interaction,
+shared iOS configuration, semantic bar appearance and Natively-specific Button
+remain as documented above. This does not claim full Flutter compatibility.
+The shared implementation is private; no universal public button base is added.
+The separate existing singleton rule now validates effective prominent text
+actions as well as icon actions, including on Android without changing its output.
+See [characterization, validation and limits](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/public-button-separation.md).

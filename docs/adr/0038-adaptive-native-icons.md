@@ -1992,3 +1992,38 @@ identity during unrelated row batches without new persistent state. The deep
 status-bar return blank interval remains reproduced even without toolbar replay,
 and with system-only bars; this checkpoint changes no scrolling admission or
 ownership. See [follow-up evidence and remaining limits](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/icon-variants-scroll-return-followup.md).
+
+
+#### Owner approval — independent public button widgets (2026-10-26)
+
+The owner approves removing `IconButton extends TextButton`: both public widgets
+use NativeControl and the existing shared configured-button element, projection,
+fitting, state and event paths. IconButton is consequently no longer assignable
+to a TextButton variable. Its constructor surface and usable inherited members
+remain available, including child, enabled, callbacks and the NativeControl
+lifecycle hooks. No public universal button base, native representation, ABI,
+layout or interaction ownership change is approved. Generic Button reuses the
+same internal inputs directly rather than synthesizing a TextButton. Icon-only
+content has an icon projection, without a fabricated empty Text label.
+
+The separate grouping correction applies the already accepted singleton rule
+to every effective isolated bar appearance, including prominent TextButton and
+TextButton.icon. It does not restrict ordinary configured-button appearances or
+change Android output. The seven current constructors remain the validation
+inventory, not a future hosting whitelist. Phase 15 remains open.
+
+Implementation checkpoint: the public widgets now independently extend
+NativeControl. `_ConfiguredButtonElement` is the existing shared owner, renamed
+from `_TextButtonElement`; its private, unmounted `_ButtonInputs` adapter reads
+the actual public widget. Generic Button no longer constructs a TextButton, and
+IconButton projects its actual selected icon without an empty Text Element.
+Variant defaults and enabled rules remain explicit. Configuration, native fitting,
+identity, state, events and transport ownership are unchanged.
+
+The separate grouping regression is corrected through the effective hosted bar
+style on every platform. Prominent text, image-and-text and generic buttons now
+observe the existing singleton rule; configured prominent-glass appearance alone
+does not imply an isolated bar-item request. The
+[implementation report](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/public-button-separation.md)
+records the failing-before tests, compatibility audit, focused native checks and
+reused visual evidence. No new visual-acceptance or Phase 15 completion claim.

@@ -5,6 +5,7 @@ import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
+import 'package:natively_widgets/src/native_control.dart';
 import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:natively_widgets/src/navigation/presentation_root.dart';
 import 'package:natively_widgets/src/primary_scroll.dart';
@@ -147,6 +148,52 @@ class _Action extends StatefulWidget {
 
   @override
   State<_Action> createState() => _ActionState();
+}
+
+class _RetainedIcon extends StatefulWidget {
+  const _RetainedIcon({super.key, required this.selected});
+
+  final bool selected;
+
+  @override
+  State<_RetainedIcon> createState() => _RetainedIconState();
+}
+
+class _RetainedIconState extends State<_RetainedIcon> {
+  @override
+  Widget build(BuildContext context) => Icon.adaptive(
+    material: widget.selected ? Icons.check : Icons.save,
+    sfSymbol: widget.selected
+        ? SFSymbols.checkmark
+        : SFSymbols.squareAndArrowDown,
+  );
+}
+
+class _RetainedIconButtonScreen extends StatelessWidget {
+  const _RetainedIconButtonScreen({
+    required this.hosted,
+    required this.selected,
+    required this.callback,
+  });
+
+  final bool hosted;
+  final bool selected;
+  final VoidCallback callback;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = IconButton(
+      key: const ValueKey('button'),
+      onPressed: callback,
+      isSelected: selected,
+      icon: const _RetainedIcon(key: ValueKey('content'), selected: false),
+      selectedIcon: const _RetainedIcon(
+        key: ValueKey('content'),
+        selected: true,
+      ),
+    );
+    return hosted ? AppBar(actions: [button]) : button;
+  }
 }
 
 class _ActionState extends State<_Action> {
@@ -547,6 +594,210 @@ class _BarVariant extends StatelessWidget {
 }
 
 void main() {
+  test('generic Button preserves its public child and callback contract', () {
+    void press() {}
+    final button = Button(label: 'Save', onPressed: press);
+    expect(button.child, isNull);
+    expect(button.callbacks['onPressed'], same(press));
+    expect(button.properties['title'], const NativeValue.string('Save'));
+  });
+
+  for (final hosted in [false, true]) {
+    test('selected Icon content retains mounted State, hosted $hosted', () {
+      var calls = 0;
+      final fixture = _Fixture(
+        _RetainedIconButtonScreen(
+          hosted: hosted,
+          selected: false,
+          callback: () {},
+        ),
+      );
+      addTearDown(fixture.dispose);
+      final content =
+          fixture.elements.singleWhere((e) => e.widget is _RetainedIcon)
+              as StatefulElement;
+      final state = content.state;
+      final native = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+        (node) =>
+            node.viewType.value == (hosted ? 'AppBarIconButton' : 'IconButton'),
+      );
+      final update = fixture.update(
+        _RetainedIconButtonScreen(
+          hosted: hosted,
+          selected: true,
+          callback: () => calls++,
+        ),
+      );
+      expect(
+        fixture.elements.singleWhere((e) => e.widget is _RetainedIcon),
+        same(content),
+      );
+      expect(content.state, same(state));
+      expect(state.mounted, isTrue);
+      expect(
+        fixture
+            .engine
+            .committedSnapshot
+            .nodes[native.id]!
+            .properties['buttonIconSymbol'],
+        const NativeValue.string('checkmark'),
+      );
+      expect(update.mutations.whereType<CreateNodeMutation>(), isEmpty);
+      expect(update.mutations.whereType<DeleteNodeMutation>(), isEmpty);
+      fixture.root.dispatchEvent(
+        NativeEventDescriptor(nodeId: native.id, eventType: 'onPressed'),
+      );
+      expect(calls, 1);
+    });
+  }
+
+  test(
+    'independent IconButton retains public members without a text placeholder',
+    () {
+      final Widget icon = const Icon.adaptive(
+        material: Icons.save,
+        sfSymbol: SFSymbols.squareAndArrowDown,
+      );
+      final button = IconButton(onPressed: () {}, icon: icon);
+      expect(button, isNot(isA<TextButton>()));
+      expect(button, isA<NativeControl>());
+      expect(button.child, same(icon));
+      expect(button.onFocusChange, isNull);
+      expect(button.clipBehavior, Clip.none);
+      expect(button.isSemanticButton, isTrue);
+      final fixture = _Fixture(button);
+      addTearDown(fixture.dispose);
+      expect(fixture.elements.where((e) => e.widget is Text), isEmpty);
+      expect(fixture.button.properties['title'], const NativeValue.string(''));
+      expect(
+        fixture.button.properties['buttonFamily'],
+        const NativeValue.int(2),
+      );
+    },
+  );
+
+  for (final platform in [1, 2]) {
+    test('configured glass does not imply isolated grouping on $platform', () {
+      final fixture = _Fixture(
+        AppBar(
+          actions: [
+            TextButton.icon(
+              key: const ValueKey('save'),
+              onPressed: () {},
+              ios: const IOSButtonStyle(
+                appearance: IOSButtonAppearance.prominentGlass,
+              ),
+              icon: const Icon.adaptive(
+                material: Icons.save,
+                sfSymbol: SFSymbols.squareAndArrowDown,
+              ),
+              label: const Text('Save'),
+            ),
+            IconButton(
+              key: const ValueKey('other'),
+              onPressed: () {},
+              icon: const Icon.adaptive(
+                material: Icons.check,
+                sfSymbol: SFSymbols.checkmark,
+              ),
+            ),
+          ],
+          ios: const IOSAppBarStyle(
+            actionGroups: [
+              IOSBarActionGroup([ValueKey('save'), ValueKey('other')]),
+            ],
+          ),
+        ),
+        context: platform == 1
+            ? _context
+            : const ConfiguredButtonMeasurementContext(
+                platform: 2,
+                mappingVersion: 3,
+                appBarButtonHostingVersion: 1,
+                metricContextSerial: 7,
+                density: 2,
+                locale: 'en',
+                resourceIdentity: 'fixture',
+              ),
+      );
+      addTearDown(fixture.dispose);
+      expect(
+        fixture.engine.committedSnapshot.nodes.values.where(
+          (node) => node.viewType.value == 'AppBarIconButton',
+        ),
+        hasLength(2),
+      );
+    });
+
+    for (final kind in ['text', 'textIcon', 'generic']) {
+      test('isolated $kind action requires singleton group on $platform', () {
+        final context = platform == 1
+            ? _context
+            : const ConfiguredButtonMeasurementContext(
+                platform: 2,
+                mappingVersion: 3,
+                appBarButtonHostingVersion: 1,
+                metricContextSerial: 7,
+                density: 2,
+                locale: 'en',
+                resourceIdentity: 'fixture',
+              );
+        final Widget isolated = switch (kind) {
+          'text' => TextButton(
+            key: const ValueKey('isolated'),
+            onPressed: () {},
+            ios: const IOSBarItemStyle.prominent(),
+            child: const Text('Save'),
+          ),
+          'textIcon' => TextButton.icon(
+            key: const ValueKey('isolated'),
+            onPressed: () {},
+            ios: const IOSBarItemStyle.prominent(),
+            icon: const Icon.adaptive(
+              material: Icons.save,
+              sfSymbol: SFSymbols.squareAndArrowDown,
+            ),
+            label: const Text('Save'),
+          ),
+          _ => Button(
+            key: const ValueKey('isolated'),
+            onPressed: () {},
+            ios: const IOSBarItemStyle.prominent(),
+            label: 'Save',
+          ),
+        };
+        final fixture = _Fixture(const AppBar(), context: context);
+        addTearDown(fixture.dispose);
+        expect(
+          () => fixture.update(
+            AppBar(
+              actions: [
+                isolated,
+                TextButton(
+                  key: const ValueKey('other'),
+                  onPressed: () {},
+                  child: const Text('Other'),
+                ),
+              ],
+              ios: const IOSAppBarStyle(
+                actionGroups: [
+                  IOSBarActionGroup([ValueKey('isolated'), ValueKey('other')]),
+                ],
+              ),
+            ),
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'reason',
+              contains('singleton'),
+            ),
+          ),
+        );
+      });
+    }
+  }
+
   for (final leading in [false, true]) {
     test(
       'filled toolbar default and explicit overrides in leading $leading',

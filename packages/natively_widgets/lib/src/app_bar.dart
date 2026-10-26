@@ -219,8 +219,10 @@ class _AppBarElement extends NativeControlElement {
     if (candidate is _AppBarContents) {
       return _AppBarContentsElement(candidate, this);
     }
-    if (candidate is TextButton || candidate is Button) {
-      return _TextButtonElement(candidate as NativeControl, hosted: true);
+    if (candidate is TextButton ||
+        candidate is IconButton ||
+        candidate is Button) {
+      return _ConfiguredButtonElement(candidate as NativeControl, hosted: true);
     }
     if (candidate.runtimeType == Text) {
       final text = candidate as Text;
@@ -237,7 +239,7 @@ class _AppBarElement extends NativeControlElement {
 
   /// The admitted title contract, enforced on creation and compatible updates.
   static void _validateTitle(Text text) {
-    _TextButtonElement._validateText(text);
+    _ConfiguredButtonElement._validateText(text);
     if (text.textSpan != null ||
         text.textAlign != null ||
         text.semanticsLabel != null) {
@@ -280,7 +282,7 @@ class _AppBarElement extends NativeControlElement {
       while (current is ComponentElement) {
         current = current.child;
       }
-      if (current is! _TextButtonElement || !current.hosted) {
+      if (current is! _ConfiguredButtonElement || !current.hosted) {
         throw UnsupportedError(
           'AppBar actions must resolve to a supported button.',
         );
@@ -291,12 +293,12 @@ class _AppBarElement extends NativeControlElement {
       leading = leading.child;
     }
     if (leading != null &&
-        (leading is! _TextButtonElement || !leading.hosted)) {
+        (leading is! _ConfiguredButtonElement || !leading.hosted)) {
       throw UnsupportedError(
         'AppBar leading must resolve to one supported button.',
       );
     }
-    final leadingItem = leading as _TextButtonElement?;
+    final leadingItem = leading as _ConfiguredButtonElement?;
     final groups = bar.ios?.actionGroups;
     if (groups != null) {
       final actions = contents?.actions ?? const <Element>[];
@@ -321,10 +323,9 @@ class _AppBarElement extends NativeControlElement {
           while (action is ComponentElement) {
             action = action.child;
           }
-          final button = (action as _TextButtonElement).button;
-          if (group.keys.length > 1 &&
-              button is IconButton &&
-              button._iosBarItem?._isolated == true) {
+          final appearance =
+              (action as _ConfiguredButtonElement)._hostedBarStyle;
+          if (group.keys.length > 1 && appearance?._isolated == true) {
             throw ArgumentError(
               'Isolated AppBar action $key (standalone or prominent) must have a singleton group.',
             );

@@ -1334,3 +1334,22 @@ and [later correction and validation](tasks/stage_3_appbar_evidence/button_hosti
 The owner additionally verified successful scroll-to-top on their physical iPhone
 in profile mode; this is owner interaction testing, not instrumented release
 performance evidence or a claim that blank frames can never occur.
+
+#### Independent public button widgets — 2026-10-26
+
+IconButton and TextButton independently extend NativeControl and retain their
+experimental supported configuration and seven-constructor hosting inventory.
+Owner-approved compatibility change: an IconButton is no longer assignable to a
+TextButton variable. Constructor signatures and usable public members remain;
+IconButton.child is its actual selected icon, with no synthetic Text label.
+Generic Button and both public widgets share the existing internal configured
+element, native configuration/fitting and event paths. No ABI, native rendering,
+layout ownership, navigation or scrolling change.
+
+Separately, explicit AppBar action groups apply the accepted singleton rule to
+every effective isolated semantic bar style, including prominent TextButton,
+TextButton.icon and Button. Validation is platform-independent; Android's emitted
+menu configuration is unchanged. A configured IOSButtonStyle prominent-glass
+appearance alone does not impose this semantic bar-item grouping restriction.
+See [focused validation and retained limits](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/public-button-separation.md).
+This refactor adds no visual acceptance or Phase 15 completion claim.

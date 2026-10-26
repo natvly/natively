@@ -3502,3 +3502,23 @@ image/text RGB or new full-suite claim.
 Disposable fixtures restored/removed; owner example, Xcode project and unrelated
 work preserved. No physical-device operation, staging, commit or push. Owner
 visual acceptance and Phase 15 stay open.
+
+### Independent public button widgets and separate grouping correction — 2026-10-26
+
+Owner-approved ADR-0038 subtype removal is implemented: IconButton and TextButton
+independently use NativeControl and the same configured element through private
+inputs. Generic Button no longer synthesizes TextButton; IconButton no longer
+mounts empty Text. Constructor/property APIs remain, except approved subtype
+assignability; native configuration, fitting, focus/state/events and identity
+owners are reused. The accepted singleton group rule is separately corrected for
+effective prominent text/image-text/generic actions on both platforms; ordinary
+configured glass is not newly isolated.
+
+[Report, API audit, ownership and limits](stage_3_appbar_evidence/button_hosting_2026-10-25/public-button-separation.md):
+1,017 widget tests, 110 natively tests and 34 tool tests passed. Focused native
+selections passed 20 tests each on iOS 26.4/27.0; Android host/measurement classes
+passed 126. Analysis has only six existing deprecated-alias informational notices.
+Failing-before characterization/grouping regressions and mounted selected-icon
+State tests protect the changed boundary. Prior native visual evidence is reused;
+no fresh real-touch, full-suite, physical-device or final visual acceptance claim.
+Owner example/Xcode changes preserved. No staging, commit or push. Phase 15 open.

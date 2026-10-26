@@ -1,0 +1,11 @@
+# Excerpt: completed suite/analyzer summaries; build chatter and individual passing cases omitted.
+widgets: 00:02 +998: All tests passed!
+natively: 00:09 +110: All tests passed!
+natively_ffi: 00:00 +110: All tests passed!
+natively_layout: 00:00 +292: All tests passed!
+tool: 00:01 +34: All tests passed!
+natively_widgets-analyze: No issues found!
+natively-analyze: 6 issues found.
+natively_ffi-analyze: No issues found!
+natively_layout-analyze: No issues found!
+android-unit: BUILD SUCCESSFUL in 44s

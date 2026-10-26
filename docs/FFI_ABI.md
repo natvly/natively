@@ -378,7 +378,7 @@ Mutations carry the same resource through `systemSymbol` (`Icon` leaf, JSON
 `[name, pointSize, weight]`) and `buttonIconSymbol` (with `buttonIconTag` 3). An
 unavailable name is rejected; there is no fallback.
 
-The iOS host advertises v10 (mappingVersion 8); v7 introduced mappingVersion 5. v7 retains the v6 framing
+The iOS host advertises v11 (mappingVersion 9); v7 introduced mappingVersion 5. v7 retains the v6 framing
 and adds icon resource kind 4 for a system symbol whose point size is chosen
 by the native control. Its symbol name and weight use the kind-3 fields;
 iconSize must be zero, scalar/mirror remain zero and the selector is empty.
@@ -386,7 +386,7 @@ This is distinct from kind 2 (an empty icon). v6 rejects kind 4. Standalone
 record kind 2 remains available in v7 with mappingVersion 5 and unchanged
 explicit point-size semantics. Android continues to advertise v5.
 
-Capability lookup uses min(content host version, 10) for content hosts, then styled v4 or base v3. Missing v5 rejects rich/icon requests rather
+Capability lookup uses min(content host version, 11) for content hosts, then styled v4 or base v3. Missing v5 rejects rich/icon requests rather
 than losing content, while preserving legacy operations. Missing v6 rejects
 system-symbol requests.
 Text continues to use the v1/v2 formats below. Mutation ABI v5, root NATE v3
@@ -789,8 +789,8 @@ share one host definition. Configured mutation properties admit mappings 1
 through that ceiling; icon configurations require at least mapping 3. Feature
 minimums remain cumulative (control size: 6; expanded native style: 7). Wire
 records must match their envelope mapping and cannot exceed the advertised ABI.
-Hosted AppBar items use their separate resource-property contract, without a
-`buttonMappingVersion` property.
+System-mode hosted AppBar items use their separate resource-property contract, without a
+`buttonMappingVersion` property. Configured hosting below uses the full button mapping.
 
 The iOS content-measurement export advertises 10, mappingVersion 8. NATM/NATR
 v10 retains v9 request, button-fit and standalone-symbol layouts. Only the
@@ -881,3 +881,51 @@ callable and before host reset. Native viewport closures use weak references and
 are removed on teardown. ScrollController/application event delivery is deferred;
 commit-generated events wait for the ordinary drain. No borrowed native pointers
 survive the call.
+
+### Shared iOS button configuration measurement v11
+
+Content ABI v11 (mappingVersion 9) retains the v10 request/result record shape
+and numeric OS version fields. It admits the existing iOS appearance, control-size
+and corner/style fields for configured family 1 as well as family 2. Shared
+text-button iOS styling and the hosted family-1 toolbar default require mapping 9;
+older hosts fail explicitly before transport. This is a versioned interpretation
+extension, not a new mutation layout or opcode.
+
+### AppBar configured-button hosting capability v1 (ADR-0038)
+
+Optional `natively_<platform>_app_bar_button_abi_version()` returns 1 for expanded
+leading/actions hosting; absent or unknown versions reject expanded configurations
+in Dart before transport. iOS reports 1 on iOS 16+, 0 earlier; Android reports 1.
+The FFI adapter adds this independently queried value to the immutable measurement
+context/cache identity. No NATM/NATR bytes, mutation record layouts or opcodes change.
+Development consumers must provide the same capability in their measurement service;
+omission defaults to 0 rather than silently interpreting configured hosted items.
+
+Historical type AppBarIconButton remains a frameless item under AppBar, including
+leading selected by appBarLeadingId. The shared scalar property vocabulary adds:
+
+| Property | Value / meaning |
+|---|---|
+| buttonHostedControl | integer 1 selects configured native control; null clears to system item |
+| buttonHostedGeneric | bool true selects existing generic Button family; null/false uses configured family |
+| buttonHostedMinWidth / MinHeight | finite nonnegative logical double, resolved client minimum |
+| buttonHostedMaxWidth / MaxHeight | finite nonnegative logical double, optional upper bound |
+| buttonHostedFixedWidth / FixedHeight | finite nonnegative logical double, optional fixed extent subject to bounds |
+
+The size properties have the common `buttonHosted` prefix (for example
+`buttonHostedMinWidth`). Expanded mode also carries the existing configured button
+mapping/content/style/event properties, preserving their feature minimums. No child
+text/image nodes or SET_FRAME records target the item. Phase A validates complete
+final configuration and constraints before native mutation. IOSBarItemStyle
+shared/standalone requests remain system-item-only. Prominence also admits
+configured text and image-and-text controls: the UIBarButtonItem owns prominence
+and fill, while its configured custom view supplies content and interaction.
+Null clearing returns native defaults.
+
+UIKit uses existing UIButton construction/fitting and UIBarButtonItem customView;
+Android uses existing Button/MaterialButton fitting and finite Toolbar LayoutParams.
+UIKit item groups expose current UIAction/UIMenu menuRepresentation through the same
+onPressed event IDs. Its visibility/overflow is native-owned. No aggregate width
+admission is introduced. Android actions use native IF_ROOM overflow, with no new
+wire fields or custom menu system. Menu representation preserves
+primary semantics only, not the complete configured control's visuals/interactions.

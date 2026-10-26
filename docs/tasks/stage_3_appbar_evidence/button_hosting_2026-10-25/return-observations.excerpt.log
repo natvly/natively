@@ -1,0 +1,83 @@
+# Excerpt: native RETURN_PROBE samples (first 12 per selected run), Dart scope attribution, driver and settlement observations. No cross-clock alignment is asserted.
+return27-native: Filtering the log data using "composedMessage CONTAINS "RETURN_PROBE""
+return27-native: 2026-10-26 05:18:02.521 Df Runner[54529:1446409] (Foundation) RETURN_PROBE t=369285.3513585001 offset=5121468.666666667 start=5121352.666666667 end=5122280.666666667 result=5 ms=1.6356666455976665 prepared=5600120.0:5600620.0 attached=13 visible=0
+return27-native: 2026-10-26 05:18:02.538 Df Runner[54529:1446409] (Foundation) RETURN_PROBE t=369285.36946904176 offset=4316502.0 start=4316386.0 end=4317314.0 result=5 ms=0.5275832954794168 prepared=5121454.666666667:5121954.666666667 attached=13 visible=0
+return27-native: 2026-10-26 05:18:02.552 Df Runner[54529:1446409] (Foundation) RETURN_PROBE t=369285.38424483343 offset=3647770.6666666665 start=3647654.6666666665 end=3648582.6666666665 result=5 ms=0.08704164065420628 prepared=4316547.0:4317047.0 attached=14 visible=0
+return27-native: 2026-10-26 05:18:02.569 Df Runner[54529:1446409] (Foundation) RETURN_PROBE t=369285.40084137506 offset=3089530.0 start=3089414.0 end=3090342.0 result=5 ms=0.3062916803173721 prepared=4316302.914518317:4318404.0 attached=27 visible=0
+return27-native: 2026-10-26 05:18:02.589 Df Runner[54529:1446409] (Foundation) RETURN_PROBE t=369285.4208511251 offset=2621238.6666666665 start=2621122.6666666665 end=2622050.6666666665 result=5 ms=0.21891668438911438 prepared=3089684.9145183177:3091786.0 attached=28 visible=0
+return27-native: 2026-10-26 05:18:02.609 Df Runner[54529:1446409] (Foundation) RETURN_PROBE t=369285.44081308343 offset=2227272.3333333335 start=2227156.3333333335 end=2228084.3333333335 result=5 ms=0.10754162212833762 prepared=2621334.581184984:2623435.6666666665 attached=27 visible=0
+return27-native: 2026-10-26 05:18:02.634 Df Runner[54529:1446409] (Foundation) RETURN_PROBE t=369285.4653199584 offset=1895021.0 start=1894905.0 end=1895833.0 result=5 ms=0.2364999963901937 prepared=2619609.6666666665:2625677.6666666665 attached=62 visible=0
+return27-native: 2026-10-26 05:18:02.638 Df Runner[54529:1446409] (Foundation) RETURN_PROBE t=369285.4699824168 offset=1614234.6666666667 start=1614118.6666666667 end=1615046.6666666667 result=5 ms=0.1934582833200693 prepared=2619609.6666666665:2625677.6666666665 attached=62 visible=0
+return27-native: 2026-10-26 05:18:02.673 Df Runner[54529:1446409] (Foundation) RETURN_PROBE t=369285.5043041251 offset=1174780.3333333333 start=1174664.3333333333 end=1175592.3333333333 result=5 ms=0.5659166490659118 prepared=1895339.0:1901407.0 attached=62 visible=0
+return27-native: 2026-10-26 05:18:02.712 Df Runner[54529:1446409] (Foundation) RETURN_PROBE t=369285.5441929584 offset=1003702.3333333334 start=1003586.3333333334 end=1004514.3333333334 result=5 ms=0.177416717633605 prepared=1175098.3333333333:1181166.3333333333 attached=62 visible=0
+return27-native: 2026-10-26 05:18:02.735 Df Runner[54529:1446409] (Foundation) RETURN_PROBE t=369285.5670454584 offset=734378.6666666666 start=734262.6666666666 end=735190.6666666666 result=5 ms=0.18612499115988612 prepared=1168962.3333333333:1175030.3333333333 attached=61 visible=0
+return26-native: Filtering the log data using "composedMessage CONTAINS "RETURN_PROBE""
+return26-native: 2026-10-26 05:24:03.093 Df Runner[58488:144c14d] (Foundation) RETURN_PROBE t=369645.9179765834 offset=5098342.333333333 start=5098226.333333333 end=5099155.333333333 result=5 ms=6.865541683509946 prepared=5600031.0:5600531.0 attached=14 visible=0
+return26-native: 2026-10-26 05:24:03.107 Df Runner[58488:144c14d] (Foundation) RETURN_PROBE t=369645.9374801667 offset=4297347.666666667 start=4297231.666666667 end=4298160.666666667 result=5 ms=0.9207083494402468 prepared=5098367.333333333:5098867.333333333 attached=14 visible=0
+return26-native: 2026-10-26 05:24:03.120 Df Runner[58488:144c14d] (Foundation) RETURN_PROBE t=369645.9510365001 offset=3631818.6666666665 start=3631702.6666666665 end=3632631.6666666665 result=5 ms=0.40974997682496905 prepared=4297317.666666667:4297817.666666667 attached=13 visible=0
+return26-native: 2026-10-26 05:24:03.139 Df Runner[58488:144c14d] (Foundation) RETURN_PROBE t=369645.9696617501 offset=3076166.6666666665 start=3076050.6666666665 end=3076979.6666666665 result=5 ms=0.7087499834597111 prepared=3631843.6666666665:3632343.6666666665 attached=14 visible=0
+return26-native: 2026-10-26 05:24:03.153 Df Runner[58488:144c14d] (Foundation) RETURN_PROBE t=369645.98413845844 offset=2610010.3333333335 start=2609894.3333333335 end=2610823.3333333335 result=5 ms=0.5752499564550817 prepared=3631549.6704826513:3633003.6666666665 attached=23 visible=0
+return26-native: 2026-10-26 05:24:03.170 Df Runner[58488:144c14d] (Foundation) RETURN_PROBE t=369646.00094541674 offset=2217813.3333333335 start=2217697.3333333335 end=2218626.3333333335 result=5 ms=0.5384166724979877 prepared=2609961.3371493183:2611415.3333333335 attached=22 visible=0
+return26-native: 2026-10-26 05:24:03.196 Df Runner[58488:144c14d] (Foundation) RETURN_PROBE t=369646.0275482084 offset=1887034.3333333333 start=1886918.3333333333 end=1887847.3333333333 result=5 ms=0.6326250149868429 prepared=2608751.3333333335:2614825.3333333335 attached=64 visible=0
+return26-native: 2026-10-26 05:24:03.233 Df Runner[58488:144c14d] (Foundation) RETURN_PROBE t=369646.06452154176 offset=1607478.3333333333 start=1607362.3333333333 end=1608291.3333333333 result=5 ms=0.5523749860003591 prepared=1886930.3333333333:1893004.3333333333 attached=64 visible=0
+return26-native: 2026-10-26 05:24:03.240 Df Runner[58488:144c14d] (Foundation) RETURN_PROBE t=369646.07050841674 offset=1169925.0 start=1169809.0 end=1170738.0 result=5 ms=0.7750833174213767 prepared=1886930.3333333333:1893004.3333333333 attached=64 visible=0
+return26-native: 2026-10-26 05:24:03.274 Df Runner[58488:144c14d] (Foundation) RETURN_PROBE t=369646.1052108334 offset=999575.6666666666 start=999459.6666666666 end=1000388.6666666666 result=5 ms=0.7359166629612446 prepared=1607374.3333333333:1613448.3333333333 attached=64 visible=0
+return26-native: 2026-10-26 05:24:03.280 Df Runner[58488:144c14d] (Foundation) RETURN_PROBE t=369646.1107642084 offset=854710.3333333334 start=854594.3333333334 end=855523.3333333334 result=5 ms=0.599374994635582 prepared=1607374.3333333333:1613448.3333333333 attached=64 visible=0
+probe26-run: flutter: RANGE_LAYOUT flushing=false staged=null outside=FlexLayoutNode:BoxConstraints.tight(Size(440.0, 956.0))
+probe26-run: flutter: RANGE_LAYOUT flushing=false staged=null outside=FlexLayoutNode:BoxConstraints.tight(Size(440.0, 956.0))
+probe26-run: flutter: RANGE_REASON engine-before dirty=true layout=false
+probe26-run: flutter: RANGE_LAYOUT flushing=false staged=null outside=FlexLayoutNode:BoxConstraints.tight(Size(440.0, 956.0))
+probe26-run: flutter: RANGE_LAYOUT flushing=false staged=null outside=FlexLayoutNode:BoxConstraints.tight(Size(440.0, 956.0))
+probe26-run: flutter: RANGE_LAYOUT flushing=false staged=null outside=FlexLayoutNode:BoxConstraints.tight(Size(440.0, 956.0))
+probe26-run: flutter: RANGE_LAYOUT flushing=false staged=null outside=FlexLayoutNode:BoxConstraints.tight(Size(440.0, 956.0))
+probe26-run: flutter: RANGE_REASON engine-before dirty=true layout=false
+probe-old-run: flutter: RANGE_REASON engine-before dirty=true layout=false
+probe-old-run: flutter: RANGE_REASON engine-before dirty=true layout=false
+probe-old-run: flutter: RANGE_REASON engine-before dirty=true layout=false
+probe-old-run: flutter: RANGE_REASON engine-before dirty=true layout=false
+probe-old-run: flutter: RANGE_REASON engine-before dirty=true layout=false
+probe-old-run: flutter: RANGE_REASON engine-before dirty=true layout=false
+probe-old-run: flutter: RANGE_REASON engine-before dirty=true layout=false
+probe-old-run: flutter: RANGE_REASON engine-before dirty=true layout=false
+return27g: RETURN_DRIVER run=0 mixed=true
+return27g: STATUS_TOP settled_first=(20.0, 208.0, 400.0, 35.0) stable_seconds=1.2
+return27g: RETURN_DRIVER run=1 mixed=true
+return27g: STATUS_TOP settled_first=(20.0, 208.0, 400.0, 35.0) stable_seconds=1.2
+return27g: RETURN_DRIVER run=2 mixed=false
+return27g: STATUS_TOP settled_first=(20.0, 208.0, 400.0, 35.0) stable_seconds=1.2
+return27g: RETURN_DRIVER run=3 mixed=false
+return27g: STATUS_TOP settled_first=(20.0, 208.0, 400.0, 35.0) stable_seconds=1.2
+return27g: 	 Executed 1 test, with 0 failures (0 unexpected) in 26.256 (26.258) seconds
+return27g: 	 Executed 1 test, with 0 failures (0 unexpected) in 26.256 (26.259) seconds
+return27g: 	 Executed 1 test, with 0 failures (0 unexpected) in 26.256 (26.259) seconds
+return27g: ** TEST SUCCEEDED **
+return27-old: RETURN_DRIVER run=0 mixed=true
+return27-old: STATUS_TOP settled_first=(20.0, 208.0, 400.0, 35.0) stable_seconds=1.2
+return27-old: RETURN_DRIVER run=1 mixed=true
+return27-old: STATUS_TOP settled_first=(20.0, 208.0, 400.0, 35.0) stable_seconds=1.2
+return27-old: RETURN_DRIVER run=2 mixed=false
+return27-old: STATUS_TOP settled_first=(20.0, 208.0, 400.0, 35.0) stable_seconds=1.2
+return27-old: RETURN_DRIVER run=3 mixed=false
+return27-old: STATUS_TOP settled_first=(20.0, 208.0, 400.0, 35.0) stable_seconds=1.2
+return27-old: 	 Executed 1 test, with 0 failures (0 unexpected) in 25.848 (25.851) seconds
+return27-old: 	 Executed 1 test, with 0 failures (0 unexpected) in 25.848 (25.852) seconds
+return27-old: 	 Executed 1 test, with 0 failures (0 unexpected) in 25.848 (25.853) seconds
+return27-old: ** TEST SUCCEEDED **
+return26: RETURN_DRIVER run=0 mixed=true
+return26: STATUS_TOP settled_first=(20.0, 208.0, 400.0, 31.0) stable_seconds=1.2
+return26: RETURN_DRIVER run=1 mixed=true
+return26: STATUS_TOP settled_first=(20.0, 208.0, 400.0, 31.0) stable_seconds=1.2
+return26: RETURN_DRIVER run=2 mixed=false
+return26: STATUS_TOP settled_first=(20.0, 208.0, 400.0, 31.0) stable_seconds=1.2
+return26: RETURN_DRIVER run=3 mixed=false
+return26: STATUS_TOP settled_first=(20.0, 208.0, 400.0, 31.0) stable_seconds=1.2
+return26: 	 Executed 1 test, with 0 failures (0 unexpected) in 35.231 (35.232) seconds
+return26: 	 Executed 1 test, with 0 failures (0 unexpected) in 35.231 (35.233) seconds
+return26: 	 Executed 1 test, with 0 failures (0 unexpected) in 35.231 (35.235) seconds
+return26: ** TEST SUCCEEDED **
+scope27b: RETURN_DRIVER run=0 mixed=true
+scope27b: STATUS_TOP settled_first=(20.0, 208.0, 400.0, 35.0) stable_seconds=1.2
+scope27b: 	 Executed 1 test, with 0 failures (0 unexpected) in 11.353 (11.356) seconds
+scope27b: 	 Executed 1 test, with 0 failures (0 unexpected) in 11.353 (11.356) seconds
+scope27b: 	 Executed 1 test, with 0 failures (0 unexpected) in 11.353 (11.357) seconds
+scope27b: ** TEST SUCCEEDED **

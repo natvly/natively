@@ -1,0 +1,15 @@
+# Excerpt: test results, relevant assertions and HOSTED observations only; build chatter omitted.
+HOSTED_BUTTON variant=0 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.0, 69.0, 64.0, 30.0)/(289.66666666666663, 69.0, 73.33333333333331, 30.0)
+HOSTED_BUTTON variant=1 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.0, 69.0, 64.0, 30.0)/(289.66666666666663, 69.0, 73.33333333333331, 30.0)
+HOSTED_BUTTON variant=2 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.0, 66.66666666666667, 96.33333333333333, 34.66666666666666)/(257.3333333333333, 66.66666666666667, 105.66666666666669, 34.66666666666666)
+HOSTED_BUTTON variant=3 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.0, 66.0, 36.0, 36.0)/(324.66666666666663, 66.0, 38.333333333333314, 36.0)
+HOSTED_BUTTON variant=4 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.0, 66.66666666666667, 36.0, 34.66666666666666)/(327.0, 66.66666666666667, 36.0, 34.66666666666666)
+HOSTED_BUTTON variant=5 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.0, 66.66666666666667, 36.0, 34.66666666666666)/(327.0, 66.66666666666667, 36.0, 34.66666666666666)
+HOSTED_BUTTON variant=6 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.0, 66.66666666666667, 36.0, 34.66666666666666)/(327.0, 66.66666666666667, 36.0, 34.66666666666666)
+HOSTED_BUTTON automatic-leading=pass no-leading=pass custom-does-not-pop=pass
+Test Case '-[ControlTests.ControlTests testNativelyHostedButtons]' passed (219.927 seconds).
+Test Case '-[ControlTests.ControlTests testNativelyMixedToolbarForeground]' passed (28.573 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 248.500 (248.506) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 248.500 (248.507) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 248.500 (248.508) seconds
+** TEST SUCCEEDED **

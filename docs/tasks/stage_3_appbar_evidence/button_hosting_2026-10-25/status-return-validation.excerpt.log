@@ -87,3 +87,17 @@ RETURN_INTERRUPTION ordinary-finger-scrolling=pass
 	 Executed 1 test, with 0 failures (0 unexpected) in 19.621 (19.627) seconds
 	 Executed 1 test, with 0 failures (0 unexpected) in 19.621 (19.628) seconds
 ** TEST SUCCEEDED **
+
+toolbar264-driver.log
+RETURN_TOOLBAR_STATE image-and-text=pass latest-callback=pass disabled=pass system=pass once-per-tap=pass
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.083 (25.084) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.083 (25.085) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.083 (25.086) seconds
+** TEST SUCCEEDED **
+
+toolbar27-driver.log
+RETURN_TOOLBAR_STATE image-and-text=pass latest-callback=pass disabled=pass system=pass once-per-tap=pass
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.452 (27.743) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.452 (27.745) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.452 (27.746) seconds
+** TEST SUCCEEDED **

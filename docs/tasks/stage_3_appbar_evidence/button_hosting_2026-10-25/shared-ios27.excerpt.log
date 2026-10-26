@@ -1,0 +1,31 @@
+# Excerpt: only test summaries, selected test results, analyzer diagnostics, or HOSTED_PRESS observations; build output omitted.
+
+# native-final27.log
+Test Case '-[NativelyIosTests.AdaptiveIconTests testBarItemCarriesTheSymbolAsItsOwnKind]' passed (0.091 seconds).
+	 Executed 14 tests, with 0 failures (0 unexpected) in 3.829 (3.848) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 3.506 (3.514) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.059 (0.061) seconds
+	 Executed 86 tests, with 1 test skipped and 0 failures (0 unexpected) in 5.147 (5.179) seconds
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' passed (0.118 seconds).
+	 Executed 22 tests, with 0 failures (0 unexpected) in 11.621 (11.631) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 24.176 (24.256) seconds
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 24.176 (24.257) seconds
+** TEST SUCCEEDED **
+
+# accept27-light.log
+Test Case '-[ControlTests.ControlTests testNativelyHostedButtons]' passed (157.041 seconds).
+Test Case '-[ControlTests.ControlTests testNativelyMixedToolbarForeground]' passed (33.079 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 190.120 (190.142) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 190.120 (190.148) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 190.120 (190.169) seconds
+** TEST SUCCEEDED **
+
+# press27-dark.log
+Test Case '-[ControlTests.ControlTests testNativelyHostedToolbarPressForeground]' passed (16.937 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.937 (16.939) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.937 (16.940) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.937 (16.941) seconds
+** TEST SUCCEEDED **

@@ -327,6 +327,21 @@ void main() {
     },
   );
 
+  test(
+    'AppBar hosting is independently negotiated without changing wire records',
+    () {
+      for (final version in [null, 0, 1, 2]) {
+        final bindings = _Bindings(3, hostingVersion: version);
+        final context = FfiMeasurementTransport(
+          bindings: bindings,
+        ).queryButtonContext();
+        expect(context.appBarButtonHostingVersion, version ?? 0);
+        expect(context.mappingVersion, 1);
+        expect(bindings.observedVersions, [3]);
+      }
+    },
+  );
+
   test('missing/wrong capability and empty batches never invoke fitting', () {
     for (final version in [null, 2, 4]) {
       final bindings = _Bindings(version);
@@ -420,11 +435,11 @@ void main() {
     },
   );
 
-  test('newer content host negotiates v10 without downgrading resources', () {
-    final bindings = _Bindings(3, styledVersion: 4, contentVersion: 11);
+  test('newer content host negotiates v11 without downgrading resources', () {
+    final bindings = _Bindings(3, styledVersion: 4, contentVersion: 12);
     final transport = FfiMeasurementTransport(bindings: bindings);
     final context = transport.queryButtonContext();
-    expect(context.mappingVersion, 8);
+    expect(context.mappingVersion, 9);
     expect(context.osMajorVersion, 27);
     expect(context.osMinorVersion, 0);
     expect(context.osPatchVersion, 1);
@@ -437,7 +452,7 @@ void main() {
           .width,
       82.5,
     );
-    expect(bindings.observedVersions, [10, 10]);
+    expect(bindings.observedVersions, [11, 11]);
   });
 
   test('v7 native size is distinct from an empty icon and gates old hosts', () {
@@ -557,14 +572,24 @@ void main() {
 }
 
 class _Bindings implements NativelyFfiBindings {
-  _Bindings(this.version, {this.styledVersion, this.contentVersion});
+  _Bindings(
+    this.version, {
+    this.styledVersion,
+    this.contentVersion,
+    this.hostingVersion,
+  });
 
   final int? version;
   final int? styledVersion;
   final int? contentVersion;
+  final int? hostingVersion;
   final observedVersions = <int>[];
   bool invalidLength = false;
   int calls = 0;
+
+  @override
+  int Function()? get appBarButtonHostingAbiVersion =>
+      hostingVersion == null ? null : () => hostingVersion!;
 
   @override
   int Function()? get contentButtonMeasurementAbiVersion =>

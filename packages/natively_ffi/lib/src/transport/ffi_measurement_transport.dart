@@ -95,7 +95,7 @@ class FfiMeasurementTransport {
     final content = bindings.contentButtonMeasurementAbiVersion?.call();
     if (bindings.measurementAbiVersion?.call() != 3 ||
         // Newer content hosts retain previous records; explicit iOS control sizing needs v8.
-        (version >= 5 && (content == null || content.clamp(0, 10) < version)) ||
+        (version >= 5 && (content == null || content.clamp(0, 11) < version)) ||
         (version == 4 &&
             bindings.styledButtonMeasurementAbiVersion?.call() != 4) ||
         bindings.measureText == null) {
@@ -108,7 +108,7 @@ class FfiMeasurementTransport {
   NativeConfiguredButtonContext queryButtonContext() {
     final content = bindings.contentButtonMeasurementAbiVersion?.call();
     final version = content != null && content >= 5
-        ? content.clamp(5, 10)
+        ? content.clamp(5, 11)
         : bindings.styledButtonMeasurementAbiVersion?.call() == 4
         ? 4
         : 3;
@@ -121,6 +121,8 @@ class FfiMeasurementTransport {
         0,
       ),
       version: version,
+      appBarButtonHostingVersion:
+          bindings.appBarButtonHostingAbiVersion?.call() ?? 0,
     );
   }
 

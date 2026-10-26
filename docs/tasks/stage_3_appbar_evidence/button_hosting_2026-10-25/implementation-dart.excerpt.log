@@ -1,0 +1,19 @@
+Excerpt: retained hosting observations, test totals and final outcomes; build noise, device identifiers and unrelated case output omitted.
+
+Source: natively-hosting-widgets-final.log (local raw log, not included)
+00:02 +979: All tests passed!
+
+Source: natively-hosting-dart-full.log (local raw log, not included)
+00:13 +546: All tests passed!
+
+Source: natively-hosting-tool-final2.log (local raw log, not included)
+00:01 +34: All tests passed!
+
+Source: natively-hosting-analyze-final2.log (local raw log, not included)
+No issues found!
+
+Source: natively-hosting-architecture.log (local raw log, not included)
+Validated 12 packages. 0 violations found.
+
+Source: natively-hosting-hygiene.log (local raw log, not included)
+All 6 hygiene suites passed with 0 violations.

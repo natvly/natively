@@ -1187,6 +1187,192 @@ class NativelyAndroidHostTest {
     }
 
     @Test
+    fun hostedButtonsShareConstructionRetainControlsAndRouteOnlyOneActivation() {
+        fun properties(variant: Int): Map<String, NativelyValue> {
+            val values = configuredButtonProperties().toMutableMap()
+            values["title"] = NativelyValue.StringValue(if (variant >= 3) "" else "Action $variant")
+            values["semanticsLabel"] = NativelyValue.StringValue("Action $variant")
+            values["buttonMappingVersion"] = NativelyValue.IntValue(3)
+            values["buttonPaddingMode"] = NativelyValue.IntValue(0)
+            for (edge in listOf("Left", "Top", "Right", "Bottom")) values["buttonPadding$edge"] = NativelyValue.DoubleValue(0.0)
+            values["buttonHostedControl"] = NativelyValue.IntValue(1)
+            values["buttonHostedMinWidth"] = NativelyValue.DoubleValue(48.0)
+            values["buttonHostedMinHeight"] = NativelyValue.DoubleValue(48.0)
+            values["buttonFamily"] = NativelyValue.IntValue(if (variant >= 3) 2 else 1)
+            values["buttonStyle"] = NativelyValue.IntValue(if (variant >= 3) (variant - 2).toLong() else 1)
+            if (variant == 0) values["buttonHostedGeneric"] = NativelyValue.BoolValue(true)
+            if (variant >= 2) values.putAll(mapOf(
+                "buttonIconTag" to NativelyValue.IntValue(2),
+                "buttonIconSelector" to NativelyValue.StringValue(""),
+                "buttonIconCodePoint" to NativelyValue.IntValue(0),
+                "buttonIconFontWeight" to NativelyValue.IntValue(0),
+                "buttonIconSize" to NativelyValue.DoubleValue(0.0),
+                "buttonIconGap" to NativelyValue.DoubleValue(4.0),
+                "buttonIconPlacement" to NativelyValue.IntValue(0),
+                "buttonIconMirror" to NativelyValue.BoolValue(false),
+                "buttonSelected" to NativelyValue.BoolValue(false)))
+            return values
+        }
+        val commands = mutableListOf<NativelyCommand>(NativelyCommand.CreateNode(980, "AppBar"),
+            NativelyCommand.SetFrame(980, 0.0, 0.0, 1200.0, 56.0))
+        for (variant in 0..6) {
+            val id = 981L + variant
+            commands += NativelyCommand.CreateNode(id, "AppBarIconButton")
+            commands += properties(variant).map { NativelyCommand.SetProperty(id, it.key, it.value) }
+            commands += NativelyCommand.RegisterEvent(id, "onPressed")
+            commands += NativelyCommand.InsertChild(980, id, variant)
+        }
+        commands += NativelyCommand.SetProperty(980, "appBarLeadingId", NativelyValue.IntValue(981))
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+        val bar = (host.registry.getValue(980) as NativelyAppBar).toolbar
+        val leading = (0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Button>().single()
+        val controls = listOf(leading) + (982L..987L).map { host.nativeItem(it)!!.actionView as Button }
+        assertFalse(leading is com.google.android.material.button.MaterialButton)
+        assertNull(bar.navigationIcon)
+        assertEquals(6, bar.menu.size())
+        for (id in 982L..987L) {
+            val item = host.nativeItem(id) as androidx.appcompat.view.menu.MenuItemImpl
+            assertTrue("Native presenter owns capacity and overflow", item.requestsActionButton())
+            assertFalse(item.requiresActionButton())
+        }
+        for (control in controls) {
+            if (control === leading) assertEquals(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, control.layoutParams.width)
+            else assertTrue(control.layoutParams.width >= 96)
+            assertTrue(control.layoutParams.height >= 96)
+            assertTrue(control.isEnabled)
+        }
+        var callback = "old"
+        val events = mutableListOf<Pair<Long, String>>()
+        host.eventDispatcher = { id, event, _ -> if (event == "onPressed") events += id to callback }
+        controls.forEach { it.performClick() }
+        assertEquals((981L..987L).map { it to "old" }, events)
+        callback = "current"
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(982, "title", NativelyValue.StringValue("Updated")),
+            NativelyCommand.SetProperty(983, "enabled", NativelyValue.BoolValue(false)),
+            NativelyCommand.MoveChild(980, 987, 1)))))
+        assertEquals("Updated", controls[1].text.toString())
+        assertFalse(controls[2].isEnabled)
+        controls[1].performClick()
+        assertEquals(982L to "current", events.last())
+        assertEquals(8, events.size)
+        for (id in 982L..987L) assertSame(controls[(id - 981).toInt()], host.nativeItem(id)!!.actionView)
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(982, "buttonHostedMaxWidth", NativelyValue.DoubleValue(1.0))))))
+        assertEquals("Updated", controls[1].text.toString())
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.UnregisterEvent(987, "onPressed"), NativelyCommand.RemoveChild(980, 987),
+            NativelyCommand.DeleteNode(987)))))
+        assertEquals(5, bar.menu.size())
+        assertNull(host.nativeItem(987))
+    }
+
+    @Test
+    fun overflowRequiresCurrentPrimaryCallbackWithoutDisablingLongPressControl() {
+        val values = configuredButtonProperties().toMutableMap().apply {
+            this["title"] = NativelyValue.StringValue("Long press")
+            this["buttonMappingVersion"] = NativelyValue.IntValue(3)
+            this["buttonPaddingMode"] = NativelyValue.IntValue(0)
+            for (edge in listOf("Left", "Top", "Right", "Bottom")) this["buttonPadding$edge"] = NativelyValue.DoubleValue(0.0)
+            this["buttonHostedControl"] = NativelyValue.IntValue(1)
+            this["buttonHostedMinWidth"] = NativelyValue.DoubleValue(48.0)
+            this["buttonHostedMinHeight"] = NativelyValue.DoubleValue(48.0)
+        }
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(
+            listOf(NativelyCommand.CreateNode(980, "AppBar"),
+                NativelyCommand.SetFrame(980, 0.0, 0.0, 320.0, 56.0),
+                NativelyCommand.CreateNode(981, "AppBarIconButton")) +
+                values.map { NativelyCommand.SetProperty(981, it.key, it.value) } +
+                listOf(NativelyCommand.RegisterEvent(981, "onLongPress"), NativelyCommand.InsertChild(980, 981, 0)))))
+        val bar = (host.registry.getValue(980) as NativelyAppBar).toolbar
+        val item = host.nativeItem(981)!!
+        val control = item.actionView as Button
+        val events = mutableListOf<String>()
+        var generation = "old"
+        host.eventDispatcher = { _, event, _ -> events += "$event:$generation" }
+        assertTrue(control.isEnabled)
+        assertFalse(item.isEnabled)
+        assertFalse(bar.menu.performIdentifierAction(item.itemId, 0))
+        assertTrue(control.performLongClick())
+        assertEquals(listOf("onLongPress:old"), events)
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(NativelyCommand.RegisterEvent(981, "onPressed")))))
+        assertSame(control, item.actionView)
+        assertTrue(item.isEnabled)
+        assertTrue(bar.menu.performIdentifierAction(item.itemId, 0))
+        assertEquals("onPressed:old", events.last())
+        generation = "current"
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.UnregisterEvent(981, "onPressed"), NativelyCommand.RegisterEvent(981, "onPressed")))))
+        assertTrue(bar.menu.performIdentifierAction(item.itemId, 0))
+        assertEquals(listOf("onLongPress:old", "onPressed:old", "onPressed:current"), events)
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(NativelyCommand.UnregisterEvent(981, "onPressed")))))
+        assertFalse(item.isEnabled)
+        assertTrue(control.isEnabled)
+        assertFalse(bar.menu.performIdentifierAction(item.itemId, 0))
+        assertTrue(control.performLongClick())
+        assertEquals("onLongPress:current", events.last())
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.RegisterEvent(981, "onPressed"), NativelyCommand.SetProperty(981, "enabled", NativelyValue.BoolValue(false))))))
+        assertFalse(item.isEnabled)
+        assertFalse(control.isEnabled)
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.UnregisterEvent(981, "onPressed"), NativelyCommand.UnregisterEvent(981, "onLongPress"),
+            NativelyCommand.RemoveChild(980, 981), NativelyCommand.DeleteNode(981)))))
+        assertNull(host.nativeItem(981))
+        assertEquals(0, bar.menu.size())
+    }
+
+    @Test
+    fun crowdedToolbarFitsLeadingBesideNativeActionsInBothDirections() {
+        val commands = mutableListOf<NativelyCommand>(NativelyCommand.CreateNode(980, "AppBar"),
+            NativelyCommand.SetFrame(980, 0.0, 0.0, 320.0, 56.0))
+        for (index in 0..5) {
+            val id = 981L + index
+            val values = configuredButtonProperties().toMutableMap().apply {
+                this["title"] = NativelyValue.StringValue(if (index == 0) "Lead 1" else "Action $index")
+                this["buttonMappingVersion"] = NativelyValue.IntValue(3)
+                this["buttonPaddingMode"] = NativelyValue.IntValue(0)
+                for (edge in listOf("Left", "Top", "Right", "Bottom")) this["buttonPadding$edge"] = NativelyValue.DoubleValue(0.0)
+                this["buttonHostedControl"] = NativelyValue.IntValue(1)
+                this["buttonHostedMinWidth"] = NativelyValue.DoubleValue(48.0)
+                this["buttonHostedMinHeight"] = NativelyValue.DoubleValue(48.0)
+            }
+            commands += NativelyCommand.CreateNode(id, "AppBarIconButton")
+            commands += values.map { NativelyCommand.SetProperty(id, it.key, it.value) }
+            commands += NativelyCommand.InsertChild(980, id, index)
+        }
+        commands += NativelyCommand.SetProperty(980, "appBarLeadingId", NativelyValue.IntValue(981))
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+        val bar = (host.registry.getValue(980) as NativelyAppBar).toolbar
+        val leading = (0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Button>().single()
+        for (direction in listOf(View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL)) {
+            bar.layoutDirection = direction
+            bar.measure(View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(112, View.MeasureSpec.EXACTLY))
+            bar.layout(0, 0, 640, 112)
+            val leadingBounds = android.graphics.Rect(leading.left, leading.top, leading.right, leading.bottom)
+            assertTrue("Leading retains its 48 dp minimum hit width", leading.width >= 96)
+            assertTrue(leading.left >= 0 && leading.right <= bar.width)
+            var visible = 0
+            var overflow = 0
+            for (index in 0 until bar.menu.size()) {
+                val item = bar.menu.getItem(index) as androidx.appcompat.view.menu.MenuItemImpl
+                if (!item.isActionButton) { overflow++; continue }
+                visible++
+                val control = item.actionView!!
+                val bounds = android.graphics.Rect(0, 0, control.width, control.height)
+                bar.offsetDescendantRectToMyCoords(control, bounds)
+                assertTrue("Action has a usable hit width", bounds.width() >= 96)
+                assertTrue(bounds.left >= 0 && bounds.right <= bar.width)
+                assertFalse("Leading and action hit regions cannot overlap: $leadingBounds / $bounds",
+                    android.graphics.Rect.intersects(leadingBounds, bounds))
+            }
+            assertTrue("Test exercises visible controls", visible > 0)
+            assertTrue("Native presenter supplies overflow", overflow > 0)
+        }
+    }
+
+    @Test
     fun expandedAppBarKeepsToolbarAndItemsAcrossSizeChanges() {
         val toolbar = mountAppBar()
         val item = host.nativeItem(982L)
@@ -2382,7 +2568,7 @@ class NativelyAndroidHostTest {
     }
 
     private fun buildBatch(commands: List<NativelyCommand>): ByteBuffer {
-        val payload = ByteBuffer.allocate(8192).order(ByteOrder.LITTLE_ENDIAN)
+        val payload = ByteBuffer.allocate(32768).order(ByteOrder.LITTLE_ENDIAN)
         for (cmd in commands) {
             when (cmd) {
                 is NativelyCommand.Navigation -> error("Use literal navigation ABI fixtures")

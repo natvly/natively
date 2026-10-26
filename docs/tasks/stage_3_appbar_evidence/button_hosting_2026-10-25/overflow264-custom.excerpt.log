@@ -1,0 +1,13 @@
+# Excerpt: test outcomes and relevant menu/accessibility observations; build noise and object addresses omitted.
+Test Case '-[ControlTests.ControlTests testHostedOverflowIntegration]' started.
+OVERFLOW_INITIAL Attributes: Application, <address>, pid: 99766, label: 'Control'
+                Button, <address>, {{200.0, 114.0}, {36.0, 36.0}}, identifier: 'OverflowBarButtonItem', label: 'More'
+            StaticText, <address>, {{10.0, 500.0}, {380.0, 50.0}}, identifier: 'Probe callbacks', label: 'Callbacks: 0/0/0'
+OVERFLOW_MENU Attributes: Application, <address>, pid: 99766, label: 'Control'
+                Button, <address>, {{200.0, 114.0}, {36.0, 36.0}}, identifier: 'OverflowBarButtonItem', label: 'More'
+            StaticText, <address>, {{10.0, 500.0}, {380.0, 50.0}}, identifier: 'Probe callbacks', label: 'Callbacks: 0/0/0'
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:16: error: -[ControlTests.ControlTests testHostedOverflowIntegration] : XCTAssertTrue failed - Custom control label available in overflow
+Test Case '-[ControlTests.ControlTests testHostedOverflowIntegration]' failed (9.594 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 9.594 (9.595) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 9.594 (9.595) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 9.594 (9.596) seconds

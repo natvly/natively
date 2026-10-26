@@ -1,0 +1,12 @@
+# Excerpt: test-case results, assertion failures and suite summaries only; build output omitted.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 2.825 (2.831) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 3.393 (3.403) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.044 (0.046) seconds
+	 Executed 86 tests, with 1 test skipped and 0 failures (0 unexpected) in 4.145 (4.175) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 11.534 (11.542) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 21.952 (22.014) seconds
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 21.952 (22.015) seconds
+** TEST SUCCEEDED **

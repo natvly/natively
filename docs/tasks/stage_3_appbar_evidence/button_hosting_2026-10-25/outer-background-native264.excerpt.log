@@ -1,0 +1,27 @@
+# Excerpt: filtered original log to assertion errors, test-case results, totals and explicit acceptance marker.
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedNoBarPushRestoresVisibleBar]' passed (1.436 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresNoBar]' passed (1.025 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresVisibleBar]' passed (1.048 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareActivatesOnlyAfterWholeBatchValidation]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareAdmitsCompletePageHierarchy]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' passed (0.209 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testIncomingChromeIsConfiguredBeforePushIncludingGenuineNoBarPages]' passed (1.505 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testInitialDidShowBeforePreparationBeginSettlesAndAdmitsNextPush]' passed (1.527 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testInvalidWholeBatchDoesNotScheduleUIKitPreparation]' passed (0.057 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testKeyedAppBarGroupsRetainItemsAndRejectConflictingBatches]' passed (0.295 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership]' passed (0.031 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testMissingContentReadinessRestoresBeforeBeginAndReleasesAfterAcknowledgement]' passed (0.076 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testNavigationEventRegistrationDoesNotInstallGestureHandler]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testPresentationOwnerIsExplicitAndCannotChangeWhileRegistered]' passed (0.008 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testProductionPagePreparationCommitAndNativePop]' passed (1.523 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' passed (1.025 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesCommittedPageBeforeProof]' passed (0.016 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesOnlyMatchingContainerAndReplaysProof]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSessionEpochAdvancesAcrossResetAndHostReplacement]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSuffixRemovalRetainsDestinationAndSettlesOnce]' passed (1.488 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testVoiceOverEscapeUsesNativePageSettlement]' passed (1.019 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence]' passed (0.017 seconds).
+	 Executed 22 tests, with 0 failures (0 unexpected) in 12.325 (12.345) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 12.325 (12.346) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 12.325 (12.350) seconds
+** TEST SUCCEEDED **

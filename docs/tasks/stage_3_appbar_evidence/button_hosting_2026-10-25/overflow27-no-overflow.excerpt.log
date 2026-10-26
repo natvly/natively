@@ -1,0 +1,12 @@
+# Excerpt: test outcomes and relevant menu/accessibility observations; build noise and object addresses omitted.
+Test Case '-[ControlTests.ControlTests testHostedOverflowIntegration]' started.
+OVERFLOW_INITIAL Attributes: Application, <address>, pid: 4163, label: 'Control'
+                Button, <address>, {{136.0, 110.7}, {104.0, 42.7}}, identifier: 'Share', label: 'Share'
+                  StaticText, <address>, {{190.7, 123.3}, {37.3, 17.0}}, label: 'Share'
+            StaticText, <address>, {{10.0, 500.0}, {380.0, 50.0}}, identifier: 'Probe callbacks', label: 'Callbacks: 0/0/0'
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:13: error: -[ControlTests.ControlTests testHostedOverflowIntegration] : XCTAssertTrue failed - Overflow button exists
+Test Case '-[ControlTests.ControlTests testHostedOverflowIntegration]' failed (7.720 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 7.720 (7.722) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 7.720 (7.724) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 7.720 (7.727) seconds
+** TEST FAILED **

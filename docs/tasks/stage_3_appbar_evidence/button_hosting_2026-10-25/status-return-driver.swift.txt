@@ -1,5 +1,5 @@
 // Disposable methods inserted into the existing ControlTests class; uses its acceptanceBundleIdentifier.
-    /// Scroll-focused tests use the retained status-return fixture.
+    /// First two tests use toolbar_scroll_probe.dart; the third uses app_bar_button_hosting_acceptance.dart.
     func testNativelyDeepStatusBarReturnCauseProbe() throws {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
@@ -69,4 +69,37 @@
         XCTAssertTrue(moved, "Ordinary finger scrolling resumes after interruption")
         scroll.swipeDown(velocity: .fast)
         print("RETURN_INTERRUPTION ordinary-finger-scrolling=pass")
+    }
+
+    func testNativelyReturnToolbarStateProbe() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open hosted buttons"].waitForExistence(timeout: 30))
+        app.buttons["Open hosted buttons"].tap()
+        let bar = app.navigationBars["Buttons"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        app.buttons["Next variant"].tap()
+        app.buttons["Next variant"].tap()
+        XCTAssertTrue(app.staticTexts["Variant 2 generation 0"].waitForExistence(timeout: 5))
+        bar.buttons["Lead 0"].tap()
+        bar.buttons["Action 0"].tap()
+        bar.buttons["System Add"].tap()
+        XCTAssertTrue(app.staticTexts["Counts 1/1/1"].waitForExistence(timeout: 5))
+        app.buttons["Update callback"].tap()
+        bar.buttons["Lead 1"].tap()
+        bar.buttons["Action 1"].tap()
+        XCTAssertTrue(app.staticTexts["Counts 3/3/1"].waitForExistence(timeout: 5))
+        app.buttons["Toggle enabled"].tap()
+        let disabled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            !bar.buttons["Lead 1"].isEnabled && !bar.buttons["Action 1"].isEnabled
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [disabled], timeout: 5), .completed)
+        bar.buttons["System Add"].tap()
+        XCTAssertTrue(app.staticTexts["Counts 3/3/2"].waitForExistence(timeout: 5))
+        app.buttons["Toggle enabled"].tap()
+        bar.buttons["Lead 1"].tap()
+        bar.buttons["Action 1"].tap()
+        XCTAssertTrue(app.staticTexts["Counts 5/5/2"].waitForExistence(timeout: 5))
+        print("RETURN_TOOLBAR_STATE image-and-text=pass latest-callback=pass disabled=pass system=pass once-per-tap=pass")
     }

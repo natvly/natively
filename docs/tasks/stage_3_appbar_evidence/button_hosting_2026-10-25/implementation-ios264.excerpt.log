@@ -1,0 +1,26 @@
+Excerpt: retained hosting observations, test totals and final outcomes; build noise, device identifiers and unrelated case output omitted.
+
+Source: natively-hosting-ios26-final.log (local raw log, not included)
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 19.671 (19.735) seconds
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 19.671 (19.738) seconds
+
+Source: natively-hosting-live26-main.log (local raw log, not included)
+HOSTED_BUTTON variant=0 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.000000000000004, 69.0, 44.0, 30.0)/(308.0, 69.0, 55.0, 30.0)
+HOSTED_BUTTON variant=1 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.000000000000004, 69.33333333333333, 42.0, 29.333333333333343)/(311.0, 69.33333333333333, 52.0, 29.333333333333343)
+HOSTED_BUTTON variant=2 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.00000000000001, 69.66666666666667, 74.33333333333331, 28.666666666666657)/(278.6666666666667, 69.66666666666667, 84.33333333333331, 28.666666666666657)
+HOSTED_BUTTON variant=3 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.0, 66.0, 36.0, 36.0)/(324.6666666666667, 66.0, 38.333333333333314, 36.0)
+HOSTED_BUTTON variant=4 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.0, 66.66666666666667, 36.0, 34.66666666666666)/(327.0, 66.66666666666667, 36.0, 34.66666666666666)
+HOSTED_BUTTON variant=5 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.0, 66.66666666666667, 36.0, 34.66666666666666)/(327.0, 66.66666666666667, 36.0, 34.66666666666666)
+HOSTED_BUTTON variant=6 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.0, 66.66666666666667, 36.0, 34.66666666666666)/(327.0, 66.66666666666667, 36.0, 34.66666666666666)
+HOSTED_BUTTON automatic-leading=pass no-leading=pass custom-does-not-pop=pass
+Test Case '-[ControlTests.ControlTests testNativelyHostedButtons]' passed (138.388 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 138.388 (138.390) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 138.388 (138.391) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 138.388 (138.392) seconds
+
+Source: natively-hosting-overflow26.log (local raw log, not included)
+HOSTED_OVERFLOW label=pass disabled=pass currentCallback=pass exactlyOnce=pass
+Test Case '-[ControlTests.ControlTests testNativelyHostedButtonOverflow]' passed (24.481 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.481 (24.481) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.481 (24.482) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.481 (24.483) seconds

@@ -359,3 +359,40 @@ batch that carries it, after the batch's geometry:
 - **Android.** It shifts `scrollX`/`scrollY` and adds the same shift to the
   running fling's origin (`flingShiftX/Y`), so the `OverScroller` curve
   continues unchanged. Nested flings are delta-based and need no origin shift.
+
+## Shared AppBar button hosting (ADR-0038, 25 October 2026)
+
+The existing AppBarIconButton platform item supports system and configured-control
+modes in leading and actions. Optional native AppBar button capability v1 gates
+configured hosting before transport; it is independent of button measurement ABI.
+The existing native factory/configuration/fitting/event paths are reused, including
+generic Button, TextButton and IconButton families. Constructor additions that fit
+the same configuration do not alone require another capability version.
+
+Dart owns button composition, supported constraints and retained semantic identity.
+Natively validates and projects configuration, connects current events and provides
+constrained native intrinsic bounds. Item nodes have no Dart structural frame or
+label children. UIKit/Toolbar own slot placement and visible native interaction;
+the existing native button owns internal label/image layout. No navigation owner
+or body layout change is introduced. Explicit leading callbacks never perform an
+automatic pop; removing leading restores existing implied navigation rules.
+
+iOS uses UIBarButtonItem.customView for configured UIButton controls and explicit
+UIBarButtonItemGroup.menuRepresentation for semantic overflow. Groups refresh from
+current configuration/events. A custom item has no bar-item activation target, so
+visible control and menu routes do not double-dispatch. Native menus represent only
+the primary action, label/image and enabled/selected state; custom background, rich
+label arrangement, focus/hover/pressed transitions and long press do not transfer.
+UIKit decides visibility/overflow; no combined-width admission is performed.
+
+Android uses existing configured buttons with finite measured Toolbar LayoutParams:
+a MenuItem actionView in actions, or START/CENTER_VERTICAL Toolbar child for
+explicit leading. This avoids the observed zero-width action view. System-icon
+MenuItems/navigationIcon retain their construction and navigation behavior. Actions
+use Toolbar IF_ROOM: its presenter decides which entries move to native overflow.
+Natural-size leading uses WRAP_CONTENT, allowing Toolbar to constrain it beside
+the measured menu; action views and explicit leading dimensions use finite native
+fitting. No combined-width allocation is added. Overflow preserves primary
+semantic label/image, enabled state and current callback; configured visuals and
+secondary control interactions do not transfer to the native menu. See
+[focused acceptance](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/shared-styling-followup.md).

@@ -17,10 +17,14 @@ class NativeConfiguredButtonContext {
     required this.density,
     required this.locale,
     required this.resourceIdentity,
+    this.appBarButtonHostingVersion = 0,
     this.osMajorVersion,
     this.osMinorVersion,
     this.osPatchVersion,
   });
+
+  /// Optional AppBar native-control hosting capability; zero means absent.
+  final int appBarButtonHostingVersion;
 
   final int platform;
   final int mappingVersion;
@@ -36,7 +40,7 @@ class NativeConfiguredButtonContext {
 
   void validate() {
     if ((platform != 1 && platform != 2) ||
-        (mappingVersion < 1 || mappingVersion > 8) ||
+        (mappingVersion < 1 || mappingVersion > 9) ||
         metricContextSerial <= 0 ||
         metricContextSerial > 0x7fffffffffffffff ||
         !density.isFinite ||
@@ -106,12 +110,14 @@ class NativelyMeasurementDecoder {
   NativeConfiguredButtonContext decodeButtonContext(
     Uint8List bytes, {
     int version = 3,
+    int appBarButtonHostingVersion = 0,
   }) {
     _buttonEnvelope(bytes, 1, version);
     final record = _ButtonResponseReader(bytes, 16, bytes.length);
     final end = _buttonRecord(record, 0);
     if (end != bytes.length) record.fail('Trailing button context bytes.');
     final result = NativeConfiguredButtonContext(
+      appBarButtonHostingVersion: appBarButtonHostingVersion,
       platform: record.u32(),
       mappingVersion: record.u32(),
       metricContextSerial: record.u64(),
@@ -187,7 +193,7 @@ class NativelyMeasurementDecoder {
     final record = _ButtonResponseReader(bytes, 0, bytes.length);
     if (record.u32() != NativelyMeasurementProtocol.responseMagic ||
         record.u32() != version ||
-        (version < 3 || version > 10)) {
+        (version < 3 || version > 11)) {
       record.fail('Invalid button response magic/version.');
     }
     if (record.u32() != count ||

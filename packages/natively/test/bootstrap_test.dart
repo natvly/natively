@@ -473,6 +473,9 @@ class _MockBindings implements NativelyFfiBindings {
   int Function()? get contentButtonMeasurementAbiVersion => null;
 
   @override
+  int Function()? get appBarButtonHostingAbiVersion => null;
+
+  @override
   int Function()? get measurementAbiVersion =>
       buttonAbi == null ? null : () => buttonAbi!;
 

@@ -899,7 +899,7 @@ Explicit symbol point sizes use medium SF Symbol scale so UIKit glass controls
 do not enlarge them through contextual scale resolution. Omitted sizes retain
 native defaults. See the [controlled comparison](tasks/stage_3_appbar_evidence/symbol_scale_2026-10-22/README.md).
 Omitting the option uses UIKit's default. Android Material sizing and requests
-are unchanged. AppBar actions reject the option. Explicit selection requires
+are unchanged. Hosted buttons use configured-control mode for the option. Explicit selection requires
 an iOS host supporting measurement v8 / mapping 6; rebuild the native host.
 
 Evidence: focused widget and wire regressions plus independent UIKit fitting
@@ -920,7 +920,7 @@ Do not combine ios with top-level visual options, including
 iconSize, colors, padding, alignment, constraints, visualDensity or enableFeedback:
 these combinations throw. Use style for Android, ios for iOS, Icon properties
 for shared image configuration and parent widgets for structural constraints.
-Hosted AppBar actions reject ios: IOSIconButtonStyle. Existing constructor native profiles remain.
+AppBar leading/actions admit ios: IOSIconButtonStyle through configured-control hosting. Existing constructor native profiles remain.
 
 ```dart
 IconButton(
@@ -1031,8 +1031,9 @@ does not imply identical painted geometry. See
 
 `AppBar(ios: IOSAppBarStyle(actionGroups: ...))` and
 `IconButton(ios: IOSBarItemStyle...)` are experimental Natively extensions.
-IconButton.ios is a sealed IOSIconButtonConfiguration: use IOSIconButtonStyle for
-standalone controls and IOSBarItemStyle for hosted actions. Wrong-context cases
+IconButton.ios uses the shared sealed IOSButtonConfiguration: use IOSButtonStyle
+for standalone or hosted configured controls and IOSBarItemStyle for hosted system items.
+The former IconButton-specific configuration/style names remain deprecated aliases. Wrong-context cases
 throw with the correct alternative. The old iosStyle and iosBarItem parameters
 have been removed without deprecation.
 
@@ -1044,12 +1045,21 @@ Null groups restore automatic adjacency. Clearing style restores the plain item
 without replacing its identity. All configurations have value equality; group
 order matters and null differs from an empty list.
 
-Icon.color and IconButton.color request glyph tint. On prominent actions they
-and projected textColor are rejected on every platform with guidance to
-prominent(fill:). UIKit chooses prominent glyph contrast; only prominent(fill:)
-supplies its background. Omitting fill keeps
-UIKit's default. Android ignores ios rendering configuration, preserving Material
-menu properties and shared glyph tint. No filled Android action view is admitted.
+Icon.color and IconButton.color request glyph tint. On system prominent icon
+items they and projected textColor are rejected on every platform with guidance
+to prominent(fill:); UIKit chooses that representation's glyph contrast.
+Text and image-and-text buttons in either slot map prominent(fill:) to a
+content-only configured UIButton inside a prominent UIBarButtonItem. The item
+receives the fill and UIKit supplies the toolbar background and native press
+interaction. Omitted fill uses the native default. Explicit foreground precedence
+and separate symbol/text colors remain supported; absent foreground uses the
+observed white prominent contrast. The system icon-item contrast restriction does
+not apply to these controls. Prominent items occupy singleton native groups.
+Clearing prominence restores ordinary adaptive toolbar foreground/background on
+the retained item and control. Explicit IOSButtonStyle glass/prominentGlass
+requests instead retain their configured native button factory, suppressing the
+outer bar background. System prominent icon items remain unchanged. Android ignores ios rendering configuration, preserving Material
+system-menu properties and shared glyph tint. Configured hosting separately admits the existing Material button profiles as action views.
 
 Explicit groups, standalone(), prominent(), and standalone glass appearances
 require iOS 26. The numeric ABI v10 OS fields gate these before transport, naming
@@ -1121,8 +1131,8 @@ experimental; this does not complete Phase 15.
 
 ### Experimental AppBar leading — ADR-0041, 23 October 2026
 
-`AppBar.leading` admits one hosted default IconButton through the same component
-wrappers as actions. It has a separate retained slot; `actionGroups` partitions
+`AppBar.leading` admits one existing Button, TextButton or IconButton through the same component
+wrappers and shared two-mode hosting as actions. It has a separate retained slot; `actionGroups` partitions
 trailing actions only. Existing `IOSBarItemStyle` gates and colour restrictions
 apply; leading is a singleton. Moving a key between slots does not retain identity.
 
@@ -1204,3 +1214,98 @@ row bands in those runs. Release performance, actual mid-animation touch overlap
 and older runtimes remain unverified. Android and general synchronous touch
 preparation are not admitted by this change. See the
 [implementation evidence](tasks/stage_3_appbar_evidence/status_top_sync_2026-10-24/README.md).
+
+### Experimental: configured buttons in AppBar.leading and actions
+
+Both slots admit the existing Button, TextButton, TextButton.icon, IconButton,
+IconButton.filled, IconButton.filledTonal and IconButton.outlined constructors.
+Their admitted styles, rich text/image-plus-label compositions, component wrappers,
+callbacks, enabled state and native focus/interaction paths are reused. This is a
+shared configuration contract, not a permanent constructor whitelist. Arbitrary
+toolbar widgets, missing button families and a new overflow subsystem are not admitted.
+
+Default representable IconButtons remain system items. Other admitted configurations
+use configured UIButton customView on iOS and a fitted native Button/MaterialButton
+as actionView (actions) or Toolbar child (leading) on Android. A host exposing hosted
+button capability v1 is required; missing/unknown capability throws before transport.
+UIKit/Toolbar own outer placement; native buttons own internal layout and feedback.
+Dart retains composition, constraints and keyed item identity. Buttons have no Dart
+frames inside the bar. Explicit min/max/fixed requests constrain native fitting;
+this does not guarantee an oversized control fits every toolbar or that every label
+remains untruncated. Android actions use native IF_ROOM overflow, finite fitted
+action dimensions and existing native insets. Natural-size leading is constrained
+by Toolbar through WRAP_CONTENT; explicit sizes retain native fitting. No
+aggregate width allocator or custom overflow system is introduced.
+
+UIKit owns visibility/overflow. Explicit native group menu representations stay
+synchronized with current semantic label/image, enabled/selected state and primary
+callback. One activation invokes that callback once. Overflow uses native menu
+appearance: custom backgrounds, composed visual layout, long press, hover, focus
+and pressed-state interactions are not preserved in the menu. Visible controls
+retain supported interactions. Natively allocates no combined widths or capacity
+policy. Existing iOS group-key partitions count all action types. IOSBarItemStyle
+normally selects system hosting; its approved prominent(fill:) case also admits
+text-bearing configured controls in leading and actions. Other system-only cases
+still reject incompatible control settings. Shared
+IOSButtonConfiguration/IOSButtonStyle/IOSButtonAppearance are experimental across
+the existing button variants; deprecated IOSIconButtonConfiguration/Style/Appearance
+typedefs preserve callers. Explicit iOS configuration isolates shared ButtonStyle
+and theme styling. Its foregroundColor overrides both symbol and text/run colors;
+omit that field to request separate Icon.color and label TextStyle.color. Null
+fields retain applicable content/native defaults. A literal background on glass
+or clearGlass is rejected; use a verified fill factory such as prominentGlass or
+filled instead.
+
+Acceptance was reopened after the mixed-button review. Custom-control groups now
+keep system prominent and non-sharing items isolated, preserving their requested
+appearance; removing the last custom control clears the semantic menu groups.
+Both iOS 26.4 and 27.0 pass the focused mixed-action input and native regressions.
+The hosted unstyled TextButton.icon now uses a plain native configuration and
+adaptive UIColor.label for both symbol and text, including while pressed. Real
+input verifies default, explicit foreground and clearing on iOS 26.4/27.0; native
+feedback and standalone TextButton defaults remain intact. Shared styles and
+representative leading/actions transitions pass on both runtimes. Native IF_ROOM
+plus constrained leading fixes the crowded Android overlap/wrong-target failure;
+a 320 dp LTR/RTL real-input check verifies distinct and current callbacks and a
+disabled overflow entry. Android overflow is enabled only when the visible
+control is enabled and a current primary callback is registered. Callback-only
+updates refresh that state. A visible long-press-only control remains enabled;
+its overflow entry is disabled because a menu cannot invoke long press. Android
+overflow has the same native-menu visual and secondary-interaction limitations
+listed above.
+
+These are focused corrections, not owner visual acceptance or universal capacity
+guarantees. Live refresh/removal of already-open menu metadata and complete
+narrow/large-text glyph/hit containment remain open. See the
+[shared-style and press follow-up](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/shared-styling-followup.md);
+[earlier reacceptance findings](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/reacceptance.md)
+remain historical evidence. The subsequent [prominent/primary-callback follow-up](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/two-button-followup.md)
+records the scoped expansion and its runtime results.
+
+Leading hosts one control, separately from ordered trailing groups. Explicit leading
+runs its supplied callback and takes precedence over automatic back/up. Removing it
+restores the existing implication policy. No cross-slot identity guarantee is added.
+Validation and concrete limits: [implementation evidence](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/implementation.md).
+Phase 15 remains open.
+
+
+#### Hosted IconButton variant follow-up — 2026-10-26
+
+All four existing IconButton constructors admit shared, standalone and prominent
+IOSBarItemStyle in leading and actions. Constructor appearance is the default;
+explicit iOS appearance overrides it on iOS. Compatible system items and configured
+content use their existing paths; Android retains its Material constructor profile.
+Native suites and focused real-input acceptance pass on iOS 26.4/27.0 and the Fold.
+Unrelated row batches retain toolbar group/menu identity; event/state updates remain
+synchronized. This does not establish final owner visual acceptance.
+
+Historical deep-return recordings reproduced transient blank body intervals on
+**both** iOS runtimes with mixed and system-only bars. Those scope-refused requests
+were subsequently traced to unnecessary ancestor layout invalidation and corrected
+by the constraint-sized lazy viewport relayout boundary. The existing synchronous
+preparation scope and asynchronous fallback are unchanged. See the
+[original observations](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/icon-variants-scroll-return-followup.md)
+and [later correction and validation](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/status-return-layout-boundary.md).
+The owner additionally verified successful scroll-to-top on their physical iPhone
+in profile mode; this is owner interaction testing, not instrumented release
+performance evidence or a claim that blank frames can never occur.

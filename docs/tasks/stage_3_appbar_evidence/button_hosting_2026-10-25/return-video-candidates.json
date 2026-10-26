@@ -1,0 +1,117 @@
+{
+  "return27g": {
+    "frames": 764,
+    "firstColoredFrame": 19,
+    "whiteInteriorCandidateFrames": 148,
+    "spans": [
+      {
+        "firstFrame": 127,
+        "lastFrame": 167,
+        "count": 41,
+        "startPTS": 14.553333,
+        "endPTS": 15.258333
+      },
+      {
+        "firstFrame": 286,
+        "lastFrame": 320,
+        "count": 35,
+        "startPTS": 20.133333,
+        "endPTS": 20.701667
+      },
+      {
+        "firstFrame": 478,
+        "lastFrame": 513,
+        "count": 36,
+        "startPTS": 26.283333,
+        "endPTS": 26.871667
+      },
+      {
+        "firstFrame": 638,
+        "lastFrame": 673,
+        "count": 36,
+        "startPTS": 31.748333,
+        "endPTS": 32.338333
+      }
+    ],
+    "method": "original decoded frames; interior crop x100 y650 w1100 h1800 scaled to110x180; >=99.5% pixels with everyRGB>245; exclude startup before first colored body"
+  },
+  "return27-old": {
+    "frames": 771,
+    "firstColoredFrame": 21,
+    "whiteInteriorCandidateFrames": 156,
+    "spans": [
+      {
+        "firstFrame": 124,
+        "lastFrame": 167,
+        "count": 44,
+        "startPTS": 12.91,
+        "endPTS": 13.65
+      },
+      {
+        "firstFrame": 169,
+        "lastFrame": 169,
+        "count": 1,
+        "startPTS": 13.696667,
+        "endPTS": 13.696667
+      },
+      {
+        "firstFrame": 286,
+        "lastFrame": 324,
+        "count": 39,
+        "startPTS": 18.428333,
+        "endPTS": 19.08
+      },
+      {
+        "firstFrame": 483,
+        "lastFrame": 518,
+        "count": 36,
+        "startPTS": 24.61,
+        "endPTS": 25.196667
+      },
+      {
+        "firstFrame": 642,
+        "lastFrame": 677,
+        "count": 36,
+        "startPTS": 30.108333,
+        "endPTS": 30.7
+      }
+    ],
+    "method": "original decoded frames; interior crop x100 y650 w1100 h1800 scaled to110x180; >=99.5% pixels with everyRGB>245; exclude startup before first colored body"
+  },
+  "return26": {
+    "frames": 1160,
+    "firstColoredFrame": 23,
+    "whiteInteriorCandidateFrames": 206,
+    "spans": [
+      {
+        "firstFrame": 206,
+        "lastFrame": 268,
+        "count": 63,
+        "startPTS": 15.168333,
+        "endPTS": 15.905
+      },
+      {
+        "firstFrame": 444,
+        "lastFrame": 492,
+        "count": 49,
+        "startPTS": 23.295,
+        "endPTS": 23.886667
+      },
+      {
+        "firstFrame": 730,
+        "lastFrame": 773,
+        "count": 44,
+        "startPTS": 32.478333,
+        "endPTS": 33.08
+      },
+      {
+        "firstFrame": 987,
+        "lastFrame": 1036,
+        "count": 50,
+        "startPTS": 39.195,
+        "endPTS": 39.801667
+      }
+    ],
+    "method": "original decoded frames; interior crop x100 y650 w1100 h1800 scaled to110x180; >=99.5% pixels with everyRGB>245; exclude startup before first colored body"
+  }
+}

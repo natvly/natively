@@ -1,0 +1,28 @@
+# Excerpt: final successful instrumentation summary and first/last constructor cells from PID 5115 only; logcat/build noise omitted.
+HOST_PROBE variant=0 width=260 rtl=false scale=1.0 slot=leading width=48.0 height=48.0 clickable=true AX=Edit parent=Toolbar
+HOST_PROBE variant=0 width=260 rtl=false scale=1.0 slot=actions width=58.25641 height=48.0 clickable=true AX=Share parent=ActionMenuView
+HOST_PROBE variant=6 width=400 rtl=true scale=2.0 slot=leading width=75.07692 height=48.0 clickable=true AX=Edit parent=Toolbar
+HOST_PROBE variant=6 width=400 rtl=true scale=2.0 slot=actions width=75.07692 height=48.0 clickable=true AX=Share parent=ActionMenuView
+INSTRUMENTATION_STATUS: class=com.natively.android.HostedButtonProbeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.HostedButtonProbeTest:
+INSTRUMENTATION_STATUS: test=mixedSlots
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.HostedButtonProbeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=mixedSlots
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 2.353
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

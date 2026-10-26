@@ -28,6 +28,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
   ConfiguredButtonMeasurementContext queryButtonContext() {
     final context = transport.queryButtonContext();
     return ConfiguredButtonMeasurementContext(
+      appBarButtonHostingVersion: context.appBarButtonHostingVersion,
       platform: context.platform,
       mappingVersion: context.mappingVersion,
       metricContextSerial: context.metricContextSerial,

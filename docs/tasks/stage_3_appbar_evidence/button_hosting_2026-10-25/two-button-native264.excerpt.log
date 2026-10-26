@@ -1,0 +1,22 @@
+# Excerpt: selected test outcomes only; build and interaction chatter omitted.
+Test Suite 'AdaptiveIconTests' passed at 2026-10-25 20:47:18.706.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 2.361 (2.366) seconds
+Test Suite 'ConfiguredButtonFittingTests' passed at 2026-10-25 20:47:22.204.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 3.490 (3.497) seconds
+Test Suite 'IngressStoreTests' passed at 2026-10-25 20:47:22.212.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.005 (0.008) seconds
+Test Suite 'NativeRecyclingTests' passed at 2026-10-25 20:47:22.277.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.061 (0.065) seconds
+Test Suite 'NativelyIosTests' passed at 2026-10-25 20:47:25.896.
+	 Executed 86 tests, with 1 test skipped and 0 failures (0 unexpected) in 3.574 (3.619) seconds
+Test Suite 'NavigationPageTests' passed at 2026-10-25 20:47:37.605.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 11.700 (11.708) seconds
+Test Suite 'NavigationTransactionTests' passed at 2026-10-25 20:47:37.610.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+Test Suite 'NavigationWireTests' passed at 2026-10-25 20:47:37.617.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+Test Suite 'NativelyIosTests.xctest' passed at 2026-10-25 20:47:37.617.
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 21.198 (21.277) seconds
+Test Suite 'All tests' passed at 2026-10-25 20:47:37.617.
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 21.198 (21.280) seconds
+** TEST SUCCEEDED **

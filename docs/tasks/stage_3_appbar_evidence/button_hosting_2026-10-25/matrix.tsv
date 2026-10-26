@@ -1,0 +1,337 @@
+runtime	constructor	bar_width	rtl	text_scale	slot	control_width	control_height	attached_or_visible	accepted_hits_of_3	AX_label	allocation_result
+iOS 26.4	Button	260.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	Button	260.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	Button	260.0	false	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 26.4	Button	260.0	false	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 26.4	Button	260.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	Button	260.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	Button	260.0	true	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 26.4	Button	260.0	true	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 26.4	Button	440.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	Button	440.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	Button	440.0	false	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 26.4	Button	440.0	false	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 26.4	Button	440.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	Button	440.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	Button	440.0	true	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 26.4	Button	440.0	true	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 26.4	TextButton	260.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton	260.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	TextButton	260.0	false	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton	260.0	false	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 26.4	TextButton	260.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton	260.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	TextButton	260.0	true	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton	260.0	true	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 26.4	TextButton	440.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton	440.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	TextButton	440.0	false	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton	440.0	false	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 26.4	TextButton	440.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton	440.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	TextButton	440.0	true	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton	440.0	true	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 26.4	TextButton.icon	260.0	false	1.0	leading	67.667	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton.icon	260.0	false	1.0	actions	80.0	44.0	false	0	Share	FAIL
+iOS 26.4	TextButton.icon	260.0	false	2.0	leading	80.0	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton.icon	260.0	false	2.0	actions	80.0	44.0	false	0	Share	FAIL
+iOS 26.4	TextButton.icon	260.0	true	1.0	leading	67.667	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton.icon	260.0	true	1.0	actions	80.0	44.0	false	0	Share	FAIL
+iOS 26.4	TextButton.icon	260.0	true	2.0	leading	80.0	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton.icon	260.0	true	2.0	actions	80.0	44.0	false	0	Share	FAIL
+iOS 26.4	TextButton.icon	440.0	false	1.0	leading	67.667	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton.icon	440.0	false	1.0	actions	80.0	44.0	true	3	Share	PASS
+iOS 26.4	TextButton.icon	440.0	false	2.0	leading	80.0	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton.icon	440.0	false	2.0	actions	80.0	44.0	true	3	Share	PASS
+iOS 26.4	TextButton.icon	440.0	true	1.0	leading	67.667	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton.icon	440.0	true	1.0	actions	80.0	44.0	true	3	Share	PASS
+iOS 26.4	TextButton.icon	440.0	true	2.0	leading	80.0	44.0	true	3	Edit	PASS
+iOS 26.4	TextButton.icon	440.0	true	2.0	actions	80.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton	260.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton	260.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton	260.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton	260.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 26.4	IconButton	260.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton	260.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton	260.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton	260.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 26.4	IconButton	440.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton	440.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton	440.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton	440.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 26.4	IconButton	440.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton	440.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton	440.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton	440.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filled	260.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filled	260.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filled	260.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filled	260.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filled	260.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filled	260.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filled	260.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filled	260.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filled	440.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filled	440.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filled	440.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filled	440.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filled	440.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filled	440.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filled	440.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filled	440.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filledTonal	260.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filledTonal	260.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filledTonal	260.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filledTonal	260.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filledTonal	260.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filledTonal	260.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filledTonal	260.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filledTonal	260.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filledTonal	440.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filledTonal	440.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filledTonal	440.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filledTonal	440.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filledTonal	440.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filledTonal	440.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.filledTonal	440.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.filledTonal	440.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.outlined	260.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.outlined	260.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.outlined	260.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.outlined	260.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.outlined	260.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.outlined	260.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.outlined	260.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.outlined	260.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.outlined	440.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.outlined	440.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.outlined	440.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.outlined	440.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.outlined	440.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.outlined	440.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 26.4	IconButton.outlined	440.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 26.4	IconButton.outlined	440.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	Button	260.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	Button	260.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	Button	260.0	false	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 27.0	Button	260.0	false	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 27.0	Button	260.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	Button	260.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	Button	260.0	true	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 27.0	Button	260.0	true	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 27.0	Button	440.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	Button	440.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	Button	440.0	false	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 27.0	Button	440.0	false	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 27.0	Button	440.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	Button	440.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	Button	440.0	true	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 27.0	Button	440.0	true	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton	260.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton	260.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton	260.0	false	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton	260.0	false	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton	260.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton	260.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton	260.0	true	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton	260.0	true	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton	440.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton	440.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton	440.0	false	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton	440.0	false	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton	440.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton	440.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton	440.0	true	2.0	leading	47.0	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton	440.0	true	2.0	actions	70.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton.icon	260.0	false	1.0	leading	67.667	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton.icon	260.0	false	1.0	actions	80.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton.icon	260.0	false	2.0	leading	80.0	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton.icon	260.0	false	2.0	actions	80.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton.icon	260.0	true	1.0	leading	67.667	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton.icon	260.0	true	1.0	actions	80.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton.icon	260.0	true	2.0	leading	80.0	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton.icon	260.0	true	2.0	actions	80.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton.icon	440.0	false	1.0	leading	67.667	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton.icon	440.0	false	1.0	actions	80.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton.icon	440.0	false	2.0	leading	80.0	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton.icon	440.0	false	2.0	actions	80.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton.icon	440.0	true	1.0	leading	67.667	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton.icon	440.0	true	1.0	actions	80.0	44.0	true	3	Share	PASS
+iOS 27.0	TextButton.icon	440.0	true	2.0	leading	80.0	44.0	true	3	Edit	PASS
+iOS 27.0	TextButton.icon	440.0	true	2.0	actions	80.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton	260.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton	260.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton	260.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton	260.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	IconButton	260.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton	260.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton	260.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton	260.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	IconButton	440.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton	440.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton	440.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton	440.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	IconButton	440.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton	440.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton	440.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton	440.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filled	260.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filled	260.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filled	260.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filled	260.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filled	260.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filled	260.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filled	260.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filled	260.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filled	440.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filled	440.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filled	440.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filled	440.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filled	440.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filled	440.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filled	440.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filled	440.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filledTonal	260.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filledTonal	260.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filledTonal	260.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filledTonal	260.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filledTonal	260.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filledTonal	260.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filledTonal	260.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filledTonal	260.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filledTonal	440.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filledTonal	440.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filledTonal	440.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filledTonal	440.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filledTonal	440.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filledTonal	440.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.filledTonal	440.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.filledTonal	440.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.outlined	260.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.outlined	260.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.outlined	260.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.outlined	260.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.outlined	260.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.outlined	260.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.outlined	260.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.outlined	260.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.outlined	440.0	false	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.outlined	440.0	false	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.outlined	440.0	false	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.outlined	440.0	false	2.0	actions	71.333	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.outlined	440.0	true	1.0	leading	44.0	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.outlined	440.0	true	1.0	actions	44.0	44.0	true	3	Share	PASS
+iOS 27.0	IconButton.outlined	440.0	true	2.0	leading	71.333	44.0	true	3	Edit	PASS
+iOS 27.0	IconButton.outlined	440.0	true	2.0	actions	71.333	44.0	true	3	Share	PASS
+Android Fold	Button	260	false	1.0	leading	48.0	48.0	true	3 local	Edit	PASS
+Android Fold	Button	260	false	1.0	actions	58.256	48.0	true	3 local	Share	PASS
+Android Fold	Button	260	false	2.0	leading	69.744	48.0	true	3 local	Edit	PASS
+Android Fold	Button	260	false	2.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	Button	260	true	1.0	leading	48.0	48.0	true	3 local	Edit	PASS
+Android Fold	Button	260	true	1.0	actions	58.256	48.0	true	3 local	Share	PASS
+Android Fold	Button	260	true	2.0	leading	69.744	48.0	true	3 local	Edit	PASS
+Android Fold	Button	260	true	2.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	Button	400	false	1.0	leading	48.0	48.0	true	3 local	Edit	PASS
+Android Fold	Button	400	false	1.0	actions	58.256	48.0	true	3 local	Share	PASS
+Android Fold	Button	400	false	2.0	leading	69.744	48.0	true	3 local	Edit	PASS
+Android Fold	Button	400	false	2.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	Button	400	true	1.0	leading	48.0	48.0	true	3 local	Edit	PASS
+Android Fold	Button	400	true	1.0	actions	58.256	48.0	true	3 local	Share	PASS
+Android Fold	Button	400	true	2.0	leading	69.744	48.0	true	3 local	Edit	PASS
+Android Fold	Button	400	true	2.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	TextButton	260	false	1.0	leading	48.0	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton	260	false	1.0	actions	60.308	48.0	true	3 local	Share	PASS
+Android Fold	TextButton	260	false	2.0	leading	71.795	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton	260	false	2.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	TextButton	260	true	1.0	leading	48.0	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton	260	true	1.0	actions	60.308	48.0	true	3 local	Share	PASS
+Android Fold	TextButton	260	true	2.0	leading	71.795	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton	260	true	2.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	TextButton	400	false	1.0	leading	48.0	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton	400	false	1.0	actions	60.308	48.0	true	3 local	Share	PASS
+Android Fold	TextButton	400	false	2.0	leading	71.795	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton	400	false	2.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	TextButton	400	true	1.0	leading	48.0	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton	400	true	1.0	actions	60.308	48.0	true	3 local	Share	PASS
+Android Fold	TextButton	400	true	2.0	leading	71.795	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton	400	true	2.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	TextButton.icon	260	false	1.0	leading	75.487	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton.icon	260	false	1.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	TextButton.icon	260	false	2.0	leading	80.0	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton.icon	260	false	2.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	TextButton.icon	260	true	1.0	leading	75.487	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton.icon	260	true	1.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	TextButton.icon	260	true	2.0	leading	80.0	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton.icon	260	true	2.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	TextButton.icon	400	false	1.0	leading	75.487	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton.icon	400	false	1.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	TextButton.icon	400	false	2.0	leading	80.0	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton.icon	400	false	2.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	TextButton.icon	400	true	1.0	leading	75.487	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton.icon	400	true	1.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	TextButton.icon	400	true	2.0	leading	80.0	48.0	true	3 local	Edit	PASS
+Android Fold	TextButton.icon	400	true	2.0	actions	80.0	48.0	true	3 local	Share	PASS
+Android Fold	IconButton	260	false	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton	260	false	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton	260	false	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton	260	false	2.0	actions	75.077	48.0	true	3 local	Share	PASS
+Android Fold	IconButton	260	true	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton	260	true	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton	260	true	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton	260	true	2.0	actions	75.077	48.0	true	3 local	Share	PASS
+Android Fold	IconButton	400	false	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton	400	false	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton	400	false	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton	400	false	2.0	actions	75.077	48.0	true	3 local	Share	PASS
+Android Fold	IconButton	400	true	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton	400	true	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton	400	true	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton	400	true	2.0	actions	75.077	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filled	260	false	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filled	260	false	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filled	260	false	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filled	260	false	2.0	actions	75.077	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filled	260	true	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filled	260	true	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filled	260	true	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filled	260	true	2.0	actions	75.077	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filled	400	false	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filled	400	false	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filled	400	false	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filled	400	false	2.0	actions	75.077	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filled	400	true	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filled	400	true	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filled	400	true	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filled	400	true	2.0	actions	75.077	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filledTonal	260	false	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filledTonal	260	false	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filledTonal	260	false	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filledTonal	260	false	2.0	actions	75.077	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filledTonal	260	true	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filledTonal	260	true	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filledTonal	260	true	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filledTonal	260	true	2.0	actions	75.077	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filledTonal	400	false	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filledTonal	400	false	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filledTonal	400	false	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filledTonal	400	false	2.0	actions	75.077	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filledTonal	400	true	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filledTonal	400	true	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.filledTonal	400	true	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.filledTonal	400	true	2.0	actions	75.077	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.outlined	260	false	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.outlined	260	false	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.outlined	260	false	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.outlined	260	false	2.0	actions	75.077	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.outlined	260	true	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.outlined	260	true	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.outlined	260	true	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.outlined	260	true	2.0	actions	75.077	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.outlined	400	false	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.outlined	400	false	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.outlined	400	false	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.outlined	400	false	2.0	actions	75.077	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.outlined	400	true	1.0	leading	50.872	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.outlined	400	true	1.0	actions	50.872	48.0	true	3 local	Share	PASS
+Android Fold	IconButton.outlined	400	true	2.0	leading	75.077	48.0	true	3 local	Edit	PASS
+Android Fold	IconButton.outlined	400	true	2.0	actions	75.077	48.0	true	3 local	Share	PASS

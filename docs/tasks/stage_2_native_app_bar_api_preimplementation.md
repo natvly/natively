@@ -3041,6 +3041,307 @@ Unrelated geometry/Scaffold/AppBar/example changes preserved. The separate next
 task is owner-approved physical-device clamp-lag measurement, without silently
 broadening synchronous preparation. Phase 15 stays open; no staging or commit.
 
+## Existing buttons in AppBar.actions — proposal checkpoint, 2026-10-25
+
+Inventoried the current public constructors: Button, TextButton, TextButton.icon,
+IconButton, IconButton.filled, IconButton.filledTonal and IconButton.outlined.
+Separate FilledButton, OutlinedButton and ElevatedButton families do not exist
+here and are not part of this request. Rechecked the complete pinned Flutter
+3.47.2 constructor/style inventories and AppBar.actions contract: IconButtons
+are typical actions, not a required Widget type. Existing representable rich
+title runs, icon/title content and non-layout component wrappers are in scope;
+arbitrary action Widgets and unsupported label layouts are not.
+
+The icon-only restriction is intentional and enforced in scoped inflation,
+hosted configuration filtering, event admission and both native item paths.
+Accepted ADR-0037 section I explicitly requires failure rather than customView
+substitution. Complete existing button styling and interaction support needs
+an amendment to that contract; widening the Dart type check alone loses data.
+
+The [ADR-0038 amendment, subsequently approved and expanded below](../adr/0038-adaptive-native-icons.md#approved-amendment--native-buttons-in-appbarleading-and-actions-2026-10-25)
+records the audit, owners, exact representation/constraint/capability proposal,
+native fitting/grouping probe gates and per-constructor validation plan.
+System items remain for representable default icons; existing native controls
+in UIKit customView / Android actionView are proposed for the other cases.
+The toolbar owns placement and bounded action-row fitting; mounted projection,
+existing configured-button construction and event routing remain authoritative.
+The historical Android zero-width action-view result is an explicit probe
+blocker, not claimed resolved or generalized to all action views.
+
+At this proposal checkpoint (superseded by the approval below), awaiting owner
+approval of the AppBar.actions-only custom-control mapping,
+native constrained hosted fitting, versioned capability and corresponding
+iOS style/grouping amendment. No production code or supported-surface
+admission changed; no native/runtime acceptance tests ran for this proposal.
+The owner's example is preserved. No scrolling changes, staging, commit,
+push or Phase 15 completion.
+
+
+### Native button hosting — owner approval, 2026-10-25
+
+The owner approved ADR-0038's two-mode hosting, constrained native fitting and
+versioned capability, expanding the earlier actions-only proposal to both
+AppBar.leading and AppBar.actions. The seven current constructors define the
+validation slice, not a permanent variant whitelist. ADR-0041's navigation and
+slot identity rules remain. Native fitting/placement probes for both slots must
+precede production implementation. Runtime admission and Phase 15 remain open.
+No implementation or new runtime evidence is claimed by this approval record.
+
+
+### Native button hosting — executed probe gate, 2026-10-25
+
+Approval is recorded in ADR-0038 for both leading and actions. Focused native
+probes exercised all seven existing construction cases, two widths, LTR/RTL and
+text scales 1/2 on each runtime: 56 configurations / 112 controls. iOS 27.0: one
+test passes. Android Fold: one instrumentation test passes finite allocation,
+visibility and local input checks. iOS 26.4: one test has 16 assertion failures
+from four narrow text/image trailing controls detaching; 108/112 controls pass.
+Independent public UIKit construction, empty title, group separation and a
+flexible-constraint wrapper reproduce the narrow failure.
+
+[Evidence, exact matrix and limitations](stage_3_appbar_evidence/button_hosting_2026-10-25/README.md).
+This establishes neither impossibility of UIKit hosting nor a complete supported
+configuration contract. Per-button fitting alone did not establish a safe
+complete-bar capacity rule. ADR-0038 records the specific proposed aggregate
+allocation/admission boundary for owner review, without treating it as approved.
+Its native-probe stop condition applies; no production hosting was implemented,
+no capability version emitted, and supported-surface admission is unchanged.
+No scrolling or navigation changes. Disposable probes are removed after evidence
+collection; the owner's example stays intact. No physical device use, staging,
+commit, push or Phase 15 completion.
+
+Post-probe restoration: both disposable native test sources removed; owner
+example hash unchanged; Android .kotlin cache removed and no XCTestDevices
+clones remain. `dart test test/tool`: 34 passed; `git diff --check`: clean.
+Only ADR/index/task/evidence changes from this task remain beside the owner
+example edit; nothing staged. Production suites and end-to-end hosting flows
+remain outstanding because implementation is blocked at the probe gate.
+
+
+### Native button hosting — focused iOS fitting follow-up, 2026-10-25
+
+The requested narrow investigation is complete; production remains paused, with
+no new surface admitted. [Report and retained probe sources](stage_3_appbar_evidence/button_hosting_2026-10-25/fitting-followup.md)
+separate final observations from preliminary samples. The settled package probe
+records 56 configurations / 112 controls on each runtime: independent widths,
+Add/no Add, direct/wrapper, independent plain UIKit/Natively factory, LTR/RTL,
+and 14/28-point text. Each observational test completed; failed-fit cells remain
+in the matrix rather than being called acceptance passes.
+
+In the 260-point iOS 26.4 wrapper fixture, the last tested attached/hittable
+combined widths are 200 points without Add and 144 with Add; one point more
+detaches Share. Those are fixture observations, not platform constants. Direct
+hosting and native intrinsic fitting also fail natural-size combinations on
+both runtimes. The independent narrow real-app attempt fails Share hittability
+and settles with UIKit ellipsis. This is not admitted overflow. Wider 440-point
+real-input tests pass six configurations and 14/14 callbacks per runtime:
+iOS 26.4, 43.624 s; iOS 27.0, 57.181 s. Larger text/RTL captures are retained.
+Subview rectangles are measured; they are not a glyph-ink containment proof.
+
+ADR-0038 replaces the vague aggregate-width suggestion with a **Proposed** strict
+native-capacity admission policy: native per-control fitting and UIKit placement,
+no Natively width division or fixed cap; reject an unusable complete candidate
+rather than shrink, drop or invent overflow. Available geometry, explicit
+constraints, title/system items, resizing/RTL/scaling and cannot-fit behavior
+are specified. Owner approval and proof of a faithful public pre-publication
+measurement method remain required. The earlier package/app discrepancy is an
+explicit limit. Accepted two-mode/both-slot decisions remain unchanged.
+
+Disposable package probe removed; both Control files restored byte for byte,
+and owner example unchanged. No production, Android, inheritance or scrolling
+changes; no phone use, staging, commit, push or Phase 15 completion. Follow-up
+validation/restoration checks are recorded in the evidence report.
+
+Follow-up checks: `dart test test/tool` 34 passed; `git diff --check` clean.
+Control source hashes and owner example hash match the pre-probe baseline;
+disposable source absent, index empty and no XCTestDevices clones. Native probe
+completion is not full-suite or full-hosting acceptance. Only documented evidence
+and the Proposed capacity-policy clarification are retained from this follow-up.
+
+
+### Native button hosting — narrow overflow check, 2026-10-25
+
+Owner directed a brief menu-integration check instead of capacity-admission work.
+[Evidence and disposable source](stage_3_appbar_evidence/button_hosting_2026-10-25/overflow-integration.md):
+explicit fixed-group menu representation passes current label, disabled/enabled
+and callback updates on iOS 26.4 (1/0, 18.974 s) and 27.0 (1/0, 21.402 s).
+Custom-view/item-only attempts failed on 26.4; the standard reference worked.
+27.0 required extra system items to acquire overflow. The strict capacity proposal
+is superseded. Menu presentation adapts the custom button to a semantic native
+menu action; full hosted-button implementation and acceptance remain open.
+Disposable Control files restored byte-for-byte; example preserved; no production,
+staging, commit, push or physical-device operation. Phase 15 stays open.
+
+### Shared AppBar button hosting implementation — 2026-10-25
+
+The owner-approved both-slot, two-mode hosting and UIKit-owned overflow are now
+implemented. This supersedes the preceding implementation-paused checkpoints.
+All seven current constructors reuse existing configuration, native factories,
+fitting, content projection and events. System-representable default icons keep
+the system-item path. Native controls retain supported styles/interactions while
+visible; explicit iOS group menu representations expose synchronized primary
+actions using native menu appearance. No aggregate admission allocator, scrolling,
+inheritance or navigation-coordination change was made. Hosting capability v1 is
+an optional export; existing measurement records and mutation opcodes are unchanged.
+
+[Evidence, reproduction sources, excerpts and limits](stage_3_appbar_evidence/button_hosting_2026-10-25/implementation.md):
+widgets 979; natively/ffi/layout/tool combined 546; fresh tool 34; analysis clean;
+12-package architecture and six hygiene suites clean. Native iOS 27.0: 158 tests,
+1 skipped, zero failures (24.441 s); iOS 26.4: 158, 1 skipped, zero failures
+(19.671 s). Android host: 233 passed. Both iOS real-touch seven-constructor flows
+and overflow flows pass; Fold instrumentation passes (13.031 s). A disabled
+accessibility-state defect found by live input was independently reproduced in
+a native regression and corrected through the shared button path.
+
+Automatic leading precedence, custom callback behavior, keyed identity, updates,
+removal, disabled state, RTL, sizing and composed rich-label/event projection are
+covered. Runtime evidence is iOS 26.4/27.0 and the Fold; full accessibility,
+exhaustive visual combinations and hosted CI wiring for the new fixture drivers
+remain unverified. Native overflow does not promise custom backgrounds/layout or
+long-press/hover/focus equivalence. Owner example and unrelated changes preserved;
+no physical phone, staging, commit or push. Phase 15 remains open.
+
+### Reopened mixed-button acceptance and shared-style proposal — 2026-10-25
+
+The focused review reproduced loss of a neighboring prominent item's fill when
+custom-control hosting projected one multi-item UIKit group. Independent UIKit
+controls reproduced it. The host now isolates explicit prominent/non-sharing
+items within native groups and clears custom menu groups when the final custom
+control is removed, retaining ordinary item identity. No API, ABI, placement
+allocator, navigation or scrolling change was introduced by this correction.
+
+[Reacceptance evidence](stage_3_appbar_evidence/button_hosting_2026-10-25/reacceptance.md):
+the regression failed before correction. Fresh full native suites: iOS 27.0,
+158 tests/1 skipped/0 failures (21.952 s); iOS 26.4, 158/1/0 (21.660 s).
+Real mixed camera/Add/prominent-plus input passes on each runtime, including RTL,
+removing/restoring Add and single callback counts. Root tool tests: 34 passed.
+Earlier valid seven-constructor/leading/overflow evidence was reused.
+
+The current default text/image toolbar presentation is still not visually
+accepted. TextButton lacks the equivalent explicit iOS configuration available
+to IconButton. ADR-0038 now proposes a shared configuration/style/appearance API
+with compatibility aliases, existing platform precedence and representation-
+specific color restrictions, awaiting owner approval before implementation.
+An independent iOS 27 configured-control color probe does not establish all
+factories/states or iOS 26.4 behavior.
+
+Crowded Fold input found overlapping leading/action hit regions: pressing the
+action's center invoked leading. This is not accepted narrow-width behavior and
+requires a concrete native policy decision, not an aggregate allocator or an
+invented overflow subsystem. Open-menu live metadata, large-text ink/hit coverage
+and owner visual acceptance remain open. Disposable Control sources restored
+byte-for-byte; owner example left in place; no physical-device use or Git writes.
+Phase 15 remains open.
+
+### Shared styling, hosted press foreground and Android overflow — 2026-10-25
+
+Supersedes the preceding proposal/open mapping defects following owner approval
+of shared IOSButtonConfiguration/Style/Appearance, compatibility aliases and
+existing explicit-platform precedence, plus Android native IF_ROOM overflow.
+Both AppBar slots reuse shared native construction/fitting/events. Default hosted
+text/image uses plain configuration and adaptive foreground; explicit colors and
+styles, isolated prominent system items and system/custom transitions remain.
+A highlighted-state standalone blue fallback was reproduced and removed through
+dynamic native foreground configuration, retaining UIKit feedback and standalone
+defaults. Android native menu measurement plus constrained natural leading fixes
+the reproduced overlap/wrong-target activation without aggregate allocation.
+
+[Fresh evidence and limitations](stage_3_appbar_evidence/button_hosting_2026-10-25/shared-styling-followup.md):
+Dart widgets/natively/ffi/layout 981/110/110/292 pass; tool 34 pass. Analysis has
+no errors/warnings and six informational compatibility-alias deprecations. Full
+iOS 27.0 suite 158 tests/1 skip/0 failures (24.176 s); iOS 26.4 158/1/0
+(21.990 s). Seven-constructor/shared-style flows, mixed actions and real default/
+override/cleared press sequences pass across both runtimes/light/dark. Android
+host 234 pass; real Fold 320 dp crowded LTR/RTL input passes with current and
+distinct callbacks, disabled overflow and no leading/action overlap or wrong target.
+
+Open-menu metadata refresh/removal, complete narrow/large-text ink and accessibility
+acceptance, older iOS and new-driver CI wiring remain unverified. Owner visual
+acceptance and Phase 15 remain open. Owner example/unrelated work preserved; no
+physical-device operation, inheritance refactor, scrolling change or Git write.
+
+### Prominent text hosting and Android primary-only overflow — 2026-10-25
+
+Owner-approved ADR-0038 mapping now accepts prominent text/image controls in
+leading and actions through the shared native prominentGlass configuration,
+including explicit fill and configured foreground precedence. Compatible icon
+system items retain their separate prominent mapping. Android menu enabled state
+now additionally requires a registered current primary callback; visible
+long-press-only controls remain enabled. No new ABI, state or ownership change.
+
+[Evidence and limits](stage_3_appbar_evidence/button_hosting_2026-10-25/two-button-followup.md):
+widgets 990, natively 110, FFI 110, tool 34 pass; Android host 235 pass and focused
+Fold input passes. Full native iOS 27.0 and 26.4: each 158 tests, 1 skip, 0 failures.
+Analysis has no errors/warnings, six existing compatibility-alias infos. Prominent
+text/image input in both slots passes on both runtimes, with fill/foreground,
+plain/restored, disabled, RTL and neighboring system-item checks. One earlier
+26.4 run observed an extra Add activation; no cause was proven, and the failed
+run remains documented alongside strengthened per-control passing repeats.
+Visual inspection is representative, not owner acceptance or exhaustive transient
+pixel/ink coverage. Known unrelated golden/native-library failures were not
+repaired or called passing. Owner example/current unrelated edits preserved;
+no physical-device, inheritance, scrolling or Git-write work. Phase 15 stays open.
+
+### Configured prominent toolbar background correction — 2026-10-25
+
+The rejected nested capsule came from the configured control and its enclosing
+bar item both drawing glass. The existing iOS projection now suppresses the
+bar-item background for configured prominent appearances and keeps those items
+in singleton groups; clearing restores the ordinary background setting without
+replacing identities. System prominent items remain unchanged. No API/ABI,
+layout, interaction or Android change.
+
+[Evidence and limits](stage_3_appbar_evidence/button_hosting_2026-10-25/outer-background-correction.md):
+test-first reproduction failed six missing-suppression assertions. Fresh native
+navigation-host checks pass: 22 on iOS 27.0 and 22 on iOS 26.4. Representative
+captures show the outer capsule removed. Real input passes on 27.0 (102.048 s);
+26.4 fails after its text-only appearance phases, with 5/5/6 rather than 6/6/6
+and both configured controls disabled after the re-enable/RTL sequence. Cause
+not established; that input gate remains open. Prior passing suites are reused
+where code is unchanged, not reported as rerun. Example and unrelated work
+preserved; no physical device or Git write. Phase 15 stays open.
+
+### Native toolbar appearance and interaction correction — 2026-10-25
+
+The owner rejected standalone prominent press behavior after the outer capsule
+correction. Semantic text/image `IOSBarItemStyle.prominent` now uses content-only
+configured UIButton content inside a prominent UIBarButtonItem. UIKit owns the
+background, fill and press interaction. Explicit configured glass appearances and
+foreground overrides remain effective; clearing retains item/control identity.
+No API/ABI, navigation, scrolling or Android production change.
+
+[Evidence, source scope and limits](stage_3_appbar_evidence/button_hosting_2026-10-25/toolbar-context-followup.md):
+full native suites on iOS 27.0 and 26.4 each ran 158 tests, 1 skipped, 0 failures.
+Three real-input ControlTests passed on each runtime, covering foreground press
+behavior, mixed items and prominent text/image controls in both slots. Independent
+UIKit probes passed on both. Dart widgets 990, natively 110 and tool 34 passed;
+analysis has six existing compatibility-alias deprecation infos, no errors/warnings.
+The current owner example was rebuilt and visually checked on both runtimes; this
+task did not edit it. A concurrent change is identified in the evidence manifest.
+Prior intermittent 26.4 input failures remain recorded without an invented cause.
+Disposable sources restored; owner example and unrelated changes preserved; no
+physical device or Git write. Phase 15 and owner visual acceptance remain open.
+
+
+### IconButton constructors / status-bar-return investigation — 2026-10-26
+
+Implemented owner-approved explicit iOS appearance precedence for ordinary,
+filled, filledTonal and outlined IconButtons, both AppBar slots. Shared configured
+content and native system appearance are reused; Android Material profiles remain
+unchanged. Avoided unchanged group/menu projection using transaction differences.
+No new state, ABI or ownership change. Validation: widgets 998, natively 110,
+FFI 110, layout 292, tool 34; Android unit 235/input 2; each iOS native suite
+158 with one skip/no failures; each hosted/mixed ControlTests selection 2 passed.
+Analyzer has only six pre-existing natively alias infos.
+
+Deep status-bar returns reached stable Item 0, but recorded blanks persist on
+26.4/27.0, mixed and system-only toolbars, with and without unchanged projection.
+Scope-refused requests plus zero attached-row intersections explain immediate
+coverage failure; ancestor layout invalidation origin remains unproven. No scroll
+fix or broader synchronous preparation is claimed. Example/probes restored;
+no physical device, staging, commit or push. Owner visual acceptance/Phase 15 open.
+[Evidence, source inventory and limits](stage_3_appbar_evidence/button_hosting_2026-10-25/icon-variants-scroll-return-followup.md).
+
 
 ### Status-bar return layout-boundary correction — 2026-10-26
 

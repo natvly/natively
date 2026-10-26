@@ -1,0 +1,12 @@
+# Excerpt: FIT_INPUT, XCTest outcomes/assertion errors and final test status only; build output omitted.
+FIT_INPUT mode=wide-direct rtl=false leading=(24.00000000000001, 110.66666666666667, 91.66666666666667, 42.66666666666667) trailing=(312.0, 110.66666666666667, 104.0, 42.66666666666667) callbacks=1/1/0
+FIT_INPUT mode=wide-wrapped rtl=false leading=(24.00000000000001, 110.0, 91.66666666666667, 44.0) trailing=(312.0, 110.0, 104.0, 44.0) callbacks=1/1/0
+FIT_INPUT mode=wide-scaled-mixed rtl=false leading=(24.000000000000004, 110.0, 113.66666666666669, 44.0) trailing=(223.33333333333337, 110.0, 136.66666666666663, 44.0) callbacks=1/1/1
+FIT_INPUT mode=wide-direct rtl=true leading=(324.3333333333333, 110.66666666666667, 91.66666666666669, 42.66666666666667) trailing=(24.0, 110.66666666666667, 104.0, 42.66666666666667) callbacks=1/1/0
+FIT_INPUT mode=wide-wrapped rtl=true leading=(324.3333333333333, 110.0, 91.66666666666669, 44.0) trailing=(24.0, 110.0, 104.0, 44.0) callbacks=1/1/0
+FIT_INPUT mode=wide-scaled-mixed rtl=true leading=(302.33333333333337, 110.0, 113.66666666666669, 44.0) trailing=(80.0, 110.0, 136.66666666666666, 44.0) callbacks=1/1/1
+Test Case '-[ControlTests.ControlTests testHostedFittingRealInput]' passed (43.624 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 43.624 (43.625) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 43.624 (43.625) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 43.624 (43.626) seconds
+** TEST SUCCEEDED **

@@ -1,0 +1,163 @@
+import XCTest
+import UIKit
+@testable import NativelyIos
+
+/// Disposable public-API capacity experiment; widths are experimental inputs.
+final class HostedFittingFollowupTests: XCTestCase {
+    @MainActor private func control(_ title: String, native: Bool, scale: CGFloat, imageScale: CGFloat? = nil, rtl: Bool = false) -> UIButton {
+        let image = UIImage(systemName: "square.and.arrow.up", withConfiguration: UIImage.SymbolConfiguration(pointSize: 24 * (imageScale ?? scale)))!
+        let button: UIButton
+        if native {
+            var input = NativelyMeasurementHost.ButtonConfiguration(title: title)
+            input.direction = rtl ? 0 : 1
+            input.fontSize = 14
+            input.textScale = Double(scale)
+            input.iconImage = image
+            input.iconTag = 3
+            input.iconGap = 8
+            button = NativelyMeasurementHost.makeConfiguredButton(input)
+        } else {
+            var config = UIButton.Configuration.plain()
+            config.title = title
+            config.image = image
+            config.imagePadding = 8
+            config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+                var value = attributes
+                value.font = .systemFont(ofSize: 14 * scale)
+                return value
+            }
+            button = UIButton(configuration: config)
+        }
+        button.semanticContentAttribute = rtl ? .forceRightToLeft : .forceLeftToRight
+        button.accessibilityLabel = title
+        button.isAccessibilityElement = true
+        return button
+    }
+
+    @MainActor private func sample(leadingWidth: CGFloat?, trailingWidth: CGFloat?, add: Bool,
+                                   wrapped: Bool, native: Bool, scale: CGFloat = 1, rtl: Bool = false,
+                                   barWidth: CGFloat = 260, imageScale: CGFloat? = nil, naturalHeight: Bool = false) {
+        let page = UIViewController()
+        page.title = "Documents"
+        let nav = UINavigationController(rootViewController: page)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: barWidth, height: 600))
+        window.rootViewController = nav
+        window.makeKeyAndVisible()
+        nav.navigationBar.semanticContentAttribute = rtl ? .forceRightToLeft : .forceLeftToRight
+        let leading = control("Edit", native: native, scale: scale, imageScale: imageScale, rtl: rtl)
+        let trailing = control("Share", native: native, scale: scale, imageScale: imageScale, rtl: rtl)
+        let controls = [leading, trailing]
+        let intrinsic = controls.map { $0.intrinsicContentSize }
+        let fitting = controls.map { $0.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize) }
+        let height = naturalHeight ? max(44, intrinsic.map(\.height).max()!) : 44
+        var items: [UIBarButtonItem] = []
+        for (index, button) in controls.enumerated() {
+            let requested = index == 0 ? leadingWidth : trailingWidth
+            button.translatesAutoresizingMaskIntoConstraints = false
+            button.heightAnchor.constraint(equalToConstant: height).isActive = true
+            if let requested { button.widthAnchor.constraint(equalToConstant: requested).isActive = true }
+            button.frame.size = CGSize(width: requested ?? intrinsic[index].width, height: height)
+            let host: UIView
+            if wrapped {
+                host = UIView(frame: button.frame)
+                host.translatesAutoresizingMaskIntoConstraints = false
+                host.heightAnchor.constraint(equalToConstant: height).isActive = true
+                if let requested { host.widthAnchor.constraint(equalToConstant: requested).isActive = true }
+                host.addSubview(button)
+                NSLayoutConstraint.activate([
+                    button.leadingAnchor.constraint(equalTo: host.leadingAnchor),
+                    button.trailingAnchor.constraint(equalTo: host.trailingAnchor),
+                    button.topAnchor.constraint(equalTo: host.topAnchor),
+                    button.bottomAnchor.constraint(equalTo: host.bottomAnchor),
+                ])
+            } else { host = button }
+            let item = UIBarButtonItem(customView: host)
+            if #available(iOS 26.0, *) { item.hidesSharedBackground = true }
+            items.append(item)
+        }
+        page.navigationItem.leftBarButtonItem = items[0]
+        page.navigationItem.rightBarButtonItems = add ? [UIBarButtonItem(systemItem: .add), items[1]] : [items[1]]
+        nav.view.frame = window.bounds
+        window.layoutIfNeeded()
+        nav.view.layoutIfNeeded()
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.35))
+        nav.navigationBar.layoutIfNeeded()
+        let rects = controls.map { $0.convert($0.bounds, to: window) }
+        var values: [[String: Any]] = []
+        for (index, button) in controls.enumerated() {
+            button.layoutIfNeeded()
+            let rect = rects[index]
+            let hits = [0.1, 0.5, 0.9].filter { fraction in
+                let hit = window.hitTest(button.convert(CGPoint(x: button.bounds.width * fraction, y: button.bounds.midY), to: window), with: nil)
+                return hit === button || hit?.isDescendant(of: button) == true
+            }.count
+            let label = button.titleLabel!
+            let image = button.imageView!
+            let labelRect = label.convert(label.bounds, to: button)
+            let imageRect = image.convert(image.bounds, to: button)
+            let labelNatural = label.sizeThatFits(CGSize(width: 10000, height: height))
+            values.append([
+                "slot": index == 0 ? "leading" : "trailing", "attached": button.window === window,
+                "rect": NSCoder.string(for: rect), "bounds": NSCoder.string(for: button.bounds),
+                "intrinsic": NSCoder.string(for: intrinsic[index]), "fit": NSCoder.string(for: fitting[index]),
+                "hits": hits, "fullyInBar": nav.navigationBar.convert(nav.navigationBar.bounds, to: window).contains(rect),
+                "label": NSCoder.string(for: labelRect), "image": NSCoder.string(for: imageRect),
+                "inkBoxesContained": button.bounds.contains(labelRect) && button.bounds.contains(imageRect),
+                "labelNatural": NSCoder.string(for: labelNatural),
+                "truncated": labelRect.width + 0.5 < labelNatural.width,
+                "imageNatural": NSCoder.string(for: image.image?.size ?? .zero),
+                "imageContentMode": image.contentMode.rawValue,
+                "ambiguous": button.hasAmbiguousLayout,
+            ])
+        }
+        let payload: [String: Any] = ["L": leadingWidth ?? -1, "T": trailingWidth ?? -1, "add": add,
+            "wrapped": wrapped, "native": native, "scale": scale, "rtl": rtl, "bar": barWidth,
+            "naturalHeight": naturalHeight, "imageScale": imageScale ?? scale,
+            "systemAXFrame": NSCoder.string(for: page.navigationItem.rightBarButtonItems?.first?.accessibilityFrame ?? .zero),
+            "overlap": rects[0].intersects(rects[1]), "controls": values]
+        let data = try! JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+        print("FIT_FOLLOWUP " + String(data: data, encoding: .utf8)!)
+        window.isHidden = true
+    }
+
+    @MainActor func testIndependentWidths() {
+        for wrapped in [false, true] {
+            for add in [false, true] {
+                for leading in [CGFloat(44), 60, 80, 100, 120] {
+                    for trailing in [CGFloat(44), 60, 80, 100, 120] {
+                        sample(leadingWidth: leading, trailingWidth: trailing, add: add, wrapped: wrapped, native: false)
+                    }
+                }
+            }
+        }
+    }
+
+    @MainActor func testIntrinsicAndScaledControls() {
+        for native in [false, true] { for wrapped in [false, true] {
+            for add in [false, true] { for scale in [CGFloat(1), 2] { for rtl in [false, true] {
+                sample(leadingWidth: nil, trailingWidth: nil, add: add, wrapped: wrapped, native: native, scale: scale, rtl: rtl)
+                sample(leadingWidth: 60, trailingWidth: 60, add: add, wrapped: wrapped, native: native, scale: scale, rtl: rtl)
+            } } }
+        } }
+    }
+    @MainActor func testThresholdAndTextScaling() {
+        for add in [false, true] {
+            for leading in [CGFloat(44), 60, 80, 100] {
+                let boundary: CGFloat = (add ? 144 : 200) - leading
+                for trailing in [boundary - 1, boundary, boundary + 1] {
+                    sample(leadingWidth: leading, trailingWidth: trailing, add: add,
+                           wrapped: true, native: false)
+                }
+            }
+        }
+        for native in [false, true] { for wrapped in [false, true] {
+            for add in [false, true] { for rtl in [false, true] {
+                sample(leadingWidth: nil, trailingWidth: nil, add: add, wrapped: wrapped,
+                       native: native, scale: 2, rtl: rtl, imageScale: 1, naturalHeight: true)
+                sample(leadingWidth: nil, trailingWidth: nil, add: add, wrapped: wrapped,
+                       native: native, scale: 1, rtl: rtl, imageScale: 1, naturalHeight: true)
+            } }
+        } }
+    }
+
+}

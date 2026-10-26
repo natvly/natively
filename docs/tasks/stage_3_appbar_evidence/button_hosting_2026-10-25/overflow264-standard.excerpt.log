@@ -1,0 +1,11 @@
+# Excerpt: test outcomes and relevant menu/accessibility observations; build noise and object addresses omitted.
+Test Case '-[ControlTests.ControlTests testStandardOverflowReference]' started.
+                Button, <address>, {{198.0, 114.0}, {38.0, 36.0}}, identifier: 'OverflowBarButtonItem', label: 'More'
+            StaticText, <address>, {{10.0, 500.0}, {380.0, 50.0}}, identifier: 'Probe callbacks', label: 'Callbacks: 0/0/0'
+                    Button, <address>, {{8.0, 115.0}, {250.0, 42.0}}, label: 'Share'
+STANDARD_RESULT label=pass callback=pass
+Test Case '-[ControlTests.ControlTests testStandardOverflowReference]' passed (9.320 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 9.320 (9.321) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 9.320 (9.321) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 9.320 (9.322) seconds
+** TEST SUCCEEDED **

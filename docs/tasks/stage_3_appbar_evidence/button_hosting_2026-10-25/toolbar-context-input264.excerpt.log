@@ -1,0 +1,14 @@
+# Excerpt: test-suite/case outcomes, totals and errors; build chatter omitted.
+Test Suite 'Selected tests' started at 2026-10-25 23:17:05.352.
+Test Suite 'ControlTests.xctest' started at 2026-10-25 23:17:05.352.
+Test Suite 'ControlTests' started at 2026-10-25 23:17:05.352.
+Test Case '-[ControlTests.ControlTests testNativelyHostedToolbarPressForeground]' passed (16.449 seconds).
+Test Case '-[ControlTests.ControlTests testNativelyMixedToolbarForeground]' passed (27.970 seconds).
+Test Case '-[ControlTests.ControlTests testNativelyProminentTextButtons]' passed (104.216 seconds).
+Test Suite 'ControlTests' passed at 2026-10-25 23:19:33.990.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 148.635 (148.638) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-25 23:19:33.991.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 148.635 (148.639) seconds
+Test Suite 'Selected tests' passed at 2026-10-25 23:19:33.992.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 148.635 (148.640) seconds
+** TEST SUCCEEDED **

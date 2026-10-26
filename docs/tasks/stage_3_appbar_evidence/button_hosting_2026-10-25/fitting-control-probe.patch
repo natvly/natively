@@ -1,0 +1,140 @@
+--- a/tool/ios_navigation_control/AppDelegate.swift
++++ b/tool/ios_navigation_control/AppDelegate.swift
+@@ -70,6 +70,10 @@
+         if ProcessInfo.processInfo.arguments.contains("-managed-appbar-reference") {
+             let reference = ManagedAppBarReferenceController()
+             pendingRoot = UINavigationController(rootViewController: reference)
++            return true
++        }
++        if ProcessInfo.processInfo.arguments.contains("-hosting-fitting-probe") {
++            pendingRoot = FittingProbeController()
+             return true
+         }
+         let captureReference = ProcessInfo.processInfo.arguments.contains("-capture-interactive-reference")
+@@ -307,3 +311,85 @@
+         app.afterWindow = nil
+     }
+ }
++
++// Disposable independent UIKit fixture: no Natively button factory.
++private final class FittingProbeController: UIViewController {
++    private let status = UILabel()
++    private var counts = [0, 0, 0]
++    private var navigation: UINavigationController!
++
++    override func viewDidLoad() {
++        super.viewDidLoad()
++        let arguments = ProcessInfo.processInfo.arguments
++        let rtl = arguments.contains("-rtl")
++        let add = arguments.contains("-add")
++        let wide = arguments.contains("-wide")
++        let scale: CGFloat = arguments.contains("-scaled") ? 2 : 1
++        let direct = arguments.contains("-direct")
++        view.backgroundColor = .systemBackground
++        let page = UIViewController()
++        page.title = "Documents"
++        navigation = UINavigationController(rootViewController: page)
++        addChild(navigation)
++        view.addSubview(navigation.view)
++        navigation.didMove(toParent: self)
++        navigation.view.frame = CGRect(x: 0, y: 100, width: wide ? 440 : 260, height: 350)
++        navigation.navigationBar.semanticContentAttribute = rtl ? .forceRightToLeft : .forceLeftToRight
++        var items: [UIBarButtonItem] = []
++        for (index, title) in ["Edit", "Share"].enumerated() {
++            var config = UIButton.Configuration.plain()
++            config.title = title
++            config.image = UIImage(systemName: "square.and.arrow.up", withConfiguration: UIImage.SymbolConfiguration(pointSize: 24))
++            config.imagePadding = 8
++            config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
++                var value = attributes
++                value.font = .systemFont(ofSize: 14 * scale)
++                return value
++            }
++            let button = UIButton(configuration: config)
++            button.semanticContentAttribute = rtl ? .forceRightToLeft : .forceLeftToRight
++            button.accessibilityIdentifier = title
++            button.accessibilityLabel = title
++            button.addAction(UIAction { [weak self] _ in
++                self?.counts[index] += 1
++                self?.updateStatus()
++            }, for: .touchUpInside)
++            let size = button.intrinsicContentSize
++            button.frame.size = CGSize(width: size.width, height: max(44, size.height))
++            let host: UIView
++            if direct { host = button }
++            else {
++                host = UIView(frame: button.frame)
++                host.translatesAutoresizingMaskIntoConstraints = false
++                button.translatesAutoresizingMaskIntoConstraints = false
++                host.addSubview(button)
++                NSLayoutConstraint.activate([
++                    host.widthAnchor.constraint(equalToConstant: size.width),
++                    host.heightAnchor.constraint(equalToConstant: max(44, size.height)),
++                    button.leadingAnchor.constraint(equalTo: host.leadingAnchor),
++                    button.trailingAnchor.constraint(equalTo: host.trailingAnchor),
++                    button.topAnchor.constraint(equalTo: host.topAnchor),
++                    button.bottomAnchor.constraint(equalTo: host.bottomAnchor),
++                ])
++            }
++            let item = UIBarButtonItem(customView: host)
++            if #available(iOS 26.0, *) { item.hidesSharedBackground = true }
++            items.append(item)
++        }
++        page.navigationItem.leftBarButtonItem = items[0]
++        let system = UIBarButtonItem(systemItem: .add, primaryAction: UIAction { [weak self] _ in
++            self?.counts[2] += 1
++            self?.updateStatus()
++        })
++        system.accessibilityLabel = "System Add"
++        page.navigationItem.rightBarButtonItems = add ? [system, items[1]] : [items[1]]
++        status.frame = CGRect(x: 10, y: 500, width: 380, height: 50)
++        status.accessibilityIdentifier = "Probe callbacks"
++        view.addSubview(status)
++        updateStatus()
++    }
++
++    private func updateStatus() {
++        status.text = "Callbacks: \(counts[0])/\(counts[1])/\(counts[2])"
++    }
++}
+--- a/tool/ios_navigation_control/ControlTests.swift
++++ b/tool/ios_navigation_control/ControlTests.swift
+@@ -2,6 +2,38 @@
+ import UIKit
+
+ final class ControlTests: XCTestCase {
++    func testHostedFittingRealInput() throws {
++        continueAfterFailure = false
++        for rtl in [false, true] {
++            for mode in ["wide-direct", "wide-wrapped", "wide-scaled-mixed"] {
++                let app = XCUIApplication()
++                app.launchArguments = ["-hosting-fitting-probe"]
++                if rtl { app.launchArguments.append("-rtl") }
++                app.launchArguments.append("-wide")
++                if mode == "wide-direct" { app.launchArguments.append("-direct") }
++                if mode == "wide-scaled-mixed" { app.launchArguments += ["-wide", "-scaled", "-add"] }
++                app.launch()
++                let leading = app.buttons["Edit"]
++                let trailing = app.buttons["Share"]
++                XCTAssertTrue(leading.waitForExistence(timeout: 10))
++                XCTAssertTrue(leading.isHittable)
++                XCTAssertTrue(trailing.isHittable)
++                XCTAssertFalse(leading.frame.intersects(trailing.frame))
++                leading.tap()
++                trailing.tap()
++                let mixed = mode == "wide-scaled-mixed"
++                if mixed { app.buttons["System Add"].tap() }
++                XCTAssertTrue(app.staticTexts[mixed ? "Callbacks: 1/1/1" : "Callbacks: 1/1/0"].waitForExistence(timeout: 3))
++                print("FIT_INPUT mode=\(mode) rtl=\(rtl) leading=\(leading.frame) trailing=\(trailing.frame) callbacks=\(mixed ? "1/1/1" : "1/1/0")")
++                let attachment = XCTAttachment(screenshot: app.screenshot())
++                attachment.name = "fitting-\(mode)-rtl-\(rtl)"
++                attachment.lifetime = .keepAlways
++                add(attachment)
++                app.terminate()
++            }
++        }
++    }
++
+     // Generated acceptance supplies the built app's identity through the
+     // scheme. Direct example runs retain their existing counter target.
+     private var acceptanceBundleIdentifier: String {

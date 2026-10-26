@@ -1,0 +1,9 @@
+Excerpt: retained hosting observations, test totals and final outcomes; build noise, device identifiers and unrelated case output omitted.
+
+Source: natively-hosting-android-full2.log (local raw log, not included)
+BUILD SUCCESSFUL in 20s
+
+Source: natively-hosting-live-android5.log (local raw log, not included)
+Time: 13.031
+OK (1 test)
+JUnit XML totals: {'tests': 233, 'failures': 0, 'errors': 0, 'skipped': 0}

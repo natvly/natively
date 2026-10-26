@@ -1,0 +1,63 @@
+# Excerpt: all HOST_ACTUAL observations and distinct fitting targets plus XCTest totals from named capacity controls; build output, object addresses and repeated fitting calls omitted.
+
+ios264-independent2.log: Pure public UIKit button, no Natively constructor; width 260/440, scale 2, both directions, no title.
+Executed 1 test, with 8 failures (0 unexpected) in 0.746 (0.747) seconds
+Attachment/hit assertions failed only for narrow trailing controls; see README. HOST_ACTUAL geometry alone does not prove attachment.
+
+ios264-separated.log: Same public UIKit controls with sharesBackground false and zero fixedSpace separation.
+Executed 1 test, with 8 failures (0 unexpected) in 0.771 (0.771) seconds
+Attachment/hit assertions failed only for narrow trailing controls; see README. HOST_ACTUAL geometry alone does not prove attachment.
+
+ios264-no-title.log: Natively configured text/image button; narrow width, scale 2, both directions, no title.
+HOST_ACTUAL variant=2 width=260.0 rtl=false scale=2.0 slot=leading rect=(20.0, 8.881784197001252e-16, 80.0, 44.0) AX=Edit
+HOST_ACTUAL variant=2 width=260.0 rtl=false scale=2.0 slot=actions rect=(0.0, 0.0, 80.0, 44.0) AX=Share
+HOST_ACTUAL variant=2 width=260.0 rtl=true scale=2.0 slot=leading rect=(160.0, 8.881784197001252e-16, 80.0, 44.0) AX=Edit
+HOST_ACTUAL variant=2 width=260.0 rtl=true scale=2.0 slot=actions rect=(0.0, 0.0, 80.0, 44.0) AX=Share
+Executed 1 test, with 8 failures (0 unexpected) in 1.058 (1.059) seconds
+Attachment/hit assertions failed only for narrow trailing controls; see README. HOST_ACTUAL geometry alone does not prove attachment.
+
+ios264-flexible-corrected.log: Corrected image/gap configuration, wrapper intrinsic 80x44, required 44<=width<=80, child leading/trailing pinned, low horizontal compression resistance; both widths/scales/directions.
+HOST_FIT target=(0.0, 0.0) horizontal=50.0 vertical=50.0 result=(80.0, 44.0)
+HOST_FIT target=(10000.0, 10000.0) horizontal=50.0 vertical=50.0 result=(80.0, 44.0)
+HOST_ACTUAL variant=2 width=260.0 rtl=false scale=1.0 slot=leading rect=(20.0, 8.881784197001252e-16, 80.0, 44.0) AX=Edit
+HOST_ACTUAL variant=2 width=260.0 rtl=false scale=1.0 slot=actions rect=(0.0, 0.0, 80.0, 44.0) AX=Share
+HOST_ACTUAL variant=2 width=260.0 rtl=false scale=2.0 slot=leading rect=(20.0, 8.881784197001252e-16, 80.0, 44.0) AX=Edit
+HOST_ACTUAL variant=2 width=260.0 rtl=false scale=2.0 slot=actions rect=(0.0, 0.0, 80.0, 44.0) AX=Share
+HOST_ACTUAL variant=2 width=260.0 rtl=true scale=1.0 slot=leading rect=(160.0, 8.881784197001252e-16, 80.0, 44.0) AX=Edit
+HOST_ACTUAL variant=2 width=260.0 rtl=true scale=1.0 slot=actions rect=(0.0, 0.0, 80.0, 44.0) AX=Share
+HOST_ACTUAL variant=2 width=260.0 rtl=true scale=2.0 slot=leading rect=(160.0, 8.881784197001252e-16, 80.0, 44.0) AX=Edit
+HOST_ACTUAL variant=2 width=260.0 rtl=true scale=2.0 slot=actions rect=(0.0, 0.0, 80.0, 44.0) AX=Share
+HOST_ACTUAL variant=2 width=440.0 rtl=false scale=1.0 slot=leading rect=(24.0, 8.881784197001252e-16, 80.0, 44.0) AX=Edit
+HOST_ACTUAL variant=2 width=440.0 rtl=false scale=1.0 slot=actions rect=(280.0, 8.881784197001252e-16, 80.0, 44.0) AX=Share
+HOST_ACTUAL variant=2 width=440.0 rtl=false scale=2.0 slot=leading rect=(24.0, 8.881784197001252e-16, 80.0, 44.0) AX=Edit
+HOST_ACTUAL variant=2 width=440.0 rtl=false scale=2.0 slot=actions rect=(280.0, 8.881784197001252e-16, 80.0, 44.0) AX=Share
+HOST_ACTUAL variant=2 width=440.0 rtl=true scale=1.0 slot=leading rect=(336.0, 8.881784197001252e-16, 80.0, 44.0) AX=Edit
+HOST_ACTUAL variant=2 width=440.0 rtl=true scale=1.0 slot=actions rect=(80.0, 8.881784197001252e-16, 80.0, 44.0) AX=Share
+HOST_ACTUAL variant=2 width=440.0 rtl=true scale=2.0 slot=leading rect=(336.0, 8.881784197001252e-16, 80.0, 44.0) AX=Edit
+HOST_ACTUAL variant=2 width=440.0 rtl=true scale=2.0 slot=actions rect=(80.0, 8.881784197001252e-16, 80.0, 44.0) AX=Share
+Executed 1 test, with 16 failures (0 unexpected) in 1.332 (1.332) seconds
+Attachment/hit assertions failed only for narrow trailing controls; see README. HOST_ACTUAL geometry alone does not prove attachment.
+
+ios264-independent2.log failed attachment/hit observations:
+HOST_ATTACH slot=actions window=false super=Optional(<NavigationButtonBar.ItemWrapperView: <address>; itemView: <UIView: <address>; frame = (0 0; 80 44); layer = <CALayer: <address>>>>) hidden=false
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Control must be attached to the bar window
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Visible control must receive the touch
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Visible control must receive the touch
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Visible control must receive the touch
+HOST_ATTACH slot=actions window=false super=Optional(<NavigationButtonBar.ItemWrapperView: <address>; itemView: <UIView: <address>; frame = (0 0; 80 44); layer = <CALayer: <address>>>>) hidden=false
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Control must be attached to the bar window
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Visible control must receive the touch
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Visible control must receive the touch
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Visible control must receive the touch
+
+ios264-separated.log failed attachment/hit observations:
+HOST_ATTACH slot=actions window=false super=Optional(<NavigationButtonBar.ItemWrapperView: <address>; itemView: <UIView: <address>; frame = (0 0; 80 44); layer = <CALayer: <address>>>>) hidden=false
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Control must be attached to the bar window
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Visible control must receive the touch
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Visible control must receive the touch
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Visible control must receive the touch
+HOST_ATTACH slot=actions window=false super=Optional(<NavigationButtonBar.ItemWrapperView: <address>; itemView: <UIView: <address>; frame = (0 0; 80 44); layer = <CALayer: <address>>>>) hidden=false
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Control must be attached to the bar window
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Visible control must receive the touch
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Visible control must receive the touch
+-[NativelyIosTests.HostedButtonProbeTests testMixedSlots] : XCTAssertTrue failed - Visible control must receive the touch

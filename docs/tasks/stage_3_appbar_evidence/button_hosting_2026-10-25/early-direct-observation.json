@@ -1,0 +1,140 @@
+{
+  "note": "Exploratory 0.015 s observation, not settled acceptance. Requested widths vary; UIKit actual direct UIButton bounds did not. Final source uses 0.35 s; change only that wait to repeat this earlier observation.",
+  "records": [
+    {
+      "add": false,
+      "bar": 260,
+      "controls": [
+        {
+          "ambiguous": false,
+          "attached": true,
+          "bounds": "{{0, 0}, {91.666666666666671, 42.666666666666664}}",
+          "fit": "{91.666666666666671, 42.666666666666664}",
+          "fullyInBar": true,
+          "hits": 3,
+          "image": "{{12, -1.6666666666666679}, {34.666666666666671, 41.333333333333329}}",
+          "inkBoxesContained": false,
+          "intrinsic": "{91.666666666666671, 42.666666666666664}",
+          "label": "{{54.666666666666671, 12.666666666666668}, {25, 17}}",
+          "labelNatural": "{25, 17}",
+          "rect": "{{20.000000000000011, 62.666666666666671}, {91.666666666666671, 42.666666666666671}}",
+          "slot": "leading",
+          "truncated": false
+        },
+        {
+          "ambiguous": false,
+          "attached": true,
+          "bounds": "{{0, 0}, {104, 42.666666666666664}}",
+          "fit": "{104, 42.666666666666664}",
+          "fullyInBar": true,
+          "hits": 3,
+          "image": "{{12, -1.6666666666666679}, {34.666666666666671, 41.333333333333329}}",
+          "inkBoxesContained": false,
+          "intrinsic": "{104, 42.666666666666664}",
+          "label": "{{54.666666666666671, 12.666666666666668}, {37.333333333333329, 17}}",
+          "labelNatural": "{37.333333333333336, 17}",
+          "rect": "{{136, 62.666666666666671}, {104, 42.666666666666671}}",
+          "slot": "trailing",
+          "truncated": false
+        }
+      ],
+      "L": 44,
+      "native": false,
+      "overlap": false,
+      "rtl": false,
+      "scale": 1,
+      "T": 44,
+      "wrapped": false
+    },
+    {
+      "add": false,
+      "bar": 260,
+      "controls": [
+        {
+          "ambiguous": false,
+          "attached": true,
+          "bounds": "{{0, 0}, {91.666666666666671, 42.666666666666664}}",
+          "fit": "{91.666666666666671, 42.666666666666664}",
+          "fullyInBar": true,
+          "hits": 3,
+          "image": "{{12, -1.6666666666666679}, {34.666666666666671, 41.333333333333329}}",
+          "inkBoxesContained": false,
+          "intrinsic": "{91.666666666666671, 42.666666666666664}",
+          "label": "{{54.666666666666671, 12.666666666666668}, {25, 17}}",
+          "labelNatural": "{25, 17}",
+          "rect": "{{20.000000000000011, 62.666666666666671}, {91.666666666666671, 42.666666666666671}}",
+          "slot": "leading",
+          "truncated": false
+        },
+        {
+          "ambiguous": false,
+          "attached": true,
+          "bounds": "{{0, 0}, {104, 42.666666666666664}}",
+          "fit": "{104, 42.666666666666664}",
+          "fullyInBar": true,
+          "hits": 3,
+          "image": "{{12, -1.6666666666666679}, {34.666666666666671, 41.333333333333329}}",
+          "inkBoxesContained": false,
+          "intrinsic": "{104, 42.666666666666664}",
+          "label": "{{54.666666666666671, 12.666666666666668}, {37.333333333333329, 17}}",
+          "labelNatural": "{37.333333333333336, 17}",
+          "rect": "{{136, 62.666666666666671}, {104, 42.666666666666671}}",
+          "slot": "trailing",
+          "truncated": false
+        }
+      ],
+      "L": 80,
+      "native": false,
+      "overlap": false,
+      "rtl": false,
+      "scale": 1,
+      "T": 80,
+      "wrapped": false
+    },
+    {
+      "add": false,
+      "bar": 260,
+      "controls": [
+        {
+          "ambiguous": false,
+          "attached": true,
+          "bounds": "{{0, 0}, {91.666666666666671, 42.666666666666664}}",
+          "fit": "{91.666666666666671, 42.666666666666664}",
+          "fullyInBar": true,
+          "hits": 3,
+          "image": "{{12, -1.6666666666666679}, {34.666666666666671, 41.333333333333329}}",
+          "inkBoxesContained": false,
+          "intrinsic": "{91.666666666666671, 42.666666666666664}",
+          "label": "{{54.666666666666671, 12.666666666666668}, {25, 17}}",
+          "labelNatural": "{25, 17}",
+          "rect": "{{20.000000000000011, 62.666666666666671}, {91.666666666666671, 42.666666666666671}}",
+          "slot": "leading",
+          "truncated": false
+        },
+        {
+          "ambiguous": false,
+          "attached": true,
+          "bounds": "{{0, 0}, {104, 42.666666666666664}}",
+          "fit": "{104, 42.666666666666664}",
+          "fullyInBar": true,
+          "hits": 3,
+          "image": "{{12, -1.6666666666666679}, {34.666666666666671, 41.333333333333329}}",
+          "inkBoxesContained": false,
+          "intrinsic": "{104, 42.666666666666664}",
+          "label": "{{54.666666666666671, 12.666666666666668}, {37.333333333333329, 17}}",
+          "labelNatural": "{37.333333333333336, 17}",
+          "rect": "{{136, 62.666666666666671}, {104, 42.666666666666671}}",
+          "slot": "trailing",
+          "truncated": false
+        }
+      ],
+      "L": 120,
+      "native": false,
+      "overlap": false,
+      "rtl": false,
+      "scale": 1,
+      "T": 120,
+      "wrapped": false
+    }
+  ]
+}

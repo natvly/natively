@@ -375,7 +375,7 @@ void main() {
             (e) => e.message,
             'diagnostic',
             allOf(
-              contains('IOSIconButtonStyle.appearance'),
+              contains('IOSButtonStyle.appearance'),
               contains('ABI v10'),
               contains('Rebuild/update'),
             ),
@@ -410,7 +410,7 @@ void main() {
                 (e) => e.message,
                 'diagnostic',
                 allOf(
-                  contains('IOSIconButtonStyle.appearance'),
+                  contains('IOSButtonStyle.appearance'),
                   contains('iOS 26'),
                   contains('iOS $version'),
                 ),

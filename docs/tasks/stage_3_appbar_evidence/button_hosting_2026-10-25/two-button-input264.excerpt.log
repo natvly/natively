@@ -1,0 +1,7 @@
+# Excerpt: selected test outcomes only; build and interaction chatter omitted.
+PROMINENT_TEXT bothSlots text/image default/fill/foreground plain/restored disabled rtl callbacksOnce=pass
+Test Case '-[ControlTests.ControlTests testNativelyProminentTextButtons]' passed (103.412 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 103.412 (103.412) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 103.412 (103.413) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 103.412 (103.414) seconds
+** TEST SUCCEEDED **

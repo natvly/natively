@@ -313,15 +313,15 @@ class NativelyMeasurementEncoder {
           request.iosCornerStyle < 0 ||
           request.iosCornerStyle > 6 ||
           (request.iosAppearance != 0 || request.iosCornerStyle != 0) &&
-              (wireVersion < 9 ||
-                  request.context.platform != 1 ||
-                  request.family != 2) ||
+              (request.context.platform != 1 ||
+                  !(request.family == 2 && wireVersion >= 9 ||
+                      request.family == 1 && wireVersion >= 11)) ||
           request.iosControlSize < 0 ||
           request.iosControlSize > 4 ||
           request.iosControlSize != 0 &&
-              (wireVersion < 8 ||
-                  request.context.platform != 1 ||
-                  request.family != 2) ||
+              (request.context.platform != 1 ||
+                  !(request.family == 2 && wireVersion >= 8 ||
+                      request.family == 1 && wireVersion >= 11)) ||
           request.context.mappingVersion != wireVersion - 2 ||
           (request.paddingMode != 0 && request.paddingMode != 1) ||
           (wireVersion == 3 && request.paddingMode != 0) ||
@@ -615,7 +615,7 @@ class NativelyMeasurementEncoder {
   }
 
   ByteData _buttonHeader(int count, int payload, int version) {
-    if (version < 3 || version > 10) {
+    if (version < 3 || version > 11) {
       throw ArgumentError("Unsupported button measurement version.");
     }
     if (count < 0 || count > 0xffffffff) {

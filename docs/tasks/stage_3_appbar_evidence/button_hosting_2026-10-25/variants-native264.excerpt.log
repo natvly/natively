@@ -1,0 +1,12 @@
+# Excerpt: test results, relevant assertions and HOSTED observations only; build chatter omitted.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 1.859 (1.864) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 4.081 (4.088) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.006 (0.008) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.043 (0.045) seconds
+	 Executed 86 tests, with 1 test skipped and 0 failures (0 unexpected) in 2.684 (2.712) seconds
+	 Executed 22 tests, with 0 failures (0 unexpected) in 11.819 (11.829) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.009) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.006 (0.008) seconds
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 20.504 (20.566) seconds
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 20.504 (20.570) seconds
+** TEST SUCCEEDED **

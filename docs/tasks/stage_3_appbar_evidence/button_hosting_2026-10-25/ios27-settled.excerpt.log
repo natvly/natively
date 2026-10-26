@@ -1,0 +1,6 @@
+# Excerpt: FIT_INPUT, XCTest outcomes/assertion errors and final test status only; build output omitted.
+Test Case '-[NativelyIosTests.HostedFittingFollowupTests testThresholdAndTextScaling]' passed (21.668 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 21.668 (21.669) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 21.668 (21.671) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 21.668 (21.673) seconds
+** TEST SUCCEEDED **

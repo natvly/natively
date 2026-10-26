@@ -1,0 +1,20 @@
+# Excerpt: test results, relevant assertions and HOSTED observations only; build chatter omitted.
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' passed (3.364 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.364 (3.366) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.364 (3.389) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.364 (3.401) seconds
+** TEST SUCCEEDED **
+
+# Final independent-expectation recheck iOS 264
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' passed (0.298 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.298 (0.299) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.298 (0.299) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.298 (0.300) seconds
+** TEST SUCCEEDED **
+
+# Final independent-expectation recheck iOS 27
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' passed (0.342 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.342 (0.343) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.342 (0.343) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.342 (0.347) seconds
+** TEST SUCCEEDED **

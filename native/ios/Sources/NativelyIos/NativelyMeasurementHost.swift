@@ -12,6 +12,25 @@ final class NativelyConfiguredButton: UIButton {
     var stateEvent: ((String, Bool) -> Void)?
     var permitsFocus = true
     var stadiumShape = false
+    // Private leaf fitting only. UINavigationBar retains placement and overflow.
+    var hostedBounds: [String: NativelyValue]? {
+        didSet { invalidateIntrinsicContentSize() }
+    }
+
+    override var intrinsicContentSize: CGSize {
+        let natural = super.intrinsicContentSize
+        guard let properties = hostedBounds else { return natural }
+        func dimension(_ axis: String, _ natural: CGFloat) -> CGFloat {
+            func value(_ name: String) -> CGFloat? {
+                if case .doubleValue(let value)? = properties["buttonHosted" + name + axis] {
+                    return CGFloat(value)
+                }
+                return nil
+            }
+            return min(max(value("Fixed") ?? natural, value("Min") ?? 0), value("Max") ?? .greatestFiniteMagnitude)
+        }
+        return CGSize(width: dimension("Width", natural.width), height: dimension("Height", natural.height))
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -57,7 +76,7 @@ final class NativelyConfiguredButton: UIButton {
 public enum NativelyMeasurementHost {
     // One ceiling for the advertised content wire protocol, property admission,
     // and wire dispatch. Feature-specific minimum versions remain independent.
-    static let contentButtonMeasurementABIVersion: UInt32 = 10
+    static let contentButtonMeasurementABIVersion: UInt32 = 11
     static var contentButtonMappingVersion: Int64 {
         Int64(contentButtonMeasurementABIVersion - 2)
     }
@@ -116,8 +135,18 @@ public enum NativelyMeasurementHost {
     }
 
     static func configureButton(_ button: UIButton, input: ButtonConfiguration) {
-        if input.family == 2 {
-            configureIconButton(button, input: input)
+        defer {
+            if button.isEnabled { button.accessibilityTraits.remove(.notEnabled) }
+            else { button.accessibilityTraits.insert(.notEnabled) }
+        }
+        if input.family == 0 {
+            button.setTitle(input.title, for: .normal)
+            button.semanticContentAttribute = input.direction == 0 ? .forceRightToLeft : .forceLeftToRight
+            button.accessibilityLabel = input.title
+            return
+        }
+        if input.family == 2 || input.iosAppearance != 0 || input.iosNativeStyle {
+            configureNativeButton(button, input: input)
             return
         }
         let font = NativelyTextStyleResolver.resolveFont(
@@ -179,13 +208,13 @@ public enum NativelyMeasurementHost {
         button.clipsToBounds = input.clips
         if input.semanticRole { button.accessibilityTraits.insert(.button) }
         else { button.accessibilityTraits.remove(.button) }
-        if button.isEnabled { button.accessibilityTraits.remove(.notEnabled) }
-        else { button.accessibilityTraits.insert(.notEnabled) }
     }
 
     private static func iconConfiguration(_ input: ButtonConfiguration) -> UIButton.Configuration {
         var configuration: UIButton.Configuration
-        if #available(iOS 26.0, *) {
+        if input.family == 1 {
+            configuration = .plain()
+        } else if #available(iOS 26.0, *) {
             switch input.profile {
             case 2: configuration = .prominentGlass()
             default: configuration = .glass()
@@ -233,7 +262,28 @@ public enum NativelyMeasurementHost {
         default: break
         }
         configuration.image = input.iconImage
-        configuration.baseForegroundColor = input.iconColor ?? input.foreground
+        configuration.baseForegroundColor = input.family == 2
+            ? (input.iconColor ?? input.foreground) : input.foreground
+        if input.family == 1 {
+            configuration.title = input.title
+            if let content = input.attributedTitle {
+                configuration.attributedTitle = AttributedString(NativelyTextStyleResolver.buildAttributedString(content))
+            }
+            let font = NativelyTextStyleResolver.resolveFont(fontFamily: input.fontFamily,
+                fontSize: input.fontSize * input.textScale, fontWeight: input.fontWeight, fontStyle: input.fontStyle)
+            configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+                var outgoing = incoming
+                outgoing.font = font
+                return outgoing
+            }
+            configuration.imagePadding = input.iconGap
+            configuration.imagePlacement = input.iconPlacement == 0 ? .leading : .trailing
+            // A per-symbol colour is independent of the title. Unstyled template
+            // images inherit the toolbar's adaptive tint through UIKit instead.
+            if let color = input.iconColor {
+                configuration.image = input.iconImage?.withTintColor(color, renderingMode: .alwaysOriginal)
+            }
+        }
         if input.iosNativeStyle {
             configuration.baseBackgroundColor = input.background
         } else if let background = buttonBackground(input.background, overlay: input.overlay) {
@@ -274,14 +324,18 @@ public enum NativelyMeasurementHost {
                 return nil
             }
             var configuration = base
-            configuration.baseForegroundColor = color(input.foregroundStates) ?? base.baseForegroundColor
+            let foreground = color(input.foregroundStates)
+            configuration.baseForegroundColor = foreground ?? base.baseForegroundColor
+            if input.family == 1, let foreground {
+                configuration.image = input.iconImage?.withTintColor(foreground, renderingMode: .alwaysOriginal)
+            }
             configuration.baseBackgroundColor = color(input.backgroundStates) ?? base.baseBackgroundColor
             if control.configuration != configuration { control.configuration = configuration }
         }
         button.configurationUpdateHandler?(button)
     }
 
-    private static func configureIconButton(_ button: UIButton, input: ButtonConfiguration) {
+    private static func configureNativeButton(_ button: UIButton, input: ButtonConfiguration) {
         button.isSelected = input.selected
         installStateColors(button, input: input)
         button.contentHorizontalAlignment = input.alignment == 1 ? .left : input.alignment == 2 ? .right : .center
@@ -292,7 +346,9 @@ public enum NativelyMeasurementHost {
         button.overrideUserInterfaceStyle = input.brightness == 0 ? .dark : .light
         button.semanticContentAttribute = input.direction == 0 ? .forceRightToLeft : .forceLeftToRight
         button.isSelected = input.selected
-        button.accessibilityLabel = input.semanticsLabel
+        button.accessibilityLabel = input.semanticsLabel ?? (input.family == 1 ? input.title : nil)
+        button.titleLabel?.numberOfLines = 1
+        button.titleLabel?.lineBreakMode = .byTruncatingTail
         if input.selected { button.accessibilityTraits.insert(.selected) }
         else { button.accessibilityTraits.remove(.selected) }
     }
@@ -323,7 +379,41 @@ public enum NativelyMeasurementHost {
         _ button: UIButton, template: UIButton, input: ButtonConfiguration,
         foregroundChanged: Bool = true, iconChanged: Bool = true
     ) {
-        if input.family == 2 {
+        defer {
+            if button.isEnabled { button.accessibilityTraits.remove(.notEnabled) }
+            else { button.accessibilityTraits.insert(.notEnabled) }
+        }
+        if input.family == 0 {
+            // Clearing explicit styling restores the retained generic button to
+            // the same native defaults as a newly constructed one.
+            button.configurationUpdateHandler = nil
+            button.configuration = nil
+            button.setAttributedTitle(nil, for: .normal)
+            button.setImage(nil, for: .normal)
+            button.setTitle(input.title, for: .normal)
+            button.setTitleColor(template.titleColor(for: .normal), for: .normal)
+            button.setTitleColor(template.titleColor(for: .disabled), for: .disabled)
+            button.backgroundColor = template.backgroundColor
+            button.layer.borderWidth = template.layer.borderWidth
+            button.layer.borderColor = template.layer.borderColor
+            button.layer.cornerRadius = template.layer.cornerRadius
+            button.contentEdgeInsets = template.contentEdgeInsets
+            button.imageEdgeInsets = template.imageEdgeInsets
+            button.titleEdgeInsets = template.titleEdgeInsets
+            button.overrideUserInterfaceStyle = template.overrideUserInterfaceStyle
+            button.isSelected = template.isSelected
+            button.accessibilityTraits = template.accessibilityTraits
+            button.accessibilityLabel = input.title
+            button.semanticContentAttribute = template.semanticContentAttribute
+            button.isEnabled = template.isEnabled
+            return
+        }
+        if input.family == 2 || input.iosAppearance != 0 || input.iosNativeStyle {
+            // Clear legacy setters when changing representation on the retained
+            // UIButton; they otherwise override Configuration's new content.
+            button.setTitle(nil, for: .normal)
+            button.setAttributedTitle(nil, for: .normal)
+            button.setImage(nil, for: .normal)
             if button.isEnabled != template.isEnabled { button.isEnabled = template.isEnabled }
             if button.isSelected != input.selected { button.isSelected = input.selected }
             installStateColors(button, input: input)
@@ -349,6 +439,8 @@ public enum NativelyMeasurementHost {
             else { button.accessibilityTraits.remove(.selected) }
             return
         }
+        button.configurationUpdateHandler = nil
+        button.configuration = nil
         // The detached template resolves resource defaults. Only changed live
         // values are assigned; UIKit retains ownership of the active contact.
         if button.isEnabled != template.isEnabled { button.isEnabled = template.isEnabled }
@@ -397,8 +489,6 @@ public enum NativelyMeasurementHost {
         if button.clipsToBounds != template.clipsToBounds { button.clipsToBounds = template.clipsToBounds }
         if input.semanticRole { button.accessibilityTraits.insert(.button) }
         else { button.accessibilityTraits.remove(.button) }
-        if button.isEnabled { button.accessibilityTraits.remove(.notEnabled) }
-        else { button.accessibilityTraits.insert(.notEnabled) }
         if button.titleLabel?.font != template.titleLabel?.font {
             button.titleLabel?.font = template.titleLabel?.font
         }
@@ -471,7 +561,7 @@ public enum NativelyMeasurementHost {
         input.profile = UInt16(profile)
         if case .boolValue(let selected)? = properties["buttonSelected"] { input.selected = selected }
         if let value = properties["buttonIOSControlSize"] {
-            guard case .intValue(let size) = value, (1...4).contains(size), family == 2, mapping >= 6 else {
+            guard case .intValue(let size) = value, (1...4).contains(size), (family == 2 && mapping >= 6) || (family == 1 && mapping >= 9) else {
                 throw ButtonFittingError.configuration
             }
             input.iosControlSize = UInt8(size)
@@ -481,7 +571,7 @@ public enum NativelyMeasurementHost {
                 ["Disabled", "Highlighted", "Selected", "Focused"].map { "buttonIOS\(group)\($0)" }
             }
         if styleNames.contains(where: { properties[$0] != nil }) {
-            guard family == 2, mapping >= 7 else { throw ButtonFittingError.configuration }
+            guard (family == 2 && mapping >= 7) || (family == 1 && mapping >= 9) else { throw ButtonFittingError.configuration }
         }
         if properties["buttonIOSAppearance"] != nil {
             let value = try integer("buttonIOSAppearance")
@@ -609,6 +699,61 @@ public enum NativelyMeasurementHost {
             prepared.iconImage = input.iconSize == 0 ? UIImage() : UIGraphicsImageRenderer(size: CGSize(width: input.iconSize, height: input.iconSize)).image { _ in }
         }
         return prepared
+    }
+
+    static let hostedBoundsProperties: Set<String> = [
+        "buttonHostedMinWidth", "buttonHostedMinHeight", "buttonHostedMaxWidth", "buttonHostedMaxHeight",
+        "buttonHostedFixedWidth", "buttonHostedFixedHeight"
+    ]
+
+    static func hostedButtonConfiguration(_ properties: [String: NativelyValue]) throws -> ButtonConfiguration {
+        guard properties["buttonHostedControl"] == .intValue(1) else { throw ButtonFittingError.configuration }
+        for axis in ["Width", "Height"] {
+            func value(_ name: String, _ fallback: Double) throws -> Double {
+                guard let entry = properties["buttonHosted" + name + axis] else { return fallback }
+                guard case .doubleValue(let number) = entry, number.isFinite, number >= 0 else {
+                    throw ButtonFittingError.configuration
+                }
+                return number
+            }
+            let minimum = try value("Min", 0)
+            let maximum = try value("Max", .greatestFiniteMagnitude)
+            guard minimum <= maximum else { throw ButtonFittingError.configuration }
+            _ = try value("Fixed", 0)
+        }
+        let barProperties: Set<String> = ["buttonIOSBarSharesBackground", "buttonIOSBarProminent"]
+        guard !properties.keys.contains(where: { $0.hasPrefix("buttonIOSBar") && !barProperties.contains($0) }) else {
+            throw ButtonFittingError.configuration
+        }
+        var input = try buttonConfiguration(properties.filter {
+            $0.key != "buttonHostedControl" && $0.key != "buttonHostedGeneric" && !barProperties.contains($0.key) && !hostedBoundsProperties.contains($0.key)
+        })
+        if let generic = properties["buttonHostedGeneric"] {
+            guard generic == .boolValue(true), input.family == 1 else { throw ButtonFittingError.configuration }
+        }
+        if properties["buttonIOSBarProminent"] == .boolValue(true) {
+            guard #available(iOS 26.0, *) else { throw ButtonFittingError.configuration }
+            // Content-only custom view; the prominent bar item supplies the fill
+            // and native toolbar press interaction. Preserve explicit colours.
+            input.iosAppearance = 1
+            input.background = nil
+            if !input.resolvedForeground { input.foreground = .white }
+        }
+        if input.family == 1 {
+            guard case .intValue(let mapping)? = properties["buttonMappingVersion"], mapping >= 9 else {
+                throw ButtonFittingError.configuration
+            }
+            if input.iosAppearance == 0 { input.iosAppearance = 1 }
+            // A plain hosted label uses the adaptive toolbar foreground in
+            // every UIKit state. A nil base colour falls back to UIButton's
+            // standalone accent when highlighted, even if its resting title
+            // inherited the navigation bar's foreground. Explicit colours and
+            // appearances keep their own configuration and state resolution.
+            if !input.resolvedForeground && properties["buttonIOSBarProminent"] != .boolValue(true) {
+                input.foreground = input.iosAppearance == 1 ? .label : nil
+            }
+        }
+        return input
     }
 
     static let barItemProperties: Set<String> = [
@@ -1014,10 +1159,10 @@ public enum NativelyMeasurementHost {
                     configuration.iosCornerStyle = version >= 9 ? trailing[2] : 0
                     let validStyle = version >= 9
                         ? (trailing[1] <= 12 && trailing[2] <= 6 &&
-                            (family == 2 || (trailing[1] == 0 && trailing[2] == 0)))
+                            (family == 2 || (family == 1 && version >= 11) || (trailing[1] == 0 && trailing[2] == 0)))
                         : (trailing[1] == 0 && trailing[2] == 0)
                     let validContent = try (version < 5 || readButtonContent(&reader, input: &configuration, version: version))
-                    let valid = validContent && validPadding && flags == 0 && reserved == 0 && (version >= 8 ? (trailing[0] <= 4 && (trailing[0] == 0 || family == 2) && validStyle) : trailing.allSatisfy { $0 == 0 }) &&
+                    let valid = validContent && validPadding && flags == 0 && reserved == 0 && (version >= 8 ? (trailing[0] <= 4 && (trailing[0] == 0 || family == 2 || (family == 1 && version >= 11)) && validStyle) : trailing.allSatisfy { $0 == 0 }) &&
                         fontSize.isFinite && fontSize > 0 && scale.isFinite && scale > 0 &&
                         (fontSize * scale).isFinite && weight >= 100 && weight <= 900 && weight % 100 == 0 &&
                         fontStyle <= 1 && direction <= 1 && alignment <= 3 && linePolicy == 0 && brightness <= 1 &&
@@ -1659,4 +1804,10 @@ public func natively_ios_styled_button_measurement_abi_version() -> UInt32 {
 @_cdecl("natively_ios_content_button_measurement_abi_version")
 public func natively_ios_content_button_measurement_abi_version() -> UInt32 {
     NativelyMeasurementHost.contentButtonMeasurementABIVersion
+}
+
+@_cdecl("natively_ios_app_bar_button_abi_version")
+public func natively_ios_app_bar_button_abi_version() -> UInt32 {
+    if #available(iOS 16.0, *) { return 1 }
+    return 0
 }

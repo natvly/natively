@@ -4,7 +4,7 @@ part of 'text_button.dart';
 enum IOSControlSize { mini, small, medium, large }
 
 /// UIKit appearance factories. Explicit glass styles require iOS 26 or later.
-enum IOSIconButtonAppearance {
+enum IOSButtonAppearance {
   plain,
   gray,
   tinted,
@@ -49,18 +49,21 @@ class IOSButtonStateColors {
   int get hashCode => Object.hash(disabled, highlighted, selected, focused);
 }
 
-/// Context-specific iOS configuration for an IconButton.
-/// Standalone controls accept IOSIconButtonStyle; AppBar actions accept
-/// IOSBarItemStyle. Android validates context but keeps Material rendering.
-sealed class IOSIconButtonConfiguration {
-  const IOSIconButtonConfiguration();
+/// iOS configuration shared by the admitted button variants.
+/// IOSButtonStyle configures a native control standalone or in either AppBar
+/// slot. IOSBarItemStyle explicitly requests a system toolbar item. Android
+/// validates context but keeps Material rendering.
+sealed class IOSButtonConfiguration {
+  const IOSButtonConfiguration();
 }
 
 /// Explicit UIKit styling, independent of Android's ButtonStyle.
-/// Explicit iOS fields override shared Icon fields; null retains the shared
-/// value where applicable, then the native default.
-final class IOSIconButtonStyle extends IOSIconButtonConfiguration {
-  const IOSIconButtonStyle({
+/// Explicit iOS configuration takes precedence over shared ButtonStyle/theme.
+/// Its foregroundColor colors the symbol and label together, overriding
+/// Icon.color and label colors. Omit it to use Icon.color and TextStyle.color
+/// independently. Null fields retain applicable content and native defaults.
+final class IOSButtonStyle extends IOSButtonConfiguration {
+  const IOSButtonStyle({
     this.controlSize,
     this.symbolSize,
     this.symbolWeight,
@@ -85,9 +88,10 @@ final class IOSIconButtonStyle extends IOSIconButtonConfiguration {
   final FontWeight? symbolWeight;
 
   /// Null retains the constructor profile. Glass values require iOS 26+.
-  final IOSIconButtonAppearance? appearance;
+  final IOSButtonAppearance? appearance;
 
-  /// UIKit base colors, including its native state transformations.
+  /// Whole-control foreground, including UIKit's native state transformations.
+  /// Overrides both Icon.color and label/run colors; omit for separate colors.
   final Color? foregroundColor;
   final Color? backgroundColor;
   final IOSButtonStateColors? foregroundStateColors;
@@ -118,7 +122,7 @@ final class IOSIconButtonStyle extends IOSIconButtonConfiguration {
 
   @override
   bool operator ==(Object other) =>
-      other is IOSIconButtonStyle &&
+      other is IOSButtonStyle &&
       controlSize == other.controlSize &&
       symbolSize == other.symbolSize &&
       symbolWeight == other.symbolWeight &&
@@ -151,9 +155,21 @@ final class IOSIconButtonStyle extends IOSIconButtonConfiguration {
   );
 }
 
-/// Styling for a system AppBar item, never a standalone button.
+/// Compatibility names for existing icon-button callers.
+@Deprecated('Use IOSButtonConfiguration.')
+typedef IOSIconButtonConfiguration = IOSButtonConfiguration;
+
+@Deprecated('Use IOSButtonStyle.')
+typedef IOSIconButtonStyle = IOSButtonStyle;
+
+@Deprecated('Use IOSButtonAppearance.')
+typedef IOSIconButtonAppearance = IOSButtonAppearance;
+
+/// Styling for a hosted AppBar item, never a standalone button.
+/// Prominent configured content sits inside a native prominent bar item;
+/// UIKit supplies its toolbar background and interaction.
 /// iOS 26+ owns the shared background; Android menu actions are unchanged.
-final class IOSBarItemStyle extends IOSIconButtonConfiguration {
+final class IOSBarItemStyle extends IOSButtonConfiguration {
   const IOSBarItemStyle.shared() : _kind = 0, fill = null;
 
   const IOSBarItemStyle.standalone() : _kind = 1, fill = null;
@@ -163,7 +179,8 @@ final class IOSBarItemStyle extends IOSIconButtonConfiguration {
   final int _kind;
 
   /// Prominent background tint. Null preserves UIKit's native default.
-  /// UIKit chooses glyph contrast independently of Icon.color.
+  /// System icon items use UIKit-chosen glyph contrast. Configured text buttons
+  /// retain their normal foreground precedence, including explicit Icon.color.
   final Color? fill;
 
   bool get _isolated => _kind != 0;
@@ -182,7 +199,7 @@ class IconButton extends TextButton {
   const IconButton({
     super.key,
     this.iconSize,
-    this.ios,
+    super.ios,
     this.visualDensity,
     this.padding,
     this.alignment,
@@ -210,7 +227,7 @@ class IconButton extends TextButton {
   const IconButton.filled({
     super.key,
     this.iconSize,
-    this.ios,
+    super.ios,
     this.visualDensity,
     this.padding,
     this.alignment,
@@ -238,7 +255,7 @@ class IconButton extends TextButton {
   const IconButton.filledTonal({
     super.key,
     this.iconSize,
-    this.ios,
+    super.ios,
     this.visualDensity,
     this.padding,
     this.alignment,
@@ -266,7 +283,7 @@ class IconButton extends TextButton {
   const IconButton.outlined({
     super.key,
     this.iconSize,
-    this.ios,
+    super.ios,
     this.visualDensity,
     this.padding,
     this.alignment,
@@ -293,17 +310,6 @@ class IconButton extends TextButton {
 
   final int _profile;
   final double? iconSize;
-
-  /// IOSIconButtonStyle selects standalone native styling instead of Material
-  /// style/theme. IOSBarItemStyle configures an AppBar action. Android preserves
-  /// its Material style sources; either platform rejects a wrong-context case.
-  final IOSIconButtonConfiguration? ios;
-
-  IOSIconButtonStyle? get _iosStyle =>
-      ios is IOSIconButtonStyle ? ios as IOSIconButtonStyle : null;
-
-  IOSBarItemStyle? get _iosBarItem =>
-      ios is IOSBarItemStyle ? ios as IOSBarItemStyle : null;
 
   final VisualDensity? visualDensity;
   final EdgeInsetsGeometry? padding;
@@ -352,7 +358,9 @@ class IconButton extends TextButton {
     return style?.merge(legacy) ?? legacy;
   }
 
+  @override
   void _validatePlatformStyle() {
+    super._validatePlatformStyle();
     final nativeStyle = _iosStyle;
     if (nativeStyle == null) return;
 
@@ -368,87 +376,34 @@ class IconButton extends TextButton {
         visualDensity != null ||
         enableFeedback != null) {
       throw UnsupportedError(
-        'ios: IOSIconButtonStyle cannot be combined with top-level visual overrides. '
+        'ios: IOSButtonStyle cannot be combined with top-level visual overrides. '
         'Use style for Android, ios for iOS, and Icon for shared properties.',
       );
     }
-
-    for (final value in [nativeStyle.cornerRadius, nativeStyle.borderWidth]) {
-      if (value != null && (!value.isFinite || value < 0)) {
-        throw ArgumentError(
-          'iOS radius and border width must be finite and nonnegative.',
-        );
-      }
-    }
-    if (nativeStyle.borderColor != null && nativeStyle.borderWidth == null) {
-      throw ArgumentError('borderColor requires an explicit borderWidth.');
-    }
-    if (nativeStyle.cornerRadius != null &&
-        nativeStyle.cornerStyle != IOSButtonCornerStyle.fixed &&
-        nativeStyle.cornerStyle != IOSButtonCornerStyle.dynamic) {
-      throw ArgumentError(
-        'cornerRadius requires fixed or dynamic cornerStyle.',
-      );
-    }
-    final insets = nativeStyle.contentInsets?.resolve(TextDirection.ltr);
-    if (insets != null &&
-        [
-          insets.left,
-          insets.top,
-          insets.right,
-          insets.bottom,
-        ].any((value) => !value.isFinite || value < 0)) {
-      throw ArgumentError(
-        'IOSIconButtonStyle.contentInsets must be finite and nonnegative.',
-      );
-    }
-    final size = nativeStyle.symbolSize;
-    if (size != null && (!size.isFinite || size <= 0 || size > 4096)) {
-      throw ArgumentError.value(
-        size,
-        'IOSIconButtonStyle.symbolSize',
-        'Must be finite and in (0, 4096].',
-      );
-    }
   }
 
-  void _validateHosted() {
-    if (_iosBarItem?._prominent == true && color != null) {
-      throw UnsupportedError(
-        'On a prominent AppBar action UIKit chooses the glyph colour; '
-        'IconButton.color cannot be used. Use '
-        'ios: IOSBarItemStyle.prominent(fill: X) to colour the item.',
-      );
-    }
-    final unsupported = <String>[
-      if (_iosStyle != null) 'ios: IOSIconButtonStyle',
-      if (style != null) 'style',
-      if (iconSize != null) 'iconSize',
-      if (padding != null) 'padding',
-      if (alignment != null) 'alignment',
-      if (constraints != null) 'constraints',
-      if (visualDensity != null) 'visualDensity',
-      if (disabledColor != null) 'disabledColor',
-      if (focusColor != null) 'focusColor',
-      if (hoverColor != null) 'hoverColor',
-      if (highlightColor != null) 'highlightColor',
-      if (onLongPress != null) 'onLongPress',
-      if (onHover != null) 'onHover',
-      if (focusNode != null) 'focusNode',
-      if (statesController != null) 'statesController',
-      if (enableFeedback != null) 'enableFeedback',
-      if (_profile != 1) 'constructor profile (use IconButton)',
-      if (autofocus) 'autofocus',
-    ];
-    if (unsupported.isNotEmpty) {
-      throw UnsupportedError(
-        'AppBar actions do not admit IconButton parameters: ${unsupported.join(', ')}. '
-        'Use Icon.color or IconButton.color for glyph tint, and ios: IOSBarItemStyle '
-        'for admitted iOS bar-item styling. '
-        'For a coloured AppBar action on iOS, use ios: IOSBarItemStyle.prominent(fill: X).',
-      );
-    }
-  }
+  bool _requiresHostedControl({required bool useBarItemAppearance}) =>
+      _iosStyle != null ||
+      style != null ||
+      iconSize != null ||
+      padding != null ||
+      alignment != null ||
+      constraints != null ||
+      visualDensity != null ||
+      disabledColor != null ||
+      focusColor != null ||
+      hoverColor != null ||
+      highlightColor != null ||
+      onLongPress != null ||
+      onHover != null ||
+      onFocusChange != null ||
+      focusNode != null ||
+      statesController != null ||
+      enableFeedback != null ||
+      (_profile != 1 && !useBarItemAppearance) ||
+      autofocus ||
+      (clipBehavior ?? Clip.none) != Clip.none ||
+      isSemanticButton == false;
 
   static ButtonStyle styleFrom({
     Color? foregroundColor,

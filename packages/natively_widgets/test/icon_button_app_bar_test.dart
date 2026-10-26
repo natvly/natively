@@ -12,7 +12,8 @@ import 'package:test/test.dart';
 
 const _context = ConfiguredButtonMeasurementContext(
   platform: 1,
-  mappingVersion: 8,
+  mappingVersion: 9,
+  appBarButtonHostingVersion: 1,
   osMajorVersion: 27,
   osMinorVersion: 0,
   osPatchVersion: 0,
@@ -380,7 +381,8 @@ class _RecoveryBarState extends State<_RecoveryBar> {
       IconButton(
         key: const ValueKey('recovering-action'),
         onPressed: () {},
-        ios: invalid ? const IOSIconButtonStyle() : null,
+        ios: invalid ? const IOSBarItemStyle.prominent() : null,
+        color: invalid ? const Color(0xff123456) : null,
         icon: const Icon.adaptive(
           material: Icons.add,
           sfSymbol: SFSymbols.plus,
@@ -406,7 +408,700 @@ class _RecoveryCounterState extends State<_RecoveryCounter> {
   Widget build(BuildContext context) => Text('count $count');
 }
 
+class _HostedButton extends StatelessWidget {
+  const _HostedButton(
+    this.variant, {
+    super.key,
+    this.onPressed,
+    this.label = 'Save',
+  });
+
+  final int variant;
+  final VoidCallback? onPressed;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    const icon = Icon.adaptive(
+      material: Icons.save,
+      sfSymbol: SFSymbols.squareAndArrowDown,
+    );
+    return switch (variant) {
+      0 => Button(label: label, onPressed: onPressed),
+      1 => TextButton(onPressed: onPressed, child: Text(label)),
+      2 => TextButton.icon(
+        onPressed: onPressed,
+        icon: icon,
+        label: Text(label),
+      ),
+      3 => IconButton(onPressed: onPressed, icon: icon, tooltip: label),
+      4 => IconButton.filled(onPressed: onPressed, icon: icon, tooltip: label),
+      5 => IconButton.filledTonal(
+        onPressed: onPressed,
+        icon: icon,
+        tooltip: label,
+      ),
+      _ => IconButton.outlined(
+        onPressed: onPressed,
+        icon: icon,
+        tooltip: label,
+      ),
+    };
+  }
+}
+
+class _ProminentTextBar extends StatelessWidget {
+  const _ProminentTextBar({
+    required this.image,
+    required this.leading,
+    this.prominent = true,
+    this.fill,
+  });
+
+  final bool image;
+  final bool leading;
+  final bool prominent;
+  final Color? fill;
+
+  @override
+  Widget build(BuildContext context) {
+    final configuration = prominent
+        ? IOSBarItemStyle.prominent(fill: fill)
+        : null;
+    final button = image
+        ? TextButton.icon(
+            key: const ValueKey('text-action'),
+            onPressed: () {},
+            ios: configuration,
+            icon: const Icon.adaptive(
+              material: Icons.add,
+              sfSymbol: SFSymbols.plus,
+              color: Colors.red,
+            ),
+            label: const Text('Add', style: TextStyle(color: Colors.green)),
+          )
+        : TextButton(
+            key: const ValueKey('text-action'),
+            onPressed: () {},
+            ios: configuration,
+            child: const Text('Add', style: TextStyle(color: Colors.green)),
+          );
+    return AppBar(
+      leading: leading ? button : null,
+      actions: leading ? null : [button],
+    );
+  }
+}
+
+class _BarVariant extends StatelessWidget {
+  const _BarVariant(
+    this.profile,
+    this.appearance, {
+    required this.leading,
+    this.configured = false,
+    this.selected = false,
+    this.onPressed,
+  });
+
+  final int profile;
+  final IOSBarItemStyle? appearance;
+  final bool leading;
+  final bool configured;
+  final bool selected;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final constructor = [
+      IconButton.new,
+      IconButton.filled,
+      IconButton.filledTonal,
+      IconButton.outlined,
+    ][profile - 1];
+    final button = constructor(
+      key: const ValueKey('retained'),
+      onPressed: onPressed,
+      ios: appearance,
+      isSelected: selected,
+      style: configured
+          ? IconButton.styleFrom(foregroundColor: Colors.red)
+          : null,
+      icon: const Icon.adaptive(material: Icons.add, sfSymbol: SFSymbols.plus),
+    );
+    return AppBar(
+      leading: leading ? button : null,
+      actions: leading ? [] : [button],
+    );
+  }
+}
+
 void main() {
+  for (final platform in [1, 2]) {
+    for (final leading in [false, true]) {
+      for (final configured in [false, true]) {
+        test(
+          'bar appearance overrides constructor platform $platform leading $leading configured $configured',
+          () {
+            final fixture = _Fixture(
+              const AppBar(),
+              context: ConfiguredButtonMeasurementContext(
+                platform: platform,
+                mappingVersion: platform == 1 ? 9 : 3,
+                appBarButtonHostingVersion: 1,
+                osMajorVersion: 27,
+                osMinorVersion: 0,
+                osPatchVersion: 0,
+                metricContextSerial: 7,
+                density: 2,
+                locale: 'en',
+                resourceIdentity: 'fixture',
+              ),
+            );
+            addTearDown(fixture.dispose);
+            NativeNodeId? retained;
+            var calls = 0;
+            for (final appearance in const [
+              IOSBarItemStyle.shared(),
+              IOSBarItemStyle.standalone(),
+              IOSBarItemStyle.prominent(fill: Colors.green),
+              null,
+            ]) {
+              for (var profile = 1; profile <= 4; profile++) {
+                fixture.update(
+                  _BarVariant(
+                    profile,
+                    appearance,
+                    leading: leading,
+                    configured: configured,
+                    selected: true,
+                    onPressed: () => calls++,
+                  ),
+                );
+                final node = fixture.engine.committedSnapshot.nodes.values
+                    .singleWhere((n) => n.viewType.value == 'AppBarIconButton');
+                retained ??= node.id;
+                expect(node.id, retained);
+                final control =
+                    configured ||
+                    (profile != 1 && (platform != 1 || appearance == null));
+                expect(
+                  node.properties['buttonHostedControl'],
+                  control ? const NativeValue.int(1) : null,
+                );
+                if (control) {
+                  expect(
+                    node.properties['buttonStyle'],
+                    NativeValue.int(profile),
+                  );
+                  if (platform == 1 && appearance != null) {
+                    expect(
+                      node.properties['buttonIOSAppearance'],
+                      const NativeValue.int(1),
+                    );
+                  }
+                }
+                expect(
+                  node.properties['buttonSelected'],
+                  const NativeValue.bool(true),
+                );
+                expect(
+                  node.properties['buttonIOSBarProminent'],
+                  platform == 1 &&
+                          appearance ==
+                              const IOSBarItemStyle.prominent(
+                                fill: Colors.green,
+                              )
+                      ? const NativeValue.bool(true)
+                      : null,
+                );
+                final before = calls;
+                fixture.root.dispatchEvent(
+                  NativeEventDescriptor(
+                    nodeId: node.id,
+                    eventType: 'onPressed',
+                  ),
+                );
+                expect(calls, before + 1);
+                fixture.update(
+                  _BarVariant(
+                    profile,
+                    appearance,
+                    leading: leading,
+                    configured: configured,
+                  ),
+                );
+                fixture.root.dispatchEvent(
+                  NativeEventDescriptor(
+                    nodeId: node.id,
+                    eventType: 'onPressed',
+                  ),
+                );
+                expect(calls, before + 1);
+                expect(
+                  fixture
+                      .engine
+                      .committedSnapshot
+                      .nodes[node.id]!
+                      .properties['enabled'],
+                  const NativeValue.bool(false),
+                );
+              }
+            }
+          },
+        );
+      }
+    }
+  }
+  for (final os in [26, 27]) {
+    for (final image in [false, true]) {
+      for (final leading in [false, true]) {
+        test('prominent text hosting OS $os image $image leading $leading', () {
+          final context = ConfiguredButtonMeasurementContext(
+            platform: 1,
+            mappingVersion: 9,
+            appBarButtonHostingVersion: 1,
+            osMajorVersion: os,
+            osMinorVersion: 0,
+            osPatchVersion: 0,
+            metricContextSerial: 7,
+            density: 2,
+            locale: 'en',
+            resourceIdentity: 'fixture',
+          );
+          final fixture = _Fixture(
+            _ProminentTextBar(image: image, leading: leading),
+            context: context,
+          );
+          addTearDown(fixture.dispose);
+          final original = fixture.engine.committedSnapshot.nodes.values
+              .singleWhere((node) => node.viewType.value == 'AppBarIconButton');
+          for (final fill in [null, Colors.blue]) {
+            fixture.update(
+              _ProminentTextBar(image: image, leading: leading, fill: fill),
+            );
+            final properties =
+                fixture.engine.committedSnapshot.nodes[original.id]!.properties;
+            expect(properties['buttonHostedControl'], const NativeValue.int(1));
+            expect(
+              properties['buttonIOSAppearance'],
+              NativeValue.int(IOSButtonAppearance.plain.index + 1),
+            );
+            expect(
+              properties['buttonIOSNativeStyle'],
+              const NativeValue.bool(true),
+            );
+            expect(
+              properties['textColor'],
+              NativeValue.color(Colors.green.value),
+            );
+            if (image) {
+              expect(
+                properties['buttonIconColor'],
+                NativeValue.color(Colors.red.value),
+              );
+            }
+            expect(
+              properties['buttonBackground'],
+              fill == null ? null : NativeValue.color(fill.value),
+            );
+            expect(
+              properties['buttonIOSBarProminent'],
+              const NativeValue.bool(true),
+            );
+          }
+          final batch = fixture.update(
+            _ProminentTextBar(image: image, leading: leading, prominent: false),
+          );
+          expect(batch.mutations.whereType<CreateNodeMutation>(), isEmpty);
+          final plain =
+              fixture.engine.committedSnapshot.nodes[original.id]!.properties;
+          expect(plain['buttonIOSAppearance'], const NativeValue.int(1));
+          expect(plain.containsKey('buttonBackground'), isFalse);
+          expect(plain.containsKey('buttonIOSNativeStyle'), isFalse);
+          expect(plain.containsKey('buttonIOSBarProminent'), isFalse);
+        });
+      }
+    }
+  }
+  test(
+    'prominent text uses numeric iOS availability and is ignored on Android',
+    () {
+      for (final platform in [1, 2]) {
+        final context = ConfiguredButtonMeasurementContext(
+          platform: platform,
+          mappingVersion: platform == 1 ? 9 : 3,
+          appBarButtonHostingVersion: 1,
+          osMajorVersion: 25,
+          osMinorVersion: 9,
+          osPatchVersion: 0,
+          metricContextSerial: 7,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'fixture',
+        );
+        if (platform == 1) {
+          expect(
+            () => _Fixture(
+              const _ProminentTextBar(image: true, leading: false),
+              context: context,
+            ),
+            throwsA(
+              isA<UnsupportedError>().having(
+                (e) => e.message,
+                'availability',
+                contains('iOS 26'),
+              ),
+            ),
+          );
+        } else {
+          final fixture = _Fixture(
+            const _ProminentTextBar(
+              image: true,
+              leading: false,
+              prominent: false,
+            ),
+            context: context,
+          );
+          addTearDown(fixture.dispose);
+          final before = fixture.engine.committedSnapshot.nodes.values
+              .singleWhere((node) => node.viewType.value == 'AppBarIconButton');
+          fixture.update(
+            const _ProminentTextBar(
+              image: true,
+              leading: false,
+              fill: Colors.blue,
+            ),
+          );
+          expect(
+            fixture.engine.committedSnapshot.nodes[before.id]!.properties,
+            before.properties,
+          );
+        }
+      }
+    },
+  );
+
+  test(
+    'shared iOS foreground overrides both channels and clearing restores hosted defaults',
+    () {
+      const red = Color(0xffcc2211);
+      const blue = Color(0xff1133cc);
+      const green = Color(0xff228844);
+      final fixture = _Fixture(const _SharedForegroundBar());
+      addTearDown(fixture.dispose);
+      NativeNode action() => fixture.engine.committedSnapshot.nodes.values
+          .singleWhere((n) => n.viewType.value == 'AppBarIconButton');
+      final identity = action().id;
+      expect(
+        action().properties['buttonIOSAppearance'],
+        const NativeValue.int(1),
+      );
+      expect(action().properties['textColor'], isNull);
+      expect(action().properties['buttonIconColor'], isNull);
+      fixture.update(
+        _SharedForegroundBar(
+          ios: const IOSButtonStyle(foregroundColor: green),
+          symbol: red,
+          style: TextButton.styleFrom(foregroundColor: blue),
+        ),
+      );
+      expect(action().properties['textColor'], NativeValue.color(green.value));
+      expect(
+        action().properties['buttonIconColor'],
+        NativeValue.color(green.value),
+      );
+      fixture.update(
+        _SharedForegroundBar(
+          style: TextButton.styleFrom(foregroundColor: blue),
+          symbol: red,
+        ),
+      );
+      expect(action().properties['textColor'], NativeValue.color(blue.value));
+      expect(
+        action().properties['buttonIconColor'],
+        NativeValue.color(red.value),
+      );
+      fixture.update(const _SharedForegroundBar());
+      expect(action().id, identity);
+      expect(action().properties['textColor'], isNull);
+      expect(action().properties['buttonIconColor'], isNull);
+    },
+  );
+
+  test(
+    'generic Button retains native identity when adding and clearing shared iOS configuration',
+    () {
+      final fixture = _Fixture(
+        Button(label: 'Save', onPressed: () {}),
+        constraints: const BoxConstraints.tightFor(width: 120, height: 48),
+      );
+      addTearDown(fixture.dispose);
+      final before = fixture.engine.committedSnapshot.nodes.values
+          .singleWhere((n) => n.viewType.value == 'UIButton')
+          .id;
+      fixture.update(
+        Button(
+          label: 'Save',
+          onPressed: () {},
+          ios: const IOSButtonStyle(foregroundColor: Color(0xff228844)),
+        ),
+      );
+      expect(
+        fixture.engine.committedSnapshot.nodes[before]?.properties['textColor'],
+        const NativeValue.color(0xff228844),
+      );
+      fixture.update(Button(label: 'Save', onPressed: () {}));
+      expect(
+        fixture.engine.committedSnapshot.nodes[before]?.properties['title'],
+        const NativeValue.string('Save'),
+      );
+      expect(
+        fixture
+            .engine
+            .committedSnapshot
+            .nodes[before]
+            ?.properties['buttonFamily'],
+        isNull,
+      );
+    },
+  );
+  for (final platform in [1, 2]) {
+    final context = ConfiguredButtonMeasurementContext(
+      platform: platform,
+      mappingVersion: platform == 1 ? 9 : 3,
+      appBarButtonHostingVersion: 1,
+      osMajorVersion: 27,
+      osMinorVersion: 0,
+      osPatchVersion: 0,
+      metricContextSerial: 7,
+      density: 2,
+      locale: 'en',
+      resourceIdentity: 'fixture',
+    );
+    for (var variant = 0; variant < 7; variant++) {
+      for (final leading in [false, true]) {
+        test(
+          'hosting variant $variant in ${leading ? "leading" : "actions"}, platform $platform',
+          () {
+            var old = 0;
+            var current = 0;
+            final first = _HostedButton(
+              variant,
+              key: const ValueKey('retained'),
+              onPressed: () => old++,
+            );
+            final fixture = _Fixture(
+              AppBar(
+                leading: leading ? first : null,
+                actions: leading ? [] : [first],
+              ),
+              context: context,
+            );
+            addTearDown(fixture.dispose);
+            final item = fixture.engine.committedSnapshot.nodes.values
+                .singleWhere((n) => n.viewType.value == 'AppBarIconButton');
+            expect(item.dartFrame, isNull);
+            expect(
+              item.properties['buttonHostedControl'],
+              variant == 3 ? isNull : const NativeValue.int(1),
+            );
+            if (variant == 0) {
+              expect(
+                item.properties['buttonHostedGeneric'],
+                const NativeValue.bool(true),
+              );
+            }
+            if (variant == 2) {
+              expect(
+                item.properties['title'],
+                const NativeValue.string('Save'),
+              );
+              expect(
+                item.properties['buttonIconTag'],
+                NativeValue.int(platform == 1 ? 4 : 1),
+              );
+            }
+            final event = NativeEventDescriptor(
+              nodeId: item.id,
+              eventType: 'onPressed',
+            );
+            fixture.root.dispatchEvent(event);
+            expect(old, 1);
+            final updated = _HostedButton(
+              variant,
+              key: const ValueKey('retained'),
+              label: 'Share',
+              onPressed: () => current++,
+            );
+            fixture.update(
+              AppBar(
+                leading: leading ? updated : null,
+                actions: leading ? [] : [updated],
+              ),
+            );
+            final next = fixture.engine.committedSnapshot.nodes[item.id]!;
+            expect(next.properties['enabled'], const NativeValue.bool(true));
+            fixture.root.dispatchEvent(event);
+            expect(old, 1);
+            expect(current, 1);
+            final disabled = _HostedButton(
+              variant,
+              key: const ValueKey('retained'),
+              label: 'Share',
+            );
+            fixture.update(
+              AppBar(
+                leading: leading ? disabled : null,
+                actions: leading ? [] : [disabled],
+              ),
+            );
+            fixture.root.dispatchEvent(event);
+            expect(current, 1);
+            expect(
+              fixture
+                  .engine
+                  .committedSnapshot
+                  .nodes[item.id]!
+                  .properties['enabled'],
+              const NativeValue.bool(false),
+            );
+            fixture.update(const AppBar());
+            fixture.root.dispatchEvent(event);
+            expect(current, 1);
+            expect(
+              fixture.engine.committedSnapshot.nodes.containsKey(item.id),
+              false,
+            );
+          },
+        );
+      }
+    }
+    test('hosted rich image-label and control events, platform $platform', () {
+      var presses = 0;
+      var longPresses = 0;
+      final focus = <bool>[];
+      final hover = <bool>[];
+      final fixture = _Fixture(
+        AppBar(
+          actions: [
+            TextButton.icon(
+              onPressed: () => presses++,
+              onLongPress: () => longPresses++,
+              onFocusChange: focus.add,
+              onHover: hover.add,
+              icon: const Icon.adaptive(
+                material: Icons.save,
+                sfSymbol: SFSymbols.squareAndArrowDown,
+              ),
+              label: const Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: 'Save '),
+                    TextSpan(
+                      text: 'document',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        context: context,
+      );
+      addTearDown(fixture.dispose);
+      final item = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+        (n) => n.viewType.value == 'AppBarIconButton',
+      );
+      expect(
+        item.properties['title'],
+        const NativeValue.string('Save document'),
+      );
+      expect(
+        item.properties['buttonAttributedTitle'],
+        isA<NativeAttributedTextValue>(),
+      );
+      expect(
+        item.properties['buttonIconTag'],
+        NativeValue.int(platform == 1 ? 4 : 1),
+      );
+      expect(
+        fixture.engine.committedSnapshot.nodes.values.where(
+          (n) => ['UILabel', 'Icon', 'Text'].contains(n.viewType.value),
+        ),
+        isEmpty,
+      );
+      for (final name in ['onPressed', 'onLongPress']) {
+        fixture.root.dispatchEvent(
+          NativeEventDescriptor(nodeId: item.id, eventType: name),
+        );
+      }
+      for (final name in ['buttonFocus', 'buttonHover']) {
+        fixture.root.dispatchEvent(
+          NativeEventDescriptor(nodeId: item.id, eventType: name),
+          Uint8List.fromList([1]),
+        );
+        fixture.root.dispatchEvent(
+          NativeEventDescriptor(nodeId: item.id, eventType: name),
+          Uint8List.fromList([0]),
+        );
+      }
+      expect(presses, 1);
+      expect(longPresses, 1);
+      expect(focus, [true, false]);
+      expect(hover, [true, false]);
+    });
+
+    test(
+      'mixed configured actions reorder without replacing native IDs, platform $platform',
+      () {
+        final fixture = _Fixture(
+          AppBar(
+            leading: _HostedButton(1, onPressed: () {}),
+            actions: [
+              for (var i = 0; i < 7; i++)
+                _HostedButton(
+                  i,
+                  key: ValueKey(i),
+                  label: 'Action $i',
+                  onPressed: () {},
+                ),
+            ],
+          ),
+          context: context,
+        );
+        addTearDown(fixture.dispose);
+        final before = fixture.engine.committedSnapshot.nodes.values
+            .where((n) => n.viewType.value == 'AppBarIconButton')
+            .map((n) => n.id)
+            .toSet();
+        final batch = fixture.update(
+          AppBar(
+            leading: _HostedButton(1, onPressed: () {}),
+            actions: [
+              for (var i = 6; i >= 0; i--)
+                _HostedButton(
+                  i,
+                  key: ValueKey(i),
+                  label: 'Action $i',
+                  onPressed: () {},
+                ),
+            ],
+          ),
+        );
+        expect(batch.mutations.whereType<CreateNodeMutation>(), isEmpty);
+        expect(batch.mutations.whereType<DeleteNodeMutation>(), isEmpty);
+        expect(
+          fixture.engine.committedSnapshot.nodes.values
+              .where((n) => n.viewType.value == 'AppBarIconButton')
+              .map((n) => n.id)
+              .toSet(),
+          before,
+        );
+      },
+    );
+  }
+
   test('native title styles compare by value', () {
     expect(
       const AndroidAppBarStyle(collapsingSize: AndroidCollapsingSize.large),
@@ -543,7 +1238,7 @@ void main() {
     test('leading is a retained separate slot on platform $platform', () {
       final context = ConfiguredButtonMeasurementContext(
         platform: platform,
-        mappingVersion: platform == 1 ? 8 : 3,
+        mappingVersion: platform == 1 ? 9 : 3,
         osMajorVersion: 27,
         osMinorVersion: 0,
         osPatchVersion: 0,
@@ -762,7 +1457,7 @@ void main() {
         fixture.root.updateMeasurementContext(
           const ConfiguredButtonMeasurementContext(
             platform: 1,
-            mappingVersion: 8,
+            mappingVersion: 9,
             metricContextSerial: 8,
             density: 2,
             locale: 'en',
@@ -795,7 +1490,7 @@ void main() {
       test('prominent rejects $source on platform $platform', () {
         final context = ConfiguredButtonMeasurementContext(
           platform: platform,
-          mappingVersion: 8,
+          mappingVersion: 9,
           metricContextSerial: 1,
           density: 2,
           locale: 'en',
@@ -915,7 +1610,7 @@ void main() {
           isA<UnsupportedError>().having(
             (e) => e.message,
             'context',
-            allOf(contains('AppBar'), contains('ios: IOSIconButtonStyle')),
+            allOf(contains('AppBar'), contains('ios: IOSButtonStyle')),
           ),
         ),
       );
@@ -1859,7 +2554,7 @@ void main() {
       fixture.root.updateMeasurementContext(
         const ConfiguredButtonMeasurementContext(
           platform: 1,
-          mappingVersion: 8,
+          mappingVersion: 9,
           metricContextSerial: 8,
           density: 2,
           locale: 'en',
@@ -2467,7 +3162,7 @@ void main() {
   );
 
   for (final parameter in ['ios: IOSIconButtonStyle', 'style', 'padding']) {
-    test('hosted action diagnostic names $parameter', () {
+    test('old host rejects configured action $parameter', () {
       expect(
         () => _Fixture(
           AppBar(
@@ -2488,17 +3183,23 @@ void main() {
               ),
             ],
           ),
+          context: const ConfiguredButtonMeasurementContext(
+            platform: 1,
+            mappingVersion: 8,
+            metricContextSerial: 7,
+            density: 2,
+            locale: 'en',
+            resourceIdentity: 'old-host',
+            osMajorVersion: 27,
+            osMinorVersion: 0,
+            osPatchVersion: 0,
+          ),
         ),
         throwsA(
           isA<UnsupportedError>().having(
             (e) => e.message,
             'diagnostic',
-            allOf(
-              contains(parameter),
-              contains('Icon.color'),
-              contains('IconButton.color'),
-              contains('ios: IOSBarItemStyle'),
-            ),
+            contains('AppBar button hosting ABI v1'),
           ),
         ),
       );
@@ -2506,7 +3207,7 @@ void main() {
   }
 
   test(
-    'title and action keys are independent; unsupported hosted styles fail before commit',
+    'title and action keys are independent; invalid prominent tint fails before commit',
     () {
       final fixture = _Fixture(
         AppBar(
@@ -2529,7 +3230,9 @@ void main() {
         () => fixture.update(
           AppBar(
             actions: [
-              IconButton.filled(
+              IconButton(
+                ios: const IOSBarItemStyle.prominent(),
+                color: const Color(0xff123456),
                 onPressed: () {},
                 icon: const Icon.adaptive(
                   material: Icons.save,
@@ -2652,4 +3355,29 @@ class _SelectionChanges extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SharedForegroundBar extends StatelessWidget {
+  const _SharedForegroundBar({this.ios, this.style, this.symbol});
+  final IOSButtonStyle? ios;
+  final ButtonStyle? style;
+  final Color? symbol;
+
+  @override
+  Widget build(BuildContext context) => AppBar(
+    actions: [
+      TextButton.icon(
+        key: const ValueKey('shared'),
+        onPressed: () {},
+        ios: ios,
+        style: style,
+        icon: Icon.adaptive(
+          material: Icons.add,
+          sfSymbol: SFSymbols.plus,
+          color: symbol,
+        ),
+        label: const Text('Add'),
+      ),
+    ],
+  );
 }

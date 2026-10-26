@@ -544,6 +544,7 @@ class NativelyAndroidHost(
         class NativeView(val view: View) : PlatformNode()
         class NativeItem(val itemId: Int) : PlatformNode() {
             var item: MenuItem? = null
+            var control: Button? = null
             var parentId: Long? = null
             /** The explicit Dart icon colour; null follows the bar's theme default. */
             var tint: Int? = null
@@ -2558,17 +2559,30 @@ class NativelyAndroidHost(
 
         // Prepare complete, detached descriptors and ordering before live changes.
         val context = contextProvider() ?: return NativelyWireError.HOST_NOT_READY
-        val preparedButtons = HashMap<Long, MaterialButton>()
+        val preparedButtons = HashMap<Long, Button>()
         val preparedDeletedCreations = HashMap<Int, MaterialButton>()
         val preparedItems = HashMap<Long, Pair<NativelyMeasurementHost.ButtonConfiguration, Drawable?>>()
         val itemOrders = HashMap<Long, Map<Long, Int>>()
+        val hostedSizes = HashMap<Long, Pair<Double, Double>>()
+        fun prepareItem(id: Long, properties: Map<String, NativelyValue>) {
+            if (properties["buttonHostedControl"] == NativelyValue.IntValue(1)) {
+                val input = NativelyMeasurementHost.hostedButtonConfiguration(context, properties)
+                preparedItems[id] = input to null
+                preparedButtons[id] = NativelyMeasurementHost.makeHostedButton(context, input).apply {
+                    isEnabled = (properties.getValue("enabled") as NativelyValue.BoolValue).value
+                }
+                hostedSizes[id] = NativelyMeasurementHost.fitHostedButton(context, input, properties)
+            } else {
+                val input = NativelyMeasurementHost.barItemConfiguration(properties)
+                preparedItems[id] = input to barItemImage(context, input)
+            }
+        }
         try {
             for (id in changedButtons) {
                 val properties = shadowButtonProperties[id] ?: continue
                 if (shadowTypes[id] == "AppBar") continue
                 if (shadowTypes[id] == "AppBarIconButton") {
-                    val input = NativelyMeasurementHost.barItemConfiguration(properties)
-                    preparedItems[id] = input to barItemImage(context, input)
+                    prepareItem(id, properties)
                     continue
                 }
                 val input = NativelyMeasurementHost.buttonConfiguration(context, properties)
@@ -2579,7 +2593,10 @@ class NativelyAndroidHost(
             for ((creation, properties) in deletedButtonCreations) {
                 if (deletedButtonTypes[creation] == "AppBar") continue
                 if (deletedButtonTypes[creation] == "AppBarIconButton") {
-                    barItemImage(context, NativelyMeasurementHost.barItemConfiguration(properties))
+                    if (properties["buttonHostedControl"] == NativelyValue.IntValue(1)) {
+                        val input = NativelyMeasurementHost.hostedButtonConfiguration(context, properties)
+                        NativelyMeasurementHost.fitHostedButton(context, input, properties)
+                    } else barItemImage(context, NativelyMeasurementHost.barItemConfiguration(properties))
                     continue
                 }
                 val input = NativelyMeasurementHost.buttonConfiguration(context, properties)
@@ -2590,8 +2607,7 @@ class NativelyAndroidHost(
             for (id in shadowNodes) if (shadowTypes[id] == "AppBar") {
                 val leading = leadingItems[id]
                 if (leading != null && leading !in preparedItems) {
-                    val input = NativelyMeasurementHost.barItemConfiguration(shadowButtonProperties.getValue(leading))
-                    preparedItems[leading] = input to barItemImage(context, input)
+                    prepareItem(leading, shadowButtonProperties.getValue(leading))
                 }
                 val orders = planItemOrders(id, shadowChildren[id].orEmpty().filter { it != leading })
                 itemOrders[id] = orders
@@ -2599,8 +2615,7 @@ class NativelyAndroidHost(
                     val entry = platformNodes[itemId] as? PlatformNode.NativeItem
                     if (entry?.item == null || entry.parentId != id || entry.item?.order != order) {
                         if (itemId !in preparedItems) {
-                            val input = NativelyMeasurementHost.barItemConfiguration(shadowButtonProperties.getValue(itemId))
-                            preparedItems[itemId] = input to barItemImage(context, input)
+                            prepareItem(itemId, shadowButtonProperties.getValue(itemId))
                         }
                     }
                 }
@@ -2874,6 +2889,35 @@ class NativelyAndroidHost(
             }
         }
 
+        for ((id, input) in preparedItems) {
+            val entry = platformNodes.getValue(id) as PlatformNode.NativeItem
+            val template = preparedButtons[id]
+            if (template != null) {
+                if (entry.control == null || (entry.control is MaterialButton) != (template is MaterialButton)) {
+                    rebindHostedEvents(id) {
+                        (entry.control?.parent as? ViewGroup)?.removeView(entry.control)
+                        entry.control = template
+                    }
+                }
+                val size = hostedSizes.getValue(id)
+                val properties = shadowButtonProperties.getValue(id)
+                val leading = leadingItems.values.contains(id)
+                // Toolbar measures its menu before custom leading children. A
+                // natural width must remain constrainable by that native pass;
+                // an EXACT width can overlap actions even under IF_ROOM.
+                val width = if (leading && "buttonHostedFixedWidth" !in properties)
+                    ViewGroup.LayoutParams.WRAP_CONTENT else ceil(size.first * density).toInt()
+                entry.control!!.layoutParams = Toolbar.LayoutParams(
+                    width, ceil(size.second * density).toInt(),
+                    Gravity.START or Gravity.CENTER_VERTICAL)
+            } else if (entry.control != null) {
+                rebindHostedEvents(id) {
+                    (entry.control?.parent as? ViewGroup)?.removeView(entry.control)
+                    entry.control = null
+                }
+            }
+        }
+
         for ((barId, orders) in itemOrders) {
             val nativeBar = registry.getValue(barId) as NativelyAppBar
             val bar = nativeBar.toolbar
@@ -2885,15 +2929,35 @@ class NativelyAndroidHost(
                     previous?.setOnMenuItemClickListener(null)
                     entry.parentId?.let { (registry[it] as? NativelyAppBar)?.toolbar?.menu?.removeItem(entry.itemId) }
                     entry.item = bar.menu.add(0, entry.itemId, order, "").apply {
-                        setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+                        // ActionMenuPresenter owns capacity and native overflow. ALWAYS
+                        // can overlap a custom leading control on narrow bars.
+                        setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
                     }
                     entry.parentId = barId
                 }
                 if (replace || id in changedButtons) {
                     val input = preparedItems.getValue(id)
-                    entry.tint = applyBarItem(entry.item!!, input.first, input.second,
-                        shadowButtonProperties.getValue(id), appBarDefaults(bar.context).second)
+                    val item = entry.item!!
+                    if (entry.control != null) {
+                        if (item.actionView !== entry.control) {
+                            (entry.control!!.parent as? ViewGroup)?.removeView(entry.control)
+                            item.actionView = entry.control
+                        }
+                        item.title = input.first.semanticsLabel ?: input.first.title
+                        MenuItemCompat.setContentDescription(item, item.title)
+                    } else {
+                        item.actionView = null
+                        entry.tint = applyBarItem(item, input.first, input.second,
+                            shadowButtonProperties.getValue(id), appBarDefaults(bar.context).second)
+                    }
                 }
+                // Native overflow represents only primary activation. A visible
+                // long-press-only control stays enabled, but its menu entry must
+                // not promise an action it cannot perform. Refresh on callback-only
+                // batches too, using the final validated event registrations.
+                entry.item!!.isEnabled =
+                    (shadowButtonProperties.getValue(id).getValue("enabled") as NativelyValue.BoolValue).value &&
+                    shadowEvents.contains(EventKey(id, "onPressed"))
             }
             val leading = leadingItems[barId]
             if (leading != null) {
@@ -2914,9 +2978,9 @@ class NativelyAndroidHost(
         }
 
         for ((id, template) in preparedButtons) {
-            val button = registry[id] as? MaterialButton ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+            val button = eventView(id) as? Button ?: return NativelyWireError.INVALID_PROPERTY_TYPE
             val properties = shadowButtonProperties[id].orEmpty()
-            if (button !== template) {
+            if (button !== template && button is MaterialButton && template is MaterialButton) {
                 val previous = configuredButtonProperties[id].orEmpty()
                 val resourceChanged = listOf(
                     "buttonMetricContext", "buttonResourceIdentity", "buttonDensity",
@@ -2934,6 +2998,20 @@ class NativelyAndroidHost(
                     iconChanged = resourceChanged || listOf("buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconSize", "buttonIconMirror", "buttonIconColor", "textColor").any { previous[it] != properties[it] },
                     shapeChanged = listOf("buttonBorderWidth", "buttonBorderColor", "buttonShape", "buttonCornerRadius").any { previous[it] != properties[it] }
                 )
+            }
+            if (button !== template && template !is MaterialButton) {
+                button.text = template.text
+                button.contentDescription = template.contentDescription
+                button.layoutDirection = template.layoutDirection
+                button.isEnabled = template.isEnabled
+            }
+            if (id in hostedSizes) {
+                // Preserve individual fitting/constraints without assigning the
+                // combined toolbar width. Native Toolbar supplies AT_MOST to
+                // a WRAP_CONTENT leading child.
+                button.maxWidth = ceil(hostedSizes.getValue(id).first * density).toInt()
+                val minimum = (properties["buttonHostedMinWidth"] as? NativelyValue.DoubleValue)?.value ?: 0.0
+                button.minWidth = maxOf(template.minWidth, ceil(minimum * density).toInt())
             }
             val allowed = (properties["buttonCanRequestFocus"] as? NativelyValue.BoolValue)?.value ?: true
             button.isFocusable = allowed && button.isEnabled
@@ -3084,6 +3162,24 @@ class NativelyAndroidHost(
         prepared: Pair<NativelyMeasurementHost.ButtonConfiguration, Drawable?>?,
         properties: Map<Long, Map<String, NativelyValue>>
     ) {
+        // Remove only a previously hosted leading control; action views live inside ActionMenuView.
+        for (index in bar.childCount - 1 downTo 0) {
+            val child = bar.getChildAt(index)
+            if (child is Button && child !== leading?.let { (platformNodes[it] as? PlatformNode.NativeItem)?.control }) {
+                bar.removeView(child)
+            }
+        }
+        val custom = leading?.let { (platformNodes[it] as? PlatformNode.NativeItem)?.control }
+        if (custom != null) {
+            bar.navigationIcon = null
+            bar.navigationContentDescription = null
+            bar.setNavigationOnClickListener(null)
+            if (custom.parent !== bar) {
+                (custom.parent as? ViewGroup)?.removeView(custom)
+                bar.addView(custom)
+            }
+            return
+        }
         val implied = leading == null && (properties[barId]?.get("appBarImpliedUp") as? NativelyValue.BoolValue)?.value == true
         val input = prepared?.first
         val enabled = leading == null || (properties[leading]?.get("enabled") as? NativelyValue.BoolValue)?.value == true
@@ -3219,7 +3315,7 @@ class NativelyAndroidHost(
         if (eventType == "navigation" && type == "UIView") return true
         if (eventType == "onTap") return true
         if (eventType == "onPressed" && type != null && (isButtonType(type) || type == "AppBar")) return true
-        if (type in setOf("TextButton", "IconButton") && eventType in setOf("onLongPress", "buttonPressed", "buttonHover", "buttonFocus")) return true
+        if (type in setOf("TextButton", "IconButton", "AppBarIconButton") && eventType in setOf("onLongPress", "buttonPressed", "buttonHover", "buttonFocus")) return true
         if (eventType == "scroll" && type != null && isScrollType(type)) return true
         if (eventType == "scrollAnimationEnd" && type != null && isScrollType(type)) return true
         if (eventType in setOf("edit", "submit", "focusChange") && type != null && isEditableTextType(type)) return true
@@ -3228,8 +3324,13 @@ class NativelyAndroidHost(
 
     private fun validatePropertyType(viewType: String?, name: String, value: NativelyValue): Boolean {
         if (viewType in setOf("TextButton", "IconButton")) return NativelyMeasurementHost.validButtonProperty(name, value)
-        if (viewType == "AppBarIconButton") return name in NativelyMeasurementHost.barItemProperties &&
-            NativelyMeasurementHost.validButtonProperty(name, value)
+        if (viewType == "AppBarIconButton") return when {
+            name == "buttonHostedGeneric" -> value is NativelyValue.NullValue || value == NativelyValue.BoolValue(true)
+            name == "buttonHostedControl" -> value is NativelyValue.NullValue || value == NativelyValue.IntValue(1)
+            name in NativelyMeasurementHost.hostedBoundsProperties -> value is NativelyValue.NullValue ||
+                value is NativelyValue.DoubleValue && value.value.isFinite() && value.value >= 0.0
+            else -> NativelyMeasurementHost.validButtonProperty(name, value)
+        }
         if (viewType == "AppBarEnvelope") return name == "appBarTopInset" &&
             (value is NativelyValue.NullValue ||
                 value is NativelyValue.DoubleValue && value.value.isFinite() && value.value >= 0.0)
@@ -4912,6 +5013,13 @@ class NativelyAndroidHost(
             entry.item?.setOnMenuItemClickListener(null)
             entry.parentId?.let { (registry[it] as? NativelyAppBar)?.toolbar?.menu?.removeItem(entry.itemId) }
             entry.item = null
+            entry.control?.let { control ->
+                (control.parent as? ViewGroup)?.removeView(control)
+                control.setOnClickListener(null)
+                control.setOnLongClickListener(null)
+                (control as? NativelyConfiguredButton)?.stateEvent = null
+            }
+            entry.control = null
             entry.parentId = null
         }
         (registry[nodeId] as? NativelyAppBar)?.toolbar?.setOnMenuItemClickListener(null)
@@ -5034,10 +5142,20 @@ class NativelyAndroidHost(
     // Event Registration & Dispatch
     // -------------------------------------------------------------------------
 
+    private fun eventView(nodeId: Long): View? = registry[nodeId]
+        ?: (platformNodes[nodeId] as? PlatformNode.NativeItem)?.control
+
+    private inline fun rebindHostedEvents(nodeId: Long, change: () -> Unit) {
+        val events = registeredEvents.filter { it.nodeId == nodeId }.map { it.eventType }
+        events.forEach { unregisterEvent(nodeId, it) }
+        change()
+        events.forEach { registerEvent(nodeId, it) }
+    }
+
     private fun registerEvent(nodeId: Long, eventType: String) {
         val key = EventKey(nodeId, eventType)
         if (!registeredEvents.add(key)) return
-        val view = registry[nodeId] ?: return
+        val view = eventView(nodeId) ?: return
 
         if (eventType == "scroll") {
             if (view is NativelyScrollView) {
@@ -5072,22 +5190,22 @@ class NativelyAndroidHost(
         registeredEvents.remove(key)
 
         if (eventType == "scroll") {
-            (registry[nodeId] as? NativelyScrollView)?.onScroll = null
+            (eventView(nodeId) as? NativelyScrollView)?.onScroll = null
         } else if (eventType == "scrollAnimationEnd") {
-            (registry[nodeId] as? NativelyScrollView)?.onScrollAnimationEnd = null
+            (eventView(nodeId) as? NativelyScrollView)?.onScrollAnimationEnd = null
         } else if (eventType == "onLongPress") {
-            registry[nodeId]?.setOnLongClickListener(null)
-            registry[nodeId]?.isLongClickable = false
+            eventView(nodeId)?.setOnLongClickListener(null)
+            eventView(nodeId)?.isLongClickable = false
         } else if (eventType in setOf("buttonPressed", "buttonHover", "buttonFocus")) {
             if (!registeredEvents.any { it.nodeId == nodeId && it.eventType in setOf("buttonPressed", "buttonHover", "buttonFocus") }) {
-                (registry[nodeId] as? NativelyConfiguredButton)?.stateEvent = null
+                (eventView(nodeId) as? NativelyConfiguredButton)?.stateEvent = null
             }
         } else if (eventType == "onTap" || eventType == "onPressed") {
             val hasRemainingClickEvents = registeredEvents.any {
                 it.nodeId == nodeId && (it.eventType == "onTap" || it.eventType == "onPressed")
             }
             if (!hasRemainingClickEvents) {
-                registry[nodeId]?.setOnClickListener(null)
+                eventView(nodeId)?.setOnClickListener(null)
             }
         }
     }

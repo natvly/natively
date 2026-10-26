@@ -1158,3 +1158,782 @@ Prominent hosted actions reject explicit Icon.color, IconButton.color and
 projected textColor on every platform. UIKit chooses glyph contrast; use
 IOSBarItemStyle.prominent(fill: color) instead. These inputs are rejected rather
 than silently filtered. Android's valid output remains unchanged.
+
+## Approved amendment — native buttons in AppBar.leading and actions, 2026-10-25
+
+**Status: Accepted by owner, 2026-10-25; implementation and runtime admission
+pending the validation below.** The owner approved the two-mode native mapping,
+constrained native fitting and versioned hosting capability, expanding the scope
+to both `AppBar.leading` and `AppBar.actions`. This supersedes the earlier
+actions-only proposal and ADR-0037 section I's system-item-only/customView
+restriction for these two slots. It does not admit arbitrary toolbar widgets.
+
+The seven constructors below define today's implementation and validation scope,
+not a permanent whitelist. Hosting is a shared contract for configurations
+expressible through the existing native construction, fitting and event paths.
+Adding a constructor within that contract does not by itself require a new
+hosting capability version or variant-specific logic inside AppBar.
+
+### Request, inventory and API-fidelity audit
+
+This is an expansion of the documented icon-only hosting capability, not a
+correction to an undocumented platform limitation. The current checkout has
+exactly these seven public button constructors:
+
+| Class / constructor | Existing content and behavior | Approved hosting |
+|---|---|---|
+| `Button` | Natively-specific String `label`, nullable `onPressed`, native enabled state; standalone requires finite tight constraints, with no intrinsic-size API | The same native generic button, fitted and allocated by the toolbar host; no Material family or new standalone sizing contract |
+| `TextButton` | Mounted single-line plain/representable rich Text; supported style, focus, state and interaction API | Existing configured native text button in an item-owned native control |
+| `TextButton.icon` | Optional mounted Icon plus the same title projection, including null-icon label | Existing configured image/title button; retain native gap and placement |
+| `IconButton` | Standard icon profile and selected icon | Keep system-item mode where it preserves the complete configuration; otherwise configured native control |
+| `IconButton.filled` | Filled icon profile | Configured native control, preserving its profile |
+| `IconButton.filledTonal` | Tonal icon profile | Configured native control, preserving its profile |
+| `IconButton.outlined` | Outlined icon profile | Configured native control, preserving its profile |
+
+There are no implemented `FilledButton`, `OutlinedButton`, `ElevatedButton`, or
+their `.icon` constructors to admit. Filled/tonal/outlined in this inventory
+refer to the actual IconButton constructors. `Button` is not Flutter's removed
+historical button API and must not be described as a Flutter constructor.
+
+Flutter API verified: pinned `material/app_bar.dart`, `text_button.dart`,
+`icon_button.dart`, and the complete existing inventories of ButtonStyle and
+styleFrom in [API_FIDELITY](../API_FIDELITY.md#experimental-textbutton-completion--2026-10-11)
+and its [Stage 3 re-audit](../API_FIDELITY.md#review-finding-re-audit--2026-10-21).
+Baseline: Flutter **3.47.2**, Dart **3.13.2**, revision
+`d3b14c876900e553bc736ca19295fc09e3853e8e`, inspected with `git show` from the
+local Flutter repository. AppBar.actions is `List<Widget>?`; the baseline says
+IconButtons are typical, not mandatory, and constrains action height to the
+toolbar height. Flutter does not require native system menu items.
+
+Approved classifications relative to those complete inventories:
+
+- All 12 TextButton default and 13 `.icon` constructor entries retain their
+  current admission, including latest callbacks, focus, controllers, clip and
+  semantic role. Their existing content restrictions remain; hosting is no
+  longer an additional reason to reject them.
+- For each of the four 26-entry pinned IconButton constructors, the 23 entries
+  already implemented retain their admission in both slots. The absent
+  `splashRadius`, `splashColor` and `mouseCursor` retain their existing
+  not-admitted classifications. Natively's additional `ios` field is an
+  intentional extension, not a pinned Flutter parameter.
+- All 17 admitted ButtonStyle fields, 20 admitted TextButton.styleFrom arguments,
+  and 19 admitted IconButton.styleFrom arguments retain their existing native
+  mappings. Deferred/not-admitted style entries, theme methods, and Flutter
+  rendering implementation members keep their named classifications in the
+  linked complete inventories; this amendment does not admit them.
+- Of the complete 34-entry AppBar inventory, the button-only hosting restrictions on
+  `leading` and `actions` change. Leading remains one widget, with its own native
+  sizing and placement constraints; actions remain an ordered collection.
+  `leadingWidth`, title, height and the other entries retain their contracts.
+
+Intentional deviations remain native appearance, feedback, single-line title
+fitting/truncation and platform toolbar geometry. Arbitrary Widgets in actions
+are still not admitted. Neither arbitrary Row/Column/Padding label layout nor
+multiple independent image slots are currently supported button content.
+Multiple admitted TextSpan runs, the image-plus-title projection, and eligible
+Stateless/Stateful/Inherited non-layout component wrappers must continue to
+work; do not reject them merely because they contain multiple Elements. No new
+label grammar, flattened arbitrary subtree, or additional button family follows
+from this amendment.
+
+### Existing restriction and reusable owners
+
+`_AppBarElement.scopedChildElement` admits only IconButton. Hosted
+`_TextButtonElement` runs `_validateHosted`, filters the resolved configuration
+to item image/tint/state properties, suppresses configured-control events and
+does not use `_ConfiguredButtonLayoutNode`. Both hosts represent these nodes as
+frameless native items. Their item validators/configuration, accessibility and
+click wiring accept only that smaller vocabulary. Widening the Dart type check
+would therefore discard supported properties and interactions.
+
+Existing abstractions inspected:
+
+- NativeControl scoped inflation, mounted `_ProjectedTextElement` and
+  `_NativeIconTitleElement`, inherited dependencies and keyed reconciliation;
+- `_ButtonConfiguration`, `_ConfiguredButtonLayoutNode`, existing generic
+  button construction, native configured-button construction/fitting and event
+  routing;
+- NativeNode native-owned item geometry, existing ordered item mutations,
+  Phase A validation and registry lifecycle;
+- iOS `barItemConfiguration`, `buttonConfiguration` and UIButton resolver;
+  Android `applyBarItem`, `makeConfiguredButton`, `applyConfiguredButton` and
+  `NativelyConfiguredButton`;
+- the existing optional native capability/version exports and matching
+  development-transport boundary.
+
+Reason a new abstraction is necessary: no new public widget, renderer, registry,
+label-layout algorithm, scheduler or publication mechanism is necessary. Extend
+the existing item representation with an item-owned control mode and constrained
+native fitting. This is nevertheless an ownership/ABI extension, not merely
+another permitted icon property.
+
+### Approved native representation and ownership
+
+1. Preserve system-item mode for existing default icon configurations that it
+   fully represents, including explicit IOSBarItemStyle. Do not silently erase
+   styles or interaction callbacks to keep a configuration in this mode.
+2. Use `UIBarButtonItem(customView: existingNativeButton)` on iOS and
+   `MenuItem.setActionView(existingNativeButton)` on Android for text, generic
+   buttons, named icon profiles, and standard icons whose resolved style or
+   interaction contract needs the configured control. A default icon with an
+   effective component theme must be evaluated after theme resolution.
+3. Retain one item node ID. The item owns its private native control; it is not
+   a second registered NativeNode or independently reconciled label subtree.
+   Route the existing control events through that same ID, with no duplicate
+   menu-item activation. Apple specifically states that a customView handles
+   interactions itself rather than invoking the item's target/action.
+4. Compatible label/style/callback changes update the retained control. Retain
+   the item across a system/control mode change and retain compatible Dart
+   Element/State. Replace an internal control only when its native class/profile
+   requires it; do not rebuild it on callback-only updates or replay transient
+   pressed/focus state. Android item reorder retains the previously accepted
+   platform identity exception; control retention must be tested separately.
+5. Expose one accessibility target per button, with existing role, label, enabled,
+   selected and focus semantics. A custom control must not acquire a second
+   focusable/clickable zero-sized wrapper. Removal uses existing event cleanup
+   and retirement; no new route, sheet or navigation coordination.
+
+Ownership analysis:
+
+- Dart owns: immutable configuration, mounted label/resource projection, style
+  and dependency resolution, semantic keys/order, callbacks, and requested
+  size constraints. Ordinary standalone buttons retain Dart outer layout.
+- Natively owns: projecting a complete button configuration into one hosted
+  item, validating it atomically, reusing native fitting/construction, and
+  connecting existing control events to the item ID.
+- Native platform owns: outer toolbar placement and its available lane, title
+  collision handling, internal button content layout, native feedback, focus,
+  hit testing and accessibility. A custom action's content extent comes from
+  native whole-control fitting within the lane, not Dart positions for its
+  individual text/images.
+- Platform requirement being satisfied: custom native controls have a different
+  sizing and event owner from automatically generated system items. Android
+  documents action views as replacing the generated menu element; UIKit
+  explicitly delegates interaction to the customView.
+- Why existing ownership is insufficient: the accepted system-item-only path
+  cannot express existing button profiles, styles, combined titles and control
+  events. A new synchronization guard would not supply those missing semantics.
+
+Primary sources: Apple's
+[customView initializer](https://developer.apple.com/documentation/uikit/uibarbuttonitem/init(customview:)),
+Android's
+[MenuItem.setActionView](https://developer.android.com/reference/android/view/MenuItem#setActionView(android.view.View)),
+and [Toolbar placement contract](https://developer.android.com/reference/androidx/appcompat/widget/Toolbar).
+These establish the facilities, not proof that every configuration fits every bar.
+
+### Fitting, constraints and compatibility contract
+
+Keep items frameless in the Dart native tree: no SET_FRAME on an item or its
+private control. Reuse the existing native whole-button fitter, configuration,
+font/resource resolution and profile. Resolved minimum/maximum/fixed-size intent,
+including density and tap-target effects, constrains the private control's native
+intrinsic size. Omit unbounded maxima from transport. The generic Button obtains
+its finite tight allocation from that fit; its standalone contract is unchanged.
+UIKit retains outer placement, available space, visibility and overflow. Natively
+does not assign combined widths, reserve title space or reject a complete bar for
+capacity. Individual requested bounds do not guarantee simultaneous visibility or
+full label/image containment in a crowded native bar. Existing native truncation
+can apply; there is no font shrinking, rasterization or Natively overflow layout.
+
+Android reuses the whole-control fitter and supplies finite Toolbar.LayoutParams
+for actionView and explicit leading controls. This fixes the previously observed
+zero-width action-view allocation without transferring body layout ownership.
+Existing SHOW_AS_ACTION_ALWAYS remains: this task adds no Android overflow policy.
+On either platform, a positive allocated frame alone is not proof of content
+containment. Native toolbar geometry and hit regions remain platform-owned;
+explicit oversized requests and unverified scaling configurations are not a
+promise that every requested control remains visible and usable.
+
+The owner-approved overflow adjustment below supersedes the earlier strict
+aggregate-capacity proposal. Native menu representation is a primary-action
+semantic adaptation, not preservation of a custom control's complete appearance
+or interactions. No aggregate capacity-admission machinery is implemented.
+
+Approved transport: retain mutation ABI 6 record layouts and existing item type
+(`AppBarIconButton`, a historical wire name). Add an explicitly versioned
+**hosted-button capability v1**, using the existing optional capability export
+pattern: `natively_<platform>_app_bar_button_abi_version()`. Absent/unknown support
+rejects the expanded configuration before mutation, naming the required host
+rebuild; legacy icon-only actions need not require it. The version covers a
+mode selector, full existing button property/event vocabulary and resolved size
+constraints on that item. No new opcode or structural item children. Unbounded
+maxima are represented by omitted bounds, not nonfinite wire numbers. Publish
+the exact property table in FFI_ABI when implemented. FFI and development
+transport must negotiate the same capability and apply the same validation;
+unknown properties failing late in a host is not sufficient negotiation.
+Existing standalone measurement record versions and feature minimums remain.
+
+Phase A validates complete final configuration, parents, ordering and supported
+constraints before changing live items. Sparse clearing must restore native
+defaults. Publication, failed-build recovery and native readiness retain their
+existing owners; this proposal adds no retry, timer, queue, epoch or replay.
+
+### Interaction with existing iOS bar-item styling and groups
+
+Keep `IOSBarItemStyle` for system-item styling and `IOSIconButtonStyle` for a
+configured control. In both slots, the latter becomes a valid choice of control
+mode; the sealed API still prevents supplying both. Explicit bar-item style
+combined with control-only requirements must fail naming the conflict, rather
+than silently choose one. Prominent glyph-color rejection, availability and
+singleton rules remain; do not reinterpret a filled icon profile as prominence.
+
+`actionGroups` continues to validate the complete ordered action-key partition
+on both platforms, counting every action type. It configures UIKit's item
+separators, not private control backgrounds. A custom control keeps its own
+native background; grouping must not restyle it to resemble a system glass
+item. Verify actual mixed-item UIKit behavior before promising a shared glass
+capsule. Android continues ignoring iOS grouping appearance while preserving
+all Android button profiles and layout. Grouping applies only to trailing
+actions: leading is never included in an action-group partition. ADR-0041 continues to own explicit-leading precedence,
+automatic back/up selection, sheet/nested-navigation scope and gesture behavior.
+An explicit custom leading control never acquires automatic pop behavior.
+Removing it restores the existing automatic or absent leading projection.
+Moving a key between slots retains ADR-0041's lack of cross-slot identity promise.
+No navigation coordination or scroll-chrome change is approved.
+
+### Implementation and admission gates
+
+1. Run the focused native fitting/grouping probes above; record geometry,
+   hit regions and one accessibility target independently of Natively output.
+   Report any result requiring a different ownership or constraint rule.
+2. Extend scoped action inflation, existing mounted projection/configuration and
+   native item validators. Add the negotiated capability and host-control mode,
+   reusing configured controls, fitting and existing event routing. Keep the leading
+   slot's placement distinct and generic Button's standalone contract unchanged.
+3. Test every constructor in the inventory, mixed leading/actions, automatic/
+   explicit/absent-leading transitions, rich runs and admitted wrappers, disabled/long-press-only semantics, state/focus/controller lifetime,
+   callbacks, sparse label/style changes, keyed reorder/removal and retained
+   item/control/Element identities. Test complete properties, not just the class
+   whitelist. Verify full/incremental diff equivalence, no item frames, atomic
+   invalid-batch rejection and older-host rejection through both transports.
+4. Independently compare native fitting and constrained geometry with plain
+   UIKit/MDC controls: standard and large bars' action-row heights, text scale,
+   long labels, narrow width, RTL, clipping, spacing and hit targets. Re-run the
+   existing standalone button checks. Flutter conformance covers constructor,
+   style precedence, enabled and update semantics, not pixel equivalence.
+5. Run affected widgets/framework/native-model/engine/FFI/natively suites and
+   analysis, tool inventory checks, both iOS native suites (26.4 and 27.0), Android
+   host tests, and representative real-input mixed-action flows on those
+   simulators and Pixel_9_Pro_Fold. No physical iPhone use. Reuse valid unrelated
+   scrolling evidence; do not change scrolling behavior.
+6. Only after passing, update SUPPORTED_SURFACE and API_FIDELITY admission, the
+   native-host/ABI specifications and task evidence with actual limits and
+   counts. Keep Phase 15 open. No staging, commit or push is authorized here.
+
+### Owner approval and remaining boundary
+
+Owner, 2026-10-25: approved the two-mode native button hosting, constrained native
+fitting and versioned hosting capability, expanded to both leading and actions.
+Read ADR-0041 before implementation. Run focused native probes for both slots
+before production changes, including narrow widths, RTL, text scaling, mixed
+system/custom items, hit regions and accessibility. Resolve the prior Android
+zero-width action by verified native fitting and placement. If those probes
+require materially different ownership or architecture, return that specific
+question for owner review before implementing it.
+
+No arbitrary toolbar widgets, missing button families, overflow emulation,
+navigation coordination, scrolling changes, staging, commits, pushes or Phase 15
+completion are authorized. Current supported-surface admission remains unchanged
+until implementation and validation pass.
+
+### Executed native probe checkpoint — 2026-10-25
+
+The owner approval above remains Accepted. Production implementation is paused
+at admission gate 1, not admitted or completed.
+
+[Executed evidence and full matrix](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/README.md):
+56 mixed leading/actions configurations per runtime, seven existing construction
+cases, narrow/wide widths, both directions and text scales 1/2. iOS 27.0 passes
+112/112 control allocation/window-hit checks (1 test, 0 failures). iOS 26.4 passes
+108/112: four narrow TextButton.icon trailing controls detach, producing 16
+assertion failures. Android's explicitly fitted controls pass 112/112 visibility,
+local-event and allocation checks (1 test, 0 failures) on Pixel_9_Pro_Fold. These
+checks do not prove full public configuration support, ink containment or
+accessibility-service interaction.
+
+The iOS 26.4 narrow failure reproduces with independent public UIKit controls
+and no title. Native group separation does not cure it. A flexible custom-view
+wrapper with a 44–80 pt width range still fails; its observed fitting targets
+are compressed/expanded sizes, not the actual remaining toolbar lane. The probe
+80 pt cap is not a production fitting policy. No claim is made that every public
+UIKit approach must fail.
+
+### Focused fitting follow-up and proposed capacity policy — 2026-10-25
+
+**Status: Superseded recommendation, not approved or implemented.** The owner
+subsequently directed a narrow native-overflow integration check instead of
+capacity-admission machinery; see the checkpoint below. Historical proposal follows.
+The owner-approved two-mode mapping and
+both-slot scope remain Accepted. This section replaces the earlier underspecified
+suggestion to allocate/admit aggregate width; it does not approve an allocator.
+Production implementation remains paused at the native-probe gate.
+
+[Reproducible investigation, source, matrix, captures and real-input logs](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/fitting-followup.md)
+cover independent UIKit and Natively-configured buttons, direct and wrapper
+hosting, independent leading/trailing widths, Add/no Add, LTR/RTL and font 14/28.
+The final package sample has 56 configurations / 112 controls per runtime.
+These are observational tests: completion is not successful capacity admission.
+
+On the 260-point iOS 26.4 wrapper fixture, combined leading/trailing widths of
+200 points without Add and 144 points with Add keep both controls attached and
+window-hittable; the next tested point detaches the trailing control. Each boundary
+holds across independently varied leading widths 44/60/80/100. They are empirical
+fixture results, not UIKit constants or production budgets. iOS 27.0 passes these
+targeted boundaries but also loses trailing controls in larger natural-size cases.
+Direct hosting does not establish a general cure. Public intrinsic/fitting sizes
+and required individual constraints do not establish complete-bar capacity.
+
+A separate plain-UIKit app provides an important limit: the narrow direct case
+that appeared usable in the package fixture fails real input and settles with
+UIKit ellipsis replacing Share. The wider 440-point comparison passes six
+configurations and all 14 expected callbacks per runtime, including RTL and larger
+text with Add. A detached control can retain positive bounds, and a hittable
+small control can truncate its label. Neither is acceptable evidence of usable
+complete hosting. No platform-wide impossibility follows from these failures.
+
+Apple's [fitting contract](https://developer.apple.com/documentation/uikit/uiview/systemlayoutsizefitting(_:withhorizontalfittingpriority:verticalfittingpriority:))
+computes an optimal per-view size; it does not change that view's size. A
+[custom-view item](https://developer.apple.com/documentation/uikit/uibarbuttonitem/init(customview:))
+leaves interaction to its control. Neither contract guarantees that all requested
+custom and system items remain usable together in a navigation bar. The probe
+found no verified public remaining-lane measurement; system-item accessibility
+frames were zero in the package fixture and cannot supply a width budget.
+
+#### Recommendation: strict native-capacity admission, not width allocation
+
+This is a concrete proposed public policy, **not an implemented or proven
+pre-publication measurement technique**:
+
+1. **Inputs and available space.** Use the actual navigation bar's public bounds,
+   safe-area/layout margins, effective direction, text-size traits and action-row
+   height, plus the complete candidate item configuration. Include explicit or
+   automatic leading, every trailing system/custom item, group separators and
+   title. Use UIKit's placement of that complete configuration to establish
+   capacity; do not subtract guessed system-item widths, reserve a guessed title
+   lane or generalize the observed 200/144-point boundaries.
+2. **Width assignment.** Each custom control requests its independently fitted
+   native size, subject to its admitted explicit constraints. UIKit assigns outer
+   placement and allocation. Natively does not divide a combined width budget,
+   give the leading slot a priority over actions, or equalize control widths.
+   System items retain native sizing. UIKit retains its existing title
+   truncation/suppression behavior; this proposal adds no guaranteed title width.
+   Automatic back controls retain ADR-0041's behavior; custom leading callbacks
+   remain ordinary callbacks.
+3. **Minimum, maximum and fixed requests.** Resolve the existing button's full
+   configuration through its shared factory/fitter, intersecting explicit bounds
+   with the action-row height. A fixed request is exact; minimum/maximum are
+   bounds, not permission to shrink the font or image. Reject contradictory
+   bounds or a result that cannot contain the admitted label/image and usable
+   native hit region. With no explicit width, request native intrinsic fitting;
+   there is no 80-point cap. This proposal does not add new label truncation or
+   wrapping semantics. Existing explicitly admitted text semantics still apply.
+4. **Cannot-fit outcome.** Reject the complete candidate before publication if
+   any requested control is detached, outside its usable bar allocation,
+   overlapping, not window-hittable, violates constraints, or loses admitted
+   content. Name the slot/key, requested and actual dimensions, bar dimensions,
+   direction, text scale and OS in the diagnostic. Do not silently drop controls,
+   accept UIKit's observed ellipsis as a new Natively overflow feature, shrink
+   fonts or publish a partially valid candidate. Recovery uses existing
+   input-driven build-error semantics, not a queue, retry or navigation mechanism.
+5. **Resize, RTL and scaling.** Refit and validate on each relevant configuration
+   or environment change using current public geometry and traits. RTL changes
+   UIKit placement, not item priority or semantic order. Text scaling changes
+   native fitting input rather than lowering font size to make things fit. If an
+   admitted bar becomes invalid after an environment change, report an explicit
+   configuration failure; an old projection must not be represented as valid in
+   the new environment. This deliberately favors explicit failure over an
+   unapproved adaptation/overflow policy.
+6. **Ownership and implementation proof gate.** Natively would add complete-bar
+   capacity validation beyond the approved per-control fitting contract; UIKit
+   would retain horizontal layout and interaction. This is additional admission
+   responsibility, not a transfer of structural layout. A faithful, public,
+   pre-publication validation method must first be established in the real hosting
+   hierarchy. The package/app discrepancy shows that a detached toy bar is not
+   an adequate oracle. Window-level hit testing, content containment and
+   environment-change failure handling before invalid publication remain proof
+   obligations. Do not introduce a hidden visible trial, new navigation rollback
+   machinery or post-publication fallback to satisfy this proposal. If public
+   facilities cannot meet that proof gate, return to owner review rather than
+   silently implementing an allocator.
+
+**Why existing fitting is insufficient:** the public per-control methods answer
+what size a configured control wants; they do not promise that the complete
+native bar will keep all those controls attached. Both independent UIKit and
+Natively controls fail narrow compositions. The previous wrapper cap trades
+content for bounds and therefore is not a general solution.
+
+**Owner decision required:** approve or reject the strict cannot-fit policy and
+additional complete-bar admission responsibility above, including failure after
+resizing/scaling. Approval would authorize the narrow public admission-method
+proof before production implementation, not imply that method already works.
+Alternatively retain today's icon-only admission while investigating another
+public native solution. A policy in which Natively assigns combined widths is a
+separate layout-ownership proposal, not approved by this section.
+
+No new production abstraction, ABI, navigation, inheritance, scrolling or public
+surface change has been implemented. Full seven-constructor hosting and its
+integration acceptance remain outstanding. Phase 15 remains open.
+
+
+### Focused overflow integration checkpoint — 2026-10-25
+
+The owner directed UIKit-owned overflow rather than machinery requiring all
+buttons to remain simultaneously visible. The strict capacity-admission proposal
+above is superseded, not approved. [Focused integration evidence](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/overflow-integration.md)
+shows that an explicit fixed `UIBarButtonItemGroup.menuRepresentation` exposes
+the custom action with current label, disabled/enabled state and callback on
+iOS 26.4 and 27.0. Custom-view/item metadata alone did not suffice in the tested
+26.4 case; no general platform impossibility is inferred.
+
+Minimum hosting-contract adjustment: UIKit selects visible versus overflow
+actions. Natively supplies the group's semantic menu action through existing
+configuration and event paths, refreshing its label/image, enabled state and
+current callback. Do not add combined-width allocation or capacity-admission
+machinery solely to keep actions visible. A native menu entry uses UIKit menu
+presentation; custom button backgrounds, multi-part label formatting and internal
+layout do not carry into it. Equivalent long-press/focus behavior and the full
+leading/grouping/constructor matrix remain implementation acceptance work, not
+results of this narrow probe. Existing leading/back precedence is unchanged.
+
+**Owner approval — 2026-10-25.** The owner approves this adjustment for both
+`AppBar.leading` and `AppBar.actions`: UIKit owns toolbar visibility and overflow;
+Natively supplies explicit `UIBarButtonItemGroup.menuRepresentation` using the
+existing configuration and event paths. The strict aggregate capacity-admission
+proposal is rejected. There is no combined-width allocator or requirement that
+every control remain simultaneously visible. The earlier fitting observations
+remain evidence, not production width limits.
+
+Refresh the representation with the current semantic label, image, enabled state
+and callback. Visible-control activation and menu activation are alternative
+routes to the same current `onPressed` event, never two deliveries for one
+activation. Menu presentation is native: it does not preserve custom backgrounds,
+composed visual label layout, hover, focus, pressed-state feedback or long-press
+gestures. Those interactions remain available on a visible configured control;
+the overflow entry represents its primary action only. Do not claim full visual
+or interaction equivalence between a control and its menu representation.
+
+This approval authorizes the existing shared two-mode hosting implementation and
+acceptance work, not a completed surface. Automatic leading/navigation behavior,
+native structural ownership, scrolling and the mutation ABI remain unchanged.
+
+### Implementation checkpoint — shared hosted buttons, 2026-10-25
+
+The approved two-mode path is implemented for both slots through the existing
+button configuration/factory, projection and event machinery. Button, TextButton,
+TextButton.icon and all four IconButton constructors form the current validation
+set. Existing mounted rich text, image-plus-label and component-wrapper projection
+is reused; arbitrary toolbar widgets and missing button families remain outside
+scope. A default system-representable IconButton keeps the system-item path.
+Configured content/style/events select a native control. IOSBarItemStyle remains
+system-item-only; combining it with control-only requirements fails explicitly.
+
+Hosting capability v1 is an optional native export, carried separately from the
+unchanged measurement wire record. Absent or unknown capability rejects expanded
+hosting before mutation. The historical AppBarIconButton item type is reused;
+items receive no Dart frame or structural label children. UIKit customView and
+Android actionView/leading Toolbar child use existing native controls. Both hosts
+validate complete configuration before mutation, retain compatible item/control
+identity and route current callbacks. iOS custom controls have no bar-item target,
+so visible control and native menu activation cannot both deliver one press.
+Disabled controls expose disabled accessibility state as well as rejecting input.
+
+UIKit groups receive explicit semantic menu representations whenever custom
+controls participate. Labels/images, enabled/selected state and primary action
+refresh with configuration/events; existing iOS grouping partitions still apply.
+The representation does not carry long press, hover, focus, pressed transitions,
+background or composed visual layout into the menu. Visible controls retain the
+existing supported native interactions. Explicit leading remains a separate slot,
+runs only its own callback, and restores implied navigation when removed.
+
+Verification and remaining limits are recorded in the
+[implementation evidence](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/implementation.md).
+This is experimental hosting, not arbitrary content admission, identical Flutter
+rendering, exhaustive text-scale/ink-containment proof or Phase 15 completion.
+
+### Reopened acceptance — mixed item appearance, 2026-10-25
+
+The owner reopened visual/behavioral acceptance. The earlier constructor matrix
+establishes functional hosting only. [Focused reacceptance evidence](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/reacceptance.md)
+confirms that putting a prominent system item in a multi-item UIKit group can
+remove its fill. The corrected projection gives prominent and explicitly
+nonsharing items singleton groups, preserving the requested native representation.
+Removing the last custom control clears semantic menu groups before restoring
+ordinary item projection. No capacity allocation, drawing, ABI or ownership
+change is involved. Both full iOS suites and mixed real-input flows pass.
+
+The default TextButton.icon still uses the standalone-style blue control and is
+not visually accepted as the requested image-and-text toolbar default. A plain
+title/image UIBarButtonItem omits visible text in the tested context, so it is
+not a faithful replacement. A SwiftUI explicit Image+Text toolbar label retains
+both; the image-only Button(title:systemImage:) result is not that reference.
+Native configured glass controls demonstrate another appearance but not an exact
+match to that default. Do not replace visible text with accessibility-only text,
+flatten explicit variants, or hard-code a screenshot's colors.
+
+The crowded Android ALWAYS-policy check also fails usable hit-region acceptance:
+leading/action controls overlap and an action-center tap activates leading.
+This is an open mapping/policy defect, not an inherent Android limitation. No
+new overflow policy or aggregate capacity machinery is approved by this note.
+
+### Accepted amendment — shared iOS button configuration
+
+**Status: Accepted by owner, 2026-10-25: shared types, compatibility aliases and explicit-platform precedence.**
+This amendment changes the public platform-style surface and its cross-family
+mapping. It does not approve the IconButton/TextButton inheritance refactor.
+
+Reuse the existing configuration, fitting, native factory, state-color and event
+paths. Rename/generalize the configuration types rather than copying an icon
+style class for each constructor:
+
+- Shared `IOSButtonConfiguration` is the context configuration base;
+  `IOSButtonStyle` is the configured-control branch, with the existing
+  IOSIconButtonStyle fields and value equality. `IOSButtonAppearance` retains
+  the existing native factories. No speculative extra styling properties.
+- Button, TextButton and TextButton.icon gain optional `ios` using this contract;
+  IconButton keeps its current `ios` parameter with the generalized type.
+  Deprecated typedef aliases preserve current IOSIconButtonStyle,
+  IOSIconButtonAppearance and IOSIconButtonConfiguration callers. Verify const
+  constructor/type compatibility in tests before publishing the aliases.
+- `IOSBarItemStyle.shared/standalone/prominent(fill:)` remains the system-item
+  branch. It is admitted only when the requested content/style is representable
+  by that item. A text/image configuration which would lose visible text must
+  fail with a configured-control alternative, not silently discard content.
+- All seven existing constructors are today's verification set, not a whitelist.
+  Future compatible configurations use the same shared machinery. No missing
+  button family or arbitrary toolbar widget is introduced.
+
+Approved API direction:
+
+```dart
+TextButton.icon(
+  onPressed: add,
+  ios: const IOSButtonStyle(
+    appearance: IOSButtonAppearance.prominentGlass,
+    foregroundColor: Color(0xFFFFFFFF),
+    backgroundColor: Color(0xFF00AF5A),
+  ),
+  icon: const Icon.adaptive(material: Icons.add, sfSymbol: SFSymbols.plus),
+  label: const Text('Add'),
+)
+
+IconButton(
+  onPressed: add,
+  ios: const IOSBarItemStyle.prominent(fill: Color(0xFF00AF5A)),
+  icon: const Icon.adaptive(material: Icons.add, sfSymbol: SFSymbols.plus),
+)
+```
+
+#### Approved precedence and compatibility
+
+Keep the accepted separation rather than silently changing existing callers:
+
+1. Android continues its existing constructor/theme/local ButtonStyle resolution;
+   valid iOS configuration is a foreign-platform no-op, with context validation.
+2. On iOS without explicit `ios`, retain constructor variant, supported shared
+   ButtonStyle/theme and content configuration. An otherwise unstyled hosted
+   text/image button must select an appropriate native toolbar-context default;
+   standalone defaults are not automatically the hosting default. Measurement
+   and construction must use the same context/configuration.
+3. On iOS with `IOSButtonStyle`, preserve the existing explicit-platform branch:
+   shared ButtonStyle and its theme do not also style the control. Null fields
+   retain constructor/native defaults and applicable content values; they do not
+   re-enable a shared style which this branch intentionally isolates. Document
+   this explicitly; an empty iOS style is still a platform-style request.
+4. Supplied iOS symbolSize/symbolWeight override Icon.size/fontWeight.
+   Supplied iOS foregroundColor overrides common foreground/content color and
+   Icon.color for a configured control. Without it, explicit Icon.color remains
+   the image color and admitted text/run color remains text content. Native state
+   transformations and explicit state overrides keep their existing precedence.
+   Do not erase rich-label styling silently: contradictory explicit per-run and
+   whole-control color requests must be rejected if the factory cannot preserve
+   the documented result. This conflict requires focused tests.
+5. System prominent `fill` means the system item's fill tint, with system-chosen
+   contrast. The existing glyph-color rejection stays specific to that branch.
+   It is not a restriction on every UIKit configured control.
+
+#### Native mapping and proof limits
+
+Extend the shared UIButton.Configuration construction to configured text/image
+and generic buttons where selected, rather than adding an AppBar-specific button
+renderer. Preserve their variant, title runs, layout, sizing, events and retained
+control identity. Explicit appearance requests choose the corresponding public
+factory in either slot; no toolbar flattening may overwrite those requests.
+Independent plain-UIKit references on iOS 26.4 and 27.0 establish the hosted
+image-and-text default: a `.plain()` configuration with adaptive toolbar
+foreground, without a second glass capsule. The host uses dynamic UIColor.label
+for that otherwise unstyled configuration. UIKit retains native state feedback;
+this does not replace explicit foreground or state-color requests.
+
+On iOS 27.0 a configured prominentGlass UIButton can show green background,
+white title and white symbol. Base foreground plus imageColorTransformer alone
+did not establish that; the verified symbol-color path used public
+[UIImage.withTintColor(_:renderingMode:)](https://developer.apple.com/documentation/uikit/uiimage/withtintcolor(_:renderingmode:))
+with `.alwaysOriginal`. This is a live native image configuration, not custom
+glass drawing. Focused native tests and real-input selections now verify explicit
+foreground/background, state updates and clearing on iOS 26.4 and 27.0, with
+representative leading/actions usage. This is not exhaustive per-factory or
+large-text ink containment acceptance. Symbol identity, weight and point-size
+semantics are unchanged.
+
+Do not promise independent literal background colors for every factory: the
+tested glass factory did not display the requested green baseBackgroundColor.
+Unless an existing public native mapping is verified, reject explicit
+appearance/background combinations which cannot honor the requested result.
+Do not silently change glass to prominentGlass or paint a substitute background.
+Likewise, explicit image/run colors with an incompatible factory are an actionable
+unsupported combination, not values to drop. System-item-only requests cannot
+carry configured-control background/insets/shape styling.
+
+UIKit continues visibility/placement and native overflow. Semantic menu entries
+keep their already approved appearance/interaction difference; configured-control
+colors and composed label layout do not carry into a native menu entry.
+Refreshing an already open menu's metadata/removal is not yet verified; existing
+current callback routing does not itself prove live visual refresh.
+
+#### Approval and implementation acceptance
+
+The owner approved these shared types, compatibility aliases and precedence on
+2026-10-25. Content measurement ABI v11 (mapping 9) admits the existing control-size,
+appearance and corner fields for family 1 as well as family 2; record shape is
+unchanged. Older hosts reject the expanded request explicitly. This extends the
+approved shared configuration/factory/fitting boundary, without moving layout
+ownership. Whole-control foreground overrides explicit image and text/run colors;
+omit it to retain independent image and label colors.
+
+Independent plain-UIKit references on iOS 26.4 and 27.0 verify `.plain()` hosted
+image/title controls in light/dark appearance. A nil base foreground inherited
+the resting toolbar color but reverted to the standalone blue accent when
+highlighted. The unstyled plain hosted configuration therefore supplies dynamic
+UIColor.label in every state, leaving UIKit to apply its normal feedback. Native
+normal/highlighted/released tests and real held presses verify the correction on
+both runtimes, including explicit override and clearing. Standalone defaults and
+explicit factories/colors/state requests remain intact.
+
+The owner approved Android native Toolbar IF_ROOM on 2026-10-25, superseding
+the earlier ALWAYS/no-overflow policy for actions. The menu presenter owns
+capacity and overflow; Natively does not allocate combined widths or implement
+a menu system. Configured actions receive finite fitted dimensions. Natural-size
+leading uses WRAP_CONTENT so Toolbar can constrain it beside its measured menu;
+explicit sizes retain their finite fitting contract. Navigation behavior is
+unchanged. Native overflow retains semantic labels, enabled state and current
+primary callbacks, not custom backgrounds/composed visuals or long-press/hover
+interactions. A real-input 320 dp Fold selection passes in LTR/RTL: distinct
+callbacks, disabled entry, current callback replacement, no leading/action overlap
+and no wrong-target activation.
+
+Executed shared-style, press-state and Android results are recorded in the
+[focused follow-up](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/shared-styling-followup.md).
+Already-open menu metadata refresh/removal, comprehensive narrow/large-text ink
+coverage and owner visual acceptance remain open.
+No aggregate allocator, custom glass, font shrinking, new navigation coordination,
+scrolling change or inheritance refactor is authorized. Phase 15 stays open.
+
+### Owner approval — prominent configured toolbar buttons (2026-10-25)
+
+The owner approves `IOSBarItemStyle.prominent(fill:)` on text and image-and-text
+buttons in both AppBar.leading and AppBar.actions. Compatible icon-only requests
+retain the system prominent bar item. Text-bearing requests use the existing
+configured-button path and UIKit's prominentGlass factory; an explicit fill maps
+to its native background, while an omitted fill keeps the native default (unless
+an existing explicit background is supplied). The bar-item request selects the
+appearance and its explicit fill overrides a shared background request. Existing
+configured-button foreground precedence remains intact; the system prominent
+item's glyph contrast restriction does not apply to configured controls.
+
+The numeric iOS 26 availability gate applies before transport. Android ignores the
+iOS presentation request. UIKit retains placement, interaction and overflow, with
+the already accepted semantic-menu appearance difference. This extends the
+existing configuration/fitting/event contract without new ABI, capacity admission,
+interaction state or ownership. Identity and callbacks must survive plain/prominent
+updates. Other system-only bar-item configurations are not newly admitted on text
+buttons by this approval.
+
+Android overflow represents only a primary activation. Its enabled state must be
+`control enabled && current onPressed registered`, independently of a visible
+control's long-press-only enabled state. Callback-only changes must refresh this
+menu state without rebuilding the control. The existing validated event registry
+is authoritative; no separate callback state is introduced.
+
+Executed outcomes and limitations are retained in the
+[two-button follow-up](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/two-button-followup.md).
+Both native runtimes and scoped Dart/Android suites pass. Focused real-input
+repeats pass; one earlier iOS 26.4 extra activation remains unexplained and is
+not erased by those repeats. Owner visual acceptance and Phase 15 remain open.
+
+#### Correction — configured prominence owns one background (2026-10-25)
+
+The owner rejected the extra capsule around a prominent configured text button.
+`sharesBackground = false` isolates an item but does not hide its own bar glass.
+For configured prominentGlass/prominentClearGlass controls, set the existing
+UIBarButtonItem's `hidesSharedBackground` to true; the UIButton supplies the native
+prominent background. Keep that item in a singleton group because UIKit ignores
+this property in multi-item groups. Clearing prominence restores the ordinary
+bar background, without replacing the item or control. System prominent items
+keep their own UIKit background unchanged.
+
+This corrects the approved native representation, with no API, ABI, ownership,
+capacity or rendering-path change. Apple's
+[hidesSharedBackground contract](https://developer.apple.com/documentation/uikit/uibarbuttonitem/hidessharedbackground)
+provides the native suppression; no glass is drawn or imitated by Natively.
+The earlier settled captures are retained as pre-correction evidence, not visual
+acceptance of the nested capsule.
+
+#### Correction — native toolbar prominence and interaction (2026-10-25)
+
+The owner requested native toolbar appearance and interaction after rejecting the
+standalone prominent control treatment. Focused independent UIKit probes on
+iOS 26.4 and 27.0 establish the public mapping: a content-only configured UIButton
+custom view inside a UIBarButtonItem with `.style = .prominent`; the item's tint
+receives the requested fill. UIKit supplies the toolbar background and its native
+press deformation/neighbor interaction. This supersedes the preceding correction
+for text-bearing `IOSBarItemStyle.prominent` requests only.
+
+The configured content retains label composition, explicit foreground/symbol
+colors, fonts, sizing, identity and event routing. With no explicit foreground,
+use the prominent toolbar's observed white contrast treatment for both label and
+template image; plain hosted actions retain adaptive `.label`. Leaving a plain
+custom button's foreground unset reintroduces its standalone blue accent. Clearing
+the bar request restores the ordinary hosted presentation without replacement.
+
+An explicit `IOSButtonStyle` glass/prominentGlass appearance remains a configured
+control request: its native button factory owns that requested appearance, with
+the bar background suppressed as previously verified. Do not silently rewrite
+that explicit request. System icon-only prominent items remain unchanged.
+
+This reuses the existing bar prominence property, configuration, fitting and event
+paths. There is no public API, wire version, layout ownership, custom rendering,
+interaction state or overflow change. UIKit remains the owner of toolbar placement,
+background, native interaction and overflow. Verification and visual limitations
+are recorded in the [toolbar-context follow-up evidence](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/toolbar-context-followup.md). Phase 15 remains open.
+
+#### Owner approval — hosted IconButton constructor precedence (2026-10-26)
+
+The owner approves every existing IconButton constructor (ordinary, filled,
+filledTonal and outlined) in both AppBar slots with shared, standalone and
+prominent IOSBarItemStyle requests. The constructor supplies the default;
+an explicit iOS appearance overrides that default on iOS only. Android retains
+its constructor profile and Android styling. These constructors are today's
+validation inventory, not a permanent hosting whitelist.
+
+An otherwise compatible icon uses the existing system bar item when an explicit
+bar appearance replaces its constructor default. A button requiring configured
+content or interactions retains the existing configured control: bar appearance
+uses content-only plain configuration, with UIKit's bar item owning prominence
+and fill. Explicit configured foreground and content remain effective; the
+system prominent item's contrast restriction applies only to that representation.
+Direct IOSButtonStyle remains an explicit configured-button request. Native
+placement, overflow menu semantics, availability and navigation are unchanged.
+No aggregate capacity allocation, ABI change or new interaction mechanism is
+approved or required. Verification is recorded separately; this approval does
+not complete AppBar visual acceptance or Phase 15.
+
+
+Implementation checkpoint — 2026-10-26: the approved constructor precedence is
+implemented using existing system/configured representations on both AppBar slots.
+All four IconButton constructors are covered by Dart matrix and native input tests;
+iOS 26.4/27.0 full native suites pass (158 tests, one skip each), as do the Fold
+unit/input selections. Transaction-derived bar invalidation retains group/menu
+identity during unrelated row batches without new persistent state. The deep
+status-bar return blank interval remains reproduced even without toolbar replay,
+and with system-only bars; this checkpoint changes no scrolling admission or
+ownership. See [follow-up evidence and remaining limits](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/icon-variants-scroll-return-followup.md).

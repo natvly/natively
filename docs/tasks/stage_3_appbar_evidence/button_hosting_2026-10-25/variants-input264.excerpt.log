@@ -1,0 +1,15 @@
+# Excerpt: test results, relevant assertions and HOSTED observations only; build chatter omitted.
+HOSTED_BUTTON variant=0 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.000000000000004, 69.66666666666667, 60.33333333333334, 28.666666666666657)/(294.0, 69.66666666666667, 69.0, 28.666666666666657)
+HOSTED_BUTTON variant=1 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.000000000000004, 69.66666666666667, 60.33333333333334, 28.666666666666657)/(294.0, 69.66666666666667, 69.0, 28.666666666666657)
+HOSTED_BUTTON variant=2 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.00000000000001, 66.66666666666667, 92.66666666666667, 34.66666666666666)/(261.6666666666667, 66.66666666666667, 101.33333333333331, 34.66666666666666)
+HOSTED_BUTTON variant=3 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.0, 66.0, 36.0, 36.0)/(324.6666666666667, 66.0, 38.333333333333314, 36.0)
+HOSTED_BUTTON variant=4 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.0, 66.66666666666667, 36.0, 34.66666666666666)/(327.0, 66.66666666666667, 36.0, 34.66666666666666)
+HOSTED_BUTTON variant=5 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.0, 66.66666666666667, 36.0, 34.66666666666666)/(327.0, 66.66666666666667, 36.0, 34.66666666666666)
+HOSTED_BUTTON variant=6 leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=(24.0, 66.66666666666667, 36.0, 34.66666666666666)/(327.0, 66.66666666666667, 36.0, 34.66666666666666)
+HOSTED_BUTTON automatic-leading=pass no-leading=pass custom-does-not-pop=pass
+Test Case '-[ControlTests.ControlTests testNativelyHostedButtons]' passed (224.778 seconds).
+Test Case '-[ControlTests.ControlTests testNativelyMixedToolbarForeground]' passed (27.819 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 252.597 (252.601) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 252.597 (252.602) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 252.597 (252.603) seconds
+** TEST SUCCEEDED **

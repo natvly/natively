@@ -1,0 +1,19 @@
+# Excerpt: test outcomes and relevant menu/accessibility observations; build noise and object addresses omitted.
+Test Case '-[ControlTests.ControlTests testHostedOverflowIntegration]' started.
+OVERFLOW_INITIAL Attributes: Application, <address>, pid: 3657, label: 'Control'
+                Button, <address>, {{200.0, 114.0}, {36.0, 36.0}}, identifier: 'OverflowBarButtonItem', label: 'More'
+            StaticText, <address>, {{10.0, 500.0}, {380.0, 50.0}}, identifier: 'Probe callbacks', label: 'Callbacks: 0/0/0'
+OVERFLOW_MENU Attributes: Application, <address>, pid: 3657, label: 'Control'
+                Button, <address>, {{200.0, 114.0}, {36.0, 36.0}}, identifier: 'OverflowBarButtonItem', label: 'More'
+            StaticText, <address>, {{10.0, 500.0}, {380.0, 50.0}}, identifier: 'Probe callbacks', label: 'Callbacks: 0/0/0'
+                    Button, <address>, {{8.0, 115.3}, {250.0, 42.0}}, label: 'Share'
+OVERFLOW_DISABLED Attributes: Application, <address>, pid: 3657, label: 'Control'
+                Button, <address>, {{200.0, 114.0}, {36.0, 36.0}}, identifier: 'OverflowBarButtonItem', label: 'More'
+            StaticText, <address>, {{10.0, 500.0}, {380.0, 50.0}}, identifier: 'Probe callbacks', label: 'Callbacks: 0/1/0'
+                    Button, <address>, {{8.0, 115.0}, {250.0, 42.0}}, label: 'Current Share', Disabled
+OVERFLOW_RESULT label=pass disabled=pass currentCallback=pass
+Test Case '-[ControlTests.ControlTests testHostedOverflowIntegration]' passed (18.974 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.974 (18.975) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.974 (18.976) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.974 (18.977) seconds
+** TEST SUCCEEDED **

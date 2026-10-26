@@ -5914,7 +5914,7 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard types[id] != "AppBar", (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton"].contains(types[id] ?? "")) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
+                guard types[id] != "AppBar", (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -5928,7 +5928,7 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard types[id] != "AppBar", (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton"].contains(types[id] ?? "")) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
+                guard types[id] != "AppBar", (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -6092,7 +6092,7 @@ public final class NativelyIosHost: NSObject {
         var preparedDeletedCreations: [Int: UIButton] = [:]
         var preparedItems: [UInt64: NativelyMeasurementHost.ButtonConfiguration] = [:]
         defer {
-            for (id, prepared) in preparedButtons where nativeView(id) !== prepared.0 {
+            for (id, prepared) in preparedButtons where eventView(id) !== prepared.0 {
                 prepared.0.configurationUpdateHandler = nil
             }
             for button in preparedDeletedCreations.values {
@@ -6104,7 +6104,16 @@ public final class NativelyIosHost: NSObject {
                 guard let properties = shadowButtonProperties[id] else { return .invalidPropertyType }
                 if types[id] == "AppBar" { continue }
                 if types[id] == "AppBarIconButton" {
-                    preparedItems[id] = try NativelyMeasurementHost.barItemConfiguration(properties)
+                    if properties["buttonHostedControl"] == .intValue(1) {
+                        let input = try NativelyMeasurementHost.hostedButtonConfiguration(properties)
+                        let button = NativelyMeasurementHost.makeConfiguredButton(input)
+                        if case .boolValue(let enabled)? = properties["enabled"] { button.isEnabled = enabled }
+                        NativelyMeasurementHost.configureButton(button, input: input)
+                        preparedButtons[id] = (button, input)
+                        preparedItems[id] = input
+                    } else {
+                        preparedItems[id] = try NativelyMeasurementHost.barItemConfiguration(properties)
+                    }
                     continue
                 }
                 let input = try NativelyMeasurementHost.buttonConfiguration(properties)
@@ -6116,7 +6125,9 @@ public final class NativelyIosHost: NSObject {
             for (creation, properties) in deletedButtonCreations {
                 if deletedButtonTypes[creation] == "AppBar" { continue }
                 if deletedButtonTypes[creation] == "AppBarIconButton" {
-                    _ = try NativelyMeasurementHost.barItemConfiguration(properties)
+                    if properties["buttonHostedControl"] == .intValue(1) {
+                        _ = try NativelyMeasurementHost.hostedButtonConfiguration(properties)
+                    } else { _ = try NativelyMeasurementHost.barItemConfiguration(properties) }
                     continue
                 }
                 let input = try NativelyMeasurementHost.buttonConfiguration(properties)
@@ -6126,6 +6137,22 @@ public final class NativelyIosHost: NSObject {
                 preparedDeletedCreations[creation] = button
             }
         } catch { return .invalidPropertyType }
+
+        // Derive projection work from this transaction, before the live tree
+        // changes. Lazy-row batches must not replace UIKit's toolbar groups or
+        // overflow menus. Event-only changes still refresh menu availability.
+        let changedEventNodes = Set(shadowEvents.symmetricDifference(registeredEvents).map(\.nodeId))
+        let changedAppBars = Set(nodes.filter { id in
+            guard types[id] == "AppBar" else { return false }
+            let members = children[id] ?? []
+            return nativeAppBar(id) == nil ||
+                configuredButtonProperties[id] != shadowButtonProperties[id] ||
+                childrenMap[id] != children[id] ||
+                members.contains { child in
+                    configuredButtonProperties[child] != shadowButtonProperties[child] ||
+                        changedEventNodes.contains(child)
+                }
+        })
         #else
         if !changedButtons.isEmpty { return .unsupportedViewType }
         #endif
@@ -6480,14 +6507,40 @@ public final class NativelyIosHost: NSObject {
         #if canImport(UIKit)
         for (id, input) in preparedItems {
             guard let item = nativeItem(id) else { return .invalidPropertyType }
+            if let prepared = preparedButtons[id] {
+                let replacing = !(item.customView is NativelyConfiguredButton)
+                let button = (item.customView as? NativelyConfiguredButton) ?? prepared.0
+                if replacing {
+                    rebindHostedEvents(id) { item.customView = button }
+                }
+                (button as? NativelyConfiguredButton)?.hostedBounds = shadowButtonProperties[id]
+                button.invalidateIntrinsicContentSize()
+                button.frame.size = button.intrinsicContentSize
+                item.target = nil
+                item.action = nil
+                item.title = input.title
+            } else if item.customView != nil {
+                rebindHostedEvents(id) { item.customView = nil }
+            }
             if item.image != input.iconImage { item.image = input.iconImage }
-            if item.tintColor != input.iconColor { item.tintColor = input.iconColor }
+            let itemTint: UIColor?
+            if preparedButtons[id] != nil,
+               shadowButtonProperties[id]?["buttonIOSBarProminent"] == .boolValue(true) {
+                if case .colorValue(let fill)? = shadowButtonProperties[id]?["buttonBackground"] {
+                    itemTint = NativelyTextStyleResolver.resolveColor(fill)
+                } else { itemTint = nil }
+            } else { itemTint = input.iconColor }
+            if item.tintColor != itemTint { item.tintColor = itemTint }
             if case .boolValue(let enabled)? = shadowButtonProperties[id]?["enabled"], item.isEnabled != enabled {
                 item.isEnabled = enabled
             }
             if item.isSelected != input.selected { item.isSelected = input.selected }
             if item.accessibilityLabel != input.semanticsLabel { item.accessibilityLabel = input.semanticsLabel }
             if #available(iOS 26.0, *) {
+                // Explicit button factories draw their own glass. Semantic bar
+                // prominence instead keeps the bar's background and interaction.
+                let hidesBackground = preparedButtons[id] != nil && [10, 12].contains(input.iosAppearance)
+                if item.hidesSharedBackground != hidesBackground { item.hidesSharedBackground = hidesBackground }
                 let shares: Bool
                 if case .boolValue(let value)? = shadowButtonProperties[id]?["buttonIOSBarSharesBackground"] {
                     shares = value
@@ -6499,9 +6552,8 @@ public final class NativelyIosHost: NSObject {
                 } else { style = .plain }
                 if item.style != style { item.style = style }
             }
-            configuredButtonProperties[id] = shadowButtonProperties[id]
         }
-        for id in nodes where types[id] == "AppBar" {
+        for id in changedAppBars {
             guard let item = nativeAppBar(id) else { return .invalidPropertyType }
             let titleSize: Int64
             if case .intValue(let value)? = shadowButtonProperties[id]?["appBarTitleSize"] {
@@ -6518,29 +6570,81 @@ public final class NativelyIosHost: NSObject {
             let imply = shadowButtonProperties[id]?["appBarAutomaticallyImplyLeading"] != .boolValue(false)
             item.setHidesBackButton(!imply, animated: false)
             let actions = (childrenMap[id] ?? []).filter { $0 != leadingItems[id] }.compactMap(nativeItem)
-            var projection: [UIBarButtonItem?] = []
-            if let groups = preparedGroups[id] {
+            if #available(iOS 16.0, *), actions.contains(where: { $0.customView != nil }) || leading?.customView != nil {
+                func menuAction(_ action: UIBarButtonItem) -> UIAction {
+                    let actionId = platformNodes.first { entry in
+                        if case .item(let candidate) = entry.value { return candidate === action }
+                        return false
+                    }!.key
+                    return UIAction(title: action.accessibilityLabel ?? action.title ?? "",
+                        image: action.image, attributes: action.isEnabled && registeredEvents.contains(EventKey(nodeId: actionId, eventType: "onPressed")) ? [] : .disabled,
+                        state: action.isSelected ? .on : .off) { [weak self, weak action] _ in
+                            guard action?.isEnabled == true else { return }
+                            self?.dispatch(nodeId: actionId, eventType: "onPressed")
+                        }
+                }
+                func group(_ members: [UIBarButtonItem]) -> UIBarButtonItemGroup {
+                    let result = UIBarButtonItemGroup(barButtonItems: members, representativeItem: nil)
+                    result.menuRepresentation = members.count == 1 ? menuAction(members[0]) :
+                        UIMenu(options: .displayInline, children: members.map(menuAction))
+                    return result
+                }
+                item.leadingItemGroups = leading.map { [group([$0])] } ?? []
+                let lengths = preparedGroups[id] ?? (actions.isEmpty ? [] : [actions.count])
+                var groups: [UIBarButtonItemGroup] = []
                 var offset = 0
-                for (index, length) in groups.enumerated() {
-                    if index > 0 { projection.append(nil) }
-                    projection.append(contentsOf: actions[offset..<(offset + length)].map { Optional($0) })
+                for length in lengths {
+                    var shared: [UIBarButtonItem] = []
+                    for action in actions[offset..<(offset + length)] {
+                        // A multi-item UIKit group overrides per-item background
+                        // isolation, including prominent style. Preserve those
+                        // requests when groups are needed for custom controls.
+                        let isolated: Bool
+                        if #available(iOS 26.0, *) {
+                            isolated = !action.sharesBackground || action.style == .prominent || action.hidesSharedBackground
+                        } else { isolated = false }
+                        if isolated {
+                            if !shared.isEmpty { groups.append(group(shared)); shared.removeAll() }
+                            groups.append(group([action]))
+                        } else { shared.append(action) }
+                    }
+                    if !shared.isEmpty { groups.append(group(shared)) }
                     offset += length
                 }
-            } else { projection = actions.map { Optional($0) } }
-            projection.reverse()
-            let prior = item.rightBarButtonItems ?? []
-            let sameGroups = configuredButtonProperties[id]?["appBarIOSActionGroups"] == shadowButtonProperties[id]?["appBarIOSActionGroups"]
-            let unchanged = sameGroups && prior.count == projection.count && zip(prior, projection).allSatisfy {
-                $0.1 == nil || $0.0 === $0.1
-            }
-            if !unchanged {
-                let desired = projection.map { action -> UIBarButtonItem in
-                    if let action { return action }
-                    // Phase A already established iOS 26 for separators.
-                    if #available(iOS 26.0, *) { return UIBarButtonItem.fixedSpace() }
-                    preconditionFailure("Validated AppBar separator requires iOS 26")
+                item.trailingItemGroups = groups
+            } else {
+                // Clear custom-control overflow representations before restoring
+                // ordinary items; identity equality alone cannot detect this change.
+                if #available(iOS 16.0, *) {
+                    if item.leadingItemGroups.contains(where: { $0.menuRepresentation != nil }) {
+                        item.leadingItemGroups = []
+                        item.setLeftBarButtonItems(leading.map { [$0] }, animated: false)
+                    }
+                    if item.trailingItemGroups.contains(where: { $0.menuRepresentation != nil }) {
+                        item.trailingItemGroups = []
+                    }
                 }
-                item.setRightBarButtonItems(desired, animated: false)
+                var projection: [UIBarButtonItem?] = []
+                if let groups = preparedGroups[id] {
+                    var offset = 0
+                    for (index, length) in groups.enumerated() {
+                        if index > 0 { projection.append(nil) }
+                        projection.append(contentsOf: actions[offset..<(offset + length)].map { Optional($0) })
+                        offset += length
+                    }
+                } else { projection = actions.map { Optional($0) } }
+                projection.reverse()
+                let prior = item.rightBarButtonItems ?? []
+                let sameGroups = configuredButtonProperties[id]?["appBarIOSActionGroups"] == shadowButtonProperties[id]?["appBarIOSActionGroups"]
+                if !(sameGroups && prior.count == projection.count && zip(prior, projection).allSatisfy {
+                    $0.1 == nil || $0.0 === $0.1
+                }) {
+                    item.setRightBarButtonItems(projection.map { action in
+                        if let action { return action }
+                        if #available(iOS 26.0, *) { return UIBarButtonItem.fixedSpace() }
+                        preconditionFailure("Validated AppBar separator requires iOS 26")
+                    }, animated: false)
+                }
             }
             if changedButtons.contains(id) {
                 let properties = shadowButtonProperties[id] ?? [:]
@@ -6566,7 +6670,7 @@ public final class NativelyIosHost: NSObject {
             })
         }
         for (id, prepared) in preparedButtons {
-            guard let button = nativeView(id) as? UIButton else { return .invalidPropertyType }
+            guard let button = eventView(id) as? UIButton else { return .invalidPropertyType }
             if button !== prepared.0 {
                 let previous = configuredButtonProperties[id] ?? [:]
                 let next = shadowButtonProperties[id] ?? [:]
@@ -6579,6 +6683,10 @@ public final class NativelyIosHost: NSObject {
                 )
             }
             let properties = shadowButtonProperties[id] ?? [:]
+            if nativeItem(id) != nil {
+                button.invalidateIntrinsicContentSize()
+                button.frame.size = button.intrinsicContentSize
+            }
             if case .boolValue(let allowed)? = properties["buttonCanRequestFocus"],
                let configured = button as? NativelyConfiguredButton {
                 configured.permitsFocus = allowed
@@ -6707,7 +6815,19 @@ public final class NativelyIosHost: NSObject {
                 if case .boolValue = value { return true }
                 return false
             }
-            return NativelyMeasurementHost.barItemProperties.contains(name) && NativelyMeasurementHost.validButtonProperty(name, value)
+            if name == "buttonHostedGeneric" {
+                return value == .nullValue || value == .boolValue(true)
+            }
+            if name == "buttonHostedControl" {
+                if case .nullValue = value { return true }
+                return value == .intValue(1)
+            }
+            if NativelyMeasurementHost.hostedBoundsProperties.contains(name) {
+                if case .nullValue = value { return true }
+                if case .doubleValue(let number) = value { return number.isFinite && number >= 0 }
+                return false
+            }
+            return NativelyMeasurementHost.validButtonProperty(name, value)
         }
         if viewType == "AppBar" {
             if name == "appBarTitleSize" {
@@ -8247,17 +8367,34 @@ public final class NativelyIosHost: NSObject {
 
     // MARK: - Event Registration & Teardown
 
+    private func eventView(_ id: UInt64) -> UIView? {
+        #if canImport(UIKit)
+        return nativeView(id) ?? nativeItem(id)?.customView
+        #else
+        return nativeView(id)
+        #endif
+    }
+
+    #if canImport(UIKit)
+    private func rebindHostedEvents(_ id: UInt64, change: () -> Void) {
+        let events = registeredEvents.filter { $0.nodeId == id }.map { $0.eventType }
+        for event in events { unregisterEvent(id, event) }
+        change()
+        for event in events { registerEvent(id, event) }
+    }
+    #endif
+
     private func registerEvent(_ id: UInt64, _ eventType: String) {
         let key = EventKey(nodeId: id, eventType: eventType)
         guard registeredEvents.insert(key).inserted else { return }
         #if canImport(UIKit)
-        if let item = nativeItem(id) {
+        if let item = nativeItem(id), item.customView == nil {
             item.target = self
             item.action = #selector(handleBarItemTap(_:))
             return
         }
         #endif
-        guard let view = nativeView(id) else { return }
+        guard let view = eventView(id) else { return }
 
         if eventType == "scroll", let scroll = view as? NativelyScrollView {
             scroll.onScroll = { [weak self] offset in
@@ -8325,7 +8462,7 @@ public final class NativelyIosHost: NSObject {
         let key = EventKey(nodeId: id, eventType: eventType)
         registeredEvents.remove(key)
         #if canImport(UIKit)
-        if let item = nativeItem(id) {
+        if let item = nativeItem(id), item.customView == nil {
             item.target = nil
             item.action = nil
             return
@@ -8351,14 +8488,14 @@ public final class NativelyIosHost: NSObject {
         }
 
         #if canImport(UIKit)
-        if let button = nativeView(id) as? NativelyConfiguredButton {
+        if let button = eventView(id) as? NativelyConfiguredButton {
             if !registeredEvents.contains(where: { $0.nodeId == id && ["onPressed", "onTap"].contains($0.eventType) }) {
                 button.removeTarget(self, action: #selector(handleButtonTap(_:)), for: .primaryActionTriggered)
             }
             if !registeredEvents.contains(where: { $0.nodeId == id && ["buttonPressed", "buttonHover", "buttonFocus"].contains($0.eventType) }) {
                 button.stateEvent = nil
             }
-        } else if let button = nativeView(id) as? UIButton,
+        } else if let button = eventView(id) as? UIButton,
            !registeredEvents.contains(where: { $0.nodeId == id }) {
             button.removeTarget(self, action: #selector(handleButtonTap(_:)), for: .touchUpInside)
         }
@@ -8406,6 +8543,7 @@ public final class NativelyIosHost: NSObject {
         guard recognizer.state == .began, let button = recognizer.view as? UIButton,
               button.isEnabled, let pair = platformNodes.first(where: {
                   if case .view(let view) = $0.value { return view === button }
+                  if case .item(let item) = $0.value { return item.customView === button }
                   return false
               }) else { return }
         dispatch(nodeId: pair.key, eventType: "onLongPress")
@@ -8420,6 +8558,7 @@ public final class NativelyIosHost: NSObject {
     @objc private func handleButtonTap(_ sender: UIButton) {
         guard let pair = platformNodes.first(where: {
                   if case .view(let view) = $0.value { return view === sender }
+                  if case .item(let item) = $0.value { return item.customView === sender }
                   return false
               }) else {
             return

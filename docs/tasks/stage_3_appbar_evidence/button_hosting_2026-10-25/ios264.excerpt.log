@@ -1,0 +1,11 @@
+# Excerpt: HOST_ACTUAL failure cells plus first constructor reference cells, with attachment/hit counts from adjacent assertions, and XCTest totals; addresses/build output omitted.
+HOST_ACTUAL variant=0 width=260.0 rtl=false scale=1.0 slot=leading rect=(20.000000000000004, 8.881784197001252e-16, 44.0, 44.0) AX=Edit attached=True accepted_hits=3/3
+HOST_ACTUAL variant=0 width=260.0 rtl=false scale=1.0 slot=actions rect=(140.0, 8.881784197001252e-16, 44.0, 44.0) AX=Share attached=True accepted_hits=3/3
+HOST_ACTUAL variant=2 width=260.0 rtl=false scale=1.0 slot=actions rect=(0.0, 0.0, 80.0, 44.0) AX=Share attached=False accepted_hits=0/3
+HOST_ACTUAL variant=2 width=260.0 rtl=false scale=2.0 slot=actions rect=(0.0, 0.0, 80.0, 44.0) AX=Share attached=False accepted_hits=0/3
+HOST_ACTUAL variant=2 width=260.0 rtl=true scale=1.0 slot=actions rect=(0.0, 0.0, 80.0, 44.0) AX=Share attached=False accepted_hits=0/3
+HOST_ACTUAL variant=2 width=260.0 rtl=true scale=2.0 slot=actions rect=(0.0, 0.0, 80.0, 44.0) AX=Share attached=False accepted_hits=0/3
+Executed 1 test, with 16 failures (0 unexpected) in 7.710 (7.711) seconds
+Executed 1 test, with 16 failures (0 unexpected) in 7.710 (7.711) seconds
+Executed 1 test, with 16 failures (0 unexpected) in 7.710 (7.712) seconds
+** TEST FAILED **

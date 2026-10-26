@@ -1,0 +1,7 @@
+# Excerpt: FIT_INPUT, XCTest outcomes/assertion errors and final test status only; build output omitted.
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:19: error: -[ControlTests.ControlTests testHostedFittingRealInput] : XCTAssertTrue failed
+Test Case '-[ControlTests.ControlTests testHostedFittingRealInput]' failed (6.978 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 6.978 (6.979) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 6.978 (6.979) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 6.978 (6.980) seconds
+** TEST FAILED **

@@ -26,10 +26,14 @@ class ConfiguredButtonMeasurementContext {
     required this.density,
     required this.locale,
     required this.resourceIdentity,
+    this.appBarButtonHostingVersion = 0,
     this.osMajorVersion,
     this.osMinorVersion,
     this.osPatchVersion,
   });
+
+  /// Optional AppBar native-control hosting capability; zero means absent.
+  final int appBarButtonHostingVersion;
 
   final int platform;
   final int mappingVersion;
@@ -45,7 +49,7 @@ class ConfiguredButtonMeasurementContext {
 
   void validate() {
     if ((platform != 1 && platform != 2) ||
-        (mappingVersion < 1 || mappingVersion > 8) ||
+        (mappingVersion < 1 || mappingVersion > 9) ||
         metricContextSerial <= 0 ||
         metricContextSerial > 0x7fffffffffffffff ||
         !density.isFinite ||
@@ -71,6 +75,7 @@ class ConfiguredButtonMeasurementContext {
   @override
   bool operator ==(Object other) =>
       other is ConfiguredButtonMeasurementContext &&
+      appBarButtonHostingVersion == other.appBarButtonHostingVersion &&
       platform == other.platform &&
       mappingVersion == other.mappingVersion &&
       metricContextSerial == other.metricContextSerial &&
@@ -83,6 +88,7 @@ class ConfiguredButtonMeasurementContext {
 
   @override
   int get hashCode => Object.hash(
+    appBarButtonHostingVersion,
     platform,
     mappingVersion,
     metricContextSerial,
@@ -222,16 +228,16 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
         iosCornerStyle > 6 ||
         (iosAppearance != 0 || iosCornerStyle != 0) &&
             (context.platform != 1 ||
-                context.mappingVersion < 7 ||
-                family != 2)) {
+                !(family == 2 && context.mappingVersion >= 7 ||
+                    family == 1 && context.mappingVersion >= 9))) {
       throw ArgumentError('Invalid or unsupported iOS native style.');
     }
     if (iosControlSize < 0 ||
         iosControlSize > 4 ||
         iosControlSize != 0 &&
             (context.platform != 1 ||
-                context.mappingVersion < 6 ||
-                family != 2)) {
+                !(family == 2 && context.mappingVersion >= 6 ||
+                    family == 1 && context.mappingVersion >= 9))) {
       throw ArgumentError(
         'Invalid iOS control size or unsupported measurement capability.',
       );

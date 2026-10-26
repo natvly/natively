@@ -1,0 +1,14 @@
+# Excerpt: test-case results, assertion failures and suite summaries only; build output omitted.
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' started.
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:144: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertEqual failed: ("Optional(7)") is not equal to ("Optional(1)") - A multi-item UIKit group overrides individual background-sharing requests
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:146: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertTrue failed
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:155: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertEqual failed: ("invalidPropertyType") is not equal to ("ok")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:157: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:158: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertTrue failed
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:159: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertTrue failed
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:160: error: -[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus] : XCTAssertTrue failed
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' failed (0.855 seconds).
+	 Executed 1 test, with 7 failures (0 unexpected) in 0.855 (0.859) seconds
+	 Executed 1 test, with 7 failures (0 unexpected) in 0.855 (0.876) seconds
+	 Executed 1 test, with 7 failures (0 unexpected) in 0.855 (0.878) seconds
+** TEST FAILED **

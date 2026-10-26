@@ -1,0 +1,22 @@
+--- a/native/ios/Sources/NativelyIos/NativelyIosHost.swift
++++ b/native/ios/Sources/NativelyIos/NativelyIosHost.swift
+@@ -1472,7 +1472,18 @@
+             }
+             currentLogical = currentLogicalOffset()
+             dispatchScrollCoalesced(currentLogical, deferred: true)
+-            _ = prepare(currentLogical, Double(bounds.width), Double(bounds.height), start, end)
++            let probeStart = CACurrentMediaTime()
++            let probeResult = prepare(currentLogical, Double(bounds.width), Double(bounds.height), start, end)
++            var probeRows: [CGRect] = []
++            func collect(_ view: UIView) {
++                if let label = view as? UILabel, label.text?.hasPrefix("Item ") == true {
++                    probeRows.append(label.convert(label.bounds, to: self))
++                }
++                for child in view.subviews { collect(child) }
++            }
++            for child in subviews { collect(child) }
++            let visibleRows = probeRows.filter { $0.intersects(bounds) }
++            NSLog("RETURN_PROBE t=\(probeStart) offset=\(currentLogical) start=\(start) end=\(end) result=\(probeResult) ms=\((CACurrentMediaTime()-probeStart)*1000) prepared=\(preparedScrollMin):\(preparedScrollMax) attached=\(probeRows.count) visible=\(visibleRows.count)")
+             // Replace any older queued sample after the acknowledged layout.
+             // Listener delivery stays on the existing coalesced event path.
+             currentLogical = currentLogicalOffset()

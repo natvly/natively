@@ -1476,8 +1476,9 @@ false default is unchanged. Controller-managed iOS visual/navigation acceptance
 remains pending; matching scroll geometry does not establish working back swipes.
 iOS uses
 real available Liquid Glass with older native fallbacks. Android uses installed
-MDC 1.13.0 and AppCompat Toolbar. No customView action substitute, Flutter Material
-renderer, navigation owner, native inset consumption or ABI framing change.
+MDC 1.13.0 and AppCompat Toolbar. The historical system-item-only restriction is superseded by the approved shared
+hosting amendment below. No Flutter Material renderer or new navigation owner is
+introduced.
 
 ### Review-finding re-audit — 2026-10-21
 
@@ -1517,22 +1518,20 @@ unchanged by this default-mapping correction.
 | `onPressed` (required, nullable) | A | Current native activation callback. Null disables, even with `onLongPress`. |
 | `icon` (required) | A | Mounted glyph projected into the native image. |
 | `selectedIcon`, `isSelected` | A | Native selected state and glyph; null selection is non-selectable. |
-| `iconSize`, `padding`, `alignment` | A | Native image size, content insets and alignment through ButtonStyle. Standalone only; hosted items reject them. |
-| `constraints`, `visualDensity` | A | Dart outer constraints/density as min/max size; native whole-control fitting is separate. Standalone only. |
+| `iconSize`, `padding`, `alignment` | A | Native image size, content insets and alignment through ButtonStyle; configured hosting uses the same native configuration. |
+| `constraints`, `visualDensity` | A | Dart outer constraints/density as min/max size; native whole-control fitting is separate. Hosted controls fit these bounds inside the native toolbar slot. |
 | `color`, `disabledColor` | A | Native foreground tint per state. `color` is also admitted for hosted items (bar item tint). |
-| `focusColor`, `hoverColor`, `highlightColor` | A | State-resolved native overlay effect. **Corrected 2026-10-21:** without a fallback, unlisted states resolve to the native default instead of throwing. Standalone only. |
-| `style` | A | Existing ButtonStyle/native mapping, merged over the constructor values. Standalone only. |
-| `onHover`, `onLongPress`, `focusNode`, `autofocus` (false), `statesController` | A | Existing native event/focus owner; no Dart replay of native transient state. Standalone only. |
+| `focusColor`, `hoverColor`, `highlightColor` | A | State-resolved native overlay effect. **Corrected 2026-10-21:** without a fallback, unlisted states resolve to the native default instead of throwing. Also admitted on visible configured hosted controls; overflow represents only the primary action. |
+| `style` | A | Existing ButtonStyle/native mapping, merged over the constructor values. Also admitted on visible configured hosted controls; overflow represents only the primary action. |
+| `onHover`, `onLongPress`, `focusNode`, `autofocus` (false), `statesController` | A | Existing native event/focus owner; no Dart replay of native transient state. Also admitted on visible configured hosted controls; overflow represents only the primary action. |
 | `tooltip` | A | Native accessibility/help text; the hosted bar item's accessibility label. |
-| `enableFeedback` | A | Android sound/haptic flags. iOS keeps system feedback. Standalone only. |
+| `enableFeedback` | A | Android sound/haptic flags. iOS keeps system feedback. Also admitted on visible configured hosted controls; overflow represents only the primary action. |
 | `splashRadius`, `splashColor` | N | Flutter ink-splash paint; native controls draw their own press feedback, and replacing it would require Natively-owned rendering. |
 | `mouseCursor` | N | No approved mapping to UIKit pointer interactions or Android PointerIcon for this control. |
 
-Hosted AppBar items admit `key`, `onPressed`, `icon`, `selectedIcon`, `isSelected`,
-`color` and `tooltip` on the default constructor only. Every other configured entry,
-and every non-default constructor, throws `UnsupportedError` before native
-materialisation. This is a hosting restriction on admitted entries, not a separate
-classification.
+Hosted default representable IconButtons keep the system-item mapping. Other
+admitted constructor/style/event configurations now select shared configured
+native control hosting in either slot (25 October amendment below).
 
 #### `IconButton.styleFrom` (26 entries)
 
@@ -1566,9 +1565,9 @@ is preserved as history. Current classifications:
 |---|---|---|
 | `key` | A | Keyed Element identity; the native bar is owned by the route (iOS navigationItem) or the Toolbar (Android). |
 | `title` | A | Plain `Text` only (font, colour, direction). Rich text, `textAlign`, `semanticsLabel` and multi-line titles throw. **Corrected 2026-10-21:** the same contract is enforced on compatible updates, before the widget is adopted. |
-| `actions` | A | Keyed default IconButtons as native system items. Reorder and removal: UIKit retains items; Android replaces only the affected items under the accepted ADR-0037 exception. |
+| `actions` | A | Ordered admitted Buttons, TextButtons and IconButtons, through system-item or configured-control hosting. Keyed item identity is retained; native visibility/overflow is platform-owned. |
 | `toolbarHeight` | A | Android standard: explicit height or 56 in Scaffold's slot; ADR-0042 medium/large reject explicit height. iOS: a non-null value throws, because UINavigationController owns the bar height. |
-| `leading` | A | One hosted default IconButton, including admitted component wrappers, in a separate retained slot. UIKit left item replaces system back; Toolbar navigationIcon uses the explicit callback. Arbitrary widgets are not admitted. ADR-0041. |
+| `leading` | A | One admitted button, including component wrappers, in a separate retained slot. Explicit leading replaces implied back/up and runs only its own callback. Arbitrary widgets remain unadmitted. ADR-0041 and the shared hosting amendment. |
 | `automaticallyImplyLeading` | A | Defaults true; native page-back inference in the nearest stack. False hides the native back item. Drawer and fullscreen-dialog CloseButton implication remain deferred to their scaffold/route scopes. UIKit custom/hidden back disables the tested edge/content swipes; no compensation. |
 | `leadingWidth` | N | Non-null throws; UIKit and Toolbar own leading geometry. |
 | `automaticallyImplyActions` | N | It infers an end-drawer button; `Scaffold.endDrawer` is not admitted (no native drawer mapping). |
@@ -1707,8 +1706,8 @@ The top-level `iosControlSize` was removed by owner approval on 23 October 2026.
 It selects UIKit buttonSize independently of the symbol's explicit point size.
 Omission preserves native default sizing. The explicitly platform-scoped option
 is inapplicable on Android and produces no Android configuration or measurement
-change. AppBar actions reject it because the native navigation bar owns item
-geometry. This is not a Flutter API or a claim of Flutter rendering equivalence.
+change. Hosted controls admit it through constrained native fitting; system-item
+styling remains separate. This is not a Flutter API or a claim of Flutter rendering equivalence.
 
 ### IconButton: opt-in platform style separation (22 October 2026)
 
@@ -1725,8 +1724,8 @@ owner-approved 23 October precedence amendment, explicit ios.symbolSize,
 symbolWeight and foregroundColor override shared Icon.size, fontWeight and color.
 Null retains the shared Icon value, then the native default. Empty ios
 selects native defaults while retaining explicit shared Icon values. Top-level visual
-options conflict and fail explicitly. AppBar actions
-reject ios: IOSIconButtonStyle. This initial size-only slice is extended by the audited native
+options conflict and fail explicitly. IOSIconButtonStyle selects configured
+hosting in AppBar slots; it cannot combine with system-only IOSBarItemStyle. This initial size-only slice is extended by the audited native
 appearance amendment below. It makes no new Flutter rendering compatibility claim.
 
 
@@ -1803,15 +1802,23 @@ entries) remain the baseline audit. No baseline classification changes.
 `AppBar.ios`, `IconButton.ios: IOSIconButtonConfiguration`,
 `IOSAppBarStyle.actionGroups`, `IOSBarActionGroup.keys`, and the sealed cases
 `IOSIconButtonStyle` / `IOSBarItemStyle` are intentional Natively extensions.
-All four IconButton constructors expose the same field. Standalone buttons reject
-IOSBarItemStyle; hosted actions reject IOSIconButtonStyle, naming the correct case.
+All four IconButton constructors expose the same field. Standalone buttons reject IOSBarItemStyle. IOSIconButtonStyle selects configured
+hosting; IOSBarItemStyle normally selects system hosting and rejects control-only
+options. Its owner-approved prominent(fill:) case also maps text-bearing buttons
+in either slot to content-only configured controls inside prominent bar items;
+UIKit owns their background and toolbar interaction.
 
 IOSBarItemStyle.shared() retains native grouping; standalone() isolates a plain
 item; prominent({Color? fill}) requests native prominence with explicit fill.
 Standalone and prominent require singleton declared groups. Groups partition keys
 in order. Clearing restores plain styling on the retained item. Icon.color and
-IconButton.color remain glyph tint; prominent glyph contrast is system-chosen,
-and only fill selects its background. Null fill preserves the native default.
+IconButton.color remain glyph tint; system prominent icon-item contrast is
+system-chosen, and only fill selects that representation's background. Text and
+image-and-text prominent controls retain configured-button foreground precedence,
+including separate symbol/text colors. Fill selects the prominent bar item's
+background; null fill uses the native default. Explicit IOSButtonStyle appearances
+retain their requested native button factory. Clearing semantic prominence restores
+the ordinary toolbar presentation without replacing the item or control.
 Shared() alone requires no iOS 26 feature; explicit groups and isolated cases do.
 These iOS-only options emit no Android configuration, preserving its current
 MenuItem behavior. Partition and singleton validation applies on every platform.
@@ -1822,8 +1829,8 @@ version from the host context. Explicit IOSIconButtonStyle glass appearances
 use this same availability policy; absent appearances keep existing defaults.
 Absent numeric OS version fields (pre-v10 hosts) fail with a host-update diagnostic; resource identities are not parsed.
 See ADR-0038's approved
-keyed AppBar amendment; this does not admit standalone ButtonStyle on bar items
-or expand AppBar title, height or appearance semantics.
+keyed AppBar amendment. The 25 October shared-hosting amendment admits ButtonStyle
+through native controls, without changing AppBar title/height/appearance semantics.
 
 
 ### iOS sheet AppBar containment amendment — 23 October 2026
@@ -1864,3 +1871,62 @@ throws. Automatic is omitted; inline and Android collapse remain deferred.
 
 [ADR-0042](adr/0042-native-appbar-large-titles.md) records the audit, ownership and
 [executed acceptance](tasks/stage_3_appbar_evidence/large_titles_stage1_2026-10-23/README.md).
+
+### Shared native button hosting in AppBar slots — 25 October 2026
+
+Flutter API verified: the existing complete AppBar, TextButton/TextButton.icon and
+all four IconButton constructor/property inventories above were reused against
+pinned Flutter 3.47.2 (`d3b14c876900e553bc736ca19295fc09e3853e8e`).
+AppBar accepts Widget leading and ordered Widget actions in Flutter; Natively
+admits its existing button label grammar and component wrappers, rather than
+arbitrary toolbar widgets. Button is Natively-specific, not a missing Flutter
+button family. No FilledButton, ElevatedButton or OutlinedButton API is invented.
+
+The seven existing constructors are admitted experimentally in both slots:
+Button, TextButton, TextButton.icon, IconButton and its filled/filledTonal/outlined
+constructors. Configuration, rich text runs, image-plus-title labels, style, native
+state/events and focus use their existing paths. There is no constructor whitelist
+in AppBar: compatible future button configurations use the same hosting contract.
+Default representable IconButtons remain system items; other configurations use
+UIButton customView or Android configured Button action/leading views.
+
+Intentional deviations: native toolbar placement/visibility, intrinsic fitting and
+interaction; no arbitrary widget labels or Flutter-painted geometry. iOS overflow
+uses an explicit native menu representation of semantic label/image, enabled and
+selected state and the current primary callback. It does not preserve composed
+visual label layout, background, hover/focus/pressed transitions or long press.
+An overflow item with no primary callback is disabled even when its visible
+control admits long press. Android uses owner-approved native IF_ROOM overflow
+with semantic menu labels/state/current primary callbacks. Its entry is enabled
+only when the control is enabled and onPressed is currently registered, including
+callback-only updates; visible long-press-only controls remain enabled. Custom visual styling
+and secondary control interactions do not transfer. No new overflow subsystem or
+aggregate capacity allocation is admitted. Individually
+constrained controls do not establish that every configuration fits simultaneously.
+
+Evidence and precise runtime limits: [hosting implementation](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/implementation.md).
+
+Shared IOSButtonConfiguration/IOSButtonStyle/IOSButtonAppearance are owner-approved
+experimental Natively extensions, with deprecated aliases preserving icon-button
+callers. Explicit iOS configuration isolates shared ButtonStyle/theme styling;
+its foregroundColor takes precedence over both Icon.color and text/run colors.
+Omit it for separate symbol and label colors. Android keeps its existing Material
+style resolution. Existing Flutter parameter classifications are unchanged.
+
+Focused corrections verify native plain/adaptive hosted text-image foreground
+(including press/release), explicit style and clearing on iOS 26.4/27.0. The mixed
+iOS prominent-item isolation is retained. Native IF_ROOM and constrained leading
+resolve the demonstrated Android crowded overlap/wrong-target defect in the
+320 dp LTR/RTL real-input fixture. These checks do not establish final owner
+visual acceptance, arbitrary narrow/large-text ink containment or live metadata
+refresh in an already-open menu. See
+[follow-up results and limits](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/shared-styling-followup.md).
+
+
+Hosted IconButton follow-up (2026-10-26): the existing ordinary/filled/filledTonal/
+outlined constructors all accept IOSBarItemStyle shared/standalone/prominent in
+both AppBar slots. Owner-approved explicit iOS appearance overrides constructor
+appearance; Android retains Material constructor styling. This is an existing
+Natively extension, not a new Flutter API or a constructor whitelist. The complete
+pinned Flutter 3.47.2 classification above is reused unchanged. See
+[verified matrix and limits](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/icon-variants-scroll-return-followup.md).

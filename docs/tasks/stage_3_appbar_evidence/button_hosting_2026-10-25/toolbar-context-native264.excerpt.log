@@ -1,0 +1,208 @@
+# Excerpt: test-suite/case outcomes, totals and errors; build chatter omitted.
+Test Suite 'All tests' started at 2026-10-25 23:09:22.541.
+Test Suite 'NativelyIosTests.xctest' started at 2026-10-25 23:09:22.552.
+Test Suite 'AdaptiveIconTests' started at 2026-10-25 23:09:22.552.
+Test Case '-[NativelyIosTests.AdaptiveIconTests testBarItemCarriesTheSymbolAsItsOwnKind]' passed (0.366 seconds).
+Test Case '-[NativelyIosTests.AdaptiveIconTests testControlSizeFitsUIKitWithoutChangingExplicitSymbol]' passed (0.084 seconds).
+Test Case '-[NativelyIosTests.AdaptiveIconTests testExpandedStylesFitIndependentUIKitFactories]' passed (0.144 seconds).
+Test Case '-[NativelyIosTests.AdaptiveIconTests testExplicitIconSizeFitsIndependentUIKitButton]' passed (0.031 seconds).
+Test Case '-[NativelyIosTests.AdaptiveIconTests testExplicitSymbolSizeSurvivesNativeControlLayout]' passed (0.121 seconds).
+Test Case '-[NativelyIosTests.AdaptiveIconTests testFixedDirectionalVariantsAreNotMirroredByNativeContainers]' passed (0.148 seconds).
+Test Case '-[NativelyIosTests.AdaptiveIconTests testGeneratedCatalogueResolvesEveryAvailableSymbol]' passed (3.791 seconds).
+Test Case '-[NativelyIosTests.AdaptiveIconTests testIconButtonMeasurementAndRenderingShareTheSymbolConfiguration]' passed (0.020 seconds).
+Test Case '-[NativelyIosTests.AdaptiveIconTests testNativeDefaultIconButtonsFitLikeIndependentUIKitControls]' passed (0.042 seconds).
+Test Case '-[NativelyIosTests.AdaptiveIconTests testStandaloneSymbolWireMeasuresNaturalBoundsAndRejectsInvalidRequests]' passed (0.057 seconds).
+Test Case '-[NativelyIosTests.AdaptiveIconTests testStatePaletteUsesUIKitUpdatesAndClearsWithoutReplacingButton]' passed (0.012 seconds).
+Test Case '-[NativelyIosTests.AdaptiveIconTests testSymbolAvailabilityBoundariesAreExplicit]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.AdaptiveIconTests testSystemSymbolFailsClosed]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.AdaptiveIconTests testSystemSymbolResolvesTheNamedLiveSymbolAtItsWeight]' passed (0.013 seconds).
+Test Suite 'AdaptiveIconTests' passed at 2026-10-25 23:09:27.395.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 4.836 (4.843) seconds
+Test Suite 'ConfiguredButtonFittingTests' started at 2026-10-25 23:09:27.395.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets]' passed (0.008 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonRetainedFontAndForegroundClear]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonScaleOnceAndMetricStateInvariance]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testFittingQueryVersusAllocatedNativeGeometry]' passed (0.028 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHeldStyleUpdateRetainsNativeStateAndDisabledForeground]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeContrastAndFocusEligibilityMetricParity]' passed (0.126 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleRetainedShapeClipAndAccessibilityState]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleV5IndependentExtensionAndClosedFailures]' passed (0.008 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRequiredSelfConstraintsQueryDoesNotAllocateFrame]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedBackgroundReplacementClearingAndExplicitTransparency]' passed (0.964 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedSystemStateAndHeldStyleRenderedParity]' passed (1.855 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testStyledV4PaddingParityValidationAndLegacyDispatch]' passed (0.007 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemBackgroundDefaultsAndForegroundOnlyRenderedParity]' passed (1.087 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemForegroundClearingAndNativeTintInheritance]' passed (0.145 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testTaggedButtonWireContextFittingAndClosedFailures]' passed (0.010 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV8ControlSizeWireMatchesIndependentUIKit]' passed (0.013 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV9StyleWireMatchesUIKitAndRejectsInvalidSelectors]' passed (0.012 seconds).
+Test Suite 'ConfiguredButtonFittingTests' passed at 2026-10-25 23:09:31.686.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 4.282 (4.291) seconds
+Test Suite 'IngressStoreTests' started at 2026-10-25 23:09:31.687.
+Test Case '-[NativelyIosTests.IngressStoreTests testAmbiguousColdConnectionCannotChooseAnArbitraryActivity]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.IngressStoreTests testColdWarmAcknowledgementAndRebind]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.IngressStoreTests testMalformedColdActivityIsReportedInsteadOfFallingBack]' passed (0.009 seconds).
+Test Case '-[NativelyIosTests.IngressStoreTests testSecondColdDeliveryBecomesWarmWithoutURIEqualityDeduplication]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.IngressStoreTests testUnbindStopsSignalsAndPreservesWarmIdentityAcrossRebind]' passed (0.006 seconds).
+Test Suite 'IngressStoreTests' passed at 2026-10-25 23:09:31.720.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.025 (0.033) seconds
+Test Suite 'NativeRecyclingTests' started at 2026-10-25 23:09:31.720.
+Test Case '-[NativelyIosTests.NativeRecyclingTests testAnimatedEnvironmentChangeStartsNewAndReattachedViewsAtFinalFrames]' passed (0.049 seconds).
+Test Case '-[NativelyIosTests.NativeRecyclingTests testCanonicalRangeReplacementReusesAndScrubsCompatibleViews]' passed (0.019 seconds).
+Test Case '-[NativelyIosTests.NativeRecyclingTests testGenericUIViewRecyclesButTypeMismatchDoesNotCrossPool]' passed (0.007 seconds).
+Test Case '-[NativelyIosTests.NativeRecyclingTests testRecyclePoolDoesNotPersistAcrossMutationTransactions]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativeRecyclingTests testRepeatedCompatibleRangeReplacementDoesNotAllocateAfterWarmup]' passed (0.015 seconds).
+Test Case '-[NativelyIosTests.NativeRecyclingTests testScrollContainersAreNeverRecycled]' passed (0.001 seconds).
+Test Suite 'NativeRecyclingTests' passed at 2026-10-25 23:09:31.815.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.092 (0.095) seconds
+Test Suite 'NativelyIosTests' started at 2026-10-25 23:09:31.815.
+Test Case '-[NativelyIosTests.NativelyIosTests testAdvertisedButtonMappingAcrossMutationPathsAndAtomicRejection]' passed (0.018 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testAnimatedScrollToExecutionAndEventDispatch]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testAnimatedScrollToRejectsInvalidCurve]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testAsymmetricBordersAndAsymmetricRadii]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testAtomicCommitDoesNotPartiallyApply]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testAttributedTextPropertyOnLabelAndTextView]' passed (0.099 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testBootstrapThreadCapability]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testBoxDecorationPropertiesAndObjectIdentity]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testButtonEnabledUsesExistingPropertyAndEventLifetime]' passed (0.038 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testButtonEnabledValidationRemainsAtomicAndControlSpecific]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testCanonicalAbiGoldenVectors]' passed (0.005 seconds).
+2026-10-25 23:09:32.810408+0100 xctest[66741:20671150] [Pasteboard] ...requesting item failed with error: Error Domain=PBErrorDomain Code=13 "Operation not authorized." UserInfo={NSLocalizedDescription=Operation not authorized.}
+Test Case '-[NativelyIosTests.NativelyIosTests testConfiguredButtonAdmissionPreparationAndRetainedUpdates]' passed (0.017 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testCustomFamilyResolvesWeightAndStyleTogether]' passed (0.020 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testDecorationLayersReparentBetweenBackgroundAndForeground]' passed (0.046 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testDeleteNodeWithRegisteredEventIsRejectedAtomically]' passed (0.009 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testEndToEndEnvironmentLifecycleAcceptance]' passed (0.009 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testEnsureVisibleUsesNativeOffsetAndOnlyMovesWhenObscured]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testEnvironmentSnapshotEncoding]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testEventRegistrationAndDispatchRoundTrip]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testFailedDeletionLeavesNodeAndEventStateUnchanged]' passed (0.007 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testFixedPropertyBatchPreservesDirectViewIdentityAtDifferentRegistrySizes]' passed (0.137 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testForegroundDecorationOrdering]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testGenericNativeHierarchyRetainsEditorStateDuringSiblingChanges]' passed (0.049 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testGeometryBeforeCorrectionUsesThePreBatchLiveLogicalOffset]' passed (0.014 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testHeaderDecodingAndValidation]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testHostHotPathsDoNotReadDiagnosticRegistryProjection]' passed (0.114 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testIconLeafDrawsTheConfiguredSymbolInsideItsNaturalBounds]' passed (2.092 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testIconLeafSymbolAccessibilityComesOnlyFromSemanticsLabel]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testIconLeafSystemSymbolAttachmentTintAndClosedFailure]' passed (0.016 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testIdleBatchStillRemapsRetainedLogicalPosition]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testInteractionBatchAdoptsPhysicalPositionAcrossInsetChanges]' passed (0.012 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testInvalidMemoryDecorationImageRecordsActionableError]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testLabelTextColorAndFontPropertyMutations]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testLeadingCorrectionTranslatesPendingPreparedDestination]' passed (0.008 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testLinearRadialSweepGradientsAndTransforms]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMalformedHugeCountDoesNotAllocateFromUntrustedHeader]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMalformedValueVectorsRejected]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMeasurementContextNotificationsUseExistingEqualGeometryEvent]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMultilineEditorDecorationRemainsAnchoredWhileTextScrolls]' passed (0.012 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMultilinePlaceholderDoesNotBecomeEditableText]' passed (0.009 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMultipleShadowsAndSpread]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testNativeAutofillHintsLifecycleAndEditEventPath]' passed (0.015 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testNativelyIosGetEnvironmentCAbi]' passed (0.012 seconds).
+2026-10-25 23:09:37.114489+0100 xctest[66741:20671426]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e57a4f0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:37.125684+0100 xctest[66741:20671426]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e59cb70 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:37.167903+0100 xctest[66741:20671426]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e59cbd0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:37.185741+0100 xctest[66741:20671426]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e5d0990 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:37.201503+0100 xctest[66741:20671426]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e5d09f0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:37.245881+0100 xctest[66741:20671426]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e5d0990 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:37.270072+0100 xctest[66741:20671426]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e5d09f0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:37.279152+0100 xctest[66741:20671426]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e5d0990 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:37.282206+0100 xctest[66741:20671426]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e5d09f0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+Test Case '-[NativelyIosTests.NativelyIosTests testNativeTextFieldStylingPreservesEditorIdentityAndEditingState]' passed (2.229 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testNativeTextInputClassesTraitsAndBinaryEvents]' passed (0.054 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testNativeTextMeasurementBasicAsciiAndProportional]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testNativeTextMeasurementConstrainedWidth]' passed (0.025 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testNativeTextMeasurementFixedMaxLinesCapsNativeLayoutHeight]' passed (0.015 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testNativeTextMeasurementFontSizeScaling]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testNativeTextMeasurementMalformedBuffer]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testNativeTextMeasurementUnicodeAndEmoji]' passed (0.118 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testNativeTextMeasurementVersion2RejectsInvalidSpanStyleFields]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testNativeTextMeasurementWithMixedStylesVersion2]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testNegativeScrollToOffsetRejected]' passed (0.013 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testNewNodePropertyValidationIsAtomic]' passed (0.070 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testNextPreviousActionsTransferFocusWithoutRecreatingEditors]' passed (0.119 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testOnPressedUnregisterAndResetLifetime]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testProgrammaticAnimationReplacementCancelsSupersededAnimationSilently]' passed (0.056 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testRegistryLifecycleAndSameObjectIdentity]' passed (0.030 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testRemovingBackgroundColorClearsUIViewAndBackgroundBlendModesAreDeferred]' passed (0.018 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testResetClearsAllHostState]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testResourceCleanupOnNodeDeletion]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testRetainedChildReparentingPreservesIdentity]' passed (0.028 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testRootEnvironmentV3KeepsRouteV2Bytes]' passed (0.013 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testRouteEnvironmentDirectionIgnoresChromeForcedOnItsContainer]' passed (0.009 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testRouteEnvironmentUsesPresentationBoundsWithoutReplacingRoot]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testSampleEnvironmentAndDeduplication]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testScrollAnimationCancellationAndReplacement]' passed (0.084 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testScrollAnimationInterruptionReportsActualOffsetExactlyOnce]' passed (0.016 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testScrollingNodeCreationAndJumpTo]' passed (0.014 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testScrollingReverseAndRtlMapping]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testScrollTouchDeliveryPreservesNativeButtonFeedbackAndControlArbitration]' passed (0.331 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testScrollViewDelegateEmitsScrollEvent]' passed (0.015 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testSelectableTextViewCreationAndProperties]' passed (0.009 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testShortScrollContentKeepsNativeBounceOnTheActiveAxis]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testStatusBarScrollToTopAdoptsNativeProgressAndDiscardsPendingOffset]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testStatusBarTapAtPhysicalTopDoesNotBorrowPreparationOrDisableIdleRemapping]' passed (0.010 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testStatusBarTapOnHorizontalListAtVerticalTopKeepsIdleRemapping]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testStatusBarTapWithinHalfPixelOfTopKeepsIdleRemapping]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testTouchInterruptsScrollToTopAndRestoresPreparedProtection]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testTouchWithoutDragEndsStatusTopPreparationAndRestoresProtection]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testTransformRotationPivotAlignmentAndOrigin]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testUniformBorderUsesDecorationPlaneAndFollowsForegroundPosition]' passed (0.015 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testUnregisterThenDeleteNodeSucceeds]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testVisibleRangeRequestsOnlyDuringStatusTopLayoutWithoutOffsetWrites]' passed (0.004 seconds).
+Test Suite 'NativelyIosTests' passed at 2026-10-25 23:09:39.062.
+	 Executed 86 tests, with 1 test skipped and 0 failures (0 unexpected) in 6.993 (7.246) seconds
+Test Suite 'NavigationPageTests' started at 2026-10-25 23:09:39.062.
+2026-10-25 23:09:39.572839+0100 xctest[66741:20671291]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e6118c0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:39.575865+0100 xctest[66741:20671291]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e610300 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:39.593999+0100 xctest[66741:20671291]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e6118c0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:39.599890+0100 xctest[66741:20671291]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e610300 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:39.600593+0100 xctest[66741:20671291]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e6118c0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:39.609764+0100 xctest[66741:20671291]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e610300 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:39.612484+0100 xctest[66741:20671291]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e6102d0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:39.616349+0100 xctest[66741:20671291]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e610ff0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-10-25 23:09:39.619343+0100 xctest[66741:20671291]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "The file “hapticpatternlibrary.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x11e6102d0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedNoBarPushRestoresVisibleBar]' passed (1.688 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresNoBar]' passed (1.072 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresVisibleBar]' passed (1.117 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareActivatesOnlyAfterWholeBatchValidation]' passed (0.013 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareAdmitsCompletePageHierarchy]' passed (0.008 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' passed (0.397 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testIncomingChromeIsConfiguredBeforePushIncludingGenuineNoBarPages]' passed (1.545 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testInitialDidShowBeforePreparationBeginSettlesAndAdmitsNextPush]' passed (1.526 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testInvalidWholeBatchDoesNotScheduleUIKitPreparation]' passed (0.057 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testKeyedAppBarGroupsRetainItemsAndRejectConflictingBatches]' passed (0.242 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership]' passed (0.018 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testMissingContentReadinessRestoresBeforeBeginAndReleasesAfterAcknowledgement]' passed (0.079 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testNavigationEventRegistrationDoesNotInstallGestureHandler]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testPresentationOwnerIsExplicitAndCannotChangeWhileRegistered]' passed (0.007 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testProductionPagePreparationCommitAndNativePop]' passed (1.494 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' passed (1.039 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesCommittedPageBeforeProof]' passed (0.019 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesOnlyMatchingContainerAndReplaysProof]' passed (0.010 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSessionEpochAdvancesAcrossResetAndHostReplacement]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSuffixRemovalRetainsDestinationAndSettlesOnce]' passed (1.500 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testVoiceOverEscapeUsesNativePageSettlement]' passed (0.995 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence]' passed (0.020 seconds).
+Test Suite 'NavigationPageTests' passed at 2026-10-25 23:09:51.943.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 12.851 (12.881) seconds
+Test Suite 'NavigationTransactionTests' started at 2026-10-25 23:09:51.944.
+Test Case '-[NativelyIosTests.NavigationTransactionTests testCancelledPopReleasesNothingAndRejectsWrongAcknowledgement]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NavigationTransactionTests testCommitRetainsExitUntilExactRelease]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationTransactionTests testMeasuredGenerationAndLayoutGateBegin]' passed (0.002 seconds).
+Test Suite 'NavigationTransactionTests' passed at 2026-10-25 23:09:51.950.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+Test Suite 'NavigationWireTests' started at 2026-10-25 23:09:51.950.
+Test Case '-[NativelyIosTests.NavigationWireTests testBeganEventAndInvalidSettlement]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NavigationWireTests testCanonicalBeginAndAllTruncatedPrefixes]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NavigationWireTests testPreviousMutationVersionIsRejected]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationWireTests testProjectionRetainsRootAndRejectsInvalidOwnership]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationWireTests testZeroEditPrepareLiteralFrameRejectsInvalidIdentityAndTruncation]' passed (0.001 seconds).
+Test Suite 'NavigationWireTests' passed at 2026-10-25 23:09:51.959.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'NativelyIosTests.xctest' passed at 2026-10-25 23:09:51.959.
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 29.089 (29.407) seconds
+Test Suite 'All tests' passed at 2026-10-25 23:09:51.959.
+	 Executed 158 tests, with 1 test skipped and 0 failures (0 unexpected) in 29.089 (29.418) seconds
+** TEST SUCCEEDED **

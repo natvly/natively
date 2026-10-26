@@ -426,6 +426,59 @@ object NativelyMeasurementHost {
             (properties["buttonSelectable"] as? NativelyValue.BoolValue)?.value ?: false)
     }
 
+    internal val hostedBoundsProperties = setOf(
+        "buttonHostedMinWidth", "buttonHostedMinHeight", "buttonHostedMaxWidth", "buttonHostedMaxHeight",
+        "buttonHostedFixedWidth", "buttonHostedFixedHeight"
+    )
+
+    internal fun hostedButtonConfiguration(context: Context, properties: Map<String, NativelyValue>): ButtonConfiguration {
+        require((properties["buttonHostedControl"] as? NativelyValue.IntValue)?.value == 1L)
+        for (key in hostedBoundsProperties) properties[key]?.let {
+            require(it is NativelyValue.DoubleValue && it.value.isFinite() && it.value >= 0.0)
+        }
+        for (axis in listOf("Width", "Height")) {
+            val minimum = (properties["buttonHostedMin$axis"] as? NativelyValue.DoubleValue)?.value ?: 0.0
+            val maximum = (properties["buttonHostedMax$axis"] as? NativelyValue.DoubleValue)?.value ?: Double.POSITIVE_INFINITY
+            require(minimum <= maximum)
+        }
+        val input = buttonConfiguration(context, properties.filterKeys {
+            it != "buttonHostedControl" && it != "buttonHostedGeneric" && it !in hostedBoundsProperties
+        })
+        return if (properties.containsKey("buttonHostedGeneric")) {
+            require(properties["buttonHostedGeneric"] == NativelyValue.BoolValue(true) && input.family == 1)
+            input.copy(family = 0)
+        } else input
+    }
+
+    internal fun makeHostedButton(context: Context, input: ButtonConfiguration): android.widget.Button =
+        if (input.family == 0) android.widget.Button(context).apply {
+            setPadding(0, 0, 0, 0)
+            text = input.title
+            contentDescription = input.title
+            layoutDirection = if (input.direction == 0) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+        } else makeConfiguredButton(context, input)
+
+    /** Individual native fitting only. Toolbar remains responsible for aggregate placement. */
+    internal fun fitHostedButton(context: Context, input: ButtonConfiguration, properties: Map<String, NativelyValue>): Pair<Double, Double> {
+        fun value(name: String) = (properties[name] as? NativelyValue.DoubleValue)?.value
+        fun fixed(axis: String) = value("buttonHostedFixed$axis")?.coerceIn(
+            value("buttonHostedMin$axis") ?: 0.0,
+            value("buttonHostedMax$axis") ?: Double.POSITIVE_INFINITY)
+        fun minimum(axis: String) = fixed(axis) ?: value("buttonHostedMin$axis") ?: 0.0
+        fun maximum(axis: String) = fixed(axis) ?: value("buttonHostedMax$axis") ?: -1.0
+        if (input.family == 0) {
+            val button = makeHostedButton(context, input)
+            button.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            val density = context.resources.displayMetrics.density.toDouble()
+            fun constrain(axis: String, natural: Double) = max(minimum(axis), min(natural,
+                maximum(axis).takeIf { it >= 0 } ?: Double.POSITIVE_INFINITY))
+            return constrain("Width", button.measuredWidth / density) to constrain("Height", button.measuredHeight / density)
+        }
+        return fitButton(context, input, minWidth = minimum("Width"), maxWidth = maximum("Width"),
+            minHeight = minimum("Height"), maxHeight = maximum("Height"))
+    }
+
     internal val barItemProperties = setOf(
         "buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconFontWeight",
         "buttonIconSize", "buttonIconMirror", "buttonIconColor", "textColor", "enabled",

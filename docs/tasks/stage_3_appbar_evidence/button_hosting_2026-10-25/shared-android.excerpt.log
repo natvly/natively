@@ -1,0 +1,47 @@
+# Excerpt: only test summaries, selected test results, analyzer diagnostics, or HOSTED_PRESS observations; build output omitted.
+
+# android-unit-final.log
+BUILD SUCCESSFUL in 20s
+
+# android-accept7.log
+BUILD SUCCESSFUL in 29s
+
+# Final real-input application observations
+10-25 19:52:35.117 22934 22950 I NativelyHosting: variant=0 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 19:52:35.965 22934 22950 I NativelyHosting: variant=1 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 19:52:36.865 22934 22950 I NativelyHosting: variant=2 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 19:52:38.199 22934 22950 I NativelyHosting: variant=3 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 19:52:39.265 22934 22950 I NativelyHosting: variant=4 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 19:52:40.283 22934 22950 I NativelyHosting: variant=5 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 19:52:41.400 22934 22950 I NativelyHosting: variant=6 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:06:11.440 31459 31475 I NativelyHosting: variant=0 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:06:13.250 31459 31475 I NativelyHosting: variant=1 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:06:14.168 31459 31475 I NativelyHosting: variant=2 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:06:15.501 31459 31475 I NativelyHosting: variant=3 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:06:17.099 31459 31475 I NativelyHosting: variant=4 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:06:18.404 31459 31475 I NativelyHosting: variant=5 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:06:19.518 31459 31475 I NativelyHosting: variant=6 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:08:36.751  1836  1891 I NativelyHosting: variant=0 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:08:37.832  1836  1891 I NativelyHosting: variant=1 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:08:38.819  1836  1891 I NativelyHosting: variant=2 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:08:40.498  1836  1891 I NativelyHosting: variant=3 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:08:41.533  1836  1891 I NativelyHosting: variant=4 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:08:42.566  1836  1891 I NativelyHosting: variant=5 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:08:43.633  1836  1891 I NativelyHosting: variant=6 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:10:52.365  4954  4968 I NativelyHosting: variant=0 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:10:53.416  4954  4968 I NativelyHosting: variant=1 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:10:54.364  4954  4968 I NativelyHosting: variant=2 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:10:55.817  4954  4968 I NativelyHosting: variant=3 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:10:56.782  4954  4968 I NativelyHosting: variant=4 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:10:57.900  4954  4968 I NativelyHosting: variant=5 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:10:59.250  4954  4968 I NativelyHosting: variant=6 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:12:47.417  6490  6530 I NativelyHosting: variant=0 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:12:48.333  6490  6530 I NativelyHosting: variant=1 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:13:06.199  6947  6962 I NativelyHosting: variant=0 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:13:07.165  6947  6962 I NativelyHosting: variant=1 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:13:08.269  6947  6962 I NativelyHosting: variant=2 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:13:09.500  6947  6962 I NativelyHosting: variant=3 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:13:10.567  6947  6962 I NativelyHosting: variant=4 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:13:11.600  6947  6962 I NativelyHosting: variant=5 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:13:12.966  6947  6962 I NativelyHosting: variant=6 slots=pass retained=pass callbacks=pass rtl=pass
+10-25 20:13:21.173  6947  6962 I NativelyHosting: crowded width=320dp rtl=pass currentCallbacks=pass disabled=pass distinctExtras=4/4/4/4 leading=2 action=4 wrongTarget=0

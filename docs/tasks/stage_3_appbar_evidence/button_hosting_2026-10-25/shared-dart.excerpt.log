@@ -1,0 +1,25 @@
+# Excerpt: only test summaries, selected test results, analyzer diagnostics, or HOSTED_PRESS observations; build output omitted.
+
+# natively_widgets-tests.log
+00:04 +981: All tests passed!
+
+# natively-tests.log
+00:09 +110: All tests passed!
+
+# natively_ffi-tests.log
+00:00 +110: All tests passed!
+
+# natively_layout-tests.log
+00:00 +292: All tests passed!
+
+# tool-final.log
+00:01 +34: All tests passed!
+
+# analyze.log
+   info - packages/natively/lib/natively.dart:101:9 - 'IOSIconButtonStyle' is deprecated and shouldn't be used. Use IOSButtonStyle. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - packages/natively/lib/natively.dart:102:9 - 'IOSIconButtonConfiguration' is deprecated and shouldn't be used. Use IOSButtonConfiguration. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - packages/natively/lib/natively.dart:103:9 - 'IOSIconButtonAppearance' is deprecated and shouldn't be used. Use IOSButtonAppearance. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - packages/natively/test/button_public_api_test.dart:34:19 - 'IOSIconButtonStyle' is deprecated and shouldn't be used. Use IOSButtonStyle. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - packages/natively/test/button_public_api_test.dart:36:19 - 'IOSIconButtonAppearance' is deprecated and shouldn't be used. Use IOSButtonAppearance. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - packages/natively/test/button_public_api_test.dart:43:23 - 'IOSIconButtonStyle' is deprecated and shouldn't be used. Use IOSButtonStyle. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+6 issues found.

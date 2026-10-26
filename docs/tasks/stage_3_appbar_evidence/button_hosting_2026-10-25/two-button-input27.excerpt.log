@@ -1,0 +1,6 @@
+# Excerpt: selected test outcomes only; build and interaction chatter omitted.
+Test Case '-[ControlTests.ControlTests testNativelyProminentTextButtons]' passed (103.787 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 103.787 (103.794) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 103.787 (103.795) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 103.787 (103.799) seconds
+** TEST SUCCEEDED **

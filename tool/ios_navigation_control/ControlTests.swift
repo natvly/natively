@@ -9,6 +9,235 @@ final class ControlTests: XCTestCase {
         return value.isEmpty || value.hasPrefix("$(") ? "com.natively.example.counter" : value
     }
 
+    /// Uses app_bar_button_hosting_acceptance.dart, never the owner's example.
+    func testNativelyHostedButtons() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open hosted buttons"].waitForExistence(timeout: 30))
+        app.buttons["Open hosted buttons"].tap()
+        let bar = app.navigationBars["Buttons"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        for variant in 0..<7 {
+            XCTAssertTrue(app.staticTexts["Variant \(variant) generation 0"].waitForExistence(timeout: 5))
+            let leading = bar.buttons["Lead 0"]
+            let action = bar.buttons["Action 0"]
+            XCTAssertTrue(leading.waitForExistence(timeout: 5))
+            XCTAssertTrue(leading.isHittable && action.isHittable)
+            XCTAssertGreaterThan(leading.frame.width, 0)
+            XCTAssertGreaterThan(action.frame.width, 0)
+            XCTAssertTrue(bar.frame.contains(leading.frame) && bar.frame.contains(action.frame))
+            XCTAssertFalse(leading.frame.intersects(action.frame))
+            leading.tap()
+            action.tap()
+            bar.buttons["System Add"].tap()
+            XCTAssertTrue(app.staticTexts["Counts 1/1/1"].waitForExistence(timeout: 5))
+            app.buttons["Update callback"].tap()
+            bar.buttons["Lead 1"].tap()
+            bar.buttons["Action 1"].tap()
+            XCTAssertTrue(app.staticTexts["Counts 3/3/1"].waitForExistence(timeout: 5), "Only the latest callback, once per activation")
+            app.buttons["Toggle enabled"].tap()
+            let disabled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                !bar.buttons["Lead 1"].isEnabled && !bar.buttons["Action 1"].isEnabled
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [disabled], timeout: 5), .completed)
+            app.buttons["Toggle enabled"].tap()
+            app.buttons["Toggle RTL"].tap()
+            XCTAssertTrue(bar.buttons["Lead 1"].isHittable && bar.buttons["Action 1"].isHittable)
+            bar.buttons["Lead 1"].tap()
+            XCTAssertTrue(app.staticTexts["Counts 5/3/1"].waitForExistence(timeout: 5))
+            app.buttons["Toggle RTL"].tap()
+            if [1, 2, 3].contains(variant) {
+                for phase in ["styled", "cleared"] {
+                    app.buttons["Toggle style"].tap()
+                    bar.buttons["Lead 1"].tap()
+                    bar.buttons["Action 1"].tap()
+                    let attachment = XCTAttachment(screenshot: app.screenshot())
+                    attachment.name = "shared-style-\(variant)-\(phase)"
+                    attachment.lifetime = .keepAlways
+                    add(attachment)
+                }
+                XCTAssertTrue(app.staticTexts["Counts 9/7/1"].waitForExistence(timeout: 5), "Style updates/clearing in both slots retain exactly-once activation")
+            }
+            if variant >= 3 {
+                let initialLead = variant == 3 ? 9 : 5
+                let initialAction = variant == 3 ? 7 : 3
+                for phase in 1...4 {
+                    app.buttons["Next bar appearance"].tap()
+                    let lead = bar.buttons["Lead 1"]
+                    let action = bar.buttons["Action 1"]
+                    XCTAssertTrue(lead.isHittable && action.isHittable)
+                    XCTAssertFalse(lead.frame.intersects(action.frame))
+                    lead.tap()
+                    action.tap()
+                    XCTAssertTrue(app.staticTexts["Counts \(initialLead + phase * 2)/\(initialAction + phase * 2)/1"].waitForExistence(timeout: 5))
+                    let attachment = XCTAttachment(screenshot: app.screenshot())
+                    attachment.name = "icon-variant-\(variant)-bar-appearance-\(phase)"
+                    attachment.lifetime = .keepAlways
+                    add(attachment)
+                }
+            }
+            print("HOSTED_BUTTON variant=\(variant) leading=pass actions=pass callbacks=pass disabled=pass rtl=pass frames=\(bar.buttons["Lead 1"].frame)/\(bar.buttons["Action 1"].frame)")
+            app.buttons["Next variant"].tap()
+        }
+        // Explicit custom leading never pops. Removing it restores native back;
+        // disabling implication removes that back without changing route state.
+        app.buttons["Toggle explicit"].tap()
+        XCTAssertTrue(bar.buttons["Hosting home"].isHittable)
+        app.buttons["Toggle implied"].tap()
+        XCTAssertFalse(bar.buttons["Hosting home"].exists)
+        app.buttons["Toggle implied"].tap()
+        bar.buttons["Hosting home"].tap()
+        XCTAssertTrue(app.navigationBars["Hosting home"].waitForExistence(timeout: 10))
+        print("HOSTED_BUTTON automatic-leading=pass no-leading=pass custom-does-not-pop=pass")
+    }
+
+    func testNativelyMixedToolbarForeground() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open mixed buttons"].waitForExistence(timeout: 30))
+        app.buttons["Open mixed buttons"].tap()
+        let bar = app.navigationBars["Mixed"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "mixed-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        for phase in ["default", "override", "cleared"] {
+            for label in ["Camera", "Add", "Prominent"] {
+                XCTAssertTrue(bar.buttons[label].isHittable)
+                bar.buttons[label].tap()
+            }
+            capture(phase)
+            if phase != "cleared" { app.buttons["Toggle foreground"].tap() }
+        }
+        XCTAssertTrue(app.staticTexts["Mixed counts 3/3/3"].waitForExistence(timeout: 5))
+        app.buttons["Toggle mixed RTL"].tap()
+        capture("rtl")
+        app.buttons["Toggle custom"].tap()
+        XCTAssertFalse(bar.buttons["Add"].exists)
+        bar.buttons["Prominent"].tap()
+        capture("system-only")
+        app.buttons["Toggle custom"].tap()
+        XCTAssertTrue(bar.buttons["Add"].waitForExistence(timeout: 5))
+        bar.buttons["Add"].tap()
+        XCTAssertTrue(app.staticTexts["Mixed counts 3/4/4"].waitForExistence(timeout: 5))
+        capture("custom-restored")
+        print("MIXED_TOOLBAR default override cleared rtl system/custom callbacks=pass")
+    }
+
+    func testNativelyHostedToolbarPressForeground() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open mixed buttons"].waitForExistence(timeout: 30))
+        app.buttons["Open mixed buttons"].tap()
+        let bar = app.navigationBars["Mixed"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        for phase in ["default", "override", "cleared"] {
+            let add = bar.buttons["Add"]
+            XCTAssertTrue(add.isHittable)
+            print("TOOLBAR_PRESS begin phase=\(phase) frame=\(add.frame)")
+            add.press(forDuration: 1)
+            print("TOOLBAR_PRESS released phase=\(phase)")
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "toolbar-press-released-" + phase
+            attachment.lifetime = .keepAlways
+            self.add(attachment)
+            if phase != "cleared" { app.buttons["Toggle foreground"].tap() }
+        }
+        XCTAssertTrue(app.staticTexts["Mixed counts 0/3/0"].waitForExistence(timeout: 5))
+    }
+
+    func testNativelyProminentTextButtons() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open prominent buttons"].waitForExistence(timeout: 30))
+        app.buttons["Open prominent buttons"].tap()
+        let bar = app.navigationBars["Prominent text"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        var count = 0
+        for image in [false, true] {
+            if image { app.buttons["Toggle image"].tap() }
+            for phase in ["default", "fill", "foreground", "plain", "restored"] {
+                if phase == "fill" { app.buttons["Toggle fill"].tap() }
+                if phase == "foreground" { app.buttons["Toggle text color"].tap() }
+                if phase == "plain" || phase == "restored" { app.buttons["Toggle prominence"].tap() }
+                let lead = bar.buttons["Lead"]
+                let action = bar.buttons["Add"]
+                XCTAssertTrue(lead.isHittable && action.isHittable)
+                XCTAssertFalse(lead.frame.intersects(action.frame))
+                lead.tap()
+                XCTAssertTrue(app.staticTexts["Prominent counts \(count + 1)/\(count)/\(count)"].waitForExistence(timeout: 5), "One leading activation in \(phase)")
+                action.press(forDuration: 0.4)
+                XCTAssertTrue(app.staticTexts["Prominent counts \(count + 1)/\(count + 1)/\(count)"].waitForExistence(timeout: 5), "One action activation in \(phase)")
+                bar.buttons["System"].tap()
+                count += 1
+                XCTAssertTrue(app.staticTexts["Prominent counts \(count)/\(count)/\(count)"].waitForExistence(timeout: 5))
+                let attachment = XCTAttachment(screenshot: app.screenshot())
+                attachment.name = "prominent-image-\(image)-\(phase)"
+                attachment.lifetime = .keepAlways
+                add(attachment)
+            }
+            app.buttons["Toggle enabled"].tap()
+            XCTAssertFalse(bar.buttons["Lead"].isEnabled)
+            XCTAssertFalse(bar.buttons["Add"].isEnabled)
+            XCTAssertTrue(bar.buttons["System"].isEnabled)
+            app.buttons["Toggle enabled"].tap()
+            app.buttons["Toggle direction"].tap()
+            XCTAssertTrue(bar.buttons["Lead"].isHittable && bar.buttons["Add"].isHittable)
+            bar.buttons["Lead"].tap()
+            bar.buttons["Add"].tap()
+            bar.buttons["System"].tap()
+            count += 1
+            XCTAssertTrue(app.staticTexts["Prominent counts \(count)/\(count)/\(count)"].waitForExistence(timeout: 5))
+            let rtl = XCTAttachment(screenshot: app.screenshot())
+            rtl.name = "prominent-image-\(image)-rtl"
+            rtl.lifetime = .keepAlways
+            add(rtl)
+            app.buttons["Toggle direction"].tap()
+            app.buttons["Toggle fill"].tap()
+            app.buttons["Toggle text color"].tap()
+        }
+        print("PROMINENT_TEXT bothSlots text/image default/fill/foreground plain/restored disabled rtl callbacksOnce=pass")
+    }
+
+    func testNativelyHostedButtonOverflow() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open hosted buttons"].waitForExistence(timeout: 30))
+        app.buttons["Open hosted buttons"].tap()
+        XCTAssertTrue(app.navigationBars["Buttons"].waitForExistence(timeout: 15))
+        app.buttons["Toggle overflow"].tap()
+        let more = app.navigationBars.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'more'")).firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 5), "Acquire real UIKit overflow")
+        more.tap()
+        let initial = app.buttons["Action 0"]
+        XCTAssertTrue(initial.waitForExistence(timeout: 5))
+        XCTAssertTrue(initial.isEnabled)
+        initial.tap()
+        XCTAssertTrue(app.staticTexts["Counts 0/1/0"].waitForExistence(timeout: 5))
+        app.buttons["Update callback"].tap()
+        app.buttons["Toggle enabled"].tap()
+        more.tap()
+        let current = app.buttons["Action 1"]
+        XCTAssertTrue(current.waitForExistence(timeout: 5))
+        XCTAssertFalse(current.isEnabled)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+        app.buttons["Toggle enabled"].tap()
+        more.tap()
+        XCTAssertTrue(current.waitForExistence(timeout: 5))
+        XCTAssertTrue(current.isEnabled)
+        current.tap()
+        XCTAssertTrue(app.staticTexts["Counts 0/3/0"].waitForExistence(timeout: 5), "Updated callback fires once; disabled menu activation adds nothing")
+        print("HOSTED_OVERFLOW label=pass disabled=pass currentCallback=pass exactlyOnce=pass")
+    }
+
     func testNativelyStatusBarScrollToTop() throws {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)

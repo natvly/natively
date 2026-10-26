@@ -9,6 +9,328 @@ private func receiveNavigation(_ node: UInt64, _ name: UnsafePointer<CChar>?, _ 
 }
 
 final class NavigationPageTests: XCTestCase {
+    func testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Native glass grouping requires iOS 26") }
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        parent.loadViewIfNeeded()
+        host.rootView = parent.view
+        NativelyIosHost.shared.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer { navigationReceiver = nil; host.reset(); NativelyIosHost.shared.reset(); window.isHidden = true }
+        let identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        let page = NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0)
+        func values(_ id: UInt64) -> [String: NativelyValue] {
+            let context = try! NativelyMeasurementHost.currentButtonContext()
+            let variant = id == 19 ? 1 : Int(id - 12)
+            var result: [String: NativelyValue] = [
+                "title": .stringValue(variant >= 3 ? "" : "Action \(id)"),
+                "semanticsLabel": .stringValue("Action \(id)"), "enabled": .boolValue(true),
+                "buttonHostedControl": .intValue(1), "buttonFamily": .intValue(variant >= 3 ? 2 : 1),
+                "buttonStyle": .intValue(variant >= 3 ? Int64(variant - 2) : 1),
+                "buttonMappingVersion": .intValue(Int64(natively_ios_content_button_measurement_abi_version() - 2)),
+                "buttonMetricContext": .intValue(Int64(context.serial)),
+                "buttonDensity": .doubleValue(context.density), "buttonResourceIdentity": .stringValue(context.resource),
+                "buttonLocale": .stringValue(context.locale), "buttonFontSize": .doubleValue(14),
+                "buttonTextScale": .doubleValue(1), "buttonFontWeight": .intValue(400), "buttonFontStyle": .intValue(0),
+                "textDirection": .intValue(1), "buttonAlignment": .intValue(0), "buttonLinePolicy": .intValue(0),
+                "buttonBrightness": .intValue(1), "buttonPaddingMode": .intValue(0),
+                "buttonHostedMinWidth": .doubleValue(44), "buttonHostedMinHeight": .doubleValue(44)]
+            for edge in ["Left", "Top", "Right", "Bottom"] { result["buttonPadding" + edge] = .doubleValue(0) }
+            if variant == 0 { result["buttonHostedGeneric"] = .boolValue(true) }
+            if variant >= 2 {
+                result.merge(["buttonIconTag": .intValue(3), "buttonIconSelector": .stringValue(""),
+                    "buttonIconSymbol": .stringValue("plus"), "buttonIconCodePoint": .intValue(0),
+                    "buttonIconFontWeight": .intValue(400), "buttonIconSize": .doubleValue(18),
+                    "buttonIconGap": .doubleValue(4), "buttonIconPlacement": .intValue(0),
+                    "buttonIconMirror": .boolValue(false), "buttonSelected": .boolValue(false)], uniquingKeysWith: { _, new in new })
+            }
+            return result
+        }
+        var generation: UInt64 = 0
+        var settled = false
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, bytes in
+            if name == "navigation" {
+                if bytes[2] == 2 { generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) } }
+                if bytes[2] == 4 { settled = true }
+            } else if name == "__natively_runtime_frame__" {
+                if generation == 1 {
+                    var commands = [self.node(11, type: "AppBar"), self.insert(parent: 10, child: 11)]
+                    for id: UInt64 in 12...19 {
+                        commands += [self.node(id, type: "AppBarIconButton"), self.insert(parent: 11, child: id, index: UInt32(id - 12))]
+                        commands += values(id).map { self.barProperty(id, $0.key, $0.value) }
+                        commands.append(self.hostedEvent(id, "onPressed", registered: true))
+                    }
+                    commands.append(self.barProperty(11, "appBarLeadingId", .intValue(12)))
+                    XCTAssertEqual(self.apply(self.batch(commands), host), .ok)
+                } else {
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.command(NativelyNavigationCommand(action: 2, identity: identity, presentation: 1, generation: generation)),
+                        self.command(NativelyNavigationCommand(action: 3, identity: identity))]), host), .ok)
+                }
+            }
+        }
+        XCTAssertEqual(apply(batch([node(10), command(NativelyNavigationCommand(action: 1, identity: identity,
+            edits: [NativelyNavigationEdit(kind: 1, index: 0, incoming: page)]))]), host), .ok)
+        wait { settled }
+        let bar = try XCTUnwrap(host.nativeAppBar(11))
+        let originals = try (12...19).map { id -> UIButton in
+            let button = try XCTUnwrap(host.nativeItem(UInt64(id))?.customView as? UIButton)
+            XCTAssertGreaterThanOrEqual(button.intrinsicContentSize.width, 44)
+            XCTAssertGreaterThanOrEqual(button.intrinsicContentSize.height, 44)
+            XCTAssertEqual(button.actions(forTarget: host, forControlEvent: .primaryActionTriggered), ["handleButtonTap:"])
+            XCTAssertNil(host.nativeItem(UInt64(id))?.target, "The custom control owns visible activation")
+            return button
+        }
+        let originalConfigurations = originals.map(\.configuration)
+        // Independent native configuration is the oracle for default toolbar tint.
+        let textImage = originals[2]
+        XCTAssertEqual(textImage.configuration?.title, "Action 14")
+        XCTAssertEqual(textImage.configuration?.baseForegroundColor, UIColor.label)
+        XCTAssertEqual(textImage.configuration?.image?.renderingMode, .alwaysTemplate)
+        func assertAdaptivePressForeground(_ button: UIButton) throws {
+            for appearance in [UIUserInterfaceStyle.light, .dark] {
+                button.overrideUserInterfaceStyle = appearance
+                let expected = UIColor.label.resolvedColor(with: button.traitCollection)
+                for pressed in [false, true, false] {
+                    button.isHighlighted = pressed
+                    button.updateConfiguration()
+                    button.layoutIfNeeded()
+                    let actual = try XCTUnwrap(button.titleLabel?.textColor).resolvedColor(with: button.traitCollection)
+                    var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, alpha: CGFloat = 0
+                    var er: CGFloat = 0, eg: CGFloat = 0, eb: CGFloat = 0, ea: CGFloat = 0
+                    XCTAssertTrue(actual.getRed(&r, green: &g, blue: &b, alpha: &alpha))
+                    XCTAssertTrue(expected.getRed(&er, green: &eg, blue: &eb, alpha: &ea))
+                    // UIKit may fade the foreground while highlighted. Its hue
+                    // must stay adaptive instead of becoming standalone blue.
+                    XCTAssertEqual(r, er, accuracy: 0.001)
+                    XCTAssertEqual(g, eg, accuracy: 0.001)
+                    XCTAssertEqual(b, eb, accuracy: 0.001)
+                    XCTAssertGreaterThan(alpha, 0)
+                }
+            }
+        }
+        try assertAdaptivePressForeground(textImage)
+        var standaloneValues = values(14)
+        for key in standaloneValues.keys.filter({ $0.hasPrefix("buttonHosted") }) { standaloneValues.removeValue(forKey: key) }
+        let standalone = try NativelyMeasurementHost.buttonConfiguration(standaloneValues)
+        XCTAssertNil(standalone.foreground, "Standalone defaults must not acquire a toolbar foreground")
+        let green = UIColor(red: 0, green: 175.0 / 255, blue: 90.0 / 255, alpha: 1)
+        // All seven constructor profiles use the same
+        // configured-content contract. Compare against an independent plain
+        // UIButton hosted by a prominent UIBarButtonItem.
+        for id: UInt64 in 12...18 {
+            let control = originals[Int(id - 12)]
+            for fill: UInt32? in [nil, 0xff00af5a] {
+                XCTAssertEqual(apply(batch([
+                    barProperty(id, "buttonIOSBarProminent", .boolValue(true)),
+                    barProperty(id, "buttonBackground", fill.map { .colorValue($0) } ?? .nullValue),
+                    barProperty(id, "buttonResolvedForeground", .boolValue(false)),
+                    barProperty(id, "textColor", .nullValue)
+                ]), host), .ok)
+                for appearance in [UIUserInterfaceStyle.light, .dark] {
+                    control.overrideUserInterfaceStyle = appearance
+                    for pressed in [false, true, false] {
+                        control.isHighlighted = pressed
+                        control.updateConfiguration()
+                        XCTAssertEqual(control.configuration?.baseForegroundColor, UIColor.white,
+                            "Prominent toolbar content keeps native contrast without standalone accent blue")
+                        XCTAssertNil(control.configuration?.baseBackgroundColor,
+                            "Only the bar item draws the prominent background")
+                    }
+                }
+                XCTAssertEqual(apply(batch([
+                    barProperty(id, "buttonIOSNativeStyle", .boolValue(true)),
+                    barProperty(id, "buttonIOSAppearance", .intValue(1)),
+                    barProperty(id, "buttonIOSBarProminent", .boolValue(true)),
+                    barProperty(id, "buttonBackground", fill.map { .colorValue($0) } ?? .nullValue),
+                    barProperty(id, "buttonResolvedForeground", .boolValue(true)),
+                    barProperty(id, "textColor", .colorValue(0xff993399)),
+                    barProperty(id, "textDirection", .intValue(0)),
+                    barProperty(id, "buttonIOSBarSharesBackground", .boolValue(false))
+                ]), host), .ok)
+                let reference = UIButton(configuration: .plain())
+                let referenceItem = UIBarButtonItem(customView: reference)
+                referenceItem.style = .prominent
+                referenceItem.tintColor = fill == nil ? nil : green
+                reference.configuration?.title = id >= 15 ? nil : "Action \(id)"
+                reference.configuration?.baseForegroundColor = UIColor(red: 0.6, green: 0.2, blue: 0.6, alpha: 1)
+                XCTAssertEqual(control.configuration?.title, reference.configuration?.title)
+                XCTAssertEqual(control.configuration?.baseBackgroundColor, reference.configuration?.baseBackgroundColor)
+                XCTAssertEqual(control.configuration?.baseForegroundColor, reference.configuration?.baseForegroundColor)
+                XCTAssertTrue(host.nativeItem(id)?.customView === control)
+                XCTAssertFalse(host.nativeItem(id)!.sharesBackground)
+                XCTAssertEqual(host.nativeItem(id)!.style, referenceItem.style)
+                XCTAssertEqual(host.nativeItem(id)!.tintColor, referenceItem.tintColor)
+                XCTAssertFalse(host.nativeItem(id)!.hidesSharedBackground,
+                    "The bar item owns prominence and native press interaction; the content button draws no glass")
+                XCTAssertTrue(bar.leadingItemGroups.allSatisfy { $0.barButtonItems.count == 1 })
+                XCTAssertTrue(bar.trailingItemGroups.filter { $0.barButtonItems.contains(host.nativeItem(id)!) }
+                    .allSatisfy { $0.barButtonItems.count == 1 },
+                    "Prominent configured content stays in its own native bar group")
+                if id == 14 {
+                    XCTAssertNotNil(control.configuration?.image)
+                    XCTAssertEqual(control.configuration?.imagePlacement, .leading)
+                }
+                for pressed in [true, false] {
+                    control.isHighlighted = pressed
+                    control.updateConfiguration()
+                    XCTAssertEqual(control.configuration?.baseForegroundColor, reference.configuration?.baseForegroundColor)
+                }
+                XCTAssertEqual(apply(batch([barProperty(id, "enabled", .boolValue(false))]), host), .ok)
+                XCTAssertFalse(control.isEnabled)
+                XCTAssertEqual(apply(batch([
+                    barProperty(id, "enabled", .boolValue(true)),
+                    barProperty(id, "buttonIOSNativeStyle", .nullValue),
+                    barProperty(id, "buttonIOSBarProminent", .nullValue),
+                    barProperty(id, "buttonIOSAppearance", .nullValue),
+                    barProperty(id, "buttonBackground", .nullValue),
+                    barProperty(id, "textColor", .nullValue),
+                    barProperty(id, "buttonResolvedForeground", .boolValue(false)),
+                    barProperty(id, "textDirection", .intValue(1)),
+                    barProperty(id, "buttonIOSBarSharesBackground", .nullValue)
+                ]), host), .ok)
+                XCTAssertTrue(host.nativeItem(id)?.customView === control)
+                XCTAssertEqual(host.nativeItem(id)!.style, .plain)
+                let original = originalConfigurations[Int(id - 12)]
+                XCTAssertEqual(control.configuration?.baseForegroundColor, original?.baseForegroundColor)
+                XCTAssertEqual(control.configuration?.baseBackgroundColor, original?.baseBackgroundColor)
+                XCTAssertFalse(host.nativeItem(id)!.hidesSharedBackground,
+                    "Clearing prominence restores the ordinary toolbar background")
+            }
+        }
+        XCTAssertEqual(apply(batch([
+            barProperty(14, "buttonIOSNativeStyle", .boolValue(true)),
+            barProperty(14, "buttonResolvedForeground", .boolValue(true)),
+            barProperty(14, "buttonIOSAppearance", .intValue(10)),
+            barProperty(14, "textColor", .colorValue(0xffffffff)),
+            barProperty(14, "buttonIconColor", .colorValue(0xffffffff)),
+            barProperty(14, "buttonBackground", .colorValue(0xff00af5a)),
+            barProperty(14, "buttonIOSForegroundDisabled", .colorValue(0xff999999)),
+            barProperty(14, "enabled", .boolValue(false))
+        ]), host), .ok)
+        XCTAssertEqual(textImage.configuration?.baseBackgroundColor, green)
+        XCTAssertEqual(textImage.configuration?.baseForegroundColor, UIColor(red: 0.6, green: 0.6, blue: 0.6, alpha: 1))
+        XCTAssertTrue(host.nativeItem(14)!.hidesSharedBackground)
+        XCTAssertEqual(bar.trailingItemGroups.first { $0.barButtonItems.contains(host.nativeItem(14)!) }?.barButtonItems.count, 1,
+            "Direct prominent configuration also isolates its background without explicit bar metadata")
+        XCTAssertEqual(apply(batch([barProperty(14, "buttonIOSAppearance", .intValue(12))]), host), .ok)
+        XCTAssertTrue(host.nativeItem(14)!.hidesSharedBackground)
+        XCTAssertTrue(host.nativeItem(14)?.customView === textImage)
+        XCTAssertEqual(apply(batch([
+            barProperty(14, "buttonIOSNativeStyle", .nullValue),
+            barProperty(14, "buttonIOSAppearance", .nullValue),
+            barProperty(14, "textColor", .nullValue),
+            barProperty(14, "buttonResolvedForeground", .boolValue(false)),
+            barProperty(14, "buttonIconColor", .nullValue),
+            barProperty(14, "buttonBackground", .nullValue),
+            barProperty(14, "buttonIOSForegroundDisabled", .nullValue),
+            barProperty(14, "enabled", .boolValue(true))
+        ]), host), .ok)
+        XCTAssertTrue(host.nativeItem(14)?.customView === textImage)
+        XCTAssertEqual(textImage.configuration?.baseForegroundColor, UIColor.label)
+        XCTAssertNil(textImage.configuration?.baseBackgroundColor)
+        XCTAssertFalse(host.nativeItem(14)!.hidesSharedBackground)
+        XCTAssertEqual(textImage.configuration?.image?.renderingMode, .alwaysTemplate)
+        try assertAdaptivePressForeground(textImage)
+        XCTAssertEqual(bar.leadingItemGroups.count, 1)
+        XCTAssertEqual(bar.trailingItemGroups.flatMap(\.barButtonItems).count, 7)
+        func menuActions() -> [UIAction] {
+            bar.trailingItemGroups.flatMap { group -> [UIAction] in
+                if let menu = group.menuRepresentation as? UIMenu { return menu.children.compactMap { $0 as? UIAction } }
+                return [group.menuRepresentation].compactMap { $0 as? UIAction }
+            }
+        }
+        XCTAssertEqual(menuActions().map(\.title), (13...19).map { "Action \($0)" })
+        let retainedGroups = bar.leadingItemGroups + bar.trailingItemGroups
+        let retainedMenus = retainedGroups.map(\.menuRepresentation)
+        for commands in [[], [node(900)]] {
+            XCTAssertEqual(apply(batch(commands), host), .ok)
+            let currentGroups = bar.leadingItemGroups + bar.trailingItemGroups
+            XCTAssertEqual(currentGroups.count, retainedGroups.count)
+            for (index, group) in currentGroups.enumerated() {
+                XCTAssertTrue(group === retainedGroups[index], "Unrelated work must not replay toolbar groups")
+                XCTAssertTrue(group.menuRepresentation === retainedMenus[index], "Unrelated work must not recreate overflow menus")
+            }
+        }
+        XCTAssertEqual(apply(batch([
+            barProperty(13, "title", .stringValue("Updated")),
+            barProperty(13, "semanticsLabel", .stringValue("Updated")),
+            barProperty(13, "enabled", .boolValue(false)),
+            barProperty(14, "buttonBackground", .colorValue(0xff123456)),
+            hostedRelation(4, parent: 11, child: 19, index: 1)
+        ]), host), .ok)
+        XCTAssertEqual(menuActions().map(\.title), ["Action 19", "Updated"] + (14...18).map { "Action \($0)" })
+        XCTAssertTrue(try XCTUnwrap(menuActions().first { $0.title == "Updated" }).attributes.contains(.disabled))
+        for (offset, id) in (12...19).enumerated() {
+            XCTAssertTrue(host.nativeItem(UInt64(id))?.customView === originals[offset])
+        }
+        for id: UInt64 in 12...18 {
+            XCTAssertEqual(apply(batch([barProperty(id, "enabled", .boolValue(false))]), host), .ok)
+            let control = try XCTUnwrap(host.nativeItem(id)?.customView as? UIButton)
+            XCTAssertFalse(control.isEnabled)
+            XCTAssertTrue(control.accessibilityTraits.contains(.notEnabled), "Disabled hosted control must expose its state to accessibility: \(id)")
+            XCTAssertEqual(apply(batch([barProperty(id, "enabled", .boolValue(true))]), host), .ok)
+        }
+        // Removing the only primary callback disables its overflow representation,
+        // without removing the control's independently admitted long press.
+        XCTAssertEqual(apply(batch([hostedEvent(14, "onPressed", registered: false)]), host), .ok)
+        XCTAssertTrue(try XCTUnwrap(menuActions().first { $0.title == "Action 14" }).attributes.contains(.disabled))
+        XCTAssertEqual(apply(batch([hostedEvent(19, "onPressed", registered: false), hostedRelation(5, parent: 11, child: 19), hostedDeletion(19)]), host), .ok)
+        XCTAssertEqual(bar.trailingItemGroups.flatMap(\.barButtonItems).count, 6)
+        XCTAssertNil(host.nativeItem(19))
+        XCTAssertEqual(apply(batch([barProperty(13, "buttonHostedMinWidth", .doubleValue(-1))]), host), .invalidPropertyType)
+        XCTAssertEqual(originals[1].configuration?.title, "Updated")
+        // A system prominent item must retain its own background when a
+        // neighboring custom control requires native overflow groups.
+        let prominentValues: [String: NativelyValue] = [
+            "buttonIconTag": .intValue(3), "buttonIconSelector": .stringValue(""),
+            "buttonIconSymbol": .stringValue("plus"), "buttonIconCodePoint": .intValue(0),
+            "buttonIconFontWeight": .intValue(400), "buttonIconSize": .doubleValue(18),
+            "buttonIconMirror": .boolValue(false), "enabled": .boolValue(true),
+            "buttonSelected": .boolValue(false), "textDirection": .intValue(1),
+            "semanticsLabel": .stringValue("Green plus"),
+            "buttonIOSBarProminent": .boolValue(true),
+            "buttonIOSBarSharesBackground": .boolValue(false),
+            "buttonIconColor": .colorValue(0xff00af5a)]
+        XCTAssertEqual(apply(batch([node(20, type: "AppBarIconButton"), insert(parent: 11, child: 20, index: 7)] +
+            prominentValues.map { barProperty(20, $0.key, $0.value) }), host), .ok)
+        let prominent = try XCTUnwrap(host.nativeItem(20))
+        XCTAssertEqual(prominent.style, .prominent)
+        XCTAssertEqual(prominent.tintColor, UIColor(red: 0, green: 175.0 / 255, blue: 90.0 / 255, alpha: 1))
+        XCTAssertEqual(bar.trailingItemGroups.last?.barButtonItems.count, 1,
+            "A multi-item UIKit group overrides individual background-sharing requests")
+        XCTAssertTrue(bar.trailingItemGroups.last?.barButtonItems.first === prominent)
+
+        // Leaving custom-control mode must discard its overflow representations,
+        // without replacing the retained system item or keeping explicit leading.
+        var removal = [barProperty(11, "appBarLeadingId", .nullValue)]
+        for id: UInt64 in 12...18 {
+            if id != 14 { removal.append(hostedEvent(id, "onPressed", registered: false)) }
+            removal += [hostedRelation(5, parent: 11, child: id), hostedDeletion(id)]
+        }
+        XCTAssertEqual(apply(batch(removal), host), .ok)
+        XCTAssertTrue(host.nativeItem(20) === prominent)
+        XCTAssertEqual(bar.rightBarButtonItems?.count, 1)
+        XCTAssertTrue(bar.rightBarButtonItems?.first === prominent)
+        XCTAssertTrue(bar.leadingItemGroups.isEmpty)
+        XCTAssertTrue(bar.trailingItemGroups.allSatisfy { $0.menuRepresentation == nil })
+        XCTAssertEqual(apply(batch([
+            barProperty(20, "buttonIOSBarProminent", .nullValue),
+            barProperty(20, "buttonIOSBarSharesBackground", .nullValue),
+            barProperty(20, "buttonIconColor", .nullValue)]), host), .ok)
+        XCTAssertTrue(host.nativeItem(20) === prominent)
+        XCTAssertEqual(prominent.style, .plain)
+        XCTAssertTrue(prominent.sharesBackground)
+        XCTAssertNil(prominent.tintColor)
+        _ = owner // Keep the navigation owner alive for the whole assertion scope.
+    }
+
     func testKeyedAppBarGroupsRetainItemsAndRejectConflictingBatches() throws {
         guard #available(iOS 26.0, *) else { throw XCTSkip("Native glass grouping requires iOS 26") }
         let host = NativelyIosHost()
@@ -1051,6 +1373,29 @@ final class NavigationPageTests: XCTestCase {
         let replacement = NativelyIosHost()
         XCTAssertGreaterThan(replacement.navigationEpoch, host.navigationEpoch)
         XCTAssertEqual(natively_ios_navigation_epoch(), NativelyIosHost.shared.navigationEpoch)
+    }
+
+    private func hostedEvent(_ id: UInt64, _ name: String, registered: Bool) -> Data {
+        var bytes = Data([registered ? 8 : 9])
+        put(id, &bytes)
+        let encoded = Data(name.utf8)
+        put(UInt16(encoded.count), &bytes)
+        bytes.append(encoded)
+        return bytes
+    }
+
+    private func hostedRelation(_ opcode: UInt8, parent: UInt64, child: UInt64, index: UInt32? = nil) -> Data {
+        var bytes = Data([opcode])
+        put(parent, &bytes)
+        put(child, &bytes)
+        if let index { put(index, &bytes) }
+        return bytes
+    }
+
+    private func hostedDeletion(_ id: UInt64) -> Data {
+        var bytes = Data([2])
+        put(id, &bytes)
+        return bytes
     }
 
     private func put<T: FixedWidthInteger>(_ value: T, _ bytes: inout Data) {

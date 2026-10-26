@@ -1,0 +1,7 @@
+# Excerpt: test-case results, assertion failures and suite summaries only; build output omitted.
+Test Case '-[ControlTests.ControlTests testHostingAppearanceProbe]' started.
+Test Case '-[ControlTests.ControlTests testHostingAppearanceProbe]' passed (7.527 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 7.527 (7.530) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 7.527 (7.531) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 7.527 (7.532) seconds
+** TEST SUCCEEDED **

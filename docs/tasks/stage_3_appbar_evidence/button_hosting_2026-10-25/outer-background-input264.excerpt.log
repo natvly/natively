@@ -1,0 +1,7 @@
+# Excerpt: filtered original log to assertion errors, test-case results, totals and explicit acceptance marker.
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:179: error: -[ControlTests.ControlTests testNativelyProminentTextButtons] : XCTAssertTrue failed
+Test Case '-[ControlTests.ControlTests testNativelyProminentTextButtons]' failed (56.796 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 56.796 (56.797) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 56.796 (56.798) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 56.796 (56.798) seconds
+** TEST EXECUTE FAILED **

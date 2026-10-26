@@ -1,0 +1,30 @@
+{
+  "sourceHead": "c437785",
+  "build": "debug; pinned Flutter Zero runtime; working tree includes pre-existing uncommitted hosting changes",
+  "artifacts": [
+    {
+      "localOnly": true,
+      "path": "/tmp/natively-variants-20261026/return27g.mp4",
+      "bytes": 12558602,
+      "sha256": "6751d35d9e1274c06dc6080b5c53bcaaceaa1dadacb966407d767a9731b13af1"
+    },
+    {
+      "localOnly": true,
+      "path": "/tmp/natively-variants-20261026/return27-old.mp4",
+      "bytes": 9117138,
+      "sha256": "6d8c49644ab7b3719e2a0831c0434c20a82d5db9fcbbf3c25f9b7d57b27f2ea3"
+    },
+    {
+      "localOnly": true,
+      "path": "/tmp/natively-variants-20261026/return26.mp4",
+      "bytes": 12449435,
+      "sha256": "1751fb4251e23fd8a683a385e6978db49cc98950823f4f09a66a0cd8faa7b852"
+    },
+    {
+      "localOnly": true,
+      "path": "/Users/binemmanuel/Downloads/ScreenRecording_10-26-2026 00-00-22_1.MOV",
+      "bytes": 8664680,
+      "sha256": "19ade3bea747a42f9aba69970839b8367467d2d12e97ff069fe902d306c227e3"
+    }
+  ]
+}

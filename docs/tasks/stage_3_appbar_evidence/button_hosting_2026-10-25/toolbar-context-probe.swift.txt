@@ -1,0 +1,58 @@
+// Disposable independent UIKit probe; extracted from restored Control app.
+// Launch -toolbar-context-probe with UINavigationController(rootViewController: ToolbarContextProbe()).
+// iOS 26.4 run also set config.baseForegroundColor = .white; iOS 27.0 left it nil
+// to observe native foreground inheritance (label blue, image white).
+
+@available(iOS 26.0, *)
+private final class ToolbarContextProbe: UIViewController {
+    private var count = 0
+    private let counter = UILabel()
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "Toolbar context"
+        view.backgroundColor = .systemBackground
+        counter.text = "calls 0"
+        counter.frame = CGRect(x: 40, y: 250, width: 300, height: 50)
+        view.addSubview(counter)
+        var config = UIButton.Configuration.plain()
+        config.title = "Add"
+        config.image = UIImage(systemName: "plus")
+        config.imagePadding = 6
+        // Native toolbar foreground inheritance probe.
+        let button = UIButton(configuration: config, primaryAction: UIAction { [weak self] _ in
+            guard let self else { return }
+            count += 1
+            counter.text = "calls \(count)"
+        })
+        button.accessibilityIdentifier = "Probe Add"
+        let item = UIBarButtonItem(customView: button)
+        item.title = "Add"
+        item.style = .prominent
+        item.tintColor = .systemRed
+        let camera = UIBarButtonItem(image: UIImage(systemName: "camera"), style: .prominent, target: nil, action: nil)
+        camera.tintColor = .systemBlue
+        let plus = UIBarButtonItem(image: UIImage(systemName: "plus"), style: .prominent, target: nil, action: nil)
+        plus.tintColor = .systemGreen
+        navigationItem.trailingItemGroups = [camera, item, plus].map {
+            UIBarButtonItemGroup(barButtonItems: [$0], representativeItem: nil)
+        }
+    }
+}
+
+// Add to ControlTests:
+    func testToolbarContextProbe() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-toolbar-context-probe"]
+        app.launch()
+        let addButton = app.buttons["Probe Add"]
+        XCTAssertTrue(addButton.waitForExistence(timeout: 10))
+        XCTAssertTrue(addButton.isHittable)
+        addButton.tap()
+        XCTAssertTrue(app.staticTexts["calls 1"].waitForExistence(timeout: 3))
+        let rest = XCTAttachment(screenshot: app.screenshot())
+        rest.name = "Toolbar context rest"
+        rest.lifetime = .keepAlways
+        add(rest)
+        addButton.press(forDuration: 1.5)
+        XCTAssertTrue(app.staticTexts["calls 2"].waitForExistence(timeout: 3))
+    }

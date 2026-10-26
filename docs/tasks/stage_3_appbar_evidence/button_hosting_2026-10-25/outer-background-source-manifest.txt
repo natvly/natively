@@ -1,0 +1,6 @@
+Dirty-checkout source identification; SHA-256. HEAD is not the complete tested source.
+HEAD c437785c1f43760152609cb118c18816f6669493
+7b2a5c4ce1438f8eaebc6b52163d5a2d4e3ac643bba676dbd6cb8ef05fa948af  native/ios/Sources/NativelyIos/NativelyIosHost.swift
+32dd032de2867ea0d70c9d905453e82f54ceff75cfd895626ffcecfe5574870a  native/ios/Tests/NativelyIosTests/NavigationPageTests.swift
+e1d23a7c181b09786baa6a98a67bbcd4d3d1871ecf0db379c3b929df8198740b  examples/counter/lib/app_bar_button_hosting_acceptance.dart
+5831ec5f04135f34f6435bb6430ab8d735474df91781487099ca47ca4b7629b1  tool/ios_navigation_control/ControlTests.swift

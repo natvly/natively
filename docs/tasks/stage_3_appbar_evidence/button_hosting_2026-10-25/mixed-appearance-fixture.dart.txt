@@ -1,0 +1,60 @@
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: _Mixed()));
+
+class _Mixed extends StatefulWidget {
+  const _Mixed();
+
+  @override
+  State<_Mixed> createState() => _MixedState();
+}
+
+class _MixedState extends State<_Mixed> {
+  bool custom = true;
+  bool rtl = false;
+  int camera = 0;
+  int add = 0;
+  int plus = 0;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('Mixed'),
+        actions: [
+          IconButton(
+            key: const ValueKey('camera'),
+            tooltip: 'Camera',
+            onPressed: () => setState(() => camera++),
+            icon: const Icon.adaptive(material: Icons.camera, sfSymbol: SFSymbols.cameraFill),
+          ),
+          if (custom)
+            TextButton.icon(
+              key: const ValueKey('add'),
+              onPressed: () => setState(() => add++),
+              icon: const Icon.adaptive(material: Icons.add, sfSymbol: SFSymbols.plus),
+              label: const Text('Add'),
+            ),
+          IconButton(
+            key: const ValueKey('plus'),
+            tooltip: 'Green plus',
+            onPressed: () => setState(() => plus++),
+            ios: const IOSBarItemStyle.prominent(fill: Color(0xFF00AF5A)),
+            icon: const Icon.adaptive(material: Icons.add, sfSymbol: SFSymbols.plus),
+          ),
+        ],
+      ),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Counts $camera/$add/$plus'),
+            TextButton(onPressed: () => setState(() => custom = !custom), child: const Text('Toggle custom')),
+            TextButton(onPressed: () => setState(() => rtl = !rtl), child: const Text('Toggle RTL')),
+          ],
+        ),
+      ),
+    ),
+  );
+}

@@ -1,0 +1,4 @@
+# Excerpt: selected test outcomes only; build and interaction chatter omitted.
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:160: error: -[ControlTests.ControlTests testNativelyProminentTextButtons] : XCTAssertTrue failed
+Test Case '-[ControlTests.ControlTests testNativelyProminentTextButtons]' failed (29.143 seconds).
+** TEST FAILED **

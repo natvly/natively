@@ -1791,3 +1791,336 @@ groups and `IOSBarItemStyle.sharesBackground`. It extends the admitted hosted
 configuration above without admitting standalone `IOSIconButtonStyle`,
 ButtonStyle, customView or Dart-owned item geometry. UIKit retains appearance,
 spacing and interaction ownership; Android's existing MenuItem path is unchanged.
+
+
+## Owner amendment — Android native shape ownership (2026-10-26)
+
+The owner approves excluding arbitrary Android button-shape overrides as part of
+the Expressive migration, superseding this ADR's earlier Android rounded/stadium
+admission. `ButtonStyle.shape`, including `styleFrom` and component-theme inputs,
+fails explicitly on Android. iOS admission is unchanged. Native constructor/style
+shapes remain native-owned; explicit `side`, colors and other admitted properties
+are unaffected. No native-view replacement exception is admitted. See
+[ADR-0042's approved policy](0042-native-appbar-large-titles.md#owner-decision--native-android-button-shapes-2026-10-26).
+
+## Accepted amendment — native-default Android button typography (2026-10-27)
+
+**Status: Accepted by the owner, 2026-10-27.** The owner approved the independent
+typography capability, NATM/NATR v13 and versioned mounted-property semantics
+below. This approval is scoped to native-default Android button typography. The owner
+requires unspecified typography to preserve the current native Expressive
+component default, explicit supported typography to remain effective, and clearing
+to restore the current default on the same mounted control. That intended outcome
+is authorised together with the capability and wire amendment below.
+This is part of the current Expressive migration, not deferred phase work.
+
+### Confirmed defect and existing owners
+
+The shared button resolver converts an optional TextStyle through ordinary
+TextStyle.metricsIdentity, making absent size/weight/style into 14/400/normal.
+Both the fitting request and live properties then carry those concrete values.
+Android's configured-button factory unconditionally sets typeface and textSize;
+with no family it also starts from Typeface.DEFAULT rather than the native
+component's themed typeface. Detached measurement and retained updates share
+this factory, so both consistently implement the wrong default. Rich runs undergo
+the same loss of optional fields. This is not a brightness-notification defect.
+
+An independent MDC 1.14.0 Expressive TextButton comparison records native weight
+500 versus configured weight 400 in both light and dark configurations. Native
+size happened to equal 14 in that fixture; it is not a permissible framework
+default. Family/style loss is established by the configuration path, not a claim
+that every native theme currently selects a different family or italic face.
+See the [minimal reproduction and trace](../tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/button-native-typography.md).
+
+Reuse the existing shared button inputs/configuration resolver, projected label
+runs, IntrinsicMeasurementService/cache, measurement transport/codec, Android
+themed button factory, retained configuration updater and state/event owners.
+Do not change ordinary Text metricsIdentity or bundled icon-font descriptors.
+No public universal base, new renderer, scheduler, resource cache, native view
+replacement or shape assignment is proposed.
+
+### Accepted semantic contract
+
+Resolve explicit label, ButtonStyle, component-theme and explicit inherited Theme
+inputs with their existing precedence, **field by field**. Absence remaining
+after that resolution means native default, not FontWeight.normal. Explicit
+FontWeight.w400 remains distinguishable from absence. Existing icon symbol/face
+weight inputs are independent. All compatible shared button configurations use
+the same semantics in standalone, leading and actions; constructor names are not
+a permanent whitelist. Generic Button's separate public-policy decision remains
+open; do not redefine its finite-tight sizing or default presentation here.
+
+Construct the existing detached, currently themed native variant and retain its
+native typeface/textSize as the basis for partial typography. Apply only explicit
+fields. Native default size receives the admitted text scale once, using the same
+unit/scaling convention in measurement and rendering; explicit point size keeps
+the current scale/density conversion. Partial family, weight and italic requests
+resolve against the native typeface, not Typeface.DEFAULT. Unspecified rich-run
+fields inherit the resolved button root per field. Unsupported registered-font
+combinations keep their existing explicit failure behavior.
+
+The existing retained updater obtains fresh defaults from that same factory
+under the **current** brightness/resources and copies effective typography onto
+the mounted control. It must not save one old default, replace the native view,
+register another callback, or modify the native stateful shape. Clearing any
+override follows this path. Existing foreground/state lists, focus, callbacks,
+selection and native press/shape animations remain owned by their current paths.
+
+Metric keys distinguish absence from explicit values, include optional root and
+run fields and the themed variant/context, and include brightness where it selects
+different native font resources. Render-only colors stay out of metric keys.
+Stale-context invalidation and all-or-nothing failed-batch caching are unchanged.
+
+### Accepted independent capability and wire contract
+
+1. Add optional Android export
+   `natively_android_native_button_typography_abi_version()`, returning **1**.
+   Exact 1 admits this amendment; absent/zero/unknown fails explicitly before
+   transport when Android native-default typography is needed. Do not silently
+   turn omission into 400 on an older host. No iOS capability or behavior changes.
+   Fully concrete legacy requests retain their existing encoding and validation.
+2. Android content-button ABI remains **5**, mapping **3**. Context queries keep
+   their current version. Independent AppBar capability 1/2 remains independent.
+   Never infer button mapping 11 from the new exchange version or enable AppBar
+   measurement because typography capability exists.
+3. NATM/NATR **v13** uses the existing 16-byte little-endian header: u32 magic,
+   u32 version=13, u32 recordCount, u32 payloadByteLength. Exact payload
+   consumption is required. Count is 1..4096, total header plus payload <=16 MiB,
+   each complete record <=1 MiB. Request kinds admitted are **1** (configured
+   button) and **3** (AppBar); kinds 0/2 are rejected. Kind 3 additionally requires
+   the independently negotiated AppBar capability and its presentation rules.
+4. Kind 1 retains v5's exact **176+S+R+T** framing, field order, strings and
+   extension table above; its mapping field remains exactly 3. Only typography
+   validation gains optional sentinels: root f64 size **0** = native size, u16
+   weight **0** = native weight, u8 style **255** = native style. Empty family
+   means native family. Explicit size is finite positive <=4096; explicit weight
+   is 100..900 in hundreds; style is 0 normal/1 italic. Reject negative/nonfinite
+   sizes and all other values. Scaled explicit pixels must be representable.
+   Existing constraints, profile, padding, icon fields and reserved-zero checks
+   are unchanged, including rejection of arbitrary Android shapes and iOS fields.
+5. Rich metric runs keep **21+F** bytes: u32 UTF-16 start/end, f64 size, u16
+   weight, u8 style, u16 family byte length, F bytes. Zero size/weight, style 255
+   and empty family mean **inherit that field from the resolved root**. Explicit
+   run size remains already scaled and is not scaled twice. Strict UTF-8, u16
+   string bounds, exact ordered coverage, surrogate boundaries, title-mode rules,
+   run count and run-byte-length validation are unchanged. Root and run optional
+   fields are retained in metric keys; do not canonicalise omission to 400/14.
+6. Kind 3 retains v12's exact field order and lengths in FFI_ABI. Its nested
+   leading/action records are now complete **v13-semantic kind-1 records**, each
+   including its own length and respecting the outer record boundary. Context,
+   density, locale/resource equality, mapping 3 and existing nested constraints
+   still apply. Outer title typography already has these sentinel semantics and
+   is unchanged. Capability 1 admits presentations 1/2; capability 2 also 0/3.
+   Legacy v12 continues requiring concrete nested v5 typography.
+7. Successful NATR records remain exactly **52 bytes**: u32 length=52, u16
+   matching kind, u16 flags=0, i32 status=0, f64 width, f64 height, u64
+   hasBaseline=0, f64 baseline=0, u64 metricContextSerial. Require finite
+   nonnegative dimensions, the existing button constraints or AppBar allocated
+   width contract, current serial, exact count/order and no trailing bytes.
+   Error records remain 12 bytes with existing -101..-106 statuses; an existing
+   negative exchange result may reject the entire batch without output. Never
+   cache partial results, accept a wrong version/kind or downgrade missing fields.
+8. Live Android configured-button properties add
+   `buttonTypographyVersion: 1`, admitted only on capability-1 hosts. Existing
+   `buttonFontSize/Weight/Style` use the same 0/0/255 sentinels; clearing family
+   uses the existing null clear. Unmarked legacy configurations keep concrete
+   validation. The existing ATTRIBUTED_TEXT (tag 0x08) framing is unchanged,
+   but optional run values become a **versioned semantic ABI extension**:
+   structural decoding can retain them; merged Phase-A validation admits them
+   only for configured button title content with this marker. Ordinary Text,
+   iOS and unmarked button content still reject them. Validate the complete
+   merged record before any mutation, independent of property ordering.
+9. Dev transport carries the same optional values/marker and enforces the same
+   capability, bounds and component validation. It must not resolve native fonts
+   in Dart or interpret labels differently. No opcode, root event layout,
+   navigation contract or scheduling change is proposed.
+
+This is an explicitly negotiated semantic/measurement ABI change, despite keeping
+record field widths and mutation value tags. It must not be slipped into v5/v12
+or enabled on old hosts. [The implemented FFI contract](../FFI_ABI.md#native-default-android-button-typography--v13)
+records the negotiated version and validation bounds.
+
+### Alternatives and approval boundary
+
+Hardcoded 500, hardcoded native-family guesses, a saved previous-theme typeface,
+silent legacy fallback, static shape copying and native-button replacement are
+rejected. A separate mask/side channel would duplicate the existing optional-value
+convention; 0/255 already express native-default title typography in AppBar v12.
+Reusing them is the minimum change, but still requires negotiated validation.
+
+The owner approved **the independent capability, v13 exchange and marked mutation
+semantics above** on 2026-10-27. No new public parameters or native ownership
+transfer are approved. Implementation and acceptance remain part of the current
+migration; independent AppBar sizing work continues.
+
+### Validation required after approval
+
+- Characterisation before implementation: absence differs from explicit 400;
+  another supported weight (700), partial family/size/style and rich runs retain
+  intent. Test plain/icon variants and both hosted slots through shared inputs.
+- Independent MDC controls under equivalent themes provide default typeface and
+  fitting expectations, rather than asserting a universal 500. Check default →
+  explicit 400 → 700 → clear, repeated cycles and light → dark → light on the
+  same mounted node, including pressed/disabled state, current callbacks, focus
+  and native shape animation. Measure and render equivalent effective fonts.
+- Independent wire goldens cover v13 kinds 1/3, nested bounds/sentinels, old-host
+  failure, unknown capability, no accidental mapping/capability upgrade,
+  stale/malformed replies and atomic failed batches. Cache tests cover distinct
+  optional keys, theme changes, hits/misses/deduplication; dev/FFI parity remains.
+- Reuse unchanged iOS/scrolling evidence; rerun affected Dart/Android integration
+  and representative standalone/leading/action input and visual comparisons.
+  Fresh bounded acceptance is recorded below; broader migration gates remain open.
+
+Flutter API verified: reuse the complete pinned **Flutter 3.47.2** button/style
+inventory. Constructor surface and explicit style precedence are preserved.
+Native-owned unspecified typography is an intentional Natively deviation from
+Flutter's theme-token defaults, not a claim of complete Flutter compatibility.
+
+
+### Implementation checkpoint — 2026-10-27
+
+Implemented the approved independent typography capability 1, v13 configured-button
+and nested AppBar requests, and marked live-property semantics. Omitted root fields
+resolve from the current detached themed component; omitted rich-run fields inherit
+the resolved root. Explicit 400/700, partial size/family/style and clearing retain
+intent. Retained updates copy effective typography, not native shapes or controls.
+Ordinary Text, iOS and unmarked legacy validation are unchanged.
+
+[Fresh typography evidence](../tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/button-native-typography.md)
+records independent native comparisons, codec/cache tests and real Dart/JNI input
+on the API 37 Fold emulator: light → dark → light, native → 400 → 700 → partial
+size → clear, both toolbar slots and standalone, pressed/disabled states, retained
+identity and 117 current callback increments. Full Android unit suite: 253 passed;
+affected Dart suites: layout 299, FFI 119, widgets 1,027, natively 111; tool 34.
+These bounded checks do not complete the migration or settle generic Button policy.
+
+
+## Accepted amendment — native-default Android button icon metrics (2026-10-27)
+
+**Status: Accepted by the owner, 2026-10-27.** The owner approved the scoped
+independent icon-metrics capability 1 and NATM/NATR v14 extension. This approval
+covers the contract below, not unrelated ABI or public API changes.
+This amendment is separate from the accepted typography amendment above.
+
+### Confirmed boundary and native evidence
+
+The shared Dart resolver currently calls `Icon.resolvedSize`, supplying 24 when
+neither the child nor ButtonStyle requests a size. It also calculates a text-button
+gap of 8 down to 4 as text scale increases. The Android factory assigns both values,
+for fitting and mounted updates. Standalone Icon's 24 default is appropriate to
+that leaf; importing it into a native button displaces the selected component's
+default. v13 explicitly retains concrete v5 icon fields, so neither zero (already
+meaningful) nor a typography sentinel may silently be reinterpreted.
+
+[Independent MDC 1.14.0 evidence](../tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/button-native-icon-metrics.md)
+records native getter values across component styles, themes and text scales.
+Text-button style supplied 20 dp / 8 dp; icon-button styles supplied 24 dp / 0 dp
+in this environment. These are observations, **not replacement constants**.
+Public `get/setIconSize` and `get/setIconPadding` support resolving/reapplying the
+current selected component's metrics without replacing the retained button or
+its stateful background. No new image loader, layout or interaction owner is needed.
+
+### Accepted request and mounted semantics
+
+1. Extend existing configured-button inputs with optional icon size and gap,
+   plus an icon-size scale multiplier. Null means current selected native component
+   default. No public gap API is added. Android leaves gap absent for icon-bearing
+   controls; MDC supplies its variant/context default. No-icon inputs remain
+   canonical zero metrics. iOS and standalone Icon keep their existing semantics.
+2. Preserve current explicit size precedence: child Icon.size before the resolved
+   local/theme ButtonStyle.iconSize on Android. Existing Icon.applyTextScaling
+   semantics use the icon's own inherited context. Explicit sizes are resolved and
+   scaled in Dart as today. For absent size, send the applicable multiplier and
+   let the native factory scale its own base icon size once; do not substitute
+   root button textScale, which can differ from the icon's inherited value.
+3. Resolve absence from the freshly constructed, correctly themed native component
+   **before** creating its icon drawable. Use the same factory for detached fitting,
+   visible controls and AppBar configured/system-item fitting inputs. Preserve
+   placement, image order and provider identity. A native zero size means drawable
+   intrinsic size under MDC's public contract; use a provider's genuine intrinsic
+   size where available, otherwise fail explicitly rather than inventing geometry.
+4. Retained updates reuse the existing fresh-template/resource-change path: apply
+   the current effective icon size/padding to the same control. Clearing, variant,
+   brightness, text-scale and relevant context changes resolve fresh defaults;
+   no previous-theme default is retained. Include optional intent and multiplier
+   in request equality/cache keys and resource invalidation. Explicit colors,
+   typography, shape ownership, callbacks and overflow remain unchanged.
+
+### Accepted versioned ABI — v14
+
+- Independent optional export
+  `natively_android_native_button_icon_metrics_abi_version()` returns exact **1**.
+  Absence, zero or unknown capability fails actionably when optional icon metrics
+  are required. Add this capability to the existing button context identity.
+  It never upgrades content-button ABI 5 / mapping 3, typography capability 1,
+  or independent AppBar capability 1/2.
+- NATM/NATR **14** requires both icon-metrics capability 1 and typography capability
+  1; v14 retains v13 optional typography semantics. Typography alone cannot admit
+  v14. Text-only requests can still use v13. An AppBar kind-3 request separately
+  requires its applicable AppBar capability. A heterogeneous v14 batch uses v14
+  semantics for every nested kind-1 record, with no implicit capability upgrade.
+- Retain the 16-byte header, little endian, count 1..4096, total <=16 MiB, each
+  complete record <=1 MiB, exact ordered consumption. Admit kinds 1 and 3 only.
+- Kind 1 retains every v13 field in its existing order. At the existing f64
+  iconSize/iconGap positions, exact **-1** means native default for Android icon
+  kinds 1/2 only; concrete values remain finite 0..4096 and other negatives fail.
+  Append **one f64 iconSizeScale** after all existing selector/run bytes. Complete
+  length becomes **184+S+R+T** (v13 is 176+S+R+T). This trailer is part of the
+  enclosing record length, not an unframed extension. It is finite and positive;
+  concrete explicit size is already scaled and requires canonical multiplier 1.
+  Native size uses the supplied multiplier once. Reject invalid/unrepresentable
+  effective scaled dimensions through existing size/pixel bounds before mutation.
+  No-icon records require size=0, gap=0, scale=1 and existing empty resource/order
+  fields. SF Symbol/native-iOS size semantics are not admitted on Android.
+- Kind 3 retains the v12/v13 outer AppBar field order. Length-prefixed nested
+  controls contain complete **v14 kind-1** records, including the trailer and all
+  independent capabilities/context checks. Preserve hosted constraint resolution,
+  system/configured representation and once-only insets; preferred intrinsic
+  button size is still not an assigned toolbar width.
+- NATR success remains length 52, matching kind/order, flags/status zero, finite
+  constrained geometry, no baseline and current serial; errors remain length 12
+  and the existing -101..-106 statuses. Header version must match 14 exactly.
+  Retain stale-context rejection, strict nested/payload bounds and atomic failure;
+  no partial response enters a cache. v5/v12/v13 reject the new sentinels/trailer.
+- Mounted property marker **buttonIconMetricsVersion: 1** admits the same -1
+  size/gap semantics and **buttonIconSizeScale** (canonical 1 unless native size
+  needs scaling). Validate complete merged properties before applying a batch,
+  independent of property order. Clearing a metric restores native intent; removing
+  the marker requires a valid concrete legacy configuration. Unmarked controls
+  retain existing strict validation; iOS rejects the Android marker. Dev transport
+  carries identical values, capability checks and atomic validation. No opcode,
+  value tag, public API, scheduler or native view type is added.
+
+### Ownership, alternatives and acceptance before completion
+
+Dart carries explicit configuration and optional intent, constraints and placement.
+Natively resolves/configures the chosen native factory consistently for measurement
+and rendering. MDC owns unspecified metrics and native interaction. The existing
+intrinsic service/cache, codec, shared button factory and retained updater remain
+responsible; no new coordination abstraction is proposed.
+
+Hardcoding 20/8, retaining the Dart scaled-gap formula, using zero for both absence
+and explicit zero, overloading typography fields, copying stale theme defaults,
+or changing v13 without negotiation are rejected. Measurement-only omission would
+leave mounted controls inconsistent; a mounted-only correction would leave fitting
+and cache identity wrong. This small independent capability and versioned exchange
+are needed together.
+
+Implementation validation includes independent wire goldens and malformed/sentinel/
+capability/context/atomic tests; cache hits, misses and batch deduplication; Dart
+intent tests for all existing constructor/content paths; and MDC comparisons for
+size/gap/fitting. The implementation exercises default → explicit size → clear,
+partial typography, Icon.applyTextScaling, light → dark → light, standalone and
+both AppBar slots, pressed/disabled states, native identity and current callbacks.
+Fresh final v14+v13 generated-project input passes on the API 37 Fold emulator:
+three retained controls, three theme phases and 117 current callback increments.
+Thirty independent native size/gap/fitting comparisons cover five component
+profiles, two themes and text scales 1/1.5/2. Full affected Dart suites and 257
+Android host units pass. [Results and bounded visual evidence](../tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/button-native-icon-metrics.md)
+record remaining platform/accessibility limits; this does not complete the migration.
+
+Flutter API verified: reuse the complete pinned Flutter **3.47.2** inventories for
+TextButton, IconButton, ButtonStyle and Icon. No parameter is added or removed.
+Native-owned unspecified hosted metrics intentionally differ from Flutter's
+framework-selected tokens; explicit precedence/scaling stay as documented. This
+is not complete Flutter compatibility or Phase 15 completion.

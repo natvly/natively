@@ -1,0 +1,34 @@
+Excerpt: JUnit XML system-out ICON_METRICS lines only; Robolectric API 34, MDC 1.14.0; diagnostic probe, not implementation acceptance.
+ICON_METRICS family=1 profile=1 dark=false scale=1.0 native=20/8 forced=24/8 fit=88x48/96x52 mismatch=true
+ICON_METRICS family=1 profile=1 dark=false scale=1.5 native=20/8 forced=24/6 fit=88x58/108x57 mismatch=true
+ICON_METRICS family=1 profile=1 dark=false scale=2.0 native=20/8 forced=24/4 fit=90x64/122x66 mismatch=true
+ICON_METRICS family=1 profile=1 dark=true scale=1.0 native=20/8 forced=24/8 fit=88x48/96x52 mismatch=true
+ICON_METRICS family=1 profile=1 dark=true scale=1.5 native=20/8 forced=24/6 fit=88x58/108x57 mismatch=true
+ICON_METRICS family=1 profile=1 dark=true scale=2.0 native=20/8 forced=24/4 fit=90x64/122x66 mismatch=true
+ICON_METRICS family=2 profile=1 dark=false scale=1.0 native=24/0 forced=24/0 fit=48x48/48x48 mismatch=false
+ICON_METRICS family=2 profile=1 dark=false scale=1.5 native=24/0 forced=24/0 fit=48x48/48x55 mismatch=false
+ICON_METRICS family=2 profile=1 dark=false scale=2.0 native=24/0 forced=24/0 fit=48x48/48x65 mismatch=false
+ICON_METRICS family=2 profile=1 dark=true scale=1.0 native=24/0 forced=24/0 fit=48x48/48x48 mismatch=false
+ICON_METRICS family=2 profile=1 dark=true scale=1.5 native=24/0 forced=24/0 fit=48x48/48x55 mismatch=false
+ICON_METRICS family=2 profile=1 dark=true scale=2.0 native=24/0 forced=24/0 fit=48x48/48x65 mismatch=false
+ICON_METRICS family=2 profile=2 dark=false scale=1.0 native=24/0 forced=24/0 fit=48x48/48x48 mismatch=false
+ICON_METRICS family=2 profile=2 dark=false scale=1.5 native=24/0 forced=24/0 fit=48x48/48x55 mismatch=false
+ICON_METRICS family=2 profile=2 dark=false scale=2.0 native=24/0 forced=24/0 fit=48x48/48x65 mismatch=false
+ICON_METRICS family=2 profile=2 dark=true scale=1.0 native=24/0 forced=24/0 fit=48x48/48x48 mismatch=false
+ICON_METRICS family=2 profile=2 dark=true scale=1.5 native=24/0 forced=24/0 fit=48x48/48x55 mismatch=false
+ICON_METRICS family=2 profile=2 dark=true scale=2.0 native=24/0 forced=24/0 fit=48x48/48x65 mismatch=false
+ICON_METRICS family=2 profile=3 dark=false scale=1.0 native=24/0 forced=24/0 fit=48x48/48x48 mismatch=false
+ICON_METRICS family=2 profile=3 dark=false scale=1.5 native=24/0 forced=24/0 fit=48x48/48x55 mismatch=false
+ICON_METRICS family=2 profile=3 dark=false scale=2.0 native=24/0 forced=24/0 fit=48x48/48x65 mismatch=false
+ICON_METRICS family=2 profile=3 dark=true scale=1.0 native=24/0 forced=24/0 fit=48x48/48x48 mismatch=false
+ICON_METRICS family=2 profile=3 dark=true scale=1.5 native=24/0 forced=24/0 fit=48x48/48x55 mismatch=false
+ICON_METRICS family=2 profile=3 dark=true scale=2.0 native=24/0 forced=24/0 fit=48x48/48x65 mismatch=false
+ICON_METRICS family=2 profile=4 dark=false scale=1.0 native=24/0 forced=24/0 fit=48x48/48x48 mismatch=false
+ICON_METRICS family=2 profile=4 dark=false scale=1.5 native=24/0 forced=24/0 fit=48x48/48x55 mismatch=false
+ICON_METRICS family=2 profile=4 dark=false scale=2.0 native=24/0 forced=24/0 fit=48x48/48x65 mismatch=false
+ICON_METRICS family=2 profile=4 dark=true scale=1.0 native=24/0 forced=24/0 fit=48x48/48x48 mismatch=false
+ICON_METRICS family=2 profile=4 dark=true scale=1.5 native=24/0 forced=24/0 fit=48x48/48x55 mismatch=false
+ICON_METRICS family=2 profile=4 dark=true scale=2.0 native=24/0 forced=24/0 fit=48x48/48x65 mismatch=false
+ICON_METRICS mismatchingConfigurations=6/30
+ICON_METRICS publicMetricRestoration=15 cycles callbacks=15 identityRetained=true
+2 tests, 0 failures, 0 errors.

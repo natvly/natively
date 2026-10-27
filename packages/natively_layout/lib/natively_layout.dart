@@ -43,6 +43,7 @@ export 'src/intrinsic_measurement.dart'
         IntrinsicLeafLayoutNode,
         IntrinsicMeasurementService,
         MeasurementKey,
+        StaticAppBarMeasurementRequest,
         SystemSymbolMeasurementRequest,
         ConfiguredButtonMeasurementContext,
         ConfiguredButtonMeasurementRequest,

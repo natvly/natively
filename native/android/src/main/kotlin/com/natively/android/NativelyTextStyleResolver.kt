@@ -25,12 +25,21 @@ import android.widget.TextView
 /**
  * Metric-affecting span to apply Typeface across all Android API levels.
  */
-class CustomTypefaceSpan(val typeface: Typeface) : MetricAffectingSpan() {
+class CustomTypefaceSpan private constructor(
+    private val resolve: (Typeface?) -> Typeface
+) : MetricAffectingSpan() {
+    constructor(typeface: Typeface) : this({ typeface })
+
+    internal constructor(context: Context, family: String?, weight: Int, style: Int) : this({ native ->
+        NativelyTextStyleResolver.resolveTypeface(context, family, weight, style, native)
+    })
+
     override fun updateDrawState(ds: TextPaint) {
-        ds.typeface = typeface
+        ds.typeface = resolve(ds.typeface)
     }
+
     override fun updateMeasureState(paint: TextPaint) {
-        paint.typeface = typeface
+        paint.typeface = resolve(paint.typeface)
     }
 }
 
@@ -219,16 +228,27 @@ object NativelyTextStyleResolver {
         context: Context?,
         fontFamily: String?,
         fontWeight: Int,
-        fontStyle: Int
+        fontStyle: Int,
+        nativeDefaults: Typeface? = null
     ): Typeface {
         val baseTypeface = if (!fontFamily.isNullOrEmpty()) {
             Typeface.create(fontFamily, Typeface.NORMAL)
         } else {
-            Typeface.DEFAULT
+            nativeDefaults ?: Typeface.DEFAULT
         }
 
-        val isItalic = (fontStyle == 1)
-        val targetWeight = if (fontWeight in 100..900) fontWeight else 400
+        val isItalic = when (fontStyle) {
+            0 -> false
+            1 -> true
+            else -> nativeDefaults?.isItalic ?: false
+        }
+        val targetWeight = if (fontWeight in 100..900) fontWeight else {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                nativeDefaults?.weight ?: 400
+            } else {
+                if (nativeDefaults?.isBold == true) 700 else 400
+            }
+        }
 
         return if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
             Typeface.create(baseTypeface, targetWeight, isItalic)
@@ -290,7 +310,8 @@ object NativelyTextStyleResolver {
     fun buildSpannable(
         attrText: NativelyAttributedText,
         context: Context?,
-        density: Float
+        density: Float,
+        nativeDefaults: Typeface? = null
     ): SpannableStringBuilder {
         val ssb = SpannableStringBuilder(attrText.text)
         val textLen = attrText.text.length
@@ -313,7 +334,8 @@ object NativelyTextStyleResolver {
                 context,
                 run.fontFamily,
                 run.fontWeight,
-                run.fontStyle
+                run.fontStyle,
+                nativeDefaults
             )
             ssb.setSpan(
                 CustomTypefaceSpan(typeface),

@@ -3544,3 +3544,216 @@ Release native selections passed 8 each on iOS 27.0/26.4; tool tests 34 passed.
 Real-input empty/image, acquired scrub/reversal and status-bar return flows passed
 on both runtimes. Disposable instrumentation restored; no physical operations,
 staging, commits or pushes. No full-suite or Phase 15 completion claim.
+
+### Expressive foundation and static fitting proposal — 2026-10-26
+
+Owner-approved Android foundation migration uses MDC Views 1.14.0 and
+Theme.Material3Expressive.DayNight.NoActionBar consistently in construction,
+fitting, example and generated projects. The owner subsequently excludes arbitrary
+Android button-shape inputs: reject explicitly, retain native stateful shapes and
+native identity; iOS unchanged. Removing static template-shape copying fixes a
+second source of animation loss on ordinary updates. No control replacement or
+restricted API is used. Generic Button's public policy remains a separate decision.
+
+[Migration evidence, reproduction, API audit and limits](stage_3_appbar_evidence/expressive_foundation_2026-10-26/README.md):
+1,020 widget tests, 237 Android unit tests, 34 tool tests and six CLI generation
+tests pass; analysis clean. Independent native real-input shape comparison passes
+for five profiles, and two hosted-button flows pass. A generated project builds
+and responds after normal managed-asset sync. Debug emulator evidence only.
+
+The initial AppBar acceptance was **3 passed / 2 failed** (superseded by the
+focused follow-up below), not complete: independent MDC fitting
+is 116.513/125.949 dp against 112/120 dp resource minima, and a downward-fling
+assertion settles at 197.333 dp instead of zero. The latter is not established as
+pre-existing/unrelated. No scrolling compensation or weakened assertion applied.
+
+At owner request, [ADR-0042's static fitting proposal](../adr/0042-native-appbar-large-titles.md#accepted-amendment--static-expressive-appbar-intrinsic-fitting-2026-10-27)
+separates content intrinsic height from system insets, retains Dart constraints and
+structural layout, and originally described cache-only layout / unresolved-measurement publication.
+That lifecycle proposal is superseded by the ADR-0012 correction below. **The new
+AppBar capability/wire contract is Proposed and unimplemented.** Static sizing remains in this migration, not
+accepted as deferred completion. Bounded iOS acceptance and broader Android
+visual/accessibility gates remain open. Owner example/Xcode work preserved;
+no physical operations, staging, commits or pushes. Phase 15 remains open.
+
+
+### Expressive static-fitting revision and native fling diagnosis — 2026-10-26
+
+The owner corrected the earlier synchronous-FFI premise: ADR-0012 permits an
+immediate native intrinsic query through the platform-neutral measurement service
+on a cache miss. ADR-0042's Proposed static fitting amendment now extends that
+existing service/cache/transport path. It proposes content-only width-dependent
+height, a separately advertised static-AppBar capability and NATM/NATR v12 kind 3,
+without increasing content-button mapping. No layout suspension, withheld
+publication or resumption mechanism is needed or implemented. New ABI approval
+remains required; static sizing is unresolved within this migration, not deferred
+as complete. Insets remain outside the metric and Dart retains constraints and
+structural layout.
+
+[Independent fling comparison and fresh results](stage_3_appbar_evidence/expressive_foundation_2026-10-26/fling-followup.md):
+with identical starting child/bar offsets, viewport/range and recorded input,
+Natively and a plain MDC reference both finish at zero for a 159 ms downward
+stroke and both stop at 397.1282 dp for a 341 ms stroke. The historical 197.333 dp
+endpoint itself was not reproduced. The fixed-zero fling assertion was invalid;
+finite native velocity does not guarantee the endpoint. Retained acceptance now
+observes settlement, asserts child-first return/range invariants, and retains the
+controlled-drag zero endpoint check. No production scrolling change.
+
+Five focused AppBar input checks pass (60.872 s), including the formerly blocked
+rapid flicks and large-title RTL/LTR, dark/light status bars, rotation/body
+agreement and navigation. Two disposable matched-input native comparisons pass.
+The envelope title-height expectation now uses an independent MDC fit rather than
+a resource minimum. This does not repair the separately observed static slot.
+Fresh root tool checks pass (34), CLI generator checks pass (6), and analysis of
+the changed CLI test is clean. Generated iOS plists have no legacy-appearance
+opt-in; runtime and accessibility acceptance is not inferred from that assertion.
+Older passing native-shape, hosted-button and generated Android evidence remains
+valid and is reused. No new iOS production behavior or complete iOS settings
+acceptance is claimed. Generic Button policy, broader platform acceptance and
+Phase 15 remain open. Owner example/Xcode changes preserved; no physical-device
+operations, staging, commits or pushes.
+
+
+### Approved static Expressive AppBar fitting — 2026-10-27
+
+The owner approved the revised ADR-0042 intrinsic extension, independent Android
+capability 1 and NATM/NATR v12 kind 3. This supersedes the earlier Proposed status
+above. Public leadingWidth remains rejected; fixed button sizing resolves into
+existing nested v5 min/max fields through the mounted resolver. No scheduling,
+suspension, public API or structural ownership change is introduced.
+
+Implemented through the existing measurement service/cache/transport and detached
+native factories. Dart applies constraints and positions the body; the native
+metric excludes system insets. Static and collapsing acceptance were run separately.
+[Implementation, fresh validation and limitations](stage_3_appbar_evidence/expressive_foundation_2026-10-26/static-fitting.md):
+layout 296, FFI 113, natively 111, widgets 1,023, root tool 34; Android host 242.
+An additional parent-minimum-height test passes in the 12-test AppBar selection.
+Static and generated-project real-input checks pass, as do five collapsing checks.
+The latter reuse the independently justified finite-fling correction without
+changing production scrolling. iOS 26.4 and 27.0 each pass a mounted toolbar flow
+with increased contrast and accessibility-extra-large text. No fresh full iOS
+native suite or physical-device result is claimed.
+
+Android default-palette contrast, broader accessibility/system configurations and
+generated-iOS runtime acceptance remain open. Generic Button policy remains a
+separate owner decision. Owner example/Xcode changes preserved; no physical
+operations, staging, commits or pushes. Phase 15 remains open.
+
+
+### Expressive default-palette correction and acceptance — 2026-10-27
+
+The low-contrast static dark capture was independently traced to the separate
+fixture's local forced-light Theme over dark native surfaces, not missing native
+resource invalidation. Removed that fixture override; owner example is unchanged.
+No production framework theme, fitting, scrolling or ABI change in this follow-up.
+[Report and contrast method](stage_3_appbar_evidence/expressive_foundation_2026-10-26/dark-mode-contrast.md):
+23 native unit tests, two static and two seven-constructor/overflow live checks,
+two generated Android checks plus one generated scale-2 palette check pass.
+Enabled text samples measure 6.12:1 light and 10.91:1 dark; native state lists,
+explicit override/clearing, callbacks and retained identity are independently checked.
+These are emulator/debug functional results, not release or physical measurements.
+Generic Button policy and broader platform/accessibility acceptance remain open;
+Phase 15 remains open. No staging, commits or pushes.
+
+Fresh bounded iOS follow-up: one disposable accessibility probe passes on each of
+26.4 (102.597 s) and 27.0 (115.060 s), separately enabling Reduce Transparency and
+Reduce Motion around the existing mixed-toolbar input/color-clear flow. Settings
+and test source restored; compact captures/source patch retained in the report.
+This closes those specific unchecked settings, not all accessibility acceptance;
+no motion-performance, generated-iOS or iOS 16–25 coverage is claimed.
+
+
+### 27 October 2026 — native dimensions and button typography follow-up
+
+[Native default-sizing report](stage_3_appbar_evidence/expressive_foundation_2026-10-26/native-default-sizing.md):
+standard/static medium/large/pinned-row defaults now come from native intrinsic
+queries through existing service/cache/v12 owners (independent capability 2).
+Dart applies constraints and structural placement; insets counted once; explicit
+standard height and clearing retained. Independent native geometry/partial-title
+checks, 247 Android units and focused Fold static/title/collapsing flows pass.
+Dart widgets 1,025, layout 297, FFI 114 and natively 111 pass at the recorded snapshot;
+final focused widgets 169 pass. No fresh physical or iOS suite claim.
+
+[Button typography diagnosis](stage_3_appbar_evidence/expressive_foundation_2026-10-26/button-native-typography.md):
+independent MDC light/dark references have weight 500 while the unstyled configured
+control receives 400. No hardcoded replacement is admitted. Optional weight/size/style
+is lost in the shared resolver and legacy records cannot preserve it.
+ADR-0037's capability/v13/marked-property amendment is Proposed pending owner review;
+implementation and default/explicit/clearing acceptance remain required within the
+migration. Generic Button policy remains separate. Phase 15 remains open.
+Owner example/Xcode preserved; no staging, commits, pushes or physical operations.
+
+Final documentation/tool check: root test/tool 34 pass; git diff --check clean.
+Diagnostic test restored byte for byte; owner example and Xcode SHA-256 values
+match the starting snapshot; index remains empty.
+
+
+### 27 October 2026 — approved native-default typography implementation
+
+Supersedes the earlier Proposed/pending status above. Owner approved ADR-0037's
+independent Android typography capability 1, NATM/NATR v13 and marked mounted
+properties on 2026-10-27. Implemented through existing button/projection, cache,
+transport and themed factory/updater owners. Omitted typography remains optional;
+explicit 400/700 and partial overrides are honored; clearing restores the current
+native component default without replacing the mounted control. Ordinary Text,
+iOS, button mapping and independent AppBar capability remain unchanged.
+
+[Fresh report and evidence](stage_3_appbar_evidence/expressive_foundation_2026-10-26/button-native-typography.md):
+layout 299, FFI 119, widgets 1,027, natively 111, tool 34 and Android host 253 pass.
+Analysis has no errors/warnings (six existing compatibility-alias infos).
+Real Dart/JNI Fold flow passes: three controls across standalone/leading/actions,
+light → dark → light, default/400/700/partial/clear, pressed/disabled and 117 current
+callback increments. Independent native references cover all five native profiles,
+measurement/rendering and scale-once semantics. No new physical, older-runtime,
+generated-v13, focus-traversal or shape-animation-recording claim.
+
+### 27 October 2026 — native collapsing-title animation correction
+
+Removed forced SCALE and obsolete cross-fade explanation; no replacement mode
+assignment. Medium/large and theme reconstruction inherit the themed MDC default.
+No accepted ADR mandated scale; ADR-0042 records this scoped owner correction,
+separately from the typography ABI approval. No scrolling coordination change.
+
+[Report, compact clip and native comparison](stage_3_appbar_evidence/expressive_foundation_2026-10-26/native-title-transition.md):
+independent regression fails with the old override; 12 focused tests pass after
+removal, full Android host suite 253 passes. Paired native medium/large controls,
+scale 1.3, default/explicit 22 dp title, light → dark → light, partial/full collapse,
+reversal and expansion: 84 settled bitmap pairs, zero differing pixels, four real
+action taps once each. Two matching real-Dart list tests pass (37.871 s), covering
+collapse/expand, rapid flicks, RTL, retained toolbar, insets and live dark mode.
+Visual inspection confirms native title fading rather than imposed scaling, with
+no additional duplicate/clipping against the reference in these cases.
+The paired fixture is not whole-toolbar dark-palette or frame-performance acceptance.
+
+Owner example/Xcode hashes preserved; index remains empty. No physical operations,
+staging, commits or pushes. Generic Button policy and remaining migration/platform
+acceptance stay open; Phase 15 is not complete.
+
+
+### 2026-10-27 — hosted native icon defaults, contract review
+
+Confirmed Android shared-button size/gap default forcing against independent MDC
+1.14.0 controls: text component native 20/8 vs Dart 24 and scale-dependent 8→4;
+icon profiles presently match 24/0, without authorizing framework tokens. Two
+small native probe tests pass; compiled probe removed and source retained.
+[Evidence](stage_3_appbar_evidence/expressive_foundation_2026-10-26/button-native-icon-metrics.md).
+Owner subsequently approved ADR-0037's separate icon-metrics capability 1 / v14
+amendment on 27 October. Implemented optional size/gap and icon-local scaling
+through existing shared configuration, measurement/cache/transport and native
+factory/update paths. Native defaults resolve before glyph construction; explicit
+size and clearing use the same retained button/background. Content ABI/mapping,
+iOS, standalone Icon and scrolling remain unchanged.
+
+Fresh final validation: widgets 1,029, layout 301, FFI 123, natively 111, tool 34 and
+Android host 257 pass. Analysis has no errors/warnings (six existing alias infos).
+Thirty independent native metric/fitting comparisons cover five profiles × two
+themes × scales 1/1.5/2; retained repeated override/clear tests cover 75 activations.
+A fresh generated Android project passes the combined v14/v13 real-input fixture:
+standalone/leading/actions, light → dark → light, native/30/36/clear, pressed and
+disabled, retained controls/backgrounds, 117 current callback increments (1 test,
+21.290 s). Compact captures inspected; detailed report distinguishes historical
+v13 evidence, fresh results and unverified older Android/iOS/accessibility cases.
+
+Owner example/Xcode hashes preserved, index empty, no physical operations/staging/
+commits/pushes. Generic Button policy and broader platform acceptance stay open;
+this does not complete the migration or Phase 15.

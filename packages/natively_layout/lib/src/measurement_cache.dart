@@ -137,6 +137,25 @@ class CachedIntrinsicMeasurementService extends IntrinsicMeasurementService {
     return _measureBatch(requests, delegate.measureSymbolBatch);
   }
 
+  @override
+  List<MeasurementResult> measureAppBarBatch(
+    List<StaticAppBarMeasurementRequest> requests,
+  ) {
+    for (final request in requests) {
+      request.validate();
+    }
+    return _measureBatch(requests, (misses) {
+      final results = delegate.measureAppBarBatch(misses);
+      if (results.length != misses.length) {
+        throw StateError('AppBar result count mismatch.');
+      }
+      for (var i = 0; i < results.length; i++) {
+        misses[i].validateResult(results[i]);
+      }
+      return results;
+    });
+  }
+
   List<MeasurementResult> _measureBatch<T extends MeasurementKey>(
     List<T> requests,
     List<MeasurementResult> Function(List<T>) fetch,

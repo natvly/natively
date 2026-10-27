@@ -339,6 +339,88 @@ An empty string passed to `clipboard_set_text` clears Natively's plain-text clip
 
 ## Native Text Measurement Protocol (`NATM` / `NATR`)
 
+Android Expressive compatibility narrowing (owner, 2026-10-26): the existing v5
+button record retains its shape/corner fields, but Android admits only their
+zero/default values. Explicit `buttonShape` / `buttonCornerRadius` mutation
+properties are rejected, including explicit zero; omission leaves the native
+variant's stateful shape intact. Dart rejects non-null `ButtonStyle.shape` before
+transport. Border `side` remains supported. This changes admission, not record
+layout or ABI version; iOS is unchanged. See ADR-0037/0042.
+
+### Static AppBar intrinsic measurement v12
+
+Owner-approved ADR-0042 (2026-10-27). The independent optional Android export
+`natively_android_static_appbar_measurement_abi_version()` returns 2. Exact
+capabilities 1 and 2 select v12; absence/zero/unknown is unsupported. Capability
+1 admits presentations 1/2 only; capability 2 additionally admits 0/3. Requests
+for 0/3 fail explicitly before transport on capability-1 hosts. It does not alter
+button version negotiation: Android content ABI remains 5 (mapping 3), iOS is
+unchanged, and context queries keep their existing version. v12 admits only kind
+3 records, never context or button records at top level.
+
+All integers and IEEE-754 doubles are little endian. Header: `u32 NATM` magic
+0x4D54414E, `u32 version=12`, `u32 count`, `u32 payloadByteLength`. The header is
+16 bytes; payload length excludes it and must match exactly. Count is 1..4096;
+whole exchange is at most 16 MiB; each record is at most 1 MiB. Record order is
+response order. There are no request IDs.
+
+Kind-3 request, in exact order:
+
+| Fields | Encoding |
+| --- | --- |
+| Envelope | u32 recordByteLength (including itself), u16 kind=3, u16 flags=0 |
+| Context | u64 metricContextSerial, f64 density, u16 resource UTF-8 byte length, u16 locale UTF-8 byte length, resource bytes, locale bytes |
+| Geometry | f64 allocatedWidth; u8 presentation (0 standard, 1 medium, 2 large, 3 pinned action row), u8 direction (0 RTL, 1 LTR), u8 brightness (0 dark, 1 light), u8 leadingMode (0 none, 1 automatic up, 2 system icon, 3 configured, 4 generic button) |
+| Typography | f64 textScale; u16 title UTF-8 byte length, u16 family UTF-8 byte length, title bytes, family bytes; f64 fontSize (0 native default), u16 fontWeight (0 native default or 100..900 in hundreds), u8 fontStyle (255 native default, 0 normal, 1 italic), u8 reserved=0 |
+| Leading | u32 nestedByteLength; zero unless mode>=2, otherwise the complete v5 kind-1 button record, including its own u32 length (equal to nestedByteLength) |
+| Actions | u32 actionCount (0..4096), followed by that many entries: u8 representation (0 system icon, 1 configured, 2 generic), three reserved zero bytes, then a complete v5 kind-1 button record starting with its own u32 length |
+
+UTF-8 is strict; each string length fits u16. Serial is positive and matches the
+current native context. Density and scale are finite positive; width is finite
+positive and ceil(width*density) must fit Android's 30-bit MeasureSpec size.
+Font size is 0 or finite positive <=4096; scaled pixels must be representable.
+No embedded record may extend beyond its enclosing record. Counts, enum values,
+reserved bytes, exact record consumption and trailing bytes are validated before
+fitting. Nested v5 records obey all existing v5 bounds, UTF-16 span and font
+validation; their serial, density, locale and resource identity equal the outer
+context, and mapping is exactly 3. Their iOS control/appearance/corner bytes are
+zero. Retain all existing metric fields, including effective min/max constraints,
+profile, title runs, icon placement and padding. No callbacks, colors, node IDs,
+handles or extra fixedSize fields are encoded. Supported fixed sizes are clamped
+and tightened by the shared hosted sizing resolver into those min/max fields.
+
+The native fitter constructs detached controls through the rendering factories,
+uses public exact-width/unconstrained-height measurement and returns complete
+content-only height. Presentation 0 measures MaterialToolbar at its natural
+height. Presentation 3 measures the pinned row using the native compact-row
+design constraint also used by the mounted collapsing component; it supplies
+Dart with the collapsed reservation, not the expanded height. Presentations 1/2
+measure the complete expanded component, including title content above the
+native resource minimum. An admitted explicit standard toolbarHeight bypasses
+default intrinsic fitting. It does not dispatch insets, attach to a window, mutate
+mounted controls, register callbacks or re-enter Dart. Preferred button fitting
+is input to native Toolbar placement, not a final allocation guarantee.
+
+NATR uses the same 16-byte header, response magic 0x5254414E, version 12 and the
+same count. Success record is exactly **52 bytes**: u32 length=52, u16 kind=3,
+u16 flags=0, i32 status=0, f64 width, f64 height, u64 hasBaseline=0,
+f64 baseline=0, u64 contextSerial. Error record is exactly **12 bytes**:
+u32 length=12, u16 kind=3, u16 flags=0, i32 existing intrinsic error status
+(-101..-106). A host may instead return the existing negative exchange status
+without writing a response; Android currently uses this path for failed batches.
+The decoder admits the framed error form as well. Neither form permits a partial
+success payload. Existing exchange-level malformed/capacity errors remain unchanged.
+Results must be in request order with equal count, serial equal to each request,
+finite positive width/height, no baseline and width equal to ceil(requestedWidth *
+density)/density within one physical pixel. A failed or invalid result anywhere
+fails the whole batch and inserts no new cache entry. Stale context is -104.
+
+Cache identity includes the complete metric request: context, width, presentation,
+direction, brightness, scale, title typography and ordered leading/actions with
+their effective constraints. Public leadingWidth remains unsupported. Insets are
+excluded and handled once by existing structural/safe-area owners. No new
+scheduling or layout-resumption contract is admitted.
+
 Owner-approved [ADR-0037](adr/0037-button-content-projection-and-native-fitting.md)
 specifies the exact separately tagged NATM/NATR v3 button/context extension and
 optional `natively_<platform>_measurement_abi_version` capability. Its tables,
@@ -929,3 +1011,111 @@ onPressed event IDs. Its visibility/overflow is native-owned. No aggregate width
 admission is introduced. Android actions use native IF_ROOM overflow, with no new
 wire fields or custom menu system. Menu representation preserves
 primary semantics only, not the complete configured control's visuals/interactions.
+
+
+### Native-default Android button typography — v13
+
+Accepted in ADR-0037 by the owner on 2026-10-27. The optional export
+`natively_android_native_button_typography_abi_version()` returns **1**. Exact 1
+admits this contract. Absence, zero or an unknown capability fails explicitly
+when native-default button typography is required. Concrete legacy requests
+retain their v5/v12 validation. Content-button ABI **5**, mapping **3**, and
+independent AppBar capability **1/2** are unchanged; v13 must not upgrade either.
+There is no iOS change.
+
+NATM/NATR v13 uses the existing 16-byte little-endian header (magic, version,
+record count, payload byte length). Count is 1..4096; complete batch <=16 MiB;
+each complete record <=1 MiB. Only kinds **1** and **3** are admitted. Exact
+count/order, record and payload consumption are required.
+
+- Kind 1 retains the complete v5 **176+S+R+T** record and mapping 3. Root f64
+  font size **0**, u16 weight **0**, u8 font style **255** and empty family mean
+  current native defaults. Explicit size is finite, positive and <=4096; weight
+  is 100..900 in hundreds; style is 0 normal / 1 italic. Reject every other
+  value and unrepresentable scaled pixel sizes. Existing reserved zeros,
+  constraints, profile, padding, images and extension validation are unchanged.
+- Rich runs retain **21+F** framing. Size/weight 0, style 255 and empty family
+  inherit the respective field from the resolved root. Explicit run sizes are
+  already scaled. Strict UTF-8, UTF-16 boundaries, ordered complete coverage,
+  title mode, run count/byte limits and record bounds remain mandatory.
+- Kind 3 retains v12's AppBar field order, framing and constraints. Nested
+  leading/actions are complete length-prefixed **v13-semantic kind-1** records,
+  bounded by their enclosing record. Mapping 3, density, resource/locale and
+  context equality are required. AppBar capability 1 admits presentations 1/2;
+  capability 2 also 0/3. Typography capability alone never enables AppBar fitting.
+  Outer title typography semantics are unchanged. Legacy v12 nested records
+  continue requiring concrete v5 typography.
+- Successful NATR records remain **52 bytes**: u32 length=52, u16 matching kind,
+  u16 flags=0, i32 status=0, f64 width/height, u64 hasBaseline=0, f64 baseline=0,
+  u64 metric context serial. Dimensions must be finite/nonnegative and satisfy
+  the button constraints or allocated AppBar width; serial must be current.
+  Error records remain 12 bytes with -101..-106 statuses. Negative batch return
+  values remain admitted. No partial result may enter the cache.
+
+Mounted Android configured buttons use `buttonTypographyVersion: 1`, gated by
+capability 1, with the same 0/0/255 root semantics. Family null clears to native.
+ATTRIBUTED_TEXT's value framing is unchanged; optional run sentinels are admitted
+only in the fully merged marked configured-button configuration. Validation is
+independent of property ordering and occurs before mutation. Ordinary Text,
+unmarked buttons and iOS retain concrete validation. Dev transport carries the
+same values and marker; it must not resolve native fonts or change semantics.
+
+The existing themed factory resolves omitted fields independently, applies text
+scale once and supplies fresh effective typography to retained controls.
+Clearing uses the current theme, not a saved previous default. Cache keys retain
+optional root/run values and brightness; color remains render-only. No opcode,
+public API, layout owner, scheduler or shape replacement is introduced.
+
+
+### Native-default Android button icon metrics — v14
+
+Owner approved ADR-0037's scoped extension on 2026-10-27. Independent optional
+export `natively_android_native_button_icon_metrics_abi_version()` returns exact
+**1**. Absence, zero and unknown versions fail explicitly when these semantics
+are requested. v14 also requires typography capability 1. It never upgrades
+content-button ABI 5 / mapping 3 or AppBar capability 1/2. iOS is unchanged.
+
+NATM/NATR retains the 16-byte little-endian header with version **14**, count
+1..4096 and exact payload length. Complete batch <=16 MiB; complete record <=1
+MiB; exact ordered consumption and kinds **1/3** only, as for v13.
+
+- Kind 1 retains every v13 field in the same order, including optional root/run
+  typography. At the existing f64 iconSize and iconGap positions, exact **-1**
+  means the current selected native component default, only for Android icon
+  kinds 1/2. Concrete metrics are finite 0..4096 logical units. Other negatives,
+  NaN and infinities fail. Append one f64 **iconSizeScale** after the existing
+  selector and rich-run bytes. Complete record length is **184+S+R+T**, versus
+  176+S+R+T in v13. The trailer is included in the record length; no implicit
+  extension bytes are allowed. Scale is finite and positive; concrete size is
+  already scaled and requires canonical scale **1**. Resolve native size first,
+  multiply once, then reject effective sizes beyond 4096 or representable pixel
+  bounds. Gap is not text-scaled. No-icon records require size=0, gap=0, scale=1
+  and the existing canonical empty resource/placement fields.
+- Kind 3 retains its complete v12/v13 outer field order. Its length-prefixed
+  nested controls are complete **v14 kind-1** records, including the trailer,
+  bounded by the enclosing record. Independently require the applicable AppBar
+  capability and matching mapping/density/resource/locale/context. v14 does not
+  assign hosted widths or change the existing hosted constraint resolver.
+- NATR success remains 52 bytes and error remains 12 bytes, with v13's matching
+  kind/order, reserved zeros, constrained finite geometry, absent baseline and
+  current serial validation. Existing -101..-106 statuses and negative batch
+  returns remain. Per-record failure is allowed on the wire, but the decoder and
+  measurement service reject the entire result before caching; no partial cache
+  publication is permitted. Legacy v5/v12/v13 reject new sentinels/trailers.
+
+Mounted Android controls use `buttonIconMetricsVersion: 1`, alongside the existing
+`buttonTypographyVersion: 1`. `buttonIconSize`/`buttonIconGap` carry the same -1
+sentinel; `buttonIconSizeScale` carries the multiplier (1 unless absent native
+size needs scaling). Validate the complete merged configuration before mutation,
+independently of property order. Unmarked legacy controls retain concrete metrics;
+removing the marker requires a valid concrete configuration. iOS rejects the new
+marker. Dev transport carries the identical properties/semantics, with no local
+resolution or new opcode/value tag.
+
+The selected themed native factory resolves size/gap before drawable construction.
+Retained updates copy freshly resolved metrics onto the same control; clearing,
+variant/theme/text-scale changes never reuse a stale saved default. Request/cache
+identity includes optional intent, capability, multiplier and relevant resource
+context. Explicit Icon.size still precedes ButtonStyle.iconSize; Icon's own
+applyTextScaling context controls its multiplier. Standalone Icon semantics stay
+unchanged. No public spacing API, renderer, scheduler or view replacement is added.

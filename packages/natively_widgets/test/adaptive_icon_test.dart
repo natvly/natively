@@ -20,6 +20,8 @@ ConfiguredButtonMeasurementContext _context(
   int mapping = 4,
   String version = '27.0',
 }) => ConfiguredButtonMeasurementContext(
+  nativeButtonTypographyVersion: 1,
+  nativeButtonIconMetricsVersion: 1,
   platform: platform,
   mappingVersion: mapping,
   metricContextSerial: 7,

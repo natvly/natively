@@ -666,12 +666,12 @@ class NativelyWireDecoder {
                         throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
                     }
                     val fontSize = buffer.getDouble()
-                    if (!fontSize.isFinite() || fontSize <= 0.0) {
+                    if (!fontSize.isFinite() || fontSize < 0.0) {
                         throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
                     }
                     val fontWeight = buffer.getShort().toInt() and 0xFFFF
                     val fontStyle = buffer.get().toInt() and 0xFF
-                    if (fontStyle > 1) {
+                    if (fontStyle !in listOf(0, 1, 255)) {
                         throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
                     }
                     val hasColor = buffer.get().toInt() and 0xFF

@@ -75,6 +75,67 @@ class AppBarButtonHostingAcceptanceTest {
                 }
                 if (variant == 3) assertNotNull(toolbar.navigationIcon) else assertNull(toolbar.navigationIcon)
             }
+            // Compare resolved state colors with independently themed MDC controls,
+            // while the real Dart/JNI controls stay mounted in both toolbar slots.
+            val originalNight = instrumentation.targetContext.resources.configuration.uiMode and
+                android.content.res.Configuration.UI_MODE_NIGHT_MASK
+            try {
+                for ((palettePhase, dark) in listOf(true, false, true).withIndex()) {
+                    android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                        instrumentation.uiAutomation.executeShellCommand("cmd uimode night ${if (dark) "yes" else "no"}")
+                    ).use { it.readBytes() }
+                    val attribute = when (variant) {
+                        1, 2 -> androidx.appcompat.R.attr.borderlessButtonStyle
+                        4 -> com.google.android.material.R.attr.materialIconButtonFilledStyle
+                        5 -> com.google.android.material.R.attr.materialIconButtonFilledTonalStyle
+                        6 -> com.google.android.material.R.attr.materialIconButtonOutlinedStyle
+                        else -> null
+                    }
+                    if (attribute != null) {
+                        val reference = main {
+                            com.google.android.material.button.MaterialButton(android.view.ContextThemeWrapper(
+                                instrumentation.targetContext, if (dark)
+                                    com.google.android.material.R.style.Theme_Material3Expressive_Dark_NoActionBar
+                                else com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar),
+                                null, attribute)
+                        }
+                        await("Variant $variant palette dark=$dark") {
+                            listOf(item("Lead 0"), item("Action 0")).all {
+                                (it as com.google.android.material.button.MaterialButton).textColors.defaultColor ==
+                                    reference.textColors.defaultColor
+                            }
+                        }
+                        main {
+                            assertSame(lead, item("Lead 0")); assertSame(action, item("Action 0"))
+                            for (control in listOf(lead, action)) {
+                                val button = control as com.google.android.material.button.MaterialButton
+                                for (state in listOf(intArrayOf(android.R.attr.state_enabled),
+                                    intArrayOf(android.R.attr.state_enabled, android.R.attr.state_pressed),
+                                    intArrayOf(-android.R.attr.state_enabled))) {
+                                    assertEquals(reference.textColors.getColorForState(state, 0),
+                                        button.textColors.getColorForState(state, 0))
+                                    assertEquals(reference.iconTint?.getColorForState(state, 0),
+                                        button.iconTint?.getColorForState(state, 0))
+                                }
+                            }
+                        }
+                    }
+                    android.util.Log.i("NativelyPalette", "HOSTED variant=$variant dark=$dark materialReference=${attribute != null}")
+                    if (palettePhase < 2) {
+                        SystemClock.sleep(250)
+                        val capture = instrumentation.uiAutomation.takeScreenshot()
+                        java.io.File(instrumentation.targetContext.getExternalFilesDir(null),
+                            "hosted-palette-$variant-${if (dark) "dark" else "light"}.png").outputStream().use {
+                            capture.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                        }
+                        capture.recycle()
+                    }
+                }
+            } finally {
+                android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                    instrumentation.uiAutomation.executeShellCommand("cmd uimode night ${if (originalNight == android.content.res.Configuration.UI_MODE_NIGHT_YES) "yes" else "no"}")
+                ).use { it.readBytes() }
+            }
             tap { item("Lead 0") }; tap { item("Action 0") }; tap { item("System Add") }
             await("Primary callbacks once") { text("Counts 1/1/1") }
             tap { body("Update callback") }

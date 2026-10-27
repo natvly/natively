@@ -1,0 +1,88 @@
+EXCERPT: filtered terminal outcomes and native palette observations; full local logs are not included.
+
+retained-unit.log
+BUILD SUCCESSFUL in 8s
+
+valid-before.log
+java.lang.AssertionError: OS palette committed dark=true
+Time: 12.376
+java.lang.AssertionError: OS palette committed dark=true
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+final-static.log
+Time: 6.604
+OK (2 tests)
+
+hosted-live.log
+Time: 35.25
+OK (2 tests)
+
+generated-live.log
+Time: 6.79
+OK (2 tests)
+
+generated-font2.log
+Time: 4.249
+OK (1 test)
+
+dart-analyze.log
+No issues found!
+
+Native palette log (system observations and seven-constructor reference coverage):
+--------- beginning of main
+10-27 10:12:25.579 18618 18618 I NativelyPalette: SYSTEM dark=true label=Static size text=ffd0bcff retained=true
+10-27 10:12:25.579 18618 18618 I NativelyPalette: SYSTEM dark=true label=Save text=ffd0bcff retained=true
+10-27 10:12:25.579 18618 18618 I NativelyPalette: SYSTEM dark=true label=Lead text=ffd0bcff retained=true
+10-27 10:12:26.146 18618 18618 I NativelyPalette: SYSTEM dark=false label=Static size text=ff6750a4 retained=true
+10-27 10:12:26.146 18618 18618 I NativelyPalette: SYSTEM dark=false label=Save text=ff6750a4 retained=true
+10-27 10:12:26.146 18618 18618 I NativelyPalette: SYSTEM dark=false label=Lead text=ff6750a4 retained=true
+10-27 10:12:26.640 18618 18618 I NativelyPalette: SYSTEM dark=true label=Static size text=ffd0bcff retained=true
+10-27 10:12:26.640 18618 18618 I NativelyPalette: SYSTEM dark=true label=Save text=ffd0bcff retained=true
+10-27 10:12:26.640 18618 18618 I NativelyPalette: SYSTEM dark=true label=Lead text=ffd0bcff retained=true
+10-27 10:12:27.144 18618 18618 I NativelyPalette: SYSTEM dark=false label=Static size text=ff6750a4 retained=true
+10-27 10:12:27.144 18618 18618 I NativelyPalette: SYSTEM dark=false label=Save text=ff6750a4 retained=true
+10-27 10:12:27.144 18618 18618 I NativelyPalette: SYSTEM dark=false label=Lead text=ff6750a4 retained=true
+10-27 10:14:45.721 20227 20247 I NativelyPalette: HOSTED variant=0 dark=true materialReference=false
+10-27 10:14:46.106 20227 20247 I NativelyPalette: HOSTED variant=0 dark=false materialReference=false
+10-27 10:14:46.450 20227 20247 I NativelyPalette: HOSTED variant=0 dark=true materialReference=false
+10-27 10:14:47.661 20227 20247 I NativelyPalette: HOSTED variant=1 dark=true materialReference=true
+10-27 10:14:48.087 20227 20247 I NativelyPalette: HOSTED variant=1 dark=false materialReference=true
+10-27 10:14:48.505 20227 20247 I NativelyPalette: HOSTED variant=1 dark=true materialReference=true
+10-27 10:14:49.639 20227 20247 I NativelyPalette: HOSTED variant=2 dark=true materialReference=true
+10-27 10:14:50.040 20227 20247 I NativelyPalette: HOSTED variant=2 dark=false materialReference=true
+10-27 10:14:50.451 20227 20247 I NativelyPalette: HOSTED variant=2 dark=true materialReference=true
+10-27 10:14:51.657 20227 20247 I NativelyPalette: HOSTED variant=3 dark=true materialReference=false
+10-27 10:14:52.008 20227 20247 I NativelyPalette: HOSTED variant=3 dark=false materialReference=false
+10-27 10:14:52.357 20227 20247 I NativelyPalette: HOSTED variant=3 dark=true materialReference=false
+10-27 10:14:54.842 20227 20247 I NativelyPalette: HOSTED variant=4 dark=true materialReference=true
+10-27 10:14:55.305 20227 20247 I NativelyPalette: HOSTED variant=4 dark=false materialReference=true
+10-27 10:14:55.740 20227 20247 I NativelyPalette: HOSTED variant=4 dark=true materialReference=true
+10-27 10:14:58.008 20227 20247 I NativelyPalette: HOSTED variant=5 dark=true materialReference=true
+10-27 10:14:58.425 20227 20247 I NativelyPalette: HOSTED variant=5 dark=false materialReference=true
+10-27 10:14:58.840 20227 20247 I NativelyPalette: HOSTED variant=5 dark=true materialReference=true
+10-27 10:15:01.288 20227 20247 I NativelyPalette: HOSTED variant=6 dark=true materialReference=true
+10-27 10:15:01.702 20227 20247 I NativelyPalette: HOSTED variant=6 dark=false materialReference=true
+10-27 10:15:02.096 20227 20247 I NativelyPalette: HOSTED variant=6 dark=true materialReference=true
+
+# Final disposable iOS accessibility probes; filtered setting markers and test summaries.
+
+# iOS 27.0
+ACCESSIBILITY_SETTING enabled=Reduce Transparency original=0
+ACCESSIBILITY_SETTING toolbar-input=pass setting=Reduce Transparency
+ACCESSIBILITY_SETTING restored=Reduce Transparency value=0
+ACCESSIBILITY_SETTING enabled=Reduce Motion original=0
+ACCESSIBILITY_SETTING toolbar-input=pass setting=Reduce Motion
+ACCESSIBILITY_SETTING restored=Reduce Motion value=0
+Test Case '-[ControlTests.ControlTests testExpressiveMigrationAccessibilitySettings]' passed (115.060 seconds).
+** TEST SUCCEEDED **
+
+# iOS 26.4
+ACCESSIBILITY_SETTING enabled=Reduce Transparency original=0
+ACCESSIBILITY_SETTING toolbar-input=pass setting=Reduce Transparency
+ACCESSIBILITY_SETTING restored=Reduce Transparency value=0
+ACCESSIBILITY_SETTING enabled=Reduce Motion original=0
+ACCESSIBILITY_SETTING toolbar-input=pass setting=Reduce Motion
+ACCESSIBILITY_SETTING restored=Reduce Motion value=0
+Test Case '-[ControlTests.ControlTests testExpressiveMigrationAccessibilitySettings]' passed (102.597 seconds).
+** TEST SUCCEEDED **

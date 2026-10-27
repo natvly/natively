@@ -1,0 +1,54 @@
+# Excerpt: successful latest typography run (PID 27631), selected validation results; build chatter omitted.
+10-27 13:25:38.135 27631 27631 I NativelyTypography: theme=false mode=0 label=Lead weight=500 size=34.0 retained=true
+10-27 13:25:38.135 27631 27631 I NativelyTypography: theme=false mode=0 label=Save weight=500 size=34.0 retained=true
+10-27 13:25:38.135 27631 27631 I NativelyTypography: theme=false mode=0 label=Continue weight=500 size=34.0 retained=true
+10-27 13:25:39.968 27631 27631 I NativelyTypography: theme=false mode=1 label=Lead weight=400 size=34.0 retained=true
+10-27 13:25:39.969 27631 27631 I NativelyTypography: theme=false mode=1 label=Save weight=400 size=34.0 retained=true
+10-27 13:25:39.969 27631 27631 I NativelyTypography: theme=false mode=1 label=Continue weight=400 size=34.0 retained=true
+10-27 13:25:41.252 27631 27631 I NativelyTypography: theme=false mode=2 label=Lead weight=700 size=34.0 retained=true
+10-27 13:25:41.253 27631 27631 I NativelyTypography: theme=false mode=2 label=Save weight=700 size=34.0 retained=true
+10-27 13:25:41.253 27631 27631 I NativelyTypography: theme=false mode=2 label=Continue weight=700 size=34.0 retained=true
+10-27 13:25:43.004 27631 27631 I NativelyTypography: theme=false mode=3 label=Lead weight=500 size=46.3125 retained=true
+10-27 13:25:43.005 27631 27631 I NativelyTypography: theme=false mode=3 label=Save weight=500 size=46.3125 retained=true
+10-27 13:25:43.005 27631 27631 I NativelyTypography: theme=false mode=3 label=Continue weight=500 size=46.3125 retained=true
+10-27 13:25:44.494 27631 27631 I NativelyTypography: theme=true mode=0 label=Lead weight=500 size=34.0 retained=true
+10-27 13:25:44.495 27631 27631 I NativelyTypography: theme=true mode=0 label=Save weight=500 size=34.0 retained=true
+10-27 13:25:44.495 27631 27631 I NativelyTypography: theme=true mode=0 label=Continue weight=500 size=34.0 retained=true
+10-27 13:25:46.420 27631 27631 I NativelyTypography: theme=true mode=1 label=Lead weight=400 size=34.0 retained=true
+10-27 13:25:46.420 27631 27631 I NativelyTypography: theme=true mode=1 label=Save weight=400 size=34.0 retained=true
+10-27 13:25:46.421 27631 27631 I NativelyTypography: theme=true mode=1 label=Continue weight=400 size=34.0 retained=true
+10-27 13:25:47.787 27631 27631 I NativelyTypography: theme=true mode=2 label=Lead weight=700 size=34.0 retained=true
+10-27 13:25:47.788 27631 27631 I NativelyTypography: theme=true mode=2 label=Save weight=700 size=34.0 retained=true
+10-27 13:25:47.788 27631 27631 I NativelyTypography: theme=true mode=2 label=Continue weight=700 size=34.0 retained=true
+10-27 13:25:49.536 27631 27631 I NativelyTypography: theme=true mode=3 label=Lead weight=500 size=46.3125 retained=true
+10-27 13:25:49.536 27631 27631 I NativelyTypography: theme=true mode=3 label=Save weight=500 size=46.3125 retained=true
+10-27 13:25:49.537 27631 27631 I NativelyTypography: theme=true mode=3 label=Continue weight=500 size=46.3125 retained=true
+10-27 13:25:50.989 27631 27631 I NativelyTypography: theme=false mode=0 label=Lead weight=500 size=34.0 retained=true
+10-27 13:25:50.989 27631 27631 I NativelyTypography: theme=false mode=0 label=Save weight=500 size=34.0 retained=true
+10-27 13:25:50.990 27631 27631 I NativelyTypography: theme=false mode=0 label=Continue weight=500 size=34.0 retained=true
+10-27 13:25:52.923 27631 27631 I NativelyTypography: theme=false mode=1 label=Lead weight=400 size=34.0 retained=true
+10-27 13:25:52.923 27631 27631 I NativelyTypography: theme=false mode=1 label=Save weight=400 size=34.0 retained=true
+10-27 13:25:52.924 27631 27631 I NativelyTypography: theme=false mode=1 label=Continue weight=400 size=34.0 retained=true
+10-27 13:25:54.308 27631 27631 I NativelyTypography: theme=false mode=2 label=Lead weight=700 size=34.0 retained=true
+10-27 13:25:54.308 27631 27631 I NativelyTypography: theme=false mode=2 label=Save weight=700 size=34.0 retained=true
+10-27 13:25:54.308 27631 27631 I NativelyTypography: theme=false mode=2 label=Continue weight=700 size=34.0 retained=true
+10-27 13:25:56.152 27631 27631 I NativelyTypography: theme=false mode=3 label=Lead weight=500 size=46.3125 retained=true
+10-27 13:25:56.152 27631 27631 I NativelyTypography: theme=false mode=3 label=Save weight=500 size=46.3125 retained=true
+10-27 13:25:56.153 27631 27631 I NativelyTypography: theme=false mode=3 label=Continue weight=500 size=46.3125 retained=true
+10-27 13:25:57.455 27631 27657 I NativelyTypography: PASS themes=3 cycles=3 controls=3 callbacks=117
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 21.23
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+natively_layout: 00:00 +299: All tests passed!
+natively_ffi: 00:00 +119: All tests passed!
+natively_widgets: 00:03 +1027: All tests passed!
+natively: 00:08 +111: All tests passed!
+root test/tool: 34 passed
+Android host: 253 passed, 0 failures/errors (12 suites)
+dart analyze affected packages: 0 errors/warnings; 6 existing deprecated compatibility-alias infos.

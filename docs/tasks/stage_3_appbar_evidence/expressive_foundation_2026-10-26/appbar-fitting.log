@@ -1,0 +1,5 @@
+--------- beginning of main
+10-26 21:19:20.938  9802  9802 I ExpressiveAppBarProbe: independent size=1 resourceDp=112.0 measuredDp=116.51282 childDp=116.51282 marginsDp=72.20513/11.897436 fontPx=68.25
+10-26 21:19:20.946  9802  9802 I ExpressiveAppBarProbe: natively-static size=1 resourceDp=112.0 measuredDp=112.0 childDp=116.51282 marginsDp=72.20513/11.897436 fontPx=68.25
+10-26 21:19:20.957  9802  9802 I ExpressiveAppBarProbe: independent size=2 resourceDp=120.20513 measuredDp=125.948715 childDp=125.948715 marginsDp=72.20513/11.897436 fontPx=87.75
+10-26 21:19:20.958  9802  9802 I ExpressiveAppBarProbe: natively-static size=2 resourceDp=120.20513 measuredDp=120.20513 childDp=125.948715 marginsDp=72.20513/11.897436 fontPx=87.75

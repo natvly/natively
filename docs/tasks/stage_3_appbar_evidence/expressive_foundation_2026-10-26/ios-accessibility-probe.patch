@@ -1,0 +1,53 @@
+--- a/tool/ios_navigation_control/ControlTests.swift
++++ b/tool/ios_navigation_control/ControlTests.swift
+@@ -4,4 +4,50 @@
+ final class ControlTests: XCTestCase {
++    func testExpressiveMigrationAccessibilitySettings() throws {
++        continueAfterFailure = false
++        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
++        func showAccessibility() {
++            settings.terminate()
++            settings.launch()
++            let accessibility = settings.buttons["Accessibility"]
++            for _ in 0..<7 {
++                if accessibility.exists && accessibility.isHittable { break }
++                settings.swipeUp()
++            }
++            XCTAssertTrue(accessibility.waitForExistence(timeout: 5), settings.debugDescription)
++            accessibility.tap()
++        }
++        for (section, label) in [("Display & Text Size", "Reduce Transparency"), ("Motion", "Reduce Motion")] {
++            showAccessibility()
++            settings.buttons[section].tap()
++            let toggle = settings.switches[label]
++            for _ in 0..<5 {
++                if toggle.exists && toggle.isHittable { break }
++                settings.swipeUp()
++            }
++            XCTAssertTrue(toggle.waitForExistence(timeout: 5), settings.debugDescription)
++            let original: String? = label == "Reduce Transparency" ? "0" : toggle.value as? String
++            // Keep restoration independent of whether the app assertion succeeds.
++            defer {
++                showAccessibility()
++                settings.buttons[section].tap()
++                let restored = settings.switches[label]
++                for _ in 0..<5 {
++                    if restored.exists && restored.isHittable { break }
++                    settings.swipeUp()
++                }
++                if restored.value as? String != original { restored.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.5)).tap() }
++                XCTAssertTrue(restored.waitForExistence(timeout: 5))
++                XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in restored.value as? String == original }, object: nil)], timeout: 5), .completed)
++                print("ACCESSIBILITY_SETTING restored=\(label) value=\(original ?? "unknown")")
++            }
++            if toggle.value as? String != "1" { toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.5)).tap() }
++            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in toggle.value as? String == "1" }, object: nil)], timeout: 5), .completed)
++            print("ACCESSIBILITY_SETTING enabled=\(label) original=\(original ?? "unknown")")
++            try testNativelyMixedToolbarForeground()
++            print("ACCESSIBILITY_SETTING toolbar-input=pass setting=\(label)")
++        }
++    }
++
+     // Generated acceptance supplies the built app's identity through the
+     // scheme. Direct example runs retain their existing counter target.
+     private var acceptanceBundleIdentifier: String {

@@ -8,12 +8,33 @@ import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
 
 /**
- * Native leaf composition. Standalone, Dart owns the full fixed slot and body
- * layout (ADR-0042 stage 1). Mounted in a [NativelyAppBarEnvelope], the
+ * Native leaf composition. Standalone, native intrinsic fitting informs the
+ * constrained Dart slot and body layout (ADR-0042). In a [NativelyAppBarEnvelope], the
  * medium/large layout moves into the envelope's AppBarLayout, which owns its
  * height and collapse (ADR-0042 stage 2, amendment C).
  */
 internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLayout(context) {
+    companion object {
+        fun create(context: Context): NativelyAppBar {
+            val themed = android.view.ContextThemeWrapper(context,
+                com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
+            return NativelyAppBar(themed, com.google.android.material.appbar.MaterialToolbar(themed))
+        }
+
+        fun metricTitle(context: Context, text: String, size: Double, family: String?, weight: Int, style: Int): android.text.SpannableString {
+            val title = android.text.SpannableString(text)
+            if (family != null || weight != 0 || style != 255) {
+                // Resolve omitted fields against MDC's current paint in both measurement and drawing.
+                title.setSpan(CustomTypefaceSpan(context, family, weight, style),
+                    0, title.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            if (size > 0) title.setSpan(android.text.style.AbsoluteSizeSpan(
+                kotlin.math.ceil(size * context.resources.displayMetrics.density).toInt()),
+                0, title.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            return title
+        }
+    }
+
     private var titleSize = 0
     private var expanded: CollapsingToolbarLayout? = null
 
@@ -39,10 +60,14 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     /** MDC's expanded height for the current size, in pixels; 0 for standard. */
     val expandedHeight: Int
         get() = when (titleSize) {
-            1 -> resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_appbar_size_medium)
-            2 -> resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_appbar_size_large)
+            1 -> resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_comp_app_bar_medium_flexible_container_height)
+            2 -> resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_comp_app_bar_large_flexible_container_height)
             else -> 0
         }
+
+    /** The same native pinned-row constraint is used in detached fitting. */
+    val collapsedHeight: Int
+        get() = resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_appbar_size_compact)
 
     fun configure(size: Int, title: CharSequence, direction: Int) {
         lastTitle = title
@@ -63,11 +88,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
                 } else {
                     com.google.android.material.R.attr.collapsingToolbarLayoutLargeStyle
                 }
-                CollapsingToolbarLayout(themeContext, null, style).apply {
-                    // One title moves from the expanded slot into the bar, instead of
-                    // M3's default cross-fade between two titles.
-                    titleCollapseMode = CollapsingToolbarLayout.TITLE_COLLAPSE_MODE_SCALE
-                }
+                CollapsingToolbarLayout(themeContext, null, style)
             }
             titleSize = size
             val container = expanded
@@ -75,11 +96,8 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
                 // A standard bar has nothing to collapse; it fills its own slot.
                 addView(toolbar, LayoutParams(-1, -1))
             } else {
-                // MDC's top action row is 64 dp and stays pinned while collapsing.
-                val actionHeight = resources.getDimensionPixelSize(
-                    com.google.android.material.R.dimen.m3_appbar_size_compact
-                )
-                container.addView(toolbar, CollapsingToolbarLayout.LayoutParams(-1, actionHeight).apply {
+                // Native component design owns the pinned action-row constraint.
+                container.addView(toolbar, CollapsingToolbarLayout.LayoutParams(-1, collapsedHeight).apply {
                     collapseMode = CollapsingToolbarLayout.LayoutParams.COLLAPSE_MODE_PIN
                 })
                 if (host != null) {

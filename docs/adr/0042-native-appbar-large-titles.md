@@ -1,6 +1,6 @@
 # ADR-0042: Native AppBar large titles — staged Android mapping
 
-- Status: **Accepted for stage 1, owner 2026-10-23; stage-1 implementation and integration verified on iOS 26.4/27.0 and Pixel_9_Pro_Fold. Stage-2 decisions 1–6 accepted by the owner 2026-10-24, with decisions 1–2 amended by accepted amendment C (envelope inside Scaffold, natively measured bar heights); stage 2 is not yet implemented or verified.**
+- Status: **Accepted for stage 1, owner 2026-10-23; stage-1 implementation and integration verified on iOS 26.4/27.0 and Pixel_9_Pro_Fold. Stage-2 decisions 1–6 accepted by the owner 2026-10-24, with decisions 1–2 amended by accepted amendment C (envelope inside Scaffold, natively measured bar heights); stage 2 is implemented with retained acceptance evidence. The owner-approved MDC 1.14.0 Expressive migration is in progress; static fitting and fresh collapse acceptance remain open. Static intrinsic fitting below is owner-approved (2026-10-27); implementation acceptance remains in progress.**
 - Date: 2026-10-23
 - Scope: Phase 15 AppBar extension; neither this subphase nor Phase 15 is complete.
 - Evidence: [disposable probes](../tasks/stage_3_appbar_evidence/large_titles_2026-10-23/README.md).
@@ -617,6 +617,282 @@ This enforces the existing contract without an ownership or ABI amendment.
 [Tests and remaining runtime limits](../tasks/stage_3_appbar_evidence/scroll_geometry_review_2026-10-25/README.md).
 The subphase and Phase 15 remain open.
 
+## Owner amendment — Expressive foundation (2026-10-26)
+
+The owner approves replacing the ordinary Material 3 / MDC 1.13 foundation with
+**MDC Android Views 1.14.0** and `Theme.Material3Expressive.DayNight.NoActionBar`.
+This supersedes the earlier decision 6 dependency/style restriction, not the
+accepted envelope, navigation, scrolling or identity contracts. Construction and
+native fitting must use the same Expressive theme and component attributes;
+generated projects inherit the same configuration as the maintained example.
+
+The official flexible AppBar resources are
+`m3_comp_app_bar_medium_flexible_container_height` (112 dp) and
+`m3_comp_app_bar_large_flexible_container_height` (120 dp). These are minimum
+container dimensions, **not a verified complete static-slot fitting contract**.
+An independent MDC 1.14.0 probe measured 116.51/125.95 dp at the fixture's pixel
+density with a single-line title, even under an EXACT resource-height spec.
+`CollapsingToolbarLayout.onMeasure` adds title-dependent height. The in-progress
+resource migration therefore leaves a static-slot allocation mismatch; it is not
+accepted as complete and must not be hidden with padding or clipping.
+
+The native collapsing envelope retains the existing stable body allocation
+(envelope minus the 64 dp pinned action row) and native allocation guard. No new
+layout-ownership exception or wire version has been implemented. Explicit title
+and button styling remains authoritative. A fitting proposal for static slots
+needs separate review before any measurement-boundary expansion.
+
+MDC 1.14.0 requires Android API 23; Natively's API 24 minimum remains unchanged.
+The existing example/tooling versions already meet its published build requirements.
+The migration does not admit Compose-only components, a new motion engine,
+connected button groups or missing button families.
+
+The public legacy `Button` decision remains **open**. It is not the parent of
+IconButton/TextButton and keeps its existing mapping until the owner decides its
+public migration policy. This approval does not make temporary retention permanent.
+
+### Owner decision — native Android button shapes (2026-10-26)
+
+**Approved by the owner.** Android buttons retain the native Expressive shape
+configuration selected by their constructor, supported native style and toolbar
+context throughout their mounted lifetime. Arbitrary `ButtonStyle.shape`
+overrides, including component-theme and `styleFrom(shape:)` inputs, are **not
+admitted on Android** and must fail explicitly before native publication. This
+supersedes the earlier requirement to support custom shapes and restore their
+animated defaults after clearing. It does not authorize replacing native controls.
+
+This is a compatibility narrowing of ADR-0037's previous rounded-rectangle and
+stadium admission on Android. The public field remains for the existing iOS
+mapping; iOS shape behavior is unchanged. Stroke (`side`), colors, sizing and
+supported native variants remain available. Omitting `shape` selects the native
+configuration; selecting a variant is not an arbitrary shape override.
+
+Enforcement covers local and component-theme properties, including a non-null
+state resolver whose current result is null, and `styleFrom`/`copyWith`/`merge`
+outputs. The native property and measurement paths independently reject nonzero
+shape overrides. Existing wire fields stay reserved/zero on Android; this is a
+capability narrowing, not an ABI shape change. Other widgets' decoration shapes
+and the iOS native corner/shape mapping are unaffected.
+
+The correction also removes copying `template.shapeAppearanceModel` during
+ordinary resource/stroke updates: that static setter itself discarded MDC's
+stateful shape even without a developer shape override. The mounted control now
+retains its native stateful configuration. Real-input evidence compares five
+configured profiles against independently constructed MDC controls, including
+repeated color/stroke override/clear cycles, disabled states and light/dark
+configuration updates. Native identity, focus and current callbacks are retained.
+
+The independent MDC 1.14.0 comparison reproduced the loss of shape motion on
+both ordinary and icon buttons after the public static shape setter. Restoring
+a saved or fresh public default restored only a static outline. The complete
+stateful setter is library-restricted. The owner chooses native ownership rather
+than restricted APIs, custom animation, a static substitute or identity replacement.
+The retained reproduction and screenshots are in
+[Expressive foundation evidence](../tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/README.md).
+
+References: [1.14.0 release](https://github.com/material-components/material-components-android/releases/tag/1.14.0),
+[Expressive setup](https://github.com/material-components/material-components-android/blob/1.14.0/docs/getting-started.md),
+[AppBar resources](https://github.com/material-components/material-components-android/blob/1.14.0/lib/java/com/google/android/material/appbar/res/values/dimens.xml),
+[MaterialButton public API](https://github.com/material-components/material-components-android/blob/1.14.0/lib/java/com/google/android/material/button/MaterialButton.java).
+
+## Accepted amendment — static Expressive AppBar intrinsic fitting (2026-10-27)
+
+**ACCEPTED — owner, 2026-10-27.** The owner approved the scoped intrinsic
+extension, independent Android capability and NATM/NATR v12, with the corrected
+contract below recorded before codec implementation. No scheduling, suspension,
+structural-layout ownership or additional public API is approved. The existing
+collapsing envelope and iOS paths are unchanged.
+
+### Exact problem and evidence
+
+The retained [public-MDC probe and observations](../tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/README.md#static-appbar-fitting)
+use a 600 dp-wide, single-line `Documents` title, default font scale, no explicit
+title font, LTR and no window-inset dispatch. The native height spec is EXACTLY
+the official resource dimension; density is 2.4375 px/dp.
+
+| Presentation | Resource minimum after pixel rounding | Independent MDC measured height | Natively outer slot / inner title component |
+| --- | ---: | ---: | ---: |
+| Medium | 112.000 dp | 116.513 dp | 112.000 / 116.513 dp |
+| Large | 120.205 dp | 125.949 dp | 120.205 / 125.949 dp |
+
+These observations establish a mismatch, not universal replacement constants.
+The probe does not establish long-title, narrow-width, custom-type or scaling
+metrics. `CollapsingToolbarLayout.onMeasure` computes title/content requirements
+from native font metrics and title margins and can grow beyond its resource
+minimum even under this exact spec. Its optional top-inset contribution is
+separate. There is **zero system-inset contribution in this probe**. Native title
+margins are already inside the measured result; neither Dart nor Scaffold should
+add them again.
+
+The affected production case is medium/large AppBar outside its directly admitted
+collapsing Scaffold envelope, including a statically wrapped AppBar. Before this
+amendment, `_height` selected 112/120 dp and allocated a fixed slot while the MDC
+child requested more. The implemented intrinsic query replaces that static
+allocation. Standard mode and the native collapsing envelope retain their existing
+paths. Passing this sizing slice alone does not complete the resource migration.
+
+### Existing owners inspected and corrected premise
+
+ADR-0012 already permits a synchronous intrinsic query on a cache miss. Its
+`measure(request)` operation resolves the information needed immediately by the
+current layout; `measureBatch` deduplicates independently known requests.
+`CachedIntrinsicMeasurementService` owns the session-bounded LRU and validates a
+whole result batch before caching. `FfiMeasurementService` translates neutral
+requests, and `FfiMeasurementTransport` owns encoding, optional capabilities and
+the synchronous exchange. Neither the layout algorithm nor its request type
+needs `dart:ffi`, a native pointer, a Kotlin class or transport selection.
+
+The earlier owner wording, “no synchronous FFI-dependent layout”, was corrected
+by the owner on 2026-10-26. **Platform-neutral synchronous intrinsic measurement
+is not direct layout dependence on FFI.** The preceding cache-only suspension
+proposal was based on that overly broad premise and is superseded by this
+revision. No demonstrated requirement calls for layout suspension, withheld
+transaction publication, an unresolved-dependency registry, or a resumption
+contract. Do not implement them.
+
+The missing capability is an AppBar-specific intrinsic request/result, not a new
+scheduler. Text-only fitting omits MDC component minimums, title margins and
+Toolbar configuration; button fitting measures a different component. The
+existing AppBar element, title projection, `NativelyAppBar` construction and
+shared button factory already own those inputs. ADR-0035's measured Scaffold
+slot can consume the final Dart bar size without a new publication boundary.
+
+### Approved measurement capability and wire contract
+
+Extend the existing service, session LRU and transport with typed single/batch
+static-AppBar intrinsic queries. ADR-0012 synchronous misses and deduplicated
+batches apply; a failed batch caches nothing. No provisional size, suspension,
+resumption or new publication boundary is introduced.
+
+The optional Android export
+`natively_android_static_appbar_measurement_abi_version()` returns **1**. Absence,
+zero or an unknown value fails explicitly when static fitting is requested.
+Capability 1 alone selects NATM/NATR **12**, kind **3**, on the existing exchange.
+It does not upgrade configured-button measurement: Android continues advertising
+content ABI **5 / mapping 3**; iOS and existing v1–v11 records are unchanged.
+Context queries continue using their independently negotiated button version.
+
+The exact framing, bounds, canonicalisation and validation are normative in
+[FFI_ABI — Static AppBar intrinsic measurement v12](../FFI_ABI.md#static-appbar-intrinsic-measurement-v12).
+Results correlate by batch order, as existing measurements do, not invented
+request IDs. Titles use the currently admitted plain-Text projection with its
+resolved optional family/size/weight/style. This does not admit rich AppBar titles.
+
+**Public `AppBar.leadingWidth` remains rejected.** Native Toolbar's internal
+leading allocation is neither that public parameter nor a new Dart allocation
+rule. Native Toolbar/IF_ROOM owns placement and overflow. A fitted button's
+preferred intrinsic size is not a promise of its final toolbar allocation.
+
+Nested configured-button inputs reuse **v5** records, including their own record
+length and tag, without another NATM header. Context identity equals the outer
+context. Metric content, constructor profile, typography, direction, image order,
+padding and effective bounds are retained; iOS-only bytes are canonical zero.
+Colors, callbacks, node IDs and state without metric effects are absent.
+
+The existing hosted sizing resolver is shared with ordinary button layout:
+resolve style precedence/state first; enforce the resolved minimum/maximum against
+the hosting constraints; clamp supported fixedSize to those effective constraints
+and tighten each finite fixed axis. Encode that result as the existing min/max
+fields (unbounded maximum = -1 on the wire). There are no fixed-size wire fields.
+This is the same resolution used by mounted hosted controls, not a second sizing
+algorithm. Native fitting applies those bounds through the existing button factory
+and fitting method before Toolbar performs placement.
+
+### Pure native fitting and layout ownership
+
+Android constructs detached, unpublished components through the existing themed
+AppBar/button factories. It applies the same admitted title configuration and
+public MDC measurement used for rendering: exact allocated width, unconstrained
+height, default resource minimums retained. No mounted control is mutated, no
+view is attached, no event is dispatched, and no framework reentry occurs. This
+is UI-thread intrinsic information under ADR-0012; it is not a second title-height
+algorithm. Native fitting must be compared independently with a plain MDC
+reference before exposure.
+
+The result is the complete **content-only intrinsic expanded height** at that
+width, including native component minimums, title metrics and margins. It
+excludes status/navigation-bar/IME insets; no window-inset dispatch is performed
+on measurement instances. Existing Scaffold/safe-area ownership counts those
+once. Medium/large static bars remain expanded, not a scroll association.
+
+Dart selects a finite structural width, requests that intrinsic input through
+the abstraction, applies parent constraints and positions the bar/body. Cache
+identity includes every metric input above, not nodes, callbacks or color-only
+state. Width/title/style/text-scale/locale/resource-context changes remeasure;
+reset clears the existing session cache. Existing pure-cache hits and bounded
+batch deduplication apply. One immediate dependent width request may miss in
+layout, just as ADR-0012 permits; do not claim arbitrary recursive queries batch
+automatically. No concrete insufficiency of that contract has been identified.
+
+### Constraints, updates and compatibility
+
+- Keep the current public rejection of `toolbarHeight` with medium/large. No new
+  explicit-height public semantics are proposed. An enclosing tight/min/max
+  constraint is still honored: extra minimum height can be allocated, but a
+  maximum smaller than the native usable height throws an actionable layout
+  error before publication. Do not shrink, clip or silently overrun it. Native
+  must be validated to fill the accepted larger slot without exceeding it.
+- Width changes, title/content changes, typography/text-scale changes and native
+  theme/resource-serial changes produce a new key and remeasure. Theme updates
+  that change only colors reuse geometry; native style defaults remain native.
+  Stale-context replies cannot be applied to a later request.
+- Runtime/system insets remain outside this content-only metric. Rotation may
+  change width and insets separately; tests must prove each is counted once.
+- Older hosts without capability 1 fail explicitly for static medium/large,
+  naming the required capability; standard and already supported collapsing
+  paths remain unaffected. Do not pretend an older host supplied safe metrics.
+- No change to iOS, the collapsing envelope's 64 dp body-allocation contract,
+  scroll association, native collapse or interaction ownership is proposed.
+
+### Alternatives and recommendation
+
+Retain 112/120 as total heights: rejected; the independent comparison already
+contradicts it. Add padding or derive title metrics in Dart: rejected; magic
+geometry/second algorithm. Let MDC resize the static bar/body structurally:
+rejected; a new ownership exception. Reuse configured-button fitting: wrong
+component and missing title/layout rules. Restrict medium/large to envelopes:
+a possible smaller compatibility restriction, but it removes previously exposed
+static capability rather than completing it and requires its own owner decision.
+
+**Approved: the content-only intrinsic extension through ADR-0012 above.**
+Implementation and native acceptance remain required. This approval does not
+complete the migration or approve a lifecycle/publication change.
+
+### Focused acceptance before exposure
+
+Independent MDC fixtures at finite narrow/wide widths, medium/large, one/long
+titles, explicit title typography, RTL and relevant font scales must establish
+native fitting and containment. Test unconstrained height, extra minimum and
+insufficient tight/max height; initial mount, title/theme/width changes and
+clearing; correct body dimensions and once-only insets. Wire tests cover capability
+absence/version mismatch, bounds, stale-context replies and dev/FFI equivalence.
+Service tests prove zero-crossing cache hits, synchronous miss completion,
+complete metric keys, bounded/deduplicated batches and no caching on failures;
+layout tests inject a neutral fake to establish transport independence. Existing
+error-recovery behavior is reused, not extended. Retain native identity and
+current events. Re-run static visible geometry and the existing collapsing
+acceptance separately; passing static fitting cannot imply collapse acceptance.
+
+Primary implementation contract:
+[MDC 1.14.0 CollapsingToolbarLayout.onMeasure](https://github.com/material-components/material-components-android/blob/1.14.0/lib/java/com/google/android/material/appbar/CollapsingToolbarLayout.java).
+
+### Implementation checkpoint — 2026-10-27
+
+The approved capability 1 / v12 kind-3 extension is implemented through the existing
+measurement service, session cache and synchronous exchange. Nested v5 inputs
+reuse the mounted constraint resolver; public leadingWidth remains rejected.
+Detached construction uses the same themed factories without attachment, callbacks
+or inset dispatch. Dart applies parent constraints, including rejecting inadequate
+maximum height and honoring extra minimum height. No scheduler or ownership change.
+
+[Fresh static fitting evidence](../tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/static-fitting.md)
+records 36 independent MDC comparisons, codec/cache/layout checks, a real static
+fixture and generated-project acceptance. Five collapsing checks pass separately;
+no production scrolling change is part of the finite-fling test correction.
+Bounded iOS 26.4/27.0 increased-contrast/large-text toolbar flows pass. Broader
+palette/accessibility and generated-iOS runtime acceptance remain open; the
+migration and Phase 15 are not complete.
+
 ## Primary sources
 
 - [Apple prefersLargeTitles](https://developer.apple.com/documentation/uikit/uinavigationbar/preferslargetitles)
@@ -625,3 +901,66 @@ The subphase and Phase 15 remain open.
 - [Android NestedScrollingChild3](https://developer.android.com/reference/androidx/core/view/NestedScrollingChild3)
 - [Pinned Flutter Material source](https://github.com/flutter/flutter/blob/d3b14c876900e553bc736ca19295fc09e3853e8e/packages/flutter/lib/src/material/app_bar.dart)
 - [Pinned Flutter Cupertino source](https://github.com/flutter/flutter/blob/d3b14c876900e553bc736ca19295fc09e3853e8e/packages/flutter/lib/src/cupertino/nav_bar.dart)
+
+## Owner correction — native default dimensions, 2026-10-27
+
+The owner requires native-owned natural design dimensions for **all** Android
+AppBars, not only static medium/large. Dart's 56/112/120 initialization values and
+its separately selected 64-point collapsed allocation are superseded. Explicit
+standard `toolbarHeight` remains an application request; expanded toolbarHeight
+and public leadingWidth remain rejected. UIKit geometry is unchanged.
+
+Extend the existing ADR-0012 query, cache and v12 kind-3 record without changing
+its framing, fields, button mapping, or synchronous pure-query lifecycle.
+Independent AppBar capability **2** adds presentation 0 (standard MaterialToolbar
+natural height) and 3 (the native pinned action row used by collapsing bars).
+Presentations 1/2 retain their capability-1 meaning. Older capability-1 hosts can
+still answer 1/2; 0/3 require capability 2 and fail explicitly otherwise. This is
+an additive intrinsic-information extension within the owner's requested sizing
+correction, not a transfer of structural layout or native interaction ownership.
+
+The native factory owns the pinned row dimension. The presentation-3 query fits
+that row with the same native design constraint as its mounted counterpart;
+Dart reserves the returned content-only height plus the separately owned top
+inset once. The envelope still owns collapse and body positioning. Static bars
+query at their allocated width unless an admitted explicit standard toolbarHeight
+is supplied. No numerical premeasurement height or fallback is needed.
+
+Ordinary Text defaults must not replace native toolbar title typography. Explicit
+title typography remains admitted. Existing native margins and supported hosted
+button constraints remain in effect; this change does not add public padding,
+height, leadingWidth, overflow or arbitrary-shape support.
+
+Acceptance remains open until independent MDC comparisons, constrained Dart
+layout, updates/clearing, body/inset accounting, and static/collapsing live checks
+are recorded. The migration and Phase 15 remain open.
+
+
+### Implementation checkpoint — native defaults, 2026-10-27
+
+The scoped sizing correction is implemented and independently checked:
+[measurements, tests, live geometry and limits](../tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/native-default-sizing.md).
+All Android default heights use intrinsic queries; explicit standard height remains
+separate. Partial native title typography is preserved. No new public sizing API,
+scheduler, inset ownership or collapsing ownership is introduced.
+
+This does not establish whole-migration acceptance. The shared button typography
+correction is now implemented under the owner-approved
+[ADR-0037 amendment](0037-button-content-projection-and-native-fitting.md#accepted-amendment--native-default-android-button-typography-2026-10-27),
+with optional values rather than replacing 400 with 500. Outstanding platform
+acceptance and the separate public generic Button decision remain open.
+
+
+### Native collapsing-title animation — owner correction, 2026-10-27
+
+Unspecified collapse animation belongs to the themed MDC component. The previous
+Natively assignment of TITLE_COLLAPSE_MODE_SCALE and its cross-fade replacement
+explanation were implementation choices, not an accepted policy. They are removed
+for medium and large construction and theme reconstruction. Do not replace them
+with an explicit FADE assignment. Native default configuration determines the mode;
+Dart title styling, constraints and placement, native pinned row, nested scrolling,
+and retained toolbar/control identity remain unchanged.
+
+[Independent native comparison and visual evidence](../tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/native-title-transition.md)
+cover partial/full collapse, expansion, reversal, larger text, explicit title style
+and light → dark → light on MDC 1.14.0. This is not new ABI or lifecycle authority.

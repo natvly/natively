@@ -1,0 +1,110 @@
+# Excerpt: successful paired run only (PID 25077); title samples/touches and instrumentation result; build chatter omitted.
+10-27 13:18:55.722 25077 25077 I NativeTitleTransition: size=1 styled=false dark=false step=0 fraction=0.0 offset=0 range=131 mode=1 differentPixels=0
+10-27 13:18:56.334 25077 25077 I NativeTitleTransition: size=1 styled=false dark=false step=1 fraction=0.25 offset=-32 range=131 mode=1 differentPixels=0
+10-27 13:18:56.868 25077 25077 I NativeTitleTransition: size=1 styled=false dark=false step=2 fraction=0.6 offset=-78 range=131 mode=1 differentPixels=0
+10-27 13:18:57.469 25077 25077 I NativeTitleTransition: size=1 styled=false dark=false step=3 fraction=0.35 offset=-45 range=131 mode=1 differentPixels=0
+10-27 13:18:57.997 25077 25077 I NativeTitleTransition: size=1 styled=false dark=false step=4 fraction=1.0 offset=-131 range=131 mode=1 differentPixels=0
+10-27 13:18:58.582 25077 25077 I NativeTitleTransition: size=1 styled=false dark=false step=5 fraction=0.6 offset=-78 range=131 mode=1 differentPixels=0
+10-27 13:18:59.125 25077 25077 I NativeTitleTransition: size=1 styled=false dark=false step=6 fraction=0.0 offset=0 range=131 mode=1 differentPixels=0
+10-27 13:18:59.862 25077 25077 I NativeTitleTransition: size=1 styled=false dark=true step=0 fraction=0.0 offset=0 range=131 mode=1 differentPixels=0
+10-27 13:19:00.416 25077 25077 I NativeTitleTransition: size=1 styled=false dark=true step=1 fraction=0.25 offset=-32 range=131 mode=1 differentPixels=0
+10-27 13:19:00.948 25077 25077 I NativeTitleTransition: size=1 styled=false dark=true step=2 fraction=0.6 offset=-78 range=131 mode=1 differentPixels=0
+10-27 13:19:01.606 25077 25077 I NativeTitleTransition: size=1 styled=false dark=true step=3 fraction=0.35 offset=-45 range=131 mode=1 differentPixels=0
+10-27 13:19:02.149 25077 25077 I NativeTitleTransition: size=1 styled=false dark=true step=4 fraction=1.0 offset=-131 range=131 mode=1 differentPixels=0
+10-27 13:19:02.782 25077 25077 I NativeTitleTransition: size=1 styled=false dark=true step=5 fraction=0.6 offset=-78 range=131 mode=1 differentPixels=0
+10-27 13:19:03.310 25077 25077 I NativeTitleTransition: size=1 styled=false dark=true step=6 fraction=0.0 offset=0 range=131 mode=1 differentPixels=0
+10-27 13:19:04.014 25077 25077 I NativeTitleTransition: size=1 styled=false dark=false step=0 fraction=0.0 offset=0 range=131 mode=1 differentPixels=0
+10-27 13:19:04.531 25077 25077 I NativeTitleTransition: size=1 styled=false dark=false step=1 fraction=0.25 offset=-32 range=131 mode=1 differentPixels=0
+10-27 13:19:05.050 25077 25077 I NativeTitleTransition: size=1 styled=false dark=false step=2 fraction=0.6 offset=-78 range=131 mode=1 differentPixels=0
+10-27 13:19:05.568 25077 25077 I NativeTitleTransition: size=1 styled=false dark=false step=3 fraction=0.35 offset=-45 range=131 mode=1 differentPixels=0
+10-27 13:19:06.101 25077 25077 I NativeTitleTransition: size=1 styled=false dark=false step=4 fraction=1.0 offset=-131 range=131 mode=1 differentPixels=0
+10-27 13:19:06.630 25077 25077 I NativeTitleTransition: size=1 styled=false dark=false step=5 fraction=0.6 offset=-78 range=131 mode=1 differentPixels=0
+10-27 13:19:07.145 25077 25077 I NativeTitleTransition: size=1 styled=false dark=false step=6 fraction=0.0 offset=0 range=131 mode=1 differentPixels=0
+10-27 13:19:07.154 25077 25077 I NativeTitleTransition: touch=994.0,291.5 visible=Rect(908, 233 - 1080, 350) control=172x117
+10-27 13:19:08.400 25077 25077 I NativeTitleTransition: size=1 styled=true dark=false step=0 fraction=0.0 offset=0 range=131 mode=1 differentPixels=0
+10-27 13:19:08.978 25077 25077 I NativeTitleTransition: size=1 styled=true dark=false step=1 fraction=0.25 offset=-32 range=131 mode=1 differentPixels=0
+10-27 13:19:09.497 25077 25077 I NativeTitleTransition: size=1 styled=true dark=false step=2 fraction=0.6 offset=-78 range=131 mode=1 differentPixels=0
+10-27 13:19:10.097 25077 25077 I NativeTitleTransition: size=1 styled=true dark=false step=3 fraction=0.35 offset=-45 range=131 mode=1 differentPixels=0
+10-27 13:19:10.599 25077 25077 I NativeTitleTransition: size=1 styled=true dark=false step=4 fraction=1.0 offset=-131 range=131 mode=1 differentPixels=0
+10-27 13:19:11.213 25077 25077 I NativeTitleTransition: size=1 styled=true dark=false step=5 fraction=0.6 offset=-78 range=131 mode=1 differentPixels=0
+10-27 13:19:11.743 25077 25077 I NativeTitleTransition: size=1 styled=true dark=false step=6 fraction=0.0 offset=0 range=131 mode=1 differentPixels=0
+10-27 13:19:12.453 25077 25077 I NativeTitleTransition: size=1 styled=true dark=true step=0 fraction=0.0 offset=0 range=131 mode=1 differentPixels=0
+10-27 13:19:13.032 25077 25077 I NativeTitleTransition: size=1 styled=true dark=true step=1 fraction=0.25 offset=-32 range=131 mode=1 differentPixels=0
+10-27 13:19:13.563 25077 25077 I NativeTitleTransition: size=1 styled=true dark=true step=2 fraction=0.6 offset=-78 range=131 mode=1 differentPixels=0
+10-27 13:19:14.113 25077 25077 I NativeTitleTransition: size=1 styled=true dark=true step=3 fraction=0.35 offset=-45 range=131 mode=1 differentPixels=0
+10-27 13:19:14.614 25077 25077 I NativeTitleTransition: size=1 styled=true dark=true step=4 fraction=1.0 offset=-131 range=131 mode=1 differentPixels=0
+10-27 13:19:15.213 25077 25077 I NativeTitleTransition: size=1 styled=true dark=true step=5 fraction=0.6 offset=-78 range=131 mode=1 differentPixels=0
+10-27 13:19:15.748 25077 25077 I NativeTitleTransition: size=1 styled=true dark=true step=6 fraction=0.0 offset=0 range=131 mode=1 differentPixels=0
+10-27 13:19:16.471 25077 25077 I NativeTitleTransition: size=1 styled=true dark=false step=0 fraction=0.0 offset=0 range=131 mode=1 differentPixels=0
+10-27 13:19:17.000 25077 25077 I NativeTitleTransition: size=1 styled=true dark=false step=1 fraction=0.25 offset=-32 range=131 mode=1 differentPixels=0
+10-27 13:19:17.517 25077 25077 I NativeTitleTransition: size=1 styled=true dark=false step=2 fraction=0.6 offset=-78 range=131 mode=1 differentPixels=0
+10-27 13:19:17.998 25077 25077 I NativeTitleTransition: size=1 styled=true dark=false step=3 fraction=0.35 offset=-45 range=131 mode=1 differentPixels=0
+10-27 13:19:18.502 25077 25077 I NativeTitleTransition: size=1 styled=true dark=false step=4 fraction=1.0 offset=-131 range=131 mode=1 differentPixels=0
+10-27 13:19:19.030 25077 25077 I NativeTitleTransition: size=1 styled=true dark=false step=5 fraction=0.6 offset=-78 range=131 mode=1 differentPixels=0
+10-27 13:19:19.561 25077 25077 I NativeTitleTransition: size=1 styled=true dark=false step=6 fraction=0.0 offset=0 range=131 mode=1 differentPixels=0
+10-27 13:19:19.570 25077 25077 I NativeTitleTransition: touch=994.0,291.5 visible=Rect(908, 233 - 1080, 350) control=172x117
+10-27 13:19:20.775 25077 25077 I NativeTitleTransition: size=2 styled=false dark=false step=0 fraction=0.0 offset=0 range=151 mode=1 differentPixels=0
+10-27 13:19:21.365 25077 25077 I NativeTitleTransition: size=2 styled=false dark=false step=1 fraction=0.25 offset=-37 range=151 mode=1 differentPixels=0
+10-27 13:19:21.900 25077 25077 I NativeTitleTransition: size=2 styled=false dark=false step=2 fraction=0.6 offset=-90 range=151 mode=1 differentPixels=0
+10-27 13:19:22.496 25077 25077 I NativeTitleTransition: size=2 styled=false dark=false step=3 fraction=0.35 offset=-52 range=151 mode=1 differentPixels=0
+10-27 13:19:23.016 25077 25077 I NativeTitleTransition: size=2 styled=false dark=false step=4 fraction=1.0 offset=-151 range=151 mode=1 differentPixels=0
+10-27 13:19:23.612 25077 25077 I NativeTitleTransition: size=2 styled=false dark=false step=5 fraction=0.6 offset=-90 range=151 mode=1 differentPixels=0
+10-27 13:19:24.148 25077 25077 I NativeTitleTransition: size=2 styled=false dark=false step=6 fraction=0.0 offset=0 range=151 mode=1 differentPixels=0
+10-27 13:19:24.859 25077 25077 I NativeTitleTransition: size=2 styled=false dark=true step=0 fraction=0.0 offset=0 range=151 mode=1 differentPixels=0
+10-27 13:19:25.432 25077 25077 I NativeTitleTransition: size=2 styled=false dark=true step=1 fraction=0.25 offset=-37 range=151 mode=1 differentPixels=0
+10-27 13:19:25.947 25077 25077 I NativeTitleTransition: size=2 styled=false dark=true step=2 fraction=0.6 offset=-90 range=151 mode=1 differentPixels=0
+10-27 13:19:26.533 25077 25077 I NativeTitleTransition: size=2 styled=false dark=true step=3 fraction=0.35 offset=-52 range=151 mode=1 differentPixels=0
+10-27 13:19:27.046 25077 25077 I NativeTitleTransition: size=2 styled=false dark=true step=4 fraction=1.0 offset=-151 range=151 mode=1 differentPixels=0
+10-27 13:19:27.646 25077 25077 I NativeTitleTransition: size=2 styled=false dark=true step=5 fraction=0.6 offset=-90 range=151 mode=1 differentPixels=0
+10-27 13:19:28.178 25077 25077 I NativeTitleTransition: size=2 styled=false dark=true step=6 fraction=0.0 offset=0 range=151 mode=1 differentPixels=0
+10-27 13:19:28.899 25077 25077 I NativeTitleTransition: size=2 styled=false dark=false step=0 fraction=0.0 offset=0 range=151 mode=1 differentPixels=0
+10-27 13:19:29.416 25077 25077 I NativeTitleTransition: size=2 styled=false dark=false step=1 fraction=0.25 offset=-37 range=151 mode=1 differentPixels=0
+10-27 13:19:29.917 25077 25077 I NativeTitleTransition: size=2 styled=false dark=false step=2 fraction=0.6 offset=-90 range=151 mode=1 differentPixels=0
+10-27 13:19:30.448 25077 25077 I NativeTitleTransition: size=2 styled=false dark=false step=3 fraction=0.35 offset=-52 range=151 mode=1 differentPixels=0
+10-27 13:19:30.952 25077 25077 I NativeTitleTransition: size=2 styled=false dark=false step=4 fraction=1.0 offset=-151 range=151 mode=1 differentPixels=0
+10-27 13:19:31.468 25077 25077 I NativeTitleTransition: size=2 styled=false dark=false step=5 fraction=0.6 offset=-90 range=151 mode=1 differentPixels=0
+10-27 13:19:32.015 25077 25077 I NativeTitleTransition: size=2 styled=false dark=false step=6 fraction=0.0 offset=0 range=151 mode=1 differentPixels=0
+10-27 13:19:32.021 25077 25077 I NativeTitleTransition: touch=994.0,291.5 visible=Rect(908, 233 - 1080, 350) control=172x117
+10-27 13:19:33.217 25077 25077 I NativeTitleTransition: size=2 styled=true dark=false step=0 fraction=0.0 offset=0 range=151 mode=1 differentPixels=0
+10-27 13:19:33.797 25077 25077 I NativeTitleTransition: size=2 styled=true dark=false step=1 fraction=0.25 offset=-37 range=151 mode=1 differentPixels=0
+10-27 13:19:34.315 25077 25077 I NativeTitleTransition: size=2 styled=true dark=false step=2 fraction=0.6 offset=-90 range=151 mode=1 differentPixels=0
+10-27 13:19:34.914 25077 25077 I NativeTitleTransition: size=2 styled=true dark=false step=3 fraction=0.35 offset=-52 range=151 mode=1 differentPixels=0
+10-27 13:19:35.435 25077 25077 I NativeTitleTransition: size=2 styled=true dark=false step=4 fraction=1.0 offset=-151 range=151 mode=1 differentPixels=0
+10-27 13:19:36.051 25077 25077 I NativeTitleTransition: size=2 styled=true dark=false step=5 fraction=0.6 offset=-90 range=151 mode=1 differentPixels=0
+10-27 13:19:36.593 25077 25077 I NativeTitleTransition: size=2 styled=true dark=false step=6 fraction=0.0 offset=0 range=151 mode=1 differentPixels=0
+10-27 13:19:37.305 25077 25077 I NativeTitleTransition: size=2 styled=true dark=true step=0 fraction=0.0 offset=0 range=151 mode=1 differentPixels=0
+10-27 13:19:37.896 25077 25077 I NativeTitleTransition: size=2 styled=true dark=true step=1 fraction=0.25 offset=-37 range=151 mode=1 differentPixels=0
+10-27 13:19:38.413 25077 25077 I NativeTitleTransition: size=2 styled=true dark=true step=2 fraction=0.6 offset=-90 range=151 mode=1 differentPixels=0
+10-27 13:19:38.980 25077 25077 I NativeTitleTransition: size=2 styled=true dark=true step=3 fraction=0.35 offset=-52 range=151 mode=1 differentPixels=0
+10-27 13:19:39.484 25077 25077 I NativeTitleTransition: size=2 styled=true dark=true step=4 fraction=1.0 offset=-151 range=151 mode=1 differentPixels=0
+10-27 13:19:40.081 25077 25077 I NativeTitleTransition: size=2 styled=true dark=true step=5 fraction=0.6 offset=-90 range=151 mode=1 differentPixels=0
+10-27 13:19:40.612 25077 25077 I NativeTitleTransition: size=2 styled=true dark=true step=6 fraction=0.0 offset=0 range=151 mode=1 differentPixels=0
+10-27 13:19:41.363 25077 25077 I NativeTitleTransition: size=2 styled=true dark=false step=0 fraction=0.0 offset=0 range=151 mode=1 differentPixels=0
+10-27 13:19:41.882 25077 25077 I NativeTitleTransition: size=2 styled=true dark=false step=1 fraction=0.25 offset=-37 range=151 mode=1 differentPixels=0
+10-27 13:19:42.402 25077 25077 I NativeTitleTransition: size=2 styled=true dark=false step=2 fraction=0.6 offset=-90 range=151 mode=1 differentPixels=0
+10-27 13:19:42.933 25077 25077 I NativeTitleTransition: size=2 styled=true dark=false step=3 fraction=0.35 offset=-52 range=151 mode=1 differentPixels=0
+10-27 13:19:43.451 25077 25077 I NativeTitleTransition: size=2 styled=true dark=false step=4 fraction=1.0 offset=-151 range=151 mode=1 differentPixels=0
+10-27 13:19:43.981 25077 25077 I NativeTitleTransition: size=2 styled=true dark=false step=5 fraction=0.6 offset=-90 range=151 mode=1 differentPixels=0
+10-27 13:19:44.532 25077 25077 I NativeTitleTransition: size=2 styled=true dark=false step=6 fraction=0.0 offset=0 range=151 mode=1 differentPixels=0
+10-27 13:19:44.535 25077 25077 I NativeTitleTransition: touch=994.0,291.5 visible=Rect(908, 233 - 1080, 350) control=172x117
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 52.365
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+# Real Dart list flow, matching app_bar_title_acceptance.dart fixture:
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 37.871
+
+OK (2 tests)
+
+
+INSTRUMENTATION_CODE: -1
+# Before removing SCALE: new independent regression failed (one test); after removing SCALE: 12 focused tests passed.
+# Full Android unit suite: 253 tests, 0 failures/errors, 12 suites; Gradle BUILD SUCCESSFUL in 22s.

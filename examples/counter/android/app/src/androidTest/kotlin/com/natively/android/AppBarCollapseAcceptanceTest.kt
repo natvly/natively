@@ -113,6 +113,23 @@ class AppBarCollapseAcceptanceTest {
         SystemClock.sleep(600)
     }
 
+    /** Observe settlement rather than assuming that a nominal gesture duration fixes its velocity. */
+    private fun settleMotion(label: String): State {
+        instrumentation.waitForIdleSync()
+        val deadline = SystemClock.uptimeMillis() + 8000
+        var previous = state("$label-start")
+        var stable = 0
+        while (SystemClock.uptimeMillis() < deadline) {
+            SystemClock.sleep(100)
+            val current = state(label)
+            stable = if (current.scrollDp == previous.scrollDp &&
+                current.offsetDp == previous.offsetDp) stable + 1 else 0
+            if (stable >= 5) return current
+            previous = current
+        }
+        throw AssertionError("$label did not settle within the observation window")
+    }
+
     private fun launch() {
         instrumentation.startActivitySync(Intent(instrumentation.targetContext, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -132,7 +149,7 @@ class AppBarCollapseAcceptanceTest {
         assertEquals(0f, initial.offsetDp, 0.5f)
         assertTrue("MDC agrees with Dart's body height", initial.agree)
 
-        // The fixture starts in medium: a 48 dp collapse range (112 - 64 dp).
+        // MDC measures the medium title above its resource minimum; use the live range.
         swipe(500f, 470f, 500, 25, holdMs = 300); settle()
         val partial = state("drag-up-30")
         // Android's rule: a drag moves content by its travel past the touch slop.
@@ -155,15 +172,23 @@ class AppBarCollapseAcceptanceTest {
         assertEquals(0f, expanded.offsetDp, 0.5f)
         assertEquals(0f, expanded.scrollDp, 0.5f)
 
-        swipe(600f, 250f, 80, 6); SystemClock.sleep(2500); settle()
-        val flungUp = state("fling-up")
+        swipe(600f, 250f, 80, 6)
+        val flungUp = settleMotion("fling-up")
         assertEquals(-flungUp.rangeDp, flungUp.offsetDp, 0.5f)
         assertTrue(flungUp.scrollDp > 0f)
 
-        swipe(250f, 650f, 80, 6); SystemClock.sleep(3000); settle()
-        val flungDown = state("fling-down")
-        assertEquals(0f, flungDown.scrollDp, 0.5f)
-        assertEquals("A fling expands the bar with its remainder", 0f, flungDown.offsetDp, 0.5f)
+        swipe(250f, 650f, 80, 6)
+        val flungDown = settleMotion("fling-down")
+        // The independent MDC reference also permits a finite fling to stop short.
+        // EXIT_UNTIL_COLLAPSED returns the child first, then gives the bar any remainder.
+        assertTrue("Downward input returns the list", flungDown.scrollDp < flungUp.scrollDp - 100f)
+        assertTrue("The settled child stays within its original range", flungDown.scrollDp >= 0f)
+        assertTrue("The bar stays within its native collapse range",
+            flungDown.offsetDp >= -flungDown.rangeDp - 0.5f && flungDown.offsetDp <= 0.5f)
+        if (flungDown.scrollDp > 0.5f) {
+            assertEquals("The child returns before the bar expands",
+                -flungDown.rangeDp, flungDown.offsetDp, 0.5f)
+        }
 
         repeat(4) { swipe(600f, 300f, 60, 5); SystemClock.sleep(120) }
         SystemClock.sleep(3000); settle()
@@ -214,8 +239,8 @@ class AppBarCollapseAcceptanceTest {
 
     private fun surface(dark: Boolean) = com.google.android.material.color.MaterialColors.getColor(
         android.view.ContextThemeWrapper(instrumentation.targetContext,
-            if (dark) com.google.android.material.R.style.Theme_Material3_Dark_NoActionBar
-            else com.google.android.material.R.style.Theme_Material3_Light_NoActionBar),
+            if (dark) com.google.android.material.R.style.Theme_Material3Expressive_Dark_NoActionBar
+            else com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar),
         com.google.android.material.R.attr.colorSurface, 0)
 
     /** Call on the main thread. */

@@ -551,9 +551,7 @@ class _ScaffoldBar extends StatelessWidget {
     }
     return _ScaffoldTopChrome(
       key: ValueKey(collapsing),
-      reservedHeight: collapsing
-          ? topInset + androidCollapsedAppBarHeight
-          : null,
+      collapsingTopInset: collapsing ? topInset : null,
       hasMedia: hasMedia,
       present: content != null,
       initiallyManaged:
@@ -573,14 +571,14 @@ class _ScaffoldBar extends StatelessWidget {
 class _ScaffoldTopChrome extends MultiChildLayoutWidget {
   const _ScaffoldTopChrome({
     super.key,
-    this.reservedHeight,
+    this.collapsingTopInset,
     required this.hasMedia,
     required this.present,
     required this.initiallyManaged,
     required this.content,
   });
 
-  final double? reservedHeight;
+  final double? collapsingTopInset;
   final bool hasMedia;
   final bool present;
   final bool initiallyManaged;
@@ -642,9 +640,12 @@ class _ScaffoldTopChromeElement extends MultiChildLayoutElement {
   MultiChildLayoutNode createLayoutNode() =>
       _ScaffoldTopChromeLayoutNode(_configure);
 
-  double? _configure() {
+  double? _configure(double width) {
     final managed = children.isNotEmpty && hostsManagedAppBar(children.first);
-    final reserved = (widget as _ScaffoldTopChrome).reservedHeight;
+    final inset = (widget as _ScaffoldTopChrome).collapsingTopInset;
+    final reserved = inset == null
+        ? null
+        : inset + measureCollapsedAppBarHeight(children.single, width);
     if (managed == _managed) return reserved;
 
     final currentScheduler = scheduler;
@@ -666,11 +667,16 @@ class _ScaffoldTopChromeElement extends MultiChildLayoutElement {
 class _ScaffoldTopChromeLayoutNode extends MultiChildLayoutNode {
   _ScaffoldTopChromeLayoutNode(this.configure);
 
-  final double? Function() configure;
+  final double? Function(double) configure;
 
   @override
   void performLayout() {
-    final reserved = configure();
+    final reserved = configure(constraints!.maxWidth);
+    if (reserved != null && reserved > constraints!.maxHeight) {
+      throw StateError(
+        'Scaffold parent cannot contain the native AppBar row and top inset.',
+      );
+    }
     final child = children.single;
     child.layout(constraints!, parentUsesSize: true);
     (child.parentData as BoxParentData).offset = Offset.zero;

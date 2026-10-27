@@ -40,6 +40,10 @@ class ButtonStyle {
   final WidgetStateProperty<double?>? iconSize;
   final IconAlignment? iconAlignment;
   final WidgetStateProperty<BorderSide?>? side;
+
+  /// Supported by the admitted iOS mapping only. Android rejects any explicit
+  /// shape property so Material 3 Expressive retains its native stateful shape.
+  /// Choose a native variant for shape intent, or [side] for a border.
   final WidgetStateProperty<OutlinedBorder?>? shape;
   final VisualDensity? visualDensity;
   final MaterialTapTargetSize? tapTargetSize;

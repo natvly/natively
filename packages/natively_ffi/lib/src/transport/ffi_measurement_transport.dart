@@ -121,6 +121,12 @@ class FfiMeasurementTransport {
         0,
       ),
       version: version,
+      staticAppBarMeasurementVersion:
+          bindings.staticAppBarMeasurementAbiVersion?.call() ?? 0,
+      nativeButtonTypographyVersion:
+          bindings.nativeButtonTypographyAbiVersion?.call() ?? 0,
+      nativeButtonIconMetricsVersion:
+          bindings.nativeButtonIconMetricsAbiVersion?.call() ?? 0,
       appBarButtonHostingVersion:
           bindings.appBarButtonHostingAbiVersion?.call() ?? 0,
     );
@@ -130,9 +136,25 @@ class FfiMeasurementTransport {
     List<NativeConfiguredButtonRequest> requests,
   ) {
     if (requests.isEmpty) return const [];
-    final version = requests.first.context.mappingVersion + 2;
-    _requireButtons(version: version);
-    final bytes = encoder.encodeButtons(requests);
+    final version = requests.any((r) => r.iconMetricsVersion == 1)
+        ? 14
+        : requests.any((r) => r.typographyVersion == 1)
+        ? 13
+        : requests.first.context.mappingVersion + 2;
+    _requireButtons(version: version >= 13 ? 5 : version);
+    if (version == 14 &&
+        bindings.nativeButtonIconMetricsAbiVersion?.call() != 1) {
+      throw UnsupportedError(
+        'Host does not support native button icon metrics capability 1.',
+      );
+    }
+    if (version >= 13 &&
+        bindings.nativeButtonTypographyAbiVersion?.call() != 1) {
+      throw UnsupportedError(
+        "Host does not support native button typography capability 1.",
+      );
+    }
+    final bytes = encoder.encodeButtons(requests, version: version);
     final response = _exchange(
       bytes,
       16 + 52 * requests.length,
@@ -143,6 +165,63 @@ class FfiMeasurementTransport {
       requests
           .map((request) => request.context.metricContextSerial)
           .toList(growable: false),
+      version: version,
+    );
+  }
+
+  List<NativeMeasurementResult> measureAppBarBatch(
+    List<NativeStaticAppBarRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    final capability = bindings.staticAppBarMeasurementAbiVersion?.call() ?? 0;
+    if (capability < 1 ||
+        capability > 2 ||
+        requests.any(
+          (request) =>
+              request.context.staticAppBarMeasurementVersion != capability ||
+              ((request.presentation == 0 || request.presentation == 3) &&
+                  capability < 2),
+        ) ||
+        bindings.measureText == null) {
+      throw UnsupportedError(
+        'Host does not support the requested AppBar intrinsic measurement capability.',
+      );
+    }
+    final version =
+        requests.any(
+          (r) =>
+              r.leading?.iconMetricsVersion == 1 ||
+              r.actions.any((b) => b.iconMetricsVersion == 1),
+        )
+        ? 14
+        : requests.any(
+            (r) =>
+                r.leading?.typographyVersion == 1 ||
+                r.actions.any((b) => b.typographyVersion == 1),
+          )
+        ? 13
+        : 12;
+    if (version == 14 &&
+        bindings.nativeButtonIconMetricsAbiVersion?.call() != 1) {
+      throw UnsupportedError(
+        'Host does not support native button icon metrics capability 1.',
+      );
+    }
+    if (version >= 13 &&
+        bindings.nativeButtonTypographyAbiVersion?.call() != 1) {
+      throw UnsupportedError(
+        "Host does not support native button typography capability 1.",
+      );
+    }
+    return decoder.decodeAppBars(
+      _exchange(
+        encoder.encodeAppBars(requests),
+        16 + 52 * requests.length,
+        requests.length,
+      ),
+      requests.map((r) => r.context.metricContextSerial).toList(),
+      requests.map((r) => r.width).toList(),
+      requests.map((r) => r.context.density).toList(),
       version: version,
     );
   }

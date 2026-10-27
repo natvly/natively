@@ -11,8 +11,10 @@ import 'package:test/test.dart';
 
 const _context = ConfiguredButtonMeasurementContext(
   // Font-glyph projection; unchanged on Android (ADR-0038).
+  nativeButtonTypographyVersion: 1,
+  nativeButtonIconMetricsVersion: 1,
   platform: 2,
-  mappingVersion: 1,
+  mappingVersion: 3,
   metricContextSerial: 7,
   density: 2,
   locale: 'en',
@@ -37,7 +39,9 @@ class _Measurement extends IntrinsicMeasurementService {
     if (fail) throw StateError('independent query failure');
     // Fixed external fixture, including a larger-font observation.
     return MeasurementResult(
-      size: request.fontSize * request.textScaleFactor == 28
+      size:
+          (request.fontSize == 0 && request.textScaleFactor == 2) ||
+              request.fontSize * request.textScaleFactor == 28
           ? const Size(134, 48)
           : const Size(82, 31),
     );
@@ -302,12 +306,204 @@ class _CallbackUpdatePageState extends State<_CallbackUpdatePage> {
 void main() {
   const contentContext = ConfiguredButtonMeasurementContext(
     // Font-glyph projection; unchanged on Android (ADR-0038).
+    nativeButtonTypographyVersion: 1,
+    nativeButtonIconMetricsVersion: 1,
     platform: 2,
     mappingVersion: 3,
     metricContextSerial: 7,
     density: 2,
     locale: 'en',
     resourceIdentity: 'fixture/fonts/sha256',
+  );
+
+  test(
+    'Android hosted icon intent survives explicit size, scaling and clear',
+    () {
+      final fixture = _Fixture(
+        TextButton.icon(
+          onPressed: () {},
+          icon: const Icon(Icons.add),
+          label: const Text('Save'),
+        ),
+      );
+      try {
+        final id = fixture.button.id;
+        for (final size in <double?>[null, 30, 36, null]) {
+          fixture.update(
+            TextButton.icon(
+              onPressed: () {},
+              style: TextButton.styleFrom(iconSize: size),
+              icon: const Icon(Icons.add),
+              label: const Text('Save'),
+            ),
+          );
+          final request = fixture.service.requests.last;
+          expect(request.iconSize, size);
+          expect(request.iconGap, isNull);
+          expect(request.iconMetricsVersion, 1);
+          expect(
+            fixture.button.properties['buttonIconSize'],
+            NativeValue.double(size ?? -1),
+          );
+          expect(
+            fixture.button.properties['buttonIconGap'],
+            const NativeValue.double(-1),
+          );
+          expect(fixture.button.id, id);
+        }
+        fixture.update(
+          MediaQuery(
+            data: const MediaQueryData(textScaleFactor: 2),
+            child: TextButton.icon(
+              onPressed: () {},
+              icon: const Icon(Icons.add, applyTextScaling: true),
+              label: const Text('Save'),
+            ),
+          ),
+        );
+        expect(fixture.service.requests.last.iconSize, isNull);
+        expect(fixture.service.requests.last.iconSizeScale, 2);
+        fixture.update(
+          MediaQuery(
+            data: const MediaQueryData(textScaleFactor: 2),
+            child: TextButton.icon(
+              onPressed: () {},
+              style: TextButton.styleFrom(iconSize: 40),
+              icon: const Icon(Icons.add, size: 30, applyTextScaling: true),
+              label: const Text('Save'),
+            ),
+          ),
+        );
+        expect(fixture.service.requests.last.iconSize, 60);
+        expect(fixture.service.requests.last.iconSizeScale, 1);
+      } finally {
+        fixture.dispose();
+      }
+    },
+  );
+
+  test(
+    'every icon constructor keeps native metrics while text-only constructors stay v13',
+    () {
+      final buttons = <Widget>[
+        TextButton.icon(
+          onPressed: () {},
+          icon: const Icon(Icons.add),
+          label: const Text('Save'),
+        ),
+        IconButton(onPressed: () {}, icon: const Icon(Icons.add)),
+        IconButton.filled(onPressed: () {}, icon: const Icon(Icons.add)),
+        IconButton.filledTonal(onPressed: () {}, icon: const Icon(Icons.add)),
+        IconButton.outlined(onPressed: () {}, icon: const Icon(Icons.add)),
+      ];
+      for (final button in buttons) {
+        final fixture = _Fixture(button);
+        try {
+          expect(fixture.service.requests.last.iconSize, isNull);
+          expect(fixture.service.requests.last.iconGap, isNull);
+          expect(fixture.service.requests.last.iconMetricsVersion, 1);
+        } finally {
+          fixture.dispose();
+        }
+      }
+      for (final button in <Widget>[
+        TextButton(onPressed: () {}, child: const Text('Save')),
+        const SizedBox(
+          width: 100,
+          height: 40,
+          child: Button(label: 'Save', onPressed: null),
+        ),
+      ]) {
+        final fixture = _Fixture(button);
+        try {
+          // Generic Button's explicit tight geometry needs no intrinsic query.
+          expect(
+            fixture.service.requests.every((r) => r.iconMetricsVersion == 0),
+            isTrue,
+          );
+          expect(
+            fixture.button.properties.containsKey('buttonIconMetricsVersion'),
+            isFalse,
+          );
+        } finally {
+          fixture.dispose();
+        }
+      }
+    },
+  );
+
+  test(
+    'Android omitted typography survives measurement, updates and clearing',
+    () {
+      final fixture = _Fixture(
+        TextButton(onPressed: () {}, child: const Text('Save')),
+      );
+      try {
+        final id = fixture.button.id;
+        for (final weight in [null, FontWeight.w400, FontWeight.w700, null]) {
+          fixture.update(
+            TextButton(
+              onPressed: () {},
+              style: TextButton.styleFrom(
+                textStyle: TextStyle(fontWeight: weight),
+              ),
+              child: const Text('Save'),
+            ),
+          );
+          final request = fixture.service.requests.last;
+          expect(request.typographyVersion, 1);
+          expect(request.fontSize, 0);
+          expect(request.fontWeight, weight);
+          expect(request.fontStyle, isNull);
+          expect(fixture.button.id, id);
+          expect(
+            fixture.button.properties['buttonTypographyVersion'],
+            const NativeIntValue(1),
+          );
+          expect(
+            fixture.button.properties['buttonFontWeight'],
+            NativeIntValue(weight?.value ?? 0),
+          );
+        }
+        fixture.update(
+          TextButton(
+            onPressed: () {},
+            child: const Text('Save', style: TextStyle(fontSize: 19)),
+          ),
+        );
+        expect(fixture.service.requests.last.fontSize, 19);
+        expect(fixture.service.requests.last.fontWeight, isNull);
+        expect(fixture.service.requests.last.fontStyle, isNull);
+      } finally {
+        fixture.dispose();
+      }
+    },
+  );
+
+  test(
+    'Android native-default typography fails explicitly on an older host',
+    () {
+      expect(
+        () => _Fixture(
+          TextButton(onPressed: () {}, child: const Text('Save')),
+          context: const ConfiguredButtonMeasurementContext(
+            platform: 2,
+            mappingVersion: 3,
+            metricContextSerial: 7,
+            density: 2,
+            locale: 'en',
+            resourceIdentity: 'legacy',
+          ),
+        ),
+        throwsA(
+          isA<UnsupportedError>().having(
+            (e) => e.message,
+            'message',
+            contains('typography'),
+          ),
+        ),
+      );
+    },
   );
 
   group('native title/image H4', () {
@@ -355,7 +551,7 @@ void main() {
     });
 
     for (final scale in [1.0, 1.5, 2.0]) {
-      test('pinned icon gap at local scale $scale', () {
+      test('native-owned icon metrics at local scale $scale', () {
         final fixture = _Fixture(
           MediaQuery(
             data: MediaQueryData(textScaleFactor: scale),
@@ -368,18 +564,17 @@ void main() {
           context: contentContext,
         );
         addTearDown(fixture.dispose);
+        expect(fixture.service.requests.last.iconGap, isNull);
+        expect(fixture.service.requests.last.iconSize, isNull);
+        expect(fixture.service.requests.last.iconSizeScale, 1);
         expect(
-          fixture.service.requests.last.iconGap,
-          scale == 1
-              ? 8
-              : scale == 1.5
-              ? 6
-              : 4,
+          fixture.button.properties['buttonIconMetricsVersion'],
+          const NativeValue.int(1),
         );
       });
     }
 
-    test('18-point button style has independently derived 48/7 gap', () {
+    test('explicit text size preserves native-owned icon gap', () {
       final fixture = _Fixture(
         TextButton.icon(
           onPressed: null,
@@ -390,7 +585,7 @@ void main() {
         context: contentContext,
       );
       addTearDown(fixture.dispose);
-      expect(fixture.service.requests.last.iconGap, closeTo(48 / 7, 0.000001));
+      expect(fixture.service.requests.last.iconGap, isNull);
     });
 
     test('rich title preserves native runs without child native views', () {
@@ -424,7 +619,7 @@ void main() {
           (run) => [run.start, run.end, run.fontSize, run.fontWeight],
         ),
         [
-          [0, 5, 18.0, FontWeight.normal],
+          [0, 5, 18.0, null],
           [5, 13, 22.0, FontWeight.bold],
         ],
       );
@@ -467,7 +662,7 @@ void main() {
             '["natively_widgets","MaterialIcons",400,"normal"]',
           );
           expect(request.iconSize, 30);
-          expect(request.iconGap, 8);
+          expect(request.iconGap, isNull);
           expect(request.iconPlacement, alignment.index);
           expect(request.iconMirror, direction == TextDirection.rtl);
           expect(
@@ -563,7 +758,7 @@ void main() {
         expect(fixture.service.requests.last.iconTag, icon == null ? 0 : 2);
         expect(
           fixture.service.requests.last.iconSize,
-          icon == null || icon.size == 0 ? 0 : 24,
+          icon == null || icon.size == 0 ? 0 : null,
         );
       });
     }
@@ -602,6 +797,108 @@ void main() {
       },
     );
 
+    for (final shape in <OutlinedBorder>[
+      const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(8)),
+      ),
+      const StadiumBorder(),
+    ]) {
+      test(
+        'Android rejects explicit $shape in local and themed button styles',
+        () {
+          final style = ButtonStyle(shape: WidgetStatePropertyAll(shape));
+          final buttons = <Widget>[
+            TextButton(
+              onPressed: null,
+              style: style,
+              child: const Text('Save'),
+            ),
+            TextButton.icon(
+              onPressed: null,
+              style: style,
+              icon: const Icon(Icons.add),
+              label: const Text('Add'),
+            ),
+            IconButton(
+              onPressed: null,
+              style: style,
+              icon: const Icon(Icons.add),
+            ),
+            IconButton.filled(
+              onPressed: null,
+              style: style,
+              icon: const Icon(Icons.add),
+            ),
+            IconButton.filledTonal(
+              onPressed: null,
+              style: style,
+              icon: const Icon(Icons.add),
+            ),
+            IconButton.outlined(
+              onPressed: null,
+              style: style,
+              icon: const Icon(Icons.add),
+            ),
+            TextButtonTheme(
+              data: TextButtonThemeData(style: style),
+              child: const TextButton(onPressed: null, child: Text('Save')),
+            ),
+            IconButtonTheme(
+              data: IconButtonThemeData(style: style),
+              child: const IconButton(onPressed: null, icon: Icon(Icons.add)),
+            ),
+          ];
+          for (final button in buttons) {
+            expect(
+              () => _Fixture(button, context: contentContext),
+              throwsA(
+                isA<UnsupportedError>().having(
+                  (error) => error.message,
+                  'actionable shape policy',
+                  contains('ButtonStyle.shape is not supported on Android'),
+                ),
+              ),
+              reason: button.runtimeType.toString(),
+            );
+          }
+        },
+      );
+    }
+
+    test('Android stroke and color updates retain native shape ownership', () {
+      final fixture = _Fixture(
+        const TextButton(onPressed: null, child: Text('Save')),
+        context: contentContext,
+      );
+      addTearDown(fixture.dispose);
+      final id = fixture.button.id;
+      for (var cycle = 0; cycle < 2; cycle++) {
+        fixture.update(
+          TextButton(
+            onPressed: null,
+            style: TextButton.styleFrom(
+              backgroundColor: Colors.blue,
+              side: const BorderSide(color: Colors.red, width: 2),
+            ),
+            child: const Text('Save'),
+          ),
+        );
+        expect(fixture.button.id, id);
+        expect(fixture.button.properties.containsKey('buttonShape'), isFalse);
+        expect(
+          fixture.button.properties.containsKey('buttonCornerRadius'),
+          isFalse,
+        );
+        expect(
+          fixture.button.properties['buttonBorderWidth'],
+          const NativeValue.double(2),
+        );
+        fixture.update(const TextButton(onPressed: null, child: Text('Save')));
+        expect(fixture.button.id, id);
+        expect(fixture.button.properties.containsKey('buttonShape'), isFalse);
+      }
+    });
+
     test('native border shape clip semantic role and feedback properties', () {
       final fixture = _Fixture(
         TextButton(
@@ -617,7 +914,7 @@ void main() {
           ),
           child: const Text('Save'),
         ),
-        context: contentContext,
+        context: _styledContext,
       );
       addTearDown(fixture.dispose);
       expect(
@@ -686,8 +983,10 @@ void main() {
           final fixture = _Fixture(
             _CallbackUpdatePage(textButton: textButton),
             context: ConfiguredButtonMeasurementContext(
+              nativeButtonTypographyVersion: 1,
+              nativeButtonIconMetricsVersion: 1,
               platform: platform,
-              mappingVersion: 2,
+              mappingVersion: platform == 2 ? 3 : 2,
               metricContextSerial: 7,
               density: 2,
               locale: 'en',
@@ -984,8 +1283,10 @@ void main() {
           child: const Text('Save changes'),
         ),
         context: const ConfiguredButtonMeasurementContext(
+          nativeButtonTypographyVersion: 1,
+          nativeButtonIconMetricsVersion: 1,
           platform: 2,
-          mappingVersion: 2,
+          mappingVersion: 3,
           metricContextSerial: 7,
           density: 2,
           locale: 'en',
@@ -1182,7 +1483,7 @@ void main() {
         same(terminal),
       );
       expect(fixture.service.requests.last.textScaleFactor, 2);
-      expect(fixture.service.requests.last.fontSize, 14);
+      expect(fixture.service.requests.last.fontSize, 0);
       expect(fixture.button.id, isNotNull);
     },
   );
@@ -1260,7 +1561,7 @@ void main() {
       );
       expect(
         fixture.service.requests.last.fontSize,
-        14,
+        0,
       ); // Whole TextStyle property, not field-wise theme merge.
       expect(fixture.service.requests.last.fontWeight, FontWeight.w700);
       expect(
@@ -1731,7 +2032,7 @@ void main() {
     );
     expect(
       fixture.button.properties['buttonFontSize'],
-      const NativeValue.double(14),
+      const NativeValue.double(0),
     );
     expect(
       fixture.button.properties['buttonTextScale'],
@@ -1914,7 +2215,6 @@ void main() {
 
   test('unsupported content rejected before a native button is registered', () {
     for (final child in [
-      const Text.rich(TextSpan(text: 'Rich')),
       const Text('two\nlines'),
       const Text('two\u2028lines'),
       const SizedBox(child: Text('wrapped')),

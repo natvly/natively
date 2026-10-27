@@ -18,6 +18,9 @@ class NativeConfiguredButtonContext {
     required this.locale,
     required this.resourceIdentity,
     this.appBarButtonHostingVersion = 0,
+    this.staticAppBarMeasurementVersion = 0,
+    this.nativeButtonTypographyVersion = 0,
+    this.nativeButtonIconMetricsVersion = 0,
     this.osMajorVersion,
     this.osMinorVersion,
     this.osPatchVersion,
@@ -25,6 +28,15 @@ class NativeConfiguredButtonContext {
 
   /// Optional AppBar native-control hosting capability; zero means absent.
   final int appBarButtonHostingVersion;
+
+  /// Independent static Android AppBar intrinsic capability; zero means absent.
+  final int staticAppBarMeasurementVersion;
+
+  /// Independent Android native-default button typography capability.
+  final int nativeButtonTypographyVersion;
+
+  /// Independent Android native-default icon metrics capability.
+  final int nativeButtonIconMetricsVersion;
 
   final int platform;
   final int mappingVersion;
@@ -111,6 +123,9 @@ class NativelyMeasurementDecoder {
     Uint8List bytes, {
     int version = 3,
     int appBarButtonHostingVersion = 0,
+    int staticAppBarMeasurementVersion = 0,
+    int nativeButtonTypographyVersion = 0,
+    int nativeButtonIconMetricsVersion = 0,
   }) {
     _buttonEnvelope(bytes, 1, version);
     final record = _ButtonResponseReader(bytes, 16, bytes.length);
@@ -118,6 +133,9 @@ class NativelyMeasurementDecoder {
     if (end != bytes.length) record.fail('Trailing button context bytes.');
     final result = NativeConfiguredButtonContext(
       appBarButtonHostingVersion: appBarButtonHostingVersion,
+      staticAppBarMeasurementVersion: staticAppBarMeasurementVersion,
+      nativeButtonTypographyVersion: nativeButtonTypographyVersion,
+      nativeButtonIconMetricsVersion: nativeButtonIconMetricsVersion,
       platform: record.u32(),
       mappingVersion: record.u32(),
       metricContextSerial: record.u64(),
@@ -156,13 +174,46 @@ class NativelyMeasurementDecoder {
     int version = 6,
   }) => _decodeIntrinsicResults(bytes, serials, version: version, kind: 2);
 
+  List<NativeMeasurementResult> decodeAppBars(
+    Uint8List bytes,
+    List<int> serials,
+    List<double> widths,
+    List<double> densities, {
+    int version = 12,
+  }) {
+    if (widths.length != serials.length ||
+        densities.length != serials.length ||
+        widths.any((v) => !v.isFinite || v <= 0) ||
+        densities.any((v) => !v.isFinite || v <= 0)) {
+      throw ArgumentError('Invalid AppBar expected geometry.');
+    }
+    final results = _decodeIntrinsicResults(
+      bytes,
+      serials,
+      version: version,
+      kind: 3,
+    );
+    for (var i = 0; i < results.length; i++) {
+      final result = results[i];
+      if (result.width <= 0 ||
+          result.height <= 0 ||
+          (result.width - widths[i]).abs() > 1 / densities[i]) {
+        throw NativelyWireFormatException(
+          'Invalid AppBar dimensions.',
+          16 + i * 52,
+        );
+      }
+    }
+    return results;
+  }
+
   List<NativeMeasurementResult> _decodeIntrinsicResults(
     Uint8List bytes,
     List<int> serials, {
     required int version,
     required int kind,
   }) {
-    _buttonEnvelope(bytes, serials.length, version);
+    _buttonEnvelope(bytes, serials.length, version, appBar: kind == 3);
     final results = <NativeMeasurementResult>[];
     var offset = 16;
     for (final serial in serials) {
@@ -189,11 +240,19 @@ class NativelyMeasurementDecoder {
     return results;
   }
 
-  void _buttonEnvelope(Uint8List bytes, int count, int version) {
+  void _buttonEnvelope(
+    Uint8List bytes,
+    int count,
+    int version, {
+    bool appBar = false,
+  }) {
     final record = _ButtonResponseReader(bytes, 0, bytes.length);
     if (record.u32() != NativelyMeasurementProtocol.responseMagic ||
         record.u32() != version ||
-        (version < 3 || version > 11)) {
+        (appBar
+            ? version != 12 && version != 13 && version != 14
+            : (version < 3 ||
+                  version > 11 && version != 13 && version != 14))) {
       record.fail('Invalid button response magic/version.');
     }
     if (record.u32() != count ||

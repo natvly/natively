@@ -10,12 +10,6 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'multi_child_layout_widget.dart';
 import 'native_control.dart';
 
-/// MDC 1.13 `m3_appbar_size_compact`: the bar height left when collapsed.
-///
-/// Owner amendment M2: Dart uses the published token value; the Android host
-/// reports loudly if MDC ever allocates a different body height.
-const double androidCollapsedAppBarHeight = 64.0;
-
 /// Stable Scaffold containment. Only Android collapsing mode projects an MDC
 /// envelope; changing that containment does not replace the body Element path.
 class AppBarEnvelope extends MultiChildLayoutWidget {

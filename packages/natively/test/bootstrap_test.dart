@@ -22,7 +22,8 @@ import 'package:natively_layout/natively_layout.dart'
         MeasurementRequest,
         MeasurementResult,
         ConfiguredButtonMeasurementContext,
-        ConfiguredButtonMeasurementRequest;
+        ConfiguredButtonMeasurementRequest,
+        StaticAppBarMeasurementRequest;
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_runtime/natively_runtime.dart';
 import 'package:natively_widgets/natively_widgets.dart'
@@ -473,7 +474,16 @@ class _MockBindings implements NativelyFfiBindings {
   int Function()? get contentButtonMeasurementAbiVersion => null;
 
   @override
+  int Function()? get nativeButtonTypographyAbiVersion => null;
+
+  @override
+  int Function()? get nativeButtonIconMetricsAbiVersion => null;
+
+  @override
   int Function()? get appBarButtonHostingAbiVersion => null;
+
+  @override
+  int Function()? get staticAppBarMeasurementAbiVersion => null;
 
   @override
   int Function()? get measurementAbiVersion =>
@@ -1086,13 +1096,22 @@ class _ButtonContextMeasurement extends IntrinsicMeasurementService {
     contextQueries++;
     if (failContext) throw StateError('context unavailable');
     return ConfiguredButtonMeasurementContext(
+      nativeButtonTypographyVersion: 1,
+      nativeButtonIconMetricsVersion: 1,
       platform: platform,
-      mappingVersion: 1,
+      mappingVersion: platform == 2 ? 3 : 1,
       metricContextSerial: serial,
       density: 2,
       locale: locale,
       resourceIdentity: 'native fixture',
+      staticAppBarMeasurementVersion: platform == 2 ? 2 : 0,
     );
+  }
+
+  @override
+  MeasurementResult measureAppBar(StaticAppBarMeasurementRequest request) {
+    request.validate();
+    return MeasurementResult(size: Size(request.width, 61));
   }
 
   @override

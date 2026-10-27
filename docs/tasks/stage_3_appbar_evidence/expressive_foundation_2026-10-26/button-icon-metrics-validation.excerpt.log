@@ -1,0 +1,31 @@
+Excerpt: selected final suite summaries and native metric/input observations; full local logs omitted.
+widgets-final: +1029: All tests passed!
+layout-final: +301: All tests passed!
+ffi-final: +123: All tests passed!
+natively-final: +111: All tests passed!
+tool-final: +34: All tests passed!
+Android XML reports: 257 tests, 0 failures, 0 errors, 0 skipped.
+Analysis: no errors/warnings; six existing deprecated compatibility-alias infos.
+
+com.natively.android.NativeButtonIconMetricsAcceptanceTest:.
+
+Time: 21.29
+
+OK (1 test)
+
+
+
+Native generated-project observations (pixels):
+10-27 14:34:07.491 16684 16684 I NativelyIconMetrics: theme=false mode=0 label=Continue weight=500 textSize=34.0 iconSize=49 gap=20 retained=true
+10-27 14:34:09.337 16684 16684 I NativelyIconMetrics: theme=false mode=1 label=Continue weight=400 textSize=34.0 iconSize=74 gap=20 retained=true
+10-27 14:34:10.653 16684 16684 I NativelyIconMetrics: theme=false mode=2 label=Continue weight=700 textSize=34.0 iconSize=88 gap=20 retained=true
+10-27 14:34:12.403 16684 16684 I NativelyIconMetrics: theme=false mode=3 label=Continue weight=500 textSize=46.3125 iconSize=49 gap=20 retained=true
+10-27 14:34:13.854 16684 16684 I NativelyIconMetrics: theme=true mode=0 label=Continue weight=500 textSize=34.0 iconSize=49 gap=20 retained=true
+10-27 14:34:15.785 16684 16684 I NativelyIconMetrics: theme=true mode=1 label=Continue weight=400 textSize=34.0 iconSize=74 gap=20 retained=true
+10-27 14:34:17.103 16684 16684 I NativelyIconMetrics: theme=true mode=2 label=Continue weight=700 textSize=34.0 iconSize=88 gap=20 retained=true
+10-27 14:34:18.855 16684 16684 I NativelyIconMetrics: theme=true mode=3 label=Continue weight=500 textSize=46.3125 iconSize=49 gap=20 retained=true
+10-27 14:34:20.275 16684 16684 I NativelyIconMetrics: theme=false mode=0 label=Continue weight=500 textSize=34.0 iconSize=49 gap=20 retained=true
+10-27 14:34:22.203 16684 16684 I NativelyIconMetrics: theme=false mode=1 label=Continue weight=400 textSize=34.0 iconSize=74 gap=20 retained=true
+10-27 14:34:23.520 16684 16684 I NativelyIconMetrics: theme=false mode=2 label=Continue weight=700 textSize=34.0 iconSize=88 gap=20 retained=true
+10-27 14:34:25.371 16684 16684 I NativelyIconMetrics: theme=false mode=3 label=Continue weight=500 textSize=46.3125 iconSize=49 gap=20 retained=true
+10-27 14:34:26.637 16684 16712 I NativelyIconMetrics: PASS themes=3 cycles=3 controls=3 callbacks=117

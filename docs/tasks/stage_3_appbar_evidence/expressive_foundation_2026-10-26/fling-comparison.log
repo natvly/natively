@@ -1,0 +1,119 @@
+# Excerpt: only ExpressiveFlingProbe geometry/input/settlement observations from two successful matched-input runs.
+
+# nominal 80 ms downward stroke
+10-26 23:16:36.731 19197 19197 I ExpressiveFlingProbe: geometry root=1080x2424 inset=152 list=1080x2116 contentDp=2827.0 rangeDp=52.51282
+10-26 23:16:36.755 19197 19243 I ExpressiveFlingProbe: input action=0 elapsed=0 yDp=600.0
+10-26 23:16:36.780 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=23 yDp=541.6667
+10-26 23:16:36.795 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=48 yDp=483.33334
+10-26 23:16:36.812 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=64 yDp=425.0
+10-26 23:16:36.838 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=81 yDp=366.6667
+10-26 23:16:36.860 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=106 yDp=308.33334
+10-26 23:16:36.894 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=129 yDp=250.0
+10-26 23:16:36.912 19197 19243 I ExpressiveFlingProbe: input action=1 elapsed=162 yDp=250.0
+10-26 23:16:37.046 19197 19243 I ExpressiveFlingProbe: natively-up t=100 yDp=528.8205 barDp=-52.51282
+10-26 23:16:37.550 19197 19243 I ExpressiveFlingProbe: natively-up t=600 yDp=788.9231 barDp=-52.51282
+10-26 23:16:38.066 19197 19243 I ExpressiveFlingProbe: natively-up t=1100 yDp=788.9231 barDp=-52.51282
+10-26 23:16:38.585 19197 19243 I ExpressiveFlingProbe: natively-up t=1600 yDp=788.9231 barDp=-52.51282
+10-26 23:16:39.101 19197 19243 I ExpressiveFlingProbe: natively-up t=2100 yDp=788.9231 barDp=-52.51282
+10-26 23:16:39.619 19197 19243 I ExpressiveFlingProbe: natively-up t=2600 yDp=788.9231 barDp=-52.51282
+10-26 23:16:40.130 19197 19243 I ExpressiveFlingProbe: natively-up t=3100 yDp=788.9231 barDp=-52.51282
+10-26 23:16:40.646 19197 19243 I ExpressiveFlingProbe: natively-up t=3600 yDp=788.9231 barDp=-52.51282
+10-26 23:16:41.159 19197 19243 I ExpressiveFlingProbe: natively-up t=4100 yDp=788.9231 barDp=-52.51282
+10-26 23:16:41.567 19197 19243 I ExpressiveFlingProbe: natively-up settled yDp=788.9231 barDp=-52.51282 rangeDp=52.51282
+10-26 23:16:41.568 19197 19197 I ExpressiveFlingProbe: natively-down-start yDp=788.9231 barDp=-52.51282
+10-26 23:16:41.586 19197 19243 I ExpressiveFlingProbe: input action=0 elapsed=0 yDp=250.0
+10-26 23:16:41.594 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=17 yDp=316.66666
+10-26 23:16:41.611 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=26 yDp=383.3333
+10-26 23:16:41.639 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=43 yDp=450.0
+10-26 23:16:41.660 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=70 yDp=516.6666
+10-26 23:16:41.695 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=92 yDp=583.3334
+10-26 23:16:41.728 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=126 yDp=650.0
+10-26 23:16:41.746 19197 19243 I ExpressiveFlingProbe: input action=1 elapsed=159 yDp=650.0
+10-26 23:16:41.847 19197 19243 I ExpressiveFlingProbe: natively-down t=100 yDp=211.28206 barDp=-52.51282
+10-26 23:16:42.427 19197 19243 I ExpressiveFlingProbe: natively-down t=600 yDp=0.0 barDp=0.0
+10-26 23:16:42.951 19197 19243 I ExpressiveFlingProbe: natively-down t=1100 yDp=0.0 barDp=0.0
+10-26 23:16:43.462 19197 19243 I ExpressiveFlingProbe: natively-down t=1600 yDp=0.0 barDp=0.0
+10-26 23:16:43.968 19197 19243 I ExpressiveFlingProbe: natively-down t=2100 yDp=0.0 barDp=0.0
+10-26 23:16:44.478 19197 19243 I ExpressiveFlingProbe: natively-down t=2600 yDp=0.0 barDp=0.0
+10-26 23:16:45.006 19197 19243 I ExpressiveFlingProbe: natively-down t=3100 yDp=0.0 barDp=0.0
+10-26 23:16:45.522 19197 19243 I ExpressiveFlingProbe: natively-down t=3600 yDp=0.0 barDp=0.0
+10-26 23:16:46.038 19197 19243 I ExpressiveFlingProbe: natively-down t=4100 yDp=0.0 barDp=0.0
+10-26 23:16:46.449 19197 19243 I ExpressiveFlingProbe: natively-down settled yDp=0.0 barDp=0.0 rangeDp=52.51282
+10-26 23:16:47.062 19197 19197 I ExpressiveFlingProbe: reference-start root=1080x2424 list=1080x2116 content=4039 yDp=788.9231 barDp=-52.51282 rangeDp=52.51282
+10-26 23:16:47.086 19197 19243 I ExpressiveFlingProbe: input action=0 elapsed=0 yDp=250.0
+10-26 23:16:47.097 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=17 yDp=316.66666
+10-26 23:16:47.112 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=26 yDp=383.3333
+10-26 23:16:47.127 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=43 yDp=450.0
+10-26 23:16:47.144 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=70 yDp=516.6666
+10-26 23:16:47.179 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=92 yDp=583.3334
+10-26 23:16:47.213 19197 19243 I ExpressiveFlingProbe: input action=2 elapsed=126 yDp=650.0
+10-26 23:16:47.247 19197 19243 I ExpressiveFlingProbe: input action=1 elapsed=159 yDp=650.0
+10-26 23:16:47.347 19197 19243 I ExpressiveFlingProbe: reference-down t=100 yDp=202.66667 barDp=-52.51282
+10-26 23:16:47.912 19197 19243 I ExpressiveFlingProbe: reference-down t=600 yDp=0.0 barDp=0.0
+10-26 23:16:48.419 19197 19243 I ExpressiveFlingProbe: reference-down t=1100 yDp=0.0 barDp=0.0
+10-26 23:16:48.938 19197 19243 I ExpressiveFlingProbe: reference-down t=1600 yDp=0.0 barDp=0.0
+10-26 23:16:49.461 19197 19243 I ExpressiveFlingProbe: reference-down t=2100 yDp=0.0 barDp=0.0
+10-26 23:16:49.979 19197 19243 I ExpressiveFlingProbe: reference-down t=2600 yDp=0.0 barDp=0.0
+10-26 23:16:50.510 19197 19243 I ExpressiveFlingProbe: reference-down t=3100 yDp=0.0 barDp=0.0
+10-26 23:16:51.023 19197 19243 I ExpressiveFlingProbe: reference-down t=3600 yDp=0.0 barDp=0.0
+10-26 23:16:51.539 19197 19243 I ExpressiveFlingProbe: reference-down t=4100 yDp=0.0 barDp=0.0
+10-26 23:16:51.952 19197 19243 I ExpressiveFlingProbe: reference-down settled yDp=0.0 barDp=0.0 rangeDp=52.51282
+
+# nominal 300 ms downward stroke
+10-26 23:18:51.346 20659 20659 I ExpressiveFlingProbe: geometry root=1080x2424 inset=152 list=1080x2116 contentDp=2827.0 rangeDp=52.51282
+10-26 23:18:51.383 20659 20719 I ExpressiveFlingProbe: input action=0 elapsed=0 yDp=600.0
+10-26 23:18:51.396 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=36 yDp=541.6667
+10-26 23:18:51.413 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=50 yDp=483.33334
+10-26 23:18:51.428 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=66 yDp=425.0
+10-26 23:18:51.457 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=81 yDp=366.6667
+10-26 23:18:51.478 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=110 yDp=308.33334
+10-26 23:18:51.511 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=131 yDp=250.0
+10-26 23:18:51.529 20659 20719 I ExpressiveFlingProbe: input action=1 elapsed=165 yDp=250.0
+10-26 23:18:51.645 20659 20719 I ExpressiveFlingProbe: natively-up t=100 yDp=570.6667 barDp=-52.51282
+10-26 23:18:52.160 20659 20719 I ExpressiveFlingProbe: natively-up t=600 yDp=788.9231 barDp=-52.51282
+10-26 23:18:52.687 20659 20719 I ExpressiveFlingProbe: natively-up t=1100 yDp=788.9231 barDp=-52.51282
+10-26 23:18:53.211 20659 20719 I ExpressiveFlingProbe: natively-up t=1600 yDp=788.9231 barDp=-52.51282
+10-26 23:18:53.724 20659 20719 I ExpressiveFlingProbe: natively-up t=2100 yDp=788.9231 barDp=-52.51282
+10-26 23:18:54.230 20659 20719 I ExpressiveFlingProbe: natively-up t=2600 yDp=788.9231 barDp=-52.51282
+10-26 23:18:54.754 20659 20719 I ExpressiveFlingProbe: natively-up t=3100 yDp=788.9231 barDp=-52.51282
+10-26 23:18:55.272 20659 20719 I ExpressiveFlingProbe: natively-up t=3600 yDp=788.9231 barDp=-52.51282
+10-26 23:18:55.786 20659 20719 I ExpressiveFlingProbe: natively-up t=4100 yDp=788.9231 barDp=-52.51282
+10-26 23:18:56.201 20659 20719 I ExpressiveFlingProbe: natively-up settled yDp=788.9231 barDp=-52.51282 rangeDp=52.51282
+10-26 23:18:56.202 20659 20659 I ExpressiveFlingProbe: natively-down-start yDp=788.9231 barDp=-52.51282
+10-26 23:18:56.230 20659 20719 I ExpressiveFlingProbe: input action=0 elapsed=0 yDp=250.0
+10-26 23:18:56.279 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=50 yDp=316.66666
+10-26 23:18:56.328 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=100 yDp=383.3333
+10-26 23:18:56.379 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=151 yDp=450.0
+10-26 23:18:56.444 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=200 yDp=516.6666
+10-26 23:18:56.495 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=250 yDp=583.3334
+10-26 23:18:56.545 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=300 yDp=650.0
+10-26 23:18:56.562 20659 20719 I ExpressiveFlingProbe: input action=1 elapsed=341 yDp=650.0
+10-26 23:18:56.668 20659 20719 I ExpressiveFlingProbe: natively-down t=100 yDp=397.1282 barDp=-52.51282
+10-26 23:18:57.178 20659 20719 I ExpressiveFlingProbe: natively-down t=600 yDp=397.1282 barDp=-52.51282
+10-26 23:18:57.694 20659 20719 I ExpressiveFlingProbe: natively-down t=1100 yDp=397.1282 barDp=-52.51282
+10-26 23:18:58.215 20659 20719 I ExpressiveFlingProbe: natively-down t=1600 yDp=397.1282 barDp=-52.51282
+10-26 23:18:58.725 20659 20719 I ExpressiveFlingProbe: natively-down t=2100 yDp=397.1282 barDp=-52.51282
+10-26 23:18:59.240 20659 20719 I ExpressiveFlingProbe: natively-down t=2600 yDp=397.1282 barDp=-52.51282
+10-26 23:18:59.750 20659 20719 I ExpressiveFlingProbe: natively-down t=3100 yDp=397.1282 barDp=-52.51282
+10-26 23:19:00.264 20659 20719 I ExpressiveFlingProbe: natively-down t=3600 yDp=397.1282 barDp=-52.51282
+10-26 23:19:00.772 20659 20719 I ExpressiveFlingProbe: natively-down t=4100 yDp=397.1282 barDp=-52.51282
+10-26 23:19:01.182 20659 20719 I ExpressiveFlingProbe: natively-down settled yDp=397.1282 barDp=-52.51282 rangeDp=52.51282
+10-26 23:19:01.799 20659 20659 I ExpressiveFlingProbe: reference-start root=1080x2424 list=1080x2116 content=4039 yDp=788.9231 barDp=-52.51282 rangeDp=52.51282
+10-26 23:19:01.834 20659 20719 I ExpressiveFlingProbe: input action=0 elapsed=0 yDp=250.0
+10-26 23:19:01.865 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=50 yDp=316.66666
+10-26 23:19:01.911 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=100 yDp=383.3333
+10-26 23:19:01.962 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=151 yDp=450.0
+10-26 23:19:02.012 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=200 yDp=516.6666
+10-26 23:19:02.060 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=250 yDp=583.3334
+10-26 23:19:02.111 20659 20719 I ExpressiveFlingProbe: input action=2 elapsed=300 yDp=650.0
+10-26 23:19:02.164 20659 20719 I ExpressiveFlingProbe: input action=1 elapsed=341 yDp=650.0
+10-26 23:19:02.267 20659 20719 I ExpressiveFlingProbe: reference-down t=100 yDp=397.1282 barDp=-52.51282
+10-26 23:19:02.780 20659 20719 I ExpressiveFlingProbe: reference-down t=600 yDp=397.1282 barDp=-52.51282
+10-26 23:19:03.301 20659 20719 I ExpressiveFlingProbe: reference-down t=1100 yDp=397.1282 barDp=-52.51282
+10-26 23:19:03.823 20659 20719 I ExpressiveFlingProbe: reference-down t=1600 yDp=397.1282 barDp=-52.51282
+10-26 23:19:04.342 20659 20719 I ExpressiveFlingProbe: reference-down t=2100 yDp=397.1282 barDp=-52.51282
+10-26 23:19:04.877 20659 20719 I ExpressiveFlingProbe: reference-down t=2600 yDp=397.1282 barDp=-52.51282
+10-26 23:19:05.398 20659 20719 I ExpressiveFlingProbe: reference-down t=3100 yDp=397.1282 barDp=-52.51282
+10-26 23:19:05.930 20659 20719 I ExpressiveFlingProbe: reference-down t=3600 yDp=397.1282 barDp=-52.51282
+10-26 23:19:06.440 20659 20719 I ExpressiveFlingProbe: reference-down t=4100 yDp=397.1282 barDp=-52.51282
+10-26 23:19:06.851 20659 20719 I ExpressiveFlingProbe: reference-down settled yDp=397.1282 barDp=-52.51282 rangeDp=52.51282

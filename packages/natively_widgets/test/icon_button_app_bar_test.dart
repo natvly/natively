@@ -38,6 +38,12 @@ class _Measurement extends IntrinsicMeasurementService {
       requests.map(measure).toList();
 
   @override
+  MeasurementResult measureAppBar(StaticAppBarMeasurementRequest request) {
+    request.validate();
+    return MeasurementResult(size: Size(request.width, 61));
+  }
+
+  @override
   MeasurementResult measureButton(ConfiguredButtonMeasurementRequest request) {
     requests.add(request);
     if (fail) throw StateError('independent query failure');
@@ -69,7 +75,10 @@ class _Fixture {
         NativeControlRoot(
             navigationSessionEpoch: navigationSessionEpoch,
             measurementService: service,
-            child: child,
+            child: Theme(
+              data: const ThemeData(brightness: Brightness.light),
+              child: child,
+            ),
           ).createElement()
           ..assignScheduler(engine.dirtyQueue)
           ..updateMeasurementContext(context)
@@ -120,7 +129,10 @@ class _Fixture {
       NativeControlRoot(
         navigationSessionEpoch: navigationSessionEpoch,
         measurementService: service,
-        child: child,
+        child: Theme(
+          data: const ThemeData(brightness: Brightness.light),
+          child: child,
+        ),
       ),
     );
     final batch = engine.flush();
@@ -711,7 +723,10 @@ void main() {
         context: platform == 1
             ? _context
             : const ConfiguredButtonMeasurementContext(
+                nativeButtonTypographyVersion: 1,
+                nativeButtonIconMetricsVersion: 1,
                 platform: 2,
+                staticAppBarMeasurementVersion: 2,
                 mappingVersion: 3,
                 appBarButtonHostingVersion: 1,
                 metricContextSerial: 7,
@@ -734,7 +749,10 @@ void main() {
         final context = platform == 1
             ? _context
             : const ConfiguredButtonMeasurementContext(
+                nativeButtonTypographyVersion: 1,
+                nativeButtonIconMetricsVersion: 1,
                 platform: 2,
+                staticAppBarMeasurementVersion: 2,
                 mappingVersion: 3,
                 appBarButtonHostingVersion: 1,
                 metricContextSerial: 7,
@@ -1030,7 +1048,10 @@ void main() {
             final fixture = _Fixture(
               const AppBar(),
               context: ConfiguredButtonMeasurementContext(
+                nativeButtonTypographyVersion: 1,
+                nativeButtonIconMetricsVersion: 1,
                 platform: platform,
+                staticAppBarMeasurementVersion: 2,
                 mappingVersion: platform == 1 ? 9 : 3,
                 appBarButtonHostingVersion: 1,
                 osMajorVersion: 27,
@@ -1216,7 +1237,10 @@ void main() {
     () {
       for (final platform in [1, 2]) {
         final context = ConfiguredButtonMeasurementContext(
+          nativeButtonTypographyVersion: 1,
+          nativeButtonIconMetricsVersion: 1,
           platform: platform,
+          staticAppBarMeasurementVersion: 2,
           mappingVersion: platform == 1 ? 9 : 3,
           appBarButtonHostingVersion: 1,
           osMajorVersion: 25,
@@ -1355,7 +1379,10 @@ void main() {
   );
   for (final platform in [1, 2]) {
     final context = ConfiguredButtonMeasurementContext(
+      nativeButtonTypographyVersion: 1,
+      nativeButtonIconMetricsVersion: 1,
       platform: platform,
+      staticAppBarMeasurementVersion: 2,
       mappingVersion: platform == 1 ? 9 : 3,
       appBarButtonHostingVersion: 1,
       osMajorVersion: 27,
@@ -1639,42 +1666,35 @@ void main() {
     }
   });
 
-  test('expanded Android heights use the independent MDC 1.13 tokens', () {
+  test('Android default bars require independent fitting capability', () {
     const android = ConfiguredButtonMeasurementContext(
+      nativeButtonTypographyVersion: 1,
+      nativeButtonIconMetricsVersion: 1,
       platform: 2,
+      staticAppBarMeasurementVersion: 0,
       mappingVersion: 3,
       metricContextSerial: 7,
       density: 2,
       locale: 'en',
       resourceIdentity: 'fixture',
     );
-    for (final entry in {
-      AppBarTitleSize.medium: 112.0,
-      AppBarTitleSize.large: 152.0,
-    }.entries) {
-      final fixture = _Fixture(
-        AppBar(title: const Text('Documents'), titleSize: entry.key),
-        context: android,
-        constraints: const BoxConstraints(maxWidth: 400, maxHeight: 800),
-      );
-      addTearDown(fixture.dispose);
-      final node = fixture.engine.committedSnapshot.nodes.values.singleWhere(
-        (n) => n.viewType.value == 'AppBar',
-      );
-      expect(node.frame.height, entry.value);
+    for (final size in AppBarTitleSize.values) {
       expect(
-        fixture
-            .update(
-              AppBar(
-                title: const Text('Documents'),
-                titleSize: entry.key,
-                ios: const IOSAppBarStyle(
-                  largeTitleDisplayMode: IOSLargeTitleDisplayMode.always,
-                ),
-              ),
-            )
-            .mutations,
-        isEmpty,
+        () => _Fixture(
+          Theme(
+            data: const ThemeData(brightness: Brightness.light),
+            child: AppBar(title: const Text('Documents'), titleSize: size),
+          ),
+          context: android,
+          constraints: const BoxConstraints(maxWidth: 400, maxHeight: 800),
+        ),
+        throwsA(
+          isA<UnsupportedError>().having(
+            (error) => error.message,
+            'message',
+            contains('AppBar intrinsic measurement'),
+          ),
+        ),
       );
     }
   });
@@ -1727,7 +1747,10 @@ void main() {
   for (final platform in [1, 2]) {
     test('leading is a retained separate slot on platform $platform', () {
       final context = ConfiguredButtonMeasurementContext(
+        nativeButtonTypographyVersion: 1,
+        nativeButtonIconMetricsVersion: 1,
         platform: platform,
+        staticAppBarMeasurementVersion: 2,
         mappingVersion: platform == 1 ? 9 : 3,
         osMajorVersion: 27,
         osMinorVersion: 0,
@@ -1796,7 +1819,10 @@ void main() {
     'Android implied leading follows nearest page eligibility and explicit precedence',
     () {
       const android = ConfiguredButtonMeasurementContext(
+        nativeButtonTypographyVersion: 1,
+        nativeButtonIconMetricsVersion: 1,
         platform: 2,
+        staticAppBarMeasurementVersion: 2,
         mappingVersion: 3,
         metricContextSerial: 1,
         density: 1,
@@ -1979,8 +2005,11 @@ void main() {
     for (final source in ['Icon.color', 'IconButton.color', 'textColor']) {
       test('prominent rejects $source on platform $platform', () {
         final context = ConfiguredButtonMeasurementContext(
+          nativeButtonTypographyVersion: 1,
+          nativeButtonIconMetricsVersion: 1,
           platform: platform,
-          mappingVersion: 9,
+          staticAppBarMeasurementVersion: 2,
+          mappingVersion: platform == 1 ? 9 : 3,
           metricContextSerial: 1,
           density: 2,
           locale: 'en',
@@ -2060,7 +2089,10 @@ void main() {
 
   test('Android ignores every hosted iOS style including fill', () {
     const android = ConfiguredButtonMeasurementContext(
+      nativeButtonTypographyVersion: 1,
+      nativeButtonIconMetricsVersion: 1,
       platform: 2,
+      staticAppBarMeasurementVersion: 2,
       mappingVersion: 3,
       metricContextSerial: 7,
       density: 2,
@@ -2264,7 +2296,10 @@ void main() {
 
   test('Android rejects invalid partitions and contradictory isolation', () {
     const android = ConfiguredButtonMeasurementContext(
+      nativeButtonTypographyVersion: 1,
+      nativeButtonIconMetricsVersion: 1,
       platform: 2,
+      staticAppBarMeasurementVersion: 2,
       mappingVersion: 3,
       metricContextSerial: 7,
       density: 2,
@@ -2387,7 +2422,10 @@ void main() {
     'iOS-only group configuration leaves Android menu properties identical',
     () {
       const android = ConfiguredButtonMeasurementContext(
+        nativeButtonTypographyVersion: 1,
+        nativeButtonIconMetricsVersion: 1,
         platform: 2,
+        staticAppBarMeasurementVersion: 2,
         mappingVersion: 3,
         metricContextSerial: 7,
         density: 2,
@@ -2457,7 +2495,10 @@ void main() {
         final context = platform == 1
             ? _context
             : const ConfiguredButtonMeasurementContext(
+                nativeButtonTypographyVersion: 1,
+                nativeButtonIconMetricsVersion: 1,
                 platform: 2,
+                staticAppBarMeasurementVersion: 2,
                 mappingVersion: 3,
                 metricContextSerial: 7,
                 density: 2,
@@ -2875,6 +2916,64 @@ void main() {
   });
 
   test(
+    'Android titles preserve unspecified native font fields and identity',
+    () {
+      const android = ConfiguredButtonMeasurementContext(
+        nativeButtonTypographyVersion: 1,
+        nativeButtonIconMetricsVersion: 1,
+        platform: 2,
+        mappingVersion: 3,
+        staticAppBarMeasurementVersion: 2,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'MDC fixture',
+      );
+      for (final size in AppBarTitleSize.values) {
+        final fixture = _Fixture(
+          AppBar(titleSize: size, title: const Text('Native title')),
+          context: android,
+          constraints: const BoxConstraints(maxWidth: 400, maxHeight: 800),
+        );
+        NativeNode bar() => fixture.engine.committedSnapshot.nodes.values
+            .singleWhere((node) => node.viewType.value == 'AppBar');
+        final id = bar().id;
+        for (final field in [
+          'fontSize',
+          'fontWeight',
+          'fontStyle',
+          'fontFamily',
+        ]) {
+          expect(bar().properties.containsKey('appBarTitle.$field'), isFalse);
+        }
+        fixture.update(
+          AppBar(
+            titleSize: size,
+            title: const Text(
+              'Native title',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+        );
+        expect(
+          bar().properties['appBarTitle.fontWeight'],
+          const NativeIntValue(700),
+        );
+        for (final field in ['fontSize', 'fontStyle', 'fontFamily']) {
+          expect(bar().properties.containsKey('appBarTitle.$field'), isFalse);
+        }
+        final cleared = fixture.update(
+          AppBar(titleSize: size, title: const Text('Native title')),
+        );
+        expect(bar().id, id);
+        expect(bar().properties.containsKey('appBarTitle.fontWeight'), isFalse);
+        expect(cleared.mutations.whereType<CreateNodeMutation>(), isEmpty);
+        fixture.dispose();
+      }
+    },
+  );
+
+  test(
     'iOS title defaults preserve UIKit typography and explicit font clears',
     () {
       final fixture = _Fixture(const AppBar(title: Text('Native title')));
@@ -3054,7 +3153,10 @@ void main() {
       expect(primary.layoutNode.needsLayout, isFalse);
       fixture.root.updateMeasurementContext(
         const ConfiguredButtonMeasurementContext(
+          nativeButtonTypographyVersion: 1,
+          nativeButtonIconMetricsVersion: 1,
           platform: 2,
+          staticAppBarMeasurementVersion: 2,
           mappingVersion: 3,
           metricContextSerial: 9,
           density: 2,
@@ -3268,7 +3370,10 @@ void main() {
     final fixture = _Fixture(
       const AppBar(toolbarHeight: 72),
       context: const ConfiguredButtonMeasurementContext(
+        nativeButtonTypographyVersion: 1,
+        nativeButtonIconMetricsVersion: 1,
         platform: 2,
+        staticAppBarMeasurementVersion: 2,
         mappingVersion: 3,
         metricContextSerial: 7,
         density: 2,

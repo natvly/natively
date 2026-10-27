@@ -1,0 +1,186 @@
+import 'package:natively_layout/natively_layout.dart';
+import 'package:test/test.dart';
+
+const _context = ConfiguredButtonMeasurementContext(
+  platform: 2,
+  mappingVersion: 3,
+  metricContextSerial: 7,
+  density: 2,
+  locale: 'en',
+  resourceIdentity: 'expressive',
+  staticAppBarMeasurementVersion: 1,
+);
+
+class _Native extends IntrinsicMeasurementService {
+  final calls = <List<StaticAppBarMeasurementRequest>>[];
+  bool invalid = false;
+
+  @override
+  MeasurementResult measure(MeasurementRequest request) =>
+      throw UnimplementedError();
+
+  @override
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
+      throw UnimplementedError();
+
+  @override
+  List<MeasurementResult> measureAppBarBatch(
+    List<StaticAppBarMeasurementRequest> requests,
+  ) {
+    calls.add(List.of(requests));
+    return [
+      for (var i = 0; i < requests.length; i++)
+        MeasurementResult(
+          size: Size(
+            requests[i].width,
+            invalid && i == requests.length - 1 ? double.nan : 180,
+          ),
+        ),
+    ];
+  }
+}
+
+void main() {
+  StaticAppBarMeasurementRequest request({
+    double width = 260,
+    String title = 'Title',
+    int presentation = 1,
+    int direction = 1,
+    int brightness = 1,
+    double scale = 1,
+    double fontSize = 0,
+    String family = '',
+    int weight = 0,
+    int style = 255,
+    bool automatic = false,
+    ConfiguredButtonMeasurementRequest? leading,
+    int leadingPresentation = 1,
+    List<ConfiguredButtonMeasurementRequest> actions = const [],
+    List<int>? representations,
+    ConfiguredButtonMeasurementContext context = _context,
+  }) => StaticAppBarMeasurementRequest(
+    context: context,
+    width: width,
+    title: title,
+    presentation: presentation,
+    direction: direction,
+    brightness: brightness,
+    textScale: scale,
+    fontSize: fontSize,
+    fontFamily: family,
+    fontWeight: weight,
+    fontStyle: style,
+    automaticLeading: automatic,
+    leading: leading,
+    leadingPresentation: leadingPresentation,
+    actions: actions,
+    actionPresentations: representations,
+  );
+
+  test(
+    'synchronous misses deduplicate and hits never cross native boundary',
+    () {
+      final native = _Native();
+      final service = CachedIntrinsicMeasurementService(delegate: native);
+      final a = request();
+      final b = request(title: 'Changed');
+      expect(service.measureAppBarBatch([a, a, b]).map((r) => r.size.height), [
+        180,
+        180,
+        180,
+      ]);
+      expect(native.calls.single, [a, b]);
+      expect(service.measureAppBar(a).size, const Size(260, 180));
+      expect(native.calls.length, 1);
+    },
+  );
+
+  test('all intrinsic metrics participate in cache identity', () {
+    final native = _Native();
+    final service = CachedIntrinsicMeasurementService(delegate: native);
+    const button = ConfiguredButtonMeasurementRequest(
+      context: _context,
+      title: 'Add',
+    );
+    const bounded = ConfiguredButtonMeasurementRequest(
+      context: _context,
+      title: 'Add',
+      minWidth: 80,
+      maxWidth: 80,
+    );
+    final inputs = [
+      request(),
+      request(width: 600),
+      request(title: 'Other'),
+      request(presentation: 2),
+      request(direction: 0),
+      request(brightness: 0),
+      request(scale: 2),
+      request(fontSize: 22),
+      request(family: 'serif'),
+      request(weight: 700),
+      request(style: 1),
+      request(automatic: true),
+      request(leading: button),
+      request(leading: button, leadingPresentation: 0),
+      request(actions: [button]),
+      request(actions: [bounded]),
+      request(actions: [button], representations: [0]),
+      request(
+        context: const ConfiguredButtonMeasurementContext(
+          platform: 2,
+          mappingVersion: 3,
+          metricContextSerial: 8,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'expressive',
+          staticAppBarMeasurementVersion: 1,
+        ),
+      ),
+    ];
+    expect(inputs.toSet().length, inputs.length);
+    service.measureAppBarBatch(inputs);
+    expect(native.calls.single.length, inputs.length);
+    service.measureAppBarBatch(inputs);
+    expect(native.calls.length, 1);
+  });
+
+  test(
+    'native default and pinned-row queries require capability 2 and cache separately',
+    () {
+      const current = ConfiguredButtonMeasurementContext(
+        platform: 2,
+        mappingVersion: 3,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'expressive',
+        staticAppBarMeasurementVersion: 2,
+      );
+      final native = _Native();
+      final service = CachedIntrinsicMeasurementService(delegate: native);
+      final standard = request(context: current, presentation: 0);
+      final pinned = request(context: current, presentation: 3);
+      service.measureAppBarBatch([standard, pinned, standard]);
+      expect(native.calls.single, [standard, pinned]);
+      service.measureAppBarBatch([pinned, standard]);
+      expect(native.calls.length, 1);
+      for (final presentation in [0, 3]) {
+        expect(
+          () => request(presentation: presentation).validate(),
+          throwsUnsupportedError,
+        );
+      }
+    },
+  );
+
+  test('a failed batch cannot populate a partial cache', () {
+    final native = _Native()..invalid = true;
+    final service = CachedIntrinsicMeasurementService(delegate: native);
+    final inputs = [request(), request(title: 'Other')];
+    expect(() => service.measureAppBarBatch(inputs), throwsStateError);
+    native.invalid = false;
+    service.measureAppBarBatch(inputs);
+    expect(native.calls.last, inputs);
+  });
+}

@@ -1,0 +1,129 @@
+# Excerpt: final five-test instrumentation result and AppBar state observations; unrelated logcat/build output omitted.
+INSTRUMENTATION_STATUS: class=com.natively.android.AppBarCollapseAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.AppBarCollapseAcceptanceTest:
+INSTRUMENTATION_STATUS: test=collapsesWithTheListLikeNativeAndroid
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.AppBarCollapseAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=collapsesWithTheListLikeNativeAndroid
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.natively.android.AppBarCollapseAcceptanceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=barCoversTheStatusBarAndFollowsLiveDarkMode
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.AppBarCollapseAcceptanceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=barCoversTheStatusBarAndFollowsLiveDarkMode
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.natively.android.AppBarCollapseAcceptanceTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=listStretchesAtItsEdgesLikeAndroid
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.AppBarCollapseAcceptanceTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=listStretchesAtItsEdgesLikeAndroid
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.natively.android.AppBarCollapseAcceptanceTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=bodyAgreesWithMdcAcrossRotation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.AppBarCollapseAcceptanceTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=bodyAgreesWithMdcAcrossRotation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.natively.android.AppBarTitleAcceptanceTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.AppBarTitleAcceptanceTest:
+INSTRUMENTATION_STATUS: test=titleCallbacksDirectionAndImpliedUp
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.AppBarTitleAcceptanceTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=5
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=titleCallbacksDirectionAndImpliedUp
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 60.872
+
+OK (5 tests)
+
+
+INSTRUMENTATION_CODE: -1
+
+# Native trace
+--------- beginning of main
+10-26 23:21:22.937 22337 22337 I CollapseAcceptance: initial offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:24.406 22337 22337 I CollapseAcceptance: drag-up-30 offset=-21.74359 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:26.452 22337 22337 I CollapseAcceptance: drag-up-260 offset=-52.51282 range=52.51282 scroll=160.82051 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:28.467 22337 22337 I CollapseAcceptance: drag-down-100 offset=-52.51282 range=52.51282 scroll=69.333336 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:31.290 22337 22337 I CollapseAcceptance: drag-down-400 offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:31.713 22337 22337 I CollapseAcceptance: fling-up-start offset=-52.51282 range=52.51282 scroll=722.87177 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:31.814 22337 22337 I CollapseAcceptance: fling-up offset=-52.51282 range=52.51282 scroll=788.9231 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:31.915 22337 22337 I CollapseAcceptance: fling-up offset=-52.51282 range=52.51282 scroll=788.9231 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:32.017 22337 22337 I CollapseAcceptance: fling-up offset=-52.51282 range=52.51282 scroll=788.9231 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:32.118 22337 22337 I CollapseAcceptance: fling-up offset=-52.51282 range=52.51282 scroll=788.9231 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:32.222 22337 22337 I CollapseAcceptance: fling-up offset=-52.51282 range=52.51282 scroll=788.9231 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:32.333 22337 22337 I CollapseAcceptance: fling-up offset=-52.51282 range=52.51282 scroll=788.9231 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:32.561 22337 22337 I CollapseAcceptance: fling-down-start offset=-52.51282 range=52.51282 scroll=285.1282 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:32.662 22337 22337 I CollapseAcceptance: fling-down offset=-52.51282 range=52.51282 scroll=58.25641 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:32.778 22337 22337 I CollapseAcceptance: fling-down offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:32.895 22337 22337 I CollapseAcceptance: fling-down offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:33.012 22337 22337 I CollapseAcceptance: fling-down offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:33.113 22337 22337 I CollapseAcceptance: fling-down offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:33.215 22337 22337 I CollapseAcceptance: fling-down offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:33.323 22337 22337 I CollapseAcceptance: fling-down offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:38.173 22337 22337 I CollapseAcceptance: rapid-flicks offset=-52.51282 range=52.51282 scroll=788.9231 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:44.716 22337 22337 I CollapseAcceptance: reset offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:44.718 22337 22337 I CollapseAcceptance: medium offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:45.446 22337 22337 I CollapseAcceptance: large offset=0.0 range=61.94872 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:47.595 22337 22337 I CollapseAcceptance: returned offset=0.0 range=61.94872 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:49.286 22337 22351 I CollapseAcceptance: screenTop=0 toolbarTop=152 statusBar=152
+10-26 23:21:49.287 22337 22337 I CollapseAcceptance: light offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:51.278 22337 22337 I CollapseAcceptance: light-collapsed offset=-52.51282 range=52.51282 scroll=139.07692 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:51.279 22337 22337 I CollapseAcceptance: light-collapsed offset=-52.51282 range=52.51282 scroll=139.07692 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:55.519 22337 22337 I CollapseAcceptance: light-expanded offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:56.244 22337 22337 I CollapseAcceptance: dark offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:58.114 22337 22337 I CollapseAcceptance: dark-collapsed offset=-52.51282 range=52.51282 scroll=140.71794 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:21:58.825 22337 22337 I CollapseAcceptance: light-after-collapsed offset=-52.51282 range=52.51282 scroll=140.71794 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:22:01.530 22337 22337 I CollapseAcceptance: pulling offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:22:01.530 22337 22351 I CollapseAcceptance: top-pull=0.16587901 offset=0.0
+10-26 23:22:01.531 22337 22337 I CollapseAcceptance: pulling offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:22:01.533 22337 22337 I CollapseAcceptance: pulling offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:22:01.895 22337 22337 I CollapseAcceptance: within-slop offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:22:01.917 22337 22337 I CollapseAcceptance: before-slow offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:22:11.762 22337 22337 I CollapseAcceptance: after-slow offset=-41.435898 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:22:11.763 22337 22351 I CollapseAcceptance: slow-drag travelled=101.0px expected=101px
+10-26 23:22:16.183 22337 22337 I CollapseAcceptance: rotation-1 offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=797 dartHeightPx=797 bodyWidthPx=2424 dartWidthPx=2424 mdcAllocationPx=797 agree=true
+10-26 23:22:18.891 22337 22337 I CollapseAcceptance: rotation-0 offset=0.0 range=52.51282 scroll=0.0 bodyHeightPx=2116 dartHeightPx=2116 bodyWidthPx=1080 dartWidthPx=1080 mdcAllocationPx=2116 agree=true
+10-26 23:22:20.229 22337 22351 I NativelyTitle: TITLE medium expanded=116.51282 toolbarRetained=true callbacks=true
+10-26 23:22:20.490 22337 22351 I NativelyTitle: TITLE large expanded=125.948715 toolbarRetained=true callbacks=true

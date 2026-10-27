@@ -287,7 +287,7 @@ resetting font metrics, active interaction state or compatible platform objects.
 The exact mappings/versions and linear-scaling limitations are specified in the
 [approved Phase 15A record](tasks/phase_15a_theme_foundation_preimplementation.md).
 
-## AppBar large-title mapping — ADR-0042 stage 1
+## AppBar title mapping — ADR-0042
 
 UIKit's existing navigation controller enables large titles and each route
 selects `.always` (medium/large) or `.never` (standard). Sheet controllers use
@@ -299,10 +299,16 @@ view. Standard routes remove that override and retain their existing semantic
 behavior. Runtime evidence covers iOS 26.4 and 27.0, not older versions.
 
 Android retains one Toolbar and its MenuItems inside a native AppBar leaf.
-Expanded mode wraps it in MDC 1.13's medium/large CollapsingToolbarLayout style,
-with MDC's compact 64 dp action row pinned. Standalone, Dart supplies the complete
-fixed 112/152 dp slot and body scroll never collapses it. Standard mode removes the
-expanded wrapper and uses the existing Toolbar behavior.
+Expanded mode wraps it in MDC 1.14 Expressive medium/large
+CollapsingToolbarLayout style, with MDC's native compact-row resource as the
+pinned action-row constraint. Dart obtains that reservation through intrinsic
+presentation 3 rather than choosing a height independently.
+Standalone, a detached instance supplies content-only intrinsic height at Dart's
+allocated width through the existing measurement service; Dart constrains that
+height and allocates the body. Body scroll never collapses this static mode. Standard mode removes the
+expanded wrapper and measures the natural themed MaterialToolbar height.
+Each unspecified title typography field retains the native style; explicit fields
+alone override it. Native toolbar margins remain in effect.
 
 ADR-0042 stage 2 (amendment C): a Scaffold with a medium/large AppBar emits an
 `AppBarEnvelope` container (CoordinatorLayout) as ordinary route content, so route
@@ -406,3 +412,32 @@ fitting. No combined-width allocation is added. Overflow preserves primary
 semantic label/image, enabled state and current callback; configured visuals and
 secondary control interactions do not transfer to the native menu. See
 [focused acceptance](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/shared-styling-followup.md).
+
+
+### Android Expressive migration checkpoint — 26 October 2026
+
+MDC 1.14.0 and the Expressive DayNight theme replace the old MDC 1.13 construction,
+fitting and maintained project themes. The host uses MaterialToolbar and official
+Expressive text/icon button style attributes. Android API 24 minimum is unchanged
+(MDC requires 23). The example and generated source share these declarations.
+
+Android configured buttons retain the stateful shape installed by MDC throughout
+their lifetime. Never copy a template's static shape model on an ordinary resource,
+theme or border update: that public setter replaces native stateful shape motion.
+Explicit Android button-shape overrides are rejected, per the owner-approved
+ADR-0042 compatibility correction. Colors, border side and native variants remain
+independently configurable; iOS and decoration shapes are unchanged.
+
+The flexible AppBar resources are minimums (112/120 dp), not complete static
+fitting sizes. Every default static size uses independent Android capability 2 and
+NATM/NATR v12 through the existing synchronous intrinsic-query abstraction.
+The detached fitter reuses themed AppBar/button construction, excludes system
+insets, attaches no views and dispatches no events. Dart owns structural layout
+and rejects an insufficient parent maximum. Nested button constraints reuse the
+mounted sizing resolver; preferred fitting is not final Toolbar allocation.
+Presentation 0 fits the standard Toolbar; 1/2 fit medium/large and 3 returns the
+native pinned-row reservation. Legacy capability 1 admits only 1/2. An explicit
+standard toolbarHeight remains a developer constraint rather than a default
+metric query. The existing collapsing envelope retains its approved geometry ownership.
+API 37 emulator and generated-project acceptance are scoped evidence, not full
+Expressive migration completion.

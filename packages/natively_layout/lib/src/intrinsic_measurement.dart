@@ -27,6 +27,9 @@ class ConfiguredButtonMeasurementContext {
     required this.locale,
     required this.resourceIdentity,
     this.appBarButtonHostingVersion = 0,
+    this.staticAppBarMeasurementVersion = 0,
+    this.nativeButtonTypographyVersion = 0,
+    this.nativeButtonIconMetricsVersion = 0,
     this.osMajorVersion,
     this.osMinorVersion,
     this.osPatchVersion,
@@ -34,6 +37,15 @@ class ConfiguredButtonMeasurementContext {
 
   /// Optional AppBar native-control hosting capability; zero means absent.
   final int appBarButtonHostingVersion;
+
+  /// Independent static Android AppBar intrinsic capability; zero means absent.
+  final int staticAppBarMeasurementVersion;
+
+  /// Independent Android native-default button typography capability.
+  final int nativeButtonTypographyVersion;
+
+  /// Independent Android native-default icon metrics capability.
+  final int nativeButtonIconMetricsVersion;
 
   final int platform;
   final int mappingVersion;
@@ -76,6 +88,9 @@ class ConfiguredButtonMeasurementContext {
   bool operator ==(Object other) =>
       other is ConfiguredButtonMeasurementContext &&
       appBarButtonHostingVersion == other.appBarButtonHostingVersion &&
+      staticAppBarMeasurementVersion == other.staticAppBarMeasurementVersion &&
+      nativeButtonTypographyVersion == other.nativeButtonTypographyVersion &&
+      nativeButtonIconMetricsVersion == other.nativeButtonIconMetricsVersion &&
       platform == other.platform &&
       mappingVersion == other.mappingVersion &&
       metricContextSerial == other.metricContextSerial &&
@@ -89,6 +104,9 @@ class ConfiguredButtonMeasurementContext {
   @override
   int get hashCode => Object.hash(
     appBarButtonHostingVersion,
+    staticAppBarMeasurementVersion,
+    nativeButtonTypographyVersion,
+    nativeButtonIconMetricsVersion,
     platform,
     mappingVersion,
     metricContextSerial,
@@ -98,6 +116,148 @@ class ConfiguredButtonMeasurementContext {
     osMajorVersion,
     osMinorVersion,
     osPatchVersion,
+  );
+}
+
+/// Content-only native AppBar fitting at a Dart-allocated width (ADR-0042).
+class StaticAppBarMeasurementRequest extends MeasurementKey {
+  StaticAppBarMeasurementRequest({
+    required this.context,
+    required this.width,
+    required this.presentation,
+    required this.title,
+    this.direction = 1,
+    this.brightness = 1,
+    this.textScale = 1,
+    this.fontFamily = '',
+    this.fontSize = 0,
+    this.fontWeight = 0,
+    this.fontStyle = 255,
+    this.automaticLeading = false,
+    this.leading,
+    this.leadingPresentation = 1,
+    List<int>? actionPresentations,
+    List<ConfiguredButtonMeasurementRequest> actions = const [],
+  }) : actions = List.unmodifiable(actions),
+       actionPresentations = List.unmodifiable(
+         actionPresentations ?? List.filled(actions.length, 1),
+       );
+
+  final ConfiguredButtonMeasurementContext context;
+  final double width;
+  final int presentation, direction, brightness;
+  final String title, fontFamily;
+  final double textScale, fontSize;
+  final int fontWeight, fontStyle;
+  final bool automaticLeading;
+  final ConfiguredButtonMeasurementRequest? leading;
+  final List<ConfiguredButtonMeasurementRequest> actions;
+  final int leadingPresentation;
+  final List<int> actionPresentations;
+
+  void validate() {
+    context.validate();
+    if (context.platform != 2 ||
+        context.mappingVersion != 3 ||
+        context.staticAppBarMeasurementVersion < 1 ||
+        context.staticAppBarMeasurementVersion > 2 ||
+        ((presentation == 0 || presentation == 3) &&
+            context.staticAppBarMeasurementVersion < 2)) {
+      throw UnsupportedError(
+        'Host does not support AppBar intrinsic measurement for this presentation (standard/pinned row require capability v2).',
+      );
+    }
+    if (!width.isFinite ||
+        width <= 0 ||
+        width * context.density > 0x3fffffff ||
+        !textScale.isFinite ||
+        textScale <= 0 ||
+        !fontSize.isFinite ||
+        fontSize < 0 ||
+        fontSize > 4096 ||
+        textScale * context.density * (fontSize == 0 ? 4096 : fontSize) >
+            0x3fffffff ||
+        (fontWeight != 0 &&
+            (fontWeight < 100 || fontWeight > 900 || fontWeight % 100 != 0)) ||
+        ![0, 1, 255].contains(fontStyle) ||
+        ![0, 1, 2, 3].contains(presentation) ||
+        ![0, 1].contains(direction) ||
+        ![0, 1].contains(brightness) ||
+        (automaticLeading && leading != null) ||
+        actions.length > 4096 ||
+        ![0, 1, 2].contains(leadingPresentation) ||
+        actionPresentations.length != actions.length ||
+        actionPresentations.any((v) => ![0, 1, 2].contains(v))) {
+      throw ArgumentError('Invalid static AppBar measurement request.');
+    }
+    for (final button in [?leading, ...actions]) {
+      button.validate();
+      if (button.context != context ||
+          button.iosControlSize != 0 ||
+          button.iosAppearance != 0 ||
+          button.iosCornerStyle != 0) {
+        throw ArgumentError('Noncanonical nested AppBar button measurement.');
+      }
+    }
+  }
+
+  void validateResult(MeasurementResult result) {
+    if (!result.size.width.isFinite ||
+        !result.size.height.isFinite ||
+        result.size.width <= 0 ||
+        result.size.height <= 0 ||
+        result.baseline != null ||
+        (result.size.width - width).abs() > 1 / context.density) {
+      throw StateError('Invalid static AppBar intrinsic result.');
+    }
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is StaticAppBarMeasurementRequest &&
+      context == other.context &&
+      width == other.width &&
+      presentation == other.presentation &&
+      title == other.title &&
+      direction == other.direction &&
+      brightness == other.brightness &&
+      textScale == other.textScale &&
+      fontFamily == other.fontFamily &&
+      fontSize == other.fontSize &&
+      fontWeight == other.fontWeight &&
+      fontStyle == other.fontStyle &&
+      automaticLeading == other.automaticLeading &&
+      leading == other.leading &&
+      leadingPresentation == other.leadingPresentation &&
+      actionPresentations.length == other.actionPresentations.length &&
+      List.generate(
+        actionPresentations.length,
+        (i) => actionPresentations[i] == other.actionPresentations[i],
+      ).every((v) => v) &&
+      actions.length == other.actions.length &&
+      List.generate(
+        actions.length,
+        (i) => actions[i] == other.actions[i],
+      ).every((v) => v);
+
+  @override
+  int get hashCode => Object.hash(
+    context,
+    width,
+    presentation,
+    title,
+    direction,
+    brightness,
+    textScale,
+    fontFamily,
+    fontSize,
+    fontWeight,
+    fontStyle,
+    automaticLeading,
+    leading,
+    Object.hashAll(actions),
+    leadingPresentation,
+    Object.hashAll(actionPresentations),
   );
 }
 
@@ -148,6 +308,9 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
     this.family = 1,
     this.style = 1,
     this.fontFamily,
+    this.typographyVersion = 0,
+    this.iconMetricsVersion = 0,
+    this.iconSizeScale = 1,
     this.fontSize = 14,
     this.fontWeight = FontWeight.normal,
     this.fontStyle = FontStyle.normal,
@@ -183,9 +346,12 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
   final int family;
   final int style;
   final String? fontFamily;
+  final int typographyVersion;
+  final int iconMetricsVersion;
+  final double iconSizeScale;
   final double fontSize;
-  final FontWeight fontWeight;
-  final FontStyle fontStyle;
+  final FontWeight? fontWeight;
+  final FontStyle? fontStyle;
   final double textScaleFactor;
   final int direction;
   final int alignment;
@@ -195,7 +361,8 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
   final double minHeight;
   final double maxHeight;
 
-  /// Configuration input, excluded from metric identity under ADR-0037's G5 gate.
+  /// Native typography includes brightness in metric identity because it can
+  /// select themed font resources. Legacy concrete typography excludes it.
   final int brightness;
 
   final int paddingMode;
@@ -210,18 +377,41 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
   final String iconSymbol;
   final int iconCodePoint;
   final int iconFontWeight;
-  final double iconSize;
+  final double? iconSize;
 
   /// 0 omitted; 1 mini, 2 small, 3 medium, 4 large. iOS IconButton only.
   final int iosControlSize;
   final int iosAppearance;
   final int iosCornerStyle;
-  final double iconGap;
+  final double? iconGap;
   final int iconPlacement;
   final bool iconMirror;
 
   void validate() {
     context.validate();
+    final optionalTypography = typographyVersion == 1;
+    final optionalIcons = iconMetricsVersion == 1;
+    if (iconMetricsVersion != 0 && !optionalIcons ||
+        optionalIcons &&
+            (!optionalTypography ||
+                context.platform != 2 ||
+                context.nativeButtonIconMetricsVersion != 1) ||
+        !iconSizeScale.isFinite ||
+        iconSizeScale <= 0 ||
+        iconSize != null && iconSizeScale != 1) {
+      throw UnsupportedError(
+        'Android native button icon metrics require capability 1 and typography capability 1.',
+      );
+    }
+    if (typographyVersion != 0 && !optionalTypography ||
+        optionalTypography &&
+            (context.platform != 2 ||
+                context.mappingVersion != 3 ||
+                context.nativeButtonTypographyVersion != 1)) {
+      throw UnsupportedError(
+        'Android native button typography requires capability 1.',
+      );
+    }
     if (iosAppearance < 0 ||
         iosAppearance > 12 ||
         iosCornerStyle < 0 ||
@@ -255,10 +445,12 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
                 : 2) ||
         iconPlacement < 0 ||
         iconPlacement > 1 ||
-        !iconSize.isFinite ||
-        iconSize < 0 ||
-        !iconGap.isFinite ||
-        iconGap < 0 ||
+        (iconSize == null
+            ? !optionalIcons
+            : !iconSize!.isFinite || iconSize! < 0 || iconSize! > 4096) ||
+        (iconGap == null
+            ? !optionalIcons
+            : !iconGap!.isFinite || iconGap! < 0 || iconGap! > 4096) ||
         titleMode == 0 && spans.isNotEmpty ||
         iconTag == 0 && (iconSize != 0 || iconGap != 0 || iconPlacement != 0) ||
         iconTag >= 3 &&
@@ -284,7 +476,11 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
           run.end <= run.start ||
           run.end > title.length ||
           !run.fontSize.isFinite ||
-          run.fontSize <= 0 ||
+          (optionalTypography
+              ? run.fontSize < 0 || run.fontSize > 4096
+              : run.fontSize <= 0) ||
+          !optionalTypography &&
+              (run.fontWeight == null || run.fontStyle == null) ||
           run.start > 0 &&
               title.codeUnitAt(run.start) >= 0xdc00 &&
               title.codeUnitAt(run.start) <= 0xdfff) {
@@ -325,7 +521,10 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
         title.contains('\n') ||
         title.contains('\r') ||
         !fontSize.isFinite ||
-        fontSize <= 0 ||
+        (optionalTypography
+            ? fontSize < 0 || fontSize > 4096
+            : fontSize <= 0) ||
+        !optionalTypography && (fontWeight == null || fontStyle == null) ||
         !textScaleFactor.isFinite ||
         textScaleFactor <= 0 ||
         !(fontSize * textScaleFactor).isFinite ||
@@ -348,6 +547,10 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
   bool operator ==(Object other) =>
       other is ConfiguredButtonMeasurementRequest &&
       context == other.context &&
+      typographyVersion == other.typographyVersion &&
+      iconMetricsVersion == other.iconMetricsVersion &&
+      iconSizeScale == other.iconSizeScale &&
+      (typographyVersion == 0 || brightness == other.brightness) &&
       title == other.title &&
       family == other.family &&
       style == other.style &&
@@ -383,6 +586,10 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
   @override
   int get hashCode => Object.hashAll([
     context,
+    typographyVersion,
+    iconMetricsVersion,
+    iconSizeScale,
+    if (typographyVersion != 0) brightness,
     title,
     family,
     style,
@@ -483,10 +690,10 @@ class TextRunMetrics {
   final double fontSize;
 
   /// Effective font weight.
-  final FontWeight fontWeight;
+  final FontWeight? fontWeight;
 
   /// Effective font style.
-  final FontStyle fontStyle;
+  final FontStyle? fontStyle;
 
   /// Platform font family, or null for default.
   final String? fontFamily;
@@ -712,6 +919,18 @@ abstract class IntrinsicMeasurementService {
   ) {
     if (requests.isEmpty) return const [];
     throw UnsupportedError('System-symbol measurement is unavailable.');
+  }
+
+  MeasurementResult measureAppBar(StaticAppBarMeasurementRequest request) =>
+      measureAppBarBatch([request]).single;
+
+  List<MeasurementResult> measureAppBarBatch(
+    List<StaticAppBarMeasurementRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    throw UnsupportedError(
+      'Static AppBar intrinsic measurement is unavailable.',
+    );
   }
 
   /// Legacy text-only services fail explicitly instead of fabricating button sizes.

@@ -1059,7 +1059,7 @@ class CounterAcceptanceTest {
             config.uiMode = (config.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
                 if (dark) android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_NO
             val local = android.view.ContextThemeWrapper(target.context.createConfigurationContext(config),
-                com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
+                com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
             val reference = com.google.android.material.button.MaterialButton(local, null,
                 androidx.appcompat.R.attr.borderlessButtonStyle)
             reference.text = title
@@ -1276,7 +1276,7 @@ class CounterAcceptanceTest {
             assertEquals("Styled action", info.contentDescription.toString())
             val local = android.view.ContextThemeWrapper(
                 target.context,
-                com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
+                com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar
             )
             val reference = com.google.android.material.button.MaterialButton(
                 local, null, androidx.appcompat.R.attr.borderlessButtonStyle

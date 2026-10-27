@@ -1373,11 +1373,34 @@ class NativelyAndroidHostTest {
     }
 
     @Test
+    fun appBarUnspecifiedTypographyKeepsNativeDefaultsAcrossUpdates() {
+        val toolbar = mountAppBar()
+        for (size in listOf(0L, 1L, 2L)) {
+            fun update(extra: List<NativelyCommand> = emptyList()) {
+                assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                    NativelyCommand.SetProperty(980L, "appBarTitleSize", NativelyValue.IntValue(size)),
+                    NativelyCommand.SetProperty(980L, "appBarTitle.text", NativelyValue.StringValue("Native title"))
+                ) + extra)))
+                assertSame(toolbar, (host.registry.getValue(980L) as NativelyAppBar).toolbar)
+            }
+            fun fontSpans() = (toolbar.title as Spanned).getSpans(0, toolbar.title.length,
+                android.text.style.MetricAffectingSpan::class.java)
+            update()
+            assertTrue("Unspecified font must keep the native theme, size=$size", fontSpans().isEmpty())
+            update(listOf(NativelyCommand.SetProperty(980L, "appBarTitle.fontWeight", NativelyValue.IntValue(700))))
+            assertEquals(1, fontSpans().size)
+            assertTrue(fontSpans().none { it is AbsoluteSizeSpan })
+            update(listOf(NativelyCommand.SetProperty(980L, "appBarTitle.fontWeight", NativelyValue.NullValue)))
+            assertTrue("Clearing restores native typography", fontSpans().isEmpty())
+        }
+    }
+
+    @Test
     fun expandedAppBarKeepsToolbarAndItemsAcrossSizeChanges() {
         val toolbar = mountAppBar()
         val item = host.nativeItem(982L)
         val leaf = host.registry.getValue(980L) as NativelyAppBar
-        for ((size, height) in listOf(1L to 112.0, 2L to 152.0, 0L to 56.0)) {
+        for ((size, height) in listOf(1L to 112.0, 2L to 120.0, 0L to 56.0)) {
             assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
                 NativelyCommand.SetProperty(980L, "appBarTitleSize", NativelyValue.IntValue(size)),
                 NativelyCommand.SetProperty(980L, "appBarTitle.text", NativelyValue.StringValue("Documents")),
@@ -1461,8 +1484,8 @@ class NativelyAndroidHostTest {
         // not from the DayNight resolution under test.
         fun material(style: Int, attribute: Int) = com.google.android.material.color.MaterialColors.getColor(
             android.view.ContextThemeWrapper(context, style), attribute, 0)
-        val light = com.google.android.material.R.style.Theme_Material3_Light_NoActionBar
-        val dark = com.google.android.material.R.style.Theme_Material3_Dark_NoActionBar
+        val light = com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar
+        val dark = com.google.android.material.R.style.Theme_Material3Expressive_Dark_NoActionBar
         val onSurface = com.google.android.material.R.attr.colorOnSurface
         val onSurfaceVariant = com.google.android.material.R.attr.colorOnSurfaceVariant
         org.robolectric.RuntimeEnvironment.setQualifiers("notnight")
@@ -1761,12 +1784,15 @@ class NativelyAndroidHostTest {
         val compact = context.resources.getDimensionPixelSize(
             com.google.android.material.R.dimen.m3_appbar_size_compact)
         val expanded = context.resources.getDimensionPixelSize(
-            com.google.android.material.R.dimen.m3_appbar_size_large)
+            com.google.android.material.R.dimen.m3_comp_app_bar_large_flexible_container_height)
         layOut(envelope)
         val toolbar = (host.registry.getValue(980L) as NativelyAppBar).toolbar
         assertEquals("The bar's content sits below the inset", inset, toolbarTop(envelope, toolbar))
-        assertEquals("The surface covers the inset", expanded + inset, envelope.appBarLayout.height)
-        assertEquals("The inset never scrolls away", expanded - compact, envelope.appBarLayout.totalScrollRange)
+        // Flexible heights are minima: MDC may add title and margin space.
+        assertTrue("The surface covers the inset and native expanded minimum",
+            envelope.appBarLayout.height >= expanded + inset)
+        assertEquals("The inset never scrolls away", compact + inset,
+            envelope.appBarLayout.height - envelope.appBarLayout.totalScrollRange)
         assertEquals(envelope.height - inset - compact, envelope.nativeBodyHeight)
 
         assertEquals(1, titleAnchors(toolbar))
@@ -1793,8 +1819,8 @@ class NativelyAndroidHostTest {
         // Expected colours come from the fixed Material 3 Light/Dark themes.
         fun material(style: Int, attribute: Int) = com.google.android.material.color.MaterialColors.getColor(
             android.view.ContextThemeWrapper(context, style), attribute, 0)
-        val dark = com.google.android.material.R.style.Theme_Material3_Dark_NoActionBar
-        val light = com.google.android.material.R.style.Theme_Material3_Light_NoActionBar
+        val dark = com.google.android.material.R.style.Theme_Material3Expressive_Dark_NoActionBar
+        val light = com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar
         val onSurface = com.google.android.material.R.attr.colorOnSurface
         val surface = com.google.android.material.R.attr.colorSurface
         org.robolectric.RuntimeEnvironment.setQualifiers("notnight")
@@ -1878,6 +1904,78 @@ class NativelyAndroidHostTest {
             "buttonFontWeight" to NativelyValue.IntValue(400), "buttonFontStyle" to NativelyValue.IntValue(0),
             "textDirection" to NativelyValue.IntValue(1), "buttonAlignment" to NativelyValue.IntValue(0),
             "buttonLinePolicy" to NativelyValue.IntValue(0), "buttonBrightness" to NativelyValue.IntValue(1))
+    }
+
+    @Test
+    fun testNativeTypographyMergedValidationAndInheritedRunUpdates() {
+        fun apply(commands: List<NativelyCommand>) = host.applyMutations(buildBatch(commands))
+        val settings = configuredButtonProperties().toMutableMap().apply {
+            put("buttonMappingVersion", NativelyValue.IntValue(3))
+            put("buttonTypographyVersion", NativelyValue.IntValue(1))
+            put("buttonFontSize", NativelyValue.DoubleValue(0.0))
+            put("buttonFontWeight", NativelyValue.IntValue(0))
+            put("buttonFontStyle", NativelyValue.IntValue(255))
+            put("buttonPaddingMode", NativelyValue.IntValue(0))
+            for (edge in listOf("Left", "Top", "Right", "Bottom")) put("buttonPadding$edge", NativelyValue.DoubleValue(0.0))
+            put("buttonAttributedTitle", NativelyValue.AttributedTextValue(NativelyAttributedText("Continue",
+                listOf(NativelyTextRun(0, 8, 0.0, 0, 255, null, null)))))
+        }
+        assertEquals(NativelyWireError.OK, apply(listOf(NativelyCommand.CreateNode(901, "TextButton")) +
+            settings.entries.reversed().map { NativelyCommand.SetProperty(901, it.key, it.value) } +
+            listOf(NativelyCommand.SetFrame(901, 0.0, 0.0, 180.0, 60.0), NativelyCommand.RegisterEvent(901, "onPressed"))))
+        val button = host.registry.getValue(901) as com.google.android.material.button.MaterialButton
+        val background = button.background
+        val nativeWeight = button.typeface.weight
+        var calls = 0
+        host.eventDispatcher = { _, event, _ -> if (event == "onPressed") calls++ }
+        for (weight in listOf(400L, 700L, 0L)) {
+            assertEquals(NativelyWireError.OK, apply(listOf(NativelyCommand.SetProperty(901, "buttonFontWeight", NativelyValue.IntValue(weight)))))
+            assertSame(button, host.registry[901]); assertSame(background, button.background)
+            val paint = android.text.TextPaint(button.paint)
+            val text = button.text as android.text.Spanned
+            text.getSpans(0, 8, android.text.style.MetricAffectingSpan::class.java).forEach { it.updateMeasureState(paint) }
+            assertEquals(if (weight == 0L) nativeWeight else weight.toInt(), paint.typeface.weight)
+            button.performClick()
+        }
+        assertEquals(3, calls)
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, apply(listOf(
+            NativelyCommand.SetFrame(901, 99.0, 99.0, 1.0, 1.0),
+            NativelyCommand.SetProperty(901, "buttonTypographyVersion", NativelyValue.IntValue(2)))))
+        assertEquals(0, button.left)
+        assertSame(button, host.registry[901])
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, apply(listOf(
+            NativelyCommand.CreateNode(902, "Text"),
+            NativelyCommand.SetProperty(902, "attributedText", settings.getValue("buttonAttributedTitle")))))
+        assertNull(host.registry[902])
+    }
+
+    @Test
+    fun testAndroidButtonShapeOverridesRejectAtomicallyWithoutReplacingNativeDefaults() {
+        fun apply(commands: List<NativelyCommand>) = host.applyMutations(buildBatch(commands))
+        val settings = configuredButtonProperties().map { NativelyCommand.SetProperty(901, it.key, it.value) }
+        assertEquals(NativelyWireError.OK, apply(listOf(NativelyCommand.CreateNode(901, "TextButton")) + settings +
+            listOf(NativelyCommand.SetFrame(901, 10.0, 20.0, 180.0, 60.0))))
+        val button = host.registry.getValue(901) as com.google.android.material.button.MaterialButton
+        val background = button.background
+        val originalFrame = listOf(button.left, button.top, button.width, button.height)
+
+        for ((property, value) in listOf(
+            "buttonShape" to NativelyValue.IntValue(1),
+            "buttonShape" to NativelyValue.IntValue(2),
+            "buttonCornerRadius" to NativelyValue.DoubleValue(8.0)
+        )) {
+            assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, apply(listOf(
+                NativelyCommand.SetFrame(901, 90.0, 90.0, 20.0, 12.0),
+                NativelyCommand.SetProperty(901, property, value))))
+            assertSame(button, host.registry[901])
+            assertSame(background, button.background)
+            assertEquals(originalFrame, listOf(button.left, button.top, button.width, button.height))
+        }
+        assertEquals(NativelyWireError.OK, apply(listOf(
+            NativelyCommand.SetProperty(901, "buttonBorderWidth", NativelyValue.DoubleValue(2.0)),
+            NativelyCommand.SetProperty(901, "buttonBorderColor", NativelyValue.ColorValue(0xff008800)))))
+        assertSame(button, host.registry[901])
+        assertSame(background, button.background)
     }
 
     @Test

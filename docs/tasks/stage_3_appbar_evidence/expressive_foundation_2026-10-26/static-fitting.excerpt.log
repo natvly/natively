@@ -1,0 +1,75 @@
+Excerpt: selected terminal completion/test-result lines from the named local logs; compiler and progress chatter omitted.
+
+SOURCE: /tmp/natively-static-layout-full.log (local full log, not included)
+00:00 +296: All tests passed!
+
+SOURCE: /tmp/natively-static-ffi-full2.log (local full log, not included)
+00:00 +113: All tests passed!
+
+SOURCE: /tmp/natively-static-natively-full.log (local full log, not included)
+00:10 +111: All tests passed!
+
+SOURCE: /tmp/natively-static-widgets-final.log (local full log, not included)
+00:03 +1023: All tests passed!
+
+SOURCE: /tmp/natively-static-extra-height.log (local full log, not included)
+00:00 +12: All tests passed!
+
+SOURCE: /tmp/natively-static-android-final.log (local full log, not included)
+BUILD SUCCESSFUL in 21s
+
+SOURCE: /tmp/natively-static-extra-typography.log (local full log, not included)
+BUILD SUCCESSFUL in 11s
+
+SOURCE: /tmp/natively-static-acceptance4.log (local full log, not included)
+Starting 1 tests on Pixel_9_Pro_Fold(AVD) - 17
+BUILD SUCCESSFUL in 10s
+
+SOURCE: /tmp/natively-static-collapse-acceptance.log (local full log, not included)
+Starting 5 tests on Pixel_9_Pro_Fold(AVD) - 17
+BUILD SUCCESSFUL in 1m 8s
+
+SOURCE: /tmp/natively-static-generated-build.log (local full log, not included)
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+
+SOURCE: /tmp/natively-static-generated-acceptance2.log (local full log, not included)
+Starting 1 tests on Pixel_9_Pro_Fold(AVD) - 17
+BUILD SUCCESSFUL in 56s
+
+SOURCE: /tmp/natively-static-generated-night.log (local full log, not included)
+OK (1 test)
+
+SOURCE: /tmp/natively-static-generated-light.log (local full log, not included)
+OK (1 test)
+
+SOURCE: /tmp/natively-static-ios27-contrast-confirmed.log (local full log, not included)
+Test Case '-[ControlTests.ControlTests testNativelyMixedToolbarForeground]' passed (27.875 seconds).
+Test Suite 'ControlTests' passed at 2026-10-27 08:37:48.417.
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.875 (27.877) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-27 08:37:48.417.
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.875 (27.878) seconds
+Test Suite 'Selected tests' passed at 2026-10-27 08:37:48.417.
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.875 (27.879) seconds
+** TEST SUCCEEDED **
+
+SOURCE: /tmp/natively-static-ios264-contrast-confirmed.log (local full log, not included)
+Test Case '-[ControlTests.ControlTests testNativelyMixedToolbarForeground]' passed (27.111 seconds).
+Test Suite 'ControlTests' passed at 2026-10-27 08:38:19.637.
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.111 (27.112) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-27 08:38:19.638.
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.111 (27.113) seconds
+Test Suite 'Selected tests' passed at 2026-10-27 08:38:19.638.
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.111 (27.114) seconds
+** TEST SUCCEEDED **
+
+SOURCE: /tmp/natively-static-tool.log (local full log, not included)
+00:00 +34: All tests passed!
+
+SOURCE: /tmp/natively-static-analyze-final.log (local full log, not included)
+   info - packages/natively/lib/natively.dart:101:9 - 'IOSIconButtonStyle' is deprecated and shouldn't be used. Use IOSButtonStyle. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - packages/natively/lib/natively.dart:102:9 - 'IOSIconButtonConfiguration' is deprecated and shouldn't be used. Use IOSButtonConfiguration. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - packages/natively/lib/natively.dart:103:9 - 'IOSIconButtonAppearance' is deprecated and shouldn't be used. Use IOSButtonAppearance. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - packages/natively/test/button_public_api_test.dart:34:19 - 'IOSIconButtonStyle' is deprecated and shouldn't be used. Use IOSButtonStyle. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - packages/natively/test/button_public_api_test.dart:36:19 - 'IOSIconButtonAppearance' is deprecated and shouldn't be used. Use IOSButtonAppearance. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - packages/natively/test/button_public_api_test.dart:43:23 - 'IOSIconButtonStyle' is deprecated and shouldn't be used. Use IOSButtonStyle. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+6 issues found.

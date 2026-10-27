@@ -29,6 +29,9 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
     final context = transport.queryButtonContext();
     return ConfiguredButtonMeasurementContext(
       appBarButtonHostingVersion: context.appBarButtonHostingVersion,
+      staticAppBarMeasurementVersion: context.staticAppBarMeasurementVersion,
+      nativeButtonTypographyVersion: context.nativeButtonTypographyVersion,
+      nativeButtonIconMetricsVersion: context.nativeButtonIconMetricsVersion,
       platform: context.platform,
       mappingVersion: context.mappingVersion,
       metricContextSerial: context.metricContextSerial,
@@ -52,6 +55,10 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
         .map(
           (request) => NativeSystemSymbolRequest(
             context: NativeConfiguredButtonContext(
+              nativeButtonTypographyVersion:
+                  request.context.nativeButtonTypographyVersion,
+              nativeButtonIconMetricsVersion:
+                  request.context.nativeButtonIconMetricsVersion,
               platform: request.context.platform,
               mappingVersion: request.context.mappingVersion,
               metricContextSerial: request.context.metricContextSerial,
@@ -84,69 +91,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
     for (final request in requests) {
       request.validate();
     }
-    final native = requests
-        .map(
-          (request) => NativeConfiguredButtonRequest(
-            context: NativeConfiguredButtonContext(
-              platform: request.context.platform,
-              mappingVersion: request.context.mappingVersion,
-              metricContextSerial: request.context.metricContextSerial,
-              density: request.context.density,
-              locale: request.context.locale,
-              resourceIdentity: request.context.resourceIdentity,
-              osMajorVersion: request.context.osMajorVersion,
-              osMinorVersion: request.context.osMinorVersion,
-              osPatchVersion: request.context.osPatchVersion,
-            ),
-            title: request.title,
-            family: request.family,
-            style: request.style,
-            fontFamily: request.fontFamily ?? '',
-            fontSize: request.fontSize,
-            fontWeight: request.fontWeight.value,
-            fontStyle: request.fontStyle == FontStyle.italic ? 1 : 0,
-            textScale: request.textScaleFactor,
-            direction: request.direction,
-            alignment: request.alignment,
-            linePolicy: request.linePolicy,
-            minWidth: request.minWidth,
-            maxWidth: request.maxWidth.isFinite ? request.maxWidth : -1,
-            minHeight: request.minHeight,
-            maxHeight: request.maxHeight.isFinite ? request.maxHeight : -1,
-            brightness: request.brightness,
-            paddingMode: request.paddingMode,
-            paddingLeft: request.padding.left,
-            paddingTop: request.padding.top,
-            paddingRight: request.padding.right,
-            paddingBottom: request.padding.bottom,
-            titleMode: request.titleMode,
-            spans: request.spans
-                .map(
-                  (r) => NativeMeasurementSpan(
-                    start: r.start,
-                    end: r.end,
-                    fontSize: r.fontSize,
-                    fontWeight: r.fontWeight.value,
-                    fontStyle: r.fontStyle.index,
-                    fontFamily: r.fontFamily ?? '',
-                  ),
-                )
-                .toList(growable: false),
-            iconTag: request.iconTag,
-            iconSelector: request.iconSelector,
-            iconSymbol: request.iconSymbol,
-            iosControlSize: request.iosControlSize,
-            iosAppearance: request.iosAppearance,
-            iosCornerStyle: request.iosCornerStyle,
-            iconCodePoint: request.iconCodePoint,
-            iconFontWeight: request.iconFontWeight,
-            iconSize: request.iconSize,
-            iconGap: request.iconGap,
-            iconPlacement: request.iconPlacement,
-            iconMirror: request.iconMirror,
-          ),
-        )
-        .toList(growable: false);
+    final native = requests.map(_nativeButton).toList(growable: false);
     return transport
         .measureButtonBatch(native)
         .map(
@@ -154,6 +99,127 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
               MeasurementResult(size: Size(result.width, result.height)),
         )
         .toList(growable: false);
+  }
+
+  NativeConfiguredButtonRequest _nativeButton(
+    ConfiguredButtonMeasurementRequest request,
+  ) => NativeConfiguredButtonRequest(
+    context: NativeConfiguredButtonContext(
+      nativeButtonTypographyVersion:
+          request.context.nativeButtonTypographyVersion,
+      nativeButtonIconMetricsVersion:
+          request.context.nativeButtonIconMetricsVersion,
+      platform: request.context.platform,
+      mappingVersion: request.context.mappingVersion,
+      metricContextSerial: request.context.metricContextSerial,
+      density: request.context.density,
+      locale: request.context.locale,
+      resourceIdentity: request.context.resourceIdentity,
+      osMajorVersion: request.context.osMajorVersion,
+      osMinorVersion: request.context.osMinorVersion,
+      osPatchVersion: request.context.osPatchVersion,
+    ),
+    typographyVersion: request.typographyVersion,
+    iconMetricsVersion: request.iconMetricsVersion,
+    iconSizeScale: request.iconSizeScale,
+    title: request.title,
+    family: request.family,
+    style: request.style,
+    fontFamily: request.fontFamily ?? '',
+    fontSize: request.fontSize,
+    fontWeight: request.fontWeight?.value ?? 0,
+    fontStyle: request.fontStyle?.index ?? 255,
+    textScale: request.textScaleFactor,
+    direction: request.direction,
+    alignment: request.alignment,
+    linePolicy: request.linePolicy,
+    minWidth: request.minWidth,
+    maxWidth: request.maxWidth.isFinite ? request.maxWidth : -1,
+    minHeight: request.minHeight,
+    maxHeight: request.maxHeight.isFinite ? request.maxHeight : -1,
+    brightness: request.brightness,
+    paddingMode: request.paddingMode,
+    paddingLeft: request.padding.left,
+    paddingTop: request.padding.top,
+    paddingRight: request.padding.right,
+    paddingBottom: request.padding.bottom,
+    titleMode: request.titleMode,
+    spans: request.spans
+        .map(
+          (r) => NativeMeasurementSpan(
+            start: r.start,
+            end: r.end,
+            fontSize: r.fontSize,
+            fontWeight: r.fontWeight?.value ?? 0,
+            fontStyle: r.fontStyle?.index ?? 255,
+            fontFamily: r.fontFamily ?? '',
+          ),
+        )
+        .toList(growable: false),
+    iconTag: request.iconTag,
+    iconSelector: request.iconSelector,
+    iconSymbol: request.iconSymbol,
+    iosControlSize: request.iosControlSize,
+    iosAppearance: request.iosAppearance,
+    iosCornerStyle: request.iosCornerStyle,
+    iconCodePoint: request.iconCodePoint,
+    iconFontWeight: request.iconFontWeight,
+    iconSize: request.iconSize,
+    iconGap: request.iconGap,
+    iconPlacement: request.iconPlacement,
+    iconMirror: request.iconMirror,
+  );
+
+  @override
+  List<MeasurementResult> measureAppBarBatch(
+    List<StaticAppBarMeasurementRequest> requests,
+  ) {
+    for (final request in requests) {
+      request.validate();
+    }
+    final native = requests
+        .map(
+          (r) => NativeStaticAppBarRequest(
+            context: NativeConfiguredButtonContext(
+              nativeButtonTypographyVersion:
+                  r.context.nativeButtonTypographyVersion,
+              nativeButtonIconMetricsVersion:
+                  r.context.nativeButtonIconMetricsVersion,
+              platform: r.context.platform,
+              mappingVersion: r.context.mappingVersion,
+              metricContextSerial: r.context.metricContextSerial,
+              density: r.context.density,
+              locale: r.context.locale,
+              resourceIdentity: r.context.resourceIdentity,
+              staticAppBarMeasurementVersion:
+                  r.context.staticAppBarMeasurementVersion,
+            ),
+            width: r.width,
+            presentation: r.presentation,
+            title: r.title,
+            direction: r.direction,
+            brightness: r.brightness,
+            textScale: r.textScale,
+            fontFamily: r.fontFamily,
+            fontSize: r.fontSize,
+            fontWeight: r.fontWeight,
+            fontStyle: r.fontStyle,
+            automaticLeading: r.automaticLeading,
+            leadingPresentation: r.leadingPresentation,
+            actionPresentations: r.actionPresentations,
+            leading: r.leading == null ? null : _nativeButton(r.leading!),
+            actions: r.actions.map(_nativeButton).toList(growable: false),
+          ),
+        )
+        .toList(growable: false);
+    final results = transport
+        .measureAppBarBatch(native)
+        .map((r) => MeasurementResult(size: Size(r.width, r.height)))
+        .toList(growable: false);
+    for (var i = 0; i < results.length; i++) {
+      requests[i].validateResult(results[i]);
+    }
+    return results;
   }
 
   @override
@@ -189,7 +255,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
                 start: r.start,
                 end: r.end,
                 fontSize: r.fontSize,
-                fontWeight: r.fontWeight.value,
+                fontWeight: r.fontWeight?.value ?? 0,
                 fontStyle: r.fontStyle == FontStyle.italic ? 1 : 0,
                 fontFamily: r.fontFamily ?? '',
               ),
@@ -210,6 +276,11 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
 }
 
 void _validatePhase6Request(MeasurementRequest request) {
+  if (request.runs.any(
+    (r) => r.fontSize <= 0 || r.fontWeight == null || r.fontStyle == null,
+  )) {
+    throw ArgumentError('Ordinary Text requires concrete run typography.');
+  }
   if (request.lineHeight != null) {
     throw UnsupportedError(
       'Phase 6 production text measurement does not support lineHeight yet.',

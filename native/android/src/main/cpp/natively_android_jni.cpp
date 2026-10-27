@@ -303,11 +303,25 @@ uint32_t natively_android_measurement_abi_version(void) {
 }
 
 __attribute__((visibility("default")))
+uint32_t natively_android_static_appbar_measurement_abi_version(void) {
+    return 2;
+}
+
+__attribute__((visibility("default")))
 uint32_t natively_android_app_bar_button_abi_version(void) {
     return 1;
 }
 
 __attribute__((visibility("default")))
+uint32_t natively_android_native_button_typography_abi_version(void) {
+    return 1;
+}
+
+__attribute__((visibility("default")))
+uint32_t natively_android_native_button_icon_metrics_abi_version(void) {
+    return 1;
+}
+
 uint32_t natively_android_content_button_measurement_abi_version(void) {
     return 5;
 }

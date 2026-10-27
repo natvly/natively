@@ -50,10 +50,10 @@ class NativelyMeasurementHostTest {
         config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
             if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
         val local = ContextThemeWrapper(context.createConfigurationContext(config),
-            com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
+            com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
         val selected = TypedValue()
         assertTrue(local.theme.resolveAttribute(androidx.appcompat.R.attr.borderlessButtonStyle, selected, true))
-        assertEquals(com.google.android.material.R.style.Widget_Material3_Button_TextButton, selected.resourceId)
+        assertEquals(com.google.android.material.R.style.Widget_Material3Expressive_Button_TextButton, selected.resourceId)
         return MaterialButton(local, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
             text = "Continue"
             isAllCaps = false
@@ -66,6 +66,97 @@ class NativelyMeasurementHostTest {
             textAlignment = View.TEXT_ALIGNMENT_GRAVITY
             gravity = Gravity.CENTER
             contentDescription = "Continue"
+        }
+    }
+
+    @Test
+    fun expressiveDefaultsUseTheRequestedPaletteInsteadOfTheActivityPalette() {
+        for (dark in listOf(false, true)) {
+            val theme = if (dark)
+                com.google.android.material.R.style.Theme_Material3Expressive_Dark_NoActionBar
+            else com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar
+            val referenceContext = ContextThemeWrapper(context, theme)
+            for ((family, profile, attribute) in listOf(
+                Triple(1, 1, androidx.appcompat.R.attr.borderlessButtonStyle),
+                Triple(2, 1, com.google.android.material.R.attr.materialIconButtonStyle),
+                Triple(2, 2, com.google.android.material.R.attr.materialIconButtonFilledStyle),
+                Triple(2, 3, com.google.android.material.R.attr.materialIconButtonFilledTonalStyle),
+                Triple(2, 4, com.google.android.material.R.attr.materialIconButtonOutlinedStyle)
+            )) {
+                val reference = MaterialButton(referenceContext, null, attribute)
+                val actual = NativelyMeasurementHost.makeConfiguredButton(context,
+                    NativelyMeasurementHost.ButtonConfiguration(
+                        title = "Save", brightness = if (dark) 0 else 1,
+                        family = family, profile = profile))
+                for (state in listOf(
+                    intArrayOf(android.R.attr.state_enabled),
+                    intArrayOf(android.R.attr.state_enabled, android.R.attr.state_pressed),
+                    intArrayOf(-android.R.attr.state_enabled)
+                )) {
+                    assertEquals("text dark=$dark family=$family profile=$profile",
+                        reference.textColors.getColorForState(state, reference.textColors.defaultColor),
+                        actual.textColors.getColorForState(state, actual.textColors.defaultColor))
+                    assertEquals("icon dark=$dark family=$family profile=$profile",
+                        reference.iconTint?.getColorForState(state, 0),
+                        actual.iconTint?.getColorForState(state, 0))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun retainedExpressivePalettesAndExplicitColorsClearToNativeStateLists() {
+        for ((family, profile, attribute) in listOf(
+            Triple(1, 1, androidx.appcompat.R.attr.borderlessButtonStyle),
+            Triple(2, 1, com.google.android.material.R.attr.materialIconButtonStyle),
+            Triple(2, 2, com.google.android.material.R.attr.materialIconButtonFilledStyle),
+            Triple(2, 3, com.google.android.material.R.attr.materialIconButtonFilledTonalStyle),
+            Triple(2, 4, com.google.android.material.R.attr.materialIconButtonOutlinedStyle)
+        )) {
+            val initial = NativelyMeasurementHost.ButtonConfiguration(
+                title = "Save", brightness = 1, family = family, profile = profile, iconTag = 3)
+            val button = NativelyMeasurementHost.makeConfiguredButton(context, initial)
+            val background = button.background
+            val animator = button.stateListAnimator
+            var activations = 0
+            button.setOnClickListener { activations++ }
+
+            for (dark in listOf(false, true, false)) {
+                val referenceContext = ContextThemeWrapper(context, if (dark)
+                    com.google.android.material.R.style.Theme_Material3Expressive_Dark_NoActionBar
+                    else com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar)
+                val reference = MaterialButton(referenceContext, null, attribute)
+                for (explicit in listOf(false, true, false)) {
+                    val input = initial.copy(brightness = if (dark) 0 else 1,
+                        foreground = if (explicit) Color.RED else null,
+                        iconColor = if (explicit) Color.GREEN else null,
+                        background = if (explicit) Color.BLUE else null)
+                    NativelyMeasurementHost.applyConfiguredButton(button,
+                        NativelyMeasurementHost.makeConfiguredButton(context, input))
+                    assertSame(background, button.background)
+                    assertSame(animator, button.stateListAnimator)
+                    for (enabled in listOf(true, false)) {
+                        button.isEnabled = enabled
+                        for (pressed in listOf(false, true)) {
+                            button.isPressed = pressed
+                            val state = if (!enabled) intArrayOf(-android.R.attr.state_enabled)
+                                else if (pressed) intArrayOf(android.R.attr.state_enabled, android.R.attr.state_pressed)
+                                else intArrayOf(android.R.attr.state_enabled)
+                            assertEquals(if (explicit && enabled) Color.RED else
+                                reference.textColors.getColorForState(state, 0), button.currentTextColor)
+                            assertEquals(if (explicit && enabled) Color.GREEN else
+                                reference.iconTint?.getColorForState(state, 0),
+                                button.iconTint?.getColorForState(state, 0))
+                        }
+                    }
+                    assertEquals(if (explicit) Color.BLUE else reference.backgroundTintList!!.defaultColor,
+                        button.backgroundTintList!!.defaultColor)
+                    button.isEnabled = true
+                    button.isPressed = false
+                    button.performClick()
+                }
+            }
+            assertEquals(9, activations)
         }
     }
 
@@ -122,6 +213,45 @@ class NativelyMeasurementHostTest {
         assertTrue(button.isPressed)
         assertSame(background, button.background)
         assertSame(animator, button.stateListAnimator)
+    }
+
+    // The supported static setter discards MDC's XML stateful shape. Counting
+    // calls tests our boundary without reading restricted stateful-shape APIs.
+    private class ShapeWriteRecordingButton(context: Context) : MaterialButton(context) {
+        var staticShapeWrites = 0
+
+        override fun setShapeAppearanceModel(model: com.google.android.material.shape.ShapeAppearanceModel) {
+            staticShapeWrites++
+            super.setShapeAppearanceModel(model)
+        }
+    }
+
+    @Test
+    fun expressiveDefaultShapeIsNotFlattenedByResourceOrStrokeUpdates() {
+        val input = NativelyMeasurementHost.ButtonConfiguration(title = "Continue")
+        val template = NativelyMeasurementHost.makeConfiguredButton(context, input)
+        val button = ShapeWriteRecordingButton(template.context)
+        button.staticShapeWrites = 0
+        val background = button.background
+
+        NativelyMeasurementHost.applyConfiguredButton(button, template, resourceChanged = true)
+        NativelyMeasurementHost.applyConfiguredButton(
+            button, template, resourceChanged = false, strokeChanged = true
+        )
+        assertEquals("Default native shape motion must not become a static model", 0, button.staticShapeWrites)
+        assertSame(background, button.background)
+
+        // Explicit arbitrary shapes fail rather than flattening the native model.
+        for (custom in listOf(input.copy(shape = 1, cornerRadius = 8.0), input.copy(shape = 2))) {
+            try {
+                NativelyMeasurementHost.makeConfiguredButton(context, custom)
+                org.junit.Assert.fail("Arbitrary Android shapes must be rejected")
+            } catch (expected: IllegalArgumentException) {
+                assertTrue(expected.message.orEmpty().contains("shape overrides are not supported"))
+            }
+        }
+        assertEquals(0, button.staticShapeWrites)
+
     }
 
     @Test
@@ -347,7 +477,7 @@ class NativelyMeasurementHostTest {
         val locale = string(result)
         val resource = string(result)
         assertEquals(context.resources.configuration.locales[0].toLanguageTag(), locale)
-        assertTrue(resource.contains("MDC1.13.0/TextButton/map3/fonts/"))
+        assertTrue(resource.contains("MDC1.14.0Expressive/TextButton/map3/fonts/"))
         assertEquals(contextLength.toInt(), result.position())
 
         // Handwritten request fields follow the approved table, independently of native decoding.

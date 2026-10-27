@@ -21,7 +21,16 @@ class _NoopBindings implements NativelyFfiBindings {
   int Function()? get contentButtonMeasurementAbiVersion => null;
 
   @override
+  int Function()? get nativeButtonTypographyAbiVersion => null;
+
+  @override
+  int Function()? get nativeButtonIconMetricsAbiVersion => null;
+
+  @override
   int Function()? get appBarButtonHostingAbiVersion => null;
+
+  @override
+  int Function()? get staticAppBarMeasurementAbiVersion => null;
 
   @override
   int Function()? get measurementAbiVersion => null;
@@ -177,6 +186,67 @@ void main() {
     },
   );
 
+  test(
+    'static AppBar uses a separate capability, synchronous misses and cache',
+    () {
+      final bindings = _AppBarBindings();
+      final service = FfiMeasurementService(bindings: bindings);
+      final cache = CachedIntrinsicMeasurementService(delegate: service);
+      const context = ConfiguredButtonMeasurementContext(
+        nativeButtonTypographyVersion: 1,
+        nativeButtonIconMetricsVersion: 1,
+        platform: 2,
+        mappingVersion: 3,
+        staticAppBarMeasurementVersion: 1,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'r',
+      );
+      final request = StaticAppBarMeasurementRequest(
+        context: context,
+        width: 260,
+        presentation: 2,
+        title: 'Docs',
+      );
+      expect(
+        cache.measureAppBarBatch([request, request]).map((r) => r.size.height),
+        [154, 154],
+      );
+      expect(cache.measureAppBar(request).size, const Size(260, 154));
+      expect(bindings.requests, hasLength(1));
+      expect(service.nativeCrossingCount, 1);
+      expect(service.transport.contextQueryCount, 0);
+      expect(
+        ByteData.sublistView(
+          bindings.requests.single,
+        ).getUint32(4, Endian.little),
+        12,
+      );
+      expect(
+        () => service.transport.measureButtonBatch([
+          const NativeConfiguredButtonRequest(
+            context: NativeConfiguredButtonContext(
+              platform: 2,
+              mappingVersion: 10,
+              staticAppBarMeasurementVersion: 1,
+              metricContextSerial: 7,
+              density: 2,
+              locale: 'en',
+              resourceIdentity: 'r',
+            ),
+            title: 'Save',
+          ),
+        ]),
+        throwsUnsupportedError,
+      );
+      expect(bindings.requests, hasLength(1));
+      bindings.capability = 0;
+      expect(() => service.measureAppBar(request), throwsUnsupportedError);
+      expect(bindings.requests, hasLength(1));
+    },
+  );
+
   group('FfiMeasurementService admitted measurement contract', () {
     late FfiMeasurementService service;
 
@@ -290,4 +360,33 @@ class _ButtonBindings extends _NoopBindings {
         outLength.value = fixture.length;
         return 0;
       };
+}
+
+class _AppBarBindings extends _NoopBindings {
+  final requests = <Uint8List>[];
+  int capability = 1;
+
+  @override
+  int Function() get measurementAbiVersion =>
+      () => 3;
+
+  @override
+  int Function() get contentButtonMeasurementAbiVersion =>
+      () => 5;
+
+  @override
+  int Function() get staticAppBarMeasurementAbiVersion =>
+      () => capability;
+
+  @override
+  NativeMeasureTextFn
+  get measureText => (request, length, response, capacity, outLength) {
+    requests.add(Uint8List.fromList(request.asTypedList(length)));
+    final fixture = _fixtureBytes(
+      '4e4154520c000000010000003400000034000000030000000000000000000000004070400000000000406340000000000000000000000000000000000700000000000000',
+    );
+    response.asTypedList(fixture.length).setAll(0, fixture);
+    outLength.value = fixture.length;
+    return 0;
+  };
 }

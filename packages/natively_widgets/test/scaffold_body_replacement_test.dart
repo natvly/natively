@@ -68,6 +68,8 @@ void main() {
             ..assignScheduler(engine.dirtyQueue)
             ..updateMeasurementContext(
               ConfiguredButtonMeasurementContext(
+                nativeButtonTypographyVersion: 1,
+                nativeButtonIconMetricsVersion: 1,
                 platform: platform,
                 mappingVersion: platform == 1 ? 6 : 3,
                 metricContextSerial: 1,

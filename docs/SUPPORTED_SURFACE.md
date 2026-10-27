@@ -665,7 +665,9 @@ internal. Scalar text scaling retains the limitations in the environment table.
 Flutter Material Theme/ThemeData/ColorScheme/TextTheme/IconTheme catalogues,
 automatic/default text inheritance, animated theme interpolation, automatic
 button tint, adaptive controls, Material 3 Expressive and Liquid Glass remain
-unadmitted by this slice. The first Scaffold composition slice is admitted below;
+unadmitted by this historical Stage 1 slice. Later experimental component
+admission and the in-progress Expressive migration are recorded below; this is
+not a current global rejection of Liquid Glass or Expressive. The first Scaffold composition slice is admitted below;
 further chrome/insets composition remains Stage 2;
 control/catalogue decisions remain Stage 3. Their full per-member admission and
 deferral classifications are in the Stage 1 audit; no ignored parameters are exposed.
@@ -1180,32 +1182,40 @@ Validation: [per-runtime and Fold evidence](tasks/stage_3_appbar_evidence/leadin
 Phase 15 remains in progress.
 
 
-### Experimental AppBar title sizes — ADR-0042 stage 1
+### Experimental AppBar title sizes — ADR-0042
 
 `AppBar.titleSize` admits `AppBarTitleSize.standard` (default), `.medium`, `.large`.
-Standard remains unchanged. iOS medium/large share one UIKit large-title appearance
+UIKit geometry remains unchanged. iOS medium/large share one UIKit large-title appearance
 and collapse natively on scroll.
 
 Android medium/large (ADR-0042 stage 2, experimental): when a `Scaffold`'s `appBar`
 is an `AppBar` with a medium/large title, the bar collapses natively with the
 body's primary vertical scroll view, as Material 3 `exitUntilCollapsed`. MDC owns
 the bar's height and the body's vertical position; Dart lays the body out at the
-Scaffold area (below the top safe area, above the keyboard) minus MDC 1.13's 64 dp
-collapsed bar. The host reports loudly if MDC ever allocates a different body
+Scaffold area (below the top safe area, above the keyboard) minus the native-measured
+pinned action row. The host reports loudly if MDC ever allocates a different body
 height. These compositions throw on Android until verified: `bottomNavigationBar`,
 `floatingActionButton`, `extendBodyBehindAppBar`, and presentation in a sheet. An
-AppBar outside a Scaffold, or wrapped in another widget, keeps the stage-1 static
-112/152 dp layout. Switching between standard and medium/large rebuilds the bar's
+AppBar outside a Scaffold, or wrapped in another widget, uses static, non-collapsing
+content-only intrinsic fitting through ADR-0012. Standard AppBars also use this
+path unless an explicit standard toolbarHeight is supplied. Android AppBar
+capability 2 / NATM-NATR v12 supplies all three defaults and the collapsing
+pinned-row reservation; legacy capability 1 supplies only static medium/large. Dart applies the parent constraints and allocates the body;
+system insets remain outside the metric. Insufficient height fails explicitly,
+as does an older host lacking that capability. Public `leadingWidth` remains
+unsupported. Switching between standard and medium/large rebuilds the bar's
 native views; medium↔large keeps them.
 
 `IOSAppBarStyle.largeTitleDisplayMode` admits `.always` for expanded modes.
 `AndroidAppBarStyle(collapsingSize: AndroidCollapsingSize.medium/large)` optionally
-confirms the selected size; despite its name it does not enable stage-1 collapse.
+confirms the selected size; the admitted Scaffold envelope supplies collapse, while static use does not.
 Both styles have value equality. Valid foreign-platform tuning is a documented
 no-op, but contradictory sizes, non-null tuning with standard, and explicit
 `toolbarHeight` with medium/large throw on every platform. Existing title, leading,
 action-group and prominence rules remain. Explicit title styling applies to both
-iOS appearances; native defaults remain native when no style is supplied.
+iOS appearances. Android title fitting/rendering preserves unspecified native
+typography fields even when other fields are explicit; fresh independent partial-font
+checks cover Android. Existing iOS title behavior is unchanged.
 
 On iOS, and on Android in collapsing mode, an expanded route admits a
 non-scrolling body or one vertical primary scroll owner. Competing or nested-horizontal primary scroll compositions throw.
@@ -1218,10 +1228,12 @@ Flutter SliverAppBar equivalence is claimed. UIKit keeps geometry, scrolling,
 back gestures and sheet detents/dismissal; Natively does not replay scroll state.
 
 [Acceptance evidence](tasks/stage_3_appbar_evidence/large_titles_stage1_2026-10-23/README.md);
-[Android stage-2 evidence](tasks/stage_3_appbar_evidence/android_collapse_stage2_2026-10-24/README.md)
-covers iOS 26.4/27.0 native suites and touch flows, larger text, effective RTL,
-fresh non-scrolling layout, groups/prominence and sheets, plus Fold light/dark
-static-bar flows. iOS 16–25 integration/direction remain unverified. Phase 15 is
+[Android stage-2 evidence](tasks/stage_3_appbar_evidence/android_collapse_stage2_2026-10-24/README.md);
+[native default-sizing acceptance](tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/native-default-sizing.md).
+The historical iOS evidence covers 26.4/27.0 suites and touch flows, larger text,
+effective RTL, fresh non-scrolling layout, groups/prominence and sheets. The fresh
+Android checkpoint covers independent default sizing and Fold static/title/collapsing
+flows, including light/dark static bars; it is not a fresh iOS validation claim. iOS 16–25 integration/direction remain unverified. Phase 15 is
 not complete.
 
 
@@ -1353,3 +1365,54 @@ menu configuration is unchanged. A configured IOSButtonStyle prominent-glass
 appearance alone does not impose this semantic bar-item grouping restriction.
 See [focused validation and retained limits](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/public-button-separation.md).
 This refactor adds no visual acceptance or Phase 15 completion claim.
+
+
+### Material 3 Expressive foundation — migration in progress, 26 October 2026
+
+The Android construction/fitting and maintained project source now use MDC 1.14.0
+and `Theme.Material3Expressive.DayNight.NoActionBar`; generated projects copy
+those same sources. TextButton and all four IconButton variants select official
+Expressive component style attributes. This supersedes the old dependency/theme
+statements above; historical measured Material 1.13 geometry is evidence for that
+version only. It does not establish current Expressive visual acceptance.
+
+Owner-approved compatibility narrowing: explicit Android `ButtonStyle.shape`
+(including styleFrom, copyWith/merge and component themes) is **unsupported** and
+throws before transport. Native variants/styles/context retain shape ownership.
+`side`, foreground/background/state colors and supported size controls remain.
+iOS shape support is unchanged. Existing applications using an explicit rounded
+or stadium Android button shape must remove it or scope it to iOS. The framework's
+text-button demonstration was its only non-test button-shape caller; the owner's
+example is unchanged.
+
+Same-mounted native press evidence verifies shape motion after supported updates;
+this is not complete foundation acceptance. Static Expressive AppBar intrinsic
+fitting and separate collapsing acceptance pass on the API 37 Fold emulator,
+including a generated project. The finite-fling expectation was corrected against
+an independent native reference; no production scrolling change was required.
+A subsequent [default-palette follow-up](tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/dark-mode-contrast.md)
+corrected the acceptance fixture's forced light local Theme, with independent MDC
+state-color comparisons, retained system-theme updates and measured enabled contrast
+(6.12:1 light / 10.91:1 dark text). Generated Android parity passes the same bounded
+checks, including text scale 2.0. No production theme workaround was necessary.
+Bounded mixed-toolbar flows with Reduce Transparency and Reduce Motion enabled
+separately also pass on iOS 26.4 and 27.0; this is not complete accessibility acceptance.
+The [native-default button typography correction](tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/button-native-typography.md)
+is implemented under accepted ADR-0037: independent Android capability 1 / v13
+preserve unspecified fields; explicit supported typography and clearing use the
+current native theme on retained controls. Independent native comparisons and
+bounded live standalone/leading/action updates pass on the API 37 Fold emulator.
+[Collapsing-title animation](tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/native-title-transition.md)
+also follows the themed MDC default; the framework-imposed SCALE override is removed.
+[Native-default hosted icon metrics](tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/button-native-icon-metrics.md)
+also retain unspecified size and icon-label spacing through independently
+negotiated capability 1 / v14, including nested AppBar fitting and mounted updates.
+MDC supplies defaults; explicit icon sizes retain child-before-style precedence
+and documented scaling; clearing resolves current defaults on retained controls.
+Standalone Icon and iOS are unchanged. Independent native metrics/fitting and a
+fresh generated Android standalone/leading/action flow pass on API 37; this is
+bounded icon-metric acceptance, not complete accessibility/animation coverage.
+Final platform appearance/accessibility coverage,
+older Android versions and the public generic `Button` decision remain open. See the
+[migration report](tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/README.md)
+for exact tests and limits. Phase 15 remains open.

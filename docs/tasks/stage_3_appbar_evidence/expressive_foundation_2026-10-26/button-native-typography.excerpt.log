@@ -1,0 +1,3 @@
+# Excerpt: only BUTTON_DEFAULT observations from the disposable Robolectric test system-out; build succeeded.
+BUTTON_DEFAULT night=false referenceWeight=500 actualWeight=400 referenceSize=14.0 actualSize=14.0 referenceLetterSpacing=0.00714286 actualLetterSpacing=0.00714286
+BUTTON_DEFAULT night=true referenceWeight=500 actualWeight=400 referenceSize=14.0 actualSize=14.0 referenceLetterSpacing=0.00714286 actualLetterSpacing=0.00714286

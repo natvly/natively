@@ -1,0 +1,67 @@
+Excerpt: terminal results and assertion failures selected from local run logs; progress/build chatter omitted.
+
+shape rejection (red)
+natively-shape-red.log
+00:00 +55 -2: Some tests failed.
+
+shape rejection (green)
+natively-shape-green.log
+00:00 +57: All tests passed!
+
+widgets full
+natively-expressive-widgets-full.log
+00:03 +1020: All tests passed!
+
+Android host unit
+natively-expressive-policy-native.log
+BUILD SUCCESSFUL in 26s
+
+shape native input
+natively-expressive-policy-input.log
+OK (1 test)
+Time: 69.39
+
+hosting native input
+natively-expressive-hosting-3.log
+Finished 2 tests on Pixel_9_Pro_Fold(AVD) - 17
+BUILD SUCCESSFUL in 45s
+
+AppBar live acceptance — failures retained
+natively-expressive-appbar.log
+com.natively.android.AppBarTitleAcceptanceTest > titleCallbacksDirectionAndImpliedUp[Pixel_9_Pro_Fold(AVD) - 17] FAILED
+	java.lang.AssertionError: MDC expanded medium height
+com.natively.android.AppBarCollapseAcceptanceTest > collapsesWithTheListLikeNativeAndroid[Pixel_9_Pro_Fold(AVD) - 17] FAILED
+	java.lang.AssertionError: expected:<0.0> but was:<197.33333>
+Finished 5 tests on Pixel_9_Pro_Fold(AVD) - 17
+Execute com.natively.android.AppBarTitleAcceptanceTest.titleCallbacksDirectionAndImpliedUp: FAILED
+java.lang.AssertionError: java.lang.AssertionError: MDC expanded medium height
+java.lang.AssertionError: MDC expanded medium height
+Execute com.natively.android.AppBarCollapseAcceptanceTest.collapsesWithTheListLikeNativeAndroid: FAILED
+java.lang.AssertionError: java.lang.AssertionError: expected:<0.0> but was:<197.33333>
+java.lang.AssertionError: expected:<0.0> but was:<197.33333>
+> Task :app:connectedDebugAndroidTest FAILED
+BUILD FAILED in 1m 13s
+
+CLI generated source
+natively-expressive-create.log
+00:01 +6: All tests passed!
+
+generated build
+natively-expressive-generated-build.log
+Running Gradle task 'assembleDebug'...
+Running Gradle task 'assembleDebug'...                             24.5s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+
+generated asset rebuild
+natively-expressive-generated-assets-build.log
+Running Gradle task 'assembleDebug'...
+Running Gradle task 'assembleDebug'...                              3.5s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+
+analyzer
+natively-expressive-analyze.log
+No issues found!
+
+tool
+natively-expressive-tool-final.log
+00:01 +34: All tests passed!

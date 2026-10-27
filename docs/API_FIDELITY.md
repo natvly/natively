@@ -1283,10 +1283,10 @@ pass, alongside the unchanged 23-case H1–H3 evidence.
 | `.icon`: ten shared entries excluding child/role, plus `icon`, required `label`, `iconAlignment` (all 13) | Actual registered IconData glyph + native plain/attributed title, or null-icon label. Real native image/tint/size/gap/direction/clear. Eligible non-layout wrappers retained. No `isSemanticButton` argument upstream or here. |
 | `enabled`, `tooltip`, deprecated base `iconAlignment` | Enabled OR semantics implemented. Tooltip deferred to tooltip subsystem; ignored deprecated base field not exposed. |
 | Flutter implementation members `createState`, `defaultStyleOf`, `themeStyleOf`, `allOrNull`, `defaultColor`, `scaledPadding`; ButtonStyleButton base | Not admitted as Flutter rendering/state facade. Existing Element/native-control and theme owners provide implementation. |
-| ButtonStyle admitted (17) | textStyle, foregroundColor, backgroundColor, overlayColor, padding, minimumSize, fixedSize, maximumSize, alignment, iconColor, iconSize, iconAlignment, side, shape, visualDensity, tapTargetSize, enableFeedback. Widget → component theme → native default, per-state null fallthrough and explicit child precedence. |
+| ButtonStyle admitted (17) | textStyle, foregroundColor, backgroundColor, overlayColor, padding, minimumSize, fixedSize, maximumSize, alignment, iconColor, iconSize, iconAlignment, side, shape (iOS only), visualDensity, tapTargetSize, enableFeedback. Widget → component theme → native default, per-state null fallthrough and explicit child precedence. |
 | ButtonStyle deferred (2) | mouseCursor: native pointer-cursor mapping; elevation: future native ElevatedButton profile. |
 | ButtonStyle not admitted (6) | shadowColor, surfaceTintColor, animationDuration, splashFactory, backgroundBuilder, foregroundBuilder: no approved Flutter layer/shadow/ink or caller-owned feedback timing. |
-| styleFrom admitted (20) | foregroundColor, backgroundColor, disabledForegroundColor, disabledBackgroundColor, overlayColor, textStyle, padding, minimumSize, fixedSize, maximumSize, alignment, iconColor, disabledIconColor, iconSize, iconAlignment, side, shape, visualDensity, tapTargetSize, enableFeedback. |
+| styleFrom admitted (20) | foregroundColor, backgroundColor, disabledForegroundColor, disabledBackgroundColor, overlayColor, textStyle, padding, minimumSize, fixedSize, maximumSize, alignment, iconColor, disabledIconColor, iconSize, iconAlignment, side, shape (iOS only), visualDensity, tapTargetSize, enableFeedback. |
 | styleFrom deferred (3) | enabledMouseCursor, disabledMouseCursor, elevation; same named native subsystems above. |
 | styleFrom not admitted (6) | shadowColor, surfaceTintColor, animationDuration, splashFactory, backgroundBuilder, foregroundBuilder. |
 | ButtonStyle methods | Existing copyWith/merge/equality/hash include admitted fields. lerp and Flutter diagnostics deferred to animation/value/diagnostic subsystem; no platform feedback timing control. |
@@ -1294,7 +1294,7 @@ pass, alongside the unchanged 23-case H1–H3 evidence.
 | IconData constructor/properties | codePoint, fontFamily, fontPackage, matchTextDirection admitted, equality/hash implemented. fontFamilyFallback deferred to native font-fallback verification. No silent fallback/substitution. |
 | Icons catalogue | All 8,825 pinned constants admitted on Android with original identifiers, code points and mirror flags; the existing `fontPackage: natively_widgets` deviation remains. Generated from the pinned source, with every scalar verified in the shipped font cmap. `Icons.adaptive` and its 20 getters remain deferred. On iOS use explicit `Icon.adaptive` pairing; Material identities are never reinterpreted. |
 | IconTheme / IconThemeData | Complete constructor/member inventory deferred to IconTheme foundation using existing inherited tracking. No implicit nonexistent IconTheme. |
-| Border/shape and density values | Uniform BorderSide, circular uniform RoundedRectangleBorder and StadiumBorder, VisualDensity standard/comfortable/compact and value arithmetic, MaterialTapTargetSize padded/shrinkWrap. Custom/unequal/elliptical paths and save-layer clip fail explicitly. |
+| Border/shape and density values | Uniform BorderSide; circular uniform RoundedRectangleBorder and StadiumBorder on iOS only. Explicit Android button shapes are not admitted (owner decision 2026-10-26); native Expressive variants own shape/state motion. VisualDensity standard/comfortable/compact and value arithmetic, MaterialTapTargetSize padded/shrinkWrap. Custom/unequal/elliptical paths and save-layer clip fail explicitly. |
 
 The complete **25** ButtonStyle fields and **29** styleFrom arguments are accounted
 for; exact typed mappings and remaining transitive classifications are in ADR-0037
@@ -1453,7 +1453,7 @@ arbitrary Widget icon composition is admitted by this task.
 AppBar's complete **34-entry** pinned constructor inventory remains recorded in
 [the existing audit](tasks/stage_2_native_app_bar_api_preimplementation.md#2-pinned-flutter-contract-and-complete-inventory).
 This slice admits only `key`, nullable `title`, nullable `actions`, and nullable
-`toolbarHeight`: standard Android mode defaults to 56 under Scaffold's existing slot constraints. ADR-0042 medium/large reject explicit toolbarHeight and allocate fixed MDC 112/152 dp slots.
+`toolbarHeight`: standard Android mode uses native Expressive intrinsic fitting unless an explicit height is supplied. This deliberately differs from Flutter's default 56. ADR-0042 medium/large reject explicit toolbarHeight. The admitted Scaffold envelope uses native collapse and a native-measured pinned-row reservation; all static Android defaults use content-only native intrinsic measurement, constrained by Dart (capability 2 / NATM-NATR v12). The 112/120 dp resource minima are not complete intrinsic heights. Public leadingWidth remains rejected.
 On iOS a non-null height is explicitly rejected: the eligible route's existing
 UINavigationController owns the bar and its measured aggregate safe area. AppBar
 configures that route's navigationItem without a UIView or allocated bar frame.
@@ -1507,7 +1507,7 @@ the enforcement mechanism, not the classification reason.
 The constructor selects a Material profile on Android. On iOS, standard,
 filledTonal and outlined use native glass (plain before iOS 26); filled uses
 prominent glass (filled before iOS 26). No implicit outline is drawn.
-An explicit side/shape remains an explicit override. Omitted icon sizes use
+An explicit side remains an override. Explicit shape is admitted on iOS only; Android rejects local/theme/styleFrom shape properties before transport so the native Expressive shape and state animations survive. Omitted icon sizes use
 native control sizing on iOS (measurement v7); explicit sizes remain honored.
 The complete 26-entry constructor and styleFrom inventories below remain
 unchanged by this default-mapping correction.
@@ -1537,7 +1537,7 @@ native control hosting in either slot (25 October amendment below).
 
 | Entries | Class | Mapping or reason |
 |---|---|---|
-| `foregroundColor`, `backgroundColor`, `disabledForegroundColor`, `disabledBackgroundColor`, `overlayColor`, `minimumSize`, `fixedSize`, `maximumSize`, `iconSize`, `side`, `shape`, `padding`, `visualDensity`, `tapTargetSize`, `enableFeedback`, `alignment` | A | Existing TextButton/ButtonStyle native mapping. |
+| `foregroundColor`, `backgroundColor`, `disabledForegroundColor`, `disabledBackgroundColor`, `overlayColor`, `minimumSize`, `fixedSize`, `maximumSize`, `iconSize`, `side`, `shape`, `padding`, `visualDensity`, `tapTargetSize`, `enableFeedback`, `alignment` | A | Existing TextButton/ButtonStyle native mapping; `shape` is iOS-only, with explicit Android shape input not admitted. |
 | `focusColor`, `hoverColor`, `highlightColor` | A | State overlay on the base `overlayColor`; same null-fallback correction as the constructor. |
 | `shadowColor`, `surfaceTintColor`, `elevation` | N | Material shadow and surface-tint rendering; native button profiles own their appearance, and no native elevation mapping is approved. |
 | `enabledMouseCursor`, `disabledMouseCursor` | N | Same reason as `mouseCursor`. |
@@ -1566,7 +1566,7 @@ is preserved as history. Current classifications:
 | `key` | A | Keyed Element identity; the native bar is owned by the route (iOS navigationItem) or the Toolbar (Android). |
 | `title` | A | Plain `Text` only (font, colour, direction). Rich text, `textAlign`, `semanticsLabel` and multi-line titles throw. **Corrected 2026-10-21:** the same contract is enforced on compatible updates, before the widget is adopted. |
 | `actions` | A | Ordered admitted Buttons, TextButtons and IconButtons, through system-item or configured-control hosting. Keyed item identity is retained; native visibility/overflow is platform-owned. |
-| `toolbarHeight` | A | Android standard: explicit height or 56 in Scaffold's slot; ADR-0042 medium/large reject explicit height. iOS: a non-null value throws, because UINavigationController owns the bar height. |
+| `toolbarHeight` | A | Android standard: explicit height or native Expressive intrinsic height, constrained by Dart; native sizing intentionally differs from Flutter's default; ADR-0042 medium/large reject explicit height. iOS: a non-null value throws, because UINavigationController owns the bar height. |
 | `leading` | A | One admitted button, including component wrappers, in a separate retained slot. Explicit leading replaces implied back/up and runs only its own callback. Arbitrary widgets remain unadmitted. ADR-0041 and the shared hosting amendment. |
 | `automaticallyImplyLeading` | A | Defaults true; native page-back inference in the nearest stack. False hides the native back item. Drawer and fullscreen-dialog CloseButton implication remain deferred to their scaffold/route scopes. UIKit custom/hidden back disables the tested edge/content swipes; no compensation. |
 | `leadingWidth` | N | Non-null throws; UIKit and Toolbar own leading geometry. |
@@ -1861,13 +1861,19 @@ Flutter 3.47.2, d3b14c876900e553bc736ca19295fc09e3853e8e. AppBarTitleSize,
 IOSLargeTitleDisplayMode.always and AndroidAppBarStyle/AndroidCollapsingSize are
 intentional experimental Natively extensions, not Flutter constructors.
 
-Standard preserves existing behavior. Medium/large share UIKit's large-title
-appearance and native scroll collapse; Android uses static MDC 1.13 medium/large
-112/152 dp slots in Dart layout. Android's `collapsingSize` selects presentation
-only in stage 1; it does not enable collapse. Explicit toolbarHeight conflicts
+UIKit standard preserves existing behavior. Medium/large share UIKit's large-title
+appearance and native scroll collapse. Historical Android stage 1 used static
+MDC 1.13 medium/large 112/152 dp slots. Stage 2 now admits native collapse in the
+Scaffold envelope; static Expressive sizing uses the accepted ADR-0012
+cache-first intrinsic extension (independent capability 2 / NATM-NATR v12).
+Standard default height and the collapsed-row reservation also come from native
+measurement; explicit standard toolbarHeight remains admitted. Unspecified title
+typography fields retain MDC defaults instead of inheriting ordinary Text defaults.
+This changes no public height or leadingWidth admission. Explicit toolbarHeight conflicts
 with expanded modes. Platform tuning is value-equal, validated everywhere, and a
 valid foreign-platform configuration is a documented no-op. Contradictory tuning
-throws. Automatic is omitted; inline and Android collapse remain deferred.
+throws. Automatic is omitted and inline remains deferred; Android collapse is
+admitted only through the documented Scaffold envelope.
 
 [ADR-0042](adr/0042-native-appbar-large-titles.md) records the audit, ownership and
 [executed acceptance](tasks/stage_3_appbar_evidence/large_titles_stage1_2026-10-23/README.md).
@@ -1958,3 +1964,23 @@ The shared implementation is private; no universal public button base is added.
 The separate existing singleton rule now validates effective prominent text
 actions as well as icon actions, including on Android without changing its output.
 See [characterization, validation and limits](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/public-button-separation.md).
+
+
+### Android Expressive shape compatibility correction — 26 October 2026
+
+Owner-approved ADR-0042 supersedes the previous Android rounded/stadium button
+shape admission. `ButtonStyle.shape` and `shape` arguments to `TextButton.styleFrom`
+and `IconButton.styleFrom` remain source-visible for iOS, but are **not admitted
+on Android**, including component themes and values produced by copyWith/merge.
+A non-null shape property is rejected even if its current state resolves to null.
+Use native constructor/style intent for shape; `side` remains an admitted border
+override. No other border, color, sizing or iOS appearance field is removed.
+
+Complete pinned inventories above are reused (Flutter 3.47.2, revision
+`d3b14c876900e553bc736ca19295fc09e3853e8e`); this is an intentional native-ownership
+deviation from Flutter's arbitrary configurable button shapes, not full Flutter
+appearance compatibility. All seven current constructors retain their APIs.
+Legacy generic `Button`'s public status/mapping is a separate unresolved owner
+decision; it is not silently converted to an Expressive filled button.
+
+[Migration validation and outstanding gates](tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/README.md).

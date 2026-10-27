@@ -152,7 +152,7 @@ class MainActivity : FragmentActivity() {
         val style = packageManager.getActivityInfo(componentName, 0).themeResource
             .takeIf { it != 0 } ?: applicationInfo.theme
         val themed = ContextThemeWrapper(createConfigurationContext(configuration), style)
-        val background = themed.obtainStyledAttributes(intArrayOf(android.R.attr.colorBackground))
+        val background = themed.obtainStyledAttributes(intArrayOf(com.google.android.material.R.attr.colorSurface))
         try {
             rootView.setBackgroundColor(background.getColor(0, if (night) Color.BLACK else Color.WHITE))
         } finally {

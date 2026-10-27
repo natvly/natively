@@ -398,9 +398,6 @@ class _NativeContentButtonsState extends State<_NativeContentButtons> {
               side: _outline
                   ? const BorderSide(color: Colors.blue, width: 2)
                   : BorderSide.none,
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(8)),
-              ),
             ),
             icon: _icon
                 ? const Icon.adaptive(

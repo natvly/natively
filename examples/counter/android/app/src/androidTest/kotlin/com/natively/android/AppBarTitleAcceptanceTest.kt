@@ -53,9 +53,29 @@ class AppBarTitleAcceptanceTest {
         await("Medium page attached") { host.registry.values.filterIsInstance<NativelyAppBar>().any { it.isCollapsingMounted && it.toolbar.isShown && it.toolbar.title.toString()=="Documents" } }
         val original=main { bar() };val toolbar=original.toolbar
         val density=main { original.resources.displayMetrics.density }
-        for ((size,height) in listOf("medium" to 112,"large" to 152)) {
+        // Independent plain MDC fitting: resource heights are minimums, not full title metrics.
+        fun referenceContentHeight(size: String): Int = main {
+            val context = toolbar.context
+            val style = if (size == "medium") com.google.android.material.R.attr.collapsingToolbarLayoutMediumStyle
+                else com.google.android.material.R.attr.collapsingToolbarLayoutLargeStyle
+            val dimension = if (size == "medium") com.google.android.material.R.dimen.m3_comp_app_bar_medium_flexible_container_height
+                else com.google.android.material.R.dimen.m3_comp_app_bar_large_flexible_container_height
+            val reference = com.google.android.material.appbar.CollapsingToolbarLayout(context, null, style).apply {
+                title = "Documents"
+                addView(com.google.android.material.appbar.MaterialToolbar(context).apply { title = "Documents" },
+                    com.google.android.material.appbar.CollapsingToolbarLayout.LayoutParams(-1,
+                        context.resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_appbar_size_compact)))
+            }
+            reference.measure(View.MeasureSpec.makeMeasureSpec(toolbar.width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(context.resources.getDimensionPixelSize(dimension), View.MeasureSpec.EXACTLY))
+            reference.measuredHeight
+        }
+        for (size in listOf("medium", "large")) {
             if(size=="large") tap { button("Toggle title size") }
-            await("MDC expanded $size height") { kotlin.math.abs(expandedHeight()/density-height)<1 }
+            val expectedHeight = referenceContentHeight(size)
+            await("MDC expanded $size height agrees with independent native fitting") {
+                kotlin.math.abs(expandedHeight() - expectedHeight) <= 1
+            }
             assertSame(toolbar,main { bar().toolbar })
             tap { navigation() }
             val action=main { toolbar.menu.getItem(0).title.toString() }

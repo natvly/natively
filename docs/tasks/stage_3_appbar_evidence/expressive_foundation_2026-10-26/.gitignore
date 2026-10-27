@@ -1,0 +1,16 @@
+# Repository-wide *.log exclusion: retain only these concise evidence files.
+!shape-public-api.log
+!native-shape-motion.log
+!appbar-fitting.log
+!validation.excerpt.log
+!fling-comparison.log
+!appbar-followup.log
+!static-fitting.excerpt.log
+!dark-mode-contrast.excerpt.log
+!button-native-typography.excerpt.log
+!native-default-sizing.excerpt.log
+!native-title-transition.excerpt.log
+!button-native-typography-validation.excerpt.log
+!button-icon-metrics.excerpt.log
+!generated-v13-icon-review.excerpt.log
+!button-icon-metrics-validation.excerpt.log

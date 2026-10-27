@@ -85,6 +85,42 @@ void main() {
     },
   );
 
+  test(
+    'typography capability selects v13 independently of content mapping',
+    () {
+      for (final capability in [null, 0, 1, 2]) {
+        final bindings = _Bindings(
+          3,
+          contentVersion: 5,
+          typographyVersion: capability,
+          platform: 2,
+        );
+        final transport = FfiMeasurementTransport(bindings: bindings);
+        final context = transport.queryButtonContext();
+        expect(context.mappingVersion, 3);
+        expect(context.nativeButtonTypographyVersion, capability ?? 0);
+        final request = NativeConfiguredButtonRequest(
+          context: context,
+          typographyVersion: 1,
+          title: 'Save',
+          fontSize: 0,
+          fontWeight: 0,
+          fontStyle: 255,
+        );
+        if (capability == 1) {
+          expect(transport.measureButtonBatch([request]).single.width, 82.5);
+          expect(bindings.observedVersions, [5, 13]);
+        } else {
+          expect(
+            () => transport.measureButtonBatch([request]),
+            throwsUnsupportedError,
+          );
+          expect(bindings.observedVersions, [5]);
+        }
+      }
+    },
+  );
+
   const encoder = NativelyMeasurementEncoder();
   const decoder = NativelyMeasurementDecoder();
 
@@ -572,17 +608,31 @@ void main() {
 }
 
 class _Bindings implements NativelyFfiBindings {
+  @override
+  int Function()? get nativeButtonIconMetricsAbiVersion => null;
+
   _Bindings(
     this.version, {
     this.styledVersion,
     this.contentVersion,
     this.hostingVersion,
+    this.typographyVersion,
+    this.platform = 1,
   });
+
+  @override
+  int Function()? get staticAppBarMeasurementAbiVersion => null;
+
+  @override
+  int Function()? get nativeButtonTypographyAbiVersion =>
+      typographyVersion == null ? null : () => typographyVersion!;
 
   final int? version;
   final int? styledVersion;
   final int? contentVersion;
   final int? hostingVersion;
+  final int? typographyVersion;
+  final int platform;
   final observedVersions = <int>[];
   bool invalidLength = false;
   int calls = 0;
@@ -621,6 +671,7 @@ class _Bindings implements NativelyFfiBindings {
             ByteData.sublistView(input).getUint16(20, Endian.little) == 0;
         var bytes = _hex(contextQuery ? _contextResponse : _fitResponse)
           ..[4] = protocolVersion;
+        if (contextQuery) bytes[28] = platform;
         if (contextQuery && protocolVersion == 4) bytes[32] = 2;
         if (contextQuery && protocolVersion == 5) bytes[32] = 3;
         if (contextQuery && protocolVersion == 6) bytes[32] = 4;

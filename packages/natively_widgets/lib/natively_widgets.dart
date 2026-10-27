@@ -71,7 +71,7 @@ export 'src/sliver_child_delegate.dart';
 export 'src/sliver_grid_delegate.dart';
 export 'src/stack.dart';
 export 'src/text.dart';
-export 'src/text_button.dart';
+export 'src/text_button.dart' hide measureCollapsedAppBarHeight;
 export 'src/text_button_theme.dart';
 export 'src/text_editing_controller.dart';
 export 'src/text_field.dart';

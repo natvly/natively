@@ -1,4 +1,5 @@
 import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_foundation/natively_foundation.dart';
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
@@ -8,12 +9,15 @@ import 'package:test/test.dart';
 
 // ADR-0042 stage 2 (amendment C, M2): Android medium/large AppBars collapse
 // natively inside an MDC envelope. Expected geometry is derived from the test
-// inputs and MDC 1.13's published 64 dp collapsed token, not from Natively.
+// inputs and independent native-query fixtures, not from Natively constants.
 
 ConfiguredButtonMeasurementContext _context(int platform) =>
     ConfiguredButtonMeasurementContext(
+      nativeButtonTypographyVersion: 1,
+      nativeButtonIconMetricsVersion: 1,
       platform: platform,
-      mappingVersion: 8,
+      mappingVersion: platform == 2 ? 3 : 8,
+      staticAppBarMeasurementVersion: platform == 2 ? 2 : 0,
       osMajorVersion: platform == 1 ? 27 : 36,
       osMinorVersion: 0,
       osPatchVersion: 0,
@@ -35,6 +39,15 @@ class _Measurement extends IntrinsicMeasurementService {
   @override
   MeasurementResult measureButton(ConfiguredButtonMeasurementRequest request) =>
       const MeasurementResult(size: Size(48, 48));
+
+  // Deliberately different from published MDC tokens: Dart must use the query.
+  @override
+  MeasurementResult measureAppBar(StaticAppBarMeasurementRequest request) {
+    request.validate();
+    return MeasurementResult(
+      size: Size(request.width, request.presentation == 3 ? 73 : 61),
+    );
+  }
 }
 
 class _Transport implements MutationConsumer {
@@ -43,15 +56,23 @@ class _Transport implements MutationConsumer {
 }
 
 class _Fixture {
-  _Fixture(Widget child, {int platform = 2}) {
+  _Fixture(
+    Widget child, {
+    int platform = 2,
+    _Measurement? service,
+    ConfiguredButtonMeasurementContext? context,
+  }) : _service = service ?? _Measurement() {
     engine = NativelyEngine(layoutOwner: owner, consumer: _Transport());
     root =
         NativeControlRoot(
             measurementService: _service,
-            child: child,
+            child: Theme(
+              data: const ThemeData(brightness: Brightness.light),
+              child: child,
+            ),
           ).createElement()
           ..assignScheduler(engine.dirtyQueue)
-          ..updateMeasurementContext(_context(platform))
+          ..updateMeasurementContext(context ?? _context(platform))
           ..mount(null, null);
     engine.rootElement = root;
     engine.materializer = DelegateNativeTreeMaterializer(
@@ -70,7 +91,7 @@ class _Fixture {
   }
 
   final owner = LayoutOwner();
-  final _service = _Measurement();
+  final _Measurement _service;
   late final NativelyEngine engine;
   late final NativeControlRootElement root;
 
@@ -80,7 +101,15 @@ class _Fixture {
       nodes.singleWhere((node) => node.viewType.value == type);
 
   void update(Widget child) {
-    root.update(NativeControlRoot(measurementService: _service, child: child));
+    root.update(
+      NativeControlRoot(
+        measurementService: _service,
+        child: Theme(
+          data: const ThemeData(brightness: Brightness.light),
+          child: child,
+        ),
+      ),
+    );
     engine.flush();
   }
 }
@@ -157,7 +186,213 @@ class _RetainedBodyState extends State<_RetainedBody> {
   Widget build(BuildContext context) => Text('Retained $value');
 }
 
+const _staticContext = ConfiguredButtonMeasurementContext(
+  nativeButtonTypographyVersion: 1,
+  nativeButtonIconMetricsVersion: 1,
+  platform: 2,
+  mappingVersion: 3,
+  metricContextSerial: 1,
+  density: 2,
+  locale: 'en',
+  resourceIdentity: 'fixture',
+  staticAppBarMeasurementVersion: 2,
+  appBarButtonHostingVersion: 1,
+);
+
+class _StaticMeasurement extends _Measurement {
+  final requests = <StaticAppBarMeasurementRequest>[];
+
+  @override
+  MeasurementResult measureAppBar(StaticAppBarMeasurementRequest request) {
+    request.validate();
+    requests.add(request);
+    // Independent fixture height, deliberately unlike either MDC minimum token.
+    return MeasurementResult(
+      size: Size(request.width, request.title == 'Changed' ? 200 : 180),
+    );
+  }
+}
+
+class _StaticScreen extends StatelessWidget {
+  const _StaticScreen({
+    this.title = 'Documents',
+    this.styled = true,
+    this.dark = false,
+    this.barHeight,
+    this.titleSize = AppBarTitleSize.large,
+    this.toolbarHeight,
+  });
+
+  final String title;
+  final bool styled;
+  final bool dark;
+  final double? barHeight;
+  final AppBarTitleSize titleSize;
+  final double? toolbarHeight;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery(
+    data: _media,
+    child: Theme(
+      data: ThemeData(brightness: dark ? Brightness.dark : Brightness.light),
+      child: Scaffold(
+        // A wrapped bar intentionally stays outside the collapsing envelope.
+        appBar: Padding(
+          padding: EdgeInsets.zero,
+          child: SizedBox(
+            height: barHeight,
+            child: AppBar(
+              title: Text(title),
+              titleSize: titleSize,
+              toolbarHeight: toolbarHeight,
+              leading: TextButton(
+                onPressed: () {},
+                style: styled
+                    ? TextButton.styleFrom(
+                        minimumSize: const Size(70, 40),
+                        maximumSize: const Size(90, 60),
+                        fixedSize: const Size(120, 50),
+                      )
+                    : null,
+                child: const Text('Lead'),
+              ),
+              actions: [
+                TextButton.icon(
+                  onPressed: () {},
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        body: const SizedBox.expand(child: Text('Static body')),
+      ),
+    ),
+  );
+}
+
 void main() {
+  test(
+    'standard defaults query native height; explicit height and clearing retain identity',
+    () {
+      final service = _StaticMeasurement();
+      final fixture = _Fixture(
+        const _StaticScreen(titleSize: AppBarTitleSize.standard),
+        service: service,
+        context: _staticContext,
+      );
+      final id = fixture.single('AppBar').id;
+      expect(service.requests.last.presentation, 0);
+      expect(fixture.single('AppBar').frame.height, 180);
+      final calls = service.requests.length;
+      fixture.update(
+        const _StaticScreen(
+          titleSize: AppBarTitleSize.standard,
+          toolbarHeight: 87,
+        ),
+      );
+      expect(fixture.single('AppBar').id, id);
+      expect(fixture.single('AppBar').frame.height, 87);
+      expect(
+        service.requests.length,
+        calls,
+        reason: 'explicit sizing is not a native default',
+      );
+      fixture.update(const _StaticScreen(titleSize: AppBarTitleSize.standard));
+      expect(fixture.single('AppBar').id, id);
+      expect(fixture.single('AppBar').frame.height, 180);
+      expect(service.requests.length, greaterThan(calls));
+    },
+  );
+
+  test(
+    'static fitting uses hosted effective constraints and allocates body with one inset',
+    () {
+      final service = _StaticMeasurement();
+      final fixture = _Fixture(
+        const _StaticScreen(),
+        service: service,
+        context: _staticContext,
+      );
+      final request = service.requests.last;
+      expect(request.width, 400);
+      expect(request.presentation, 2);
+      expect(request.leading!.minWidth, 90);
+      expect(request.leading!.maxWidth, 90);
+      expect(request.leading!.minHeight, 50);
+      expect(request.leading!.maxHeight, 50);
+      expect(request.actions.single.title, 'Add');
+      expect(
+        fixture.nodes.where((n) => n.viewType.value == 'AppBarEnvelope'),
+        isEmpty,
+      );
+      final bar = fixture.single('AppBar');
+      expect(bar.frame.height, 180);
+      // 800 total - 40 status inset - 180 intrinsic content = 580 body.
+      final body = fixture.nodes.singleWhere(
+        (n) => n.properties['text'] == const NativeValue.string('Static body'),
+      );
+      expect(body.frame.height, 580);
+      final leading = fixture.nodes.singleWhere(
+        (n) => n.properties['title'] == const NativeValue.string('Lead'),
+      );
+      fixture.update(
+        const _StaticScreen(title: 'Changed', styled: false, dark: true),
+      );
+      expect(service.requests.last.title, 'Changed');
+      expect(service.requests.last.brightness, 0);
+      expect(service.requests.last.leading!.minWidth, isNot(90));
+      expect(fixture.single('AppBar').id, bar.id);
+      expect(fixture.single('AppBar').frame.height, 200);
+      expect(fixture.nodes.any((n) => n.id == leading.id), isTrue);
+      fixture.owner.stageRootConstraints(
+        BoxConstraints.tight(const Size(300, 800)),
+      );
+      fixture.engine.flush();
+      expect(service.requests.last.width, 300);
+    },
+  );
+
+  test(
+    'static fitting honors extra parent height without adding another inset',
+    () {
+      final fixture = _Fixture(
+        const _StaticScreen(barHeight: 300),
+        service: _StaticMeasurement(),
+        context: _staticContext,
+      );
+      expect(fixture.single('AppBar').frame.height, 300);
+      final body = fixture.nodes.singleWhere(
+        (n) => n.properties['text'] == const NativeValue.string('Static body'),
+      );
+      // The parent allocates 300 rather than the 180 intrinsic points.
+      expect(body.frame.height, 800 - 40 - 300);
+    },
+  );
+
+  test(
+    'static fitting fails explicitly if parent cannot contain native content',
+    () {
+      final service = _StaticMeasurement();
+      final fixture = _Fixture(
+        const _StaticScreen(),
+        service: service,
+        context: _staticContext,
+      );
+      expect(
+        () => fixture.update(const _StaticScreen(barHeight: 100)),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            contains('Static AppBar needs'),
+          ),
+        ),
+      );
+    },
+  );
+
   for (final platform in [1, 2]) {
     test(
       'body identity survives standard/expanded transitions on $platform',
@@ -226,13 +461,13 @@ void main() {
     expect(bar.dartFrame, isNull, reason: 'MDC owns the bar geometry');
 
     // The bar's surface covers the 40 px status bar, so the envelope fills
-    // the screen; body = screen minus the status bar and the 64 dp bar.
+    // the screen; body = screen minus the inset and queried pinned-row height.
     expect(envelope.frame, const Rect.fromLTWH(0, 0, 400, 800));
     expect(envelope.properties['appBarTopInset'], const NativeValue.double(40));
     final body = fixture.nodes.firstWhere(
       (node) => node.id == envelope.children.first,
     );
-    expect(body.frame.size, const Size(400, 800 - 40 - 64));
+    expect(body.frame.size, const Size(400, 800 - 40 - 73));
 
     final scroll = fixture.single('UIScrollView');
     expect(
@@ -265,7 +500,7 @@ void main() {
     final body = fixture.nodes.firstWhere(
       (node) => node.id == envelope.children.first,
     );
-    expect(body.frame.height, 800 - 300 - 40 - 64);
+    expect(body.frame.height, 800 - 300 - 40 - 73);
   });
 
   test('a changed status-bar inset updates the envelope in place', () {
@@ -280,7 +515,7 @@ void main() {
     final body = fixture.nodes.firstWhere(
       (node) => node.id == updated.children.first,
     );
-    expect(body.frame.height, 800 - 24 - 64);
+    expect(body.frame.height, 800 - 24 - 73);
   });
 
   test('standard Android titles and iOS keep their existing layouts', () {

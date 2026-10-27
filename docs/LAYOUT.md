@@ -528,19 +528,27 @@ remain the owners. No host, environment or layout lifecycle change. See
 [the accepted bottom-extension record](tasks/phase_15e_bottom_body_extension_preimplementation.md)
 for independent geometry/media fixtures and complete native acceptance.
 
-## AppBar title sizes — ADR-0042 stage 1
+## AppBar title sizes — ADR-0042
 
-`standard` retains the existing layout. On Android, `medium` and `large`
-allocate fixed 112 dp and 152 dp AppBar slots respectively, from MDC 1.13's
-`m3_appbar_size_medium` and `m3_appbar_size_large` resources. The native
-CollapsingToolbarLayout fills that leaf slot statically; its name does not
-imply admitted collapsing behavior. Dart retains body layout. There is no
-CoordinatorLayout body owner, nested-scroll extension or changing viewport.
-An explicit toolbarHeight conflicts with either expanded size and is rejected.
+Android's native Expressive component supplies default intrinsic dimensions for
+standard, medium and large static AppBars through the existing ADR-0012
+measurement service/cache. Dart supplies the finite allocated width, applies
+parent constraints and positions the leaf/body. No Dart-selected default height
+or initialization placeholder is used. A parent maximum below the complete
+intrinsic height fails explicitly. A larger parent minimum remains binding.
+An explicit standard toolbarHeight is a developer request; medium/large reject
+it. Public leadingWidth remains unsupported.
+
+A direct Scaffold medium/large AppBar uses the approved native collapsing
+envelope. Android owns bar collapse and body positioning; Dart sizes the body
+using the native-measured pinned-row reservation. The native compact row is a
+design constraint of that component, not a separately chosen Dart constant.
+System insets stay outside content-only intrinsic metrics and are added once by
+the existing Scaffold/safe-area contract. Static use does not collapse.
 
 On iOS both expanded sizes select UIKit's single large-title appearance. UIKit
 owns collapse, bar geometry and scroll inset adjustment through the existing
 route content-scroll association. No observed bar height becomes a Dart constant.
 Only one vertical primary scroll owner, or a non-scrolling body, is admitted.
 Competing or nested horizontal primary scroll compositions fail explicitly.
-Android scroll collapse requires separate stage-2 approval; it is not stage 1.
+Historical stage-1 fixed slots are superseded by ADR-0042's accepted amendments.

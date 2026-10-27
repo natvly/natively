@@ -2984,7 +2984,7 @@ class NativelyAndroidHost(
                 val previous = configuredButtonProperties[id].orEmpty()
                 val resourceChanged = listOf(
                     "buttonMetricContext", "buttonResourceIdentity", "buttonDensity",
-                    "buttonLocale", "buttonBrightness", "buttonMappingVersion", "buttonFamily", "buttonStyle"
+                    "buttonLocale", "buttonIconMetricsVersion", "buttonBrightness", "buttonMappingVersion", "buttonTypographyVersion", "buttonFamily", "buttonStyle"
                 ).any { previous[it] != properties[it] }
 
                 NativelyMeasurementHost.applyConfiguredButton(
@@ -2994,9 +2994,12 @@ class NativelyAndroidHost(
                     backgroundChanged = previous["buttonBackground"] != properties["buttonBackground"],
                     overlayChanged = previous["buttonOverlay"] != properties["buttonOverlay"],
                     resourceChanged = resourceChanged,
-                    contentChanged = previous["buttonAttributedTitle"] != properties["buttonAttributedTitle"] || previous["title"] != properties["title"],
-                    iconChanged = resourceChanged || listOf("buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconSize", "buttonIconMirror", "buttonIconColor", "textColor").any { previous[it] != properties[it] },
-                    shapeChanged = listOf("buttonBorderWidth", "buttonBorderColor", "buttonShape", "buttonCornerRadius").any { previous[it] != properties[it] }
+                    contentChanged = resourceChanged || listOf(
+                        "buttonAttributedTitle", "title", "buttonFontSize", "buttonFontWeight",
+                        "buttonFontStyle", "buttonFontFamily", "buttonTextScale"
+                    ).any { previous[it] != properties[it] },
+                    iconChanged = resourceChanged || listOf("buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconSize", "buttonIconGap", "buttonIconPlacement", "buttonIconSizeScale", "buttonIconMirror", "buttonIconColor", "textColor").any { previous[it] != properties[it] },
+                    strokeChanged = listOf("buttonBorderWidth", "buttonBorderColor").any { previous[it] != properties[it] }
                 )
             }
             if (button !== template && template !is MaterialButton) {
@@ -3119,7 +3122,7 @@ class NativelyAndroidHost(
 
     private fun makeAppBarEnvelope(context: Context, id: Long): NativelyAppBarEnvelope {
         val themed = ContextThemeWrapper(context,
-            com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
+            com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
         return NativelyAppBarEnvelope(themed).apply {
             onBodyMismatch = { dartWidth, nativeWidth, dart, native ->
                 emitHostDiagnostic(id, "Natively AppBar envelope mismatch [node=$id]: Dart sized the body " +
@@ -3139,10 +3142,9 @@ class NativelyAndroidHost(
     }
 
     private fun makeAppBar(context: Context, id: Long): NativelyAppBar {
-        val themed = ContextThemeWrapper(context,
-            com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
-        val toolbar = Toolbar(themed).apply {
-            setTitleTextColor(appBarDefaults(themed).first)
+        val bar = NativelyAppBar.create(context)
+        bar.toolbar.apply {
+            setTitleTextColor(appBarDefaults(bar.context).first)
             setOnMenuItemClickListener { item ->
                 val owner = platformNodes.entries.firstOrNull { (_, node) ->
                     node is PlatformNode.NativeItem && node.parentId == id && node.item === item
@@ -3153,7 +3155,7 @@ class NativelyAndroidHost(
                 } else false
             }
         }
-        return NativelyAppBar(themed, toolbar)
+        return bar
     }
 
     /** Toolbar owns the navigation button's placement, touch target and RTL. */
@@ -3208,7 +3210,8 @@ class NativelyAndroidHost(
     }
 
     private fun barItemImage(context: Context, input: NativelyMeasurementHost.ButtonConfiguration): Drawable? =
-        if (input.iconTag == 1) NativelyTextStyleResolver.bundledGlyph(context,
+        if (input.iconMetricsVersion == 1) NativelyMeasurementHost.makeConfiguredButton(context, input).icon
+        else if (input.iconTag == 1) NativelyTextStyleResolver.bundledGlyph(context,
             input.iconSelector, input.iconCodePoint, input.iconSize, input.iconMirror, density) else null
 
     /**
@@ -3219,7 +3222,7 @@ class NativelyAndroidHost(
     /** The AppBar theme resolved against the current configuration, not a cached theme. */
     private fun liveAppBarTheme(context: Context): Context = ContextThemeWrapper(
         context.createConfigurationContext(context.resources.configuration),
-        com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
+        com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar
     )
 
     private fun appBarDefaults(context: Context): Pair<Int, Int> {
@@ -3262,18 +3265,11 @@ class NativelyAndroidHost(
     private fun applyAppBarTitle(bar: Toolbar, properties: Map<String, NativelyValue>) {
         val prefix = "appBarTitle."
         val text = (properties[prefix + "text"] as? NativelyValue.StringValue)?.value.orEmpty()
-        val title = SpannableString(text)
-        val size = (properties[prefix + "fontSize"] as? NativelyValue.DoubleValue)?.value
+        val size = (properties[prefix + "fontSize"] as? NativelyValue.DoubleValue)?.value ?: 0.0
         val family = (properties[prefix + "fontFamily"] as? NativelyValue.StringValue)?.value
-        val weight = (properties[prefix + "fontWeight"] as? NativelyValue.IntValue)?.value?.toInt() ?: 400
-        val style = (properties[prefix + "fontStyle"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0
-        val expanded = (properties["appBarTitleSize"] as? NativelyValue.IntValue)?.value in listOf(1L, 2L)
-        if (!expanded || family != null || properties.containsKey(prefix + "fontWeight") || properties.containsKey(prefix + "fontStyle")) {
-            title.setSpan(CustomTypefaceSpan(NativelyTextStyleResolver.resolveTypeface(bar.context, family, weight, style)),
-                0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-        if (size != null) title.setSpan(AbsoluteSizeSpan(ceil(size * density).toInt()),
-            0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        val weight = (properties[prefix + "fontWeight"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0
+        val style = (properties[prefix + "fontStyle"] as? NativelyValue.IntValue)?.value?.toInt() ?: 255
+        val title = NativelyAppBar.metricTitle(bar.context, text, size, family, weight, style)
         (properties[prefix + "textColor"] as? NativelyValue.ColorValue)?.let { color ->
             title.setSpan(ForegroundColorSpan(color.argb.toInt()), 0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
@@ -3350,7 +3346,9 @@ class NativelyAndroidHost(
             "hidden" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             "text" -> (viewType == null || isAnyTextType(viewType)) &&
                     (value is NativelyValue.StringValue ||
-                        value is NativelyValue.AttributedTextValue ||
+                        (value is NativelyValue.AttributedTextValue && value.value.runs.all {
+                            it.fontSize > 0 && it.fontWeight in 100..900 && it.fontWeight % 100 == 0 && it.fontStyle in 0..1
+                        }) ||
                         value is NativelyValue.NullValue)
             "title" -> (viewType == null || isButtonType(viewType)) &&
                     (value is NativelyValue.StringValue || value is NativelyValue.NullValue)

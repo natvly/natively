@@ -6,7 +6,7 @@ enum AppBarTitleSize { standard, medium, large }
 /// Explicit route intent; predecessor-dependent automatic mode is not admitted.
 enum IOSLargeTitleDisplayMode { always }
 
-/// MDC presentation size. Android remains expanded in stage 1.
+/// MDC presentation size. Static slots stay expanded; Scaffold envelopes collapse.
 enum AndroidCollapsingSize { medium, large }
 
 class AndroidAppBarStyle {
@@ -105,16 +105,10 @@ class AppBar extends NativeControl {
     return context._configuration!;
   }
 
-  double _height(NativeControlRootElement root) {
+  double? _explicitHeight() {
     _validateTitleSize();
-    // MDC 1.13 m3_appbar_size_medium/large aliases its 112/152 dp tokens.
-    // UIKit's route chrome does not consume this structural slot.
-    final height = switch (titleSize) {
-      AppBarTitleSize.standard => toolbarHeight ?? 56,
-      AppBarTitleSize.medium => 112.0,
-      AppBarTitleSize.large => 152.0,
-    };
-    if (!height.isFinite || height < 0) {
+    final height = toolbarHeight;
+    if (height != null && (!height.isFinite || height < 0)) {
       throw ArgumentError.value(height, 'toolbarHeight');
     }
     return height;
@@ -145,15 +139,47 @@ class AppBar extends NativeControl {
 
   @override
   LayoutNode createLayoutNode(NativeControlRootElement root) =>
-      SizedBoxLayoutNode(width: double.infinity, height: _height(root));
+      _StaticAppBarLayoutNode(height: _explicitHeight());
 
   @override
   void updateLayoutNode(LayoutNode node, NativeControlRootElement root) {
-    (node as SizedBoxLayoutNode).height = _height(root);
+    (node as SizedBoxLayoutNode).height = _explicitHeight();
   }
 
   @override
   NativeControlElement createElement() => _AppBarElement(this);
+}
+
+/// Dart constrains the content-only intrinsic height; native placement remains
+/// inside the leaf. No inset or scheduling policy belongs in this node.
+class _StaticAppBarLayoutNode extends SizedBoxLayoutNode {
+  _StaticAppBarLayoutNode({super.height}) : super(width: double.infinity);
+
+  MeasurementResult Function(double)? measure;
+
+  @override
+  BoxConstraints get additionalConstraints {
+    final fit = measure;
+    if (height != null) return super.additionalConstraints;
+    if (fit == null) {
+      throw StateError('AppBar native intrinsic measurement is unresolved.');
+    }
+    final bounds = constraints!;
+    if (!bounds.maxWidth.isFinite || bounds.maxWidth <= 0) {
+      throw StateError('AppBar requires a finite positive width.');
+    }
+    final natural = fit(bounds.maxWidth).size;
+    if (natural.height > bounds.maxHeight) {
+      throw StateError(
+        'Static AppBar needs ${natural.height} content points; '
+        'parent permits ${bounds.maxHeight}.',
+      );
+    }
+    return BoxConstraints.tightFor(
+      width: bounds.maxWidth,
+      height: natural.height,
+    );
+  }
 }
 
 class _AppBarElement extends NativeControlElement {
@@ -359,9 +385,98 @@ class _AppBarElement extends NativeControlElement {
         for (final entry in projected.resolved!.entries)
           'appBarTitle.${entry.key}': entry.value,
     });
+    if (!hasNativeOwnedGeometry) {
+      final node = layoutNode as _StaticAppBarLayoutNode;
+      node.measure = _measureStatic;
+      node.markNeedsLayout();
+    }
     if (previousTitleSize != _configuration?['appBarTitleSize']) {
       invalidateNativelyPrimaryScrolls(this);
     }
+  }
+
+  MeasurementResult _measureStatic(double width) => _measureIntrinsic(width);
+
+  MeasurementResult _measureIntrinsic(double width, {int? presentation}) {
+    final context = root.measurementContext;
+    final service = root.measurementService;
+    if (context == null || service == null) {
+      throw StateError('Static AppBar requires native intrinsic measurement.');
+    }
+    final bar = widget as AppBar;
+    final contents = child as _AppBarContentsElement;
+    _ConfiguredButtonElement? button(Element? element) {
+      while (element is ComponentElement) {
+        element = element.child;
+      }
+      return element as _ConfiguredButtonElement?;
+    }
+
+    final leading = button(contents.leading);
+    final actions = contents.actions
+        .map(button)
+        .cast<_ConfiguredButtonElement>()
+        .toList();
+    ConfiguredButtonMeasurementRequest metrics(
+      _ConfiguredButtonElement element,
+    ) {
+      element.ensureNativeConfigurationReady();
+      return element._configuration!.measurementWithin(const BoxConstraints());
+    }
+
+    int representation(_ConfiguredButtonElement element) =>
+        !element._hostedControl
+        ? 0
+        : element.widget is Button
+        ? 2
+        : 1;
+    final properties = _configuration!;
+    final request = StaticAppBarMeasurementRequest(
+      context: context,
+      width: width,
+      presentation: presentation ?? bar.titleSize.index,
+      title:
+          (properties['appBarTitle.text'] as NativeStringValue?)?.value ?? '',
+      direction:
+          (properties['appBarTitle.textDirection'] as NativeIntValue?)?.value ??
+          (Directionality.maybeOf(this) == TextDirection.rtl ? 0 : 1),
+      brightness:
+          (getInheritedWidgetOfExactType<Theme>() == null
+                  ? MediaQuery.maybePlatformBrightnessOf(this) ??
+                        Brightness.light
+                  : Theme.brightnessOf(this)) ==
+              Brightness.dark
+          ? 0
+          : 1,
+      textScale: MediaQuery.maybeTextScaleFactorOf(this) ?? 1,
+      fontFamily:
+          (properties['appBarTitle.fontFamily'] as NativeStringValue?)?.value ??
+          '',
+      fontSize:
+          (properties['appBarTitle.fontSize'] as NativeDoubleValue?)?.value ??
+          0,
+      fontWeight:
+          (properties['appBarTitle.fontWeight'] as NativeIntValue?)?.value ?? 0,
+      fontStyle:
+          (properties['appBarTitle.fontStyle'] as NativeIntValue?)?.value ??
+          255,
+      automaticLeading:
+          (properties['appBarImpliedUp'] as NativeBoolValue?)?.value ?? false,
+      leading: leading == null ? null : metrics(leading),
+      leadingPresentation: leading == null ? 1 : representation(leading),
+      actions: actions.map(metrics).toList(),
+      actionPresentations: actions.map(representation).toList(),
+    );
+    request.validate();
+    final result = service.measureAppBar(request);
+    request.validateResult(result);
+    return result;
+  }
+
+  @override
+  void updateMeasurementContext(ConfiguredButtonMeasurementContext? context) {
+    if (!hasNativeOwnedGeometry) layoutNode.markNeedsLayout();
+    markNeedsBuild();
   }
 
   @override
@@ -464,14 +579,19 @@ class _AppBarTitleTextElement extends Element {
     final title = widget as Text;
     final properties = title.computeProperties(this);
     final style = title.style;
-    if ((bar.hasNativeOwnedGeometry ||
-            (bar.widget as AppBar).titleSize != AppBarTitleSize.standard) &&
-        style?.fontSize == null &&
+    if (bar.root.measurementContext?.platform == 2) {
+      // An explicit field overrides only that native title metric. Ordinary
+      // Text defaults must not fill in the remaining Expressive typography.
+      if (style?.fontSize == null) properties.remove('fontSize');
+      if (style?.fontWeight == null) properties.remove('fontWeight');
+      if (style?.fontStyle == null) properties.remove('fontStyle');
+      if (style?.fontFamily == null) properties.remove('fontFamily');
+    } else if (style?.fontSize == null &&
         style?.fontWeight == null &&
         style?.fontStyle == null &&
         style?.fontFamily == null) {
-      // A native navigation title uses UIKit typography unless the application
-      // requests a font. Ordinary Text defaults are not title overrides.
+      // Native toolbar/navigation typography is the default. Ordinary Text
+      // defaults are not an explicit title-font request.
       properties.remove('fontSize');
       properties.remove('fontWeight');
       properties.remove('fontStyle');
@@ -502,4 +622,25 @@ class _AppBarTitleTextElement extends Element {
     resolveAndPublish();
     bar.markNeedsBuild();
   }
+}
+
+/// Package-internal Scaffold bridge to the existing AppBar measurement owner.
+/// The native pinned row supplies intrinsic information; Scaffold owns the slot.
+double measureCollapsedAppBarHeight(Element subtree, double width) {
+  final height = _findCollapsedAppBarHeight(subtree, width);
+  if (height == null) {
+    throw StateError('Collapsing Scaffold has no AppBar measurement owner.');
+  }
+  return height;
+}
+
+double? _findCollapsedAppBarHeight(Element subtree, double width) {
+  if (subtree is _AppBarElement) {
+    return subtree._measureIntrinsic(width, presentation: 3).size.height;
+  }
+  double? height;
+  subtree.visitChildren((child) {
+    height ??= _findCollapsedAppBarHeight(child, width);
+  });
+  return height;
 }

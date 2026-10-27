@@ -1,0 +1,52 @@
+# Excerpt: final test summaries and independent-observation lines only; full local build logs are not retained.
+
+widgets-final3.log
+00:01 +308: test/icon_button_app_bar_test.dart: failed AppBar reports once, withholds unrelated input and recovers
+00:04 +1025: All tests passed!
+
+widgets-focused-final.log
+00:00 +91: test/icon_button_app_bar_test.dart: failed AppBar reports once, withholds unrelated input and recovers
+00:00 +92: test/icon_button_app_bar_test.dart: failed AppBar recovers through measurement context
+00:00 +93: test/icon_button_app_bar_test.dart: failed AppBar recovers through subtree removal
+00:00 +94: test/icon_button_app_bar_test.dart: failed AppBar recovers through widget update
+00:00 +169: All tests passed!
+
+layout-full.log
+00:00 +93: test/static_app_bar_cache_test.dart: a failed batch cannot populate a partial cache
+00:00 +108: test/layout_node_test.dart: failed clean node with new constraints retries identical constraints
+00:00 +141: test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries LayoutOwner restores failed layout work for deterministic retry
+00:00 +297: All tests passed!
+
+ffi-full.log
+00:00 +114: All tests passed!
+
+natively-final2.log
+00:00 +66: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failed bootstrap releases injected clipboard platform service
+00:00 +84: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failed native reset retains old tree until retry before new app
+00:00 +91: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failed application mount never notifies native node readiness
+00:08 +111: All tests passed!
+
+native-title-final.log
+BUILD SUCCESSFUL in 29s
+
+static-final-typography.log
+BUILD SUCCESSFUL in 15s
+
+collapse-live-final.log
+Pixel_9_Pro_Fold(AVD) - 17 Tests 0/5 completed. (0 skipped) (0 failed)
+Pixel_9_Pro_Fold(AVD) - 17 Tests 1/5 completed. (0 skipped) (0 failed)
+Pixel_9_Pro_Fold(AVD) - 17 Tests 2/5 completed. (0 skipped) (0 failed)
+Pixel_9_Pro_Fold(AVD) - 17 Tests 4/5 completed. (0 skipped) (0 failed)
+BUILD SUCCESSFUL in 5m 18s
+
+partial-title-red.log
+1 test completed, 1 failed
+FAILURE: Build failed with an exception.
+Execution failed for task ':app:testDebugUnitTest'.
+BUILD FAILED in 8s
+
+partial-title-green.log
+BUILD SUCCESSFUL in 12s
+
+tool-final.log (after final documentation updates)
+00:01 +34: All tests passed!

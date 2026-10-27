@@ -896,13 +896,19 @@ class _ConfiguredButtonElement extends NativeControlElement
               },
               for (final entry in next.properties.entries)
                 if (!_hostedControl &&
-                    const {
+                    {
                       'buttonIconTag',
                       'buttonIconSelector',
                       'buttonIconSymbol',
                       'buttonIconCodePoint',
                       'buttonIconFontWeight',
                       'buttonIconSize',
+                      if (context.platform == 2) ...{
+                        'buttonIconMetricsVersion',
+                        'buttonIconSizeScale',
+                        'buttonIconGap',
+                        'buttonBrightness',
+                      },
                       'buttonIconMirror',
                       'buttonIconColor',
                       'textColor',
@@ -1013,6 +1019,62 @@ class _ButtonConfiguration {
   final BoxConstraints styleConstraints;
   final Size? fixedSize;
 
+  BoxConstraints constraintsWithin(BoxConstraints parent) {
+    var c = styleConstraints.enforce(parent);
+    final fixed = fixedSize;
+    if (fixed != null) {
+      final constrained = c.constrain(fixed);
+      c = c.tighten(
+        width: constrained.width.isFinite ? constrained.width : null,
+        height: constrained.height.isFinite ? constrained.height : null,
+      );
+    }
+    return c;
+  }
+
+  ConfiguredButtonMeasurementRequest measurementWithin(BoxConstraints parent) {
+    final c = constraintsWithin(parent);
+    final base = request;
+    return ConfiguredButtonMeasurementRequest(
+      context: base.context,
+      typographyVersion: base.typographyVersion,
+      iconMetricsVersion: base.iconMetricsVersion,
+      iconSizeScale: base.iconSizeScale,
+      family: base.family,
+      style: base.style,
+      title: base.title,
+      titleMode: base.titleMode,
+      spans: base.spans,
+      iconTag: base.iconTag,
+      iconSelector: base.iconSelector,
+      iconSymbol: base.iconSymbol,
+      iconCodePoint: base.iconCodePoint,
+      iconFontWeight: base.iconFontWeight,
+      iconSize: base.iconSize,
+      iosControlSize: base.iosControlSize,
+      iosAppearance: base.iosAppearance,
+      iosCornerStyle: base.iosCornerStyle,
+      iconGap: base.iconGap,
+      iconPlacement: base.iconPlacement,
+      iconMirror: base.iconMirror,
+      fontSize: base.fontSize,
+      fontWeight: base.fontWeight,
+      fontStyle: base.fontStyle,
+      fontFamily: base.fontFamily,
+      textScaleFactor: base.textScaleFactor,
+      direction: base.direction,
+      alignment: base.alignment,
+      linePolicy: base.linePolicy,
+      brightness: base.brightness,
+      paddingMode: base.paddingMode,
+      padding: base.padding,
+      minWidth: c.minWidth,
+      maxWidth: c.maxWidth,
+      minHeight: c.minHeight,
+      maxHeight: c.maxHeight,
+    );
+  }
+
   static _ButtonConfiguration resolve(
     _ButtonInputs button,
     _ProjectedTextElement? source,
@@ -1103,6 +1165,15 @@ class _ButtonConfiguration {
         : iconButton == null
         ? TextButtonTheme.of(element).style
         : IconButtonTheme.of(element).style;
+    if (context.platform == 2 &&
+        (localStyle?.shape != null || themeStyle?.shape != null)) {
+      throw UnsupportedError(
+        'ButtonStyle.shape is not supported on Android, including '
+        'TextButtonTheme/IconButtonTheme and styleFrom(shape:). '
+        'Use the native button variant/style for its Expressive shape; '
+        'use ButtonStyle.side for a border without replacing that shape.',
+      );
+    }
     final stateSet = Set<WidgetState>.unmodifiable(
       {
         ...element.states.value,
@@ -1151,6 +1222,12 @@ class _ButtonConfiguration {
     }
     final title = flattened?.plainText ?? text?.data ?? '';
     final metrics = effectiveStyle.metricsIdentity;
+    final nativeTypography = context.platform == 2;
+    if (nativeTypography && context.nativeButtonTypographyVersion != 1) {
+      throw UnsupportedError(
+        'Android native-default button typography requires native button typography capability 1; rebuild/update the host.',
+      );
+    }
     final iconSource = element._iconSource;
     final icon = iconSource?.widget as Icon?;
     final specifiedIconSize =
@@ -1176,7 +1253,20 @@ class _ButtonConfiguration {
         'Native button icon sizing requires iOS measurement ABI v7.',
       );
     }
-    final iconSize = nativeIconSize
+    final nativeIconMetrics = context.platform == 2 && icon != null;
+    if (nativeIconMetrics && context.nativeButtonIconMetricsVersion != 1) {
+      throw UnsupportedError(
+        'Android button icons require native icon metrics capability 1. Rebuild/update the native host.',
+      );
+    }
+    final absentIconSize =
+        nativeIconMetrics && icon.size == null && specifiedIconSize == null;
+    final iconSizeScale = absentIconSize && icon.applyTextScaling == true
+        ? MediaQuery.maybeTextScaleFactorOf(iconSource!) ?? 1.0
+        : 1.0;
+    final iconSize = absentIconSize
+        ? null
+        : nativeIconSize
         ? 0.0
         : icon?.resolvedSize(
                 iconSource,
@@ -1197,7 +1287,9 @@ class _ButtonConfiguration {
         resolve(localStyle?.iconColor, themeStyle?.iconColor) ??
         foreground;
     final gapScale = (scale * metrics.fontSize / 14).clamp(1.0, 2.0) - 1;
-    final iconGap = icon == null || iconButton != null
+    final iconGap = nativeIconMetrics
+        ? null
+        : icon == null || iconButton != null
         ? 0.0
         : 8.0 - 4.0 * gapScale;
     final outline = resolve(localStyle?.shape, themeStyle?.shape);
@@ -1286,11 +1378,14 @@ class _ButtonConfiguration {
     final symbol = resource?.symbol;
     final request = ConfiguredButtonMeasurementRequest(
       context: context,
+      typographyVersion: nativeTypography ? 1 : 0,
+      iconMetricsVersion: nativeIconMetrics ? 1 : 0,
+      iconSizeScale: iconSizeScale,
       family: iconButton == null ? 1 : 2,
       style: iconButton?._profile ?? 1,
       title: title,
       titleMode: flattened == null ? 0 : 1,
-      spans: flattened?.toMetricRuns(scale) ?? const [],
+      spans: flattened?.toMetricRuns(scale, nativeTypography) ?? const [],
       iconTag: icon == null
           ? 0
           : symbol != null
@@ -1318,9 +1413,15 @@ class _ButtonConfiguration {
             direction == 0 ? TextDirection.rtl : TextDirection.ltr,
           ) ??
           EdgeInsets.zero,
-      fontSize: metrics.fontSize,
-      fontWeight: metrics.fontWeight,
-      fontStyle: metrics.fontStyle,
+      fontSize: nativeTypography
+          ? effectiveStyle.fontSize ?? 0
+          : metrics.fontSize,
+      fontWeight: nativeTypography
+          ? effectiveStyle.fontWeight
+          : metrics.fontWeight,
+      fontStyle: nativeTypography
+          ? effectiveStyle.fontStyle
+          : metrics.fontStyle,
       fontFamily: metrics.fontFamily,
       textScaleFactor: scale,
       direction: direction,
@@ -1339,7 +1440,7 @@ class _ButtonConfiguration {
         'title': NativeValue.string(request.title),
         if (flattened != null)
           'buttonAttributedTitle': NativeValue.attributedText(
-            flattened.toNativeAttributedText(scale),
+            flattened.toNativeAttributedText(scale, nativeTypography),
           ),
         if (barAppearance ||
             iosStyle?._requiresNativeStyle == true ||
@@ -1372,6 +1473,10 @@ class _ButtonConfiguration {
               'buttonIOS$group$state': NativeValue.color(color.value),
         if (iosControlSize != 0)
           'buttonIOSControlSize': NativeValue.int(iosControlSize),
+        if (nativeIconMetrics) ...{
+          'buttonIconMetricsVersion': const NativeValue.int(1),
+          'buttonIconSizeScale': NativeValue.double(iconSizeScale),
+        },
         if (icon != null) ...{
           'buttonIconTag': NativeValue.int(request.iconTag),
           'buttonIconSelector': NativeValue.string(request.iconSelector),
@@ -1379,8 +1484,8 @@ class _ButtonConfiguration {
             'buttonIconSymbol': NativeValue.string(request.iconSymbol),
           'buttonIconCodePoint': NativeValue.int(request.iconCodePoint),
           'buttonIconFontWeight': NativeValue.int(request.iconFontWeight),
-          'buttonIconSize': NativeValue.double(request.iconSize),
-          'buttonIconGap': NativeValue.double(request.iconGap),
+          'buttonIconSize': NativeValue.double(request.iconSize ?? -1),
+          'buttonIconGap': NativeValue.double(request.iconGap ?? -1),
           'buttonIconPlacement': NativeValue.int(request.iconPlacement),
           'buttonIconMirror': NativeValue.bool(request.iconMirror),
           if (iconColor != null)
@@ -1438,10 +1543,12 @@ class _ButtonConfiguration {
         'buttonResourceIdentity': NativeValue.string(context.resourceIdentity),
         'buttonLocale': NativeValue.string(context.locale),
         'buttonDensity': NativeValue.double(context.density),
+        if (nativeTypography)
+          'buttonTypographyVersion': const NativeValue.int(1),
         'buttonFontSize': NativeValue.double(request.fontSize),
         'buttonTextScale': NativeValue.double(request.textScaleFactor),
-        'buttonFontWeight': NativeValue.int(request.fontWeight.value),
-        'buttonFontStyle': NativeValue.int(request.fontStyle.index),
+        'buttonFontWeight': NativeValue.int(request.fontWeight?.value ?? 0),
+        'buttonFontStyle': NativeValue.int(request.fontStyle?.index ?? 255),
         if (request.fontFamily != null)
           'buttonFontFamily': NativeValue.string(request.fontFamily!),
         'textDirection': NativeValue.int(direction),
@@ -1536,50 +1643,8 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
     if (configuration == null || service == null) {
       throw StateError('Configured button layout is unresolved.');
     }
-    var c = configuration.styleConstraints.enforce(constraints!);
-    final fixed = configuration.fixedSize;
-    if (fixed != null) {
-      final constrained = c.constrain(fixed);
-      c = c.tighten(
-        width: constrained.width.isFinite ? constrained.width : null,
-        height: constrained.height.isFinite ? constrained.height : null,
-      );
-    }
-    final base = configuration.request;
-    final request = ConfiguredButtonMeasurementRequest(
-      context: base.context,
-      family: base.family,
-      style: base.style,
-      title: base.title,
-      titleMode: base.titleMode,
-      spans: base.spans,
-      iconTag: base.iconTag,
-      iconSelector: base.iconSelector,
-      iconSymbol: base.iconSymbol,
-      iconCodePoint: base.iconCodePoint,
-      iconFontWeight: base.iconFontWeight,
-      iconSize: base.iconSize,
-      iosControlSize: base.iosControlSize,
-      iosAppearance: base.iosAppearance,
-      iosCornerStyle: base.iosCornerStyle,
-      iconGap: base.iconGap,
-      iconPlacement: base.iconPlacement,
-      iconMirror: base.iconMirror,
-      fontSize: base.fontSize,
-      fontWeight: base.fontWeight,
-      fontStyle: base.fontStyle,
-      fontFamily: base.fontFamily,
-      textScaleFactor: base.textScaleFactor,
-      direction: base.direction,
-      alignment: base.alignment,
-      brightness: base.brightness,
-      paddingMode: base.paddingMode,
-      padding: base.padding,
-      minWidth: c.minWidth,
-      maxWidth: c.maxWidth,
-      minHeight: c.minHeight,
-      maxHeight: c.maxHeight,
-    );
+    final c = configuration.constraintsWithin(constraints!);
+    final request = configuration.measurementWithin(constraints!);
     request.validate();
     final measured = service.measureButton(request).size;
     if (!measured.width.isFinite ||

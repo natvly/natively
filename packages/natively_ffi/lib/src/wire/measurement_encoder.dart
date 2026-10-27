@@ -16,6 +16,9 @@ class NativeConfiguredButtonRequest {
     this.family = 1,
     this.style = 1,
     this.fontFamily = '',
+    this.typographyVersion = 0,
+    this.iconMetricsVersion = 0,
+    this.iconSizeScale = 1,
     this.fontSize = 14,
     this.fontWeight = 400,
     this.fontStyle = 0,
@@ -54,6 +57,9 @@ class NativeConfiguredButtonRequest {
   final int family;
   final int style;
   final String fontFamily;
+  final int typographyVersion;
+  final int iconMetricsVersion;
+  final double iconSizeScale;
   final double fontSize;
   final int fontWeight;
   final int fontStyle;
@@ -83,15 +89,47 @@ class NativeConfiguredButtonRequest {
   final String iconSymbol;
   final int iconCodePoint;
   final int iconFontWeight;
-  final double iconSize;
+  final double? iconSize;
 
   /// 0 omitted; 1 mini, 2 small, 3 medium, 4 large. iOS IconButton only.
   final int iosControlSize;
   final int iosAppearance;
   final int iosCornerStyle;
-  final double iconGap;
+  final double? iconGap;
   final int iconPlacement;
   final bool iconMirror;
+}
+
+/// Independent v12 AppBar record; nested buttons retain their v5 contract.
+class NativeStaticAppBarRequest {
+  const NativeStaticAppBarRequest({
+    required this.context,
+    required this.width,
+    required this.presentation,
+    required this.title,
+    this.direction = 1,
+    this.brightness = 1,
+    this.textScale = 1,
+    this.fontFamily = '',
+    this.fontSize = 0,
+    this.fontWeight = 0,
+    this.fontStyle = 255,
+    this.automaticLeading = false,
+    this.leading,
+    this.leadingPresentation = 1,
+    this.actionPresentations = const [],
+    this.actions = const [],
+  });
+
+  final NativeConfiguredButtonContext context;
+  final double width, textScale, fontSize;
+  final int presentation, direction, brightness, fontWeight, fontStyle;
+  final String title, fontFamily;
+  final bool automaticLeading;
+  final NativeConfiguredButtonRequest? leading;
+  final List<NativeConfiguredButtonRequest> actions;
+  final int leadingPresentation;
+  final List<int> actionPresentations;
 }
 
 /// Measurement-affecting style metrics for a single span within a [NativeMeasurementRequest].
@@ -291,19 +329,201 @@ class NativelyMeasurementEncoder {
     return bytes;
   }
 
+  Uint8List encodeAppBars(List<NativeStaticAppBarRequest> requests) {
+    if (requests.isEmpty || requests.length > 4096) {
+      throw ArgumentError('AppBar batch count must be 1...4096.');
+    }
+    final version =
+        requests.any(
+          (r) =>
+              r.leading?.iconMetricsVersion == 1 ||
+              r.actions.any((b) => b.iconMetricsVersion == 1),
+        )
+        ? 14
+        : requests.any(
+            (r) =>
+                r.leading?.typographyVersion == 1 ||
+                r.actions.any((b) => b.typographyVersion == 1),
+          )
+        ? 13
+        : 12;
+    final records = BytesBuilder(copy: false);
+    for (final request in requests) {
+      final context = request.context;
+      context.validate();
+      if (context.platform != 2 ||
+          context.mappingVersion != 3 ||
+          context.staticAppBarMeasurementVersion < 1 ||
+          context.staticAppBarMeasurementVersion > 2 ||
+          ((request.presentation == 0 || request.presentation == 3) &&
+              context.staticAppBarMeasurementVersion < 2) ||
+          !request.width.isFinite ||
+          request.width <= 0 ||
+          request.width * context.density > 0x3fffffff ||
+          ![0, 1, 2, 3].contains(request.presentation) ||
+          ![0, 1].contains(request.direction) ||
+          ![0, 1].contains(request.brightness) ||
+          !request.textScale.isFinite ||
+          request.textScale <= 0 ||
+          !request.fontSize.isFinite ||
+          request.fontSize < 0 ||
+          request.fontSize > 4096 ||
+          request.textScale *
+                  context.density *
+                  (request.fontSize == 0 ? 4096 : request.fontSize) >
+              0x3fffffff ||
+          (request.fontWeight != 0 &&
+              (request.fontWeight < 100 ||
+                  request.fontWeight > 900 ||
+                  request.fontWeight % 100 != 0)) ||
+          ![0, 1, 255].contains(request.fontStyle) ||
+          (request.automaticLeading && request.leading != null) ||
+          request.actions.length > 4096 ||
+          ![0, 1, 2].contains(request.leadingPresentation) ||
+          request.actionPresentations.length != request.actions.length ||
+          request.actionPresentations.any((v) => ![0, 1, 2].contains(v))) {
+        throw ArgumentError('Invalid static AppBar measurement request.');
+      }
+      final body = BytesBuilder(copy: false);
+      void number(int length, void Function(ByteData) write) {
+        final data = ByteData(length);
+        write(data);
+        body.add(data.buffer.asUint8List());
+      }
+
+      void u16(int v) => number(2, (d) => d.setUint16(0, v, Endian.little));
+      void u32(int v) => number(4, (d) => d.setUint32(0, v, Endian.little));
+      void f64(double v) => number(8, (d) => d.setFloat64(0, v, Endian.little));
+      List<int> string(String value) {
+        final bytes = utf8.encode(value);
+        if (bytes.length > 65535) {
+          throw ArgumentError('AppBar UTF-8 field exceeds 65535 bytes.');
+        }
+        return bytes;
+      }
+
+      Uint8List nested(NativeConfiguredButtonRequest button) {
+        final c = button.context;
+        if (c.platform != context.platform ||
+            c.mappingVersion != 3 ||
+            c.nativeButtonTypographyVersion !=
+                context.nativeButtonTypographyVersion ||
+            c.nativeButtonIconMetricsVersion !=
+                context.nativeButtonIconMetricsVersion ||
+            c.metricContextSerial != context.metricContextSerial ||
+            c.density != context.density ||
+            c.locale != context.locale ||
+            c.resourceIdentity != context.resourceIdentity ||
+            button.iosControlSize != 0 ||
+            button.iosAppearance != 0 ||
+            button.iosCornerStyle != 0) {
+          throw ArgumentError('Nested AppBar button context differs.');
+        }
+        return encodeButtons([
+          button,
+        ], version: version >= 13 ? version : 5).sublist(16);
+      }
+
+      u16(3);
+      u16(0);
+      number(
+        8,
+        (d) => d.setUint64(0, context.metricContextSerial, Endian.little),
+      );
+      f64(context.density);
+      final resource = string(context.resourceIdentity),
+          locale = string(context.locale);
+      u16(resource.length);
+      u16(locale.length);
+      body.add(resource);
+      body.add(locale);
+      f64(request.width);
+      body.add([
+        request.presentation,
+        request.direction,
+        request.brightness,
+        request.leading != null
+            ? 2 + request.leadingPresentation
+            : request.automaticLeading
+            ? 1
+            : 0,
+      ]);
+      f64(request.textScale);
+      final title = string(request.title), family = string(request.fontFamily);
+      u16(title.length);
+      u16(family.length);
+      body.add(title);
+      body.add(family);
+      f64(request.fontSize);
+      u16(request.fontWeight);
+      body.add([request.fontStyle, 0]);
+      final leading = request.leading == null ? null : nested(request.leading!);
+      u32(leading?.length ?? 0);
+      if (leading != null) body.add(leading);
+      u32(request.actions.length);
+      for (var i = 0; i < request.actions.length; i++) {
+        body.add([request.actionPresentations[i], 0, 0, 0]);
+        body.add(nested(request.actions[i]));
+      }
+      final length = body.length + 4;
+      if (length > 1024 * 1024) {
+        throw ArgumentError('AppBar record exceeds 1 MiB.');
+      }
+      final prefix = ByteData(4)..setUint32(0, length, Endian.little);
+      records.add(prefix.buffer.asUint8List());
+      records.add(body.takeBytes());
+    }
+    if (records.length + 16 > 16 * 1024 * 1024) {
+      throw ArgumentError('AppBar batch exceeds 16 MiB.');
+    }
+    final header = ByteData(16)
+      ..setUint32(0, NativelyMeasurementProtocol.requestMagic, Endian.little)
+      ..setUint32(4, version, Endian.little)
+      ..setUint32(8, requests.length, Endian.little)
+      ..setUint32(12, records.length, Endian.little);
+    return (BytesBuilder(copy: false)
+          ..add(header.buffer.asUint8List())
+          ..add(records.takeBytes()))
+        .takeBytes();
+  }
+
   Uint8List encodeButtons(
     List<NativeConfiguredButtonRequest> requests, {
     int? version,
   }) {
     final wireVersion =
         version ??
-        (requests.isEmpty ? 3 : requests.first.context.mappingVersion + 2);
+        (requests.any((r) => r.iconMetricsVersion == 1)
+            ? 14
+            : requests.any((r) => r.typographyVersion == 1)
+            ? 13
+            : requests.isEmpty
+            ? 3
+            : requests.first.context.mappingVersion + 2);
     final fixedLength = wireVersion >= 4 ? 136 : 100;
     final extensions = <Uint8List>[];
     final strings = <List<List<int>>>[];
     var payload = 0;
     for (final request in requests) {
       request.context.validate();
+      final optional = wireVersion >= 13;
+      if (wireVersion == 14 &&
+              request.context.nativeButtonIconMetricsVersion != 1 ||
+          request.iconMetricsVersion != 0 &&
+              (request.iconMetricsVersion != 1 || wireVersion != 14)) {
+        throw ArgumentError('Native icon metrics capability/version mismatch.');
+      }
+      if (optional &&
+              (request.context.platform != 2 ||
+                  request.context.nativeButtonTypographyVersion != 1) ||
+          (!optional && request.typographyVersion != 0) ||
+          optional &&
+              request.typographyVersion != 0 &&
+              request.typographyVersion != 1) {
+        throw ArgumentError(
+          "Native button typography capability/version mismatch.",
+        );
+      }
       bool bounds(double min, double max) =>
           min.isFinite &&
           min >= 0 &&
@@ -322,7 +542,7 @@ class NativelyMeasurementEncoder {
               (request.context.platform != 1 ||
                   !(request.family == 2 && wireVersion >= 8 ||
                       request.family == 1 && wireVersion >= 11)) ||
-          request.context.mappingVersion != wireVersion - 2 ||
+          request.context.mappingVersion != (optional ? 3 : wireVersion - 2) ||
           (request.paddingMode != 0 && request.paddingMode != 1) ||
           (wireVersion == 3 && request.paddingMode != 0) ||
           ![
@@ -340,11 +560,12 @@ class NativelyMeasurementEncoder {
                   request.style <= 4 &&
                   request.title.isEmpty)) ||
           request.linePolicy != 0 ||
-          request.fontWeight < 100 ||
+          (request.fontWeight < 100 &&
+              !(optional && request.fontWeight == 0)) ||
           request.fontWeight > 900 ||
           request.fontWeight % 100 != 0 ||
           request.fontStyle < 0 ||
-          request.fontStyle > 1 ||
+          (request.fontStyle > 1 && !(optional && request.fontStyle == 255)) ||
           request.direction < 0 ||
           request.direction > 1 ||
           request.alignment < 0 ||
@@ -354,10 +575,17 @@ class NativelyMeasurementEncoder {
           request.title.contains('\n') ||
           request.title.contains('\r') ||
           !request.fontSize.isFinite ||
-          request.fontSize <= 0 ||
+          (optional
+              ? request.fontSize < 0 || request.fontSize > 4096
+              : request.fontSize <= 0) ||
           !request.textScale.isFinite ||
           request.textScale <= 0 ||
           !(request.fontSize * request.textScale).isFinite ||
+          optional &&
+              (request.fontSize == 0 ? 4096 : request.fontSize) *
+                      request.textScale *
+                      request.context.density >
+                  0x3fffffff ||
           !bounds(request.minWidth, request.maxWidth) ||
           !bounds(request.minHeight, request.maxHeight)) {
         throw ArgumentError('Invalid configured-button fitting input.');
@@ -387,7 +615,12 @@ class NativelyMeasurementEncoder {
           extension.length +
           fixedLength +
           encoded.fold<int>(0, (sum, bytes) => sum + bytes.length);
-      if (payload > (wireVersion >= 5 ? 16 * 1024 * 1024 : 0xffffffff)) {
+      if (payload >
+          (wireVersion >= 13
+              ? 16 * 1024 * 1024 - 16
+              : wireVersion >= 5
+              ? 16 * 1024 * 1024
+              : 0xffffffff)) {
         throw ArgumentError('Button batch payload exceeds u32.');
       }
     }
@@ -465,6 +698,14 @@ class NativelyMeasurementEncoder {
   }
 
   Uint8List _buttonContent(NativeConfiguredButtonRequest request, int version) {
+    final optional = version >= 13;
+    final contentVersion = optional ? 5 : version;
+    if ((request.iconSize == null || request.iconGap == null) &&
+        (request.iconMetricsVersion != 1 || request.iconTag == 0)) {
+      throw ArgumentError(
+        "Absent icon metrics require capability 1 and icon content.",
+      );
+    }
     final hasContent =
         request.titleMode != 0 ||
         request.spans.isNotEmpty ||
@@ -494,17 +735,26 @@ class NativelyMeasurementEncoder {
         request.iconTag == 4 &&
             (request.context.platform != 1 || request.iconSize != 0) ||
         request.iconTag >
-            (version >= 7
+            (contentVersion >= 7
                 ? 4
-                : version >= 6
+                : contentVersion >= 6
                 ? 3
                 : 2) ||
         request.iconPlacement < 0 ||
         request.iconPlacement > 1 ||
-        !request.iconSize.isFinite ||
-        request.iconSize < 0 ||
-        !request.iconGap.isFinite ||
-        request.iconGap < 0 ||
+        (request.iconSize == null
+            ? version != 14
+            : !request.iconSize!.isFinite ||
+                  request.iconSize! < 0 ||
+                  request.iconSize! > 4096) ||
+        (request.iconGap == null
+            ? version != 14
+            : !request.iconGap!.isFinite ||
+                  request.iconGap! < 0 ||
+                  request.iconGap! > 4096) ||
+        !request.iconSizeScale.isFinite ||
+        request.iconSizeScale <= 0 ||
+        request.iconSize != null && request.iconSizeScale != 1 ||
         selector.length > 65535 ||
         request.spans.length > 65535) {
       throw ArgumentError('Invalid native title/icon descriptor.');
@@ -571,12 +821,14 @@ class NativelyMeasurementEncoder {
           run.end > request.title.length ||
           splitsSurrogate(run.end) ||
           !run.fontSize.isFinite ||
-          run.fontSize <= 0 ||
-          run.fontWeight < 100 ||
+          (optional
+              ? run.fontSize < 0 || run.fontSize > 4096
+              : run.fontSize <= 0) ||
+          (run.fontWeight < 100 && !(optional && run.fontWeight == 0)) ||
           run.fontWeight > 900 ||
           run.fontWeight % 100 != 0 ||
           run.fontStyle < 0 ||
-          run.fontStyle > 1 ||
+          (run.fontStyle > 1 && !(optional && run.fontStyle == 255)) ||
           family.length > 65535) {
         throw ArgumentError('Invalid native title metric runs.');
       }
@@ -596,29 +848,41 @@ class NativelyMeasurementEncoder {
       throw ArgumentError('Native title runs do not match the title mode.');
     }
     final metricBytes = runs.takeBytes();
-    final data = ByteData(40 + selector.length + metricBytes.length)
-      ..setUint8(0, request.titleMode)
-      ..setUint8(1, request.iconTag)
-      ..setUint8(2, request.iconPlacement)
-      ..setUint8(3, request.iconMirror ? 1 : 0)
-      ..setUint16(4, request.spans.length, Endian.little)
-      ..setUint32(8, request.iconCodePoint, Endian.little)
-      ..setFloat64(12, request.iconSize, Endian.little)
-      ..setFloat64(20, request.iconGap, Endian.little)
-      ..setUint32(28, selector.length, Endian.little)
-      ..setUint16(32, request.iconFontWeight, Endian.little)
-      ..setUint32(36, metricBytes.length, Endian.little);
+    final data =
+        ByteData(
+            40 + selector.length + metricBytes.length + (version == 14 ? 8 : 0),
+          )
+          ..setUint8(0, request.titleMode)
+          ..setUint8(1, request.iconTag)
+          ..setUint8(2, request.iconPlacement)
+          ..setUint8(3, request.iconMirror ? 1 : 0)
+          ..setUint16(4, request.spans.length, Endian.little)
+          ..setUint32(8, request.iconCodePoint, Endian.little)
+          ..setFloat64(12, request.iconSize ?? -1, Endian.little)
+          ..setFloat64(20, request.iconGap ?? -1, Endian.little)
+          ..setUint32(28, selector.length, Endian.little)
+          ..setUint16(32, request.iconFontWeight, Endian.little)
+          ..setUint32(36, metricBytes.length, Endian.little);
     final bytes = data.buffer.asUint8List();
     bytes.setRange(40, 40 + selector.length, selector);
-    bytes.setRange(40 + selector.length, bytes.length, metricBytes);
+    bytes.setRange(
+      40 + selector.length,
+      40 + selector.length + metricBytes.length,
+      metricBytes,
+    );
+    if (version == 14) {
+      data.setFloat64(bytes.length - 8, request.iconSizeScale, Endian.little);
+    }
     return bytes;
   }
 
   ByteData _buttonHeader(int count, int payload, int version) {
-    if (version < 3 || version > 11) {
+    if (version < 3 || version > 11 && version != 13 && version != 14) {
       throw ArgumentError("Unsupported button measurement version.");
     }
-    if (count < 0 || count > 0xffffffff) {
+    if (count < (version >= 13 ? 1 : 0) ||
+        count > (version >= 13 ? 4096 : 0xffffffff) ||
+        version >= 13 && payload + 16 > 16 * 1024 * 1024) {
       throw ArgumentError('Button count exceeds u32.');
     }
     return ByteData(16 + payload)

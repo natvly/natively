@@ -1,0 +1,91 @@
+Excerpt: retained only named regression failures, final test summary, codec observations and acceptance assertions; full build logs remain local.
+
+BEFORE — original subtitle theme path:
+[before.log]
+StaticAppBarMeasurementTest > retainedSubtitleUsesCurrentNativeThemeAndPreservesExplicitSpans FAILED
+    java.lang.AssertionError at StaticAppBarMeasurementTest.kt:76
+1 test completed, 1 failed
+FAILURE: Build failed with an exception.
+[before-spans.log]
+StaticAppBarMeasurementTest > expandedSubtitleReplacesAndClearsStylingWithoutChangingTextOrIdentity FAILED
+    java.lang.AssertionError at StaticAppBarMeasurementTest.kt:135
+1 test completed, 1 failed
+FAILURE: Build failed with an exception.
+[before-e2e.log]
+INSTRUMENTATION_STATUS: test=compactSubtitleRetainsCurrentThemeThroughDart
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: compact-reference-1 current native subtitle color
+java.lang.AssertionError: compact-reference-1 current native subtitle color
+INSTRUMENTATION_STATUS: test=compactSubtitleRetainsCurrentThemeThroughDart
+java.lang.AssertionError: compact-reference-1 current native subtitle color
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+FINAL — both corrections present:
+StaticAppBarMeasurementTest: tests=13, failures=0, errors=0, skipped=0, time=10.742 s
+INSTRUMENTATION_STATUS: class=com.natively.android.SubtitleThemeAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.SubtitleThemeAcceptanceTest:
+INSTRUMENTATION_STATUS: test=mountedSubtitleThemeAndUpdatesThroughDartV15
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.SubtitleThemeAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=mountedSubtitleThemeAndUpdatesThroughDartV15
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.natively.android.SubtitleThemeAcceptanceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=compactSubtitleRetainsCurrentThemeThroughDart
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.SubtitleThemeAcceptanceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=compactSubtitleRetainsCurrentThemeThroughDart
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 41.583
+
+OK (2 tests)
+
+
+INSTRUMENTATION_CODE: -1
+
+Final acceptance observations (native toolbar color oracle, NOT screenshot color measurements):
+10-27 18:19:48.390 19163 19163 I SubtitleAcceptance: static-expanded-0 color=ff49454f bar=1080x373 subtitle=0x39 retained=true
+10-27 18:19:49.352 19163 19163 I SubtitleAcceptance: static-expanded-1 color=ffcac4d0 bar=1080x373 subtitle=0x39 retained=true
+10-27 18:19:50.216 19163 19163 I SubtitleAcceptance: static-expanded-2 color=ff49454f bar=1080x373 subtitle=0x39 retained=true
+10-27 18:19:54.859 19163 19163 I SubtitleAcceptance: static-cleared-dark color=ffcac4d0 bar=1080x373 subtitle=0x39 retained=true
+10-27 18:19:56.961 19163 19163 I SubtitleAcceptance: static-restored-light color=ff49454f bar=1080x373 subtitle=0x39 retained=true
+10-27 18:20:02.116 19163 19163 I SubtitleAcceptance: static-compact-0 color=ff49454f bar=1080x156 subtitle=281x39 retained=true
+10-27 18:20:03.010 19163 19163 I SubtitleAcceptance: static-compact-1 color=ffcac4d0 bar=1080x156 subtitle=281x39 retained=true
+10-27 18:20:03.876 19163 19163 I SubtitleAcceptance: static-compact-2 color=ff49454f bar=1080x156 subtitle=281x39 retained=true
+10-27 18:20:05.669 19163 19163 I SubtitleAcceptance: collapsing-expanded-0 color=ff49454f bar=0x0 subtitle=0x39 retained=true
+10-27 18:20:06.545 19163 19163 I SubtitleAcceptance: collapsing-expanded-1 color=ffcac4d0 bar=0x0 subtitle=0x39 retained=true
+10-27 18:20:07.401 19163 19163 I SubtitleAcceptance: collapsing-expanded-2 color=ff49454f bar=0x0 subtitle=0x39 retained=true
+10-27 18:20:12.211 19163 19163 I SubtitleAcceptance: collapsing-cleared-dark color=ffcac4d0 bar=0x0 subtitle=0x39 retained=true
+10-27 18:20:13.083 19163 19163 I SubtitleAcceptance: collapsing-cleared-light color=ff49454f bar=0x0 subtitle=0x39 retained=true
+10-27 18:20:14.569 19163 19163 I SubtitleAcceptance: collapsing-compact-0 color=ff49454f bar=0x0 subtitle=0x39 retained=true
+10-27 18:20:15.421 19163 19163 I SubtitleAcceptance: collapsing-compact-1 color=ffcac4d0 bar=0x0 subtitle=0x39 retained=true
+10-27 18:20:16.282 19163 19163 I SubtitleAcceptance: collapsing-compact-2 color=ff49454f bar=0x0 subtitle=0x39 retained=true
+10-27 18:20:19.846 19163 19180 I SubtitleAcceptance: PASS full Dart capability/v15/mount/theme/input path
+10-27 18:20:22.834 19163 19163 I SubtitleAcceptance: compact-reference-0 color=ff49454f bar=1080x156 subtitle=181x39 retained=true
+10-27 18:20:25.129 19163 19163 I SubtitleAcceptance: compact-reference-1 color=ffcac4d0 bar=1080x156 subtitle=181x39 retained=true
+10-27 18:20:27.412 19163 19163 I SubtitleAcceptance: compact-reference-2 color=ff49454f bar=1080x156 subtitle=181x39 retained=true
+
+Earlier diagnostic run, same v15 codec; temporary version logging was removed before the final run:
+10-27 18:10:14.360 12790 12790 I SubtitleWire: NATM version=15
+10-27 18:10:15.618 12790 12790 I SubtitleWire: NATM version=15
+10-27 18:10:17.025 12790 12790 I SubtitleWire: NATM version=15
+
+Analyzing subtitle_theme_acceptance.dart...
+No issues found!

@@ -78,6 +78,66 @@ void main() {
   );
 
   test(
+    'subtitle presence, direction, partial typography and alignment are cache identity',
+    () {
+      const current = ConfiguredButtonMeasurementContext(
+        platform: 2,
+        mappingVersion: 3,
+        staticAppBarMeasurementVersion: 3,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'expressive',
+      );
+      StaticAppBarMeasurementRequest subtitle({
+        bool present = true,
+        String text = '',
+        int direction = 0,
+        int weight = 0,
+        double size = 0,
+        int style = 255,
+        String family = '',
+        int compact = 0,
+        int expanded = 0,
+      }) => StaticAppBarMeasurementRequest(
+        context: current,
+        width: 260,
+        presentation: 1,
+        title: 'Title',
+        subtitlePresent: present,
+        subtitle: text,
+        subtitleDirection: direction,
+        subtitleFontWeight: weight,
+        subtitleFontSize: size,
+        subtitleFontStyle: style,
+        subtitleFontFamily: family,
+        compactAlignment: compact,
+        expandedAlignment: expanded,
+      );
+      final inputs = [
+        subtitle(present: false),
+        subtitle(),
+        subtitle(text: 'Sub'),
+        subtitle(direction: 1),
+        subtitle(direction: 2),
+        subtitle(weight: 400),
+        subtitle(size: 18),
+        subtitle(style: 1),
+        subtitle(family: 'serif'),
+        subtitle(compact: 1),
+        subtitle(expanded: 2),
+      ];
+      expect(inputs.toSet().length, inputs.length);
+      final native = _Native();
+      final cache = CachedIntrinsicMeasurementService(delegate: native);
+      cache.measureAppBarBatch([...inputs, ...inputs]);
+      expect(native.calls.single, inputs);
+      cache.measureAppBarBatch(inputs);
+      expect(native.calls.length, 1);
+    },
+  );
+
+  test(
     'synchronous misses deduplicate and hits never cross native boundary',
     () {
       final native = _Native();

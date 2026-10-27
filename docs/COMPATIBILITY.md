@@ -155,3 +155,73 @@ Public source compatibility requires more than familiar class names.
 Constructor shapes and parameter ownership must match the pinned Flutter API wherever Natively claims source compatibility.
 
 See `docs/API_FIDELITY.md`.
+
+
+## Native alternatives across platforms and runtime versions
+
+This is a framework-wide admission policy, accepted by the owner on 2026-10-27
+([ADR-0006 amendment](adr/0006-native-first-capability-model.md#accepted-amendment--native-alternatives-before-rejection-2026-10-27)).
+It applies when the preferred native API is unavailable on a supported platform,
+runtime or implementation stack. An availability annotation alone is not a
+feature classification.
+
+Before classifying a request as unsupported:
+
+1. Define its essential content, behavior, supported explicit styling and
+   accessibility semantics. Separate those from a particular platform appearance.
+2. Check existing supported native alternatives in the same stack. Assess them
+   against layout and measurement ownership, reconciliation/native identity,
+   interaction, accessibility, and update/clearing contracts.
+3. Prefer a validated native fallback that preserves those essential semantics.
+   Document legitimate differences in appearance, placement or animation. Preserve
+   unspecified native defaults and supported explicit requests; clearing restores
+   the current native default.
+4. Also assess an intentional, explicitly documented and tested no-op where it is
+   compatible with the declared API contract. Such behavior is supported
+   compatibility, not an implementation omission. State the availability boundary,
+   what has no effect, resulting content or functional limits, and capability
+   information callers need to adapt. Do not invent a no-op to hide missing
+   implementation or silently drop actions, security guarantees or essential
+   functionality. Native appearance differences do not themselves require errors.
+5. If neither a native mapping nor an admitted compatibility behavior covers the
+   request, expose the capability limitation and actionable adaptation path, then
+   fail the unsupported request clearly. Invalid arguments and broken framework
+   invariants still fail. Distinguish a missing native API, an unverified candidate,
+   an intentional no-op, and an older host unable to transport the request; name
+   the setting and relevant platform/runtime or host requirement. An old host is
+   not permission to send an unknown wire record: select an already supported
+   encoding if it can express the declared behavior, otherwise require an upgrade.
+
+Record alternatives considered, evidence, remaining limits and the chosen mapping
+or no-op in the relevant capability/ADR, API documentation and supported-surface
+entry. Tests must cover the declared behavior on both sides of an availability
+boundary, including update/clearing and preserved essential functionality. A
+plausible alternative is not verified support. An unavailable test environment is a validation limit,
+not evidence that a native alternative cannot work.
+
+This policy permits native controls, approved native composition and native
+subsystems; it does not authorize custom rendering, interaction emulation,
+replacement layout ownership, or new lifecycle machinery to avoid an exception.
+Those decisions retain their existing approval gates. It does not itself implement
+fallbacks or silently supersede feature-specific accepted decisions. Reassess them
+when the feature is admitted or changed, recording any required amendment.
+
+
+### AppBar subtitle and Android alignment — accepted 27 October 2026
+
+`AppBar.subtitle` is experimental plain Text secondary content. Android uses
+Toolbar/CollapsingToolbarLayout; iOS 26+ uses both managed compact/expanded
+attributed subtitles. On supported iOS 16–25, **neither subtitle text nor styling
+is displayed**. This owner-approved content limitation is an intentional no-op,
+not a prompt/titleView fallback. Titles, actions and navigation geometry remain
+unchanged. No exception is thrown solely for this OS boundary.
+`ConfiguredButtonMeasurementContext.supportsAppBarSubtitle` combines independent
+host content-projection capability 1 with numeric OS availability, so applications
+can supply alternative content. An older host lacking projection support still
+requires an upgrade; OS availability does not imply protocol compatibility.
+
+AndroidAppBarStyle's nullable compact/expanded alignment fields have a documented
+no-op on iOS. Clearing restores current native Android placement. Wrapping and
+truncation remain native-owned; no exact-line-count or forced-newline API is
+admitted. Availability-branch tests on iOS 26.4/27.0 are not execution evidence for
+iOS 16–25, which remains an explicit validation gap.

@@ -3757,3 +3757,115 @@ v13 evidence, fresh results and unverified older Android/iOS/accessibility cases
 Owner example/Xcode hashes preserved, index empty, no physical operations/staging/
 commits/pushes. Generic Button policy and broader platform acceptance stay open;
 this does not complete the migration or Phase 15.
+
+
+### 2026-10-27 — joint AppBar audit and native-alternative policy
+
+Base `0566e9c`. [Joint capability matrix and sources](../reports/joint_appbar_capability_audit_2026-10-27.md)
+separate existing native defaults from missing subtitle/alignment/search content.
+Fresh focused checks: Android one Robolectric test / 12 matched lift-state samples;
+iOS one route content-scroll/default-appearance comparison on each of 26.4 and
+27.0 / two presentation observations each. No fresh rendered scroll-under or
+search/subtitle acceptance is claimed. [Probe sources and excerpts](stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/README.md)
+are retained; disposable test changes restored. No production correction to current
+scroll-under/edge wiring is justified by these results. Corrected the stale
+supported-surface claim that all Android lift-on-scroll association is deferred.
+
+Owner approved a framework-wide native-alternative-before-rejection policy:
+COMPATIBILITY is authoritative; PLATFORM_CAPABILITIES admission and AGENTS refer
+there; accepted ADR-0006 amendment records the decision. Absence of a new API alone
+cannot justify rejection. Applied to both stacks in this audit. UIKit legacy
+native titleView/prompt candidates require semantic/ownership/accessibility
+assessment; an iOS-26-only subtitle exception is not presumed. No iOS 16–25 runtime
+is installed, so legacy fallback validation remains open rather than impossible.
+Android Toolbar/CTL public subtitles already provide native mappings.
+
+
+Same-day policy reconciliation: re-read the updated AGENTS Public API policy.
+Explicit documented/tested no-ops are valid compatibility behavior alongside native
+fallbacks. Reconciled COMPATIBILITY, PLATFORM_CAPABILITIES and ADR-0006 accordingly;
+ADR-0042/0044 and the audit now distinguish optional alignment/placement no-ops from
+silently dropping subtitle/search content. Older-host transport safety remains
+separate from OS API availability. No automatic runtime exception is proposed,
+and no new fallback/no-op is claimed tested or admitted. Existing completed probes
+were reused; new public/ABI proposals remain Proposed pending owner review.
+
+Fresh documentation follow-up validation: all 34 root tool tests pass; diff checks
+and linked-evidence paths pass. Probe restoration and owner example/Xcode hashes
+were rechecked; index empty, no XCTestDevices directory. No native suites rerun for
+these documentation-only changes; native probe results above retain their limits.
+
+### 2026-10-27 — joint AppBar six-area continuation, rendered/input evidence
+
+[One progress matrix](../reports/joint_appbar_capability_audit_2026-10-27.md#single-progress-matrix--all-six-agreed-areas)
+now tracks subtitle, alignment, wrapping, adaptive search, native scroll-under and
+existing actions separately across support/proposal/implementation/validation/open
+decisions. Whole-scope acceptance remains open.
+
+Fresh existing-behavior evidence: one real-input test per iOS runtime (27.0
+31.589 s; 26.4 26.905 s), actual Counter medium bar and independent UIKit reference,
+edge → compact → return, Save input; one API-37 Fold native input/rendering test
+(28.818 s), standard/static medium/static large/collapsing medium/collapsing large,
+15 zero-difference settled bar pairs and ten Save activations. Fixed surfaces are
+not claimed linked lift-on-scroll. Android return is programmatic. iOS captures
+are dark/qualitative; fresh standard/light/theme-transition and animation-frame
+coverage is not claimed. [Sources, excerpts, compact inspected captures and limits](stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/README.md#rendered-and-real-input-follow-up--same-day-full-scope-continuation).
+
+ADR-0042 now makes the Proposed subtitle mapping concrete: native prompt on older
+iOS retains text with different placement and optional-style no-op, pending owner
+review and unavailable legacy-runtime validation. Preferred iOS attributed content
+must update/clear both compact and large attributed subtitles. Android alignment
+and independent capability/v15 remain unapproved. Resolved wrapping assessment:
+selected native defaults remain; no exact-line-count/forced-newline API proposed
+in this slice, given restricted MDC runtime setters and UIKit managed-title limits.
+This is a concrete scope recommendation, not a platform-wide impossibility claim.
+
+
+### Checkpoint — approved subtitle/alignment first slice, 27 October 2026
+
+Owner approved the scoped ADR-0042 public/content projection and intrinsic v15
+extension, including iOS 16–25 whole-subtitle no-op. Replaced the proposed prompt
+mapping. Implemented shared plain-Text subtitle, optional partial metric intent,
+Android compact/expanded alignment and clear-to-native defaults. Fixed nested v15
+format to v14 kind-1 records; independent typography/icon capabilities are required
+only when hosted buttons exist. No heuristic version inference or button upgrade.
+
+Fresh validation and limits are recorded in
+[subtitle-alignment evidence](stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/subtitle-alignment.md).
+The [single six-area matrix](../reports/joint_appbar_capability_audit_2026-10-27.md)
+keeps search Proposed and distinguishes first-slice implementation from remaining
+large-text/accessibility/generated-project/older-runtime coverage. Existing native
+scrolling, actions, grouping, prominence and overflow owners are reused. This
+checkpoint does not complete the overall AppBar task or Phase 15.
+
+
+### Checkpoint — Android retained subtitle theme/style correction, 27 October 2026
+
+The retained Toolbar subtitle now refreshes its current native text appearance and
+ColorStateList through the existing theme path. Expanded same-text span updates
+and clearing use CTL's public setter to invalidate its character-only cache. No
+new capability, ABI, scheduler or ownership change. Two independently expected
+regressions fail before correction. Final focused native suite: 13 passed; actual
+Dart → capability negotiation → v15 intrinsic → mounted Android application tests:
+two passed (41.583 s), API-37 Fold/debug. Same-mounted static/collapsing theme
+cycles, style/clear/removal, alignment, RTL and current callbacks are covered.
+[Follow-up evidence and limitations](stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/subtitle-theme-followup.md).
+No full accessibility/older-runtime/Phase 15 completion claim.
+
+
+### Checkpoint — native-default decision and combined subtitle review, 27 October 2026
+
+Owner accepts the exact documented iOS 26.4 transition-legibility limitation and
+requires native defaults, with no hard-edge workaround. ADR-0042 and current
+acceptance summaries now distinguish that decision from a correction: no native
+default-preserving remedy was established; the independent UIKit reproduction also
+fails without subtitles under the tested backdrop. Matched 27.0 frames remained
+readable. No new production workaround or navigation mechanism is retained.
+
+[Combined subtitle/alignment commit review](stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/subtitle-alignment-commit-review.md)
+covers projection/capabilities, v15 framing and cache semantics, Android retained
+subtitle theme/style corrections, tests, required untracked files and exclusions.
+Prior passing implementation/input evidence is reused; this continuation changes
+documentation only. A commit is not a claim of full transition, legacy-runtime,
+generated-project, accessibility or search acceptance. The six-area task and
+Phase 15 remain open. Nothing staged, committed or pushed.

@@ -1,0 +1,13 @@
+# Excerpt: transition markers, test-case outcomes and summary lines only; full logs are local.
+Test Case '-[ControlTests.ControlTests testSubtitleOwnerGuardProbe]' started.
+SUBTITLE_TRANSITION 26 natively push 0 1793127338.44665
+SUBTITLE_TRANSITION 26 natively cancel mode=0 1793127341.300799
+SUBTITLE_TRANSITION 26 natively commit 0 1793127346.616898
+SUBTITLE_TRANSITION 26 reference push 0 1793127358.064182
+SUBTITLE_TRANSITION 26 reference cancel mode=0 1793127360.9679441
+SUBTITLE_TRANSITION 26 reference commit 0 1793127366.230892
+Test Case '-[ControlTests.ControlTests testSubtitleOwnerGuardProbe]' passed (38.911 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.911 (38.912) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.911 (38.913) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.911 (38.914) seconds
+** TEST EXECUTE SUCCEEDED **

@@ -42,7 +42,7 @@ If a decision needs to change:
 - ADR-0003: One Canonical Mutation Pipeline
 - ADR-0004: Clean-Room Development
 - ADR-0005: Flutter Zero as the Initial Runtime and Tooling Substrate
-- ADR-0006: Native-First Capability Model
+- ADR-0006: Native-First Capability Model (accepted native-alternative/no-op compatibility amendment, owner 2026-10-27; framework-wide policy in COMPATIBILITY)
 - ADR-0007: Prefer Native Animation Execution
 - ADR-0008: Canonical Application Package and Composition Root (`package:natively`)
 - ADR-0009: Pinned Runtime Toolchain Provisioning and Cache Architecture
@@ -86,3 +86,14 @@ None for Phase 14E.
 - ADR-0042: [Native AppBar large titles — staged Android mapping](0042-native-appbar-large-titles.md) (Accepted for stage 1, owner 2026-10-23: UIKit large titles and static expanded Android medium/large bars within Dart layout, verified on iOS 26.4/27.0 and Pixel_9_Pro_Fold. Android collapsing ownership and nested scrolling were initially deferred to stage 2; stage-2 decisions 1–6 were subsequently accepted by the owner 2026-10-24, decisions 1–2 amended by accepted amendment C and implemented. Owner-approved MDC 1.14.0 Expressive migration in progress; cache-first intrinsic capability 2 / NATM-NATR v12 implements native standard/static-expanded/pinned-row sizing; legacy capability 1 retains static medium/large. Owner direction and acceptance recorded 2026-10-27; separate static/generated and five collapsing AppBar acceptance checks pass on the API 37 Fold after independent native diagnosis of the fling expectation. Full migration acceptance remains open.)
 
 - ADR-0043: [Synchronous lazy-layout preparation](0043-synchronous-lazy-layout-preparation.md) (Accepted for status-bar scroll-to-top only, owner 2026-10-24. Optional v1 request/result boundary implemented; general synchronous touch preparation and release performance gates remain deferred.)
+
+
+- ADR-0042 follow-up: shared subtitle/native title-placement and intrinsic extension
+  amendment **Accepted**, owner 2026-10-27. Android native subtitle and nullable
+  compact/expanded alignment; iOS 26+ managed subtitles and explicit iOS 16–25
+  content/style no-op, with availability exposed separately from protocol support.
+  Capability 3/v15 uses fixed v14 nested buttons; mounted content capability 1.
+  First slice implemented with scoped native/rendered checks; owner accepts the
+  exact documented iOS 26.4 transition-legibility limitation while preserving
+  native defaults, without a hard-edge workaround (2026-10-27). Older-runtime,
+  accessibility and generated integration coverage remain open.

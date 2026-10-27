@@ -43,6 +43,13 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
 
     private var lastTitle: CharSequence = ""
     private var lastDirection = LAYOUT_DIRECTION_LTR
+    private var lastSubtitle: CharSequence? = null
+    private var lastCompactAlignment = 0
+    private var lastExpandedAlignment = 0
+    private val defaultTitleCentered = (toolbar as com.google.android.material.appbar.MaterialToolbar).isTitleCentered
+    private val defaultSubtitleCentered = (toolbar as com.google.android.material.appbar.MaterialToolbar).isSubtitleCentered
+    private var defaultCollapsedGravity = 0
+    private var defaultExpandedGravity = 0
 
     /** Called after a new medium/large layout joins the collapsing host. */
     var onCollapsingLayoutAdded: (() -> Unit)? = null
@@ -69,9 +76,13 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     val collapsedHeight: Int
         get() = resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_appbar_size_compact)
 
-    fun configure(size: Int, title: CharSequence, direction: Int) {
+    fun configure(size: Int, title: CharSequence, direction: Int,
+        subtitle: CharSequence? = null, compactAlignment: Int = 0, expandedAlignment: Int = 0) {
         lastTitle = title
         lastDirection = direction
+        lastSubtitle = subtitle
+        lastCompactAlignment = compactAlignment
+        lastExpandedAlignment = expandedAlignment
         layoutDirection = direction
         toolbar.layoutDirection = direction
         if (size != titleSize) {
@@ -92,6 +103,10 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
             }
             titleSize = size
             val container = expanded
+            if (container != null) {
+                defaultCollapsedGravity = container.collapsedTitleGravity
+                defaultExpandedGravity = container.expandedTitleGravity
+            }
             if (container == null) {
                 // A standard bar has nothing to collapse; it fills its own slot.
                 addView(toolbar, LayoutParams(-1, -1))
@@ -112,8 +127,24 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         expanded?.let {
             it.layoutDirection = direction
             it.title = title
+            // MDC compares only characters when caching subtitle layouts. Clear
+            // through its public setter when spans change on unchanged content.
+            if (android.text.TextUtils.equals(it.subtitle, subtitle) && it.subtitle != subtitle) {
+                it.subtitle = null
+            }
+            it.subtitle = subtitle
+            fun gravity(request: Int, native: Int): Int = if (request == 0) native else
+                (native and android.view.Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK.inv()) or
+                    if (request == 1) android.view.Gravity.START else android.view.Gravity.CENTER_HORIZONTAL
+            it.collapsedTitleGravity = gravity(compactAlignment, defaultCollapsedGravity)
+            it.expandedTitleGravity = gravity(expandedAlignment, defaultExpandedGravity)
+        }
+        (toolbar as com.google.android.material.appbar.MaterialToolbar).apply {
+            isTitleCentered = if (compactAlignment == 0) defaultTitleCentered else compactAlignment == 2
+            isSubtitleCentered = if (compactAlignment == 0) defaultSubtitleCentered else compactAlignment == 2
         }
         toolbar.title = title
+        toolbar.subtitle = subtitle
     }
 
     /**
@@ -139,10 +170,34 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
      */
     fun refreshTheme(theme: Context) {
         themeContext = theme
+
+        // Toolbar caches subtitle appearance when its TextView is first created.
+        // Refresh that retained view through the native style, not a resolved
+        // Natively palette. Explicit foreground/typography spans remain on the text.
+        val attributes = theme.obtainStyledAttributes(null, intArrayOf(
+            androidx.appcompat.R.attr.subtitleTextAppearance,
+            androidx.appcompat.R.attr.subtitleTextColor),
+            androidx.appcompat.R.attr.toolbarStyle, androidx.appcompat.R.style.Widget_AppCompat_Toolbar)
+        try {
+            val appearance = attributes.getResourceId(0, 0)
+            if (appearance != 0) toolbar.setSubtitleTextAppearance(theme, appearance)
+            val appearanceAttributes = theme.obtainStyledAttributes(appearance,
+                intArrayOf(android.R.attr.textColor))
+            val colors = try {
+                attributes.getColorStateList(1) ?: appearanceAttributes.getColorStateList(0)
+                    ?: android.widget.TextView(theme).textColors
+            } finally {
+                appearanceAttributes.recycle()
+            }
+            toolbar.setSubtitleTextColor(colors)
+        } finally {
+            attributes.recycle()
+        }
+
         if (titleSize == 0) return
         val size = titleSize
         titleSize = -1
-        configure(size, lastTitle, lastDirection)
+        configure(size, lastTitle, lastDirection, lastSubtitle, lastCompactAlignment, lastExpandedAlignment)
     }
 
     /** Returns the medium/large layout to this bar's own fixed slot. */

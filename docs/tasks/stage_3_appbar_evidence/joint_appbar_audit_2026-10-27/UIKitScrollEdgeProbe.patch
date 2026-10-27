@@ -1,0 +1,30 @@
+--- a/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift
++++ b/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift
+@@ -900,6 +900,27 @@
+             XCTAssertTrue(owner.controller.topViewController?.contentScrollView(for: .top) === scroll)
+             XCTAssertEqual(scroll.contentInsetAdjustmentBehavior, .automatic)
+             let route = try XCTUnwrap(owner.controller.topViewController)
++            let reference = UINavigationController(rootViewController: UIViewController())
++            reference.loadViewIfNeeded()
++            let actualBar = owner.controller.navigationBar
++            XCTAssertNil(route.navigationItem.standardAppearance)
++            XCTAssertNil(route.navigationItem.scrollEdgeAppearance)
++            XCTAssertNil(actualBar.scrollEdgeAppearance)
++            XCTAssertNil(reference.navigationBar.scrollEdgeAppearance)
++            XCTAssertEqual(actualBar.isTranslucent, reference.navigationBar.isTranslucent)
++            XCTAssertEqual(actualBar.standardAppearance.backgroundColor,
++                reference.navigationBar.standardAppearance.backgroundColor)
++            XCTAssertEqual(actualBar.standardAppearance.backgroundEffect,
++                reference.navigationBar.standardAppearance.backgroundEffect)
++            owner.configureAppBarTitle([.foregroundColor: UIColor.systemRed], forRoot: root)
++            owner.configureAppBars([root: root + 1], directions: [root: 1])
++            XCTAssertNil(actualBar.scrollEdgeAppearance)
++            owner.configureAppBarTitle([:], forRoot: root)
++            owner.configureAppBars([root: root + 1], directions: [root: 1])
++            XCTAssertNil(actualBar.scrollEdgeAppearance)
++            XCTAssertEqual(actualBar.standardAppearance.backgroundColor,
++                reference.navigationBar.standardAppearance.backgroundColor)
++            print("SCROLL_EDGE os=\(ProcessInfo.processInfo.operatingSystemVersion) presentation=\(presentation) nativeDefaultAppearance=true association=true titleOverrideAndClear=true")
+             XCTAssertFalse(try XCTUnwrap(owner.controller.delegate).responds(to:
+                 #selector(UINavigationControllerDelegate.navigationController(_:animationControllerFor:from:to:))))
+             for appearance in [UIUserInterfaceStyle.light, .dark] {

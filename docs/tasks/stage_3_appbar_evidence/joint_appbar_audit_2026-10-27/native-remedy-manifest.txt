@@ -1,0 +1,12 @@
+# Compact native-remedy artifacts: byte count, SHA-256, filename. Raw movies/build logs are local-only, not included.
+    5045  e142b07a5f789c86d1b038db3fb2509cffc332e0832184ec9ceb4375c7092a71  NativeSubtitleRemedyApp.swift.txt
+    2383  1187992bf17e10237e33085c4175953f7a19f92fb93fbf19b131196f39941ddf  NativeSubtitleRemedyInput.swift.txt
+    2411  22505d222eacb6f278de8723f97c5b642cd289f6a6852b46d732d71acb36730a  SubtitleNativeRemedyContactSheets.py.txt
+    2757  cb005520519bcee8f43039af70069ccf7f6f25525ad1636263385e64cb88b3dc  native-remedy264.excerpt.log
+    1906  2a1b59cb0561859895d984c3b1297bfa862560bb5132bd6c805b13de5956d834  native-remedy270.excerpt.log
+  114369  f5dd4f217073e2967c1fd3b3796e49369045e464a17d204eaafc3ce489c09232  native-detail-264-attributed-light.jpg
+  118486  b2578178fd1a0858cc534f936d7160ddb18d5a2b8237ab6dfba39e568a241716  native-detail-264-hard-edge-light.jpg
+  118240  c952697d0137a1864af9c8368bad0fda311842f74d5e9895f8e650c9eff25321  native-detail-270-attributed-light.jpg
+  124674  8dc933c704016b682641ba65dfd9fba231ae8959d9d5920e75c0dbccd0f4849c  native-detail-270-hard-edge-light.jpg
+  179606  a39ed487c0198721d716138b1133240e63c90b8fe59f8af95bbc0078e5d47677  native-remedies264.jpg
+  118287  a2eb6e67c4852cc29f61f0aaedd65c4e7fc0ddeb6de1bc8d837b3eabf0b4e34e  native-remedies270.jpg

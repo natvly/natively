@@ -80,7 +80,10 @@ A future optional graphics surface may support them.
 
 ### Class E: Unsupported
 
-No correct native mapping or approved graphics-surface implementation exists yet.
+Neither a correct native mapping, admitted compatibility behavior (including a
+documented/tested no-op), nor an approved graphics-surface implementation covers
+the request, after the assessment required by
+[COMPATIBILITY](COMPATIBILITY.md#native-alternatives-across-platforms-and-runtime-versions).
 
 The API must not pretend to work.
 
@@ -148,7 +151,10 @@ A public feature cannot be implemented until:
 3. ownership module is identified
 4. semantics are specified
 5. required tests are identified
-6. unsupported platform asymmetry is documented
+6. native alternatives and intentional no-ops have been assessed under COMPATIBILITY;
+   validated fallbacks, documented/tested no-ops, unsupported platform asymmetry
+   and unverified runtime coverage are distinguished; declared availability-boundary
+   behavior, resulting limitations and caller adaptation are documented and tested
 7. if the feature is Flutter-like, the complete pinned-baseline API-fidelity audit from `docs/API_FIDELITY.md` is recorded before implementation and repeated before completion
 
 ## Phase 13 admission: native text input
@@ -169,3 +175,21 @@ A public feature cannot be implemented until:
   Android IME hide after native touch slop are admitted mappings for `onDrag`.
 - Unsupported: any Flutter API requiring custom caret/selection overlays,
   renderer gesture semantics, or Material decoration emulation.
+
+
+## AppBar secondary content and placement — ADR-0042
+
+Experimental Class A/C native content: plain Text subtitle with optional partial
+font/color/direction. Android Toolbar/CTL and iOS 26+ managed compact/expanded
+subtitles own presentation. iOS 16–25 deliberately displays neither subtitle nor
+styling, with no prompt/titleView or geometry change. The existing measurement
+context exposes `appBarContentVersion` (independent projection capability 1) and
+`supportsAppBarSubtitle` (protocol plus numeric OS availability). A missing host
+capability is separate from the admitted older-OS no-op.
+
+Android nullable compact/expanded start/center placement uses native centering and
+gravity, with native defaults restored on clear; it is a documented iOS no-op.
+Automatic native wrapping/truncation remains authoritative. No exact line count,
+forced newline, search lifecycle, new scheduling or native structural-layout
+ownership is admitted. Android intrinsic capability 3/v15 carries identical
+optional metric intent through the existing measurement service/cache/transport.

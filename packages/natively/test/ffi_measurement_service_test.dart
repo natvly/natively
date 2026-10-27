@@ -30,6 +30,9 @@ class _NoopBindings implements NativelyFfiBindings {
   int Function()? get appBarButtonHostingAbiVersion => null;
 
   @override
+  int Function()? get appBarContentAbiVersion => null;
+
+  @override
   int Function()? get staticAppBarMeasurementAbiVersion => null;
 
   @override
@@ -183,6 +186,52 @@ void main() {
       expect(bytes.getFloat64(16 + 88 + 3, Endian.little), -1);
       expect(service.transport.contextQueryCount, 0);
       expect(service.nativeCrossingCount, 2);
+    },
+  );
+
+  test(
+    'v15 AppBar optional content uses synchronous cached service without button capability promotion',
+    () {
+      final bindings = _AppBarBindings()..capability = 3;
+      final service = FfiMeasurementService(bindings: bindings);
+      final cache = CachedIntrinsicMeasurementService(delegate: service);
+      const context = ConfiguredButtonMeasurementContext(
+        platform: 2,
+        mappingVersion: 3,
+        appBarContentVersion: 1,
+        staticAppBarMeasurementVersion: 3,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'r',
+      );
+      final request = StaticAppBarMeasurementRequest(
+        context: context,
+        width: 260,
+        presentation: 2,
+        title: 'Docs',
+        subtitlePresent: true,
+        subtitle: 'Sub',
+        subtitleDirection: 2,
+        compactAlignment: 2,
+      );
+      expect(
+        cache.measureAppBarBatch([request, request]).map((r) => r.size.height),
+        [154, 154],
+      );
+      expect(cache.measureAppBar(request).size.height, 154);
+      expect(bindings.requests, hasLength(1));
+      expect(
+        ByteData.sublistView(
+          bindings.requests.single,
+        ).getUint32(4, Endian.little),
+        15,
+      );
+      expect(service.nativeCrossingCount, 1);
+      expect(service.transport.contextQueryCount, 0);
+      expect(context.mappingVersion, 3);
+      expect(context.nativeButtonTypographyVersion, 0);
+      expect(context.nativeButtonIconMetricsVersion, 0);
     },
   );
 
@@ -384,6 +433,13 @@ class _AppBarBindings extends _NoopBindings {
     requests.add(Uint8List.fromList(request.asTypedList(length)));
     final fixture = _fixtureBytes(
       '4e4154520c000000010000003400000034000000030000000000000000000000004070400000000000406340000000000000000000000000000000000700000000000000',
+    );
+    ByteData.sublistView(fixture).setUint32(
+      4,
+      ByteData.sublistView(
+        request.asTypedList(length),
+      ).getUint32(4, Endian.little),
+      Endian.little,
     );
     response.asTypedList(fixture.length).setAll(0, fixture);
     outLength.value = fixture.length;

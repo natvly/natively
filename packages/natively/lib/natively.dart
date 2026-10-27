@@ -89,6 +89,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         AppBarTitleSize,
         IOSLargeTitleDisplayMode,
         AndroidAppBarStyle,
+        AndroidAppBarTitleAlignment,
         AndroidCollapsingSize,
         IOSBarActionGroup,
         IOSBarItemStyle,

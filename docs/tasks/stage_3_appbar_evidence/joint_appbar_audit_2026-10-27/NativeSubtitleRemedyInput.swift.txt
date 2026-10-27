@@ -1,0 +1,42 @@
+import XCTest
+
+// Disposable test; replace the ControlTests fixture only after saving it.
+final class ControlTests: XCTestCase {
+
+    func testSubtitleNativeRemedies() throws {
+        continueAfterFailure = false
+        let major = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+        let light = major == 26
+            ? ["attributed", "plain", "none", "opaque-scroll", "neutral-backdrop", "item-inheritance", "hard-edge"]
+            : ["attributed", "plain", "opaque-scroll", "hard-edge"]
+        let configurations = light.map { ($0, false) } + [("attributed", true)]
+        for (mode, dark) in configurations {
+            let app = XCUIApplication()
+            app.launchArguments = ["-remedy-case", mode] + (dark ? ["-dark"] : [])
+            let name = "ios\(major)-\(mode)-\(dark ? "dark" : "light")"
+            print("REMEDY \(name) launch \(Date().timeIntervalSince1970)")
+            app.launch()
+            XCTAssertTrue(app.navigationBars["Chats"].waitForExistence(timeout: 15))
+            app.swipeUp()
+            print("REMEDY \(name) push \(Date().timeIntervalSince1970)")
+            app.buttons["Open detail"].tap()
+            XCTAssertTrue(app.navigationBars["Buttons"].waitForExistence(timeout: 10))
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = name + "-settled"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            print("REMEDY \(name) cancel \(Date().timeIntervalSince1970)")
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.65)).press(forDuration: 0.1,
+                thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.65)),
+                withVelocity: .slow, thenHoldForDuration: 2.0)
+            XCTAssertTrue(app.navigationBars["Buttons"].exists)
+            print("REMEDY \(name) commit \(Date().timeIntervalSince1970)")
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.65)).press(forDuration: 0.1,
+                thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.65)),
+                withVelocity: .slow, thenHoldForDuration: 0.2)
+            XCTAssertTrue(app.navigationBars["Chats"].waitForExistence(timeout: 10))
+            print("REMEDY \(name) done \(Date().timeIntervalSince1970)")
+            app.terminate()
+        }
+    }
+}

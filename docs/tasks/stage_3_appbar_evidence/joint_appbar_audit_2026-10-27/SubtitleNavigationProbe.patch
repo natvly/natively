@@ -1,0 +1,144 @@
+--- a/tool/ios_navigation_control/AppDelegate.swift
++++ b/tool/ios_navigation_control/AppDelegate.swift
+@@ -67,6 +67,10 @@
+ 
+     func application(_ application: UIApplication,
+                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
++        if ProcessInfo.processInfo.arguments.contains("-subtitle-navigation-reference") {
++            pendingRoot = UINavigationController(rootViewController: SubtitleNavigationReference())
++            return true
++        }
+         if ProcessInfo.processInfo.arguments.contains("-managed-appbar-reference") {
+             let reference = ManagedAppBarReferenceController()
+             pendingRoot = UINavigationController(rootViewController: reference)
+@@ -307,3 +311,72 @@
+         app.afterWindow = nil
+     }
+ }
++
++// Disposable independent public UIKit reference: matching managed representations.
++private final class SubtitleNavigationReference: UIViewController, UINavigationControllerDelegate {
++    func navigationController(_ navigationController: UINavigationController, willShow viewController: UIViewController, animated: Bool) {
++    }
++    private var mode = 0
++    private var count = 0
++    private let detail: Bool
++    init(detail: Bool = false) { self.detail = detail; super.init(nibName: nil, bundle: nil) }
++    required init?(coder: NSCoder) { fatalError() }
++    override func viewDidLoad() {
++        super.viewDidLoad()
++        view.backgroundColor = .systemBackground
++        navigationItem.title = detail ? "Buttons" : "Chats"
++        navigationItem.largeTitleDisplayMode = detail ? .never : .always
++        navigationController?.navigationBar.prefersLargeTitles = true
++        navigationController?.delegate = self
++        updateSubtitle()
++        if detail {
++
++            let cycle = UIButton(type: .system)
++            cycle.setTitle("Cycle subtitle", for: .normal)
++            cycle.addAction(UIAction { [weak self] _ in guard let self else { return }; self.mode = (self.mode + 1) % 3; self.updateSubtitle() }, for: .touchUpInside)
++            cycle.frame = CGRect(x: 100, y: 200, width: 200, height: 50)
++            view.addSubview(cycle)
++        } else {
++            let camera = UIBarButtonItem(image: UIImage(systemName: "camera.fill"), primaryAction: UIAction { [weak self] _ in
++                self?.navigationController?.pushViewController(SubtitleNavigationReference(detail: true), animated: true)
++            })
++            camera.accessibilityLabel = "Open detail"
++            let add = UIButton(type: .system)
++            var configuration = UIButton.Configuration.plain()
++            configuration.title = "Add"; configuration.image = UIImage(systemName: "plus")
++            add.configuration = configuration
++            let custom = UIBarButtonItem(customView: add)
++            let plus = UIBarButtonItem(image: UIImage(systemName: "plus"), style: .plain, target: nil, action: nil)
++            if #available(iOS 26, *) { plus.style = .prominent }
++            plus.tintColor = .systemGreen
++            let group = UIBarButtonItemGroup(barButtonItems: [camera, custom], representativeItem: nil)
++            let isolated = UIBarButtonItemGroup(barButtonItems: [plus], representativeItem: nil)
++            navigationItem.trailingItemGroups = [group, isolated]
++            navigationItem.leftBarButtonItem = UIBarButtonItem(image: UIImage(systemName: "ellipsis"), style: .plain, target: nil, action: nil)
++            let scroll = UIScrollView(frame: view.bounds)
++            scroll.autoresizingMask = [.flexibleWidth, .flexibleHeight]
++            scroll.contentSize = CGSize(width: 400, height: 7000)
++            scroll.backgroundColor = .clear
++            view.addSubview(scroll)
++            setContentScrollView(scroll, for: .top)
++            for i in 0..<100 {
++                let row = UIView(frame: CGRect(x: 0, y: i * 140, width: Int(view.bounds.width), height: 140))
++                row.backgroundColor = UIColor(red: 0.686, green: 0.8, blue: 0.239, alpha: 1)
++                scroll.addSubview(row)
++                let image = UIView(frame: CGRect(x: 0, y: 20, width: 100, height: 100))
++                image.backgroundColor = .black
++                row.addSubview(image)
++                let label = UILabel(frame: CGRect(x: 20, y: 20, width: 250, height: 50))
++                label.text = "Home row \(i)"; row.addSubview(label)
++            }
++        }
++    }
++    private func updateSubtitle() {
++        guard #available(iOS 26, *) else { return }
++        let value = detail ? (mode == 2 ? nil : mode == 1 ? "Updated subtitle" : "Subtitle") : "3 unread chats"
++        let attrs: [NSAttributedString.Key: Any] = mode == 1 ? [.font: UIFont.boldSystemFont(ofSize: 13)] : [:]
++        navigationItem.__attributedSubtitle = value.map { NSAttributedString(string: $0, attributes: attrs) }
++        navigationItem.__largeAttributedSubtitle = value.map { NSAttributedString(string: $0, attributes: attrs) }
++        if value == nil { navigationItem.subtitle = nil; navigationItem.largeSubtitle = nil }
++    }
++}
+--- a/tool/ios_navigation_control/ControlTests.swift
++++ b/tool/ios_navigation_control/ControlTests.swift
+@@ -10,6 +10,55 @@
+     }
+ 
+     /// Uses app_bar_button_hosting_acceptance.dart, never the owner's example.
++    func testSubtitleOwnerGuardProbe() throws {
++        continueAfterFailure = false
++        let version = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
++        let out = URL(fileURLWithPath: "/tmp/subtitle-navigation-followup/captures")
++        try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
++        for reference in [false, true] {
++            let name = reference ? "reference" : "natively"
++            let app = reference ? XCUIApplication() : XCUIApplication(bundleIdentifier: "com.natively.example.counter")
++            app.launchArguments = reference ? ["-subtitle-navigation-reference"] : []
++            app.launch()
++            XCTAssertTrue(app.navigationBars["Chats"].waitForExistence(timeout: 30))
++            app.swipeUp()
++            for pass in 0..<2 {
++                print("SUBTITLE_TRANSITION \(version) \(name) push \(pass) \(Date().timeIntervalSince1970)")
++                print(app.navigationBars["Chats"].debugDescription)
++                app.buttons["Open detail"].tap()
++                let bar = app.navigationBars["Buttons"]
++                XCTAssertTrue(bar.waitForExistence(timeout: 15))
++                if !reference {
++                    app.buttons["Count"].tap()
++                    XCTAssertTrue(app.staticTexts["Detail identity count 1 mode 0"].waitForExistence(timeout: 5))
++                }
++                for mode in 0..<3 {
++                    let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.65))
++                    let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.65))
++                    print("SUBTITLE_TRANSITION \(version) \(name) cancel mode=\(mode) \(Date().timeIntervalSince1970)")
++                    start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 3.0)
++                    XCTAssertTrue(bar.waitForExistence(timeout: 5))
++                    try app.screenshot().pngRepresentation.write(to: out.appendingPathComponent("ios\(version)-\(name)-\(pass)-mode\(mode)-settled.png"))
++                    if true {
++                        app.buttons["Cycle subtitle"].tap()
++                        if !reference {
++                            XCTAssertTrue(app.staticTexts["Detail identity count 1 mode \((mode + 1) % 3)"].waitForExistence(timeout: 5))
++                        }
++                        if mode == 0 { XCTAssertTrue(app.staticTexts["Updated subtitle"].waitForExistence(timeout: 5)) }
++                        if mode == 1 { XCTAssertFalse(app.staticTexts["Updated subtitle"].exists) }
++                        if mode == 2 { XCTAssertTrue(app.staticTexts["Subtitle"].waitForExistence(timeout: 5)) }
++                    }
++
++                }
++                print("SUBTITLE_TRANSITION \(version) \(name) commit \(pass) \(Date().timeIntervalSince1970)")
++                app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.65)).press(forDuration: 0.1,
++                    thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.65)), withVelocity: .slow, thenHoldForDuration: 0.2)
++                XCTAssertTrue(app.navigationBars["Chats"].waitForExistence(timeout: 10))
++            }
++            app.terminate()
++        }
++    }
++
+     func testNativelyHostedButtons() throws {
+         continueAfterFailure = false
+         let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)

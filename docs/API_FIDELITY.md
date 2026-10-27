@@ -1984,3 +1984,25 @@ Legacy generic `Button`'s public status/mapping is a separate unresolved owner
 decision; it is not silently converted to an Expressive filled button.
 
 [Migration validation and outstanding gates](tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/README.md).
+
+
+### AppBar subtitle/alignment admission — 27 October 2026
+
+Flutter API verified: retained full AppBar/Scaffold inventory against pinned
+Flutter 3.47.2 (`d3b14c876900e553bc736ca19295fc09e3853e8e`), including the 34
+AppBar constructor entries. No missing Flutter parameter is newly inferred or
+classified from memory. `AppBar.subtitle`, AndroidAppBarStyle's compact/expanded
+alignment fields and AndroidAppBarTitleAlignment are intentional Natively
+extensions, not Flutter AppBar parameters or a SliverAppBar compatibility claim.
+Existing title, leading/actions, sizing and automatic-navigation classifications
+remain unchanged; public leadingWidth remains not admitted.
+
+Subtitle reuses the admitted plain Text/component-wrapper projection, partial
+font/color/direction and native automatic wrapping/truncation. It does not admit
+RichText, arbitrary toolbar content, Text alignment, exact line counts or forced
+newlines. Omitted typography stays native-owned; clearing restores current native
+inputs. Android placement tuning has a documented iOS no-op. iOS 16–25 subtitle
+text **and styling** have an explicit owner-approved no-op, exposed by the existing
+measurement context's `supportsAppBarSubtitle`; iOS 26+ uses managed compact and
+expanded attributed subtitles. Protocol capability remains independent of OS
+availability. This is not a claim of complete Flutter compatibility.

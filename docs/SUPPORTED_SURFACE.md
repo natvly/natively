@@ -90,8 +90,11 @@ platform-determined deviation). Scaffold allocates no top slot on this path;
 the selected scroll consumes top/bottom media padding without duplicating it in
 Dart. Explicit content padding remains supported. Non-primary and no-AppBar
 scroll behaviour is unchanged. Non-scrolling bodies retain residual MediaQuery
-padding for explicit SafeArea. Android accepts `primary` with no behaviour
-change; AppBarLayout lift-on-scroll association remains deferred.
+padding for explicit SafeArea. In the direct-Scaffold Android medium/large
+collapsing envelope, the primary native scroll participates in AppBarLayout nested
+scrolling and native lift-on-scroll. Standard/static AppBars do not gain that
+association; their linked scroll-under behavior remains deferred. This is not a
+Dart scroll-notification or `notificationPredicate` compatibility claim.
 
 The [complete pinned audit](API_FIDELITY.md#primary-scroll-correction--2026-10-13)
 and [runtime record](tasks/stage_2_native_app_bar_api_preimplementation.md)
@@ -1416,3 +1419,39 @@ Final platform appearance/accessibility coverage,
 older Android versions and the public generic `Button` decision remain open. See the
 [migration report](tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/README.md)
 for exact tests and limits. Phase 15 remains open.
+
+
+### Experimental AppBar subtitle/alignment — 27 October 2026
+
+- `AppBar.subtitle`: optional plain Text, including the existing admitted component
+  wrappers. Supported partial style: font family, size, weight, style and color;
+  direction is retained. Ordinary Text defaults are not injected. Rich/interactive
+  labels, Text alignment/semantics overrides, forced newlines and exact line-count
+  requests are not admitted. Native controls own automatic wrapping/truncation.
+- Android uses native Toolbar/CTL subtitles. iOS 26+ uses separate native compact
+  and expanded attributed subtitle defaults. On iOS 16–25 **content and styling
+  are intentionally not displayed**: no prompt, titleView, concatenation or geometry
+  change. Query `ConfiguredButtonMeasurementContext.supportsAppBarSubtitle` to adapt.
+  Independent host projection capability 1 is required; OS support alone is not
+  transport support. Actual older-runtime execution remains unverified.
+- Known native limitation accepted by the owner on 2026-10-27: in the tested
+  iOS 26.4 light-mode, colored/block-backdrop navigation configuration, title and
+  subtitle can become white/pale against white during push/interactive pop. An
+  independent UIKit reference also reproduces without subtitles; matched 27.0
+  frames remain readable. This is not a claim about all iOS 26 releases. Native
+  defaults remain; no hard-edge workaround is applied. See the
+  [exact configuration, transition evidence and limits](tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/subtitle-navigation-remedy-followup.md).
+- `AndroidAppBarStyle.titleAlignment` and `expandedTitleAlignment` admit nullable
+  `AndroidAppBarTitleAlignment.start/center`. Omission/clearing restores native
+  defaults. Both fields have an explicit documented no-op on iOS. No public
+  `leadingWidth` admission or height-policy change.
+- Android content-only intrinsic fitting uses capability 3/NATM-NATR v15. The
+  existing cache and synchronous intrinsic-query contract remain; no new scheduler.
+- Fresh evidence: affected Dart/native suites; independent Android fitting and
+  five-mode rendered/input checks; iOS 26.4/27.0 actual subtitle/style/removal/RTL,
+  compact/expanded/standard scroll and same-mounted light/dark/light input flows.
+  Live large-text, generated-project and comprehensive accessibility coverage are
+  not inferred from these results. Search stays Proposed; Phase 15 remains open.
+
+See [the six-area matrix](reports/joint_appbar_capability_audit_2026-10-27.md) and
+[subtitle evidence](tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/subtitle-alignment.md).

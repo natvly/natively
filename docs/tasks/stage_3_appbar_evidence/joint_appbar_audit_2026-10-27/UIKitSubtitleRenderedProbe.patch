@@ -1,0 +1,114 @@
+--- a/tool/ios_navigation_control/AppDelegate.swift
++++ b/tool/ios_navigation_control/AppDelegate.swift
+@@ -200,6 +200,15 @@
+         super.viewDidLoad()
+         view.backgroundColor = .systemBackground
+         navigationItem.title = "Native actions"
++        if ProcessInfo.processInfo.arguments.contains("-joint-subtitle") {
++            navigationItem.title = "Documents"
++            navigationController?.navigationBar.prefersLargeTitles = true
++            navigationItem.largeTitleDisplayMode = .always
++            if #available(iOS 26.0, *) {
++                navigationItem.__attributedSubtitle = NSAttributedString(string: "3 documents")
++                navigationItem.__largeAttributedSubtitle = NSAttributedString(string: "3 documents")
++            }
++        }
+         navigationItem.rightBarButtonItems = [
+             makeItem("arrow.left", label: "Back action", enabled: true),
+             makeItem("checkmark", label: "Check action", enabled: false),
+--- a/tool/ios_navigation_control/ControlTests.swift
++++ b/tool/ios_navigation_control/ControlTests.swift
+@@ -271,8 +271,93 @@
+             XCTAssertEqual(first.frame.minY, settledFrame.minY, accuracy: 1.0 / 3.0 + 0.001, "No movement beyond pixel rounding after UIKit settles")
+         }
+         print("STATUS_TOP settled_first=\(settledFrame) stable_seconds=1.2")
++    }
++
++
++    func testJointSubtitleRetainedTheme() throws {
++        continueAfterFailure = false
++        let version = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
++        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
++        app.launch()
++        let bar = app.navigationBars["Documents"]
++        XCTAssertTrue(bar.waitForExistence(timeout: 30))
++        let directory = URL(fileURLWithPath: "/tmp/joint-subtitle-rendered")
++        for stage in ["light", "dark", "light-restored"] {
++            let signal = URL(fileURLWithPath: "/tmp/joint-subtitle-theme-\(version)-\(stage)")
++            try Data().write(to: signal)
++            let done = signal.appendingPathExtension("done")
++            let check = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in FileManager.default.fileExists(atPath: done.path) }, object: nil)
++            XCTAssertEqual(XCTWaiter.wait(for: [check], timeout: 25), .completed)
++            XCTAssertTrue(bar.staticTexts["3 documents"].exists)
++            try app.screenshot().pngRepresentation.write(to: directory.appendingPathComponent("ios\(version)-theme-\(stage).png"))
++            bar.buttons["Subtitle action"].tap()
++        }
++        XCTAssertTrue(app.staticTexts["Subtitle callbacks: 0 / 3"].exists)
++        app.buttons["Cycle subtitle"].tap()
++        app.buttons["Cycle subtitle"].tap()
++        XCTAssertFalse(bar.staticTexts["3 documents"].exists)
++        app.buttons["Cycle subtitle"].tap()
++        XCTAssertTrue(bar.staticTexts["3 documents"].exists)
++        print("JOINT_SUBTITLE_THEME runtime=\(version) same-launch=light-dark-light callbacks=3 clear=pass")
++        app.terminate()
+     }
+ 
++    func testJointSubtitleRenderedInput() throws {
++        continueAfterFailure = false
++        let directory = URL(fileURLWithPath: "/tmp/joint-subtitle-rendered")
++        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
++        let runtime = ProcessInfo.processInfo.operatingSystemVersion
++        for reference in [false, true] {
++            let app = reference ? XCUIApplication() : XCUIApplication(bundleIdentifier: "com.natively.example.counter")
++            app.launchArguments = reference ? ["-managed-appbar-reference", "-joint-subtitle"] : []
++            app.launch()
++            let bar = app.navigationBars["Documents"]
++            XCTAssertTrue(bar.waitForExistence(timeout: 30))
++            let expanded = bar.frame.height
++            XCTAssertGreaterThan(expanded, 90)
++            let prefix = "ios\(runtime.majorVersion)-\(reference ? "reference" : "natively")"
++            func capture(_ stage: String) throws {
++                try app.screenshot().pngRepresentation.write(to: directory.appendingPathComponent("\(prefix)-\(stage).png"))
++            }
++            XCTAssertTrue(bar.staticTexts["3 documents"].exists)
++            try capture("expanded")
++            app.swipeUp()
++            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in bar.frame.height < expanded - 25 }, object: nil)], timeout: 8), .completed)
++            XCTAssertTrue(bar.staticTexts["3 documents"].exists)
++            try capture("collapsed")
++            let action = bar.buttons[reference ? "Save action" : "Subtitle action"]
++            XCTAssertTrue(action.isHittable)
++            action.tap()
++            app.swipeDown(); app.swipeDown()
++            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in abs(bar.frame.height - expanded) < 1 }, object: nil)], timeout: 8), .completed)
++            try capture("returned")
++            if !reference {
++                XCTAssertTrue(app.staticTexts["Subtitle callbacks: 0 / 1"].exists)
++                let cycle = app.buttons["Cycle subtitle"]
++                cycle.tap()
++                XCTAssertTrue(bar.staticTexts["3 documents"].exists)
++                try capture("styled")
++                cycle.tap()
++                XCTAssertFalse(bar.staticTexts["3 documents"].exists)
++                try capture("removed")
++                cycle.tap()
++                XCTAssertTrue(bar.staticTexts["3 documents"].exists)
++                try capture("cleared")
++                app.buttons["Toggle direction"].tap()
++                try capture("rtl")
++                bar.buttons["Subtitle leading"].tap()
++                XCTAssertTrue(app.staticTexts["Subtitle callbacks: 1 / 1"].exists)
++                app.buttons["Toggle standard"].tap()
++                XCTAssertTrue(bar.staticTexts["3 documents"].exists)
++                try capture("standard")
++                app.swipeUp()
++                try capture("standard-scrolled")
++            }
++            print("JOINT_SUBTITLE runtime=\(runtime.majorVersion).\(runtime.minorVersion) reference=\(reference) subtitle=pass collapse-return=pass input=pass")
++            app.terminate()
++        }
++    }
++
+     func testNativelyLargeTitleStageOne() throws {
+         continueAfterFailure = false
+         let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)

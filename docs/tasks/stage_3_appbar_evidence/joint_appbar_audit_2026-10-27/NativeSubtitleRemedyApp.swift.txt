@@ -1,0 +1,94 @@
+import UIKit
+
+// Disposable UIKit-only navigation-title reproduction. No navigation delegate,
+// title colors, tint overrides, custom title views or transition-time writes.
+@main
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool { true }
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
+        configuration.delegateClass = ControlSceneDelegate.self
+        return configuration
+    }
+}
+
+final class ControlSceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let arguments = ProcessInfo.processInfo.arguments
+        let index = arguments.firstIndex(of: "-remedy-case")
+        let mode = index.map { arguments[$0 + 1] } ?? "attributed"
+        let nav = UINavigationController(rootViewController: RemedyController(mode: mode))
+        nav.navigationBar.prefersLargeTitles = true
+        let window = UIWindow(windowScene: scene)
+        if arguments.contains("-dark") { window.overrideUserInterfaceStyle = .dark }
+        else { window.overrideUserInterfaceStyle = .light }
+        window.rootViewController = nav
+        self.window = window
+        (UIApplication.shared.delegate as? AppDelegate)?.window = window
+        window.makeKeyAndVisible()
+    }
+}
+
+private final class RemedyController: UIViewController {
+    private let mode: String
+    private let detail: Bool
+    init(mode: String, detail: Bool = false) {
+        self.mode = mode
+        self.detail = detail
+        super.init(nibName: nil, bundle: nil)
+    }
+    required init?(coder: NSCoder) { fatalError("Not used by this fixture") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        navigationItem.title = detail ? "Buttons" : "Chats"
+        navigationItem.largeTitleDisplayMode = detail ? .never : .always
+        if #available(iOS 26.0, *), mode != "none" {
+            let text = detail ? "Subtitle" : "3 unread chats"
+            if mode == "plain" {
+                navigationItem.subtitle = text
+                navigationItem.largeSubtitle = text
+            } else {
+                navigationItem.__attributedSubtitle = NSAttributedString(string: text)
+                navigationItem.__largeAttributedSubtitle = NSAttributedString(string: text)
+            }
+        }
+        if mode == "item-inheritance", let bar = navigationController?.navigationBar {
+            // Copy only appearances already present; nil remains nil. No
+            // replacement background, foreground, font or palette is supplied.
+            navigationItem.standardAppearance = bar.standardAppearance.copy() as? UINavigationBarAppearance
+            navigationItem.scrollEdgeAppearance = bar.scrollEdgeAppearance?.copy() as? UINavigationBarAppearance
+            navigationItem.compactAppearance = bar.compactAppearance?.copy() as? UINavigationBarAppearance
+            navigationItem.compactScrollEdgeAppearance = bar.compactScrollEdgeAppearance?.copy() as? UINavigationBarAppearance
+        }
+        guard !detail else { return }
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Open detail", primaryAction: UIAction { [weak self] _ in
+            guard let self else { return }
+            self.navigationController?.pushViewController(RemedyController(mode: self.mode, detail: true), animated: true)
+        })
+        let scroll = UIScrollView(frame: view.bounds)
+        scroll.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        scroll.contentSize = CGSize(width: view.bounds.width, height: 7000)
+        scroll.backgroundColor = mode == "opaque-scroll" ? .systemBackground : .clear
+        if #available(iOS 26.0, *), mode == "hard-edge" { scroll.topEdgeEffect.style = .hard }
+        view.addSubview(scroll)
+        setContentScrollView(scroll, for: .top)
+        for index in 0..<50 {
+            let row = UIView(frame: CGRect(x: 0, y: index * 140, width: Int(view.bounds.width), height: 140))
+            row.backgroundColor = mode == "neutral-backdrop" ? .systemBackground : UIColor(red: 0.686, green: 0.8, blue: 0.239, alpha: 1)
+            scroll.addSubview(row)
+            if mode != "neutral-backdrop" {
+                let block = UIView(frame: CGRect(x: 0, y: 20, width: 100, height: 100))
+                block.backgroundColor = .black
+                row.addSubview(block)
+            }
+            let label = UILabel(frame: CGRect(x: 110, y: 20, width: 250, height: 50))
+            label.text = "Home row \(index)"
+            row.addSubview(label)
+        }
+    }
+}

@@ -1,0 +1,15 @@
+# Excerpt: JUnit suite/case result and SCROLL_UNDER observations only.
+<testsuite name="com.natively.android.JointAppBarScrollUnderProbe" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-27T14:31:04.469Z" hostname="MacBookPro" time="4.686">
+  <testcase name="nativeLiftTreatmentMatchesIndependentMdc" classname="com.natively.android.JointAppBarScrollUnderProbe" time="4.685"/>
+SCROLL_UNDER dark=false size=1 position=0 actual=[lifted=false fill=-67585] reference=[lifted=false fill=-67585]
+SCROLL_UNDER dark=false size=1 position=200 actual=[lifted=true fill=-67585] reference=[lifted=true fill=-67585]
+SCROLL_UNDER dark=false size=1 position=0 actual=[lifted=false fill=-791049] reference=[lifted=false fill=-791049]
+SCROLL_UNDER dark=false size=2 position=0 actual=[lifted=false fill=-67585] reference=[lifted=false fill=-67585]
+SCROLL_UNDER dark=false size=2 position=200 actual=[lifted=true fill=-67585] reference=[lifted=true fill=-67585]
+SCROLL_UNDER dark=false size=2 position=0 actual=[lifted=false fill=-791049] reference=[lifted=false fill=-791049]
+SCROLL_UNDER dark=true size=1 position=0 actual=[lifted=false fill=-15461864] reference=[lifted=false fill=-15461864]
+SCROLL_UNDER dark=true size=1 position=200 actual=[lifted=true fill=-15461864] reference=[lifted=true fill=-15461864]
+SCROLL_UNDER dark=true size=1 position=0 actual=[lifted=false fill=-14606554] reference=[lifted=false fill=-14606554]
+SCROLL_UNDER dark=true size=2 position=0 actual=[lifted=false fill=-15461864] reference=[lifted=false fill=-15461864]
+SCROLL_UNDER dark=true size=2 position=200 actual=[lifted=true fill=-15461864] reference=[lifted=true fill=-15461864]
+SCROLL_UNDER dark=true size=2 position=0 actual=[lifted=false fill=-14606554] reference=[lifted=false fill=-14606554]

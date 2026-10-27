@@ -1,0 +1,39 @@
+# Excerpt: final-run PID 24686 JointScrollRender observations and instrumentation result; build logs excluded.
+10-27 16:12:42.526 24686 24686 I JointScrollRender: mode=size0-collapsefalse phase=edge differentPixels=0 scroll=0/0 lift=null/null height=192
+10-27 16:12:45.799 24686 24686 I JointScrollRender: mode=size0-collapsefalse phase=scrolled differentPixels=0 scroll=807/807 lift=null/null height=192
+10-27 16:12:46.992 24686 24686 I JointScrollRender: mode=size0-collapsefalse phase=returned differentPixels=0 scroll=0/0 lift=null/null height=192
+10-27 16:12:47.885 24686 24686 I JointScrollRender: mode=size1-collapsefalse phase=edge differentPixels=0 scroll=0/0 lift=null/null height=350
+10-27 16:12:51.177 24686 24686 I JointScrollRender: mode=size1-collapsefalse phase=scrolled differentPixels=0 scroll=672/672 lift=null/null height=350
+10-27 16:12:52.428 24686 24686 I JointScrollRender: mode=size1-collapsefalse phase=returned differentPixels=0 scroll=0/0 lift=null/null height=350
+10-27 16:12:53.338 24686 24686 I JointScrollRender: mode=size2-collapsefalse phase=edge differentPixels=0 scroll=0/0 lift=null/null height=378
+10-27 16:12:56.576 24686 24686 I JointScrollRender: mode=size2-collapsefalse phase=scrolled differentPixels=0 scroll=648/648 lift=null/null height=378
+10-27 16:12:57.809 24686 24686 I JointScrollRender: mode=size2-collapsefalse phase=returned differentPixels=0 scroll=0/0 lift=null/null height=378
+10-27 16:12:58.705 24686 24686 I JointScrollRender: mode=size1-collapsetrue phase=edge differentPixels=0 scroll=0/0 lift=false/false height=350
+10-27 16:13:01.953 24686 24686 I JointScrollRender: mode=size1-collapsetrue phase=scrolled differentPixels=0 scroll=514/514 lift=true/true height=350
+10-27 16:13:03.233 24686 24686 I JointScrollRender: mode=size1-collapsetrue phase=returned differentPixels=0 scroll=0/0 lift=false/false height=350
+10-27 16:13:04.140 24686 24686 I JointScrollRender: mode=size2-collapsetrue phase=edge differentPixels=0 scroll=0/0 lift=false/false height=378
+10-27 16:13:07.461 24686 24686 I JointScrollRender: mode=size2-collapsetrue phase=scrolled differentPixels=0 scroll=462/462 lift=true/true height=378
+10-27 16:13:08.718 24686 24686 I JointScrollRender: mode=size2-collapsetrue phase=returned differentPixels=0 scroll=0/0 lift=false/false height=378
+INSTRUMENTATION_STATUS: class=com.natively.android.JointScrollUnderRenderedProbe
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.JointScrollUnderRenderedProbe:
+INSTRUMENTATION_STATUS: test=realInputScrollSurfaces
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.JointScrollUnderRenderedProbe
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=realInputScrollSurfaces
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 28.818
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

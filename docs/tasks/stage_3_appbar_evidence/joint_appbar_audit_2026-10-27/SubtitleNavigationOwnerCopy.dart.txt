@@ -1,0 +1,398 @@
+import 'dart:io' show Platform;
+
+import 'package:natively/natively.dart';
+import 'package:natively_widgets/natively_widgets.dart';
+
+final router = Router(
+  defaultLocation: '/',
+
+  routes: [
+    NativeRoute(path: '/', builder: (context, state) => const HomePage()),
+
+    NativeRoute(path: '/new', builder: (context, state) => const NewPage()),
+
+    NativeRoute(
+      path: '/buttons',
+      builder: (context, state) => const ButtonsPage(),
+    ),
+
+    NativeRoute(
+      path: '/sheet',
+      presentation: .sheet,
+      builder: (context, state) => const SheetPage(),
+    ),
+  ],
+);
+
+void main() {
+  runApp(NativeApp.router(router: router));
+}
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  // Original scroll probe: hue steps of 1/20, saturation 0.7, brightness 0.8.
+  static const _rowColors = [
+    Color(0xFFCC3D3D),
+    Color(0xFFCC683D),
+    Color(0xFFCC933D),
+    Color(0xFFCCBE3D),
+    Color(0xFFAFCC3D),
+    Color(0xFF85CC3D),
+    Color(0xFF5ACC3D),
+    Color(0xFF3DCC4B),
+    Color(0xFF3DCC76),
+    Color(0xFF3DCCA1),
+    Color(0xFF3DCCCC),
+    Color(0xFF3DA1CC),
+    Color(0xFF3D76CC),
+    Color(0xFF3D4BCC),
+    Color(0xFF5A3DCC),
+    Color(0xFF853DCC),
+    Color(0xFFAF3DCC),
+    Color(0xFFCC3DBE),
+    Color(0xFFCC3D93),
+    Color(0xFFCC3D68),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Chats'),
+        subtitle: const Text('3 unread chats'),
+        titleSize: .large,
+
+        leading: IconButton.filled(
+          onPressed: () {},
+
+          ios: const IOSBarItemStyle.standalone(),
+
+          icon: Icon.adaptive(
+            fontWeight: Platform.isIOS ? .w600 : null,
+            sfSymbol: SFSymbols.ellipsis,
+            material: Icons.more_horiz,
+          ),
+        ),
+
+        actions: [
+          IconButton.filled(
+            onPressed: () => Navigator.pushPath(context, '/buttons'),
+            ios: const IOSBarItemStyle.standalone(),
+
+            icon: const Icon.adaptive(
+              sfSymbol: SFSymbols.cameraFill,
+              material: Icons.camera,
+            ),
+          ),
+
+          TextButton.icon(
+            onPressed: () {},
+
+            label: const Text('Add', style: TextStyle(fontSize: 18)),
+            icon: const Icon.adaptive(
+              sfSymbol: SFSymbols.plus,
+              material: Icons.add,
+            ),
+          ),
+
+          IconButton.filled(
+            onPressed: () => Navigator.pushPath(context, '/sheet'),
+            ios: const IOSBarItemStyle.prominent(fill: Color(0xFF00AF5A)),
+
+            icon: const Icon.adaptive(
+              sfSymbol: SFSymbols.plus,
+              material: Icons.add,
+            ),
+          ),
+        ],
+      ),
+
+      body: Scrollbar(
+        child: SafeArea(
+          bottom: false,
+          top: false,
+
+          child: ListView.builder(
+            itemCount: 100000,
+
+            itemBuilder: (context, index) {
+              final color = _rowColors[index % _rowColors.length];
+
+              return Container(
+                padding: const .symmetric(horizontal: 20, vertical: 20),
+
+                child: Row(
+                  spacing: 20,
+                  children: [
+                    Container(
+                      height: 100,
+                      width: 100,
+
+                      decoration: const BoxDecoration(
+                        borderRadius: .all(.circular(20)),
+                        image: const DecorationImage(
+                          image: const AssetImage('assets/running 5.jpg'),
+                          fit: .cover,
+                        ),
+                      ),
+                    ),
+
+                    Text(
+                      'Item $index',
+                      style: const TextStyle(color: Colors.black, fontSize: 30),
+                    ),
+                  ],
+                ),
+                color: color,
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SheetPage extends StatelessWidget {
+  const SheetPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Sheet'),
+        titleSize: .large,
+
+        leading: IconButton(
+          onPressed: () => Navigator.pop(context),
+
+          icon: Icon.adaptive(
+            fontWeight: Platform.isIOS ? FontWeight.w600 : null,
+            sfSymbol: SFSymbols.xmark,
+            material: Icons.close,
+          ),
+        ),
+      ),
+
+      body: Scrollbar(
+        child: ListView.separated(
+          padding: const .all(20),
+          itemCount: 20000,
+
+          itemBuilder: (context, index) {
+            return Row(
+              spacing: 20,
+              children: [
+                Container(
+                  height: 100,
+                  width: 100,
+
+                  decoration: const BoxDecoration(
+                    borderRadius: .all(.circular(20)),
+                    image: const DecorationImage(
+                      image: const AssetImage('assets/running 5.jpg'),
+                      fit: .cover,
+                    ),
+                  ),
+                ),
+
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: .start,
+                    children: [
+                      Text('Item $index', style: const TextStyle(fontSize: 30)),
+                      const Text(
+                        'The information and actions in the app bar should be contextual and specific to a page, but can also include global product controls, such as search or notifications.',
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+
+          separatorBuilder: (context, index) => const SizedBox(height: 20),
+        ),
+      ),
+    );
+  }
+}
+
+class NewPage extends StatelessWidget {
+  const NewPage({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        actions: [
+          TextButton.icon(
+            onPressed: () {},
+            // ios: const IOSBarItemStyle.prominent(fill: Colors.red),
+            label: const Text(
+              'Add',
+              style: TextStyle(fontSize: 18, fontWeight: .bold),
+            ),
+            icon: Icon.adaptive(
+              fontWeight: Platform.isIOS ? .w600 : null,
+              sfSymbol: SFSymbols.plus,
+              material: Icons.add,
+            ),
+          ),
+        ],
+      ),
+
+      body: Form(
+        child: ListView(
+          padding: const .all(20),
+          children: [
+            TextFormField(decoration: const InputDecoration(hintText: 'Email')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ButtonsPage extends StatelessWidget {
+  const ButtonsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          'Buttons',
+
+          style: Platform.isAndroid
+              ? const TextStyle(fontWeight: .bold, fontSize: 20)
+              : null,
+        ),
+        subtitle: const Text('Subtitle'),
+      ),
+
+      body: SafeArea(
+        child: Padding(
+          padding: const .all(20),
+
+          child: Column(
+            crossAxisAlignment: .start,
+            spacing: 20,
+
+            children: [
+              const Text(
+                'Text Buttons',
+                style: const TextStyle(fontSize: 20, fontWeight: .w600),
+              ),
+              Row(
+                spacing: Platform.isIOS ? 20 : 10,
+                mainAxisAlignment: .center,
+
+                children: [
+                  TextButton(
+                    onPressed: () {},
+
+                    // iOS as no way to modify the font size or any text style
+                    // I expect any text style from IOSButtonStyle to take precedence on iOS
+                    ios: const IOSButtonStyle(appearance: .glass),
+
+                    style: TextButton.styleFrom(
+                      // textStyle Failed to apply on iOS
+                      textStyle: const TextStyle(fontSize: 20),
+                    ),
+
+                    child: const Text('Text Button'),
+                  ),
+
+                  TextButton.icon(
+                    onPressed: () {},
+
+                    // iOS as no way to modify the font size or any text style
+                    // I expect any text style from IOSButtonStyle to take precedence on iOS
+                    ios: const IOSButtonStyle(appearance: .glass),
+
+                    style: TextButton.styleFrom(
+                      // textStyle Failed to apply on iOS
+                      textStyle: const TextStyle(fontSize: 20),
+                    ),
+
+                    label: const Text('Text Button with Icon'),
+
+                    icon: const Icon.adaptive(
+                      sfSymbol: SFSymbols.plus,
+                      material: Icons.add,
+                    ),
+                  ),
+                ],
+              ),
+
+              const Text(
+                'Icon Buttons',
+                style: const TextStyle(fontSize: 20, fontWeight: .w600),
+              ),
+
+              Row(
+                spacing: Platform.isIOS ? 20 : 10,
+                mainAxisAlignment: .center,
+
+                children: [
+                  IconButton.filled(
+                    onPressed: () {},
+
+                    icon: const Icon.adaptive(
+                      sfSymbol: SFSymbols.line3Horizontal,
+                      material: Icons.menu,
+                    ),
+                  ),
+
+                  IconButton.filledTonal(
+                    onPressed: () {},
+
+                    ios: const IOSButtonStyle(
+                      appearance: .tinted,
+                      cornerStyle: .capsule,
+                    ),
+
+                    icon: const Icon.adaptive(
+                      sfSymbol: SFSymbols.line3Horizontal,
+                      material: Icons.menu,
+                    ),
+                  ),
+
+                  IconButton.outlined(
+                    onPressed: () {},
+
+                    ios: const IOSButtonStyle(
+                      appearance: .bordered,
+                      cornerStyle: .capsule,
+                    ),
+
+                    icon: const Icon.adaptive(
+                      sfSymbol: SFSymbols.line3Horizontal,
+                      material: Icons.menu,
+                    ),
+                  ),
+
+                  IconButton(
+                    onPressed: () {},
+
+                    ios: const IOSButtonStyle(
+                      appearance: .plain,
+                      cornerStyle: .capsule,
+                    ),
+
+                    icon: const Icon.adaptive(
+                      sfSymbol: SFSymbols.line3Horizontal,
+                      material: Icons.menu,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

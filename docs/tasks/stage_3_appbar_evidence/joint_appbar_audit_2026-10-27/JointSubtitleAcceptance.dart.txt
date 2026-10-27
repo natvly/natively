@@ -1,0 +1,52 @@
+import 'package:natively/natively.dart';
+
+final _router = Router(defaultLocation: '/', routes: [
+  NativeRoute(path: '/', builder: (_, _) => const _SubtitlePage()),
+]);
+
+void main() => runApp(NativeApp.router(router: _router));
+
+class _SubtitlePage extends StatefulWidget {
+  const _SubtitlePage();
+
+  @override
+  State<_SubtitlePage> createState() => _SubtitlePageState();
+}
+
+class _SubtitlePageState extends State<_SubtitlePage> {
+  int _mode = 0;
+  int _leading = 0;
+  int _actions = 0;
+  bool _rtl = false;
+  bool _standard = false;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: _rtl ? TextDirection.rtl : TextDirection.ltr,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('Documents'),
+        subtitle: _mode == 2 ? null : Text('3 documents', style: _mode == 1
+          ? const TextStyle(fontWeight: FontWeight.w700, color: Color(0xffc00080)) : null),
+        titleSize: _standard ? AppBarTitleSize.standard : AppBarTitleSize.large,
+        android: const AndroidAppBarStyle(
+          titleAlignment: AndroidAppBarTitleAlignment.center,
+          expandedTitleAlignment: AndroidAppBarTitleAlignment.start,
+        ),
+        leading: IconButton(tooltip: 'Subtitle leading',
+          onPressed: () => setState(() => _leading++),
+          icon: const Icon.adaptive(material: Icons.add, sfSymbol: SFSymbols.plus)),
+        actions: [IconButton(tooltip: 'Subtitle action',
+          onPressed: () => setState(() => _actions++),
+          icon: const Icon.adaptive(material: Icons.save, sfSymbol: SFSymbols.squareAndArrowDown))],
+      ),
+      body: ListView(padding: const EdgeInsets.all(20), children: [
+        Text('Subtitle callbacks: $_leading / $_actions'),
+        TextButton(onPressed: () => setState(() => _mode = (_mode + 1) % 3), child: const Text('Cycle subtitle')),
+        TextButton(onPressed: () => setState(() => _rtl = !_rtl), child: const Text('Toggle direction')),
+        TextButton(onPressed: () => setState(() => _standard = !_standard), child: const Text('Toggle standard')),
+        for (var i = 0; i < 100; i++) Text('Subtitle body row $i'),
+      ]),
+    ),
+  );
+}

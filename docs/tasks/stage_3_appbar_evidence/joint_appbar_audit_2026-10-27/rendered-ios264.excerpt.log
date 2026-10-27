@@ -1,0 +1,9 @@
+# Excerpt: filtered for probe observations, focused test result and test summary; full local log not included.
+Test Case '-[ControlTests.ControlTests testJointScrollUnderRenderedInput]' started.
+JOINT_SCROLL_RENDER runtime=26.4 reference=false expanded=106.0 collapsed-and-returned=pass action-hit=pass
+JOINT_SCROLL_RENDER runtime=26.4 reference=true expanded=106.0 collapsed-and-returned=pass action-hit=pass
+Test Case '-[ControlTests.ControlTests testJointScrollUnderRenderedInput]' passed (26.905 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.905 (26.906) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.905 (26.906) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.905 (26.907) seconds
+** TEST SUCCEEDED **

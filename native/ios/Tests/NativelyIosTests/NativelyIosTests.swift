@@ -361,6 +361,27 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(allowedReferences, 2)
     }
 
+    func testSubtitleRejectsUnadmittedFieldsAndInvalidPartialMetricsAtomically() {
+        let host = NativelyIosHost.shared
+        defer { host.reset() }
+        for (name, value, error) in [
+            ("textAlign", .intValue(1), .invalidPropertyType),
+            ("text", .intValue(1), .invalidPropertyType),
+            ("fontSize", .doubleValue(.infinity), .invalidGeometry),
+            ("fontSize", .doubleValue(4097), .invalidPropertyType),
+            ("fontWeight", .intValue(450), .invalidPropertyType),
+            ("textDirection", .intValue(2), .invalidPropertyType),
+        ] as [(String, NativelyValue, NativelyWireError)] {
+            host.reset()
+            let invalid = buildBatchBuffer(commands: [
+                .createNode(id: 901, viewType: "AppBar"),
+                .setProperty(id: 901, name: "appBarSubtitle.\(name)", value: value),
+            ])
+            invalid.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), error) }
+            XCTAssertNil(host.nativeView(901))
+        }
+    }
+
     func testFixedPropertyBatchPreservesDirectViewIdentityAtDifferentRegistrySizes() throws {
         let host = NativelyIosHost.shared
         for count in [50, 5_000] {

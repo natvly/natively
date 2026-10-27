@@ -114,6 +114,15 @@ class NativeStaticAppBarRequest {
     this.fontSize = 0,
     this.fontWeight = 0,
     this.fontStyle = 255,
+    this.compactAlignment = 0,
+    this.expandedAlignment = 0,
+    this.subtitlePresent = false,
+    this.subtitle = '',
+    this.subtitleDirection = 0,
+    this.subtitleFontFamily = '',
+    this.subtitleFontSize = 0,
+    this.subtitleFontWeight = 0,
+    this.subtitleFontStyle = 255,
     this.automaticLeading = false,
     this.leading,
     this.leadingPresentation = 1,
@@ -125,6 +134,19 @@ class NativeStaticAppBarRequest {
   final double width, textScale, fontSize;
   final int presentation, direction, brightness, fontWeight, fontStyle;
   final String title, fontFamily;
+  final int compactAlignment;
+  final int expandedAlignment;
+  final bool subtitlePresent;
+  final String subtitle;
+  final int subtitleDirection;
+  final String subtitleFontFamily;
+  final double subtitleFontSize;
+  final int subtitleFontWeight;
+  final int subtitleFontStyle;
+
+  bool get requiresContentExtension =>
+      subtitlePresent || compactAlignment != 0 || expandedAlignment != 0;
+
   final bool automaticLeading;
   final NativeConfiguredButtonRequest? leading;
   final List<NativeConfiguredButtonRequest> actions;
@@ -333,12 +355,13 @@ class NativelyMeasurementEncoder {
     if (requests.isEmpty || requests.length > 4096) {
       throw ArgumentError('AppBar batch count must be 1...4096.');
     }
-    final version =
-        requests.any(
-          (r) =>
-              r.leading?.iconMetricsVersion == 1 ||
-              r.actions.any((b) => b.iconMetricsVersion == 1),
-        )
+    final version = requests.any((r) => r.requiresContentExtension)
+        ? 15
+        : requests.any(
+            (r) =>
+                r.leading?.iconMetricsVersion == 1 ||
+                r.actions.any((b) => b.iconMetricsVersion == 1),
+          )
         ? 14
         : requests.any(
             (r) =>
@@ -354,7 +377,7 @@ class NativelyMeasurementEncoder {
       if (context.platform != 2 ||
           context.mappingVersion != 3 ||
           context.staticAppBarMeasurementVersion < 1 ||
-          context.staticAppBarMeasurementVersion > 2 ||
+          context.staticAppBarMeasurementVersion > 3 ||
           ((request.presentation == 0 || request.presentation == 3) &&
               context.staticAppBarMeasurementVersion < 2) ||
           !request.width.isFinite ||
@@ -383,6 +406,35 @@ class NativelyMeasurementEncoder {
           request.actionPresentations.length != request.actions.length ||
           request.actionPresentations.any((v) => ![0, 1, 2].contains(v))) {
         throw ArgumentError('Invalid static AppBar measurement request.');
+      }
+      if (version == 15 && context.staticAppBarMeasurementVersion < 3) {
+        throw UnsupportedError('v15 requires AppBar intrinsic capability 3.');
+      }
+      if (![0, 1, 2].contains(request.compactAlignment) ||
+          ![0, 1, 2].contains(request.expandedAlignment) ||
+          ![0, 1, 2].contains(request.subtitleDirection) ||
+          !request.subtitleFontSize.isFinite ||
+          request.subtitleFontSize < 0 ||
+          request.subtitleFontSize > 4096 ||
+          request.textScale *
+                  context.density *
+                  (request.subtitleFontSize == 0
+                      ? 4096
+                      : request.subtitleFontSize) >
+              0x3fffffff ||
+          (request.subtitleFontWeight != 0 &&
+              (request.subtitleFontWeight < 100 ||
+                  request.subtitleFontWeight > 900 ||
+                  request.subtitleFontWeight % 100 != 0)) ||
+          ![0, 1, 255].contains(request.subtitleFontStyle) ||
+          (!request.subtitlePresent &&
+              (request.subtitle.isNotEmpty ||
+                  request.subtitleDirection != 0 ||
+                  request.subtitleFontFamily.isNotEmpty ||
+                  request.subtitleFontSize != 0 ||
+                  request.subtitleFontWeight != 0 ||
+                  request.subtitleFontStyle != 255))) {
+        throw ArgumentError('Invalid AppBar subtitle/alignment metrics.');
       }
       final body = BytesBuilder(copy: false);
       void number(int length, void Function(ByteData) write) {
@@ -419,9 +471,21 @@ class NativelyMeasurementEncoder {
             button.iosCornerStyle != 0) {
           throw ArgumentError('Nested AppBar button context differs.');
         }
-        return encodeButtons([
-          button,
-        ], version: version >= 13 ? version : 5).sublist(16);
+        if (version == 15 &&
+            (context.nativeButtonTypographyVersion != 1 ||
+                context.nativeButtonIconMetricsVersion != 1)) {
+          throw UnsupportedError(
+            'v15 nested buttons require typography and icon metrics capability 1.',
+          );
+        }
+        return encodeButtons(
+          [button],
+          version: version == 15
+              ? 14
+              : version >= 13
+              ? version
+              : 5,
+        ).sublist(16);
       }
 
       u16(3);
@@ -464,6 +528,24 @@ class NativelyMeasurementEncoder {
       for (var i = 0; i < request.actions.length; i++) {
         body.add([request.actionPresentations[i], 0, 0, 0]);
         body.add(nested(request.actions[i]));
+      }
+      if (version == 15) {
+        final subtitle = string(request.subtitle),
+            family = string(request.subtitleFontFamily);
+        u32(20 + subtitle.length + family.length);
+        body.add([
+          request.compactAlignment,
+          request.expandedAlignment,
+          request.subtitlePresent ? 1 : 0,
+          request.subtitleDirection,
+        ]);
+        u16(subtitle.length);
+        u16(family.length);
+        body.add(subtitle);
+        body.add(family);
+        f64(request.subtitleFontSize);
+        u16(request.subtitleFontWeight);
+        body.add([request.subtitleFontStyle, 0]);
       }
       final length = body.length + 4;
       if (length > 1024 * 1024) {

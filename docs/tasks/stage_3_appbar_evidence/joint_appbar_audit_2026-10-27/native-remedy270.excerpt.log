@@ -1,0 +1,32 @@
+# Excerpt: only REMEDY input markers, the named XCTest outcome, test counts and final execution result; full build/tool output omitted.
+Test Case '-[ControlTests.ControlTests testSubtitleNativeRemedies]' started.
+REMEDY ios27-attributed-light launch 1793129672.1601481
+REMEDY ios27-attributed-light push 1793129680.381133
+REMEDY ios27-attributed-light cancel 1793129682.378461
+REMEDY ios27-attributed-light commit 1793129685.495346
+REMEDY ios27-attributed-light done 1793129688.783735
+REMEDY ios27-plain-light launch 1793129689.868266
+REMEDY ios27-plain-light push 1793129697.853314
+REMEDY ios27-plain-light cancel 1793129699.826603
+REMEDY ios27-plain-light commit 1793129702.948739
+REMEDY ios27-plain-light done 1793129706.238967
+REMEDY ios27-opaque-scroll-light launch 1793129707.3337831
+REMEDY ios27-opaque-scroll-light push 1793129715.2388911
+REMEDY ios27-opaque-scroll-light cancel 1793129717.254097
+REMEDY ios27-opaque-scroll-light commit 1793129720.391803
+REMEDY ios27-opaque-scroll-light done 1793129723.672542
+REMEDY ios27-hard-edge-light launch 1793129724.676759
+REMEDY ios27-hard-edge-light push 1793129732.568169
+REMEDY ios27-hard-edge-light cancel 1793129734.5554261
+REMEDY ios27-hard-edge-light commit 1793129737.667603
+REMEDY ios27-hard-edge-light done 1793129740.949146
+REMEDY ios27-attributed-dark launch 1793129742.0519009
+REMEDY ios27-attributed-dark push 1793129749.864445
+REMEDY ios27-attributed-dark cancel 1793129751.836783
+REMEDY ios27-attributed-dark commit 1793129754.955206
+REMEDY ios27-attributed-dark done 1793129758.237557
+Test Case '-[ControlTests.ControlTests testSubtitleNativeRemedies]' passed (87.350 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 87.350 (87.355) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 87.350 (87.355) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 87.350 (87.356) seconds
+** TEST EXECUTE SUCCEEDED **

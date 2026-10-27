@@ -51,6 +51,95 @@ class StaticAppBarMeasurementTest {
         }
     }
 
+    @Test fun retainedSubtitleUsesCurrentNativeThemeAndPreservesExplicitSpans() {
+        for (size in 0..2) {
+            val bar = NativelyAppBar.create(context)
+            val toolbar = bar.toolbar
+            val action = android.widget.Button(toolbar.context).apply { text = "Save" }
+            toolbar.addView(action)
+            bar.configure(size, "Documents", View.LAYOUT_DIRECTION_LTR, "Subtitle")
+            val subtitleView = (0 until toolbar.childCount).map { toolbar.getChildAt(it) }
+                .filterIsInstance<android.widget.TextView>().single { it.text.toString() == "Subtitle" }
+
+            for (dark in listOf(false, true, false)) {
+                val theme = ContextThemeWrapper(context, if (dark)
+                    com.google.android.material.R.style.Theme_Material3Expressive_Dark_NoActionBar else
+                    com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar)
+                // A fresh, independently configured MDC control is the native default oracle.
+                val reference = MaterialToolbar(theme).apply { subtitle = "Subtitle" }
+                val nativeSubtitle = (0 until reference.childCount).map { reference.getChildAt(it) }
+                    .filterIsInstance<android.widget.TextView>().single()
+                bar.refreshTheme(theme)
+                for (state in listOf(intArrayOf(android.R.attr.state_enabled),
+                    intArrayOf(-android.R.attr.state_enabled),
+                    intArrayOf(android.R.attr.state_enabled, android.R.attr.state_pressed))) {
+                    assertEquals("size=$size dark=$dark subtitle default",
+                        nativeSubtitle.textColors.getColorForState(state, 0),
+                        subtitleView.textColors.getColorForState(state, 0))
+                }
+                assertEquals(nativeSubtitle.textSize, subtitleView.textSize, 0.001f)
+                assertEquals(nativeSubtitle.typeface, subtitleView.typeface)
+                assertSame(toolbar, bar.toolbar)
+                assertTrue((0 until toolbar.childCount).any { toolbar.getChildAt(it) === subtitleView })
+                assertSame(action, toolbar.getChildAt(0))
+
+                val styled = android.text.SpannableString("Subtitle").apply {
+                    setSpan(android.text.style.ForegroundColorSpan(0xffc00080.toInt()), 0, length, 33)
+                    setSpan(android.text.style.AbsoluteSizeSpan(22, true), 0, length, 33)
+                }
+                bar.configure(size, "Documents", View.LAYOUT_DIRECTION_LTR, styled)
+                bar.refreshTheme(theme)
+                val paint = android.text.TextPaint().apply { color = subtitleView.currentTextColor }
+                (subtitleView.text as android.text.Spanned).getSpans(0, styled.length,
+                    android.text.style.CharacterStyle::class.java).forEach { it.updateDrawState(paint) }
+                assertEquals(0xffc00080.toInt(), paint.color)
+                bar.configure(size, "Documents", View.LAYOUT_DIRECTION_LTR, "Subtitle")
+                assertFalse(subtitleView.text is android.text.Spanned &&
+                    (subtitleView.text as android.text.Spanned).getSpans(0, 8,
+                        android.text.style.ForegroundColorSpan::class.java).isNotEmpty())
+                assertEquals(nativeSubtitle.currentTextColor, subtitleView.currentTextColor)
+                bar.configure(size, "Documents", View.LAYOUT_DIRECTION_LTR)
+                bar.refreshTheme(theme)
+                bar.configure(size, "Documents", View.LAYOUT_DIRECTION_LTR, "Subtitle")
+                assertEquals("restored after absence", nativeSubtitle.currentTextColor, subtitleView.currentTextColor)
+            }
+        }
+    }
+
+    @Test fun expandedSubtitleReplacesAndClearsStylingWithoutChangingTextOrIdentity() {
+        for (size in listOf(1, 2)) {
+            val bar = NativelyAppBar.create(context)
+            bar.configure(size, "Documents", View.LAYOUT_DIRECTION_LTR, "Subtitle")
+            val container = bar.getChildAt(0) as CollapsingToolbarLayout
+            val toolbar = bar.toolbar
+
+            // A fresh MDC layout receives the requested content once; it cannot
+            // retain spans from an earlier request with the same characters.
+            val requests = listOf(
+                android.text.SpannableString("Subtitle").apply {
+                    setSpan(android.text.style.ForegroundColorSpan(0xffc00080.toInt()), 0, length, 33)
+                },
+                android.text.SpannableString("Subtitle").apply {
+                    setSpan(android.text.style.AbsoluteSizeSpan(18, true), 0, length, 33)
+                },
+                "Subtitle"
+            )
+            repeat(2) {
+                for (request in requests) {
+                    val reference = CollapsingToolbarLayout(bar.context, null, if (size == 1)
+                        com.google.android.material.R.attr.collapsingToolbarLayoutMediumStyle else
+                        com.google.android.material.R.attr.collapsingToolbarLayoutLargeStyle).apply {
+                        subtitle = request
+                    }
+                    bar.configure(size, "Documents", View.LAYOUT_DIRECTION_LTR, request)
+                    assertEquals("size=$size current subtitle and spans", reference.subtitle, container.subtitle)
+                    assertSame(container, bar.getChildAt(0))
+                    assertSame(toolbar, bar.toolbar)
+                }
+            }
+        }
+    }
+
     @Test fun partialTitleTypographyRetainsTheCurrentNativeTypeface() {
         val nativeFaces = listOf(
             android.graphics.Typeface.create("monospace", android.graphics.Typeface.BOLD_ITALIC),
@@ -75,27 +164,36 @@ class StaticAppBarMeasurementTest {
 
     // Independent wire writer follows FFI_ABI's v12 table, not the production codec.
     private fun request(width: Double, size: Int, scale: Double, rtl: Boolean,
-                        serialDelta: Long = 0, mixed: Boolean = false, styled: Boolean = false): ByteBuffer {
+                        serialDelta: Long = 0, mixed: Boolean = false, styled: Boolean = false, subtitle: String? = null,
+                        compact: Int = 0, expanded: Int = 0): ByteBuffer {
         val c = NativelyMeasurementHost.currentButtonContext(context)
         val resource = c.resource.toByteArray(); val locale = c.locale.toByteArray()
         val title = "A long expressive title".toByteArray()
         val b = ByteBuffer.allocate(4096).order(ByteOrder.LITTLE_ENDIAN)
-        b.putInt(0x4d54414e).putInt(12).putInt(1).putInt(0)
+        val v15 = subtitle != null || compact != 0 || expanded != 0
+        b.putInt(0x4d54414e).putInt(if (v15) 15 else 12).putInt(1).putInt(0)
         b.putInt(0).putShort(3).putShort(0).putLong(c.serial + serialDelta).putDouble(c.density)
         b.putShort(resource.size.toShort()).putShort(locale.size.toShort()).put(resource).put(locale)
         b.putDouble(width).put(size.toByte()).put(if (rtl) 0 else 1).put(1).put(if (mixed) 3 else 0)
         b.putDouble(scale).putShort(title.size.toShort()).putShort(0).put(title)
         b.putDouble(if (styled) 30.0 else 0.0).putShort(if (styled) 700 else 0)
             .put(if (styled) 1 else 255.toByte()).put(0)
-        val nested = if (mixed) nestedButton(rtl, scale) else byteArrayOf()
+        val nested = if (mixed) nestedButton(rtl, scale, v15) else byteArrayOf()
         b.putInt(nested.size).put(nested).putInt(if (mixed) 1 else 0)
         if (mixed) b.put(1).put(0).put(0).put(0).put(nested)
+        if (v15) {
+            val text = (subtitle ?: "").toByteArray()
+            b.putInt(20 + text.size).put(compact.toByte()).put(expanded.toByte())
+                .put(if (subtitle == null) 0 else 1).put(0)
+                .putShort(text.size.toShort()).putShort(0).put(text)
+                .putDouble(0.0).putShort(0).put(255.toByte()).put(0)
+        }
         val length = b.position()
         b.putInt(12, length - 16).putInt(16, length - 16)
         b.flip(); return b
     }
 
-    private fun nestedButton(rtl: Boolean, scale: Double): ByteArray {
+    private fun nestedButton(rtl: Boolean, scale: Double, v14: Boolean = false): ByteArray {
         val c = NativelyMeasurementHost.currentButtonContext(context)
         val b = ByteBuffer.allocate(2048).order(ByteOrder.LITTLE_ENDIAN)
         fun string(v: String) { val bytes = v.toByteArray(); b.putShort(bytes.size.toShort()).put(bytes) }
@@ -109,12 +207,16 @@ class StaticAppBarMeasurementTest {
         b.putInt(0); repeat(4) { b.putDouble(0.0) }
         b.putInt(0).putShort(0).putShort(0).putInt(0).putDouble(0.0).putDouble(0.0)
             .putInt(0).putShort(0).putShort(0).putInt(0)
+        if (v14) {
+            // v14 extends the established button record with one icon scale.
+            b.putDouble(1.0)
+        }
         b.putInt(0, b.position())
         return b.array().copyOf(b.position())
     }
 
     // Plain MDC composition: no Natively factory, title resolver or measurement helper.
-    private fun reference(width: Double, size: Int, scale: Double, rtl: Boolean, mixed: Boolean = false, styled: Boolean = false): Double {
+    private fun reference(width: Double, size: Int, scale: Double, rtl: Boolean, mixed: Boolean = false, styled: Boolean = false, subtitle: String? = null, compact: Int = 0, expanded: Int = 0): Double {
         val configuration = Configuration(context.resources.configuration).apply {
             fontScale = scale.toFloat()
             uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or Configuration.UI_MODE_NIGHT_NO
@@ -153,6 +255,17 @@ class StaticAppBarMeasurementTest {
         }
         if (size == 1 || size == 2) bar.title = title
         toolbar.title = title
+        toolbar.subtitle = subtitle
+        if (size == 1 || size == 2) bar.subtitle = subtitle
+        if (compact != 0) {
+            toolbar.isTitleCentered = compact == 2
+            toolbar.isSubtitleCentered = compact == 2
+            bar.collapsedTitleGravity = android.view.Gravity.CENTER_VERTICAL or
+                if (compact == 2) android.view.Gravity.CENTER_HORIZONTAL else android.view.Gravity.START
+        }
+        if (expanded != 0) bar.expandedTitleGravity =
+            (bar.expandedTitleGravity and android.view.Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK.inv()) or
+                if (expanded == 2) android.view.Gravity.CENTER_HORIZONTAL else android.view.Gravity.START
         bar.layoutDirection = if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         toolbar.layoutDirection = bar.layoutDirection
         val density = themed.resources.displayMetrics.density
@@ -232,6 +345,75 @@ class StaticAppBarMeasurementTest {
         mixed.putInt(nestedOffset, 1048577)
         assertTrue(NativelyMeasurementHost.measureBatch(mixed, output, context) < 0)
         assertEquals(0, output.position())
+    }
+
+    @Test fun subtitleAndAlignmentClearToNativeDefaultsOnRetainedToolbar() {
+        val bar = NativelyAppBar.create(context)
+        val toolbar = bar.toolbar as MaterialToolbar
+        val native = MaterialToolbar(bar.context)
+        for (size in listOf(0, 1, 2)) {
+            bar.configure(size, "Title", View.LAYOUT_DIRECTION_RTL, "Subtitle", 2, 1)
+            assertSame(toolbar, bar.toolbar)
+            assertEquals("Subtitle", toolbar.subtitle.toString())
+            assertTrue(toolbar.isTitleCentered)
+            assertTrue(toolbar.isSubtitleCentered)
+            if (size != 0) {
+                val container = bar.getChildAt(0) as CollapsingToolbarLayout
+                assertEquals("Subtitle", container.subtitle.toString())
+                assertEquals(android.view.Gravity.START,
+                    container.expandedTitleGravity and android.view.Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK)
+            }
+            bar.configure(size, "Changed", View.LAYOUT_DIRECTION_LTR)
+            assertSame(toolbar, bar.toolbar)
+            assertNull(toolbar.subtitle)
+            assertEquals(native.isTitleCentered, toolbar.isTitleCentered)
+            assertEquals(native.isSubtitleCentered, toolbar.isSubtitleCentered)
+            if (size != 0) {
+                val container = bar.getChildAt(0) as CollapsingToolbarLayout
+                val reference = CollapsingToolbarLayout(bar.context, null, if (size == 1)
+                    com.google.android.material.R.attr.collapsingToolbarLayoutMediumStyle else
+                    com.google.android.material.R.attr.collapsingToolbarLayoutLargeStyle)
+                assertNull(container.subtitle)
+                assertEquals(reference.collapsedTitleGravity, container.collapsedTitleGravity)
+                assertEquals(reference.expandedTitleGravity, container.expandedTitleGravity)
+            }
+        }
+    }
+
+    @Test fun subtitleFittingMatchesIndependentNativeComponents() {
+        for (size in 0..3) for (width in listOf(260.0, 600.0))
+            for (scale in listOf(1.0, 2.0)) for (rtl in listOf(false, true)) {
+                val output = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+                assertEquals(68L, NativelyMeasurementHost.measureBatch(
+                    request(width, size, scale, rtl, mixed = true, subtitle = "Subtitle", compact = 2, expanded = 1),
+                    output, context))
+                assertEquals(reference(width, size, scale, rtl, mixed = true, subtitle = "Subtitle", compact = 2, expanded = 1),
+                    output.getDouble(36), 0.001)
+            }
+    }
+
+    @Test fun v15FramingAndNestedVersionAreExplicitAndAtomic() {
+        for (mixed in listOf(false, true)) {
+            val input = request(320.0, 1, 1.0, false, mixed = mixed, subtitle = "Subtitle", compact = 2)
+            val output = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+            assertEquals("mixed=$mixed", 68L, NativelyMeasurementHost.measureBatch(input, output, context))
+            assertEquals(15, output.getInt(4))
+            assertTrue(output.getDouble(36) > 0)
+        }
+        for (change in listOf<(ByteBuffer) -> Unit>(
+            { it.putInt(it.limit() - 32, 99) }, // extension length
+            { it.put(it.limit() - 28, 3) }, // alignment
+            { it.put(it.limit() - 26, 0) }, // absent with nonempty text
+            { it.put(it.limit() - 25, 3) }, // direction
+            { it.put(it.limit() - 1, 1) } // reserved
+        )) {
+            // Eight-byte subtitle means 32 extension bytes including its length.
+            val input = request(320.0, 1, 1.0, false, subtitle = "Subtitle")
+            change(input)
+            val output = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+            assertTrue(NativelyMeasurementHost.measureBatch(input, output, context) < 0)
+            assertEquals(0, output.position())
+        }
     }
 
     @Test fun malformedAndStaleRequestsNeverPublishPartialResults() {

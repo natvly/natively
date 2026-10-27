@@ -1,0 +1,6 @@
+# Excerpt: focused test start/result, SCROLL_EDGE observations and final build-test result only.
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' started.
+SCROLL_EDGE os=NSOperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0) presentation=1 nativeDefaultAppearance=true association=true titleOverrideAndClear=true
+SCROLL_EDGE os=NSOperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0) presentation=2 nativeDefaultAppearance=true association=true titleOverrideAndClear=true
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' passed (1.138 seconds).
+** TEST SUCCEEDED **

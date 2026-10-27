@@ -1119,3 +1119,82 @@ identity includes optional intent, capability, multiplier and relevant resource
 context. Explicit Icon.size still precedes ButtonStyle.iconSize; Icon's own
 applyTextScaling context controls its multiplier. Standalone Icon semantics stay
 unchanged. No public spacing API, renderer, scheduler or view replacement is added.
+
+
+### AppBar subtitle/alignment extension (NATM/NATR v15)
+
+ADR-0042 owner approval (2026-10-27) extends independent Android AppBar intrinsic
+capability to 3. Existing v12/v13/v14 exchanges remain unchanged. v15 admits only
+kind 3 top-level records. The v12 kind-3 prefix is followed by the existing leading
+and action list, then this exact extension (little endian):
+
+| Field | Encoding |
+| --- | --- |
+| extensionByteLength | u32, excludes itself; exactly 20 + string byte lengths |
+| compactAlignment, expandedAlignment | u8 each: 0 native, 1 start, 2 center |
+| subtitlePresent, subtitleDirection | u8 each: 0/1; 0 inherit, 1 LTR, 2 RTL |
+| textByteLength, familyByteLength | u16 each |
+| subtitleText, subtitleFontFamily | strict UTF-8, declared byte lengths |
+| subtitleFontSize | f64: 0 native or finite positive <=4096 |
+| subtitleFontWeight | u16: 0 native or 100..900 in hundreds |
+| subtitleFontStyle, reserved | u8: 255 native/0 normal/1 italic; zero |
+
+Absent subtitle canonicalizes strings empty, direction 0, size/weight 0 and style
+255. Present empty text is distinct. Colors, callbacks, node IDs and system insets
+are excluded. Cache identity includes subtitle direction as well as presence,
+text, optional typography, both alignments and every existing metric key.
+
+Every v15 nested button is the **v14 kind-1 record**, including its u32 length,
+kind/flags and v14 trailers, without a NATM header. The outer version alone selects
+the nested format. No length inference or per-button version header is allowed.
+Both independent button typography and icon-metrics capabilities must equal 1
+when at least one button is nested. No-button requests need neither. Never upgrade
+button mapping/capabilities. Existing concrete nested values remain concrete;
+optional intent uses v14 sentinels. Effective min/max constraints retain the hosted
+resolver's fixed/minimum/maximum precedence; there are no new fixed-size fields.
+The legacy nested selections remain v12→v5, v13→v13, v14→v14.
+
+All nested and extension lengths must consume their enclosing record exactly;
+reject trailing bytes, invalid enums/reserved bytes, malformed UTF-8, nonfinite
+metrics and noncanonical absent content. Existing limits apply: 16 MiB exchange,
+1 MiB record, 1..4096 records, u16 strings, finite positive allocated width and
+30-bit Android scaled dimensions. Subtitle metrics use the existing font bounds.
+Responses retain 52-byte success/12-byte error shapes with exact version 15,
+count/order/context serial/width, positive finite height and zero baseline fields.
+Failed batches publish/cache no partial result.
+
+The optional `natively_{platform}_app_bar_content_abi_version` export independently
+advertises mounted projection version 1 (missing=0). Measurement context retains
+this value. It does not imply OS subtitle support or upgrade button capabilities.
+`appBarSubtitle.*` carries the existing plain-label fields, retaining absence for
+partial typography. `appBarTitleAlignment` and `appBarExpandedTitleAlignment` are
+optional int 1=start/2=center, Android-only; removal restores native defaults.
+Removing subtitle clears native text/attributed content. Unknown properties/types
+are rejected atomically by both mutation transports. iOS 26+ applies managed
+subtitle APIs; older supported iOS intentionally displays neither subtitle nor
+styling, changes no geometry and installs no prompt/titleView. Numeric OS fields
+and projection capability together expose availability independently of protocol
+compatibility. This version introduces no scheduling or layout ownership change.
+
+
+Mounted projection version 1 has the following exact optional AppBar properties:
+
+| Property | Non-null value | Removal/null |
+| --- | --- | --- |
+| appBarSubtitle.text | string (present empty is distinct) | remove subtitle content |
+| appBarSubtitle.fontFamily | string | native family |
+| appBarSubtitle.fontSize | finite double >0 and <=4096 | native size |
+| appBarSubtitle.fontWeight | int 100..900 in hundreds | native weight |
+| appBarSubtitle.fontStyle | int 0 normal / 1 italic | native style |
+| appBarSubtitle.textColor | color | native foreground |
+| appBarSubtitle.textDirection | int 0 RTL / 1 LTR | ambient native direction |
+| appBarTitleAlignment | int 1 start / 2 center | native compact placement |
+| appBarExpandedTitleAlignment | int 1 start / 2 center | native expanded placement |
+
+Mounted direction follows the existing plain-label convention, distinct from
+v15 intrinsic direction (0 inherit/1 LTR/2 RTL). Unknown subtitle fields and invalid
+types/ranges reject the batch before publication; the general geometry boundary
+may reject nonfinite numbers first. Both transports carry identical names, tags,
+null-removal semantics and validation. Alignment properties are emitted only for
+Android. iOS accepts protocol-valid subtitle intent below 26 but invokes no
+unavailable API and displays no subtitle; no content fallback is installed.

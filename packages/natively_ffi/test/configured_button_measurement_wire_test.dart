@@ -609,6 +609,9 @@ void main() {
 
 class _Bindings implements NativelyFfiBindings {
   @override
+  int Function()? get appBarContentAbiVersion => null;
+
+  @override
   int Function()? get nativeButtonIconMetricsAbiVersion => null;
 
   _Bindings(

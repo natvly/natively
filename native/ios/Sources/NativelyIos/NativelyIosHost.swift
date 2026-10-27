@@ -6652,6 +6652,7 @@ public final class NativelyIosHost: NSObject {
             if changedButtons.contains(id) {
                 let properties = shadowButtonProperties[id] ?? [:]
                 let attributes = applyAppBarTitle(item, properties: properties)
+                Self.applyAppBarSubtitle(item, properties: properties)
                 if let (owner, root, _) = appBarOwners[id] {
                     owner.configureAppBarTitle(attributes, forRoot: root)
                 }
@@ -6854,8 +6855,32 @@ public final class NativelyIosHost: NSObject {
                 if case .stringValue = value { return true }
                 return false
             }
-            guard name.hasPrefix("appBarTitle.") else { return false }
-            return validatePropertyType(viewType: "UILabel", name: String(name.dropFirst("appBarTitle.".count)), value: value)
+            if name == "appBarTitleAlignment" || name == "appBarExpandedTitleAlignment" {
+                if case .nullValue = value { return true }
+                if case .intValue(let alignment) = value { return alignment == 1 || alignment == 2 }
+                return false
+            }
+            if name.hasPrefix("appBarSubtitle.") {
+                let field = String(name.dropFirst("appBarSubtitle.".count))
+                guard ["text", "fontFamily", "textColor", "fontSize", "fontWeight",
+                       "fontStyle", "textDirection"].contains(field) else { return false }
+                if case .nullValue = value { return true }
+                switch (field, value) {
+                case ("text", .stringValue), ("fontFamily", .stringValue), ("textColor", .colorValue):
+                    return true
+                case ("fontSize", .doubleValue(let size)):
+                    return size.isFinite && size > 0 && size <= 4096
+                case ("fontWeight", .intValue(let weight)):
+                    return (100...900).contains(weight) && weight % 100 == 0
+                case ("fontStyle", .intValue(let number)), ("textDirection", .intValue(let number)):
+                    return number == 0 || number == 1
+                default: return false
+                }
+            }
+            if name.hasPrefix("appBarTitle.") {
+                return validatePropertyType(viewType: "UILabel", name: String(name.dropFirst("appBarTitle.".count)), value: value)
+            }
+            return false
         }
         #endif
         switch name {
@@ -8516,6 +8541,71 @@ public final class NativelyIosHost: NSObject {
             return false
         }), sender.isEnabled else { return }
         dispatch(nodeId: pair.key, eventType: "onPressed")
+    }
+
+    // The OS gate is distinct from the host's projection capability. The major
+    // parameter also makes the intentional legacy no-op independently testable.
+    static func applyAppBarSubtitle(_ item: UINavigationItem, properties: [String: NativelyValue],
+        operatingSystemMajor: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion) {
+        guard operatingSystemMajor >= 26 else { return }
+        if #available(iOS 26.0, *) {
+            guard case .stringValue(let text)? = properties["appBarSubtitle.text"] else {
+                item.__attributedSubtitle = nil
+                item.__largeAttributedSubtitle = nil
+                item.subtitle = nil
+                item.largeSubtitle = nil
+                return
+            }
+            let appearance = UINavigationBarAppearance()
+            item.__attributedSubtitle = NSAttributedString(string: text,
+                attributes: subtitleAttributes(properties, defaults: appearance.subtitleTextAttributes))
+            item.__largeAttributedSubtitle = NSAttributedString(string: text,
+                attributes: subtitleAttributes(properties, defaults: appearance.largeSubtitleTextAttributes))
+        }
+    }
+
+    private static func subtitleAttributes(_ properties: [String: NativelyValue],
+        defaults: [NSAttributedString.Key: Any]) -> [NSAttributedString.Key: Any] {
+        let prefix = "appBarSubtitle."
+        var attributes: [NSAttributedString.Key: Any] = [:]
+        if case .colorValue(let color)? = properties[prefix + "textColor"] {
+            attributes[.foregroundColor] = NativelyTextStyleResolver.resolveColor(color)
+        }
+        if case .intValue(let direction)? = properties[prefix + "textDirection"] {
+            let paragraph = NSMutableParagraphStyle()
+            paragraph.baseWritingDirection = direction == 0 ? .rightToLeft : .leftToRight
+            attributes[.paragraphStyle] = paragraph
+        }
+        let fontKeys = ["fontFamily", "fontSize", "fontWeight", "fontStyle"]
+        if fontKeys.contains(where: { properties[prefix + $0] != nil }),
+           let nativeFont = defaults[.font] as? UIFont {
+            // Named dynamic-type descriptors can retain their original face despite
+            // added weight traits. Resolve explicit font fields from the public
+            // native family/traits while preserving every omitted field.
+            var descriptor = UIFontDescriptor(fontAttributes: [
+                .family: nativeFont.familyName,
+                .traits: nativeFont.fontDescriptor.object(forKey: .traits) ?? [:],
+            ])
+            var size = nativeFont.pointSize
+            if case .stringValue(let family)? = properties[prefix + "fontFamily"] {
+                descriptor = descriptor.withFamily(family)
+            }
+            if case .doubleValue(let explicitSize)? = properties[prefix + "fontSize"] { size = explicitSize }
+            if case .intValue(let weight)? = properties[prefix + "fontWeight"] {
+                let weights: [Int64: UIFont.Weight] = [100: .ultraLight, 200: .thin, 300: .light,
+                    400: .regular, 500: .medium, 600: .semibold, 700: .bold, 800: .heavy, 900: .black]
+                var traits = descriptor.object(forKey: .traits) as? [UIFontDescriptor.TraitKey: Any] ?? [:]
+                traits[.weight] = (weights[weight] ?? .regular).rawValue
+                descriptor = descriptor.addingAttributes([.traits: traits])
+            }
+            if case .intValue(let style)? = properties[prefix + "fontStyle"] {
+                var traits = descriptor.symbolicTraits
+                if style == 1 { traits.insert(.traitItalic) } else { traits.remove(.traitItalic) }
+                descriptor = descriptor.withSymbolicTraits(traits) ?? descriptor
+            }
+            attributes[.font] = UIFont(descriptor: descriptor, size: size)
+        }
+        return attributes
     }
 
     private func applyAppBarTitle(_ item: UINavigationItem, properties: [String: NativelyValue]) -> [NSAttributedString.Key: Any] {

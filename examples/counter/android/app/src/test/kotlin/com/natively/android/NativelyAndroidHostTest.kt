@@ -2665,6 +2665,22 @@ class NativelyAndroidHostTest {
         host.reset()
     }
 
+    @Test fun subtitleRejectsUnadmittedFieldsAndInvalidPartialMetricsAtomically() {
+        for ((name, value) in listOf(
+            "textAlign" to NativelyValue.IntValue(1), "text" to NativelyValue.IntValue(1),
+            "fontSize" to NativelyValue.DoubleValue(Double.POSITIVE_INFINITY),
+            "fontSize" to NativelyValue.DoubleValue(4097.0),
+            "fontWeight" to NativelyValue.IntValue(450), "textDirection" to NativelyValue.IntValue(2)
+        )) {
+            val result = host.applyMutations(buildBatch(listOf(
+                NativelyCommand.CreateNode(901L, "AppBar"),
+                NativelyCommand.SetProperty(901L, "appBarSubtitle.$name", value)
+            )))
+            assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, result)
+            assertNull(host.registry[901L])
+        }
+    }
+
     private fun buildBatch(commands: List<NativelyCommand>): ByteBuffer {
         val payload = ByteBuffer.allocate(32768).order(ByteOrder.LITTLE_ENDIAN)
         for (cmd in commands) {

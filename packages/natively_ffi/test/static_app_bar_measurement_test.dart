@@ -39,6 +39,151 @@ const _button = NativeConfiguredButtonRequest(
 void main() {
   const encoder = NativelyMeasurementEncoder();
   const decoder = NativelyMeasurementDecoder();
+  test(
+    'v15 fixed extension golden needs no nested button capabilities when empty',
+    () {
+      const context = NativeConfiguredButtonContext(
+        platform: 2,
+        mappingVersion: 3,
+        staticAppBarMeasurementVersion: 3,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'r',
+      );
+      // v12 prefix, followed by the independently packed 23-byte extension:
+      // center/start, present, RTL, text length 3, family length 0, "Sub",
+      // native size/weight/style and reserved zero.
+      final prefix = _hex(_plain);
+      final expected = Uint8List.fromList([
+        ...prefix,
+        ..._hex('17000000020101020300000053756200000000000000000000ff00'),
+      ]);
+      final data = ByteData.sublistView(expected);
+      data.setUint32(4, 15, Endian.little);
+      data.setUint32(12, expected.length - 16, Endian.little);
+      data.setUint32(16, expected.length - 16, Endian.little);
+      expect(
+        encoder.encodeAppBars([
+          const NativeStaticAppBarRequest(
+            context: context,
+            width: 260,
+            presentation: 2,
+            title: 'Docs',
+            compactAlignment: 2,
+            expandedAlignment: 1,
+            subtitlePresent: true,
+            subtitle: 'Sub',
+            subtitleDirection: 2,
+          ),
+        ]),
+        expected,
+      );
+      expect(
+        () => encoder.encodeAppBars([
+          const NativeStaticAppBarRequest(
+            context: context,
+            width: 260,
+            presentation: 2,
+            title: 'Title',
+            subtitlePresent: true,
+            actions: [
+              NativeConfiguredButtonRequest(context: context, title: 'Save'),
+            ],
+          ),
+        ]),
+        throwsArgumentError,
+      );
+      final response = _hex(_response)..[4] = 15;
+      expect(
+        decoder
+            .decodeAppBars(response, [7], [260], [2], version: 15)
+            .single
+            .height,
+        154,
+      );
+      expect(
+        () => decoder.decodeAppBars(response, [7], [260], [2]),
+        throwsA(isA<NativelyWireFormatException>()),
+      );
+    },
+  );
+
+  test(
+    'v15 nested framing is exactly v14 even for concrete legacy button metrics',
+    () {
+      const context = NativeConfiguredButtonContext(
+        platform: 2,
+        mappingVersion: 3,
+        staticAppBarMeasurementVersion: 3,
+        nativeButtonTypographyVersion: 1,
+        nativeButtonIconMetricsVersion: 1,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'r',
+      );
+      const button = NativeConfiguredButtonRequest(
+        context: context,
+        title: 'Save',
+        iconTag: 1,
+        iconSelector: '[null,"MaterialIcons",400,"normal"]',
+        iconCodePoint: 0xe161,
+        iconFontWeight: 400,
+        iconSize: 24,
+        iconGap: 8,
+        iconPlacement: 1,
+        iconMirror: true,
+      );
+      // Independent v5 concrete fields already express presence in v13.
+      // v14 appends only the icon-size scale 1.0 after the content descriptor.
+      final old = _hex(_mixed);
+      final concrete = Uint8List.fromList([
+        ...old.sublist(91, 91 + 218),
+        ..._hex('000000000000f03f'),
+      ]);
+      ByteData.sublistView(concrete).setUint32(0, 226, Endian.little);
+      final expected = Uint8List.fromList([
+        ...old.sublist(0, 87),
+        226,
+        0,
+        0,
+        0,
+        ...concrete,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        ...concrete,
+        ..._hex('17000000000001000300000053756200000000000000000000ff00'),
+      ]);
+      final d = ByteData.sublistView(expected);
+      d.setUint32(4, 15, Endian.little);
+      d.setUint32(12, expected.length - 16, Endian.little);
+      d.setUint32(16, expected.length - 16, Endian.little);
+      expect(
+        encoder.encodeAppBars([
+          const NativeStaticAppBarRequest(
+            context: context,
+            width: 260,
+            presentation: 2,
+            title: 'Docs',
+            leading: button,
+            actions: [button],
+            actionPresentations: [1],
+            subtitlePresent: true,
+            subtitle: 'Sub',
+          ),
+        ]),
+        expected,
+      );
+    },
+  );
+
   test('v12 independent plain and nested configured-button golden records', () {
     expect(
       encoder.encodeAppBars([
@@ -145,7 +290,7 @@ void main() {
   test(
     'independent capability is required and nested iOS fields are not admitted',
     () {
-      for (final version in [0, 3]) {
+      for (final version in [0, 4]) {
         expect(
           () => encoder.encodeAppBars([
             NativeStaticAppBarRequest(

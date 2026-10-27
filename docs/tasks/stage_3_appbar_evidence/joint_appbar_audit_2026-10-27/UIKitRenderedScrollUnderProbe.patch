@@ -1,0 +1,58 @@
+--- a/tool/ios_navigation_control/AppDelegate.swift
++++ b/tool/ios_navigation_control/AppDelegate.swift
+@@ -200,6 +200,11 @@
+         super.viewDidLoad()
+         view.backgroundColor = .systemBackground
+         navigationItem.title = "Native actions"
++        if ProcessInfo.processInfo.arguments.contains("-joint-scroll-under") {
++            navigationItem.title = "Documents"
++            navigationController?.navigationBar.prefersLargeTitles = true
++            navigationItem.largeTitleDisplayMode = .always
++        }
+         navigationItem.rightBarButtonItems = [
+             makeItem("arrow.left", label: "Back action", enabled: true),
+             makeItem("checkmark", label: "Check action", enabled: false),
+--- a/tool/ios_navigation_control/ControlTests.swift
++++ b/tool/ios_navigation_control/ControlTests.swift
+@@ -271,6 +271,41 @@
+             XCTAssertEqual(first.frame.minY, settledFrame.minY, accuracy: 1.0 / 3.0 + 0.001, "No movement beyond pixel rounding after UIKit settles")
+         }
+         print("STATUS_TOP settled_first=\(settledFrame) stable_seconds=1.2")
++    }
++
++    func testJointScrollUnderRenderedInput() throws {
++        continueAfterFailure = false
++        let directory = URL(fileURLWithPath: "/tmp/natively-appbar-joint-audit/rendered")
++        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
++        let runtime = ProcessInfo.processInfo.operatingSystemVersion
++        for reference in [false, true] {
++            let app = reference ? XCUIApplication() : XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
++            app.launchArguments = reference ? ["-managed-appbar-reference", "-joint-scroll-under"] : []
++            app.launch()
++            let bar = app.navigationBars["Documents"]
++            XCTAssertTrue(bar.waitForExistence(timeout: 30))
++            let expanded = bar.frame.height
++            XCTAssertGreaterThan(expanded, 90)
++            let name = "ios\(runtime.majorVersion)-\(reference ? "reference" : "natively")"
++            try app.screenshot().pngRepresentation.write(to: directory.appendingPathComponent("\(name)-edge.png"))
++            app.swipeUp()
++            let collapsed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in bar.frame.height < expanded - 30 }, object: nil)
++            XCTAssertEqual(XCTWaiter.wait(for: [collapsed], timeout: 8), .completed)
++            try app.screenshot().pngRepresentation.write(to: directory.appendingPathComponent("\(name)-scrolled.png"))
++            let action = bar.buttons[reference ? "Save action" : "Title action"]
++            XCTAssertTrue(action.isHittable)
++            action.tap()
++            app.swipeDown()
++            app.swipeDown()
++            let restored = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in abs(bar.frame.height - expanded) < 1 }, object: nil)
++            XCTAssertEqual(XCTWaiter.wait(for: [restored], timeout: 8), .completed)
++            if !reference {
++                XCTAssertTrue(app.staticTexts["Title callbacks: 0 / 1"].exists)
++            }
++            try app.screenshot().pngRepresentation.write(to: directory.appendingPathComponent("\(name)-returned.png"))
++            print("JOINT_SCROLL_RENDER runtime=\(runtime.majorVersion).\(runtime.minorVersion) reference=\(reference) expanded=\(expanded) collapsed-and-returned=pass action-hit=pass")
++            app.terminate()
++        }
+     }
+ 
+     func testNativelyLargeTitleStageOne() throws {

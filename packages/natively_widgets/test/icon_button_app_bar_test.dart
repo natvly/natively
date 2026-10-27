@@ -15,6 +15,7 @@ const _context = ConfiguredButtonMeasurementContext(
   platform: 1,
   mappingVersion: 9,
   appBarButtonHostingVersion: 1,
+  appBarContentVersion: 1,
   osMajorVersion: 27,
   osMinorVersion: 0,
   osPatchVersion: 0,
@@ -606,6 +607,180 @@ class _BarVariant extends StatelessWidget {
 }
 
 void main() {
+  test('subtitle availability is distinct from projection protocol', () {
+    for (final major in [25, 26, 27]) {
+      final context = ConfiguredButtonMeasurementContext(
+        platform: 1,
+        mappingVersion: 9,
+        appBarContentVersion: 1,
+        osMajorVersion: major,
+        osMinorVersion: 0,
+        osPatchVersion: 0,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'fixture',
+      );
+      expect(context.supportsAppBarSubtitle, major >= 26);
+      final fixture = _Fixture(
+        const AppBar(title: Text('Title'), subtitle: Text('Sub')),
+        context: context,
+      );
+      // Even legacy iOS transports validated intent; the host performs its no-op.
+      expect(
+        fixture.engine.committedSnapshot.nodes.values
+            .singleWhere((n) => n.viewType.value == 'AppBar')
+            .properties['appBarSubtitle.text'],
+        const NativeValue.string('Sub'),
+      );
+      fixture.dispose();
+    }
+    const oldHost = ConfiguredButtonMeasurementContext(
+      platform: 1,
+      mappingVersion: 9,
+      osMajorVersion: 27,
+      osMinorVersion: 0,
+      osPatchVersion: 0,
+      metricContextSerial: 7,
+      density: 2,
+      locale: 'en',
+      resourceIdentity: 'fixture',
+    );
+    expect(
+      () => _Fixture(const AppBar(subtitle: Text('Sub')), context: oldHost),
+      throwsA(
+        isA<UnsupportedError>().having(
+          (e) => e.message,
+          'setting',
+          contains('projection capability 1'),
+        ),
+      ),
+    );
+  });
+
+  test(
+    'Android alignments emit and clear; iOS alignment is a documented no-op',
+    () {
+      const android = ConfiguredButtonMeasurementContext(
+        platform: 2,
+        mappingVersion: 3,
+        staticAppBarMeasurementVersion: 3,
+        appBarContentVersion: 1,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'fixture',
+      );
+      const configured = AppBar(
+        title: Text('Title'),
+        android: AndroidAppBarStyle(
+          titleAlignment: AndroidAppBarTitleAlignment.center,
+          expandedTitleAlignment: AndroidAppBarTitleAlignment.start,
+        ),
+      );
+      for (final context in [android, _context]) {
+        final fixture = _Fixture(configured, context: context);
+        addTearDown(fixture.dispose);
+        final bar = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+          (n) => n.viewType.value == 'AppBar',
+        );
+        expect(
+          bar.properties['appBarTitleAlignment'],
+          context.platform == 2 ? const NativeValue.int(2) : null,
+        );
+        expect(
+          bar.properties['appBarExpandedTitleAlignment'],
+          context.platform == 2 ? const NativeValue.int(1) : null,
+        );
+        fixture.update(const AppBar(title: Text('Title')));
+        final cleared = fixture.engine.committedSnapshot.nodes[bar.id]!;
+        expect(cleared.properties.containsKey('appBarTitleAlignment'), isFalse);
+        expect(
+          cleared.properties.containsKey('appBarExpandedTitleAlignment'),
+          isFalse,
+        );
+      }
+      expect(
+        const AndroidAppBarStyle(
+          titleAlignment: AndroidAppBarTitleAlignment.start,
+        ),
+        const AndroidAppBarStyle(
+          titleAlignment: AndroidAppBarTitleAlignment.start,
+        ),
+      );
+    },
+  );
+
+  test(
+    'subtitle optional intent projects and clears without replacing actions',
+    () {
+      final fixture = _Fixture(
+        AppBar(
+          title: const Text('Title'),
+          subtitle: const Text(
+            'Sub',
+            textDirection: TextDirection.rtl,
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          actions: [
+            IconButton(
+              key: const ValueKey('save'),
+              onPressed: () {},
+              icon: const Icon.adaptive(
+                sfSymbol: SFSymbols.plus,
+                material: Icons.add,
+              ),
+            ),
+          ],
+        ),
+      );
+      addTearDown(fixture.dispose);
+      final first = fixture.engine.committedSnapshot.nodes.values
+          .singleWhere((n) => n.viewType.value == 'AppBarIconButton')
+          .id;
+      final bar = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+        (n) => n.viewType.value == 'AppBar',
+      );
+      expect(
+        bar.properties['appBarSubtitle.text'],
+        const NativeValue.string('Sub'),
+      );
+      expect(
+        bar.properties['appBarSubtitle.textDirection'],
+        const NativeValue.int(0),
+      );
+      expect(
+        bar.properties['appBarSubtitle.fontWeight'],
+        const NativeValue.int(700),
+      );
+      expect(bar.properties.containsKey('appBarSubtitle.fontSize'), isFalse);
+      fixture.update(
+        AppBar(
+          title: const Text('Title'),
+          actions: [
+            IconButton(
+              key: const ValueKey('save'),
+              onPressed: () {},
+              icon: const Icon.adaptive(
+                sfSymbol: SFSymbols.plus,
+                material: Icons.add,
+              ),
+            ),
+          ],
+        ),
+      );
+      final cleared = fixture.engine.committedSnapshot.nodes[bar.id]!;
+      expect(
+        cleared.properties.keys.where((k) => k.startsWith('appBarSubtitle.')),
+        isEmpty,
+      );
+      expect(
+        fixture.engine.committedSnapshot.nodes[first]?.viewType.value,
+        'AppBarIconButton',
+      );
+    },
+  );
+
   test('generic Button preserves its public child and callback contract', () {
     void press() {}
     final button = Button(label: 'Save', onPressed: press);

@@ -19,6 +19,7 @@ class NativeConfiguredButtonContext {
     required this.resourceIdentity,
     this.appBarButtonHostingVersion = 0,
     this.staticAppBarMeasurementVersion = 0,
+    this.appBarContentVersion = 0,
     this.nativeButtonTypographyVersion = 0,
     this.nativeButtonIconMetricsVersion = 0,
     this.osMajorVersion,
@@ -31,6 +32,9 @@ class NativeConfiguredButtonContext {
 
   /// Independent static Android AppBar intrinsic capability; zero means absent.
   final int staticAppBarMeasurementVersion;
+
+  /// Independent subtitle/alignment projection; not OS feature availability.
+  final int appBarContentVersion;
 
   /// Independent Android native-default button typography capability.
   final int nativeButtonTypographyVersion;
@@ -124,6 +128,7 @@ class NativelyMeasurementDecoder {
     int version = 3,
     int appBarButtonHostingVersion = 0,
     int staticAppBarMeasurementVersion = 0,
+    int appBarContentVersion = 0,
     int nativeButtonTypographyVersion = 0,
     int nativeButtonIconMetricsVersion = 0,
   }) {
@@ -134,6 +139,7 @@ class NativelyMeasurementDecoder {
     final result = NativeConfiguredButtonContext(
       appBarButtonHostingVersion: appBarButtonHostingVersion,
       staticAppBarMeasurementVersion: staticAppBarMeasurementVersion,
+      appBarContentVersion: appBarContentVersion,
       nativeButtonTypographyVersion: nativeButtonTypographyVersion,
       nativeButtonIconMetricsVersion: nativeButtonIconMetricsVersion,
       platform: record.u32(),
@@ -250,7 +256,7 @@ class NativelyMeasurementDecoder {
     if (record.u32() != NativelyMeasurementProtocol.responseMagic ||
         record.u32() != version ||
         (appBar
-            ? version != 12 && version != 13 && version != 14
+            ? version != 12 && version != 13 && version != 14 && version != 15
             : (version < 3 ||
                   version > 11 && version != 13 && version != 14))) {
       record.fail('Invalid button response magic/version.');

@@ -1,0 +1,17 @@
+Excerpt: retained final test summaries and probe observations; build chatter and progress output omitted.
+
+Source (local, not retained): /tmp/joint-subtitle-live27.log
+JOINT_SUBTITLE runtime=27.0 reference=false subtitle=pass collapse-return=pass input=pass
+JOINT_SUBTITLE runtime=27.0 reference=true subtitle=pass collapse-return=pass input=pass
+Test Case '-[ControlTests.ControlTests testJointSubtitleRenderedInput]' passed (39.352 seconds).
+** TEST SUCCEEDED **
+
+Source (local, not retained): /tmp/joint-subtitle-theme27.log
+JOINT_SUBTITLE_THEME runtime=27 same-launch=light-dark-light callbacks=3 clear=pass
+Test Case '-[ControlTests.ControlTests testJointSubtitleRetainedTheme]' passed (20.703 seconds).
+** TEST SUCCEEDED **
+
+Source (local, not retained): /tmp/joint-ios27-final5.log
+	 Executed 163 tests, with 1 test skipped and 0 failures (0 unexpected) in 22.287 (22.358) seconds
+	 Executed 163 tests, with 1 test skipped and 0 failures (0 unexpected) in 22.287 (22.359) seconds
+** TEST SUCCEEDED **

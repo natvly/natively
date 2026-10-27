@@ -2973,7 +2973,10 @@ class NativelyAndroidHost(
                 val properties = shadowButtonProperties[barId].orEmpty()
                 applyAppBarTitle(bar, properties)
                 nativeBar.configure((properties["appBarTitleSize"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0,
-                    bar.title ?: "", bar.layoutDirection)
+                    bar.title ?: "", bar.layoutDirection,
+                    appBarLabel(bar, properties, "appBarSubtitle."),
+                    (properties["appBarTitleAlignment"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0,
+                    (properties["appBarExpandedTitleAlignment"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0)
             }
         }
 
@@ -3262,20 +3265,28 @@ class NativelyAndroidHost(
         return explicit
     }
 
-    private fun applyAppBarTitle(bar: Toolbar, properties: Map<String, NativelyValue>) {
-        val prefix = "appBarTitle."
-        val text = (properties[prefix + "text"] as? NativelyValue.StringValue)?.value.orEmpty()
+    private fun appBarLabel(bar: Toolbar, properties: Map<String, NativelyValue>, prefix: String): CharSequence? {
+        val text = (properties[prefix + "text"] as? NativelyValue.StringValue)?.value ?: return null
         val size = (properties[prefix + "fontSize"] as? NativelyValue.DoubleValue)?.value ?: 0.0
         val family = (properties[prefix + "fontFamily"] as? NativelyValue.StringValue)?.value
         val weight = (properties[prefix + "fontWeight"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0
         val style = (properties[prefix + "fontStyle"] as? NativelyValue.IntValue)?.value?.toInt() ?: 255
-        val title = NativelyAppBar.metricTitle(bar.context, text, size, family, weight, style)
+        val label = NativelyAppBar.metricTitle(bar.context, text, size, family, weight, style)
         (properties[prefix + "textColor"] as? NativelyValue.ColorValue)?.let { color ->
-            title.setSpan(ForegroundColorSpan(color.argb.toInt()), 0, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            label.setSpan(ForegroundColorSpan(color.argb.toInt()), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
-        bar.title = title
-        bar.layoutDirection = if ((properties[prefix + "textDirection"] as? NativelyValue.IntValue)?.value == 0L)
+        val direction = (properties[prefix + "textDirection"] as? NativelyValue.IntValue)?.value
+        return if (prefix == "appBarSubtitle." && direction != null)
+            androidx.core.text.BidiFormatter.getInstance(bar.layoutDirection == View.LAYOUT_DIRECTION_RTL)
+                .unicodeWrap(label, if (direction == 0L) androidx.core.text.TextDirectionHeuristicsCompat.RTL
+                    else androidx.core.text.TextDirectionHeuristicsCompat.LTR)
+        else label
+    }
+
+    private fun applyAppBarTitle(bar: Toolbar, properties: Map<String, NativelyValue>) {
+        bar.layoutDirection = if ((properties["appBarTitle.textDirection"] as? NativelyValue.IntValue)?.value == 0L)
             View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+        bar.title = appBarLabel(bar, properties, "appBarTitle.")
     }
 
     // -------------------------------------------------------------------------
@@ -3334,7 +3345,20 @@ class NativelyAndroidHost(
             "appBarTitleSize" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value in 0L..2L
             "appBarLeadingId" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value > 0
             "appBarImpliedUp" -> value is NativelyValue.NullValue || value is NativelyValue.BoolValue
-            else -> name.startsWith("appBarTitle.") && validatePropertyType("UILabel", name.removePrefix("appBarTitle."), value)
+            "appBarTitleAlignment", "appBarExpandedTitleAlignment" -> value is NativelyValue.NullValue ||
+                value is NativelyValue.IntValue && value.value in 1L..2L
+            else -> if (name.startsWith("appBarSubtitle.")) when (name.removePrefix("appBarSubtitle.")) {
+                "text", "fontFamily" -> value is NativelyValue.NullValue || value is NativelyValue.StringValue
+                "textColor" -> value is NativelyValue.NullValue || value is NativelyValue.ColorValue
+                "fontSize" -> value is NativelyValue.NullValue || value is NativelyValue.DoubleValue &&
+                    value.value.isFinite() && value.value > 0.0 && value.value <= 4096.0
+                "fontWeight" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue &&
+                    value.value in 100L..900L && value.value % 100L == 0L
+                "fontStyle", "textDirection" -> value is NativelyValue.NullValue ||
+                    value is NativelyValue.IntValue && value.value in 0L..1L
+                else -> false
+            } else name.startsWith("appBarTitle.") &&
+                validatePropertyType("UILabel", name.removePrefix("appBarTitle."), value)
         }
         return when (name) {
             "backgroundColor" -> value is NativelyValue.ColorValue || value is NativelyValue.NullValue

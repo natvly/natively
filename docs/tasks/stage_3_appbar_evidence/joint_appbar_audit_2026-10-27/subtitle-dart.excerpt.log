@@ -1,0 +1,25 @@
+Excerpt: retained final test summaries and probe observations; build chatter and progress output omitted.
+
+Source (local, not retained): /tmp/joint-suite-natively_widgets.log
+00:04 +1032: All tests passed!
+
+Source (local, not retained): /tmp/joint-suite-natively_ffi.log
+00:00 +124: All tests passed!
+
+Source (local, not retained): /tmp/joint-suite-natively_layout.log
+00:01 +302: All tests passed!
+
+Source (local, not retained): /tmp/joint-suite-natively.log
+00:10 +111: All tests passed!
+
+Source (local, not retained): /tmp/joint-service-final.log
+00:00 +6: All tests passed!
+
+Source (local, not retained): /tmp/joint-tool-final.log
+00:00 +34: All tests passed!
+
+Source (local, not retained): /tmp/joint-wire-fixed.log
+00:00 +6: All tests passed!
+
+Source (local, not retained): /tmp/joint-analyze-scoped.log
+6 issues found.

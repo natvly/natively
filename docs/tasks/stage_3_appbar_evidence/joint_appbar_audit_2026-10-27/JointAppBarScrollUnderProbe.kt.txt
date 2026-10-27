@@ -1,0 +1,92 @@
+package com.natively.android
+
+import android.content.Context
+import android.view.ContextThemeWrapper
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.widget.NestedScrollView
+import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.view.ViewCompat
+import com.google.android.material.appbar.AppBarLayout
+import com.google.android.material.appbar.CollapsingToolbarLayout
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.shape.MaterialShapeDrawable
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/** Disposable observation: public nested-scroll callbacks, not gesture/render acceptance. */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = android.app.Application::class, sdk = [34], manifest = Config.NONE)
+class JointAppBarScrollUnderProbe {
+    @Test fun nativeLiftTreatmentMatchesIndependentMdc() {
+        val app: Context = RuntimeEnvironment.getApplication()
+        for (dark in listOf(false, true)) for (size in listOf(1, 2)) {
+            val theme = ContextThemeWrapper(app, if (dark)
+                com.google.android.material.R.style.Theme_Material3Expressive_Dark_NoActionBar else
+                com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar)
+
+            val envelope = NativelyAppBarEnvelope(theme)
+            val bar = NativelyAppBar.create(theme)
+            bar.configure(size, "Documents", View.LAYOUT_DIRECTION_LTR)
+            envelope.addView(bar, ViewGroup.LayoutParams(-1, -2))
+            val actualTarget = NativelyScrollView(theme).apply { contentHeight = 6000.0 }
+            envelope.addView(actualTarget, ViewGroup.LayoutParams(800, 1200))
+
+            val reference = CoordinatorLayout(theme)
+            val nativeBar = AppBarLayout(theme)
+            val nativeTitle = CollapsingToolbarLayout(theme, null, if (size == 1)
+                com.google.android.material.R.attr.collapsingToolbarLayoutMediumStyle else
+                com.google.android.material.R.attr.collapsingToolbarLayoutLargeStyle)
+            val toolbar = MaterialToolbar(theme).apply { title = "Documents" }
+            nativeTitle.title = "Documents"
+            nativeTitle.addView(toolbar, CollapsingToolbarLayout.LayoutParams(-1,
+                theme.resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_appbar_size_compact)))
+            nativeBar.addView(nativeTitle, AppBarLayout.LayoutParams(-1, -2).apply {
+                scrollFlags = AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL or
+                    AppBarLayout.LayoutParams.SCROLL_FLAG_EXIT_UNTIL_COLLAPSED
+            })
+            reference.addView(nativeBar, CoordinatorLayout.LayoutParams(-1, -2))
+            val nativeTarget = NestedScrollView(theme)
+            nativeTarget.addView(View(theme).apply { minimumHeight = 6000 }, ViewGroup.LayoutParams(800, 6000))
+            reference.addView(nativeTarget, CoordinatorLayout.LayoutParams(800, 1200).apply {
+                behavior = AppBarLayout.ScrollingViewBehavior()
+            })
+
+            fun layout(view: View) {
+                view.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(1600, View.MeasureSpec.EXACTLY))
+                view.layout(0, 0, 800, 1600)
+            }
+            layout(envelope)
+            layout(reference)
+            assertTrue(envelope.appBarLayout.isLiftOnScroll)
+            assertTrue(nativeBar.isLiftOnScroll)
+            assertTrue(nativeTarget.getChildAt(0).height > nativeTarget.height)
+
+            for (position in listOf(0, 200, 0)) {
+                actualTarget.scrollTo(0, position)
+                nativeTarget.scrollTo(0, position)
+                assertEquals(position, nativeTarget.scrollY)
+                fun sample(parent: CoordinatorLayout, appBar: AppBarLayout, target: View): String {
+                    val behavior = (appBar.layoutParams as CoordinatorLayout.LayoutParams).behavior as AppBarLayout.Behavior
+                    behavior.onStartNestedScroll(parent, appBar, target, target,
+                        ViewCompat.SCROLL_AXIS_VERTICAL, ViewCompat.TYPE_TOUCH)
+                    behavior.onNestedPreScroll(parent, appBar, target, 0, 0, IntArray(2), ViewCompat.TYPE_TOUCH)
+                    behavior.onStopNestedScroll(parent, appBar, target, ViewCompat.TYPE_TOUCH)
+                    val fill = appBar.background as MaterialShapeDrawable
+                    return "lifted=${appBar.isLifted} fill=${fill.fillColor?.defaultColor}"
+                }
+                println("TARGET position=$position actualY=${actualTarget.scrollY} referenceY=${nativeTarget.scrollY} nativeH=${nativeTarget.height} childH=${nativeTarget.getChildAt(0).height}")
+                val expected = sample(reference, nativeBar, nativeTarget)
+                val actual = sample(envelope, envelope.appBarLayout, actualTarget)
+                assertEquals("dark=$dark size=$size position=$position", expected, actual)
+                assertEquals(position > 0, envelope.appBarLayout.isLifted)
+                println("SCROLL_UNDER dark=$dark size=$size position=$position actual=[$actual] reference=[$expected]")
+            }
+        }
+    }
+}

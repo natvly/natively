@@ -1,0 +1,162 @@
+package com.natively.android
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.SystemClock
+import android.view.ContextThemeWrapper
+import android.view.MotionEvent
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.widget.NestedScrollView
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.appbar.AppBarLayout
+import com.google.android.material.appbar.CollapsingToolbarLayout
+import com.google.android.material.appbar.MaterialToolbar
+import com.natively.counter.MainActivity
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Disposable mounted/rendered comparison, public native components and real input. */
+class JointSubtitleRenderedProbe {
+    private class Pane(val root: LinearLayout, val bar: View, val toolbar: MaterialToolbar,
+                       val body: NestedScrollView, val appBar: AppBarLayout?)
+
+    @Test fun realInputScrollSurfaces() {
+        val inst = InstrumentationRegistry.getInstrumentation()
+        fun <T> main(block: () -> T): T {
+            var result: T? = null
+            inst.runOnMainSync { result = block() }
+            @Suppress("UNCHECKED_CAST") return result as T
+        }
+        val activity = inst.startActivitySync(Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val directory = java.io.File(activity.getExternalFilesDir(null), "joint-subtitle-render").apply { mkdirs() }
+        var clicks = 0
+        fun build(size: Int, collapse: Boolean, natively: Boolean): Pane {
+            val c = ContextThemeWrapper(activity, com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
+            val native = if (natively) NativelyAppBar.create(c) else null
+            val toolbar = native?.toolbar as? MaterialToolbar ?: MaterialToolbar(c)
+            val body = NestedScrollView(c).apply {
+                addView(TextView(c).apply { textSize = 20f; text = (1..180).joinToString("\n") { "Native body row $it" } })
+            }
+            val outer = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+            val ctl = if (size == 0) null else if (native != null) {
+                native.configure(size, "Documents", View.LAYOUT_DIRECTION_LTR, "3 documents", 2, 1)
+                native.getChildAt(0) as CollapsingToolbarLayout
+            } else CollapsingToolbarLayout(c, null, if (size == 1)
+                com.google.android.material.R.attr.collapsingToolbarLayoutMediumStyle else
+                com.google.android.material.R.attr.collapsingToolbarLayoutLargeStyle).apply {
+                title = "Documents"
+                subtitle = "3 documents"
+                collapsedTitleGravity = android.view.Gravity.CENTER_HORIZONTAL or android.view.Gravity.CENTER_VERTICAL
+                expandedTitleGravity = android.view.Gravity.START or android.view.Gravity.BOTTOM
+                addView(toolbar, CollapsingToolbarLayout.LayoutParams(-1,
+                    resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_appbar_size_compact)).apply {
+                    collapseMode = CollapsingToolbarLayout.LayoutParams.COLLAPSE_MODE_PIN
+                })
+            }
+            if (size == 0) native?.configure(0, "Documents", View.LAYOUT_DIRECTION_LTR, "3 documents", 2, 1)
+            toolbar.title = "Documents"
+            toolbar.subtitle = "3 documents"
+            toolbar.isTitleCentered = true
+            toolbar.isSubtitleCentered = true
+            toolbar.menu.add("Save").apply {
+                setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_IF_ROOM)
+                setOnMenuItemClickListener { clicks++; true }
+            }
+            if (collapse) {
+                val coordinator = CoordinatorLayout(c)
+                val appBar = AppBarLayout(c)
+                if (native != null) native.mountCollapsing(appBar) else appBar.addView(ctl,
+                    AppBarLayout.LayoutParams(-1, c.resources.getDimensionPixelSize(if (size == 1)
+                        com.google.android.material.R.dimen.m3_comp_app_bar_medium_flexible_container_height else
+                        com.google.android.material.R.dimen.m3_comp_app_bar_large_flexible_container_height)).apply {
+                        scrollFlags = AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL or AppBarLayout.LayoutParams.SCROLL_FLAG_EXIT_UNTIL_COLLAPSED
+                    })
+                coordinator.addView(appBar, CoordinatorLayout.LayoutParams(-1, -2).apply { behavior = AppBarLayout.Behavior() })
+                coordinator.addView(body, CoordinatorLayout.LayoutParams(-1, -1).apply { behavior = AppBarLayout.ScrollingViewBehavior() })
+                outer.addView(coordinator, LinearLayout.LayoutParams(-1, -1))
+                return Pane(outer, appBar, toolbar, body, appBar)
+            }
+            // Fixed bars use their own intrinsic measure, no invented linked lift behavior.
+            val bar = native ?: ctl ?: toolbar
+            outer.addView(bar, LinearLayout.LayoutParams(-1, -2))
+            outer.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
+            return Pane(outer, bar, toolbar, body, null)
+        }
+        fun inject(p: Pane, up: Boolean) {
+            val rect = main { android.graphics.Rect().also { p.body.getGlobalVisibleRect(it) } }
+            val x = rect.exactCenterX()
+            val start = if (up) rect.top + rect.height() * .8f else rect.top + rect.height() * .2f
+            val end = if (up) rect.top + rect.height() * .2f else rect.top + rect.height() * .8f
+            val t = SystemClock.uptimeMillis()
+            for (step in 0..24) {
+                val action = when (step) { 0 -> MotionEvent.ACTION_DOWN; 24 -> MotionEvent.ACTION_UP; else -> MotionEvent.ACTION_MOVE }
+                MotionEvent.obtain(t, t + step * 18, action, x, start + (end-start)*step/24, 0).also {
+                    inst.sendPointerSync(it); it.recycle()
+                }
+                SystemClock.sleep(18)
+            }
+            SystemClock.sleep(650)
+        }
+        fun pixels(p: Pane): Bitmap = Bitmap.createBitmap(p.bar.width, p.bar.height, Bitmap.Config.ARGB_8888).also { p.bar.draw(Canvas(it)) }
+        fun compare(a: Pane, b: Pane, phase: String, mode: String) = main {
+            assertEquals(b.bar.width, a.bar.width); assertEquals(b.bar.height, a.bar.height)
+            val images = listOf(a,b).map(::pixels)
+            var changed = 0
+            for (y in 0 until images[0].height) for (x in 0 until images[0].width)
+                if (images[0].getPixel(x,y) != images[1].getPixel(x,y)) changed++
+            assertEquals("Independent rendered surface $mode/$phase", 0, changed)
+            if (a.appBar != null) assertEquals(b.appBar!!.isLifted, a.appBar.isLifted)
+            android.util.Log.i("JointSubtitleRender", "mode=$mode phase=$phase differentPixels=$changed scroll=${a.body.scrollY}/${b.body.scrollY} lift=${a.appBar?.isLifted}/${b.appBar?.isLifted} height=${a.bar.height}")
+            images.forEach { it.recycle() }
+        }
+        fun save(name: String) {
+            inst.uiAutomation.takeScreenshot().also { b ->
+                java.io.File(directory, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG,100,it) }; b.recycle()
+            }
+        }
+        for ((size, collapse) in listOf(0 to false, 1 to false, 2 to false, 1 to true, 2 to true)) {
+            val mode = "size$size-collapse$collapse"
+            val pair = main {
+                val a = build(size, collapse, true); val b = build(size, collapse, false)
+                activity.setContentView(LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(0, activity.resources.getDimensionPixelSize(android.R.dimen.app_icon_size), 0, 0)
+                    for ((label,pane) in listOf("Natively" to a, "Independent MDC" to b)) {
+                        addView(TextView(activity).apply { text = "$label $mode" })
+                        addView(pane.root, LinearLayout.LayoutParams(-1, 0, 1f))
+                    }
+                }); a to b
+            }
+            SystemClock.sleep(750)
+            compare(pair.first,pair.second,"edge",mode); save("$mode-edge")
+            inject(pair.first,true); inject(pair.second,true)
+            main { assertTrue(pair.first.body.scrollY > 0); assertTrue(pair.second.body.scrollY > 0) }
+            compare(pair.first,pair.second,"scrolled",mode); save("$mode-scrolled")
+            // A native menu action remains an independent hit target after scrolling.
+            for (p in listOf(pair.first,pair.second)) {
+                val point = main {
+                    val v = (0 until p.toolbar.childCount).map { p.toolbar.getChildAt(it) }
+                        .filterIsInstance<android.view.ViewGroup>().flatMap { group -> (0 until group.childCount).map { group.getChildAt(it) } }
+                        .first { it is TextView && it.text.toString() == "Save" }
+                    IntArray(2).also { v.getLocationOnScreen(it); it[0]+=v.width/2;it[1]+=v.height/2 }
+                }
+                val t=SystemClock.uptimeMillis()
+                for (a in listOf(MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP)) {
+                    MotionEvent.obtain(t,SystemClock.uptimeMillis(),a,point[0].toFloat(),point[1].toFloat(),0).also { inst.sendPointerSync(it);it.recycle() }
+                    SystemClock.sleep(60)
+                }
+                inst.waitForIdleSync()
+            }
+            assertEquals("Exactly one callback per toolbar tap", (listOf(0 to false,1 to false,2 to false,1 to true,2 to true).indexOf(size to collapse)+1)*2, main { clicks })
+            main { pair.first.body.scrollTo(0,0);pair.second.body.scrollTo(0,0);pair.first.appBar?.setExpanded(true,false);pair.second.appBar?.setExpanded(true,false) }
+            SystemClock.sleep(650)
+            compare(pair.first,pair.second,"returned",mode)
+        }
+        main { activity.finish() }
+    }
+}

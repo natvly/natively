@@ -929,7 +929,11 @@ object NativelyMeasurementHost {
         val width: Double, val presentation: Int, val direction: Int, val brightness: Int,
         val scale: Double, val title: String, val family: String, val fontSize: Double,
         val weight: Int, val fontStyle: Int, val leadingMode: Int,
-        val leading: ButtonFitRecord?, val actions: List<Pair<Int, ButtonFitRecord>>
+        val leading: ButtonFitRecord?, val actions: List<Pair<Int, ButtonFitRecord>>,
+        val compactAlignment: Int = 0, val expandedAlignment: Int = 0,
+        val subtitle: String? = null, val subtitleDirection: Int = 0,
+        val subtitleFamily: String = "", val subtitleSize: Double = 0.0,
+        val subtitleWeight: Int = 0, val subtitleStyle: Int = 255
     )
 
     private fun boundedRecord(parent: ByteBuffer): ByteBuffer {
@@ -976,7 +980,7 @@ object NativelyMeasurementHost {
             val child = boundedRecord(record)
             if (child.short.toInt() != 1) throw ButtonWireFailure(-103)
             val flags = child.short.toInt() and 65535
-            val fit = readButtonFit(child, flags, if (version >= 13) version else 5)
+            val fit = readButtonFit(child, flags, if (version == 15) 14 else if (version >= 13) version else 5)
             if (child.hasRemaining()) throw ButtonWireFailure(-15)
             if (fit.status != 0) throw ButtonWireFailure(fit.status.toLong())
             if (fit.serial != serial || fit.density != density || fit.resource != resource || fit.locale != locale)
@@ -997,9 +1001,34 @@ object NativelyMeasurementHost {
             if (representation !in 0..2 || List(3) { byte() }.any { it != 0 }) throw ButtonWireFailure(-103)
             representation to nested()
         }
+        var compactAlignment = 0; var expandedAlignment = 0; var subtitle: String? = null
+        var subtitleDirection = 0; var subtitleFamily = ""; var subtitleSize = 0.0
+        var subtitleWeight = 0; var subtitleStyle = 255
+        if (version == 15) {
+            val extensionLength = record.int
+            if (extensionLength < 20 || extensionLength != record.remaining()) throw ButtonWireFailure(-5)
+            compactAlignment = byte(); expandedAlignment = byte()
+            val present = byte(); subtitleDirection = byte()
+            val textLength = record.short.toInt() and 65535
+            val familyLength = record.short.toInt() and 65535
+            val text = field(textLength); subtitleFamily = field(familyLength)
+            subtitleSize = record.double; subtitleWeight = record.short.toInt() and 65535
+            subtitleStyle = byte(); val reserved = byte()
+            if (extensionLength != 20 + textLength + familyLength || compactAlignment !in 0..2 ||
+                expandedAlignment !in 0..2 || present !in 0..1 || subtitleDirection !in 0..2 ||
+                !subtitleSize.isFinite() || subtitleSize < 0 || subtitleSize > 4096 ||
+                scale * density * (if (subtitleSize == 0.0) 4096.0 else subtitleSize) > 0x3fffffff ||
+                (subtitleWeight != 0 && (subtitleWeight !in 100..900 || subtitleWeight % 100 != 0)) ||
+                subtitleStyle !in listOf(0, 1, 255) || reserved != 0 ||
+                (present == 0 && (text.isNotEmpty() || subtitleFamily.isNotEmpty() || subtitleDirection != 0 ||
+                    subtitleSize != 0.0 || subtitleWeight != 0 || subtitleStyle != 255))) throw ButtonWireFailure(-103)
+            if (present == 1) subtitle = text
+        }
         if (record.hasRemaining()) throw ButtonWireFailure(-15)
         return AppBarFit(serial, density, resource, locale, width, presentation, direction, brightness,
-            scale, title, family, fontSize, weight, fontStyle, leadingMode, leading, actions)
+            scale, title, family, fontSize, weight, fontStyle, leadingMode, leading, actions,
+            compactAlignment, expandedAlignment, subtitle, subtitleDirection, subtitleFamily,
+            subtitleSize, subtitleWeight, subtitleStyle)
     }
 
     private fun fitAppBar(context: Context, input: AppBarFit): Pair<Double, Double> {
@@ -1050,8 +1079,16 @@ object NativelyMeasurementHost {
         }
         val title = NativelyAppBar.metricTitle(bar.context, input.title, input.fontSize,
             input.family.ifEmpty { null }, input.weight, input.fontStyle)
+        val subtitle = input.subtitle?.let {
+            val label = NativelyAppBar.metricTitle(bar.context, it, input.subtitleSize,
+                input.subtitleFamily.ifEmpty { null }, input.subtitleWeight, input.subtitleStyle)
+            if (input.subtitleDirection == 0) label else androidx.core.text.BidiFormatter.getInstance(input.direction == 0)
+                .unicodeWrap(label, if (input.subtitleDirection == 2) androidx.core.text.TextDirectionHeuristicsCompat.RTL
+                    else androidx.core.text.TextDirectionHeuristicsCompat.LTR)
+        }
         bar.configure(if (input.presentation == 3) 0 else input.presentation, title,
-            if (input.direction == 0) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
+            if (input.direction == 0) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR,
+            subtitle, input.compactAlignment, input.expandedAlignment)
         val width = ceil(input.width * density).toInt()
         val heightSpec = if (input.presentation == 3)
             View.MeasureSpec.makeMeasureSpec(bar.collapsedHeight, View.MeasureSpec.EXACTLY)
@@ -1124,7 +1161,7 @@ object NativelyMeasurementHost {
         }
 
         val version = requestBuffer.int
-        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 && version != 12 && version != 13 && version != 14) {
+        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 && version != 12 && version != 13 && version != 14 && version != 15) {
             return -4L // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
 
@@ -1138,7 +1175,7 @@ object NativelyMeasurementHost {
         if (version >= 13) {
             if (count == 0 || requestBuffer.remaining() != payloadLen || payloadLen < 8) return -15
             return when (requestBuffer.getShort(requestBuffer.position() + 4).toInt()) {
-                1 -> measureButtons(requestBuffer, responseBuffer, count, version, context)
+                1 -> if (version == 15) -103 else measureButtons(requestBuffer, responseBuffer, count, version, context)
                 3 -> measureAppBars(requestBuffer, responseBuffer, count, context, version)
                 else -> -103
             }

@@ -1,0 +1,9 @@
+# Excerpt: transition markers, test-case outcomes and summary lines only; full logs are local.
+Test Case '-[NativelyIosTests.AppBarSubtitleTests testLegacyNoOpLeavesNavigationContentAndGeometryUntouched]' started.
+Test Case '-[NativelyIosTests.AppBarSubtitleTests testLegacyNoOpLeavesNavigationContentAndGeometryUntouched]' passed (0.028 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtitleTests testPartialSubtitleAndClearingUseIndependentCompactAndExpandedDefaults]' started.
+Test Case '-[NativelyIosTests.AppBarSubtitleTests testPartialSubtitleAndClearingUseIndependentCompactAndExpandedDefaults]' passed (0.003 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.031 (0.032) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.031 (0.032) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.031 (0.033) seconds
+** TEST SUCCEEDED **

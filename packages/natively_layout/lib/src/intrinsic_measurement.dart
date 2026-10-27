@@ -28,6 +28,7 @@ class ConfiguredButtonMeasurementContext {
     required this.resourceIdentity,
     this.appBarButtonHostingVersion = 0,
     this.staticAppBarMeasurementVersion = 0,
+    this.appBarContentVersion = 0,
     this.nativeButtonTypographyVersion = 0,
     this.nativeButtonIconMetricsVersion = 0,
     this.osMajorVersion,
@@ -40,6 +41,9 @@ class ConfiguredButtonMeasurementContext {
 
   /// Independent static Android AppBar intrinsic capability; zero means absent.
   final int staticAppBarMeasurementVersion;
+
+  /// Independent subtitle/alignment projection; not OS feature availability.
+  final int appBarContentVersion;
 
   /// Independent Android native-default button typography capability.
   final int nativeButtonTypographyVersion;
@@ -58,6 +62,11 @@ class ConfiguredButtonMeasurementContext {
   final int? osMajorVersion;
   final int? osMinorVersion;
   final int? osPatchVersion;
+
+  /// Managed subtitle availability, independently of host protocol compatibility.
+  bool get supportsAppBarSubtitle =>
+      appBarContentVersion == 1 &&
+      (platform == 2 || (platform == 1 && (osMajorVersion ?? 0) >= 26));
 
   void validate() {
     if ((platform != 1 && platform != 2) ||
@@ -89,6 +98,7 @@ class ConfiguredButtonMeasurementContext {
       other is ConfiguredButtonMeasurementContext &&
       appBarButtonHostingVersion == other.appBarButtonHostingVersion &&
       staticAppBarMeasurementVersion == other.staticAppBarMeasurementVersion &&
+      appBarContentVersion == other.appBarContentVersion &&
       nativeButtonTypographyVersion == other.nativeButtonTypographyVersion &&
       nativeButtonIconMetricsVersion == other.nativeButtonIconMetricsVersion &&
       platform == other.platform &&
@@ -105,6 +115,7 @@ class ConfiguredButtonMeasurementContext {
   int get hashCode => Object.hash(
     appBarButtonHostingVersion,
     staticAppBarMeasurementVersion,
+    appBarContentVersion,
     nativeButtonTypographyVersion,
     nativeButtonIconMetricsVersion,
     platform,
@@ -133,6 +144,15 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     this.fontSize = 0,
     this.fontWeight = 0,
     this.fontStyle = 255,
+    this.compactAlignment = 0,
+    this.expandedAlignment = 0,
+    this.subtitlePresent = false,
+    this.subtitle = '',
+    this.subtitleDirection = 0,
+    this.subtitleFontFamily = '',
+    this.subtitleFontSize = 0,
+    this.subtitleFontWeight = 0,
+    this.subtitleFontStyle = 255,
     this.automaticLeading = false,
     this.leading,
     this.leadingPresentation = 1,
@@ -149,6 +169,19 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
   final String title, fontFamily;
   final double textScale, fontSize;
   final int fontWeight, fontStyle;
+  final int compactAlignment;
+  final int expandedAlignment;
+  final bool subtitlePresent;
+  final String subtitle;
+  final int subtitleDirection;
+  final String subtitleFontFamily;
+  final double subtitleFontSize;
+  final int subtitleFontWeight;
+  final int subtitleFontStyle;
+
+  bool get requiresContentExtension =>
+      subtitlePresent || compactAlignment != 0 || expandedAlignment != 0;
+
   final bool automaticLeading;
   final ConfiguredButtonMeasurementRequest? leading;
   final List<ConfiguredButtonMeasurementRequest> actions;
@@ -160,7 +193,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     if (context.platform != 2 ||
         context.mappingVersion != 3 ||
         context.staticAppBarMeasurementVersion < 1 ||
-        context.staticAppBarMeasurementVersion > 2 ||
+        context.staticAppBarMeasurementVersion > 3 ||
         ((presentation == 0 || presentation == 3) &&
             context.staticAppBarMeasurementVersion < 2)) {
       throw UnsupportedError(
@@ -189,6 +222,44 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
         actionPresentations.length != actions.length ||
         actionPresentations.any((v) => ![0, 1, 2].contains(v))) {
       throw ArgumentError('Invalid static AppBar measurement request.');
+    }
+    if (requiresContentExtension &&
+        context.staticAppBarMeasurementVersion < 3) {
+      throw UnsupportedError(
+        'Host requires AppBar intrinsic capability 3 for subtitle/alignment.',
+      );
+    }
+    if (![0, 1, 2].contains(compactAlignment) ||
+        ![0, 1, 2].contains(expandedAlignment) ||
+        ![0, 1, 2].contains(subtitleDirection) ||
+        !subtitleFontSize.isFinite ||
+        subtitleFontSize < 0 ||
+        subtitleFontSize > 4096 ||
+        textScale *
+                context.density *
+                (subtitleFontSize == 0 ? 4096 : subtitleFontSize) >
+            0x3fffffff ||
+        (subtitleFontWeight != 0 &&
+            (subtitleFontWeight < 100 ||
+                subtitleFontWeight > 900 ||
+                subtitleFontWeight % 100 != 0)) ||
+        ![0, 1, 255].contains(subtitleFontStyle) ||
+        (!subtitlePresent &&
+            (subtitle.isNotEmpty ||
+                subtitleDirection != 0 ||
+                subtitleFontFamily.isNotEmpty ||
+                subtitleFontSize != 0 ||
+                subtitleFontWeight != 0 ||
+                subtitleFontStyle != 255))) {
+      throw ArgumentError('Invalid AppBar subtitle/alignment metrics.');
+    }
+    if (requiresContentExtension &&
+        (leading != null || actions.isNotEmpty) &&
+        (context.nativeButtonTypographyVersion != 1 ||
+            context.nativeButtonIconMetricsVersion != 1)) {
+      throw UnsupportedError(
+        'v15 nested buttons require typography and icon metrics capability 1.',
+      );
     }
     for (final button in [?leading, ...actions]) {
       button.validate();
@@ -226,6 +297,15 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
       fontSize == other.fontSize &&
       fontWeight == other.fontWeight &&
       fontStyle == other.fontStyle &&
+      compactAlignment == other.compactAlignment &&
+      expandedAlignment == other.expandedAlignment &&
+      subtitlePresent == other.subtitlePresent &&
+      subtitle == other.subtitle &&
+      subtitleDirection == other.subtitleDirection &&
+      subtitleFontFamily == other.subtitleFontFamily &&
+      subtitleFontSize == other.subtitleFontSize &&
+      subtitleFontWeight == other.subtitleFontWeight &&
+      subtitleFontStyle == other.subtitleFontStyle &&
       automaticLeading == other.automaticLeading &&
       leading == other.leading &&
       leadingPresentation == other.leadingPresentation &&
@@ -241,7 +321,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
       ).every((v) => v);
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     context,
     width,
     presentation,
@@ -253,12 +333,21 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     fontSize,
     fontWeight,
     fontStyle,
+    compactAlignment,
+    expandedAlignment,
+    subtitlePresent,
+    subtitle,
+    subtitleDirection,
+    subtitleFontFamily,
+    subtitleFontSize,
+    subtitleFontWeight,
+    subtitleFontStyle,
     automaticLeading,
     leading,
     Object.hashAll(actions),
     leadingPresentation,
     Object.hashAll(actionPresentations),
-  );
+  ]);
 }
 
 /// Natural bounds of a configured system symbol, before parent constraints.

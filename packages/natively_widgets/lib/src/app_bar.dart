@@ -9,17 +9,30 @@ enum IOSLargeTitleDisplayMode { always }
 /// MDC presentation size. Static slots stay expanded; Scaffold envelopes collapse.
 enum AndroidCollapsingSize { medium, large }
 
+/// Android-native title placement. Omission restores the themed native default.
+enum AndroidAppBarTitleAlignment { start, center }
+
 class AndroidAppBarStyle {
-  const AndroidAppBarStyle({this.collapsingSize});
+  const AndroidAppBarStyle({
+    this.collapsingSize,
+    this.titleAlignment,
+    this.expandedTitleAlignment,
+  });
 
   final AndroidCollapsingSize? collapsingSize;
+  final AndroidAppBarTitleAlignment? titleAlignment;
+  final AndroidAppBarTitleAlignment? expandedTitleAlignment;
 
   @override
   bool operator ==(Object other) =>
-      other is AndroidAppBarStyle && collapsingSize == other.collapsingSize;
+      other is AndroidAppBarStyle &&
+      collapsingSize == other.collapsingSize &&
+      titleAlignment == other.titleAlignment &&
+      expandedTitleAlignment == other.expandedTitleAlignment;
 
   @override
-  int get hashCode => collapsingSize.hashCode;
+  int get hashCode =>
+      Object.hash(collapsingSize, titleAlignment, expandedTitleAlignment);
 }
 
 /// An ordered group of top-level AppBar action keys. iOS-only.
@@ -63,6 +76,7 @@ class AppBar extends NativeControl {
   const AppBar({
     super.key,
     this.title,
+    this.subtitle,
     this.leading,
     this.automaticallyImplyLeading = true,
     this.leadingWidth,
@@ -74,6 +88,11 @@ class AppBar extends NativeControl {
   });
 
   final Widget? title;
+
+  /// Secondary plain Text. iOS 16–25 intentionally displays neither its content
+  /// nor styling. Query the measurement context's supportsAppBarSubtitle when
+  /// supplying alternative content; no prompt or custom titleView is installed.
+  final Widget? subtitle;
   final Widget? leading;
   final bool automaticallyImplyLeading;
   final double? leadingWidth;
@@ -86,6 +105,7 @@ class AppBar extends NativeControl {
   @override
   Widget get child => _AppBarContents(
     title: title,
+    subtitle: subtitle,
     leading: leading,
     actions: actions ?? const [],
   );
@@ -293,15 +313,29 @@ class _AppBarElement extends NativeControlElement {
       );
     }
     final contents = child as _AppBarContentsElement?;
-    Element? terminal = contents?.title;
-    while (terminal is ComponentElement) {
-      terminal = terminal.child;
+    _AppBarTitleTextElement? label(Element? element, String slot) {
+      while (element is ComponentElement) {
+        element = element.child;
+      }
+      if (element != null && element is! _AppBarTitleTextElement) {
+        throw UnsupportedError('AppBar $slot must resolve to plain Text.');
+      }
+      final projected = element as _AppBarTitleTextElement?;
+      projected?.resolveAndPublish();
+      return projected;
     }
-    if (terminal != null && terminal is! _AppBarTitleTextElement) {
-      throw UnsupportedError('AppBar title must resolve to Text.');
+
+    final projected = label(contents?.title, 'title');
+    final subtitle = label(contents?.subtitle, 'subtitle');
+    if ((subtitle != null ||
+            (!_iosManaged &&
+                (bar.android?.titleAlignment != null ||
+                    bar.android?.expandedTitleAlignment != null))) &&
+        root.measurementContext?.appBarContentVersion != 1) {
+      throw UnsupportedError(
+        'AppBar subtitle/alignment requires host content projection capability 1. Update the native host.',
+      );
     }
-    final projected = terminal as _AppBarTitleTextElement?;
-    projected?.resolveAndPublish();
 
     for (final action in contents?.actions ?? const <Element>[]) {
       Element? current = action;
@@ -381,6 +415,17 @@ class _AppBarElement extends NativeControlElement {
         'appBarIOSActionGroups': NativeValue.string(
           groups.map((group) => group.keys.length).join(','),
         ),
+      if (!_iosManaged && bar.android?.titleAlignment != null)
+        'appBarTitleAlignment': NativeValue.int(
+          bar.android!.titleAlignment!.index + 1,
+        ),
+      if (!_iosManaged && bar.android?.expandedTitleAlignment != null)
+        'appBarExpandedTitleAlignment': NativeValue.int(
+          bar.android!.expandedTitleAlignment!.index + 1,
+        ),
+      if (subtitle != null)
+        for (final entry in subtitle.resolved!.entries)
+          'appBarSubtitle.${entry.key}': entry.value,
       if (projected != null)
         for (final entry in projected.resolved!.entries)
           'appBarTitle.${entry.key}': entry.value,
@@ -460,6 +505,37 @@ class _AppBarElement extends NativeControlElement {
       fontStyle:
           (properties['appBarTitle.fontStyle'] as NativeIntValue?)?.value ??
           255,
+      compactAlignment:
+          (properties['appBarTitleAlignment'] as NativeIntValue?)?.value ?? 0,
+      expandedAlignment:
+          (properties['appBarExpandedTitleAlignment'] as NativeIntValue?)
+              ?.value ??
+          0,
+      subtitlePresent: properties.containsKey('appBarSubtitle.text'),
+      subtitle:
+          (properties['appBarSubtitle.text'] as NativeStringValue?)?.value ??
+          '',
+      subtitleDirection: switch ((properties['appBarSubtitle.textDirection']
+              as NativeIntValue?)
+          ?.value) {
+        0 => 2,
+        1 => 1,
+        _ => 0,
+      },
+      subtitleFontFamily:
+          (properties['appBarSubtitle.fontFamily'] as NativeStringValue?)
+              ?.value ??
+          '',
+      subtitleFontSize:
+          (properties['appBarSubtitle.fontSize'] as NativeDoubleValue?)
+              ?.value ??
+          0,
+      subtitleFontWeight:
+          (properties['appBarSubtitle.fontWeight'] as NativeIntValue?)?.value ??
+          0,
+      subtitleFontStyle:
+          (properties['appBarSubtitle.fontStyle'] as NativeIntValue?)?.value ??
+          255,
       automaticLeading:
           (properties['appBarImpliedUp'] as NativeBoolValue?)?.value ?? false,
       leading: leading == null ? null : metrics(leading),
@@ -503,11 +579,13 @@ class _AppBarElement extends NativeControlElement {
 class _AppBarContents extends Widget {
   const _AppBarContents({
     required this.title,
+    required this.subtitle,
     required this.leading,
     required this.actions,
   });
 
   final Widget? title;
+  final Widget? subtitle;
   final Widget? leading;
   final List<Widget> actions;
 
@@ -522,6 +600,7 @@ class _AppBarContentsElement extends Element {
   final _AppBarElement bar;
 
   Element? title;
+  Element? subtitle;
   Element? leading;
   List<Element> actions = [];
 
@@ -541,6 +620,7 @@ class _AppBarContentsElement extends Element {
   void performRebuild() {
     final contents = widget as _AppBarContents;
     title = updateChild(title, contents.title, 'title');
+    subtitle = updateChild(subtitle, contents.subtitle, 'subtitle');
     final previousLeading = leading;
     leading = updateChild(leading, contents.leading, 'leading');
     if (!identical(previousLeading, leading)) {
@@ -562,6 +642,7 @@ class _AppBarContentsElement extends Element {
   @override
   void visitChildren(ElementVisitor visitor) {
     if (title != null) visitor(title!);
+    if (subtitle != null) visitor(subtitle!);
     if (leading != null) visitor(leading!);
     for (final action in actions) {
       visitor(action);
@@ -575,11 +656,20 @@ class _AppBarTitleTextElement extends Element {
   final _AppBarElement bar;
   Map<String, NativeValue>? resolved;
 
+  bool get isSubtitle {
+    Element element = this;
+    while (element.parent != null &&
+        element.parent is! _AppBarContentsElement) {
+      element = element.parent!;
+    }
+    return element.slot == 'subtitle';
+  }
+
   void resolveAndPublish() {
     final title = widget as Text;
     final properties = title.computeProperties(this);
     final style = title.style;
-    if (bar.root.measurementContext?.platform == 2) {
+    if (isSubtitle || bar.root.measurementContext?.platform == 2) {
       // An explicit field overrides only that native title metric. Ordinary
       // Text defaults must not fill in the remaining Expressive typography.
       if (style?.fontSize == null) properties.remove('fontSize');
@@ -596,6 +686,9 @@ class _AppBarTitleTextElement extends Element {
       properties.remove('fontWeight');
       properties.remove('fontStyle');
       properties.remove('fontFamily');
+    }
+    if (isSubtitle && title.textDirection == null) {
+      properties.remove('textDirection');
     }
     resolved = Map.unmodifiable(properties);
     super.performRebuild();

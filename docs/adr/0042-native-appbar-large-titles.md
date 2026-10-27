@@ -964,3 +964,208 @@ and retained toolbar/control identity remain unchanged.
 [Independent native comparison and visual evidence](../tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/native-title-transition.md)
 cover partial/full collapse, expansion, reversal, larger text, explicit title style
 and light → dark → light on MDC 1.14.0. This is not new ABI or lifecycle authority.
+
+
+## Accepted amendment — shared subtitles and native title placement, 2026-10-27
+
+**Status: Accepted — owner, 2026-10-27.** Approval covers shared plain-Text
+subtitle, Android start/center alignment, native automatic wrapping/truncation and
+the scoped v15 extension below. It does not approve adaptive search or new
+scheduling/structural ownership. The accepted sizing decisions remain unchanged.
+
+### Smallest public contract
+
+Admit `AppBar.subtitle: Widget?`, using the existing plain Text and admitted
+component-wrapper projection. It is a Natively extension, not a Flutter AppBar
+parameter. The first slice carries one secondary label through compact/expanded
+states; no separate large-subtitle public parameter is needed without a concrete
+use case. Preserve supported partial Text typography/color and direction, omission,
+update/removal and clearing. Native defaults remain absent configuration, not
+values resolved from ordinary Text defaults. Arbitrary interactive/rich toolbar
+widgets and forced line counts are outside this slice, not silently flattened.
+
+For alignment, admit separate nullable `AndroidAppBarStyle.titleAlignment` and
+`expandedTitleAlignment`, using
+`AndroidAppBarTitleAlignment { start, center }`. Null restores the current native
+default. Compact alignment applies to both title and subtitle via
+MaterialToolbar and the CTL collapsed gravity; expanded alignment applies through
+CTL expanded gravity. This is an explicitly Android configuration, subject to the
+existing foreign-platform rule, not shared `Text.textAlign` emulation. No iOS
+alignment or line-count property is admitted by this proposal. The scoped wrapping
+assessment is resolved: MDC 1.14.0 exposes XML title/subtitle limits, but runtime
+setMaxLines is library-restricted and couples both labels. UIKit has no managed
+max-lines scalar. Retain native automatic wrapping/truncation without a new
+exact-line-count or forced-newline API in this slice. A construction-only Android
+XML policy remains a concrete alternative requiring separate retained-update/
+clearing decisions, not unbounded investigation or permission to use restricted
+setters. The current plain-title projection's multiline rejection is unchanged;
+there is no new silent no-op for a requested exact line count.
+
+### Native mapping and alternatives
+
+Android: set Toolbar and CTL subtitle explicitly on every content update, including
+clear; relying on CTL's initial Toolbar inference would retain stale content.
+Reuse Expressive themed factories and supported subtitle text appearances. Pure
+fitting receives exactly the mounted content/optional metric intent. Expanded,
+collapsed, static and standard bars retain existing native layout/measurement
+ownership; no replacement heights or extra system insets.
+
+iOS 26+: use the public compact and expanded attributed subtitle APIs for the
+same shared string. Set both forms: the large attributed fallback is to the large
+string, not to compact attributes. With no explicit styling, each string has an
+empty attribute dictionary so UIKit supplies its current native defaults. Partial
+font styling derives independently from the native compact/expanded appearance,
+retaining unspecified fields. Clearing styling restores empty dictionaries;
+removing content clears both plain and attributed forms. Validate both appearances
+without injecting ordinary Text defaults. No
+custom titleView is needed on that preferred path. Native navigation geometry,
+dimming, content-scroll association and item groups remain intact.
+
+**Approved older-runtime behavior:** on iOS 16–25 subtitle content and styling
+have a deliberate no-op. Do not invoke unavailable APIs, install `prompt` or
+`titleView`, concatenate with the title, change navigation geometry, or throw
+solely for OS availability. Host protocol support and OS feature availability
+remain separate: the existing measurement context exposes subtitle availability
+from its content-projection capability and numeric OS fields so developers can
+provide alternative content. Availability-branch tests do not establish execution
+on a legacy runtime; iOS 16–25 runtime coverage remains unavailable here.
+
+Android's pinned native stack already supplies compact and flexible subtitles;
+no version rejection is justified there. Any unsupported explicit line/alignment
+request requires the same native-alternative/no-op assessment, not an
+availability-only error. Nullable Android-only alignment continues the established
+foreign-platform no-op contract; it must be documented and tested, not classified
+as an unsupported iOS alignment request. Native wrapping stays native-owned; an
+unavailable optional line-limit tuning could have a documented/tested no-op only
+if that becomes the approved public contract. Neither tuning API is admitted here.
+
+Old hosts must not receive unknown records. Reuse a supported encoding when it
+can express the selected compatibility behavior (including no effect for optional
+tuning). Require a host upgrade only when the actual requested content or behavior
+cannot be expressed under an admitted contract. This is a transport limitation,
+not evidence against a native fallback on an older OS.
+
+### Versioned measurement and projection boundary
+
+Extend the existing NativeMeasurementService, request/cache types, transport and
+detached AppBar factory. No layout suspension, withheld publication or new lifecycle.
+Independent Android intrinsic capability **3**, NATM/NATR **v15**, AppBar
+record kind 3 are approved for this extension. Existing capability 2/v12 requests without new inputs stay supported;
+button mapping, v13 typography and v14 icon-metrics capabilities remain independent.
+The subtitle feature also requires explicit host projection support, including on
+iOS where UIKit owns bar geometry; numeric OS version alone is not transport
+support. The independent `natively_{platform}_app_bar_content_abi_version` export returns
+1 for mounted subtitle/alignment projection; absent export means 0. This does not
+change button mapping or OS availability.
+
+Exact kind-3 extension: retain the v12 prefix and nested action records,
+then append a u32 extension-byte-length and the following extension:
+`u8 compactAlignment` (0 native, 1 start, 2 center), `u8 expandedAlignment` (same),
+`u8 subtitlePresent` (0/1), `u8 subtitleDirection` (0 inherit, 1 LTR, 2 RTL),
+`u16 textByteLength`,
+`u16 familyByteLength`, UTF-8 text/family bytes, `f64 fontSize`, `u16 fontWeight`,
+`u8 fontStyle`, `u8 reserved` (zero). As existing intrinsic title intent: size/weight
+zero and style 255 mean native; explicit values retain existing supported bounds.
+The extension length excludes its own u32 and is exactly 20 bytes plus text/family
+UTF-8 byte lengths. Absent subtitle canonicalizes strings empty, direction inherit
+and all typography to native.
+A present empty label is distinct in the cache from absence. No colors, callbacks,
+node identities or system insets enter intrinsic metrics. Lengths must consume the
+record exactly; reject reserved bits, invalid UTF-8/enums/non-finite metrics,
+truncation and excess trailing bytes. Retain the existing 16-MiB exchange, 1-MiB
+record, 1..4096 top-level count and u16 string bounds, finite font size 0 or
+positive <=4096, weights 0 or 100..900 in hundreds, finite positive allocated width
+and Android 30-bit MeasureSpec bounds. The declared extension length must fit
+inside its kind-3 record; nested lengths must fit inside that same enclosing
+record. No field may consume another record.
+Retain existing 52-byte success/12-byte error result shapes with response version
+15, exact count/order, matching positive context serial and requested width,
+finite positive height, zero baseline fields and existing status validation.
+Retain context/version checks, atomic failed-batch/cache behavior and current
+nested record compatibility for v12/v13/v14 unchanged.
+Every nested button in v15 uses **exactly the established v14 kind-1 record**,
+including its u32 record length, kind and flags, but no exchange header. The outer
+v15 selects that format unambiguously; neither lengths nor optional fields select
+versions. Both independent button typography and icon-metrics capabilities must
+be 1 if any nested button is present, even if that button's optional intent is
+legacy concrete data. With no hosted buttons neither nested capability is
+required. Missing required capabilities fail before exchange, not by upgrading
+button mapping or capability values. v12 nests v5, v13 nests v13, v14 nests v14.
+Dev/FFI resolve identical optional intent.
+
+Mounted content uses `appBarSubtitle.*` plain-label properties and optional
+`appBarTitleAlignment` / `appBarExpandedTitleAlignment` integers (1 start, 2 center).
+Absence restores current native defaults; removing subtitle clears text and both
+attributed UIKit forms. Partial subtitle typography stays optional. Color is
+mounted-only. Projection capability 1 is required for requested subtitle or
+alignment on its target platform; numeric iOS availability is not a protocol
+version. Android-only alignment emits nothing on iOS. Legacy iOS accepts and
+validates subtitle projection but performs the approved no-op. Both mutation
+transports share these properties and validation.
+
+Cache key extends existing width, presentation, context/resource/theme, locale,
+direction, scale, title and hosted-button metric keys with subtitle presence/text/
+direction/optional metrics and both alignments. Detached fitting uses actual configured
+native components, not mounted controls or a parallel algorithm. Explicit standard
+height and parent constraints remain authoritative and insufficient space is
+reported; no public leadingWidth support, fallback geometry or inset double count.
+
+### Approval and acceptance boundaries
+
+Owner approval above supersedes the proposed prompt mapping. Implementation and
+acceptance are tracked separately; acceptance of this amendment is not a claim
+that the six-area AppBar task or Phase 15 is complete.
+
+Required validation: plain-native comparisons across compact/expanded/static,
+width, RTL, text scaling and mixed items; updates/removal, partial styling/clear,
+theme changes, retained identity/callbacks and header announcements; content-only
+height/body allocation/insets; capability absence, malformed/golden records,
+cache hits/synchronous misses/batch deduplication; both transports and generated
+integration. On iOS test current preferred APIs on 26.4/27.0 and the approved older-runtime no-op
+on an available supported legacy runtime before claiming that coverage.
+
+Fresh rendered/input follow-up now covers an actual medium Counter bar against
+independent UIKit controls on iOS 26.4/27.0, and five Android fixed/collapsing modes
+against independent MDC controls. Android's 15 settled rendered pairs match; action
+input remains functional. Collapsing lift/edge behavior must not be attributed to
+standard/static fixed surfaces. No production correction or redundant setter is
+justified. The subtitle follow-up adds iOS standard/light/theme-transition and subtitle
+coexistence evidence. Frame-by-frame animation equivalence, older-runtime execution
+and search coexistence remain open.
+These checks do not admit new explicit surface customization. See the
+[joint audit](../reports/joint_appbar_capability_audit_2026-10-27.md) and
+[focused evidence](../tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/README.md).
+
+
+### Owner decision — preserve native defaults with documented transition limitation, 2026-10-27
+
+The owner accepts the exact observed iOS **26.4 (23E244)** transition-legibility
+limitation for this experimental subtitle/alignment slice and directs Natively to
+keep native defaults. **Do not apply a hard scroll-edge workaround.** This resolves
+the appearance-policy decision; it does not resolve the native visual defect.
+
+In the retained light-mode reproduction, a large-title root with green rows and
+black image-sized blocks transitions to a compact, system-background destination.
+Titles/subtitles become white or very pale against white in inspected push and
+interactive-pop frames, including held cancellation and completed pop. Legibility
+returns after cancellation settles; the pushed title can become readable late.
+Independent UIKit reproduces this with plain subtitles, attributed subtitles and
+no subtitles, without Natively or navigation-time appearance writes. Changing the
+backdrop affects reproduction. Default dark-mode and matched iOS **27.0 (24A434)**
+transitions remained readable in inspected samples. These are bounded observations,
+not a diagnosis of UIKit internals, a claim about all iOS 26 releases, or complete
+transition/contrast acceptance.
+
+No native-default-preserving remedy was established. The public hard-edge
+comparison was readable but changes scroll-under appearance and is not admitted
+as an automatic correction. Keep UIKit-owned placement, Liquid Glass, transitions
+and gestures; retain explicit developer styling and the pre-26 subtitle no-op.
+Do not force foregrounds, substitute title views, remove content, or add
+transition-time replay/coordination to conceal this limitation.
+
+The combined implementation may be reviewed for commit with this known limitation
+stated explicitly. Older-runtime execution, generated-project and comprehensive
+accessibility/large-text acceptance remain open, as do the broader six-area task
+and Phase 15. Adaptive search remains separately Proposed. See the
+[bounded native reproduction and transition evidence](../tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/subtitle-navigation-remedy-followup.md)
+and [scoped commit review](../tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/subtitle-alignment-commit-review.md).

@@ -204,7 +204,8 @@ Never:
 -   use a second rendering path for development mode
 -   make the development bridge interpret widgets differently from the
     FFI path
--   add public widgets that silently ignore parameters
+-   add public widgets that ignore parameters without an explicit, documented
+    and tested platform/runtime compatibility contract
 -   expose a public widget before conformance tests exist
 -   claim "matches Flutter" without a conformance test
 -   hide invalid layout behind fallback sizes
@@ -497,8 +498,34 @@ A public API must be one of:
 
 The authoritative status is recorded in `docs/SUPPORTED_SURFACE.md`.
 
-Unsupported parameters must fail loudly during development. They must
-not be silently ignored.
+Every admitted public API must define its behavior on supported platforms and
+runtime versions, including versions where the preferred native API is absent.
+That behavior may be a validated native fallback or an explicitly documented
+and tested no-op. A documented no-op is a supported compatibility behavior, not
+an implementation omission or grounds for an automatic exception.
+
+Do not throw solely because the current OS lacks a newer native API. Document
+the availability boundary, what falls back or has no effect, and any resulting
+content or functional limitation. Provide capability information when callers
+need to choose an alternative. Tests must cover the declared behavior on both
+sides of the availability boundary.
+
+No-op behavior must be intentional and part of the API contract; agents must
+not invent it to hide missing implementation. In particular, do not silently
+drop actions, security guarantees or essential functionality. Invalid arguments,
+unsupported requests outside the declared compatibility contract and broken
+framework invariants must still fail clearly during development.
+
+Before classifying a feature as unsupported because a preferred API is absent,
+apply the framework-wide native-alternative assessment in
+[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md#native-alternatives-across-platforms-and-runtime-versions)
+and the admission rules in `docs/PLATFORM_CAPABILITIES.md` (ADR-0006 amendment).
+Prefer validated native fallbacks preserving essential semantics and ownership;
+an availability annotation alone is not sufficient. This does not authorize
+custom rendering, interaction emulation or unapproved architecture changes.
+The assessment must consider documented no-op behavior as well as native
+fallbacks; it must not default to rejecting older runtimes. Record the selected
+behavior in `docs/SUPPORTED_SURFACE.md` and the relevant API documentation.
 
 ## Scope control
 

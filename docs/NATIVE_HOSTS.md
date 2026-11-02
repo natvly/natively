@@ -34,6 +34,25 @@ The host does not own:
 - widget compatibility
 - Flutter-like constraint propagation
 
+## Source organization
+
+The host classes remain the owners of their existing registry and mutable state.
+Supporting declarations are grouped by responsibility:
+
+- iOS: `NativelyTextControls.swift`, `NativelyScrolling.swift`,
+  `NativelyEnvironmentEvents.swift` and `NativelyPlatformStubs.swift` contain the
+  existing standalone types and conditional compile stubs. Stateless validation
+  and AppBar content projection are extensions in `NativelyIosHost+Validation.swift`
+  and `NativelyIosHost+AppBarContent.swift`.
+- Android: `NativelyTextControls.kt` and `NativelyEnvironment.kt` contain the
+  existing standalone types. `NativelyHostValidation.kt` contains stateless
+  type/event and serialized-value predicates. Context-dependent property
+  validation remains in `NativelyAndroidHost`.
+
+This file organization does not change ownership, public APIs, ABI, validation /
+application ordering or native identity. See the
+[extraction and validation record](tasks/native_host_split_2026-11/README.md).
+
 ## iOS
 
 Typical mapping examples:

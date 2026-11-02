@@ -1,0 +1,55 @@
+{
+  "ios": [
+    {
+      "file": "NativelyIosHost.swift",
+      "generated_bytes_match": true
+    },
+    {
+      "file": "NativelyTextControls.swift",
+      "generated_bytes_match": true
+    },
+    {
+      "file": "NativelyScrolling.swift",
+      "generated_bytes_match": true
+    },
+    {
+      "file": "NativelyPlatformStubs.swift",
+      "generated_bytes_match": true
+    },
+    {
+      "file": "NativelyEnvironmentEvents.swift",
+      "generated_bytes_match": true
+    },
+    {
+      "file": "NativelyIosHost+Validation.swift",
+      "generated_bytes_match": true
+    },
+    {
+      "file": "NativelyIosHost+AppBarContent.swift",
+      "generated_bytes_match": true
+    }
+  ],
+  "ios_all_six_new_files_registered": true,
+  "android": [
+    {
+      "file": "NativelyAndroidHost.kt",
+      "generated_bytes_match": true,
+      "regular_copied_file": true
+    },
+    {
+      "file": "NativelyTextControls.kt",
+      "generated_bytes_match": true,
+      "regular_copied_file": true
+    },
+    {
+      "file": "NativelyEnvironment.kt",
+      "generated_bytes_match": true,
+      "regular_copied_file": true
+    },
+    {
+      "file": "NativelyHostValidation.kt",
+      "generated_bytes_match": true,
+      "regular_copied_file": true
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "macos",
+    "exit": 0,
+    "seconds": 12.49
+  },
+  {
+    "name": "ios26",
+    "exit": 0,
+    "seconds": 46.31
+  },
+  {
+    "name": "ios27",
+    "exit": 0,
+    "seconds": 40.23
+  },
+  {
+    "name": "android",
+    "exit": 0,
+    "seconds": 42.4
+  },
+  {
+    "name": "generated-ios",
+    "exit": 0,
+    "seconds": 65.38
+  },
+  {
+    "name": "generated-android",
+    "exit": 0,
+    "seconds": 69.85
+  }
+]

@@ -1,0 +1,78 @@
+{
+  "ios": [
+    {
+      "selection": "testIconButtonAppBarPublicInspection-driver",
+      "result": "Passed",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runtime": "26.4"
+    },
+    {
+      "selection": "testIconButtonAppBarPublicInspection",
+      "result": "Passed",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runtime": "26.4"
+    },
+    {
+      "selection": "testManagedAppBarPublicInspection-driver",
+      "result": "Passed",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runtime": "26.4"
+    },
+    {
+      "selection": "testManagedAppBarPublicInspection",
+      "result": "Passed",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runtime": "26.4"
+    },
+    {
+      "selection": "testMountedPublicationRecoversOneWithheldPublishedEvent",
+      "result": "Passed",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runtime": "26.4"
+    },
+    {
+      "selection": "testPublicRouterPresentationApplicationRuntime",
+      "result": "Passed",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runtime": "26.4"
+    }
+  ],
+  "android_commands": [
+    {
+      "name": "counter-appbar",
+      "exit": 0
+    },
+    {
+      "name": "main",
+      "exit": 0
+    },
+    {
+      "name": "search_results_lifecycle_acceptance",
+      "exit": 0
+    },
+    {
+      "name": "search_lifecycle_acceptance",
+      "exit": 0
+    }
+  ],
+  "android_outcomes": 21,
+  "android_note": "17 canonical AppBar/main outcomes plus 2 route, 1 results lifetime and 1 page/sheet lifecycle outcomes; no skips."
+}

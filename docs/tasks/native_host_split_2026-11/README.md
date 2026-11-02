@@ -3,7 +3,7 @@
 2026-11-02. Starting revision: `3169472a8d474e36950071bd6f6a4166248908bb`,
 branch `phase/15-android-page-transition`.
 
-**Stage 1 validation is complete. Stage 2 is planned below and has not begun.**
+**Stage 1 is committed as `3286b2f`; Stage 2 extraction and final validation are complete.**
 Three owner-approved prerequisite commits repaired verified baseline defects
 separately: `3fc55c5` (ABI/Android assertions), `3664869` (non-UIKit compilation),
 and `df63f67` (keyboard and root/environment assertions). No runtime behavior is
@@ -505,3 +505,168 @@ Android outcomes passed, with the explained first driver failure retained
 separately. Android page/sheet removal passed after the results-lifecycle rerun.
 No selected outcome was skipped. Native animations, appearance and font settings
 were restored. Stage 1 is ready for its local extraction commit.
+
+
+## Stage 2 extraction inventory
+
+The prewritten plan above was implemented after Stage 1 commit `3286b2f`.
+Swift validation and AppBar title/subtitle attribute projection moved into
+`NativelyIosHost+Validation.swift` and `NativelyIosHost+AppBarContent.swift`.
+Android type/event and serialized-value predicates moved into
+`NativelyHostValidation.kt`. Mechanical comparison matches all moved method
+bodies and both remaining hosts, allowing wrappers, visibility, Kotlin dedenting
+and removal of the terminal separator blank lines only.
+
+No stored state moved. Swift's `appBarGroupLengths`, `validatePropertyType` and
+`applyAppBarTitle` become module-internal for existing cross-file host calls.
+Their private local helpers stay private. Android's twelve existing private
+member predicates become internal top-level functions: `isScrollType`,
+`isSupportedViewType`, `isEditableTextType`, `isSelectableTextType`, `isTextType`,
+`isAnyTextType`, `isButtonType`, `isContainerType`, `isValidEventForType`,
+`isSupported2dTransform`, `isSupportedGradientDescriptor` and
+`hasOnlyNormalBlurStyles`. All have remaining host callers; no state or host
+member was exposed. No new public declarations, API, ABI, collaborators,
+scheduling, event or mutation-pass ordering was introduced.
+
+Source registration adds the two Swift extension files through the existing
+PBX mechanism; Kotlin and SwiftPM continue normal source discovery. Final host
+sizes are iOS 6,304 and Android 5,144 lines. Keeping the stateful remainder together
+is intentional: publication, navigation, search association, registry and mutation
+application have private coupling; moving them would require exposure or new
+objects outside this task.
+
+## Final validation and packaging (2026-11-03)
+
+The final native snapshot passed the same selected package/build checks as Stage 1:
+macOS non-UIKit build; 193 iOS package tests on each of 26.4 and 27.0; 296 Android
+unit tests; isolated generated iOS simulator build; generated Android debug build,
+unit suite and instrumentation-test assembly. The clipboard package exclusion is
+unchanged. See [Stage 2 native commands/results](stage2-native-results.json).
+
+All five package-local Dart suites passed on the final snapshot: framework 55,
+FFI 136, native model 48, runtime 7 and widgets 1,100. The four additional widget
+cases compared with the initial 1,096 belong to the separately committed
+keyboard-capability prerequisite. Analysis exits 2 with the **identical** four
+warnings and 26 infos, zero errors; it is not reported as clean analysis. See
+[Stage 2 Dart results](stage2-dart-results.json).
+
+Both generated projects contain byte-identical copies of the final host and
+extracted support sources. All six new Swift files have normal project source
+registrations; Kotlin source-set discovery includes all three new Kotlin files.
+No generator change or source-checkout dependency was needed. See
+[generated-source proof](stage2-generated-source-proof.json). These builds use
+normal generated-project integration, not a SwiftPM-only substitute.
+
+Mechanical comparison against Stage 1 `3286b2f` matches each extracted method
+body and both remaining hosts after only the documented wrappers, visibility,
+Kotlin indentation and terminal separator normalization. See
+[Stage 2 equivalence](stage2-equivalence.json). Complete source diffs were reviewed
+with move-aware Git output. No declaration body or host state was redesigned.
+
+### Public semantics and ownership
+
+Existing abstractions inspected and reused: native host classes/registries,
+existing editor and scroll types, property validators, AppBar projection helpers,
+SwiftPM/source sets, Xcode source registration and generated-project runners.
+Reason for new files: group existing declarations/methods by responsibility; no
+new runtime abstraction or owner was necessary.
+
+Dart still owns configuration, reconciliation and structural layout. The existing
+Natively host classes still own registry state, validated mutations, publication,
+resource lifetime and approved navigation responsibilities. Native platforms
+retain editing, focus, scrolling, presentation and interaction. No state moved,
+no validate/apply/associate pass changed order, and no ABI, event or threading
+contract changed.
+
+Flutter API verified: no Flutter-like public class, constructor or parameter was
+changed by extraction. The existing pinned Flutter 3.47.2 API audits remain the
+applicable evidence; this refactor adds no Flutter-equivalence claim.
+Flutter baseline: 3.47.2 (unchanged).
+Intentional deviations: no new deviation; all existing experimental, unsupported
+and runtime-limited mappings remain unchanged. Phase 15 remains open.
+
+Scene-backed final validation on iOS 26.4 completed the same 70-case selection:
+63 regular passes plus the separately system-settings-driven theme pass; six
+external-gesture cases explicitly skip. No failures. The exact selection,
+clipboard exclusion and skip names are recorded in
+[runner-selection.json](runner-selection.json), with counts in
+[Stage 2 scene results](stage2-scene-results.json). The theme driver changed
+light/dark, increased contrast and larger text after the test's readiness signal,
+then restored the captured original settings. The long managed-results comparison
+passed after exercising its UIKit/Natively combinations; a progress screenshot
+showed no system prompt. It was not a hung or skipped test.
+
+### Complete non-move production inventory
+
+- Stage 1 file headers reuse Foundation and conditional UIKit imports for text
+  controls/environment declarations. Scrolling and non-UIKit stubs use Foundation,
+  CoreGraphics and conditional CoreText/QuartzCore imports. Existing UIKit versus
+  non-UIKit declaration guards remain mutually exclusive. Kotlin headers repeat
+  the package and imports required by the moved editor/environment declarations.
+- Stage 2 adds Foundation/CoreGraphics/conditional UIKit imports and extension
+  wrappers around the existing Swift host methods; the AppBar extension is UIKit
+  only. Kotlin adds its package declaration and removes the old class indentation.
+- Visibility changes are exactly the Stage 1 and Stage 2 lists above. Existing
+  public declarations retain their names and access. No new public declaration is
+  introduced. Separator blank lines at extracted file endings were trimmed.
+- Xcode receives four registration lines per new Swift file (24 total across six
+  files). SwiftPM and Kotlin retain source discovery without generator changes.
+- Original host imports remain. There are no other production changes beyond
+  these wrappers, access adjustments, indentation and source registrations.
+
+The extracted files were visually reviewed for coherent grouping. Existing bodies
+were not reformatted; their semantic whitespace remains intact. The small
+AppBar-content extension is separate because its UIKit availability and title /
+subtitle projection form one existing responsibility. No host state is exposed
+merely to move the remaining coupled methods.
+
+Final iOS application validation passed all six intended outcomes through the
+per-fixture runner: router presentation, withheld-publication recovery, managed
+AppBar inspection/input and icon-button AppBar inspection/input. There were no
+skips or failed invocations in this final application run. Android validation
+uses only the reverified `Pixel_9_Pro`, API 36, `emulator-5554`; no physical device
+is authorized or used by this task.
+
+### Final application results and commit boundary
+
+All 21 selected Android application outcomes passed on the final snapshot:
+17 canonical AppBar/main outcomes, two route-preparation cases, results
+close/reopen with disposal, and page/sheet search removal. Unlike Stage 1, the
+final results-lifecycle invocation passed first time; the explained Stage 1 driver
+failure remains preserved separately. No final application outcome was skipped.
+See [Stage 2 application results](stage2-application-results.json).
+
+The fixture import closure contains 13 committed, unchanged application files;
+it does not import the protected owner example, untracked form page or personal
+asset. Generated projects use copied native sources and normal registrations.
+The staged native sources are byte-identical to those used in final validation.
+The staged Xcode project contains only the required registration additions; the
+owner's unrelated entry reorderings remain outside the index.
+
+Final protected-content checks reproduce the original example hash. Removing
+only the 24 added registration lines for our six Swift files reproduces the
+original Xcode-project hash byte-for-byte. No wholesale restore occurred. All
+other initially unrelated files remain uncommitted and unchanged by this task.
+Android motion scale returned to its original absent (`null`) setting, font scale
+1.0 and dark appearance. iOS system-settings changes were restored by the scene
+driver. No simulator clones were created, no physical devices operated and no GPU
+configuration changed. Rebuildable outputs and full logs remain under the task's
+named temporary directory; no shared caches or owner recordings were deleted.
+
+Only explicit native source/registration, concise source-layout documentation,
+task-report and compact JSON selection/results files belong to the Stage 2 commit.
+No generated binaries, builds, caches, recordings or owner assets belong in it.
+The three prerequisite repairs are separate commits, not hidden in extraction.
+Stage 1 and Stage 2 both preserve ownership, ABI 8, public semantics, event order,
+threading, retained native identity and existing guards.
+
+### Limits of this validation
+
+This is a behavior-preserving extraction verdict, not complete platform or
+Phase 15 acceptance. The package clipboard test and scene clipboard test were
+excluded for the documented system permission issue. Six external-gesture scene
+cases explicitly skipped with the same baseline selection; they are not passes.
+The analysis warnings/infos remain pre-existing. Historical feature acceptance
+and pinned API audits are reused only for unchanged contracts; no new universal
+visual, accessibility, physical-device, older-runtime or Flutter compatibility
+claim is made. No push or PR is part of this task. Phase 15 remains open.

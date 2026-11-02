@@ -1,0 +1,19 @@
+{
+  "native": {
+    "result": "Passed",
+    "totalTestCount": 69,
+    "passedTests": 63,
+    "failedTests": 0,
+    "skippedTests": 6,
+    "runtime": "26.4"
+  },
+  "theme": {
+    "result": "Passed",
+    "totalTestCount": 1,
+    "passedTests": 1,
+    "failedTests": 0,
+    "skippedTests": 0,
+    "runtime": "26.4"
+  },
+  "note": "Same 70-case selection as baseline, split into 69 regular cases and one system-settings-driven theme case. Six external-gesture skips are explicitly listed in runner-selection.json. Clipboard is excluded, not passed."
+}

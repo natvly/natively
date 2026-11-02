@@ -1,0 +1,508 @@
+import Foundation
+import CoreGraphics
+#if canImport(UIKit)
+import UIKit
+#endif
+
+extension NativelyIosHost {
+    /// Keeps the ABI admission contract equal to Android View's 2D transform
+    /// surface. UIKit could accept richer CATransform3D values, but admitting
+    /// them here would make the cross-platform API silently asymmetric.
+    private func isSupported2DTransform(_ serialized: String) -> Bool {
+        let values = serialized.split(separator: ",").compactMap { Double($0) }
+        guard values.count == 16, values.allSatisfy({ $0.isFinite }) else { return false }
+        let e = 1e-9
+        guard abs(values[2]) <= e, abs(values[3]) <= e,
+              abs(values[6]) <= e, abs(values[7]) <= e,
+              abs(values[8]) <= e, abs(values[9]) <= e,
+              abs(values[10] - 1) <= e, abs(values[11]) <= e,
+              abs(values[14]) <= e, abs(values[15] - 1) <= e else { return false }
+        // The two 2D basis vectors must be orthogonal; otherwise the matrix
+        // contains shear that Android View cannot represent with scale/rotate.
+        return abs(values[0] * values[4] + values[1] * values[5]) <= e
+    }
+
+    private func isSupportedGradientDescriptor(_ descriptor: String) -> Bool {
+        let p = descriptor.split(separator: ",").map(String.init)
+        func tileIsClamp(_ index: Int) -> Bool {
+            guard p.indices.contains(index), let tile = Int(p[index]) else { return false }
+            return tile == 0
+        }
+        switch p.first {
+        case "linear":
+            return (p.count == 6 || p.count == 7) && tileIsClamp(5)
+        case "radial":
+            guard (p.count == 8 || p.count == 9), tileIsClamp(7),
+                  let cx = Double(p[1]), let cy = Double(p[2]),
+                  let fx = Double(p[4]), let fy = Double(p[5]),
+                  let focalRadius = Double(p[6]) else { return false }
+            return cx == fx && cy == fy && focalRadius == 0
+        case "sweep":
+            guard (p.count == 6 || p.count == 7), tileIsClamp(5),
+                  let start = Double(p[3]), let end = Double(p[4]) else { return false }
+            return abs((end - start) - 2.0 * Double.pi) <= 1e-9
+        default:
+            return false
+        }
+    }
+
+    private func hasOnlyNormalBlurStyles(_ serialized: String) -> Bool {
+        return serialized.split(separator: ";").allSatisfy { record in
+            let fields = record.split(separator: ",")
+            guard fields.count >= 4 else { return false }
+            return fields.count < 6 || Int(fields[5]) == 0
+        }
+    }
+
+    /// Strict positive decimal lengths bounded by the final action count.
+    func appBarGroupLengths(_ encoded: String, count: Int) -> [Int]? {
+        if encoded.isEmpty { return count == 0 ? [] : nil }
+        var remaining = count
+        var result: [Int] = []
+        for field in encoded.split(separator: ",", omittingEmptySubsequences: false) {
+            guard let length = Int(field), length > 0, length <= remaining,
+                  String(length) == field else { return nil }
+            remaining -= length
+            result.append(length)
+        }
+        return remaining == 0 ? result : nil
+    }
+
+    func validatePropertyType(viewType: String?, name: String, value: NativelyValue) -> Bool {
+        #if canImport(UIKit)
+        if viewType == "AppBarSearch" { return NativelyAppBarSearch.valid(name, value) }
+        if viewType == "AppBar" && name == "searchNode" {
+            if value == .nullValue { return true }
+            if case .intValue(let id) = value { return id > 0 }
+            return false
+        }
+        if ["TextButton", "IconButton"].contains(viewType ?? "") {
+            return NativelyMeasurementHost.validButtonProperty(name, value)
+        }
+        if viewType == "AppBarIconButton" {
+            if name == "buttonIOSBarSharesBackground" || name == "buttonIOSBarProminent" {
+                if case .nullValue = value { return true }
+                guard #available(iOS 26.0, *) else { return false }
+                if case .boolValue = value { return true }
+                return false
+            }
+            if name == "buttonHostedGeneric" {
+                return value == .nullValue || value == .boolValue(true)
+            }
+            if name == "buttonHostedControl" {
+                if case .nullValue = value { return true }
+                return value == .intValue(1)
+            }
+            if NativelyMeasurementHost.hostedBoundsProperties.contains(name) {
+                if case .nullValue = value { return true }
+                if case .doubleValue(let number) = value { return number.isFinite && number >= 0 }
+                return false
+            }
+            return NativelyMeasurementHost.validButtonProperty(name, value)
+        }
+        if viewType == "AppBar" {
+            if name == "appBarTitleSize" {
+                if case .nullValue = value { return true }
+                if case .intValue(let size) = value { return (0...2).contains(size) }
+                return false
+            }
+            if name == "appBarLeadingId" {
+                if case .nullValue = value { return true }
+                if case .intValue(let id) = value { return id > 0 }
+                return false
+            }
+            if name == "appBarAutomaticallyImplyLeading" {
+                if case .nullValue = value { return true }
+                if case .boolValue = value { return true }
+                return false
+            }
+            if name == "appBarIOSActionGroups" {
+                if case .nullValue = value { return true }
+                guard #available(iOS 26.0, *) else { return false }
+                if case .stringValue = value { return true }
+                return false
+            }
+            if name == "appBarDirection" {
+                if case .nullValue = value { return true }
+                if case .intValue(let direction) = value { return direction == 0 || direction == 1 }
+                return false
+            }
+            if name == "appBarTitleAlignment" || name == "appBarExpandedTitleAlignment" {
+                if case .nullValue = value { return true }
+                if case .intValue(let alignment) = value { return alignment == 1 || alignment == 2 }
+                return false
+            }
+            if name.hasPrefix("appBarSubtitle.") {
+                let field = String(name.dropFirst("appBarSubtitle.".count))
+                guard ["text", "fontFamily", "textColor", "fontSize", "fontWeight",
+                       "fontStyle", "textDirection"].contains(field) else { return false }
+                if case .nullValue = value { return true }
+                switch (field, value) {
+                case ("text", .stringValue), ("fontFamily", .stringValue), ("textColor", .colorValue):
+                    return true
+                case ("fontSize", .doubleValue(let size)):
+                    return size.isFinite && size > 0 && size <= 4096
+                case ("fontWeight", .intValue(let weight)):
+                    return (100...900).contains(weight) && weight % 100 == 0
+                case ("fontStyle", .intValue(let number)), ("textDirection", .intValue(let number)):
+                    return number == 0 || number == 1
+                default: return false
+                }
+            }
+            if name.hasPrefix("appBarTitle.") {
+                return validatePropertyType(viewType: "UILabel", name: String(name.dropFirst("appBarTitle.".count)), value: value)
+            }
+            return false
+        }
+        #endif
+        switch name {
+        case "backgroundColor":
+            if case .colorValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "opacity":
+            if case .doubleValue(let d) = value { return d >= 0 && d <= 1 }
+            if case .nullValue = value { return true }
+
+        case "hidden":
+            if case .boolValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "text":
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .stringValue = value { return true }
+                if case .attributedText = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "title":
+            if viewType == nil || viewType == "UIButton" {
+                if case .stringValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "textColor":
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .colorValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "fontSize":
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .doubleValue(let d) = value { return d > 0 }
+                if case .nullValue = value { return true }
+            }
+
+        case "fontWeight":
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .intValue(let w) = value { return w >= 100 && w <= 900 }
+                if case .nullValue = value { return true }
+            }
+
+        case "fontStyle":
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .intValue(let s) = value { return s == 0 || s == 1 }
+                if case .nullValue = value { return true }
+            }
+
+        case "systemSymbol":
+            guard viewType == "UILabel" else { return false }
+            if case .nullValue = value { return true }
+            if case .stringValue(let descriptor) = value {
+                #if canImport(UIKit)
+                return (try? NativelyTextStyleResolver.systemSymbolLabel(descriptor)) != nil
+                #else
+                return false
+                #endif
+            }
+
+        case "fontFamily":
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .stringValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "textAlign":
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .intValue(let a) = value { return a >= 0 && a <= 2 }
+                if case .nullValue = value { return true }
+            }
+
+        case "interactiveSelectionEnabled":
+            if viewType == nil || viewType == "UITextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "semanticsLabel":
+            if viewType == nil || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .stringValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "borderWidth":
+            if case .doubleValue(let d) = value { return d >= 0 }
+            if case .nullValue = value { return true }
+
+        case "borderColor":
+            if case .colorValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "borderStyle":
+            if case .intValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "borders":
+            if case .stringValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "borderRadius":
+            if case .doubleValue(let d) = value { return d >= 0 }
+            if case .nullValue = value { return true }
+
+        case "borderRadiusCorners":
+            if case .stringValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "shape":
+            if case .intValue(let s) = value { return s >= 0 && s <= 2 }
+            if case .nullValue = value { return true }
+
+        case "clipOval":
+            if case .boolValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "clipBehavior":
+            if case .intValue(let c) = value { return c >= 0 && c <= 1 }
+            if case .nullValue = value { return true }
+
+        case "transform":
+            if case .stringValue(let s) = value { return isSupported2DTransform(s) }
+            if case .nullValue = value { return true }
+
+        case "transformAlignment", "transformOrigin":
+            if case .stringValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "transformHitTests":
+            if case .boolValue(let b) = value { return b }
+            if case .nullValue = value { return true }
+
+        case "gradientType":
+            if case .stringValue(let descriptor) = value { return isSupportedGradientDescriptor(descriptor) }
+            if case .nullValue = value { return true }
+
+        case "gradientColors", "gradientStops":
+            if case .stringValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "shadows":
+            if case .stringValue(let serialized) = value { return hasOnlyNormalBlurStyles(serialized) }
+            if case .nullValue = value { return true }
+
+        case "imageUri":
+            if case .stringValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "imageFit":
+            if case .intValue(let fit) = value { return fit >= 0 && fit <= 6 }
+            if case .nullValue = value { return true }
+
+        case "imageRepeat":
+            if case .intValue(let repeatMode) = value { return repeatMode >= 0 && repeatMode <= 3 }
+            if case .nullValue = value { return true }
+
+        case "imageOpacity":
+            if case .doubleValue(let d) = value { return d >= 0 && d <= 1 }
+            if case .nullValue = value { return true }
+
+        case "imageScale":
+            if case .doubleValue(let d) = value { return d > 0 }
+            if case .nullValue = value { return true }
+
+        case "imageAlignment":
+            if case .stringValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "backgroundBlendMode":
+            // Phase 9 defers background blend modes on iOS. Core Animation's
+            // compositingFilter is not an admitted iOS rendering contract here,
+            // so only property removal is accepted.
+            if case .nullValue = value { return true }
+
+        case "isForeground":
+            if case .boolValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "scrollDirection":
+            if case .intValue(let dir) = value { return dir == 0 || dir == 1 }
+            if case .nullValue = value { return true }
+
+        case "contentScrollView":
+            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "keyboardDismissBehavior":
+            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" {
+                if case .intValue(let behavior) = value { return (0...2).contains(behavior) }
+                if case .nullValue = value { return true }
+            }
+
+        case "reverse":
+            if case .boolValue = value { return true }
+            if case .nullValue = value { return true }
+
+        case "textDirection":
+            if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" || viewType == "UILabel" || viewType == "UITextView" || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .intValue(let dir) = value { return dir == 0 || dir == 1 }
+                if case .nullValue = value { return true }
+            }
+
+        case "contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax":
+            if case .doubleValue(let d) = value { return !d.isNaN && !d.isInfinite && d >= 0 }
+            if case .nullValue = value { return true }
+
+
+        case "scrollEnabled", "scrollbarVisible":
+            if case .boolValue = value { return true }
+            if case .nullValue = value { return true }
+
+        // Phase 13: Text input properties
+        case "placeholder":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .stringValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "placeholderColor":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .colorValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "placeholderFontSize":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .doubleValue(let size) = value { return size > 0 }
+                if case .nullValue = value { return true }
+            }
+
+        case "placeholderFontWeight":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .intValue(let weight) = value { return weight >= 100 && weight <= 900 }
+                if case .nullValue = value { return true }
+            }
+
+        case "placeholderFontStyle":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .intValue(let style) = value { return style == 0 || style == 1 }
+                if case .nullValue = value { return true }
+            }
+
+        case "placeholderFontFamily":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .stringValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "contentPaddingLeft", "contentPaddingTop", "contentPaddingRight", "contentPaddingBottom":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .doubleValue(let inset) = value { return inset >= 0 }
+                if case .nullValue = value { return true }
+            }
+
+        case "isFocused":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "readOnly":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "obscureText":
+            if viewType == nil || viewType == "UITextField" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "autocorrect":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "enableSuggestions":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "keyboardType":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .intValue(let k) = value { return k >= 0 && k <= 12 }
+                if case .nullValue = value { return true }
+            }
+
+        case "textInputAction":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                // UIKit has no Previous return-key glyph, but the neutral key
+                // can still submit action 7 for Dart-owned reverse traversal.
+                if case .intValue(let a) = value { return a >= 1 && a <= 12 }
+                if case .nullValue = value { return true }
+            }
+
+        case "textCapitalization":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .intValue(let c) = value { return c >= 0 && c <= 3 }
+                if case .nullValue = value { return true }
+            }
+
+        case "selectionBase", "selectionExtent", "composingStart", "composingEnd":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .intValue(let offset) = value { return offset >= -1 }
+                if case .nullValue = value { return true }
+            }
+
+        case "autofillEnabled":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "autofillHints", "autofillGroupId":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .stringValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "finishAutofillContext":
+            if viewType == nil || viewType == "UIView" {
+                if case .stringValue(let action) = value {
+                    return action == "commit" || action == "cancel"
+                }
+            }
+
+        case "enabled":
+            if viewType == nil || viewType == "UIButton" || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        case "numberSigned", "numberDecimal", "selectAllOnFocus":
+            if viewType == nil || viewType == "UITextField" || viewType == "NativelyTextView" {
+                if case .boolValue = value { return true }
+                if case .nullValue = value { return true }
+            }
+
+        default:
+            break
+        }
+        return false
+    }
+
+}

@@ -31,6 +31,8 @@
 		CE16CCE1B9CA951875C2F81B /* NativelyScrolling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0BD9B7069592E544C3B071 /* NativelyScrolling.swift */; };
 		5C9D1014E842E34CE99B4271 /* NativelyPlatformStubs.swift in Sources */ = {isa = PBXBuildFile; fileRef = E14254BCDA76E640C5B94CD7 /* NativelyPlatformStubs.swift */; };
 		FECD515957D184DD76B19AA6 /* NativelyEnvironmentEvents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60EBDBBDB8CBB8225A880F75 /* NativelyEnvironmentEvents.swift */; };
+		A1C0AE99AD2CE5E56D98A6C7 /* NativelyIosHost+Validation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FAD95A3CC647AC26F444E3D /* NativelyIosHost+Validation.swift */; };
+		164844106D4992E8AD9AF3C8 /* NativelyIosHost+AppBarContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E289F7EE1921C04A4C047432 /* NativelyIosHost+AppBarContent.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -89,6 +91,8 @@
 		8A0BD9B7069592E544C3B071 /* NativelyScrolling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NativelyScrolling.swift"; path = "../../../native/ios/Sources/NativelyIos/NativelyScrolling.swift"; sourceTree = SOURCE_ROOT; };
 		E14254BCDA76E640C5B94CD7 /* NativelyPlatformStubs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NativelyPlatformStubs.swift"; path = "../../../native/ios/Sources/NativelyIos/NativelyPlatformStubs.swift"; sourceTree = SOURCE_ROOT; };
 		60EBDBBDB8CBB8225A880F75 /* NativelyEnvironmentEvents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NativelyEnvironmentEvents.swift"; path = "../../../native/ios/Sources/NativelyIos/NativelyEnvironmentEvents.swift"; sourceTree = SOURCE_ROOT; };
+		4FAD95A3CC647AC26F444E3D /* NativelyIosHost+Validation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NativelyIosHost+Validation.swift"; path = "../../../native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift"; sourceTree = SOURCE_ROOT; };
+		E289F7EE1921C04A4C047432 /* NativelyIosHost+AppBarContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NativelyIosHost+AppBarContent.swift"; path = "../../../native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -159,6 +163,8 @@
 				A83BD715CC904E0AB420F002 /* NativelyAppBarSearch.swift */,
 				F40000000000000000000011 /* NativelyWire.swift */,
 				F40000000000000000000010 /* NativelyIosHost.swift */,
+				E289F7EE1921C04A4C047432 /* NativelyIosHost+AppBarContent.swift */,
+				4FAD95A3CC647AC26F444E3D /* NativelyIosHost+Validation.swift */,
 				60EBDBBDB8CBB8225A880F75 /* NativelyEnvironmentEvents.swift */,
 				E14254BCDA76E640C5B94CD7 /* NativelyPlatformStubs.swift */,
 				8A0BD9B7069592E544C3B071 /* NativelyScrolling.swift */,
@@ -334,6 +340,8 @@
 				A83BD715CC904E0AB420F001 /* NativelyAppBarSearch.swift in Sources */,
 				F40000000000000000000001 /* NativelyWire.swift in Sources */,
 				F40000000000000000000000 /* NativelyIosHost.swift in Sources */,
+				164844106D4992E8AD9AF3C8 /* NativelyIosHost+AppBarContent.swift in Sources */,
+				A1C0AE99AD2CE5E56D98A6C7 /* NativelyIosHost+Validation.swift in Sources */,
 				FECD515957D184DD76B19AA6 /* NativelyEnvironmentEvents.swift in Sources */,
 				5C9D1014E842E34CE99B4271 /* NativelyPlatformStubs.swift in Sources */,
 				CE16CCE1B9CA951875C2F81B /* NativelyScrolling.swift in Sources */,

@@ -1,0 +1,36 @@
+{
+  "packages": [
+    {
+      "package": "natively_framework",
+      "exit": 0,
+      "passed": 55
+    },
+    {
+      "package": "natively_ffi",
+      "exit": 0,
+      "passed": 136
+    },
+    {
+      "package": "natively_native_model",
+      "exit": 0,
+      "passed": 48
+    },
+    {
+      "package": "natively_runtime",
+      "exit": 0,
+      "passed": 7
+    },
+    {
+      "package": "natively_widgets",
+      "exit": 0,
+      "passed": 1100
+    }
+  ],
+  "analysis": {
+    "exit": 2,
+    "errors": 0,
+    "warnings": 4,
+    "infos": 26,
+    "diagnostics_identical_to_baseline": true
+  }
+}

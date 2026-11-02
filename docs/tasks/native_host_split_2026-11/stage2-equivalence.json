@@ -1,0 +1,22 @@
+[
+  {
+    "file": "NativelyIosHost+Validation.swift",
+    "identical_after_documented_wrapper_visibility_and_dedent": true
+  },
+  {
+    "file": "NativelyIosHost+AppBarContent.swift",
+    "identical_after_documented_wrapper_visibility_and_dedent": true
+  },
+  {
+    "file": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+    "identical_after_documented_wrapper_visibility_and_dedent": true
+  },
+  {
+    "file": "NativelyHostValidation.kt",
+    "identical_after_documented_wrapper_visibility_and_dedent": true
+  },
+  {
+    "file": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+    "identical_after_documented_wrapper_visibility_and_dedent": true
+  }
+]

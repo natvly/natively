@@ -1,0 +1,34 @@
+[
+  {
+    "file": "NativelyTextControls.swift",
+    "body_identical_after_documented_visibility": true
+  },
+  {
+    "file": "NativelyScrolling.swift",
+    "body_identical_after_documented_visibility": true
+  },
+  {
+    "file": "NativelyPlatformStubs.swift",
+    "body_identical_after_documented_visibility": true
+  },
+  {
+    "file": "NativelyEnvironmentEvents.swift",
+    "body_identical_after_documented_visibility": true
+  },
+  {
+    "file": "NativelyIosHost.swift",
+    "body_identical_after_documented_visibility": true
+  },
+  {
+    "file": "NativelyEnvironment.kt",
+    "body_identical_after_documented_visibility": true
+  },
+  {
+    "file": "NativelyTextControls.kt",
+    "body_identical_after_documented_visibility": true
+  },
+  {
+    "file": "NativelyAndroidHost.kt",
+    "body_identical_after_documented_visibility": true
+  }
+]

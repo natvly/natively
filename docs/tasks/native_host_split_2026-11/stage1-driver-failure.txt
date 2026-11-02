@@ -1,0 +1,38 @@
+Retained failed Stage 1 invocation; no production/test source changes.
+Input driver uses two separate accessibility lookups; the second is null before final Close input.
+
+11-02 23:50:26.419 14536 14550 I System.out: RESULTS_LIFETIME_TAP Replace controller Rect(0, 1014 - 1280, 1158)
+11-02 23:50:26.422 14536 14536 I flutter : RESULTS_LIFETIME loaded=6 query=report
+11-02 23:50:26.428 14536 14540 I lyacceptanceapp: Method exceeds compiler instruction limit: 16988 in com.natively.android.NativelyWireError com.natively.android.NativelyAndroidHost.applyDecodedMutations(java.util.List, java.lang.Long, java.lang.Long, boolean)
+11-02 23:50:26.457   683  2592 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+11-02 23:50:26.489   683  2592 I ImeTracker: system_server:c9022376: onRequestHide at ORIGIN_SERVER reason IME_REQUESTED_CHANGED_LISTENER fromUser false
+11-02 23:50:26.493   968  1066 D WindowManagerShell: onKeepClearAreasChanged: restricted={}, unrestricted={}
+11-02 23:50:26.494  1496  1496 I GoogleInputMethodService: GoogleInputMethodService.onFinishInputView():1524
+11-02 23:50:26.494  1496  1496 I GlobeKeyExtension: GlobeKeyExtension.onDeactivate():104
+11-02 23:50:26.494  1496  1496 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.shutdown():122 shutdown()
+11-02 23:50:26.495  1496  1496 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():154 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+11-02 23:50:26.496  1496  1496 I InputBundle: InputBundle.consumeEvent():949 Skip consuming an event as keyboard status is 0
+11-02 23:50:26.497  1496  1496 I AndroidIME: AbstractIme.onDeactivate():203 LatinIme.onDeactivate()
+11-02 23:50:26.497  1496  1496 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():154 Tooltip with id undo_access_point_promotion_banner not found in tooltipManager.
+11-02 23:50:26.498  1496  1876 W ModuleManager: ModuleManager.loadModule():547 Module mly is not available
+11-02 23:50:26.498  1496  1496 I ImeTracker: system_server:c9022376: onHidden
+11-02 23:50:26.519   683   738 I ImeTracker: system_server:c6dd209f: onRequestShow at ORIGIN_SERVER reason CONTROLS_CHANGED fromUser false
+11-02 23:50:26.525 14536 14536 I ImeTracker: system_server:c6dd209f: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+11-02 23:50:26.606 14536 14550 E TestRunner: failed: completedDismissalReleasesDescendantsAndReopensFresh(com.natively.android.SearchResultsLifecycleAcceptanceTest)
+11-02 23:50:26.607 14536 14550 E TestRunner: ----- begin exception -----
+11-02 23:50:26.607 14536 14550 E TestRunner: java.lang.NullPointerException
+11-02 23:50:26.607 14536 14550 E TestRunner: 	at com.natively.android.SearchResultsLifecycleAcceptanceTest.completedDismissalReleasesDescendantsAndReopensFresh$tap(SearchResultsLifecycleAcceptanceTest.kt:64)
+11-02 23:50:26.607 14536 14550 E TestRunner: 	at com.natively.android.SearchResultsLifecycleAcceptanceTest.completedDismissalReleasesDescendantsAndReopensFresh(SearchResultsLifecycleAcceptanceTest.kt:203)
+11-02 23:50:26.607 14536 14550 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+11-02 23:50:26.607 14536 14550 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+11-02 23:50:26.607 14536 14550 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+
+	java.lang.NullPointerException
+	at com.natively.android.SearchResultsLifecycleAcceptanceTest.completedDismissalReleasesDescendantsAndReopensFresh$tap(SearchResultsLifecycleAcceptanceTest.kt:64)
+java.lang.NullPointerException
+at com.natively.android.SearchResultsLifecycleAcceptanceTest.completedDismissalReleasesDescendantsAndReopensFresh$tap(SearchResultsLifecycleAcceptanceTest.kt: java.lang.NullPointerException
+at com.natively.android.SearchResultsLifecycleAcceptanceTest.completedDismissalReleasesDescendantsAndReopensFresh$tap(SearchResultsLifecycleAcceptanceTest.kt:64)
+at com.natively.android.SearchResultsLifecycleAcceptanceTest.completedDismissalReleasesDescendantsAndReopensFresh(SearchResultsLifecycleAcceptanceTest.kt:203)
+java.lang.NullPointerException
+at com.natively.android.SearchResultsLifecycleAcceptanceTest.completedDismissalReleasesDescendantsAndReopensFresh$tap(SearchResultsLifecycleAcceptanceTest.kt:64)
+at com.natively.android.SearchResultsLifecycleAcceptanceTest.completedDismissalReleasesDescendantsAndReopensFresh(SearchResultsLifecycleAcceptanceTest.kt:203)

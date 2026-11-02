@@ -1,0 +1,86 @@
+Fresh baseline at 3169472a8d474e36950071bd6f6a4166248908bb; no source edits.
+
+Package-local Dart suites:
+natively_framework: 00:00 +55: All tests passed!
+natively_ffi: 00:00 +135 -1: Some tests failed.
+00:00 +43 -1: test/system_symbol_measurement_wire_test.dart: standalone symbols have distinct v6 wire kind and natural bounds
+00:00 +43 -1: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection CORRECT_SCROLL_OFFSET is a relative 17-byte record [E]
+  Expected: <7>
+    Actual: <8>
+
+  package:matcher                            expect
+  test/wire_encoder_decoder_test.dart 554:9  main.<fn>.<fn>.<fn>
+
+00:00 +44 -1: test/system_symbol_measurement_wire_test.dart: standalone symbols have distinct v6 wire kind and natural bounds
+natively_native_model: 00:00 +48: All tests passed!
+natively_runtime: 00:00 +7: All tests passed!
+natively_widgets: 00:05 +1096: All tests passed!
+
+Android native unit failure:
+com.natively.android.NativelyAndroidHostTest.appBarEnvelopeMountsCollapsingLayoutAndKeepsIdentity
+java.lang.AssertionError: expected same:<com.google.android.material.appbar.AppBarLayout{30db6095 V.E...... ......ID 0,0-0,0}> was not:<com.google.android.material.appbar.CollapsingToolbarLayout{545ad46 V.ED..... ......I. 0,0-0,0}>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotSame(Assert.java:829)
+	at org.junit.Assert.assertSame(Assert.java:772)
+	at org.junit.Assert.assertSame(Assert.java:783)
+	at com.natively.android.NativelyAndroidHostTest.appBarEnvelopeMountsCollapsingLayoutAndKeepsIdentity(NativelyAndroidHostTest.kt:1916)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+
+macOS fresh scratch compilation:
+native/ios/Sources/NativelyIos/NativelyIosHost.swift:2889:20: error: cannot find type 'NativelyAppBarSearch' in scope
+native/ios/Sources/NativelyIos/NativelyIosHost.swift:2890:22: error: cannot find type 'NativelyAppBarSearch' in scope
+native/ios/Sources/NativelyIos/NativelyIosHost.swift:4818:35: error: extra arguments at positions #2, #3 in call
+native/ios/Sources/NativelyIos/NativelyIosHost.swift:4818:88: error: 'nil' requires a contextual type
+native/ios/Sources/NativelyIos/NativelyIosHost.swift:6635:48: error: cannot find type 'NativelyAppBarSearch' in scope
+native/ios/Sources/NativelyIos/NativelyIosHost.swift:6658:70: error: converting non-escaping value to '() -> Void' may allow it to escape
+native/ios/Sources/NativelyIos/NativelyIosHost.swift:9185:27: error: value of type 'UIView' has no member 'accessibilityElementsHidden'
+
+Scoped analysis:
+warning - packages/natively_widgets/lib/src/native_control.dart:1017:12 - The '!' will have no effect because the receiver can't be null. Try removing the '!' operator. - unnecessary_non_null_assertion
+warning - packages/natively_widgets/lib/src/native_control.dart:1018:17 - The '!' will have no effect because the receiver can't be null. Try removing the '!' operator. - unnecessary_non_null_assertion
+warning - packages/natively_widgets/lib/src/native_control.dart:1041:41 - The '!' will have no effect because the receiver can't be null. Try removing the '!' operator. - unnecessary_non_null_assertion
+warning - packages/natively_widgets/test/unopened_same_slot_replacement_test.dart:1:8 - Unused import: 'package:natively_engine/natively_engine.dart'. Try removing the import directive. - unused_import
+30 issues found.
+
+Driver corrections (not production failures):
+Initial wrong executable location did not run tests; managed runtime flutter-zero/bin/dart used afterward.
+Workspace-root test invocation broke package-relative widget fixtures; corrected package-local widget suite passed.
+
+The observations above describe the initial, unmodified baseline.
+
+Owner-approved test-only prerequisite commit:
+3fc55c548c3102cd5b8eaecad2a1351ab6045178
+test: align ABI and AppBar baseline assertions with accepted contracts
+Full repaired suites: 136 FFI tests passed; 296 Android native tests passed.
+Post-commit focused rechecks: 23 wire tests passed; the corrected Android containment test passed.
+
+Fresh iOS package baseline at that test-only commit (native production sources unchanged):
+iOS 26.4: 193 tests passed, 0 failures.
+iOS 27.0: 193 tests passed, 0 failures.
+Identical explicit exclusion on both: NativelyIosTests/NativelyIosTests/testClipboardCAbiFunctions.
+Initial unrestricted 26.4 run blocked at a visible system paste-permission dialog, not an assertion failure.
+That run was interrupted (exit 75); screenshot/log/result bundle retained in the temporary evidence root.
+No clipboard expectation or implementation was changed. Real-scene clipboard verification remains pending.
+
+Not executed yet: per-fixture applications, generated-project builds.
+The macOS repair proposal remains pending owner approval. No refactor or registration edit was performed.
+
+2026-11-02: owner approved the macOS-only compile prerequisite; committed as
+3664869. macOS swift build and iOS Simulator package build both passed.
+
+Fresh generated native Runner selection (main.dart), iOS 26.4, at 3664869:
+- testEnsureVisibleUsesRealUIKitOffsetAndTemporaryRange fails at line 10889:
+  literal keyboardDismissBehavior 1 returned onDrag, test expected interactive.
+  ADR-0017 specifies 1=onDrag, 2=interactive. Separate repair approval pending.
+- testPublicationStageKeepsRealCandidateUnpublishedThroughContentReady fails
+  at line 4760: environment byte 132 is 1 (LTR), expected 0 (RTL).
+  The route is RTL as separately asserted. The host root remains LTR and is
+  the intentional environment direction source, documented by d848a292 and
+  testRouteEnvironmentDirectionIgnoresChromeForcedOnItsContainer.
+  Separate deterministic test-only repair approval pending.
+- testSelectableTextAndClipboardUseRealUIKit blocked without completion at the
+  clipboard step; run interrupted (130). It is not counted as passing.
+- Six native scene cases explicitly XCTSkip because they require external
+  Simulator swipe/touch/scroll input. Their names/reasons remain in native.log.
+- testSearchResultsInterruptedOpeningCompletesCleanupInScene passed.
+No extraction or behavior-changing baseline repair was made.

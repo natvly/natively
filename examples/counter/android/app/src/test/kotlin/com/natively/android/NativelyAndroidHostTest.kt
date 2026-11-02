@@ -1900,7 +1900,8 @@ class NativelyAndroidHostTest {
         val toolbar = (host.registry.getValue(980L) as NativelyAppBar).toolbar
         val item = host.nativeItem(982L)
         val bar = host.registry.getValue(980L) as NativelyAppBar
-        val collapsing = (toolbar.parent as View).parent as com.google.android.material.appbar.CollapsingToolbarLayout
+        val row = toolbar.parent as android.widget.LinearLayout
+        val collapsing = row.parent as com.google.android.material.appbar.CollapsingToolbarLayout
         assertSame(envelope.appBarLayout, collapsing.parent)
         assertTrue(bar.isCollapsingMounted)
         assertSame(toolbar, bar.toolbar)
@@ -1909,12 +1910,16 @@ class NativelyAndroidHostTest {
         val params = body.layoutParams as androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams
         assertTrue(params.behavior is com.google.android.material.appbar.AppBarLayout.ScrollingViewBehavior)
         assertEquals((536 * host.density).toInt(), params.height)
-        // Medium/large changes keep the Toolbar and stay in the envelope.
+        // ADR-0041 retains the row and Toolbar inside the collapsing container.
         assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
             NativelyCommand.SetProperty(980L, "appBarTitleSize", NativelyValue.IntValue(1L))
         ))))
-        assertSame(envelope.appBarLayout, (toolbar.parent as View).parent)
+        assertSame(row, toolbar.parent)
+        val updatedCollapsing = row.parent as com.google.android.material.appbar.CollapsingToolbarLayout
+        assertSame(envelope.appBarLayout, updatedCollapsing.parent)
+        assertTrue(bar.isCollapsingMounted)
         assertSame(toolbar, bar.toolbar)
+        assertSame(item, host.nativeItem(982L))
     }
 
     @Test

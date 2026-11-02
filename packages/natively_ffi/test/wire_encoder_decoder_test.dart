@@ -209,19 +209,21 @@ void main() {
         );
       });
 
-      test('rejects unsupported version', () {
-        final bytes = encoder.encode(MutationBatch.empty);
-        ByteData.sublistView(bytes).setUint32(4, 99, Endian.little);
-        expect(
-          () => decoder.decode(bytes),
-          throwsA(
-            isA<NativelyWireFormatException>().having(
-              (e) => e.message,
-              'message',
-              contains('Unsupported ABI version'),
+      test('rejects preceding, future and unknown ABI versions', () {
+        for (final version in [7, 9, 99]) {
+          final bytes = encoder.encode(MutationBatch.empty);
+          ByteData.sublistView(bytes).setUint32(4, version, Endian.little);
+          expect(
+            () => decoder.decode(bytes),
+            throwsA(
+              isA<NativelyWireFormatException>().having(
+                (e) => e.message,
+                'message',
+                contains('Unsupported ABI version'),
+              ),
             ),
-          ),
-        );
+          );
+        }
       });
 
       test('rejects buffer length mismatch', () {
@@ -551,7 +553,7 @@ void main() {
         );
         final bytes = encoder.encode(MutationBatch([mutation]));
         final data = ByteData.sublistView(bytes);
-        expect(data.getUint32(4, Endian.little), 7);
+        expect(data.getUint32(4, Endian.little), 8);
         expect(data.getUint32(12, Endian.little), 17);
         expect(data.getUint8(16), 0x0E);
         expect(data.getUint64(17, Endian.little), 77);

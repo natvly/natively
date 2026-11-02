@@ -1,0 +1,60 @@
+Focused validation, 2026-11-02; baseline d8bf40b. Debug, API36, MDC1.14.0.
+
+JDK17; command from repository root:
+examples/counter/android/gradlew -p examples/counter/android :app:testDebugUnitTest --tests 'com.natively.android.NativelyAndroidHostTest.*Leading*' --tests 'com.natively.android.NativelyAndroidHostTest.hostedButtons*' --tests 'com.natively.android.NativelyAndroidHostTest.crowdedToolbar*' --tests 'com.natively.android.NativelyAndroidHostTest.*AppBar*' --tests 'com.natively.android.StaticAppBarMeasurementTest' --tests 'com.natively.android.AppBarSearchTest' --tests 'com.natively.android.NativelyAndroidHostTest.nestedToolbarTitleAnchorDoesNotExpandThePinnedLeadingRow' --console=plain
+
+NativelyAndroidHostTest: tests=9, failures=0, errors=0, skipped=0
+  nestedToolbarTitleAnchorDoesNotExpandThePinnedLeadingRow
+  hostedLeadingKeepsItsOwnSlotAcrossNativeNavigationChanges
+  barFollowsAppBarDirectionWhileTitleDirectionStaysTextOnly
+  hostedButtonsShareConstructionRetainControlsAndRouteOnlyOneActivation
+  configuredLeadingPrecedesTheTitleInBothDirectionsAndAllBarSizes
+  removingTheAppBarFromItsEnvelopeReturnsTheLayoutToTheBar
+  appBarEnvelopeAdmitsOneAppBarAndOneBody
+  expandedAppBarKeepsToolbarAndItemsAcrossSizeChanges
+  crowdedToolbarFitsLeadingBesideNativeActionsInBothDirections
+StaticAppBarMeasurementTest: tests=17, failures=0, errors=0, skipped=0
+  partialTitleTypographyRetainsTheCurrentNativeTypeface
+  explicitTypographyMatchesIndependentNativeTitleSpans
+  v18EntryHasExactOuterFramingAndPreservesNestedButtons
+  v16SearchUsesExactRevisionFramingWithAndWithoutHostedButtons
+  v15FramingAndNestedVersionAreExplicitAndAtomic
+  explicitTitleDirectionNeedsNoMeasurementField
+  collapsingAnimationUsesTheCurrentNativeThemeWithoutReplacingToolbarControls
+  subtitleAndAlignmentClearToNativeDefaultsOnRetainedToolbar
+  retainedSubtitleUsesCurrentNativeThemeAndPreservesExplicitSpans
+  v17PlacementIsOneOuterByteAndMalformedInputHasNoPartialResults
+  collapsingEnvelopeLetsMdcMeasureItsNaturalExpandedHeight
+  staticHeightsMatchIndependentNativeComponentsWithoutSystemInsets
+  mixedConstrainedControlsMatchIndependentMdc
+  subtitleFittingMatchesIndependentNativeComponents
+  malformedAndStaleRequestsNeverPublishPartialResults
+  expandedSubtitleReplacesAndClearsStylingWithoutChangingTextOrIdentity
+  malformedSecondRecordAndNestedBoundsAreAtomic
+AppBarSearchTest: tests=11, failures=0, errors=0, skipped=0
+  integratedNativeAssemblyMatchesIndependentDocumentedContainerAndClearsDefaults
+  integratedAssemblyRefreshesNativeSurfacesWithoutReplacingToolbar
+  everyEntryUsesOnlyItsNativeAffordanceAndRetainsEditorAcrossConfiguration
+  nativeAdaptiveSearchEntryMatchesIndependentMaterialToolbarPlacement
+  iconEntryUsesCurrentNativeActionTintAcrossThemesAndQueryStyleClearing
+  resultsAndToolbarRemainRetainedAcrossThemeAndActivityTransitions
+  themeReplacementTransfersNativeCompositionAndRetiresEditorCallbacks
+  placementAndClearingRetainTheEditorResultsAndPrimaryToolbar
+  integratedFieldRemainsUsableWhenAttachedAfterExpandedTitleMeasurement
+  editorDefaultsAndPartialTypographyRestoreWithOnlyConstructionThemeReplacement
+  resultsLifecycleIsOrderedDeduplicatedAndIndependentOfEnvironmentAndRetiredViews
+
+Before-correction runs:
+configuredLeadingPrecedesTheTitleInBothDirectionsAndAllBarSizes: 1 test, 1 failed on baseline; java.lang.AssertionError at NativelyAndroidHostTest.kt:2465.
+integratedFieldRemainsUsableWhenAttachedAfterExpandedTitleMeasurement: 1 test, 1 failed without index-zero entry insertion; java.lang.AssertionError at AppBarSearchTest.kt:43.
+
+Affected Dart: from packages/natively_widgets, dart test test/icon_button_app_bar_test.dart test/app_bar_envelope_test.dart — 176 passed.
+CLI: from packages/natively_cli, dart test test/create_test.dart — 6 passed.
+Generated project normal natively build apk --debug — Built build/app/outputs/flutter-apk/app-debug.apk.
+
+Application reproduction:
+Create a separate LeadingAcceptance project using the local CLI. Replace only that disposable project lib/main.dart with application/main.dart; copy application/LeadingAcceptanceTest.kt to its android/app/src/androidTest/kotlin/com/natively/android/.
+Use androidx.test.runner.AndroidJUnitRunner with AndroidX test runner/JUnit dependencies in the disposable app (same as retained independent probe). Build using normal natively build apk --debug, then :app:assembleDebugAndroidTest; install both APKs on emulator-5554.
+adb -s emulator-5554 shell am instrument -w -r com.example.leadingacceptance.test/androidx.test.runner.AndroidJUnitRunner
+Driver changes system night/font-scale/viewport through shell and restores the recorded initial values in finally blocks. Use a dedicated emulator, not a physical device.
+The final combined invocation had three passes and one driver-target assertion failure; corrected isolated narrow test passed. See adjacent complete concise run logs. No full-repository green claim.

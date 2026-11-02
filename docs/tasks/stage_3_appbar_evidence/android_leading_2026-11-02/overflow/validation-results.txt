@@ -1,0 +1,123 @@
+## natively-overflow-application-final.txt
+INSTRUMENTATION_STATUS: class=com.natively.android.OverflowAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.OverflowAcceptanceTest:
+INSTRUMENTATION_STATUS: test=overflowThemeDefaultsExplicitClearingAndInput
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.OverflowAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=overflowThemeDefaultsExplicitClearingAndInput
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 16.033
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+## natively-overflow-cold-dark8.txt
+INSTRUMENTATION_STATUS: class=com.natively.android.OverflowAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.OverflowAcceptanceTest:
+INSTRUMENTATION_STATUS: test=coldDarkOverflow
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.OverflowAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=coldDarkOverflow
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 3.505
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+## natively-overflow-visible-styles8.txt
+INSTRUMENTATION_STATUS: class=com.natively.android.OverflowAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.OverflowAcceptanceTest:
+INSTRUMENTATION_STATUS: test=explicitVisibleActionStyleAndClearing
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.OverflowAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=explicitVisibleActionStyleAndClearing
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 5.139
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+## natively-overflow-reference-run5.txt
+INSTRUMENTATION_STATUS: class=dev.natively.leadingprobe.OverflowReferenceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+dev.natively.leadingprobe.OverflowReferenceTest:
+INSTRUMENTATION_STATUS: test=nativePopupThemeAndInput
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.natively.leadingprobe.OverflowReferenceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=nativePopupThemeAndInput
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 12.194
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+## natively-overflow-reference5-logcat.txt
+--------- beginning of main
+11-02 21:39:20.656  6354  6354 I OverflowReference: cold dark=false rtl=false Save=ff1d1b20 Disabled=611d1b20
+11-02 21:39:21.822  6354  6354 I OverflowReference: cold dark=false rtl=true Save=ff1d1b20 Disabled=611d1b20
+11-02 21:39:22.974  6354  6354 I OverflowReference: cold dark=true rtl=false Save=ffe6e0e9 Disabled=61e6e0e9
+11-02 21:39:24.107  6354  6354 I OverflowReference: cold dark=true rtl=true Save=ffe6e0e9 Disabled=61e6e0e9
+11-02 21:39:26.161  6354  6354 I OverflowReference: settled light-to-dark popup remains=true
+11-02 21:39:26.162  6354  6354 I OverflowReference: settled light-to-dark existing popup Save=ffe6e0e9 Disabled=61e6e0e9
+11-02 21:39:26.657  6354  6354 I OverflowReference: reopened dark Save=ffe6e0e9 Disabled=61e6e0e9
+11-02 21:39:27.792  6354  6354 I OverflowReference: reopened light Save=ff1d1b20 Disabled=611d1b20
+11-02 21:39:30.293  6354  6354 I OverflowReference: settled dark-to-light popup remains=true
+11-02 21:39:30.293  6354  6354 I OverflowReference: settled dark-to-light existing popup Save=ff1d1b20 Disabled=611d1b20
+11-02 21:39:30.773  6354  6354 I OverflowReference: system reopened light Save=ff1d1b20 Disabled=611d1b20
+
+## Native regression suite XML
+com.natively.android.AppBarSearchTest: tests=11 failures=0 errors=0
+com.natively.android.StaticAppBarMeasurementTest: tests=19 failures=0 errors=0
+
+## Build results
+Affected Android native suite: BUILD SUCCESSFUL in 16s.
+Normal generated application, final production: debug APK build succeeded.
+Final instrumentation source: BUILD SUCCESSFUL in 4s.
+Independent reference: BUILD SUCCESSFUL in 1s.

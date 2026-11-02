@@ -1,0 +1,41 @@
+{
+  "before": {
+    "background": [
+      33,
+      31,
+      38
+    ],
+    "core_ink": [
+      26,
+      27,
+      32
+    ],
+    "contrast_ratio": 1.0549275008517502
+  },
+  "after": {
+    "background": [
+      33,
+      31,
+      38
+    ],
+    "core_ink": [
+      230,
+      224,
+      233
+    ],
+    "contrast_ratio": 12.574017421208334
+  },
+  "reference": {
+    "background": [
+      33,
+      31,
+      38
+    ],
+    "core_ink": [
+      230,
+      224,
+      233
+    ],
+    "contrast_ratio": 12.574017421208334
+  }
+}

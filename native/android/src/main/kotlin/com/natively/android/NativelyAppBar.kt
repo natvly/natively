@@ -3,6 +3,7 @@ package com.natively.android
 import android.content.Context
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import androidx.appcompat.widget.Toolbar
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
@@ -18,7 +19,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         fun create(context: Context): NativelyAppBar {
             val themed = android.view.ContextThemeWrapper(context,
                 com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
-            return NativelyAppBar(themed, com.google.android.material.appbar.MaterialToolbar(android.view.ContextThemeWrapper(themed, 0)))
+            return NativelyAppBar(themed, com.google.android.material.appbar.MaterialToolbar(themed))
         }
 
         fun metricTitle(context: Context, text: String, size: Double, family: String?, weight: Int, style: Int): android.text.SpannableString {
@@ -35,6 +36,52 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         }
     }
 
+    // This is internal native chrome, not a structural Dart Row. Android owns
+    // logical ordering and the Toolbar's remaining width (ADR-0041).
+    private val chrome = object : LinearLayout(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            // CTL's title anchor is MATCH_PARENT inside Toolbar. Measure native
+            // row content intrinsically before applying the parent's height so
+            // that anchor cannot turn a compact row into the expanded surface.
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            val height = resolveSize(measuredHeight, heightMeasureSpec)
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
+        }
+    }.apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = android.view.Gravity.CENTER_VERTICAL
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+    private var leadingControl: android.widget.Button? = null
+
+    /** Resource IDs belong to the merged host package, including generated apps. */
+    private fun nativeResource(name: String, type: String): Int = resources.getIdentifier(
+        name, type, resources.getResourcePackageName(com.google.android.material.R.attr.collapsingToolbarLayoutStyle)
+    ).also { check(it != 0) { "Missing Natively AppBar $type/$name; include native Android resources" } }
+
+    /** One association path for retained controls and detached intrinsic fitting. */
+    fun setLeadingControl(control: android.widget.Button?) {
+        if (leadingControl !== control) {
+            leadingControl?.let { (it.parent as? ViewGroup)?.removeView(it) }
+            leadingControl = control
+        }
+        control?.let {
+            val previous = it.layoutParams
+            val placement = LinearLayout.LayoutParams(previous.width, previous.height).apply {
+                gravity = android.view.Gravity.CENTER_VERTICAL
+            }
+            if (it.parent !== chrome) {
+                (it.parent as? ViewGroup)?.removeView(it)
+                chrome.addView(it, 0, placement)
+            } else it.layoutParams = placement
+        }
+        placeIntegratedContent()
+        requestLayout()
+    }
+
+    private fun localContent(): android.view.View =
+        integratedHost?.takeIf { it.parent === this } ?: expanded ?: chrome
+
     private var searchToolbar: com.google.android.material.appbar.MaterialToolbar? = null
     private var entry: com.google.android.material.search.SearchBar? = null
     private var integratedSearch = false
@@ -44,8 +91,10 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     private val compactRowHeight: Int
         get() = resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_appbar_size_compact)
 
-    private fun assemblyContext(): Context = android.view.ContextThemeWrapper(themeContext,
-        if (integratedSearch) com.google.android.material.R.style.ThemeOverlay_Material3Expressive_AppBarWithSearch else 0)
+    private fun assemblyContext(): Context = if (integratedSearch) {
+        android.view.ContextThemeWrapper(themeContext,
+            com.google.android.material.R.style.ThemeOverlay_Material3Expressive_AppBarWithSearch)
+    } else themeContext
 
     /** Resolve XML parent attributes as well as component attributes, without copying MDC tokens. */
     private fun searchLayout(search: com.google.android.material.search.SearchBar): Toolbar.LayoutParams {
@@ -75,7 +124,10 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         if (changed) applyAssemblyStyle()
         if (search != null) {
             (search.parent as? ViewGroup)?.removeView(search)
-            if (target) toolbar.addView(search, searchLayout(search))
+            // MDC adds a MATCH_PARENT title anchor during the first expanded
+            // measurement. Give the actual custom entry priority over that
+            // later native placeholder when Toolbar allocates custom children.
+            if (target) toolbar.addView(search, 0, searchLayout(search))
             else searchToolbar = com.google.android.material.appbar.MaterialToolbar(search.context).apply {
                 addView(search, searchLayout(search))
             }
@@ -91,7 +143,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         val native = com.google.android.material.appbar.MaterialToolbar(context)
         // The primary Toolbar has its own construction context. Updating that
         // theme does not change the search owner's construction-theme identity.
-        toolbar.context.theme.setTo(native.context.theme)
+        refreshToolbarTheme(native)
         toolbar.background = native.background
         toolbar.minimumHeight = native.minimumHeight
         toolbar.setPaddingRelative(native.paddingStart, native.paddingTop, native.paddingEnd, native.paddingBottom)
@@ -120,6 +172,21 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         integratedHost?.let(::styleSearchHost)
     }
 
+    private fun refreshToolbarTheme(native: Toolbar) {
+        // Popup presenters retain this context. Reapply native style IDs in its
+        // own Resources: copying a theme across different Resources can lose
+        // application/AppCompat menu attributes.
+        val retained = toolbar.context.theme
+        retained.rebase()
+        retained.applyStyle(
+            com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar, true)
+        if (integratedSearch) retained.applyStyle(
+            com.google.android.material.R.style.ThemeOverlay_Material3Expressive_AppBarWithSearch, true)
+        (native.context as? androidx.appcompat.view.ContextThemeWrapper)?.let {
+            retained.applyStyle(it.themeResId, true)
+        }
+    }
+
     private fun styleSearchHost(host: AppBarLayout) {
         val native = AppBarLayout(assemblyContext())
         host.background = native.background
@@ -129,9 +196,9 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     }
 
     private fun placeIntegratedContent() {
-        val content = expanded ?: toolbar
+        val content = expanded ?: chrome
         if (collapsingHost != null) return
-        if (integratedSearch) {
+        if (integratedSearch || (titleSize == 0 && leadingControl != null)) {
             val host = integratedHost ?: AppBarLayout(assemblyContext()).also { integratedHost = it }
             styleSearchHost(host)
             if (content.parent !== host) {
@@ -182,7 +249,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         val rowHeight = measureSearchRow(width)
         val mode = MeasureSpec.getMode(heightMeasureSpec)
         val remaining = (MeasureSpec.getSize(heightMeasureSpec) - rowHeight).coerceAtLeast(0)
-        val content = expanded ?: toolbar
+        val content = localContent()
         content.measure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(remaining, mode))
         setMeasuredDimension(resolveSize(content.measuredWidth, widthMeasureSpec),
             resolveSize(content.measuredHeight + rowHeight, heightMeasureSpec))
@@ -195,7 +262,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         }
         val row = searchToolbar!!
         val split = (height - row.measuredHeight).coerceAtLeast(0)
-        (expanded ?: toolbar).layout(0, 0, width, split)
+        localContent().layout(0, 0, width, split)
         row.layout(0, split, width, height)
     }
 
@@ -229,7 +296,9 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         }
 
     init {
-        addView(toolbar, LayoutParams(-1, -1))
+        toolbar.id = nativeResource("natively_appbar_toolbar", "id")
+        chrome.addView(toolbar, LinearLayout.LayoutParams(0, -2, 1f))
+        addView(chrome, LayoutParams(-1, -1))
     }
 
     val isCollapsingMounted: Boolean
@@ -245,7 +314,12 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
 
     /** The same native pinned-row constraint is used in detached fitting. */
     val collapsedHeight: Int
-        get() = compactRowHeight + measureSearchRow(width.takeIf { it > 0 } ?: toolbar.measuredWidth)
+        get() {
+            val availableWidth = width.takeIf { it > 0 } ?: chrome.measuredWidth
+            chrome.measure(MeasureSpec.makeMeasureSpec(availableWidth, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            return chrome.measuredHeight + measureSearchRow(availableWidth)
+        }
 
     fun configure(size: Int, title: CharSequence, direction: Int,
         subtitle: CharSequence? = null, compactAlignment: Int = 0, expandedAlignment: Int = 0) {
@@ -256,23 +330,21 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         lastExpandedAlignment = expandedAlignment
         layoutDirection = direction
         toolbar.layoutDirection = direction
+        chrome.layoutDirection = direction
         if (size != titleSize) {
             val host = collapsingHost
-            (toolbar.parent as? ViewGroup)?.removeView(toolbar)
+            (chrome.parent as? ViewGroup)?.removeView(chrome)
             if (expanded != null) removeTitleAnchors()
             expanded?.let { (it.parent as? ViewGroup)?.removeView(it) }
             removeAllViews()
             expanded = if (size == 0) {
                 null
             } else {
-                val style = if (size == 1) {
-                    com.google.android.material.R.attr.collapsingToolbarLayoutMediumStyle
-                } else {
-                    com.google.android.material.R.attr.collapsingToolbarLayoutLargeStyle
-                }
-                CollapsingToolbarLayout(themeContext, null, style)
+                val resource = nativeResource(if (size == 1) "natively_appbar_medium" else "natively_appbar_large", "layout")
+                android.view.LayoutInflater.from(assemblyContext()).inflate(resource, this, false) as CollapsingToolbarLayout
             }
             titleSize = size
+            chrome.minimumHeight = if (size == 0) toolbar.minimumHeight else compactRowHeight
             val container = expanded
             if (container != null) {
                 defaultCollapsedGravity = container.collapsedTitleGravity
@@ -280,10 +352,10 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
             }
             if (container == null) {
                 // A standard bar has nothing to collapse; it fills its own slot.
-                addView(toolbar, LayoutParams(-1, -1))
+                addView(chrome, LayoutParams(-1, -1))
             } else {
                 // Native component design owns the pinned action-row constraint.
-                container.addView(toolbar, CollapsingToolbarLayout.LayoutParams(-1, compactRowHeight).apply {
+                container.addView(chrome, CollapsingToolbarLayout.LayoutParams(-1, -2).apply {
                     collapseMode = CollapsingToolbarLayout.LayoutParams.COLLAPSE_MODE_PIN
                 })
                 if (host != null) {
@@ -331,7 +403,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         // The host may insert the bar before configuring its size in the same
         // batch; configure() then places the new layout in the remembered host.
         collapsingHost = host
-        if (integratedSearch) styleSearchHost(host)
+        styleSearchHost(host)
         integratedHost?.let { removeView(it) }
         val container = expanded ?: return
         (container.parent as? ViewGroup)?.removeView(container)
@@ -348,6 +420,8 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     fun refreshTheme(theme: Context) {
         themeContext = theme
         if (integratedSearch) applyAssemblyStyle()
+        else refreshToolbarTheme(com.google.android.material.appbar.MaterialToolbar(assemblyContext()))
+        integratedHost?.let(::styleSearchHost)
 
         // Toolbar caches subtitle appearance when its TextView is first created.
         // Refresh that retained view through the native style, not a resolved

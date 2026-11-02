@@ -1,0 +1,145 @@
+INSTRUMENTATION_STATUS: class=dev.natively.leadingprobe.LeadingProbeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+dev.natively.leadingprobe.LeadingProbeTest:
+INSTRUMENTATION_STATUS: test=testRetainedRowNavigationTransitions
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.natively.leadingprobe.LeadingProbeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=testRetainedRowNavigationTransitions
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.natively.leadingprobe.LeadingProbeTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=testMountedNativeComposition
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.natively.leadingprobe.LeadingProbeTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=testMountedNativeComposition
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.natively.leadingprobe.LeadingProbeTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=testDetachedNativeComposition
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.natively.leadingprobe.LeadingProbeTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=testDetachedNativeComposition
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.natively.leadingprobe.LeadingProbeTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=testInputAndNativeCollapse
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.natively.leadingprobe.LeadingProbeTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=testInputAndNativeCollapse
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 13.337
+
+OK (4 tests)
+
+
+INSTRUMENTATION_CODE: -1
+
+Focused motion/input repeat:
+INSTRUMENTATION_STATUS: class=dev.natively.leadingprobe.LeadingProbeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+dev.natively.leadingprobe.LeadingProbeTest:
+INSTRUMENTATION_STATUS: test=testInputAndNativeCollapse
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.natively.leadingprobe.LeadingProbeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=testInputAndNativeCollapse
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 3.045
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+Final-run geometry (pixels):
+11-02 20:15:32.793 16956 16973 I LeadingProbe: TRANSITIONS size=0 rtl=false passed
+11-02 20:15:33.143 16956 16973 I LeadingProbe: TRANSITIONS size=0 rtl=true passed
+11-02 20:15:33.493 16956 16973 I LeadingProbe: TRANSITIONS size=1 rtl=false passed
+11-02 20:15:33.850 16956 16973 I LeadingProbe: TRANSITIONS size=1 rtl=true passed
+11-02 20:15:34.228 16956 16973 I LeadingProbe: TRANSITIONS size=2 rtl=false passed
+11-02 20:15:34.577 16956 16973 I LeadingProbe: TRANSITIONS size=2 rtl=true passed
+11-02 20:15:36.247 16956 16973 I LeadingProbe: MOUNTED size=0 rtl=false existing leading=Rect(447, 237 - 727, 381) toolbar=Rect(0, 213 - 1280, 405) row=Rect(0, 0 - 0, 0) appBar=Rect(0, 213 - 1280, 405) collapseRange=192 minHeight=-1 candidate leading=Rect(0, 1551 - 280, 1695) toolbar=Rect(280, 1527 - 1280, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1719) collapseRange=192 minHeight=-1
+11-02 20:15:36.445 16956 16973 I LeadingProbe: MOUNTED size=0 rtl=true existing leading=Rect(619, 237 - 899, 381) toolbar=Rect(0, 213 - 1280, 405) row=Rect(0, 0 - 0, 0) appBar=Rect(0, 213 - 1280, 405) collapseRange=192 minHeight=-1 candidate leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1719) collapseRange=192 minHeight=-1
+11-02 20:15:36.680 16956 16973 I LeadingProbe: MOUNTED size=1 rtl=false existing leading=Rect(48, 237 - 328, 381) toolbar=Rect(0, 213 - 1280, 405) row=Rect(0, 0 - 0, 0) appBar=Rect(0, 213 - 1280, 624) collapseRange=219 minHeight=192 candidate leading=Rect(0, 1551 - 280, 1695) toolbar=Rect(280, 1527 - 1280, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1938) collapseRange=219 minHeight=192
+11-02 20:15:37.144 16956 16973 I LeadingProbe: MOUNTED size=1 rtl=true existing leading=Rect(336, 237 - 616, 381) toolbar=Rect(0, 213 - 1280, 405) row=Rect(0, 0 - 0, 0) appBar=Rect(0, 213 - 1280, 624) collapseRange=219 minHeight=192 candidate leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1938) collapseRange=219 minHeight=192
+11-02 20:15:37.561 16956 16973 I LeadingProbe: MOUNTED size=2 rtl=false existing leading=Rect(48, 237 - 328, 381) toolbar=Rect(0, 213 - 1280, 405) row=Rect(0, 0 - 0, 0) appBar=Rect(0, 213 - 1280, 671) collapseRange=266 minHeight=192 candidate leading=Rect(0, 1551 - 280, 1695) toolbar=Rect(280, 1527 - 1280, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1985) collapseRange=266 minHeight=192
+11-02 20:15:38.025 16956 16973 I LeadingProbe: MOUNTED size=2 rtl=true existing leading=Rect(336, 237 - 616, 381) toolbar=Rect(0, 213 - 1280, 405) row=Rect(0, 0 - 0, 0) appBar=Rect(0, 213 - 1280, 671) collapseRange=266 minHeight=192 candidate leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1985) collapseRange=266 minHeight=192
+11-02 20:15:40.987 16956 16956 I LeadingProbe: DETACHED size=0 rtl=false widthDp=320 variant=0 leading=0:280 toolbar=280:960 height=192
+11-02 20:15:40.997 16956 16956 I LeadingProbe: DETACHED size=0 rtl=false widthDp=320 variant=5 leading=0:264 toolbar=264:960 height=192
+11-02 20:15:41.005 16956 16956 I LeadingProbe: DETACHED size=0 rtl=false widthDp=600 variant=0 leading=0:280 toolbar=280:1800 height=192
+11-02 20:15:41.014 16956 16956 I LeadingProbe: DETACHED size=0 rtl=false widthDp=600 variant=5 leading=0:264 toolbar=264:1800 height=192
+11-02 20:15:41.022 16956 16956 I LeadingProbe: DETACHED size=0 rtl=true widthDp=320 variant=0 leading=680:960 toolbar=0:680 height=192
+11-02 20:15:41.029 16956 16956 I LeadingProbe: DETACHED size=0 rtl=true widthDp=320 variant=5 leading=696:960 toolbar=0:696 height=192
+11-02 20:15:41.040 16956 16956 I LeadingProbe: DETACHED size=0 rtl=true widthDp=600 variant=0 leading=1520:1800 toolbar=0:1520 height=192
+11-02 20:15:41.058 16956 16956 I LeadingProbe: DETACHED size=0 rtl=true widthDp=600 variant=5 leading=1536:1800 toolbar=0:1536 height=192
+11-02 20:15:41.069 16956 16956 I LeadingProbe: DETACHED size=1 rtl=false widthDp=320 variant=0 leading=0:280 toolbar=280:960 height=411
+11-02 20:15:41.079 16956 16956 I LeadingProbe: DETACHED size=1 rtl=false widthDp=320 variant=5 leading=0:264 toolbar=264:960 height=411
+11-02 20:15:41.090 16956 16956 I LeadingProbe: DETACHED size=1 rtl=false widthDp=600 variant=0 leading=0:280 toolbar=280:1800 height=411
+11-02 20:15:41.102 16956 16956 I LeadingProbe: DETACHED size=1 rtl=false widthDp=600 variant=5 leading=0:264 toolbar=264:1800 height=411
+11-02 20:15:41.111 16956 16956 I LeadingProbe: DETACHED size=1 rtl=true widthDp=320 variant=0 leading=680:960 toolbar=0:680 height=411
+11-02 20:15:41.120 16956 16956 I LeadingProbe: DETACHED size=1 rtl=true widthDp=320 variant=5 leading=696:960 toolbar=0:696 height=411
+11-02 20:15:41.128 16956 16956 I LeadingProbe: DETACHED size=1 rtl=true widthDp=600 variant=0 leading=1520:1800 toolbar=0:1520 height=411
+11-02 20:15:41.136 16956 16956 I LeadingProbe: DETACHED size=1 rtl=true widthDp=600 variant=5 leading=1536:1800 toolbar=0:1536 height=411
+11-02 20:15:41.144 16956 16956 I LeadingProbe: DETACHED size=2 rtl=false widthDp=320 variant=0 leading=0:280 toolbar=280:960 height=458
+11-02 20:15:41.151 16956 16956 I LeadingProbe: DETACHED size=2 rtl=false widthDp=320 variant=5 leading=0:264 toolbar=264:960 height=458
+11-02 20:15:41.159 16956 16956 I LeadingProbe: DETACHED size=2 rtl=false widthDp=600 variant=0 leading=0:280 toolbar=280:1800 height=458
+11-02 20:15:41.169 16956 16956 I LeadingProbe: DETACHED size=2 rtl=false widthDp=600 variant=5 leading=0:264 toolbar=264:1800 height=458
+11-02 20:15:41.179 16956 16956 I LeadingProbe: DETACHED size=2 rtl=true widthDp=320 variant=0 leading=680:960 toolbar=0:680 height=458
+11-02 20:15:41.186 16956 16956 I LeadingProbe: DETACHED size=2 rtl=true widthDp=320 variant=5 leading=696:960 toolbar=0:696 height=458
+11-02 20:15:41.193 16956 16956 I LeadingProbe: DETACHED size=2 rtl=true widthDp=600 variant=0 leading=1520:1800 toolbar=0:1520 height=458
+11-02 20:15:41.200 16956 16956 I LeadingProbe: DETACHED size=2 rtl=true widthDp=600 variant=5 leading=1536:1800 toolbar=0:1536 height=458
+11-02 20:15:42.780 16956 16956 I LeadingProbe: MOTION offset=0 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1985) collapseRange=266 minHeight=192
+11-02 20:15:42.810 16956 16956 I LeadingProbe: MOTION offset=-36 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1949) collapseRange=266 minHeight=192
+11-02 20:15:42.829 16956 16956 I LeadingProbe: MOTION offset=-68 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1917) collapseRange=266 minHeight=192
+11-02 20:15:42.842 16956 16956 I LeadingProbe: MOTION offset=-100 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1885) collapseRange=266 minHeight=192
+11-02 20:15:42.858 16956 16956 I LeadingProbe: MOTION offset=-129 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1856) collapseRange=266 minHeight=192
+11-02 20:15:42.874 16956 16956 I LeadingProbe: MOTION offset=-153 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1832) collapseRange=266 minHeight=192
+11-02 20:15:42.891 16956 16956 I LeadingProbe: MOTION offset=-177 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1808) collapseRange=266 minHeight=192
+11-02 20:15:42.908 16956 16956 I LeadingProbe: MOTION offset=-197 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1788) collapseRange=266 minHeight=192
+11-02 20:15:42.924 16956 16956 I LeadingProbe: MOTION offset=-214 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1771) collapseRange=266 minHeight=192
+11-02 20:15:42.947 16956 16956 I LeadingProbe: MOTION offset=-230 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1755) collapseRange=266 minHeight=192
+11-02 20:15:42.958 16956 16956 I LeadingProbe: MOTION offset=-242 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1743) collapseRange=266 minHeight=192
+11-02 20:15:42.974 16956 16956 I LeadingProbe: MOTION offset=-252 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1733) collapseRange=266 minHeight=192
+11-02 20:15:42.991 16956 16956 I LeadingProbe: MOTION offset=-259 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1726) collapseRange=266 minHeight=192
+11-02 20:15:43.009 16956 16956 I LeadingProbe: MOTION offset=-264 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1721) collapseRange=266 minHeight=192
+11-02 20:15:43.025 16956 16956 I LeadingProbe: MOTION offset=-265 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1720) collapseRange=266 minHeight=192
+11-02 20:15:43.041 16956 16956 I LeadingProbe: MOTION offset=-266 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1719) collapseRange=266 minHeight=192
+11-02 20:15:43.350 16956 16973 I LeadingProbe: INPUT leading=2 action=1 leading=Rect(1000, 1551 - 1280, 1695) toolbar=Rect(0, 1527 - 1000, 1719) row=Rect(0, 1527 - 1280, 1719) appBar=Rect(0, 1527 - 1280, 1719) collapseRange=266 minHeight=192

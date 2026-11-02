@@ -348,3 +348,150 @@ LTR and RTL; automatic and explicit leading; standard, medium and large bars
 including collapse; plain↔filled updates; title and subtitle updates; search
 coexistence; constrained widths; callbacks, enabled state and TalkBack name;
 measured height equal to mounted construction; Pixel_9_Pro_Fold emulator checks.
+
+## Accepted amendment — retained native leading sibling (2026-11-02)
+
+**Status: accepted by the owner on 2026-11-02: “Approve the scoped mapping and validation.”**
+This refines option 2 of the open 2026-11-01 amendment. It does not approve any
+previously declined loss of text/container styling, admit avatars or arbitrary
+widgets, or change iOS. Approval covers this bounded native composition change and its
+validation; general composed-widget admission remains out of scope.
+
+### Evidence and approved decision
+
+The existing independent Toolbar ordering evidence remains valid. A new bounded
+MDC 1.14.0 comparison establishes that a native horizontal sibling composition
+can put the actual configured leading button before the Toolbar in LTR and RTL,
+while retaining Toolbar and CollapsingToolbarLayout title/subtitle rendering.
+Four native instrumentation tests pass, with 24 detached combinations, mounted
+standard/medium/large expanded/collapsed captures, retained navigation/custom/
+absent-leading transitions, and distinct leading/action pointer input. This is
+native feasibility evidence, not an implemented framework correction.
+
+See [reproduction, measured bounds, comparison images and limits](../tasks/stage_3_appbar_evidence/android_leading_2026-11-02/README.md).
+
+The owner approves changing **native AppBar leaf chrome composition** as follows:
+
+1. Keep one persistent horizontal native `LinearLayout` inside the existing
+   `NativelyAppBar`. A configured leading control is its first child; the retained
+   MaterialToolbar is its weighted second child. Android performs logical-direction
+   ordering and remaining-width allocation. Do not use this as a Dart structural
+   Row/Column/Flex implementation, and do not add a public layout primitive.
+2. Keep compatible explicit icon/navigation and implied up inside Toolbar's
+   navigation slot. With no configured sibling, Toolbar receives the whole row.
+   Explicit leading retains precedence; its callback never becomes automatic up.
+3. Keep configured leading's existing MaterialButton instance, factory, fit
+   constraints, styling/state/event paths and semantic node identity. Do not
+   reduce its content to a navigation drawable. Existing explicit sizing remains
+   supported under its existing constraints; no probe width/height becomes a
+   production cap or fallback.
+4. For medium/large, pin the persistent row inside the existing
+   CollapsingToolbarLayout. Identify the nested Toolbar using public XML
+   `toolbarId`; the pinned MDC version exposes no public setter for this
+   attribute. Minimal canonical native resources must use the existing SDK and
+   generated-project resource packaging. Retain the row when representations
+   change; do not replace Toolbar or configured button to fix placement.
+5. Standard bars need the native AppBar assembly's surface to cover both siblings.
+   Reuse existing themed AppBar construction rather than manually tinting the
+   row. Native fitting must include the row and supported control requests.
+   Preserve existing standard/static/collapsing structural behavior and count
+   system insets once.
+6. Both detached intrinsic measurement and mounted association use this same
+   AppBar-owned assembly. Android supplies native intrinsic information; Dart
+   constrains and positions the native leaf. No second measuring algorithm,
+   positional offsets, forced title widths or aggregate width allocator.
+
+### Explicit tradeoffs and scope
+
+- Compact title/subtitle centring is native MaterialToolbar centring **within the
+  remaining Toolbar region**, not full-bar centring across the sibling. Expanded
+  title/subtitle remain MDC-owned in their existing full title area. This is an
+  intentional native mapping to review, not a promise of identical positioning.
+- A configured sibling is outside Toolbar-specific start insets and native
+  SearchView Toolbar-child animations. No compensating offsets or motion are
+  proposed. Existing native search placement/presentation semantics must remain;
+  coexistence must be visually/input-validated before acceptance. The probe does
+  not establish that coverage or authorize redesigning search.
+- The independent row has no additional focus/semantic target. Its configured
+  button owns its hit target and content. No overlay hit area is introduced.
+- All seven existing constructors remain today's implementation inventory, not
+  a permanent variant whitelist. Avatar/composed-widget admission is a separate
+  decision. `leadingWidth` remains unsupported. Public Dart API, wire framing,
+  capabilities, native node types and navigation ownership do not change.
+
+### Ownership and implementation owners
+
+Dart retains widget/label configuration and identity, explicit requests,
+constraints and structural placement. Natively selects and assembles the native
+leaf using `NativelyAppBar`, existing configured-button factories/fitting and
+host association. Android owns internal row RTL/layout, configured button
+interaction, Toolbar title/actions/overflow and MDC collapse/motion. This is a
+bounded expansion of the native leaf assembly, not a second navigation/layout
+coordinator.
+
+Implementation owners:
+
+- `NativelyAppBar.kt`: persistent row, native surface and nested Toolbar resource
+  assembly, collapse/search integration and one shared leading association owner.
+- `NativelyAndroidHost.kt`: replace direct configured-leading Toolbar insertion
+  with that owner; preserve navigation callbacks, control registry and cleanup.
+- `NativelyMeasurementHost.kt`: use the identical owner for detached fitting.
+- Canonical Android resources and existing example/generated SDK source-set
+  packaging: make nested Toolbar identification available in normal builds.
+- Focused native/Dart/packaging regressions, application acceptance and verified
+  specification updates. No unrelated renderer, scheduling or ABI work.
+
+### Acceptance before claiming the correction
+
+Add failing-before/passing-after production regressions with independent native
+expectations. Cover all admitted button constructors/styles, clearing, enabled
+states/current callbacks/identity; standard/medium/large, static/collapsing;
+LTR/RTL with independent title direction; automatic → explicit → absent leading;
+title/subtitle updates, narrow/wide widths, larger text and retained light/dark
+changes. Validate supported explicit size requests and insufficient constraints
+without clipping or fallback geometry.
+
+Compare exact-width detached measurement and mounted native geometry. Inspect
+expanded/collapsed ordering and transitions; inject distinct leading/action taps
+and check exactly-once delivery. Include actions/overflow and existing search
+coexistence, accessibility-neutral row, generated-project resources and normal
+build integration. Preserve accepted iOS, native scrolling, publication and
+search lifecycle behavior. Reuse unaffected evidence.
+
+Implementation acceptance requires the focused checks above; approval alone does
+not establish visual acceptance. Broader Phase 15 acceptance remains open.
+
+### Implemented follow-up and verification (2026-11-02)
+
+The scoped sibling mapping is implemented in the existing AppBar, association and
+measurement owners. Native row measurement first obtains intrinsic content height,
+then applies the parent height constraint, so CTL's full-height title anchor cannot
+expand the compact row. Explicit larger leading requests remain part of native
+fitting. An integrated SearchBar added after initial title measurement precedes
+that anchor in public custom-child order, preserving usable entry width. No
+compensating dimensions, motion or new coordination mechanism was added.
+
+Focused checks: 37 Android host/measurement/search tests, 176 affected Dart tests,
+6 generated-project tests, normal generated APK build, and four full-Dart
+application tests passed across the final combined and corrected narrow runs.
+Inspected expanded/collapsed, LTR/RTL, retained theme/text-scale and search frames
+support the scoped placement correction. The report separates corrected driver
+assertions from production fixes; no general visual/accessibility acceptance is
+implied.
+
+The subsequent dark overflow follow-up establishes a pre-existing zero-style
+ContextThemeWrapper displacing the Expressive popup theme and an incomplete
+ordinary retained Toolbar theme refresh. The existing owner now uses its native
+Expressive context and refreshes native style identities on brightness changes;
+no palette or menu renderer is added. Fresh 30 affected native tests, three
+separately invoked full-Dart application tests and an independent MDC menu test
+pass. Inspected enabled dark text measures 12.57:1 against its popup surface;
+native disabled dimming remains. The existing themed collapsing-container rebuild
+can dismiss an open popup; reopening uses current defaults. See the
+[exact comparison, driver corrections and limitations](../tasks/stage_3_appbar_evidence/android_leading_2026-11-02/overflow-followup.md).
+This is completion within the existing theme/menu ownership, not a new layout or
+public API decision.
+
+See [implementation inventory, independent measurements, actual input, compact
+visuals and limitations](../tasks/stage_3_appbar_evidence/android_leading_2026-11-02/implementation-followup.md).
+Existing unsupported composition and Phase 15 acceptance gates remain unchanged.

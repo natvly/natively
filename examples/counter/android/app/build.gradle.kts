@@ -42,6 +42,7 @@ android {
     sourceSets {
         getByName("debug").java.srcDir("../../../../tool/native_navigation_probe/shared")
         getByName("main") {
+            res.srcDir("../../../../native/android/src/main/res")
             java.srcDirs(
                 "src/main/kotlin",
                 "src/main/java",

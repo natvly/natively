@@ -1,0 +1,45 @@
+## natively-overflow-before.log
+82: StaticAppBarMeasurementTest > retainedOverflowResolvesCurrentNativeMenuDefaults FAILED
+83:     java.lang.AssertionError at StaticAppBarMeasurementTest.kt:49
+87: > Task :app:testDebugUnitTest FAILED
+106: BUILD FAILED in 9s
+
+## natively-overflow-application-run.txt
+13: INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: target width not clipped expected:<492> but was:<394>
+35: Error in overflowThemeDefaultsExplicitClearingAndInput(com.natively.android.OverflowAcceptanceTest):
+36: java.lang.AssertionError: target width not clipped expected:<492> but was:<394>
+63: INSTRUMENTATION_STATUS: stack=android.view.InflateException: Binary XML file line #30 in com.example.leadingacceptance:layout/abc_action_menu_item_layout: Binary XML file line #30 in com.example.leadingacceptance:layout/abc_action_menu_item_layout: Error inflating class <unknown>
+64: Caused by: android.view.InflateException: Binary XML file line #30 in com.example.leadingacceptance:layout/abc_action_menu_item_layout: Error inflating class <unknown>
+65: Caused by: java.lang.reflect.InvocationTargetException
+98: Caused by: java.lang.UnsupportedOperationException: Failed to resolve attribute at index 5: TypedValue{t=0x2/d=0x7f030011 a=-1}, theme={InheritanceMap=[id=0x7f1003abcom.example.leadingacceptance:style/ThemeOverlay.Material3.Toolbar], Themes=[com.example.leadingacceptance:style/ThemeOverlay.Material3.Toolbar, forced, com.example.leadingacceptance:style/Theme.Material3Expressive.DayNight.NoActionBar, forced, android:style/Theme.DeviceDefault.Light.DarkActionBar, forced]}
+111: Caused by: android.view.InflateException: Binary XML file line #30 in com.example.leadingacceptance:layout/abc_action_menu_item_layout: Error inflating class <unknown>
+112: Caused by: java.lang.reflect.InvocationTargetException
+145: Caused by: java.lang.UnsupportedOperationException: Failed to resolve attribute at index 5: TypedValue{t=0x2/d=0x7f030011 a=-1}, theme={InheritanceMap=[id=0x7f1003abcom.example.leadingacceptance:style/ThemeOverlay.Material3.Toolbar], Themes=[com.example.leadingacceptance:style/ThemeOverlay.Material3.Toolbar, forced, com.example.leadingacceptance:style/Theme.Material3Expressive.DayNight.NoActionBar, forced, android:style/Theme.DeviceDefault.Light.DarkActionBar, forced]}
+157: INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+
+## natively-overflow-application-run2.txt
+13: INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: target width not clipped expected:<492> but was:<108>
+35: Error in overflowThemeDefaultsExplicitClearingAndInput(com.natively.android.OverflowAcceptanceTest):
+36: java.lang.AssertionError: target width not clipped expected:<492> but was:<108>
+64: java.lang.AssertionError: target width not clipped expected:<492> but was:<108>
+85: FAILURES!!!
+
+## natively-overflow-application-run3.txt
+13: INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Targeted input event injection from pid 29701 was not directed at a window owned by uid 10220.
+27: Caused by: android.os.RemoteException: Remote stack trace:
+35: Error in overflowThemeDefaultsExplicitClearingAndInput(com.natively.android.OverflowAcceptanceTest):
+50: Caused by: android.os.RemoteException: Remote stack trace:
+78: Caused by: android.os.RemoteException: Remote stack trace:
+85: FAILURES!!!
+
+## natively-overflow-application-run6.txt
+13: INSTRUMENTATION_STATUS: stack=java.util.NoSuchElementException: Collection contains no element matching the predicate.
+32: Error in overflowThemeDefaultsExplicitClearingAndInput(com.natively.android.OverflowAcceptanceTest):
+76: FAILURES!!!
+
+## natively-overflow-reference-run2.txt
+13: INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: expected:<1> but was:<0>
+21: Error in nativePopupThemeAndInput(dev.natively.leadingprobe.OverflowReferenceTest):
+22: java.lang.AssertionError: expected:<1> but was:<0>
+36: java.lang.AssertionError: expected:<1> but was:<0>
+43: FAILURES!!!

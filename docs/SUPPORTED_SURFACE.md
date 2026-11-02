@@ -1277,16 +1277,30 @@ toolbar widgets, missing button families and a new overflow subsystem are not ad
 
 Default representable IconButtons remain system items. Other admitted configurations
 use configured UIButton customView on iOS and a fitted native Button/MaterialButton
-as actionView (actions) or Toolbar child (leading) on Android. A host exposing hosted
-button capability v1 is required; missing/unknown capability throws before transport.
-UIKit/Toolbar own outer placement; native buttons own internal layout and feedback.
+as actionView (actions) or a native sibling before Toolbar (rich leading) on
+Android. A host exposing hosted button capability v1 is required; missing/unknown capability throws before transport.
+UIKit/Android AppBar chrome own outer placement; native buttons own internal
+layout and feedback.
 Dart retains composition, constraints and keyed item identity. Buttons have no Dart
 frames inside the bar. Explicit min/max/fixed requests constrain native fitting;
 this does not guarantee an oversized control fits every toolbar or that every label
 remains untruncated. Android actions use native IF_ROOM overflow, finite fitted
 action dimensions and existing native insets. Natural-size leading is constrained
-by Toolbar through WRAP_CONTENT; explicit sizes retain native fitting. No
-aggregate width allocator or custom overflow system is introduced.
+by the native sibling row through WRAP_CONTENT; explicit sizes retain native
+fitting. No aggregate width allocator or custom overflow system is introduced.
+
+Android's configured leading retains its actual button before the retained
+Toolbar in logical LTR/RTL order (ADR-0041, 2026-11-02 amendment). Compatible
+icon/up controls retain Toolbar's navigation slot. Medium/large bars pin the
+native row; compact centring uses the remaining Toolbar area. Toolbar-specific
+start insets and search-child animation do not extend to the sibling. This does
+not admit avatars or arbitrary widgets. See the
+[focused implementation and visual evidence](tasks/stage_3_appbar_evidence/android_leading_2026-11-02/implementation-followup.md).
+Android overflow labels resolve current native Expressive menu defaults on initial
+construction and retained light/dark updates. Visible configured-button styles
+remain effective; the semantic overflow representation uses native menu appearance.
+The existing collapsing-container theme rebuild can dismiss an open popup; reopening
+resolves current defaults. See the [focused native comparison and contrast evidence](tasks/stage_3_appbar_evidence/android_leading_2026-11-02/overflow-followup.md).
 
 UIKit owns visibility/overflow. Explicit native group menu representations stay
 synchronized with current semantic label/image, enabled/selected state and primary

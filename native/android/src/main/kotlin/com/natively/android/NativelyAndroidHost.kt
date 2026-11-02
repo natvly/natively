@@ -3155,9 +3155,8 @@ class NativelyAndroidHost(
                 val size = hostedSizes.getValue(id)
                 val properties = shadowButtonProperties.getValue(id)
                 val leading = leadingItems.values.contains(id)
-                // Toolbar measures its menu before custom leading children. A
-                // natural width must remain constrainable by that native pass;
-                // an EXACT width can overlap actions even under IF_ROOM.
+                // Natural leading width remains native-constrainable; explicit
+                // fixed width retains its fitted request in the AppBar row.
                 val width = if (leading && "buttonHostedFixedWidth" !in properties)
                     ViewGroup.LayoutParams.WRAP_CONTENT else ceil(size.first * density).toInt()
                 entry.control!!.layoutParams = Toolbar.LayoutParams(
@@ -3221,7 +3220,7 @@ class NativelyAndroidHost(
                 val input = preparedItems.getValue(leading).first
                 entry.tint = input.iconColor ?: input.foreground
             }
-            applyAppBarNavigation(barId, bar, leading, leading?.let { preparedItems.getValue(it) }, shadowButtonProperties)
+            applyAppBarNavigation(barId, nativeBar, leading, leading?.let { preparedItems.getValue(it) }, shadowButtonProperties)
             if (barId in changedButtons) {
                 val properties = shadowButtonProperties[barId].orEmpty()
                 applyAppBarTitle(bar, properties)
@@ -3431,31 +3430,19 @@ class NativelyAndroidHost(
         return bar
     }
 
-    /** Toolbar owns the navigation button's placement, touch target and RTL. */
+    /** Native chrome owns rich leading; Toolbar retains navigation/up ownership. */
     private fun applyAppBarNavigation(
-        barId: Long, bar: Toolbar, leading: Long?,
+        barId: Long, nativeBar: NativelyAppBar, leading: Long?,
         prepared: Pair<NativelyMeasurementHost.ButtonConfiguration, Drawable?>?,
         properties: Map<Long, Map<String, NativelyValue>>
     ) {
-        // Remove only a previously hosted leading control; action views live inside ActionMenuView.
-        for (index in bar.childCount - 1 downTo 0) {
-            val child = bar.getChildAt(index)
-            if (child is Button && child !== leading?.let { (platformNodes[it] as? PlatformNode.NativeItem)?.control }) {
-                bar.removeView(child)
-            }
-        }
+        val bar = nativeBar.toolbar
         val custom = leading?.let { (platformNodes[it] as? PlatformNode.NativeItem)?.control }
+        nativeBar.setLeadingControl(custom)
         if (custom != null) {
             bar.navigationIcon = null
             bar.navigationContentDescription = null
             bar.setNavigationOnClickListener(null)
-            if (custom.parent !== bar) {
-                (custom.parent as? ViewGroup)?.removeView(custom)
-                // Toolbar lays START custom views out in child order. A large
-                // bar's CollapsingToolbarLayout title placeholder may already be
-                // a child; appended after it, leading would receive no width.
-                bar.addView(custom, 0)
-            }
             return
         }
         val implied = leading == null && (properties[barId]?.get("appBarImpliedUp") as? NativelyValue.BoolValue)?.value == true

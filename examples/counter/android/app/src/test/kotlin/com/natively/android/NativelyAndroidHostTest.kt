@@ -1463,7 +1463,9 @@ class NativelyAndroidHostTest {
         commands += NativelyCommand.SetProperty(980, "appBarLeadingId", NativelyValue.IntValue(981))
         assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
         val bar = (host.registry.getValue(980) as NativelyAppBar).toolbar
-        val leading = (0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Button>().single()
+        val leading = (bar.parent as android.view.ViewGroup).let { row ->
+            (0 until row.childCount).map(row::getChildAt).filterIsInstance<Button>().single()
+        }
         val controls = listOf(leading) + (982L..987L).map { host.nativeItem(it)!!.actionView as Button }
         assertFalse(leading is com.google.android.material.button.MaterialButton)
         assertNull(bar.navigationIcon)
@@ -1495,6 +1497,22 @@ class NativelyAndroidHostTest {
         assertEquals(982L to "current", events.last())
         assertEquals(8, events.size)
         for (id in 982L..987L) assertSame(controls[(id - 981).toInt()], host.nativeItem(id)!!.actionView)
+        // Every admitted constructor can move between actions and leading
+        // without replacing its configured control.
+        for (id in 981L..987L) {
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                NativelyCommand.SetProperty(980, "appBarLeadingId", NativelyValue.IntValue(id))))))
+            val row = bar.parent as android.view.ViewGroup
+            assertSame(controls[(id - 981).toInt()], row.getChildAt(0))
+            assertSame(bar, row.getChildAt(1))
+            assertNull(bar.navigationIcon)
+            assertEquals(6, bar.menu.size())
+            for (actionId in (981L..987L).filter { it != id }) {
+                assertSame(controls[(actionId - 981).toInt()], host.nativeItem(actionId)!!.actionView)
+            }
+        }
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(980, "appBarLeadingId", NativelyValue.IntValue(981))))))
         assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, host.applyMutations(buildBatch(listOf(
             NativelyCommand.SetProperty(982, "buttonHostedMaxWidth", NativelyValue.DoubleValue(1.0))))))
         assertEquals("Updated", controls[1].text.toString())
@@ -1581,16 +1599,19 @@ class NativelyAndroidHostTest {
         }
         commands += NativelyCommand.SetProperty(980, "appBarLeadingId", NativelyValue.IntValue(981))
         assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
-        val bar = (host.registry.getValue(980) as NativelyAppBar).toolbar
-        val leading = (0 until bar.childCount).map { bar.getChildAt(it) }.filterIsInstance<Button>().single()
+        val appBar = host.registry.getValue(980) as NativelyAppBar
+        val bar = appBar.toolbar
+        val leading = (bar.parent as android.view.ViewGroup).let { row ->
+            (0 until row.childCount).map(row::getChildAt).filterIsInstance<Button>().single()
+        }
         for (direction in listOf(View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL)) {
-            bar.layoutDirection = direction
-            bar.measure(View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.EXACTLY),
+            appBar.configure(0, "Chats", direction)
+            appBar.measure(View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(112, View.MeasureSpec.EXACTLY))
-            bar.layout(0, 0, 640, 112)
+            appBar.layout(0, 0, 640, 112)
             val leadingBounds = android.graphics.Rect(leading.left, leading.top, leading.right, leading.bottom)
             assertTrue("Leading retains its 48 dp minimum hit width", leading.width >= 96)
-            assertTrue(leading.left >= 0 && leading.right <= bar.width)
+            assertTrue(leading.left >= 0 && leading.right <= appBar.width)
             var visible = 0
             var overflow = 0
             for (index in 0 until bar.menu.size()) {
@@ -1599,9 +1620,9 @@ class NativelyAndroidHostTest {
                 visible++
                 val control = item.actionView!!
                 val bounds = android.graphics.Rect(0, 0, control.width, control.height)
-                bar.offsetDescendantRectToMyCoords(control, bounds)
+                appBar.offsetDescendantRectToMyCoords(control, bounds)
                 assertTrue("Action has a usable hit width", bounds.width() >= 96)
-                assertTrue(bounds.left >= 0 && bounds.right <= bar.width)
+                assertTrue(bounds.left >= 0 && bounds.right <= appBar.width)
                 assertFalse("Leading and action hit regions cannot overlap: $leadingBounds / $bounds",
                     android.graphics.Rect.intersects(leadingBounds, bounds))
             }
@@ -1648,7 +1669,7 @@ class NativelyAndroidHostTest {
             assertSame(toolbar, leaf.toolbar)
             assertSame(item, host.nativeItem(982L))
             assertEquals("Documents", toolbar.title.toString())
-            assertEquals(size != 0L, toolbar.parent is com.google.android.material.appbar.CollapsingToolbarLayout)
+            assertEquals(size != 0L, (toolbar.parent as View).parent is com.google.android.material.appbar.CollapsingToolbarLayout)
         }
         assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, host.applyMutations(buildBatch(listOf(
             NativelyCommand.SetProperty(980L, "appBarTitleSize", NativelyValue.IntValue(3L))
@@ -1879,7 +1900,7 @@ class NativelyAndroidHostTest {
         val toolbar = (host.registry.getValue(980L) as NativelyAppBar).toolbar
         val item = host.nativeItem(982L)
         val bar = host.registry.getValue(980L) as NativelyAppBar
-        val collapsing = toolbar.parent as com.google.android.material.appbar.CollapsingToolbarLayout
+        val collapsing = (toolbar.parent as View).parent as com.google.android.material.appbar.CollapsingToolbarLayout
         assertSame(envelope.appBarLayout, collapsing.parent)
         assertTrue(bar.isCollapsingMounted)
         assertSame(toolbar, bar.toolbar)
@@ -1938,7 +1959,7 @@ class NativelyAndroidHostTest {
             NativelyCommand.RemoveChild(990L, 980L)
         ))))
         assertFalse(bar.isCollapsingMounted)
-        assertSame(bar, (toolbar.parent as View).parent)
+        assertSame(bar, ((toolbar.parent as View).parent as View).parent)
         assertEquals(0, envelope.appBarLayout.childCount)
     }
 
@@ -2073,7 +2094,7 @@ class NativelyAndroidHostTest {
         val item = host.nativeItem(982L)
         fun surfaceColour() = (envelope.appBarLayout.background as
             com.google.android.material.shape.MaterialShapeDrawable).fillColor!!.defaultColor
-        fun collapsing() = toolbar.parent as com.google.android.material.appbar.CollapsingToolbarLayout
+        fun collapsing() = (toolbar.parent as View).parent as com.google.android.material.appbar.CollapsingToolbarLayout
         assertEquals(material(light, surface), surfaceColour())
         // MDC resolves the title colours from the layout's theme when it is created.
         fun titleTheme() = com.google.android.material.color.MaterialColors.getColor(collapsing(), onSurface)
@@ -2356,11 +2377,9 @@ class NativelyAndroidHostTest {
     }
 
     @Test
-    fun hostedLeadingReturnsBeforeCollapsingTitlePlaceholderAfterNavigationSlot() {
-        // A large bar's CollapsingToolbarLayout adds a full-width title
-        // placeholder to the toolbar. MDC lays START custom views out in child
-        // order, so a hosted leading control appended after that placeholder
-        // receives no width.
+    fun hostedLeadingKeepsItsOwnSlotAcrossNativeNavigationChanges() {
+        // The retained pinned row keeps rich leading separate from MDC's
+        // Toolbar title placeholder, including after native-navigation hosting.
         fun hostedProperties() = configuredButtonProperties().toMutableMap().apply {
             this["title"] = NativelyValue.StringValue("More")
             this["buttonMappingVersion"] = NativelyValue.IntValue(3)
@@ -2382,21 +2401,22 @@ class NativelyAndroidHostTest {
                     NativelyCommand.SetProperty(980, "appBarLeadingId", NativelyValue.IntValue(981))))))
         val appBar = host.registry.getValue(980) as NativelyAppBar
         val bar = appBar.toolbar
-        assertTrue(bar.parent is com.google.android.material.appbar.CollapsingToolbarLayout)
+        assertTrue((bar.parent as View).parent is com.google.android.material.appbar.CollapsingToolbarLayout)
 
         fun assertHostedLeading(stage: String) {
             for (direction in listOf(View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL)) {
-                bar.layoutDirection = direction
+                appBar.configure(1, "Chats", direction)
                 appBar.measure(View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(224, View.MeasureSpec.EXACTLY))
                 appBar.layout(0, 0, 640, 224)
-                val leading = (0 until bar.childCount).map(bar::getChildAt)
+                val row = bar.parent as android.view.ViewGroup
+                val leading = (0 until row.childCount).map(row::getChildAt)
                     .filterIsInstance<Button>().single()
                 assertTrue("$stage direction=$direction: hosted leading keeps its 48 dp width (${leading.width})",
                     leading.width >= 96)
                 val action = bar.menu.getItem(0).actionView!!
                 val actionBounds = android.graphics.Rect(0, 0, action.width, action.height)
-                bar.offsetDescendantRectToMyCoords(action, actionBounds)
+                appBar.offsetDescendantRectToMyCoords(action, actionBounds)
                 assertFalse("$stage direction=$direction: leading and action do not overlap",
                     android.graphics.Rect.intersects(
                         android.graphics.Rect(leading.left, leading.top, leading.right, leading.bottom),
@@ -2417,6 +2437,86 @@ class NativelyAndroidHostTest {
             NativelyCommand.InsertChild(980, 984, 0),
             NativelyCommand.SetProperty(980, "appBarLeadingId", NativelyValue.IntValue(984))))))
         assertHostedLeading("after navigation slot")
+    }
+
+    @Test
+    fun configuredLeadingPrecedesTheTitleInBothDirectionsAndAllBarSizes() {
+        val properties = configuredButtonProperties().toMutableMap().apply {
+            this["title"] = NativelyValue.StringValue("Lead")
+            this["buttonMappingVersion"] = NativelyValue.IntValue(3)
+            this["buttonPaddingMode"] = NativelyValue.IntValue(0)
+            for (edge in listOf("Left", "Top", "Right", "Bottom")) this["buttonPadding$edge"] = NativelyValue.DoubleValue(0.0)
+            this["buttonHostedControl"] = NativelyValue.IntValue(1)
+            this["buttonHostedMinWidth"] = NativelyValue.DoubleValue(48.0)
+            this["buttonHostedMinHeight"] = NativelyValue.DoubleValue(48.0)
+        }
+        val create = listOf(NativelyCommand.CreateNode(980, "AppBar"),
+            NativelyCommand.CreateNode(981, "AppBarIconButton")) +
+            properties.map { NativelyCommand.SetProperty(981, it.key, it.value) } + listOf(
+                NativelyCommand.InsertChild(980, 981, 0),
+                NativelyCommand.SetProperty(980, "appBarLeadingId", NativelyValue.IntValue(981)))
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(create)))
+        val appBar = host.registry.getValue(980) as NativelyAppBar
+        val toolbar = appBar.toolbar
+        fun buttons(group: android.view.ViewGroup): List<Button> = (0 until group.childCount).flatMap {
+            val child = group.getChildAt(it)
+            if (child is Button) listOf(child)
+            else if (child is android.view.ViewGroup) buttons(child) else emptyList()
+        }
+        val leading = buttons(appBar).single()
+        for (size in 0..2) for (direction in 0..1) {
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                NativelyCommand.SetProperty(980, "appBarTitleSize", NativelyValue.IntValue(size.toLong())),
+                NativelyCommand.SetProperty(980, "appBarDirection", NativelyValue.IntValue(direction.toLong())),
+                NativelyCommand.SetProperty(980, "appBarTitle.text", NativelyValue.StringValue("Title")),
+                NativelyCommand.SetProperty(980, "appBarTitle.textDirection", NativelyValue.IntValue(1)),
+                NativelyCommand.SetProperty(980, "appBarSubtitle.text", NativelyValue.StringValue("Subtitle"))))))
+            appBar.measure(View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            appBar.layout(0, 0, 640, appBar.measuredHeight)
+            val title = (0 until toolbar.childCount).map(toolbar::getChildAt)
+                .filterIsInstance<TextView>().first { it.text.toString().contains("Title") }
+            fun bounds(view: View) = android.graphics.Rect(0, 0, view.width, view.height).also {
+                appBar.offsetDescendantRectToMyCoords(view, it)
+            }
+            val leadBounds = bounds(leading)
+            val titleBounds = bounds(title)
+            assertTrue("size=$size direction=$direction leading remains usable: $leadBounds", leading.width >= 96)
+            assertTrue("size=$size direction=$direction logical leading precedes title: $leadBounds / $titleBounds",
+                if (direction == 1) leadBounds.right <= titleBounds.left else leadBounds.left >= titleBounds.right)
+            assertSame(leading, buttons(appBar).single())
+            assertSame(toolbar, appBar.toolbar)
+        }
+    }
+
+    @Test
+    fun nestedToolbarTitleAnchorDoesNotExpandThePinnedLeadingRow() {
+        for (size in listOf(1, 2)) for (leadingHeight in listOf(96, 240)) {
+            val appBar = NativelyAppBar.create(context)
+            val leading = com.google.android.material.button.MaterialButton(appBar.context).apply {
+                text = "Lead"
+                layoutParams = androidx.appcompat.widget.Toolbar.LayoutParams(120, leadingHeight)
+            }
+            appBar.setLeadingControl(leading)
+            appBar.configure(size, "Title", View.LAYOUT_DIRECTION_RTL, "Subtitle")
+            val reference = com.google.android.material.appbar.MaterialToolbar(appBar.context).apply {
+                title = "Title"
+                subtitle = "Subtitle"
+            }
+            reference.measure(View.MeasureSpec.makeMeasureSpec(520, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            val nativeCompact = context.resources.getDimensionPixelSize(
+                com.google.android.material.R.dimen.m3_appbar_size_compact)
+            val expected = maxOf(nativeCompact, reference.measuredHeight, leadingHeight)
+            appBar.measure(View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(expected + 300, View.MeasureSpec.EXACTLY))
+            appBar.layout(0, 0, 640, appBar.measuredHeight)
+            val row = appBar.toolbar.parent as android.view.ViewGroup
+            assertEquals("native pinned row, not expanded height; size=$size request=$leadingHeight",
+                expected, row.height)
+            assertEquals(leadingHeight, leading.height)
+            assertTrue(row.height < appBar.height)
+        }
     }
 
     @Before

@@ -1093,7 +1093,7 @@ object NativelyMeasurementHost {
                 bar.toolbar.setNavigationIcon(value.resourceId)
         } else if (input.leading != null) {
             if (input.leadingMode == 2) bar.toolbar.navigationIcon = icon(input.leading)
-            else bar.toolbar.addView(control(input.leading, input.leadingMode - 2).apply {
+            else bar.setLeadingControl(control(input.leading, input.leadingMode - 2).apply {
                 if (input.leading.minWidth != input.leading.maxWidth) layoutParams.width = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
             })
         }

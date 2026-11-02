@@ -119,16 +119,47 @@ void main() {
           androidBuild,
           contains('com.google.android.material:material:1.14.0'),
         );
+        expect(
+          androidBuild,
+          contains(
+            'res.srcDir("../../natively_sdk/native/android/src/main/res")',
+          ),
+        );
+        for (final size in ['medium', 'large']) {
+          final layout = File(
+            '${projectDir.path}/natively_sdk/native/android/src/main/res/layout/natively_appbar_$size.xml',
+          ).readAsStringSync();
+          expect(
+            layout,
+            contains('app:toolbarId="@id/natively_appbar_toolbar"'),
+          );
+        }
+        expect(
+          File(
+            '${projectDir.path}/natively_sdk/native/android/src/main/res/values/natively_appbar_ids.xml',
+          ).existsSync(),
+          isTrue,
+        );
+
         for (final qualifier in ['values', 'values-night']) {
           final styles = File(
             '${projectDir.path}/android/app/src/main/res/$qualifier/styles.xml',
           ).readAsStringSync();
-          expect(styles, contains('Theme.Material3Expressive.DayNight.NoActionBar'));
+          expect(
+            styles,
+            contains('Theme.Material3Expressive.DayNight.NoActionBar'),
+          );
           expect(styles, contains('?attr/colorSurface'));
-          expect(styles, contains('Widget.Material3Expressive.SearchView.AppBarWithSearch'));
+          expect(
+            styles,
+            contains('Widget.Material3Expressive.SearchView.AppBarWithSearch'),
+          );
           if (qualifier == 'values') {
             expect(styles, contains('NativelyAppBarSearchTheme'));
-            expect(styles, contains('ThemeOverlay.Material3Expressive.AppBarWithSearch'));
+            expect(
+              styles,
+              contains('ThemeOverlay.Material3Expressive.AppBarWithSearch'),
+            );
           }
         }
 

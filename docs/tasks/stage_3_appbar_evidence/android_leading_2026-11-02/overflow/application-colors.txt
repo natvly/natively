@@ -1,0 +1,11 @@
+--------- beginning of main
+11-02 21:42:16.668  6993  6993 I OverflowAcceptance: overflow-cold-light Save=ff1d1b20 Disabled=611d1b20
+11-02 21:42:19.631  6993  6993 I OverflowAcceptance: overflow-mounted-dark Save=ffe6e0e9 Disabled=61e6e0e9
+11-02 21:42:20.366  6993  6993 I OverflowAcceptance: system-theme popup remains=true
+11-02 21:42:20.764  6993  6993 I OverflowAcceptance: settled system-theme popup remains=false
+11-02 21:42:21.062  6993  6993 I OverflowAcceptance: overflow-reopened-light Save=ff1d1b20 Disabled=611d1b20
+11-02 21:42:22.715  6993  6993 I OverflowAcceptance: overflow-style-1-dark Save=ffe6e0e9 Disabled=61e6e0e9
+11-02 21:42:24.081  6993  6993 I OverflowAcceptance: overflow-style-2-dark Save=ffe6e0e9 Disabled=61e6e0e9
+11-02 21:42:25.450  6993  6993 I OverflowAcceptance: overflow-style-0-dark Save=ffe6e0e9 Disabled=61e6e0e9
+11-02 21:42:27.642  6993  6993 I LeadingAcceptance: overflow-leading-rtl leading=Rect(686, 180 - 960, 324) toolbar=Rect(0, 156 - 686, 348) bar=0x0 row=960x192 title=[‏‪Updated Chats‬‏:0x88, ‏‪Updated messages‬‏:0x49] ids=195320271/3912647
+11-02 21:42:28.416  6993  6993 I OverflowAcceptance: overflow-dark-rtl Save=ffe6e0e9 Disabled=61e6e0e9

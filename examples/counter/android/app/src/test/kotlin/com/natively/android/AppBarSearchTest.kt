@@ -18,6 +18,36 @@ class AppBarSearchTest {
             com.google.android.material.R.style.Theme_Material3Expressive_Dark_NoActionBar else
             com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar)
 
+    @Test fun integratedFieldRemainsUsableWhenAttachedAfterExpandedTitleMeasurement() {
+        for (size in listOf(1, 2)) for (direction in listOf(0, 1)) {
+            val context = theme(false)
+            val bar = NativelyAppBar.create(context)
+            bar.configure(size, "Documents", direction, "Workspace")
+            val leading = com.google.android.material.button.MaterialButton(context).apply {
+                text = "Lead"
+                layoutParams = android.view.ViewGroup.LayoutParams(-2, -2)
+            }
+            bar.setLeadingControl(leading)
+            fun layout() {
+                bar.measure(android.view.View.MeasureSpec.makeMeasureSpec(1280, android.view.View.MeasureSpec.EXACTLY),
+                    android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED))
+                bar.layout(0, 0, bar.measuredWidth, bar.measuredHeight)
+            }
+            // Let MDC install its native title anchor before adding the entry.
+            layout()
+            val search = NativelyAppBarSearch(context)
+            search.apply(mapOf("searchPlacement" to NativelyValue.StringValue("appBar")), context)
+            search.attach(bar, NativelyViewGroup(context))
+            layout()
+            val entry = search.searchBar
+            assertTrue("Integrated field must retain a usable native allocation: size=$size direction=$direction",
+                entry.width >= entry.minimumHeight && entry.height > 0)
+            assertTrue(entry.left >= 0 && entry.right <= bar.toolbar.width)
+            assertSame(leading, (bar.toolbar.parent as android.view.ViewGroup).getChildAt(0))
+            search.teardown()
+        }
+    }
+
     @Test fun iconEntryUsesCurrentNativeActionTintAcrossThemesAndQueryStyleClearing() {
         for (integrated in listOf(false, true)) {
             val light = theme(false)
@@ -125,15 +155,15 @@ class AppBarSearchTest {
             context.resources.getIdentifier("NativelyAppBarSearchTheme", "style", context.packageName))
         val reference = com.google.android.material.appbar.MaterialToolbar(c)
         val host = com.google.android.material.appbar.AppBarLayout(c)
-        assertTrue(bar.toolbar.parent is com.google.android.material.appbar.AppBarLayout)
-        val actualHost = bar.toolbar.parent as com.google.android.material.appbar.AppBarLayout
+        assertTrue((bar.toolbar.parent as android.view.View).parent is com.google.android.material.appbar.AppBarLayout)
+        val actualHost = (bar.toolbar.parent as android.view.View).parent as com.google.android.material.appbar.AppBarLayout
         assertEquals(host.paddingStart, actualHost.paddingStart)
         assertEquals(host.minimumHeight, actualHost.minimumHeight)
         assertEquals(reference.contentInsetStart, bar.toolbar.contentInsetStart)
         assertEquals(reference.paddingStart, bar.toolbar.paddingStart)
         assertEquals(reference.minimumHeight, bar.toolbar.minimumHeight)
         bar.setSearchBar(search.searchBar, false)
-        assertSame(bar, bar.toolbar.parent)
+        assertSame(bar, (bar.toolbar.parent as android.view.View).parent)
         assertEquals(normal.contentInsetStart, bar.toolbar.contentInsetStart)
         assertEquals(normal.paddingStart, bar.toolbar.paddingStart)
         assertEquals(normal.minimumHeight, bar.toolbar.minimumHeight)
@@ -146,7 +176,7 @@ class AppBarSearchTest {
         val search = NativelyAppBarSearch(light)
         bar.setSearchBar(search.searchBar, true)
         val toolbar = bar.toolbar
-        val host = toolbar.parent as com.google.android.material.appbar.AppBarLayout
+        val host = (toolbar.parent as android.view.View).parent as com.google.android.material.appbar.AppBarLayout
         for (dark in listOf(true, false, true)) {
             val current = theme(dark)
             val referenceContext = ContextThemeWrapper(current,
@@ -159,7 +189,7 @@ class AppBarSearchTest {
             assertEquals("Current native Toolbar surface", fill(referenceToolbar), fill(toolbar))
             assertEquals("Current native AppBar surface", fill(referenceHost), fill(host))
             assertSame(toolbar, bar.toolbar)
-            assertSame(host, toolbar.parent)
+            assertSame(host, (toolbar.parent as android.view.View).parent)
         }
         search.teardown()
     }

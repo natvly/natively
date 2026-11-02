@@ -21,6 +21,84 @@ import java.nio.ByteOrder
 class StaticAppBarMeasurementTest {
     private val context: Context get() = RuntimeEnvironment.getApplication()
 
+    @Test fun retainedOverflowResolvesCurrentNativeMenuDefaults() {
+        fun theme(dark: Boolean): Context {
+            RuntimeEnvironment.setQualifiers(if (dark) "night" else "notnight")
+            return ContextThemeWrapper(context,
+                com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
+        }
+
+        fun label(toolbar: Toolbar): android.widget.TextView {
+            val row = android.view.LayoutInflater.from(toolbar.context).inflate(
+                androidx.appcompat.R.layout.abc_popup_menu_item_layout, null)
+            return row.findViewById(androidx.appcompat.R.id.title)
+        }
+
+        fun assertNativeMenu(bar: NativelyAppBar, current: Context, detail: String) {
+            // Independent MDC construction and its actual AppCompat menu-row style.
+            val reference = label(MaterialToolbar(current))
+            val actual = label(bar.toolbar)
+            for (state in listOf(intArrayOf(android.R.attr.state_enabled),
+                intArrayOf(-android.R.attr.state_enabled),
+                intArrayOf(android.R.attr.state_enabled, android.R.attr.state_pressed))) {
+                assertEquals("$detail popup text state=${state.toList()}",
+                    reference.textColors.getColorForState(state, 0),
+                    actual.textColors.getColorForState(state, 0))
+            }
+        }
+
+        for (size in 0..2) {
+            for (dark in listOf(false)) {
+                val current = theme(dark)
+                val cold = NativelyAppBar.create(current)
+                cold.configure(size, "Chats", View.LAYOUT_DIRECTION_LTR, "Current conversations")
+                assertNativeMenu(cold, current, "cold size=$size dark=$dark")
+            }
+
+            val bar = NativelyAppBar.create(theme(false))
+            bar.configure(size, "Chats", View.LAYOUT_DIRECTION_LTR, "Current conversations")
+            val save = bar.toolbar.menu.add("Save")
+            val disabled = bar.toolbar.menu.add("Disabled").setEnabled(false)
+            val toolbar = bar.toolbar
+            val leading = com.google.android.material.button.MaterialButton(theme(false)).apply {
+                text = "Lead"
+                layoutParams = android.view.ViewGroup.LayoutParams(-2, -2)
+            }
+            bar.setLeadingControl(leading)
+
+            for (dark in listOf(false, true, false)) {
+                val current = theme(dark)
+                // Deliver the configuration to this retained View context as ActivityThread
+                // does on-device; Robolectric's global qualifier helper updates only its root.
+                @Suppress("DEPRECATION")
+                bar.toolbar.resources.updateConfiguration(current.resources.configuration,
+                    current.resources.displayMetrics)
+                bar.refreshTheme(current)
+                assertNativeMenu(bar, current, "retained size=$size dark=$dark")
+                assertSame(toolbar, bar.toolbar)
+                assertSame(save, toolbar.menu.getItem(0))
+                assertSame(disabled, toolbar.menu.getItem(1))
+                assertFalse(disabled.isEnabled)
+                assertSame(leading, (toolbar.parent as android.view.ViewGroup).getChildAt(0))
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "night")
+    fun coldDarkOverflowUsesTheNativeExpressiveMenuStyle() {
+        val current = ContextThemeWrapper(context,
+            com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
+        val native = MaterialToolbar(current)
+        val bar = NativelyAppBar.create(current)
+        fun colors(toolbar: Toolbar): android.content.res.ColorStateList {
+            val row = android.view.LayoutInflater.from(toolbar.context).inflate(
+                androidx.appcompat.R.layout.abc_popup_menu_item_layout, null)
+            return row.findViewById<android.widget.TextView>(androidx.appcompat.R.id.title).textColors
+        }
+        assertEquals(colors(native), colors(bar.toolbar))
+    }
+
     @Test fun collapsingAnimationUsesTheCurrentNativeThemeWithoutReplacingToolbarControls() {
         for (size in listOf(1, 2)) {
             val bar = NativelyAppBar.create(context)
@@ -46,7 +124,7 @@ class StaticAppBarMeasurementTest {
                 assertSame(action, toolbar.getChildAt(0))
                 assertEquals(title, actual.title)
                 assertEquals(CollapsingToolbarLayout.LayoutParams.COLLAPSE_MODE_PIN,
-                    (toolbar.layoutParams as CollapsingToolbarLayout.LayoutParams).collapseMode)
+                    ((toolbar.parent as View).layoutParams as CollapsingToolbarLayout.LayoutParams).collapseMode)
             }
         }
     }
@@ -298,14 +376,25 @@ class StaticAppBarMeasurementTest {
         }
         val themed = ContextThemeWrapper(context.createConfigurationContext(configuration),
             com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
-        val bar = CollapsingToolbarLayout(themed, null, if (size == 1)
+        val attributes = org.robolectric.Robolectric.buildAttributeSet()
+            .addAttribute(com.google.android.material.R.attr.toolbarId, "@android:id/widget_frame")
+            .build()
+        val bar = CollapsingToolbarLayout(themed, attributes, if (size == 1)
             com.google.android.material.R.attr.collapsingToolbarLayoutMediumStyle else
             com.google.android.material.R.attr.collapsingToolbarLayoutLargeStyle)
-        val toolbar = MaterialToolbar(themed)
+        val toolbar = MaterialToolbar(themed).apply { id = android.R.id.widget_frame }
+        val row = android.widget.LinearLayout(themed).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            addView(toolbar, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
+        }
         val rowHeight = themed.resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_appbar_size_compact)
-        if (size == 1 || size == 2) bar.addView(toolbar, CollapsingToolbarLayout.LayoutParams(-1, rowHeight).apply {
-            collapseMode = CollapsingToolbarLayout.LayoutParams.COLLAPSE_MODE_PIN
-        })
+        if (size == 1 || size == 2) {
+            row.minimumHeight = rowHeight
+            bar.addView(row, CollapsingToolbarLayout.LayoutParams(-1, -2).apply {
+                collapseMode = CollapsingToolbarLayout.LayoutParams.COLLAPSE_MODE_PIN
+            })
+        }
         if (mixed) {
             fun button() = com.google.android.material.button.MaterialButton(themed, null,
                 androidx.appcompat.R.attr.borderlessButtonStyle).apply {
@@ -314,7 +403,9 @@ class StaticAppBarMeasurementTest {
                 val d = resources.displayMetrics.density
                 layoutParams = Toolbar.LayoutParams(kotlin.math.ceil(90*d).toInt(), kotlin.math.ceil(50*d).toInt())
             }
-            toolbar.addView(button())
+            val leading = button()
+            row.addView(leading, 0, android.widget.LinearLayout.LayoutParams(
+                leading.layoutParams.width, leading.layoutParams.height))
             toolbar.menu.add("Save").apply {
                 setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_IF_ROOM)
                 actionView = button()
@@ -348,11 +439,11 @@ class StaticAppBarMeasurementTest {
                 if (expanded == 2) android.view.Gravity.CENTER_HORIZONTAL else android.view.Gravity.START
         bar.layoutDirection = if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         toolbar.layoutDirection = bar.layoutDirection
+        row.layoutDirection = bar.layoutDirection
         val density = themed.resources.displayMetrics.density
-        val measured: View = if (size == 0 || size == 3) toolbar else bar
+        val measured: View = if (size == 0 || size == 3) row else bar
         measured.measure(View.MeasureSpec.makeMeasureSpec(kotlin.math.ceil(width * density).toInt(), View.MeasureSpec.EXACTLY),
-            if (size == 3) View.MeasureSpec.makeMeasureSpec(rowHeight, View.MeasureSpec.EXACTLY)
-            else View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         assertNull(measured.parent)
         return measured.measuredHeight / density.toDouble()
     }

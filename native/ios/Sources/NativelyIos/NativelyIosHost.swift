@@ -1696,6 +1696,7 @@ public class UIImage: NSObject {
     public init?(data: Data) {}
     public init?(contentsOfFile: String) {}
     public init?(named: String) {}
+    public init?(named: String, in bundle: Bundle?, compatibleWith: Any?) {}
 }
 
 public class UIView: NSObject {
@@ -1709,6 +1710,7 @@ public class UIView: NSObject {
     public var isUserInteractionEnabled = true
     public var clipsToBounds: Bool = false
     public var accessibilityLabel: String?
+    public var accessibilityElementsHidden = false
     public var layer: CALayer = CALayer()
     public weak var superview: UIView?
     public private(set) var subviews: [UIView] = []
@@ -2885,6 +2887,7 @@ public final class NativelyIosHost: NSObject {
     }
     #endif
 
+    #if canImport(UIKit)
     private struct SearchResultsReleaseProof {
         let owner: NativelyAppBarSearch
         let release: NativelyAppBarSearch.ResultsRelease
@@ -2895,6 +2898,7 @@ public final class NativelyIosHost: NSObject {
         let children: [UInt64: [UInt64]]
         let rootChildren: [UInt64]
     }
+    #endif
 
     private struct PublicationHold {
         let command: NativelyPublicationOpen
@@ -2904,7 +2908,9 @@ public final class NativelyIosHost: NSObject {
         let publishedIndex: Int
         let shield: UIView?
         let exits: [UInt64: PublicationExitHold]
+        #if canImport(UIKit)
         var resultsRelease: SearchResultsReleaseProof? = nil
+        #endif
     }
 
     private struct PublicationExitHold {
@@ -6631,12 +6637,14 @@ public final class NativelyIosHost: NSObject {
                 let insertPlatformChild = {
                     #if canImport(UIKit)
                     child.layoutIfNeeded()
-                    #endif
                     if let search = parent as? NativelyAppBarSearch {
                         search.results.view.insertSubview(child, at: index)
                         child.frame = search.results.view.bounds
                         search.results.view.setNeedsLayout()
-                    } else if let scroll = parent as? NativelyScrollView {
+                        return
+                    }
+                    #endif
+                    if let scroll = parent as? NativelyScrollView {
                         // Place after the preceding logical sibling: host-owned
                         // overlays such as a publication hold shield share the
                         // content container but are not logical children.

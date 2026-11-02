@@ -4516,6 +4516,7 @@ final class RunnerTests: XCTestCase {
     root.addChild(containingController)
     containingController.view.frame = root.view.bounds
     containingController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    containingController.view.semanticContentAttribute = .forceLeftToRight
     root.view.addSubview(containingController.view)
     containingController.didMove(toParent: root)
 
@@ -4757,8 +4758,16 @@ final class RunnerTests: XCTestCase {
     XCTAssertEqual(measuredDouble(72), Double(actualRoute.view.safeAreaInsets.top))
     XCTAssertEqual(measuredDouble(80), Double(actualRoute.view.safeAreaInsets.right))
     XCTAssertEqual(measuredDouble(88), Double(actualRoute.view.safeAreaInsets.bottom))
-    XCTAssertEqual(measuredEnvironment[132], 0)
+    XCTAssertEqual(measuredEnvironment[132], 1)
     XCTAssertEqual(actualRoute.view.effectiveUserInterfaceLayoutDirection, .rightToLeft)
+
+    // Route/chrome direction is output; environment direction comes from the
+    // host root, including when the root itself changes to RTL.
+    containingController.view.semanticContentAttribute = .forceRightToLeft
+    XCTAssertEqual(host.sampleEnvironment(in: actualRoute.view).encode()[132], 0)
+    XCTAssertEqual(actualRoute.view.effectiveUserInterfaceLayoutDirection, .rightToLeft)
+    containingController.view.semanticContentAttribute = .forceLeftToRight
+    XCTAssertEqual(host.sampleEnvironment(in: actualRoute.view).encode()[132], 1)
     XCTAssertTrue(host.registry[104] === candidate)
     XCTAssertTrue(host.registry[106] === content)
     XCTAssertTrue(host.pageNavigators[105] === owner)
@@ -10886,7 +10895,15 @@ final class RunnerTests: XCTestCase {
     guard let scrollView = host.registry[6100] as? NativelyScrollView else {
       return XCTFail("Expected real NativelyScrollView")
     }
+    XCTAssertEqual(scrollView.keyboardDismissMode, .onDrag)
+
+    let interactive = buildBatchBuffer(commands: [
+      .setProperty(id: 6100, name: "keyboardDismissBehavior", value: .intValue(2)),
+    ])
+    interactive.withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+    XCTAssertTrue(host.registry[6100] === scrollView)
     XCTAssertEqual(scrollView.keyboardDismissMode, .interactive)
+    XCTAssertEqual(natively_ios_scroll_keyboard_dismissal_version(), 1)
 
     let visible = buildBatchBuffer(commands: [
       .ensureVisible(

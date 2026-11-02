@@ -59,6 +59,37 @@ void main() {
         },
       );
     }
+    for (final behavior in [
+      ScrollViewKeyboardDismissBehavior.manual,
+      ScrollViewKeyboardDismissBehavior.onDrag,
+    ]) {
+      test(
+        '${lazy ? "lazy" : "ordinary"} $behavior does not require interactive capability',
+        () {
+          final root = NativeControlRoot(
+            child: _ScrollContent(lazy: lazy, behavior: behavior),
+          ).createElement();
+          root.updateMeasurementContext(_context(0));
+          root.mount(null, null);
+          root.layoutNode.layout(BoxConstraints.tight(const Size(300, 600)));
+          final snapshot = root.materialiseIncremental(
+            const NativeTreeSnapshot.empty(),
+          );
+          final scroll = snapshot.nodes.values.singleWhere(
+            (node) => node.viewType == const NativeViewType('UIScrollView'),
+          );
+          expect(
+            scroll.properties['keyboardDismissBehavior'],
+            NativeValue.int(
+              behavior == ScrollViewKeyboardDismissBehavior.manual ? 0 : 1,
+            ),
+          );
+          root.deactivate();
+          root.unmount();
+        },
+      );
+    }
+
     for (final capability in [0, 2]) {
       test(
         '${lazy ? "lazy" : "ordinary"} interactive rejects absent/unknown capability $capability',

@@ -995,6 +995,85 @@ void main() {
     },
   );
   test(
+    'rolled-back push names the operation, cause and restored state; a later push commits',
+    () async {
+      await seed();
+      final op = nav.push(route<int>('a'));
+      NavigationFailure? failure;
+      final failed = op.committed.then<void>(
+        (_) => fail('A rolled-back push must not commit'),
+        onError: (Object error) => failure = error as NavigationFailure,
+      );
+      final resultFailed = expectLater(
+        op.result,
+        throwsA(isA<NavigationFailure>()),
+      );
+      await pump();
+      acceptAndBegin();
+      final tx = nav.active!;
+      final incoming = tx.incomingPresentationIds.single;
+      nav.settle(
+        tx.identity,
+        NavigationOutcome.rolledBack,
+        actualRevision: 1,
+        actualPresentations: [nav.committed.first.presentationId],
+        nativeError: -22,
+      );
+      nav.released(tx.identity, tx.releasePresentationIds);
+      await failed;
+      await resultFailed;
+      expect(failure!.outcome, NavigationOutcome.rolledBack);
+      expect(failure!.isCancellation, isFalse);
+      expect(
+        failure!.message,
+        allOf(
+          contains('push of page presentation $incoming'),
+          contains('transaction ${tx.identity.transactionId}'),
+          contains('native error -22'),
+          contains('restored at revision 1'),
+          contains('is the first cause'),
+        ),
+      );
+
+      // Recovery restored a usable committed state.
+      final next = nav.push(route<int>('b'));
+      await pump();
+      acceptAndBegin();
+      commit();
+      await next.committed;
+      expect(nav.committed, hasLength(2));
+      expect(nav.revision, 2);
+    },
+  );
+  test(
+    'platform cancellation of a push is reported as a cancellation',
+    () async {
+      await seed();
+      final op = nav.push(route<int>('a'));
+      NavigationFailure? failure;
+      final failed = op.committed.then<void>(
+        (_) => fail('A cancelled push must not commit'),
+        onError: (Object error) => failure = error as NavigationFailure,
+      );
+      unawaited(op.result.then<void>((_) {}, onError: (_) {}));
+      await pump();
+      acceptAndBegin();
+      final tx = nav.active!;
+      nav.settle(
+        tx.identity,
+        NavigationOutcome.cancelled,
+        actualRevision: 1,
+        actualPresentations: [nav.committed.first.presentationId],
+      );
+      nav.released(tx.identity, tx.releasePresentationIds);
+      await failed;
+      expect(failure!.isCancellation, isTrue);
+      expect(failure!.message, contains('was cancelled by the platform'));
+      expect(failure!.message, isNot(contains('failed')));
+      expect(nav.revision, 1);
+    },
+  );
+  test(
     'unproven divergence faults and retains all referenced resources',
     () async {
       await seed();

@@ -1,0 +1,33 @@
+--- NativelyIosHost.swift
++++ NativelyIosHost.swift
+@@ -2767,6 +2767,12 @@
+         }
+         #endif
+ 
++        if rootView is UIView, rootView !== self.rootView {
++            let path = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("correction-environment.log")
++            let line = "ENV time=\(Date().timeIntervalSince1970) root=\(ObjectIdentifier(rootView)) bounds=\(bounds) safe=\(safeInsets) keyboard=\(String(describing: keyboardFrameInScreen)) viBottom=\(viBottom)\n"
++            if !FileManager.default.fileExists(atPath:path.path) { FileManager.default.createFile(atPath:path.path,contents:nil) }
++            if let handle = try? FileHandle(forWritingTo:path) { handle.seekToEndOfFile(); handle.write(Data(line.utf8)); try? handle.close() }
++        }
+         let pLeft = max(0, vpLeft - viLeft)
+         let pTop = max(0, vpTop - viTop)
+         let pRight = max(0, vpRight - viRight)
+--- NativelyAppBarSearch.swift
++++ NativelyAppBarSearch.swift
+@@ -524,6 +524,15 @@
+         // The root fills this local container; Dart consumes its local safe and
+         // keyboard insets through the ordinary inherited environment.
+         for child in view.subviews { child.frame = view.bounds }
++        let path = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("correction-native.log")
++        func walk(_ v: UIView) -> String {
++            let own = (v as? UIScrollView).map { " scroll=\($0.frame) offset=\($0.contentOffset) inset=\($0.contentInset) adjusted=\($0.adjustedContentInset) size=\($0.contentSize)" } ?? ""
++            return own + v.subviews.map(walk).joined()
++        }
++        let line = "NATIVE time=\(Date().timeIntervalSince1970) bounds=\(view.bounds) safe=\(view.safeAreaInsets)" + walk(view) + "\n"
++        let data = Data(line.utf8)
++        if !FileManager.default.fileExists(atPath:path.path) { FileManager.default.createFile(atPath:path.path, contents:nil) }
++        if let handle = try? FileHandle(forWritingTo:path) { handle.seekToEndOfFile(); handle.write(data); try? handle.close() }
+         changed?(view)
+     }
+ }

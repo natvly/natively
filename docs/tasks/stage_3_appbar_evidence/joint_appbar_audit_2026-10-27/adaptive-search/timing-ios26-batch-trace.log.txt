@@ -1,0 +1,41 @@
+Diagnostic observer around the real batch consumer; wall-clock ordering only.
+BEGIN here means the Dart command, not that native removal has begun.
+
+2026-10-29 08:27:45.182 TIMING command navigation=NativeNavigationAction.prepare
+2026-10-29 08:27:45.184 TIMING prepared removal; requesting search before BEGIN
+2026-10-29 08:27:45.185 TIMING command search active=true
+2026-10-29 08:27:45.185 TIMING command navigation=NativeNavigationAction.begin
+2026-10-29 08:27:45.663 LIFECYCLE active=true
+2026-10-29 08:27:46.103 LIFECYCLE active=false
+2026-10-29 08:27:46.610 TIMING command navigation=NativeNavigationAction.acknowledgeSettlement
+2026-10-29 08:27:46.964 TIMING command navigation=NativeNavigationAction.prepare
+2026-10-29 08:27:46.992 TIMING command navigation=NativeNavigationAction.contentReady
+2026-10-29 08:27:46.992 TIMING command navigation=NativeNavigationAction.begin
+2026-10-29 08:27:47.489 TIMING command navigation=NativeNavigationAction.acknowledgeSettlement
+2026-10-29 08:27:49.213 TIMING command search active=true
+2026-10-29 08:27:49.654 LIFECYCLE active=true
+2026-10-29 08:27:52.730 TIMING command navigation=NativeNavigationAction.prepare
+2026-10-29 08:27:52.733 TIMING command navigation=NativeNavigationAction.begin
+2026-10-29 08:27:53.147 LIFECYCLE active=false
+2026-10-29 08:27:53.663 TIMING command navigation=NativeNavigationAction.acknowledgeSettlement
+2026-10-29 08:27:55.964 TIMING command navigation=NativeNavigationAction.prepare
+2026-10-29 08:27:56.038 TIMING command navigation=NativeNavigationAction.contentReady
+2026-10-29 08:27:56.038 TIMING command navigation=NativeNavigationAction.begin
+2026-10-29 08:27:56.557 TIMING command navigation=NativeNavigationAction.acknowledgeSettlement
+2026-10-29 08:27:57.781 TIMING command navigation=NativeNavigationAction.prepare
+2026-10-29 08:27:57.783 TIMING prepared removal; requesting search before BEGIN
+2026-10-29 08:27:57.783 TIMING command search active=true
+2026-10-29 08:27:57.783 TIMING command navigation=NativeNavigationAction.begin
+2026-10-29 08:27:58.213 LIFECYCLE active=true
+2026-10-29 08:27:58.631 LIFECYCLE active=false
+2026-10-29 08:27:59.169 TIMING command navigation=NativeNavigationAction.acknowledgeSettlement
+2026-10-29 08:28:00.413 TIMING command navigation=NativeNavigationAction.prepare
+2026-10-29 08:28:00.437 TIMING command navigation=NativeNavigationAction.contentReady
+2026-10-29 08:28:00.438 TIMING command navigation=NativeNavigationAction.begin
+2026-10-29 08:28:00.939 TIMING command navigation=NativeNavigationAction.acknowledgeSettlement
+2026-10-29 08:28:02.629 TIMING command search active=true
+2026-10-29 08:28:03.073 LIFECYCLE active=true
+2026-10-29 08:28:06.080 TIMING command navigation=NativeNavigationAction.prepare
+2026-10-29 08:28:06.082 TIMING command navigation=NativeNavigationAction.begin
+2026-10-29 08:28:06.504 LIFECYCLE active=false
+2026-10-29 08:28:07.009 TIMING command navigation=NativeNavigationAction.acknowledgeSettlement

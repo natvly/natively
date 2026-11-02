@@ -1,0 +1,45 @@
+00:00 +0: loading test/bootstrap_test.dart
+00:00 +0: bootstrap results completed-close boundary survives coalesced reopening on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +0 -1: bootstrap results completed-close boundary survives coalesced reopening on platform 1 [E]
+  Bad state: Coupled removal changed retained native structure.
+  package:natively_widgets/src/native_control.dart 1390:13  NativeControlRootElement._captureLazyEntries.visitRetained
+  package:natively_widgets/src/native_control.dart 1414:5   NativeControlRootElement._captureLazyEntries
+  package:natively_widgets/src/native_control.dart 1163:24  NativeControlRootElement._captureCoupledRemovalGeometry
+  package:natively_widgets/src/native_control.dart 991:7    NativeControlRootElement._resolvePublicationBoundary
+  package:natively_widgets/src/native_control.dart 889:24   NativeControlRootElement.resolvePublicationBoundaries
+  package:natively/src/bootstrap.dart 730:34                _runApp.<fn>
+  package:natively_engine/src/materializer.dart 138:25      DelegateNativeTreeMaterializer.materialiseIncremental
+  package:natively_engine/src/engine.dart 417:40            NativelyEngine._flush
+  package:natively_engine/src/engine.dart 304:7             NativelyEngine.flush
+  package:natively_runtime/src/runtime_adapter.dart 119:12  RuntimeSession._flushEngine
+  package:natively_runtime/src/runtime_adapter.dart 63:9    RuntimeSession.requestFlush.<fn>
+  test/bootstrap_test.dart 209:9                            _FakeAdapter.drain
+  test/bootstrap_test.dart 1313:15                          main.<fn>
+  
+00:00 +0 -1: bootstrap results completed-close boundary survives coalesced reopening on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +0 -2: bootstrap results completed-close boundary survives coalesced reopening on platform 2 [E]
+  Bad state: Coupled removal changed retained native structure.
+  package:natively_widgets/src/native_control.dart 1390:13  NativeControlRootElement._captureLazyEntries.visitRetained
+  package:natively_widgets/src/native_control.dart 1414:5   NativeControlRootElement._captureLazyEntries
+  package:natively_widgets/src/native_control.dart 1163:24  NativeControlRootElement._captureCoupledRemovalGeometry
+  package:natively_widgets/src/native_control.dart 991:7    NativeControlRootElement._resolvePublicationBoundary
+  package:natively_widgets/src/native_control.dart 889:24   NativeControlRootElement.resolvePublicationBoundaries
+  package:natively/src/bootstrap.dart 730:34                _runApp.<fn>
+  package:natively_engine/src/materializer.dart 138:25      DelegateNativeTreeMaterializer.materialiseIncremental
+  package:natively_engine/src/engine.dart 417:40            NativelyEngine._flush
+  package:natively_engine/src/engine.dart 304:7             NativelyEngine.flush
+  package:natively_runtime/src/runtime_adapter.dart 119:12  RuntimeSession._flushEngine
+  package:natively_runtime/src/runtime_adapter.dart 63:9    RuntimeSession.requestFlush.<fn>
+  test/bootstrap_test.dart 209:9                            _FakeAdapter.drain
+  test/bootstrap_test.dart 1313:15                          main.<fn>
+  
+00:00 +0 -2: Some tests failed.
+
+Failing tests:
+  test/bootstrap_test.dart: bootstrap results completed-close boundary survives coalesced reopening on platform 1
+  test/bootstrap_test.dart: bootstrap results completed-close boundary survives coalesced reopening on platform 2
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

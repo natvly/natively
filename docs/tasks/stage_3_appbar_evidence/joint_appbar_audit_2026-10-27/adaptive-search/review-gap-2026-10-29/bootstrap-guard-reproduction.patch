@@ -1,0 +1,81 @@
+--- a/packages/natively/test/bootstrap_test.dart
++++ b/packages/natively/test/bootstrap_test.dart
+@@ -1235,6 +1235,78 @@
+ }
+ 
+ void main() {
++  for (final platform in [1, 2]) {
++    test(
++      'bootstrap retains the published projection when loading restarts before removal publishes on platform $platform',
++      () async {
++        final bindings = _MockBindings()..buttonAbi = 3;
++        final adapter = _FakeAdapter();
++        setBootstrapTestOverrides(
++          bindings: bindings,
++          adapter: adapter,
++          measurementService: _ButtonContextMeasurement()
++            ..platform = platform
++            ..searchVersion = 1,
++        );
++        final controller = AppBarSearchController();
++        late _AsyncSearchResultsState state;
++        runApp(
++          Scaffold(
++            appBar: AppBar(
++              search: AppBarSearch(
++                controller: controller,
++                results: _AsyncSearchResults((ready) => state = ready),
++              ),
++            ),
++            body: const Text('Unchanged page'),
++          ),
++        );
++        adapter.drain();
++        final session = activeSessionForTesting!;
++        final search = session.engine.committedSnapshot.nodes.values
++            .singleWhere((node) => node.viewType.value == 'AppBarSearch');
++        bindings.dispatchNativeEvent(
++          search.id.value,
++          'searchEnvironment',
++          NativeEnvironmentCodec.encodeRoot(bindings.testEnvironment!),
++        );
++        adapter.drain();
++        final published = session.engine.committedSnapshot;
++
++        state.completion.complete(['Annual report']);
++        await Future<void>.delayed(Duration.zero);
++        adapter.drain();
++        final opens = bindings.batches
++            .expand((batch) => batch.mutations)
++            .whereType<PublicationOpenMutation>()
++            .toList();
++        expect(opens, hasLength(1));
++        expect(opens.single.identity.candidateRootId.value, 0);
++        expect(session.engine.committedSnapshot, same(published));
++        final batchesBeforeRestart = bindings.batches.length;
++
++        // A second query inserts a fresh loading label before the first
++        // removal receives DRAWABLE/PUBLISHED. This is outside ADR-0026's
++        // fresh-entry admission under retained scroll descendants. Preserve
++        // that guard until ordinary same-slot supersession is reviewed.
++        state.beginReload();
++        expect(
++          adapter.drain,
++          throwsA(
++            isA<StateError>().having(
++              (error) => error.message,
++              'reason',
++              'Coupled removal changed retained native structure.',
++            ),
++          ),
++        );
++        expect(session.engine.committedSnapshot, same(published));
++        expect(bindings.batches, hasLength(batchesBeforeRestart));
++        expect(state.mounted, isTrue);
++      },
++    );
++  }
++
+   for (final platform in [1, 2]) {
+     test(
+       'bootstrap publishes asynchronous search loading removal and result insertion on platform $platform',

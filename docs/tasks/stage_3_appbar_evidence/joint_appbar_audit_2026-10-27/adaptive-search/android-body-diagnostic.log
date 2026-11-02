@@ -1,0 +1,9 @@
+Excerpt: only AppBar envelope mismatch diagnostics from the local full log; no keyboard/build chatter.
+10-28 11:13:22.821 15086 15086 I flutter : Natively AppBar envelope mismatch [node=14]: Dart sized the body 1749px, but MDC allocates 1597px (envelope minus collapsed bar); Dart width 918px, native width 918px.
+10-28 11:13:22.846 15086 15086 I flutter : Natively AppBar envelope mismatch [node=14]: Dart sized the body 1851px, but MDC allocates 1894px (envelope minus collapsed bar); Dart width 983px, native width 983px.
+10-28 11:13:22.869 15086 15086 I flutter : Natively AppBar envelope mismatch [node=14]: Dart sized the body 1926px, but MDC allocates 2001px (envelope minus collapsed bar); Dart width 1050px, native width 1050px.
+10-28 11:13:22.898 15086 15086 I flutter : Natively AppBar envelope mismatch [node=14]: Dart sized the body 1937px, but MDC allocates 1947px (envelope minus collapsed bar); Dart width 1059px, native width 1059px.
+10-28 11:13:22.924 15086 15086 I flutter : Natively AppBar envelope mismatch [node=14]: Dart sized the body 1948px, but MDC allocates 1959px (envelope minus collapsed bar); Dart width 1069px, native width 1069px.
+10-28 11:13:22.965 15086 15086 I flutter : Natively AppBar envelope mismatch [node=14]: Dart sized the body 1956px, but MDC allocates 1964px (envelope minus collapsed bar); Dart width 1076px, native width 1076px.
+10-28 11:13:23.009 15086 15086 I flutter : Natively AppBar envelope mismatch [node=14]: Dart sized the body 1957px, but MDC allocates 1959px (envelope minus collapsed bar); Dart width 1078px, native width 1078px.
+10-28 11:13:23.039 15086 15086 I flutter : Natively AppBar envelope mismatch [node=14]: Dart sized the body 1959px, but MDC allocates 1961px (envelope minus collapsed bar); Dart width 1079px, native width 1079px.

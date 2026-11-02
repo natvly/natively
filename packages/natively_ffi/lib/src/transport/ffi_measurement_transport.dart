@@ -122,6 +122,16 @@ class FfiMeasurementTransport {
       ),
       version: version,
       appBarContentVersion: bindings.appBarContentAbiVersion?.call() ?? 0,
+      appBarSearchVersion: bindings.appBarSearchAbiVersion?.call() ?? 0,
+      appBarSearchPlacementVersion:
+          bindings.appBarSearchPlacementVersion?.call() ?? 0,
+      appBarSearchEntryVersion: bindings.appBarSearchEntryVersion?.call() ?? 0,
+      scrollKeyboardDismissalVersion:
+          bindings.scrollKeyboardDismissalVersion?.call() ?? 0,
+      appBarSearchResultsLifecycleVersion:
+          bindings.appBarSearchResultsLifecycleVersion?.call() ?? 0,
+      searchResultsReleasePublication:
+          bindings.searchResultsReleasePublication?.call() ?? 0,
       staticAppBarMeasurementVersion:
           bindings.staticAppBarMeasurementAbiVersion?.call() ?? 0,
       nativeButtonTypographyVersion:
@@ -143,11 +153,17 @@ class FfiMeasurementTransport {
         ? 13
         : requests.first.context.mappingVersion + 2;
     _requireButtons(version: version >= 13 ? 5 : version);
-    if (version == 14 && bindings.nativeButtonIconMetricsAbiVersion?.call() != 1) {
-      throw UnsupportedError('Host does not support native button icon metrics capability 1.');
+    if (version == 14 &&
+        bindings.nativeButtonIconMetricsAbiVersion?.call() != 1) {
+      throw UnsupportedError(
+        'Host does not support native button icon metrics capability 1.',
+      );
     }
-    if ((version == 13 || version == 14) && bindings.nativeButtonTypographyAbiVersion?.call() != 1) {
-      throw UnsupportedError('Host does not support native button typography capability 1.');
+    if ((version == 13 || version == 14) &&
+        bindings.nativeButtonTypographyAbiVersion?.call() != 1) {
+      throw UnsupportedError(
+        'Host does not support native button typography capability 1.',
+      );
     }
     final bytes = encoder.encodeButtons(requests, version: version);
     final response = _exchange(
@@ -183,7 +199,13 @@ class FfiMeasurementTransport {
         'Host does not support the requested AppBar intrinsic measurement capability.',
       );
     }
-    final version = requests.any((r) => r.requiresContentExtension)
+    final version = requests.any((r) => r.searchEntry != 0)
+        ? 18
+        : requests.any((r) => r.searchPlacement == 1)
+        ? 17
+        : requests.any((r) => r.searchPresent)
+        ? 16
+        : requests.any((r) => r.requiresContentExtension)
         ? 15
         : requests.any(
             (r) =>
@@ -198,16 +220,32 @@ class FfiMeasurementTransport {
           )
         ? 13
         : 12;
+    if (version >= 16 && bindings.appBarSearchAbiVersion?.call() != 1) {
+      throw UnsupportedError(
+        'Host does not support AppBar search capability 1.',
+      );
+    }
+    if (requests.any((r) => r.searchPlacement != 0) &&
+        bindings.appBarSearchPlacementVersion?.call() != 1) {
+      throw UnsupportedError(
+        'Host does not support AppBar search placement capability 1.',
+      );
+    }
+    if (version == 18 && bindings.appBarSearchEntryVersion?.call() != 1) {
+      throw UnsupportedError(
+        'Host does not support AppBar search entry capability 1.',
+      );
+    }
     final hasButtons = requests.any(
       (r) => r.leading != null || r.actions.isNotEmpty,
     );
-    if ((version == 14 || (version == 15 && hasButtons)) &&
+    if ((version == 14 || (version >= 15 && hasButtons)) &&
         bindings.nativeButtonIconMetricsAbiVersion?.call() != 1) {
       throw UnsupportedError(
         'Host does not support native button icon metrics capability 1.',
       );
     }
-    if ((version == 13 || version == 14 || (version == 15 && hasButtons)) &&
+    if ((version == 13 || version == 14 || (version >= 15 && hasButtons)) &&
         bindings.nativeButtonTypographyAbiVersion?.call() != 1) {
       throw UnsupportedError(
         "Host does not support native button typography capability 1.",

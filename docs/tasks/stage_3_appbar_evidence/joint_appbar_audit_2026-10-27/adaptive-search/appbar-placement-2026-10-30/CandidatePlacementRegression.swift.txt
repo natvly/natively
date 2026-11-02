@@ -1,0 +1,33 @@
+// Candidate opt-in mapping regression; not the current default contract.
+    @MainActor
+    func testAppBarEntryRequestsNativeNavigationBarPlacementWithoutReplacingItsControls() {
+        let search = NativelyAppBarSearch()
+        let page = UIViewController()
+        let leading = UIBarButtonItem(title: "Menu", style: .plain, target: nil, action: nil)
+        let action = UIBarButtonItem(systemItem: .add)
+        page.navigationItem.leftBarButtonItem = leading
+        page.navigationItem.rightBarButtonItem = action
+        page.navigationItem.title = "Documents"
+        let controller = search.controller
+        let editor = controller.searchBar.searchTextField
+        let results = UIView()
+        search.attachResults(results)
+
+        search.attach(to: page)
+        search.attach(to: page)
+        search.apply(["hintText": .stringValue("Search documents")])
+
+        if #available(iOS 26.0, *) {
+            XCTAssertEqual(page.navigationItem.preferredSearchBarPlacement, .integrated)
+            XCTAssertFalse(page.navigationItem.searchBarPlacementAllowsToolbarIntegration,
+                "AppBar search must not opt into an iPhone bottom-toolbar entry")
+        }
+        XCTAssertTrue(page.navigationItem.searchController === controller)
+        XCTAssertTrue(controller.searchBar.searchTextField === editor)
+        XCTAssertTrue(search.resultsRoot === results)
+        XCTAssertTrue(page.navigationItem.leftBarButtonItem === leading)
+        XCTAssertTrue(page.navigationItem.rightBarButtonItem === action)
+        XCTAssertEqual(page.navigationItem.title, "Documents")
+        XCTAssertTrue(page.definesPresentationContext)
+    }
+

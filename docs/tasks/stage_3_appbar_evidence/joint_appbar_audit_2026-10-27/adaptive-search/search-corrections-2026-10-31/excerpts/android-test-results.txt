@@ -1,0 +1,12 @@
+MDC 1.14.0; Robolectric SDK 34
+{'name': 'com.natively.android.AppBarSearchTest', 'tests': '10', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-10-31T12:32:32.196Z'}
+integratedNativeAssemblyMatchesIndependentDocumentedContainerAndClearsDefaults
+integratedAssemblyRefreshesNativeSurfacesWithoutReplacingToolbar
+everyEntryUsesOnlyItsNativeAffordanceAndRetainsEditorAcrossConfiguration
+nativeAdaptiveSearchEntryMatchesIndependentMaterialToolbarPlacement
+iconEntryUsesCurrentNativeActionTintAcrossThemesAndQueryStyleClearing
+resultsAndToolbarRemainRetainedAcrossThemeAndActivityTransitions
+themeReplacementTransfersNativeCompositionAndRetiresEditorCallbacks
+placementAndClearingRetainTheEditorResultsAndPrimaryToolbar
+editorDefaultsAndPartialTypographyRestoreWithOnlyConstructionThemeReplacement
+resultsLifecycleIsOrderedDeduplicatedAndIndependentOfEnvironmentAndRetiredViews

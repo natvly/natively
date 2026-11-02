@@ -1,0 +1,57 @@
+
+SOURCE /tmp/bg-regression-before.log
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:864: error: -[NativelyIosTests.NavigationPageTests testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership] : XCTAssertTrue failed - Unrelated publication must preserve UIKit-owned search visibility
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.888 (0.889) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.888 (0.890) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.888 (0.896) seconds
+** TEST FAILED **
+
+SOURCE /tmp/bg-regression-after.log
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.078 (0.079) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.078 (0.079) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.078 (0.080) seconds
+** TEST SUCCEEDED **
+
+SOURCE /tmp/bg-nav-suite26.log
+	 Executed 29 tests, with 0 failures (0 unexpected) in 21.546 (21.560) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 21.546 (21.560) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 21.546 (21.561) seconds
+** TEST SUCCEEDED **
+
+SOURCE /tmp/bg-fixed-owner-scrolled.log
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project tool/ios_navigation_control/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -derivedDataPath /tmp/bg-owner-driver "-only-testing:ControlTests/ControlTests/testOwnerSearchBackgroundRestoration" -resultBundlePath /tmp/bg-fixed-owner-scrolled.xcresult
+Test Case '-[ControlTests.ControlTests testOwnerSearchBackgroundRestoration]' started.
+Test Case '-[ControlTests.ControlTests testOwnerSearchBackgroundRestoration]' passed (27.268 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.268 (27.270) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.268 (27.270) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.268 (27.271) seconds
+** TEST EXECUTE SUCCEEDED **
+
+SOURCE /tmp/bg-reference-close-sequence.log
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project /tmp/bg-uikit-reference/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=394B2939-328F-412D-9199-74C45E9164E6" -derivedDataPath /tmp/bg-uikit-build "-only-testing:ControlTests/ControlTests/testOwnerSearchBackgroundRestoration" -resultBundlePath /tmp/bg-reference-close-sequence.xcresult
+Test Case '-[ControlTests.ControlTests testOwnerSearchBackgroundRestoration]' started.
+Test Case '-[ControlTests.ControlTests testOwnerSearchBackgroundRestoration]' passed (28.854 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 28.854 (28.857) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 28.854 (28.857) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 28.854 (28.858) seconds
+** TEST SUCCEEDED **
+
+SOURCE /tmp/bg-reference26-final.log
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project /tmp/bg-uikit-reference/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -derivedDataPath /tmp/bg-uikit-build "-only-testing:ControlTests/ControlTests/testOwnerSearchBackgroundRestoration" -resultBundlePath /tmp/bg-reference26-final.xcresult
+Test Case '-[ControlTests.ControlTests testOwnerSearchBackgroundRestoration]' started.
+Test Case '-[ControlTests.ControlTests testOwnerSearchBackgroundRestoration]' passed (26.144 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.144 (26.145) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.144 (26.146) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.144 (26.147) seconds
+** TEST EXECUTE SUCCEEDED **
+/tmp/bg-nav-suite27.log
+	 Executed 29 tests, with 0 failures (0 unexpected) in 22.004 (22.031) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 22.004 (22.032) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 22.004 (22.040) seconds
+** TEST SUCCEEDED **
+
+/tmp/bg-fixed-owner27.log
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.295 (24.298) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.295 (24.299) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.295 (24.300) seconds
+** TEST EXECUTE SUCCEEDED **

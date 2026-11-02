@@ -1,0 +1,7 @@
+# Excerpt: retained test outcomes/assertions; build chatter omitted.
+Analyzing natively_native_model, engine_flush_test.dart, natively_ffi...
+
+   info - packages/natively_ffi/lib/src/transport/ffi_event_bridge.dart:8:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+
+1 issue found.
+

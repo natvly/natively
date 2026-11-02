@@ -1,0 +1,56 @@
+import XCTest
+
+final class ControlTests: XCTestCase {
+  func testTopBarNativePlacements() throws {
+    let full = false
+    let cases: [(String, Bool, Bool)] = full
+      ? [("automatic", true, false), ("stacked", true, false), ("integrated", true, false), ("integrated", false, false), ("integrated", true, true), ("integrated", false, true)]
+      : [("integrated", true, false), ("integrated", false, false), ("integrated", true, true), ("integrated", false, true)]
+    for (placement, reference, dark) in cases {
+      let app = XCUIApplication(bundleIdentifier: "com.natively.acceptance.searchacceptance")
+      app.launchArguments = ["--search-placement-probe", "--" + placement] + (reference ? ["--reference"] : []) + (dark ? ["--dark"] : [])
+      app.launch()
+      XCTAssertTrue(app.buttons["Open search"].waitForExistence(timeout: 15))
+      let name = "\(placement)-\(reference ? "native" : "owner")-\(dark ? "dark" : "light")"
+      capture(name + "-idle")
+      if placement == "integrated" {
+        let search = app.searchFields.firstMatch
+        if search.exists && search.isHittable { search.tap() }
+        else {
+          let nativeSearch = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Search'")).allElementsBoundByIndex.filter { $0.label != "Open search" }.first
+          XCTAssertNotNil(nativeSearch, app.debugDescription)
+          nativeSearch?.tap()
+        }
+      } else { app.buttons["Open search"].tap() }
+      XCTAssertTrue(app.buttons["Annual report result"].waitForExistence(timeout: 10))
+      let field = app.searchFields.firstMatch
+      XCTAssertTrue(field.waitForExistence(timeout: 5))
+      field.tap()
+      XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 8))
+      field.typeText("report")
+      capture(name + "-editing")
+      let submit = app.keyboards.buttons.matching(NSPredicate(format: "label == 'Search' OR label == 'search'")).firstMatch
+      XCTAssertTrue(submit.waitForExistence(timeout: 5))
+      submit.tap()
+      XCTAssertTrue(app.staticTexts["Submission 1: report"].waitForExistence(timeout: 5))
+      XCTAssertFalse(app.buttons["Unavailable report result"].isEnabled)
+      app.buttons["Annual report result"].tap()
+      XCTAssertTrue(app.staticTexts["Activation 1"].waitForExistence(timeout: 5))
+      capture(name + "-results")
+      app.buttons["Close search"].tap()
+      XCTAssertTrue(app.staticTexts["Dismissal complete"].waitForExistence(timeout: 10))
+      capture(name + "-closed")
+      app.buttons["Open search"].tap()
+      XCTAssertTrue(app.buttons["Annual report result"].waitForExistence(timeout: 10))
+      app.buttons["Close search"].tap()
+      XCTAssertTrue(app.staticTexts["Dismissal complete"].waitForExistence(timeout: 10))
+      print("PLACEMENT_INPUT \(name) native-entry keyboard-submit=1 result=1 disabled=true reopen=true")
+      app.terminate()
+    }
+  }
+
+  private func capture(_ name: String) {
+    let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    a.name = name; a.lifetime = .keepAlways; add(a)
+  }
+}

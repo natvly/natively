@@ -1,0 +1,45 @@
+Fresh final-review validation excerpts — 2026-10-29
+Full logs and result bundles below are LOCAL /tmp artifacts; not included in Git.
+No physical-device execution. Debug Simulator observations are not performance measurements.
+
+SOURCE (local): /tmp/search-final-review-build.log
+** BUILD SUCCEEDED **
+
+SOURCE (local): /tmp/search-final-review-analyze.log
+No issues found!
+
+SOURCE (local): /tmp/search-final-review-bootstrap.log
+00:00 +2: All tests passed!
+
+SOURCE (local): /tmp/search-final-review-ios26.log
+Test Case '-[ControlTests.ControlTests testSearchQueryResultsSafeArea]' started.
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:3407: error: -[ControlTests.ControlTests testSearchQueryResultsSafeArea] : XCTAssertTrue failed - Attributes: Application, 0x113c088c0, pid: 90370, label: 'Counter'
+Test Case '-[ControlTests.ControlTests testSearchQueryResultsSafeArea]' failed (7.429 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 7.429 (7.430) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 7.429 (7.431) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 7.429 (7.433) seconds
+** TEST FAILED **
+
+SOURCE (local): /tmp/search-final-review-ios26-v2.log
+Test Case '-[ControlTests.ControlTests testSearchQueryResultsSafeArea]' started.
+Test Case '-[ControlTests.ControlTests testSearchQueryResultsSafeArea]' passed (25.071 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.071 (25.072) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.071 (25.073) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.071 (25.074) seconds
+** TEST SUCCEEDED **
+
+SOURCE (local): /tmp/search-final-review-ios27.log
+Test Case '-[ControlTests.ControlTests testSearchQueryResultsSafeArea]' started.
+Test Case '-[ControlTests.ControlTests testSearchQueryResultsSafeArea]' passed (25.964 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.964 (25.980) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.964 (25.984) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.964 (25.985) seconds
+** TEST SUCCEEDED **
+
+The first iOS 26.4 attempt failed on app.statusBars lookup before content measurement.
+The permanent driver uses SpringBoard statusBars and passed both runtimes.
+This is a corrected harness lookup, not a hidden product retry.
+
+Protected SHA-256 before/after unchanged:
+icon_button.dart a9ef451393ea3db98f92ef1e8507e77cdb2518c15da965e99a661c071824aa1b
+project.pbxproj cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7

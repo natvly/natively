@@ -1,0 +1,105 @@
+== native-before.log ==
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyAppBarSearchTests.swift:26: error: -[NativelyIosTests.NativelyAppBarSearchTests testAppBarEntryRequestsNativeNavigationBarPlacementWithoutReplacingItsControls] : XCTAssertEqual failed: ("UINavigationItemSearchBarPlacement(rawValue: 0)") is not equal to ("UINavigationItemSearchBarPlacement(rawValue: 1)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyAppBarSearchTests.swift:27: error: -[NativelyIosTests.NativelyAppBarSearchTests testAppBarEntryRequestsNativeNavigationBarPlacementWithoutReplacingItsControls] : XCTAssertFalse failed - AppBar search must not opt into an iPhone bottom-toolbar entry
+	 Executed 1 test, with 2 failures (0 unexpected) in 1.043 (1.044) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 1.043 (1.054) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 1.043 (1.060) seconds
+** TEST FAILED **
+
+== native-after26.log ==
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.150 (0.153) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.150 (0.153) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.150 (0.154) seconds
+** TEST SUCCEEDED **
+
+== native-after27.log ==
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.367 (0.372) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.367 (0.373) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.367 (0.374) seconds
+** TEST SUCCEEDED **
+
+== ios26-input-v2.log ==
+PLACEMENT_INPUT automatic-native-light native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+PLACEMENT_INPUT stacked-native-light native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+PLACEMENT_INPUT integrated-native-light native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+PLACEMENT_INPUT integrated-owner-light native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+PLACEMENT_INPUT integrated-native-dark native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+PLACEMENT_INPUT integrated-owner-dark native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+	 Executed 1 test, with 0 failures (0 unexpected) in 138.178 (138.178) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 138.178 (138.179) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 138.178 (138.180) seconds
+** TEST SUCCEEDED **
+
+== ios27-input.log ==
+PLACEMENT_INPUT integrated-native-light native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+PLACEMENT_INPUT integrated-owner-light native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+PLACEMENT_INPUT integrated-native-dark native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+PLACEMENT_INPUT integrated-owner-dark native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+	 Executed 1 test, with 0 failures (0 unexpected) in 89.359 (89.369) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 89.359 (89.370) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 89.359 (89.373) seconds
+** TEST SUCCEEDED **
+
+== ipad27-input.log ==
+PLACEMENT_INPUT integrated-native-light native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+PLACEMENT_INPUT integrated-owner-light native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+PLACEMENT_INPUT integrated-native-dark native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+PLACEMENT_INPUT integrated-owner-dark native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+	 Executed 1 test, with 0 failures (0 unexpected) in 93.833 (93.841) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 93.833 (93.841) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 93.833 (93.842) seconds
+** TEST SUCCEEDED **
+
+== ios26-production.log ==
+PLACEMENT_INPUT integrated-native-light native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+PLACEMENT_INPUT integrated-owner-light native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+PLACEMENT_INPUT integrated-native-dark native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+PLACEMENT_INPUT integrated-owner-dark native-entry keyboard-submit=1 result=1 disabled=true reopen=true
+	 Executed 1 test, with 0 failures (0 unexpected) in 97.162 (97.164) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 97.162 (97.164) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 97.162 (97.166) seconds
+** TEST SUCCEEDED **
+
+== android-entry.log ==
+	at androidx.test.runner.MonitoringInstrumentation.startActivitySync(MonitoringInstrumentation.java:537)
+	at androidx.test.runner.MonitoringInstrumentation.startActivitySync(MonitoringInstrumentation.java:537)
+Time: 53.235
+	at androidx.test.runner.MonitoringInstrumentation.startActivitySync(MonitoringInstrumentation.java:537)
+
+== android-narrow-install.log ==
+adb: failed to stat app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk: No such file or directory
+
+== android-constrained-install.log ==
+adb: failed to stat app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk: No such file or directory
+
+== android-final.log ==
+Time: 50.326
+OK (1 test)
+
+== android-insets-final.log (final corrected inset fixture) ==
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchEntryPlacementComparisonTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.SearchEntryPlacementComparisonTest:
+INSTRUMENTATION_STATUS: test=publicSingleRowWithAndWithoutTitle
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchEntryPlacementComparisonTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=publicSingleRowWithAndWithoutTitle
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 7.021
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+Actual test APK installed successfully from build/app/outputs/apk/androidTest/debug/.
+Final native geometry and screenshots use this run, not earlier wide/stale installations.

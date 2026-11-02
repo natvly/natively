@@ -1,0 +1,18 @@
+Final inset-corrected narrow reference, native content width 360 dp / 877 px.
+Independent component measurements, not Natively allocation expectations.
+I/SearchPlacement(24691): dark=false titled=false phase=idle MaterialToolbar text=null frame=0,136,877,156 shown=true
+I/SearchPlacement(24691): dark=false titled=false phase=idle SearchBar text=null frame=157,9,549,137 shown=true
+I/SearchPlacement(24691): PASS dark=false titled=false actual-entry-tap contained-open-close=true
+I/SearchPlacement(24691): dark=false titled=true phase=idle MaterialToolbar text=null frame=0,136,877,156 shown=true
+I/SearchPlacement(24691): dark=false titled=true phase=idle AppCompatTextView text=Documents frame=137,22,0,73 shown=true
+I/SearchPlacement(24691): dark=false titled=true phase=idle AppCompatTextView text=Personal workspace frame=137,95,0,39 shown=true
+I/SearchPlacement(24691): dark=false titled=true phase=idle SearchBar text=null frame=157,9,549,137 shown=true
+I/SearchPlacement(24691): PASS dark=false titled=true actual-entry-tap contained-open-close=true
+I/SearchPlacement(24691): dark=true titled=false phase=idle MaterialToolbar text=null frame=0,136,877,156 shown=true
+I/SearchPlacement(24691): dark=true titled=false phase=idle SearchBar text=null frame=157,9,549,137 shown=true
+I/SearchPlacement(24691): PASS dark=true titled=false actual-entry-tap contained-open-close=true
+I/SearchPlacement(24691): dark=true titled=true phase=idle MaterialToolbar text=null frame=0,136,877,156 shown=true
+I/SearchPlacement(24691): dark=true titled=true phase=idle AppCompatTextView text=Documents frame=137,22,0,73 shown=true
+I/SearchPlacement(24691): dark=true titled=true phase=idle AppCompatTextView text=Personal workspace frame=137,95,0,39 shown=true
+I/SearchPlacement(24691): dark=true titled=true phase=idle SearchBar text=null frame=157,9,549,137 shown=true
+I/SearchPlacement(24691): PASS dark=true titled=true actual-entry-tap contained-open-close=true

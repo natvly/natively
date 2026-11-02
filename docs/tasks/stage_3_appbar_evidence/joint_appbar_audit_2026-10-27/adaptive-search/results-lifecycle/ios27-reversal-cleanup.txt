@@ -1,0 +1,5 @@
+2026-10-29 12:47:07.048 Df Runner[63043:1ef99ca] (Flutter) flutter: RESULTS_LIFETIME mount=1 listeners=1
+2026-10-29 12:47:07.200 Df Runner[63043:1ef99ca] (Flutter) flutter: RESULTS_LIFETIME loaded=1 query=
+2026-10-29 12:47:07.880 Df Runner[63043:1ef99ca] (Flutter) flutter: RESULTS_LIFETIME dispose=1 total=1 listeners=0
+2026-10-29 12:47:07.890 Df Runner[63043:1ef99ca] (Flutter) [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: NativelyHostException(-28: Publication platform unavailable)
+2026-10-29 12:47:07.893 Df Runner[63043:1ef99ca] (Flutter) [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: NativelyHostException(-28: Publication platform unavailable)

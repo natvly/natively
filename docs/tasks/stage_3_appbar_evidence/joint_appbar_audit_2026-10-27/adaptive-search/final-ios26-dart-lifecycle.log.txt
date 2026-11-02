@@ -1,0 +1,15 @@
+Ignoring --strip-bitcode because --sign was not passed
+Ignoring --strip-bitcode because --sign was not passed
+Test Case '-[ControlTests.ControlTests testSearchDartPageAndSheetLifecycle]' started.
+DART_SEARCH_LIFECYCLE route=Open page mode=Remove owner passed
+DART_SEARCH_LIFECYCLE route=Open page mode=Theme and remove passed
+DART_SEARCH_LIFECYCLE route=Open sheet mode=Remove owner passed
+DART_SEARCH_LIFECYCLE route=Open sheet mode=Theme and remove passed
+Test Case '-[ControlTests.ControlTests testSearchDartPageAndSheetLifecycle]' passed (57.454 seconds).
+Test Suite 'ControlTests' passed at 2026-10-28 15:40:30.118.
+	 Executed 1 test, with 0 failures (0 unexpected) in 57.454 (57.455) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-28 15:40:30.118.
+	 Executed 1 test, with 0 failures (0 unexpected) in 57.454 (57.455) seconds
+Test Suite 'Selected tests' passed at 2026-10-28 15:40:30.119.
+	 Executed 1 test, with 0 failures (0 unexpected) in 57.454 (57.456) seconds
+** TEST SUCCEEDED **

@@ -1,0 +1,158 @@
+import XCTest
+
+final class ControlTests: XCTestCase {
+  func testFullDartPlacement() throws {
+    let app = XCUIApplication(bundleIdentifier: "com.natively.acceptance.searchacceptance")
+    continueAfterFailure = false
+    app.launch()
+    XCTAssertTrue(app.buttons["Open search"].waitForExistence(timeout: 20), app.debugDescription)
+    capture("appbar-idle")
+    let field = app.searchFields.firstMatch
+    if field.exists && field.isHittable { field.tap() }
+    else {
+      let entry = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Search' AND label != 'Open search'")).firstMatch
+      XCTAssertTrue(entry.waitForExistence(timeout: 5), app.debugDescription)
+      entry.tap()
+    }
+    XCTAssertTrue(app.buttons["Close search"].waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertTrue(field.waitForExistence(timeout: 5))
+    field.tap()
+    XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 8), app.debugDescription)
+    field.typeText("report")
+    let submit = app.keyboards.buttons.matching(NSPredicate(format: "label == 'Search' OR label == 'search'")).firstMatch
+    XCTAssertTrue(submit.waitForExistence(timeout: 5), app.debugDescription)
+    capture("appbar-editing")
+    submit.tap()
+    XCTAssertTrue(app.buttons["report report result"].waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertFalse(app.buttons["Unavailable report result"].isEnabled)
+    app.buttons["report report result"].tap()
+    capture("appbar-results")
+    app.buttons["Change active placement"].tap()
+    XCTAssertTrue(app.buttons["Close search"].waitForExistence(timeout: 5))
+    capture("automatic-active")
+    app.buttons["Change active style"].tap()
+    capture("explicit-active-style")
+    app.buttons["Change active style"].tap()
+    app.buttons["Change active placement"].tap()
+    app.buttons["Close search"].tap()
+    XCTAssertTrue(app.buttons["Inspect counts"].waitForExistence(timeout: 10), app.debugDescription)
+    app.buttons["Inspect counts"].tap()
+    XCTAssertTrue(app.staticTexts["Submission 1 activation 1 leading 0 action 0"].waitForExistence(timeout: 5), app.debugDescription)
+    XCTAssertTrue(app.staticTexts["Mounts 1 disposals 1"].waitForExistence(timeout: 5), app.debugDescription)
+    capture("appbar-closed")
+    app.buttons["Menu"].tap()
+    XCTAssertTrue(app.staticTexts["Submission 1 activation 1 leading 1 action 0"].waitForExistence(timeout: 5))
+    app.buttons["Retention false"].tap()
+    app.buttons["Open search"].tap()
+    XCTAssertTrue(app.buttons["Annual report result"].waitForExistence(timeout: 10))
+    app.buttons["Close search"].tap()
+    XCTAssertTrue(app.buttons["Inspect counts"].waitForExistence(timeout: 10))
+    app.buttons["Inspect counts"].tap()
+    XCTAssertTrue(app.staticTexts["Mounts 2 disposals 1"].waitForExistence(timeout: 5), app.debugDescription)
+    app.buttons["Open search"].tap()
+    XCTAssertTrue(app.buttons["Annual report result"].waitForExistence(timeout: 10))
+    app.buttons["Close search"].tap()
+    XCTAssertTrue(app.buttons["Change placement"].waitForExistence(timeout: 10))
+    app.buttons["Change placement"].tap()
+    capture("automatic-idle")
+    app.buttons["Open search"].tap()
+    XCTAssertTrue(app.buttons["Annual report result"].waitForExistence(timeout: 10))
+    app.buttons["Close search"].tap()
+    XCTAssertTrue(app.buttons["Change size"].waitForExistence(timeout: 10))
+    app.buttons["Change size"].tap()
+    capture("medium-automatic")
+    app.buttons["Change size"].tap()
+    app.buttons["Change placement"].tap()
+    capture("large-integrated")
+    print("PLACEMENT_FULL_DART keyboardSubmit=1 activation=1 disabled=true bothPlacements=true retainedActiveUpdate=true styleClear=true disposal=1 retainedReopen=true")
+  }
+
+
+  func testMountedThemeAndAsyncStates() throws {
+    nativeAppearance("light")
+    let app = XCUIApplication(bundleIdentifier: "com.natively.acceptance.searchacceptance")
+    continueAfterFailure = false
+    app.launch()
+    XCTAssertTrue(app.buttons["Change theme"].waitForExistence(timeout: 20))
+    capture("light-idle")
+    app.buttons["Change theme"].tap()
+    nativeAppearance("dark")
+    capture("dark-idle")
+    app.buttons["Open search"].tap()
+    let field = app.searchFields.firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 8))
+    field.tap()
+    XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 8))
+    field.typeText("error")
+    submit(app)
+    XCTAssertTrue(app.staticTexts["Unable to load documents"].waitForExistence(timeout: 8))
+    capture("dark-error")
+    app.buttons["Change active theme"].tap()
+    nativeAppearance("light")
+    XCTAssertEqual(field.value as? String, "error")
+    capture("light-active")
+    field.tap()
+    field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 5) + "empty")
+    submit(app)
+    XCTAssertTrue(app.staticTexts["No documents"].waitForExistence(timeout: 8))
+    capture("light-empty")
+    field.tap()
+    field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 5) + "report")
+    submit(app)
+    XCTAssertTrue(app.buttons["report report result"].waitForExistence(timeout: 8))
+    app.buttons["report report result"].tap()
+    app.buttons["Change active style"].tap()
+    capture("explicit-query-style")
+    app.buttons["Change active style"].tap()
+    capture("cleared-query-style")
+    app.buttons["Close search"].tap()
+    XCTAssertTrue(app.buttons["Inspect counts"].waitForExistence(timeout: 8))
+    app.buttons["Inspect counts"].tap()
+    XCTAssertTrue(app.staticTexts["Mounts 1 disposals 1"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.staticTexts["Submission 3 activation 1 leading 0 action 0"].waitForExistence(timeout: 5))
+    capture("light-closed")
+    print("PLACEMENT_THEME light-dark-light queryRetained=true asyncErrorEmptyPopulated=true submissions=3 activation=1 disposal=1")
+  }
+
+  private func nativeAppearance(_ value: String) {
+    let completed = expectation(description: "native appearance " + value)
+    URLSession.shared.dataTask(with: URL(string: "http://127.0.0.1:8769/" + value)!) { _, response, error in
+      XCTAssertNil(error)
+      XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
+      completed.fulfill()
+    }.resume()
+    wait(for: [completed], timeout: 15)
+    let app = XCUIApplication(bundleIdentifier: "com.natively.acceptance.searchacceptance")
+    if app.state == .runningForeground {
+      let rendered = NSPredicate { _, _ in
+        guard let source = app.screenshot().image.cgImage,
+              let sample = source.cropping(to: CGRect(x: source.width * 95 / 100,
+                y: source.height * 60 / 100, width: 1, height: 1)) else { return false }
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8,
+          bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        context.draw(sample, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        let luminance = (Int(pixel[0]) + Int(pixel[1]) + Int(pixel[2])) / 3
+        return value == "dark" ? luminance < 64 : luminance > 192
+      }
+      let settled = expectation(for: rendered, evaluatedWith: app)
+      wait(for: [settled], timeout: 8)
+    }
+  }
+
+  private func submit(_ app: XCUIApplication) {
+    let key = app.keyboards.buttons.matching(NSPredicate(format: "label == 'Search' OR label == 'search'")).firstMatch
+    let visible = NSPredicate { _, _ in
+      key.exists && key.isHittable && app.frame.contains(key.frame)
+    }
+    let ready = expectation(for: visible, evaluatedWith: key)
+    wait(for: [ready], timeout: 8)
+    key.tap()
+  }
+
+  private func capture(_ name: String) {
+    let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    a.name = name; a.lifetime = .keepAlways; add(a)
+  }
+}

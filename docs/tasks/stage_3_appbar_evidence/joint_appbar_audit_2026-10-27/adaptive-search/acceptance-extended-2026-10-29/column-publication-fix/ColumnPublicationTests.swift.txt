@@ -1,0 +1,52 @@
+import XCTest
+
+final class ControlTests: XCTestCase {
+    func testColumnLoadingPublication() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.acceptance.searchacceptance")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Accessible documents"].firstMatch.waitForExistence(timeout: 20))
+        capture("closed")
+        for cycle in 1...2 {
+            let field = app.searchFields.firstMatch
+            XCTAssertTrue(field.waitForExistence(timeout: 10))
+            field.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+            let clear = app.buttons["Clear text"].firstMatch
+            if clear.exists { clear.tap() }
+            field.typeText(cycle == 1 ? "report" : "team")
+            let query = cycle == 1 ? "report" : "team"
+            XCTAssertTrue(app.staticTexts["Query " + query].waitForExistence(timeout: 10))
+            let submit = app.keyboards.buttons.matching(NSPredicate(format: "label == 'Search' OR label == 'search'")).firstMatch
+            XCTAssertTrue(submit.waitForExistence(timeout: 5), "Actual keyboard submission is required")
+            submit.tap()
+            XCTAssertTrue(app.staticTexts["Submission \(cycle): \(query)"].firstMatch.waitForExistence(timeout: 10))
+            let old = app.buttons["Annual report result"].firstMatch
+            XCTAssertTrue(old.waitForExistence(timeout: 10))
+            XCTAssertTrue(old.isHittable)
+            capture("before-async-\(cycle)")
+            old.tap()
+            let fresh = app.buttons["New report result"].firstMatch
+            XCTAssertTrue(fresh.waitForExistence(timeout: 10), "Column loading removal and retained results update must publish")
+            XCTAssertFalse(old.exists)
+            XCTAssertFalse(app.staticTexts["Refreshing documents"].exists)
+            XCTAssertTrue(app.buttons["Retained report result"].exists)
+            XCTAssertFalse(app.buttons["Unavailable report result"].isEnabled)
+            capture("published-\(cycle)")
+            fresh.tap()
+            app.buttons["Retained report result"].tap()
+            let close = app.buttons.matching(NSPredicate(format: "label == 'Cancel' OR label == 'close' OR label == 'Close'")).firstMatch
+            XCTAssertTrue(close.waitForExistence(timeout: 5), app.debugDescription)
+            close.tap()
+            XCTAssertTrue(app.buttons["Retention off"].waitForExistence(timeout: 10))
+            capture("dismissed-\(cycle)")
+        }
+        print("COLUMN_PUBLICATION PASS two native query/submission/async loading-removal/activation/close cycles")
+    }
+
+    private func capture(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "column-" + name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

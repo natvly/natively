@@ -1,0 +1,255 @@
+{
+  "schema": 1,
+  "scope": "Independent MDC 1.14.0 integrated-search proposal refinement; no production changes",
+  "runtime": {
+    "target": "Pixel 9 Pro Fold emulator",
+    "api": "37.2",
+    "abi": "arm64",
+    "renderer": "host GPU / Metal",
+    "build_mode": "native debug instrumentation",
+    "library": "MDC 1.14.0"
+  },
+  "retained_files": [
+    {
+      "path": "AndroidManifest-probe.patch",
+      "bytes": 530,
+      "sha256": "71dad8ab2499ab0dd2f8e0a0c0663c7512d0a41ffde4e3594de3add3fc57567b"
+    },
+    {
+      "path": "IntegratedSearchFollowupTest.kt.txt",
+      "bytes": 13332,
+      "sha256": "49f9ee977d00bb6aa4174cf65dfb136e23c76976672839bd3ab5ccd33005705e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 13874,
+      "sha256": "60413ce0df04565981a2763d0fcd4b61b43f7cd3baa634b88e3046aaa7df0ed8"
+    },
+    {
+      "path": "compact-coexistence.jpg",
+      "bytes": 99575,
+      "sha256": "d70005cc812bf067f1ec30266b49d81ffd18ff6e80f699732f7eadc9208e2709"
+    },
+    {
+      "path": "dark-rtl-input.jpg",
+      "bytes": 61082,
+      "sha256": "9cae8c0cddd7951d58db6288816ec231771fcc285f458f4b140dfb617d2caab9"
+    },
+    {
+      "path": "expanded-collapsed.jpg",
+      "bytes": 98197,
+      "sha256": "12e6c05caca5f4e2dae58eb64312be5d77249f8fa4c4e1e9c0967292ca7d5964"
+    },
+    {
+      "path": "geometry-excerpts.txt",
+      "bytes": 35678,
+      "sha256": "a8cb0888104f0afcb8b28ed1a0c4a95708fb4101dc77ac32ee2100bbde569e1a"
+    },
+    {
+      "path": "run-excerpts.txt",
+      "bytes": 3747,
+      "sha256": "f630ba93300d8d6e6b01a00de79d29e4afa5c1b193fd1afbd223bdc7047d90dc"
+    }
+  ],
+  "local_raw_artifacts": [
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/AndroidManifest.before.xml",
+      "bytes": 2762,
+      "sha256": "52d829ecb584d35d6f2e6abf9bd56da6c0e26d038db7bbdb2a9526c2c47ac5fa",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/boundary-build.log",
+      "bytes": 8728,
+      "sha256": "04da9535da0b223e25a7d28c03ee1c27b91aed4a978cac436658bce221947212",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/boundary-geometry.txt",
+      "bytes": 95348,
+      "sha256": "e8b5eff00fec84ae2b5b47b287dfd03a950b28050ee063407a4e239024c654ca",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/boundary-install.txt",
+      "bytes": 36,
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/boundary-instrumentation.txt",
+      "bytes": 782,
+      "sha256": "2b94f8f7e9dc16634a3b14abc711782c596e24c34dc46854b06736953d2957e7",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/boundary-pull.txt",
+      "bytes": 138,
+      "sha256": "8c5ca2cb0e247058592ffae1d90e59e5e3bda38f91c9253de482dfd628144408",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/build.log",
+      "bytes": 8476,
+      "sha256": "3f8ed26e0da82e2b851d6cd8bfb1a51e765494cbca6f91f7a1ae5310627060d0",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/collapse-build.log",
+      "bytes": 7366,
+      "sha256": "6cb8c300b7ebb3c505da8ec483159dffa06ebc70101f2b61e0915846e950dc08",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/collapse-final-build.log",
+      "bytes": 7366,
+      "sha256": "01cc47a48f128ca2cf518035fffde6faffccf2b6b1bc8f0f623c650a481dfad3",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/collapse-final-display.txt",
+      "bytes": 25,
+      "sha256": "34b373c978d34539fa3f49ae7c3809d934b41c9f8f248d08dfe066a9e44de2ce",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/collapse-final-geometry.txt",
+      "bytes": 66098,
+      "sha256": "b08ab1d200fd2b9b48ff93dbfd7681d2bb4af64455df71c0e9f41e828b132e67",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/collapse-final-install.txt",
+      "bytes": 36,
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/collapse-final-instrumentation.txt",
+      "bytes": 782,
+      "sha256": "59f2fa0bf55f16d852c9e136b3aab440bbc78cd81ae35e4ae373784ecceeff1a",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/collapse-geometry.txt",
+      "bytes": 13232,
+      "sha256": "392109088da9f7313f760edfd436d3fdc80724781b66e189f94865103644e816",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/collapse-install.txt",
+      "bytes": 36,
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/collapse-instrumentation.txt",
+      "bytes": 1926,
+      "sha256": "af30ce2d4cb723739d0dc78409a74568363665c044695fead08703bf834569d3",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/collapse-isolated-build.log",
+      "bytes": 7377,
+      "sha256": "a060fc6352ff2b6f82f4ddbe6bb2e09730b9e56cd9a137570644d3ac58182077",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/collapse-isolated-geometry.txt",
+      "bytes": 1447,
+      "sha256": "f0261005c65d6f747163b745ff1f638668a8de520401f4cae46bdd840885a1ae",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/collapse-isolated-install.txt",
+      "bytes": 36,
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/collapse-isolated-instrumentation.txt",
+      "bytes": 1926,
+      "sha256": "765da447e8480f35392e592332401215a6e2e49fe97e12528e93030ab69bb662",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/collapse-open-display-geometry.txt",
+      "bytes": 36738,
+      "sha256": "ea94df29fb2ef9dca7db86852653cbe400b5b65b5f80e69289c5bd312dbf285b",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/collapse-open-display-instrumentation.txt",
+      "bytes": 2211,
+      "sha256": "e96f93506ccd946436c08b17b676584f2b4c9ce014141eb3b53273137ee84d60",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/final-pull.txt",
+      "bytes": 135,
+      "sha256": "a2293329e233276047d72a245f8399f99b2a9080de6319744ef792814735de21",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/geometry.txt",
+      "bytes": 58589,
+      "sha256": "030ade506856b900c1e0c180095d58180a3b8356fba9f158b11b92c3fb9761da",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/instrumentation.txt",
+      "bytes": 782,
+      "sha256": "6d116519eb39a34b8d16256f38bc5771fdc38a40718a79e31ac00c640b53b728",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/package_images.py",
+      "bytes": 1915,
+      "sha256": "f5d8541aff67fa2cd67ab65a9dc6413f7495cd8d046029c08a210954d8516840",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/pull.txt",
+      "bytes": 136,
+      "sha256": "bd5cc06809cfe26a2c46a2cdf31eade02fb140a74b5dc1f89e92ad8d11bc2bd1",
+      "included_in_git": false
+    }
+  ],
+  "local_capture_directories": [
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/captures",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/final-captures",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-followup-20261030/boundary-captures",
+      "included_in_git": false
+    }
+  ],
+  "protected_files": [
+    {
+      "path": "examples/counter/lib/icon_button.dart",
+      "bytes": 19840,
+      "sha256": "a5bda5ee0ac4adf1d2b1a7c32259735ae794228f44a8619972d3ab983987315f"
+    },
+    {
+      "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+      "bytes": 32238,
+      "sha256": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7"
+    }
+  ],
+  "restoration": {
+    "temporary_android_manifest_restored_byte_for_byte": true,
+    "original_folded_emulator_state_restored": true
+  },
+  "limitations": [
+    "Reference-only probes; not implemented opt-in Dart-to-native acceptance.",
+    "Overlapping cases in three passing parameterized executions, not 24 distinct configurations.",
+    "Earlier failed off-display/focus driver setups retained.",
+    "Static fitting, retained placement/style updates and full production opt-in still require approval and validation.",
+    "Older-runtime execution owner-deferred; Live Dev excluded; no physical-device operations."
+  ]
+}

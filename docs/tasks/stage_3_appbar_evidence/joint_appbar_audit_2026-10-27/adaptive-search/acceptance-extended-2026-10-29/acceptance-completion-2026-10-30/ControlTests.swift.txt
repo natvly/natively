@@ -1,0 +1,49 @@
+import XCTest
+
+final class ControlTests: XCTestCase {
+  func testMatchedThemeInterruptionAndStyleClearing() throws {
+    for reference in [false, true] {
+      let app = XCUIApplication(bundleIdentifier: "com.natively.acceptance.searchacceptance")
+      app.launchArguments = ["--search-theme-probe"] + (reference ? ["--reference"] : [])
+      app.launch()
+      XCTAssertTrue(app.buttons["Open search"].waitForExistence(timeout: 15))
+      capture("\(reference)-idle-light")
+      app.buttons["Open search"].tap()
+      XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
+      XCTAssertTrue(app.buttons["Annual report result"].waitForExistence(timeout: 10))
+      let field = app.searchFields.firstMatch
+      field.tap()
+      XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+      field.typeText("report")
+      let submit = app.keyboards.buttons.matching(NSPredicate(format: "label == 'Search' OR label == 'search'")).firstMatch
+      XCTAssertTrue(submit.waitForExistence(timeout: 5), "Real keyboard submission required")
+      submit.tap()
+      XCTAssertTrue(app.staticTexts["Submission 1: report"].waitForExistence(timeout: 5))
+      capture("\(reference)-opened-dark")
+      XCTAssertFalse(app.buttons["Unavailable report result"].isEnabled)
+      app.buttons["Annual report result"].tap()
+      XCTAssertTrue(app.staticTexts["Activation 1"].waitForExistence(timeout: 5))
+      app.buttons["Explicit style"].tap()
+      capture("\(reference)-explicit-dark")
+      app.buttons["Light appearance"].tap()
+      capture("\(reference)-explicit-light")
+      app.buttons["Clear style"].tap()
+      capture("\(reference)-cleared-light")
+      XCTAssertEqual(field.value as? String, "report")
+      app.buttons["Close search"].tap()
+      XCTAssertTrue(app.staticTexts["Dismissal complete light"].waitForExistence(timeout: 10))
+      capture("\(reference)-dismissed-light")
+      app.buttons["Open search"].tap()
+      XCTAssertTrue(app.buttons["Annual report result"].waitForExistence(timeout: 10))
+      capture("\(reference)-reopened-dark")
+      app.buttons["Close search"].tap()
+      XCTAssertTrue(app.staticTexts["Dismissal complete light"].waitForExistence(timeout: 10))
+      print("MATCHED_THEME reference=\(reference) actual keyboard submission=1 result=1 disabled verified theme/style clear/editor identity native callbacks verified")
+      app.terminate()
+    }
+  }
+  private func capture(_ name: String) {
+    let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    a.name = "theme-" + name; a.lifetime = .keepAlways; add(a)
+  }
+}

@@ -1,0 +1,128 @@
+Fresh hidden-cleanup validation excerpts — 2026-10-29
+Full logs are local /tmp artifacts, not included in Git.
+
+/tmp/hidden-cleanup-widgets.log
+00:00 +26: All tests passed!
+
+/tmp/hidden-cleanup-capability.log
+00:00 +18: All tests passed!
+
+/tmp/hidden-cleanup-repeat-phases.log
+00:00 +8: All tests passed!
+
+/tmp/hidden-cleanup-android-unit.log
+BUILD SUCCESSFUL in 13s
+
+/tmp/hidden-cleanup-android-final-guards.log
+BUILD SUCCESSFUL in 19s
+
+/tmp/hidden-cleanup-ios26-final-guards.log
+Test Case '-[NativelyIosTests.NativelyIosTests testHiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening]' passed (0.636 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.636 (0.637) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.636 (0.637) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.636 (0.644) seconds
+** TEST SUCCEEDED **
+
+/tmp/hidden-cleanup-ios27-final-guards.log
+Test Case '-[NativelyIosTests.NativelyIosTests testHiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening]' passed (0.792 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.792 (0.794) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.792 (0.797) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.792 (0.800) seconds
+** TEST SUCCEEDED **
+
+/tmp/hidden-cleanup-ios26-extended.log
+Test Case '-[ControlTests.ControlTests testSearchResultsDisposalLifecycle]' passed (41.976 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 41.976 (41.978) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 41.976 (41.978) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 41.976 (41.979) seconds
+** TEST SUCCEEDED **
+
+/tmp/hidden-cleanup-ios27-extended.log
+Test Case '-[ControlTests.ControlTests testSearchResultsDisposalLifecycle]' passed (46.341 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.341 (46.352) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.341 (46.359) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.341 (46.368) seconds
+** TEST SUCCEEDED **
+
+/tmp/hidden-cleanup-android-extended-final.log
+Starting 1 tests on Pixel_9_Pro_Fold(AVD) - 17
+Finished 1 tests on Pixel_9_Pro_Fold(AVD) - 17
+BUILD SUCCESSFUL in 25s
+
+/tmp/hidden-cleanup-ios26-owner.log
+Test Case '-[ControlTests.ControlTests testSearchDartPageAndSheetLifecycle]' passed (123.882 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 123.882 (123.884) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 123.882 (123.884) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 123.882 (123.885) seconds
+** TEST SUCCEEDED **
+
+/tmp/hidden-cleanup-ios27-owner.log
+Test Case '-[ControlTests.ControlTests testSearchDartPageAndSheetLifecycle]' passed (122.277 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 122.277 (122.308) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 122.277 (122.316) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 122.277 (122.319) seconds
+** TEST SUCCEEDED **
+
+/tmp/hidden-cleanup-android-owner-main-thread.log
+Starting 1 tests on Pixel_9_Pro_Fold(AVD) - 17
+Finished 1 tests on Pixel_9_Pro_Fold(AVD) - 17
+BUILD SUCCESSFUL in 58s
+
+Final reference ownership, classification and existing lease checks
+
+/tmp/hidden-cleanup-ios26-retention-before.log
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyAppBarSearchTests.swift:18: error: -[NativelyIosTests.NativelyAppBarSearchTests testReleaseProofDoesNotOwnDetachedDescendants] : XCTAssertNil failed: "<UIView: 0x103b969c0; frame = (0 0; 0 0); layer = <CALayer: 0x104c92250>>" - Only the registry/publication hold may retain retired descendants
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testReleaseProofDoesNotOwnDetachedDescendants]' failed (0.528 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.528 (0.529) seconds
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:244: error: -[NativelyIosTests.NativelyIosTests testHiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening] : XCTAssertTrue failed - Consumed release proof must not retain retired descendants
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:244: error: -[NativelyIosTests.NativelyIosTests testHiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening] : XCTAssertTrue failed - Consumed release proof must not retain retired descendants
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:244: error: -[NativelyIosTests.NativelyIosTests testHiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening] : XCTAssertTrue failed - Consumed release proof must not retain retired descendants
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:244: error: -[NativelyIosTests.NativelyIosTests testHiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening] : XCTAssertTrue failed - Consumed release proof must not retain retired descendants
+Test Case '-[NativelyIosTests.NativelyIosTests testHiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening]' failed (0.360 seconds).
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.360 (0.360) seconds
+	 Executed 2 tests, with 6 failures (0 unexpected) in 0.888 (0.890) seconds
+	 Executed 2 tests, with 6 failures (0 unexpected) in 0.888 (0.891) seconds
+
+/tmp/hidden-cleanup-ios26-retention-after.log
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyAppBarSearchTests.swift:18: error: -[NativelyIosTests.NativelyAppBarSearchTests testReleaseProofDoesNotOwnDetachedDescendants] : XCTAssertNil failed: "<UIView: 0x10272e4c0; frame = (0 0; 0 0); layer = <CALayer: 0x102c92250>>" - Only the registry/publication hold may retain retired descendants
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testReleaseProofDoesNotOwnDetachedDescendants]' failed (0.242 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.242 (0.244) seconds
+Test Case '-[NativelyIosTests.NativelyIosTests testHiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening]' passed (0.248 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.248 (0.249) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 0.490 (0.493) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 0.490 (0.494) seconds
+** TEST FAILED **
+
+/tmp/hidden-cleanup-ios26-retention-after-final.log
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testReleaseProofDoesNotOwnDetachedDescendants]' passed (0.333 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.333 (0.334) seconds
+Test Case '-[NativelyIosTests.NativelyIosTests testHiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening]' passed (0.792 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.792 (0.793) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.125 (1.128) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.125 (1.129) seconds
+** TEST SUCCEEDED **
+
+/tmp/hidden-cleanup-ios27-retention-after-final.log
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testReleaseProofDoesNotOwnDetachedDescendants]' passed (0.297 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.297 (0.298) seconds
+Test Case '-[NativelyIosTests.NativelyIosTests testHiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening]' passed (1.164 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.164 (1.165) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.461 (1.466) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.461 (1.471) seconds
+** TEST SUCCEEDED **
+
+/tmp/hidden-cleanup-android-retention-before.log
+BUILD FAILED in 10s
+
+/tmp/hidden-cleanup-android-retention-after.log
+BUILD SUCCESSFUL in 18s
+
+/tmp/hidden-cleanup-tool-classification-fixed.log
+00:00 +26: test/tool/ios_acceptance_selection_test.dart: fixture selection a driver must belong to an application test
+00:00 +27: test/tool/ios_acceptance_selection_test.dart: fixture selection selections and deferrals partition the whole inventory
+00:00 +28: All tests passed!
+
+/tmp/hidden-cleanup-lease-owner.log
+00:00 +0: loading test/text_button_projection_test.dart
+00:00 +0: native retirement lease freezes configured content during context changes
+00:00 +1: All tests passed!

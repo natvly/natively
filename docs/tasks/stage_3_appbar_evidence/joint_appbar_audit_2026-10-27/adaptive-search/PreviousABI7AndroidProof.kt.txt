@@ -1,0 +1,20 @@
+package com.natively.prior
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import org.junit.Test
+import org.junit.Assert.*
+class PreviousValidatorProofTest {
+ @Test fun abi8ExitBatchRejectsBeforeAnyCommandIsAvailableForApplication() {
+   val create = byteArrayOf(1) + ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN).putLong(91).array() + byteArrayOf(6,0) + "UIView".toByteArray()
+   val open = ByteBuffer.allocate(65).order(ByteOrder.LITTLE_ENDIAN)
+     .put(13).put(1).putInt(59).putLong(1).putLong(2).putLong(1).putLong(0).putLong(0).putLong(3).put(0).putShort(1).putLong(7).array()
+   val packet = ByteBuffer.allocate(16+create.size+open.size).order(ByteOrder.LITTLE_ENDIAN)
+     .putInt(0x5654414e).putInt(8).putInt(2).putInt(create.size+open.size).put(create).put(open)
+   packet.flip()
+   val applied = mutableListOf<NativelyCommand>()
+   try { applied.addAll(NativelyWireDecoder().decode(packet)); fail("Older decoder accepted ABI 8") }
+   catch (e: NativelyWireException) { assertEquals(NativelyWireError.UNSUPPORTED_VERSION, e.error) }
+   assertTrue(applied.isEmpty())
+   println("PRIOR_ANDROID_ABI7 rejects ABI8 CREATE+OPEN before command application; effects=0")
+ }
+}

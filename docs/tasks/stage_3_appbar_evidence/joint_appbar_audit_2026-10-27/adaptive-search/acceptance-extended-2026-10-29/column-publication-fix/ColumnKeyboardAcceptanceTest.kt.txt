@@ -1,0 +1,179 @@
+package com.natively.android
+
+import android.content.Intent
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import com.google.android.material.search.SearchView
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import androidx.test.platform.app.InstrumentationRegistry
+import com.natively.acceptance.searchacceptance.MainActivity
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.After
+import java.io.File
+import android.graphics.Bitmap
+
+/** Drives the existing Dart application; never replaces its native hierarchy. */
+class SearchFullDartKeyboardAcceptanceTest {
+    @After fun retainFinalFrame() {
+        val i = InstrumentationRegistry.getInstrumentation()
+        val image = i.uiAutomation.takeScreenshot()
+        val output = File(i.targetContext.getExternalFilesDir(null), "full-dart-final.png")
+        output.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        println("FULL_DART_CAPTURE ${output.absolutePath}")
+    }
+
+    @Test fun realKeyboardSubmissionAsyncResultsDisposalAndRetention() {
+        val i = InstrumentationRegistry.getInstrumentation()
+        val activity = i.startActivitySync(Intent(i.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        i.uiAutomation.serviceInfo = i.uiAutomation.serviceInfo.apply {
+            flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        }
+        fun nodes(n: AccessibilityNodeInfo?): List<AccessibilityNodeInfo> =
+            if (n == null) emptyList() else listOf(n) + (0 until n.childCount).flatMap { nodes(n.getChild(it)) }
+        fun all(): List<AccessibilityNodeInfo> = i.uiAutomation.windows.flatMap { nodes(it.root) }
+        fun waitNode(label: String, predicate: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo {
+            val until = SystemClock.uptimeMillis() + 15000
+            while (SystemClock.uptimeMillis() < until) {
+                all().firstOrNull(predicate)?.let { return it }
+                SystemClock.sleep(50)
+            }
+            throw AssertionError("Missing $label; nodes=${all().map { it.text ?: it.contentDescription }}")
+        }
+        fun text(value: String) = waitNode(value) { it.text?.toString() == value || it.contentDescription?.toString() == value }
+        fun tap(n: AccessibilityNodeInfo) {
+            val r = Rect(); n.getBoundsInScreen(r)
+            assertTrue("Visible nonempty target $n", !r.isEmpty && n.isVisibleToUser)
+            val down = SystemClock.uptimeMillis()
+            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                val e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, r.exactCenterX(), r.exactCenterY(), 0)
+                e.source = InputDevice.SOURCE_TOUCHSCREEN
+                assertTrue(i.uiAutomation.injectInputEvent(e, true)); e.recycle()
+                if (action == MotionEvent.ACTION_DOWN) SystemClock.sleep(60)
+            }
+        }
+        fun imePresent() = i.uiAutomation.windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        fun backKeyboard() {
+            if (imePresent()) {
+                i.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+                val until = SystemClock.uptimeMillis() + 5000
+                while (imePresent() && SystemClock.uptimeMillis() < until) SystemClock.sleep(50)
+                assertFalse("Keyboard dismissed independently", imePresent())
+            }
+        }
+        fun open() {
+            tap(waitNode("closed search entry") { (it.text?.toString() == "Search documents" || it.text?.toString() == "report") && it.className?.toString()?.contains("EditText") != true })
+            text("Annual report result")
+        }
+        fun searchViews(v: View): List<SearchView> =
+            (if (v is SearchView) listOf(v) else emptyList()) +
+                (if (v is ViewGroup) (0 until v.childCount).flatMap { searchViews(v.getChildAt(it)) } else emptyList())
+        fun waitShown() {
+            val until = SystemClock.uptimeMillis() + 15000
+            var ready = false
+            while (!ready && SystemClock.uptimeMillis() < until) {
+                i.runOnMainSync { ready = searchViews(activity.window.decorView).singleOrNull()?.let {
+                    it.currentTransitionState == SearchView.TransitionState.SHOWN && it.editText.hasFocus()
+                } == true }
+                if (!ready) SystemClock.sleep(50)
+            }
+            assertTrue("Native search completed opening with focused editor", ready)
+            val keyboardUntil = SystemClock.uptimeMillis() + 5000
+            while (!imePresent() && SystemClock.uptimeMillis() < keyboardUntil) SystemClock.sleep(50)
+            assertTrue("Actual software keyboard appeared after opening", imePresent())
+        }
+        fun close() {
+            backKeyboard()
+            i.runOnMainSync { println("CLOSE_BEFORE ime=${imePresent()} views=${searchViews(activity.window.decorView).map { it.currentTransitionState }}") }
+            if (InstrumentationRegistry.getArguments().getString("closeArrow") == "true") {
+                val candidates = all().filter { it.contentDescription?.toString() == "Back" }
+                for (candidate in candidates) {
+                    val bounds = Rect(); candidate.getBoundsInScreen(bounds)
+                    println("ARROW_CANDIDATE package=${candidate.packageName} class=${candidate.className} id=${candidate.viewIdResourceName} window=${candidate.windowId} bounds=$bounds")
+                }
+                tap(waitNode("application SearchView Back arrow") {
+                    it.packageName?.toString() == i.targetContext.packageName &&
+                        it.contentDescription?.toString() == "Back" &&
+                        it.className?.toString()?.contains("ImageButton") == true
+                })
+            } else {
+                i.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            }
+            val until = SystemClock.uptimeMillis() + 15000
+            var hidden = false
+            while (!hidden && SystemClock.uptimeMillis() < until) {
+                i.runOnMainSync { hidden = searchViews(activity.window.decorView).singleOrNull()?.let {
+                    it.currentTransitionState == SearchView.TransitionState.HIDDEN
+                } == true }
+                if (!hidden) SystemClock.sleep(50)
+            }
+            i.runOnMainSync { println("CLOSE_AFTER ime=${imePresent()} views=${searchViews(activity.window.decorView).map { it.currentTransitionState }}") }
+            assertTrue("Native search completed dismissal before page input", hidden)
+            i.uiAutomation.waitForIdle(300, 5000)
+        }
+        text("Retention off")
+        open()
+        waitShown()
+        i.uiAutomation.waitForIdle(300, 5000)
+        var expected = ""
+        fun typeQuery(query: String) {
+            i.sendKeyDownUpSync(KeyEvent.KEYCODE_MOVE_END)
+            repeat(expected.length) { i.sendKeyDownUpSync(KeyEvent.KEYCODE_DEL) }
+            expected = ""
+            waitNode("cleared query") { it.className?.toString()?.contains("EditText") == true && (it.text.isNullOrEmpty() || it.text?.toString() == "Search documents") }
+            for (letter in query) {
+                val key = waitNode("actual IME $letter") { n ->
+                    imePresent() && (n.text?.toString() == letter.toString() || n.contentDescription?.toString() == letter.toString())
+                }
+                tap(key)
+                expected += letter
+                waitNode("delivered query $expected") { it.className?.toString()?.contains("EditText") == true && it.text?.toString() == expected }
+                println("COLUMN_INPUT key=$letter delivered=$expected time=${SystemClock.uptimeMillis()}")
+            }
+            text("Query $query")
+        }
+        typeQuery("report")
+        typeQuery("team")
+        typeQuery("report")
+        text("Query report")
+        val submit = waitNode("keyboard Search") {
+            (it.text?.toString()?.equals("Search", true) == true || it.contentDescription?.toString()?.equals("Search", true) == true)
+        }
+        tap(submit)
+        text("Submission 1: report")
+        backKeyboard()
+        assertFalse("Disabled results stay disabled", text("Unavailable report result").isEnabled)
+        tap(text("Annual report result"))
+        text("New report result")
+        val image = i.uiAutomation.takeScreenshot()
+        File(i.targetContext.getExternalFilesDir(null), "column-published.png").outputStream().use {
+            image.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        assertTrue("Obsolete result removed", all().none { it.text?.toString() == "Annual report result" })
+        close()
+        tap(text("Retention off"))
+        text("Retention on")
+        // The preceding completed close disposed the default lifetime. Enabling
+        // retention while hidden cannot revive it; reopen must show fresh State.
+        open(); waitShown(); backKeyboard()
+        tap(text("Annual report result")); text("New report result")
+        close()
+        text("Retention on")
+        tap(text("report"))
+        waitShown()
+        text("New report result")
+        backKeyboard()
+        assertTrue("Retained State is reused", all().none { it.text?.toString() == "Annual report result" })
+        tap(text("Retained report result"))
+        close()
+        text("Retention on")
+        println("FULL_DART_SEARCH PASS sdk=${android.os.Build.VERSION.SDK_INT} actualKeyboardSubmit=1 asyncRemoval=true defaultFresh=true hiddenRetention=true")
+    }
+}

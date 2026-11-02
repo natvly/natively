@@ -1,0 +1,42 @@
+Excerpt from local full log /tmp/search-timing-before27.log
+Not a full build log.
+
+Test Suite 'Selected tests' started at 2026-10-29 08:13:36.366.
+Test Suite 'NativelyIosTests.xctest' started at 2026-10-29 08:13:36.367.
+Test Suite 'NavigationPageTests' started at 2026-10-29 08:13:36.367.
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion]' started.
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1655: error: -[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion] : XCTAssertTrue failed
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1709: error: -[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion] : XCTAssertTrue failed
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1714: error: -[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion] : XCTAssertFalse failed
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1716: error: -[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion] : XCTAssertEqual failed: ("0") is not equal to ("1")
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1717: error: -[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion] : XCTAssertEqual failed: ("0") is not equal to ("1")
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1718: error: -[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion] : XCTAssertTrue failed
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1721: error: -[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion] : XCTAssertTrue failed
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1734: error: -[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion] : XCTAssertEqual failed: ("invalidNavigation") is not equal to ("ok")
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1737: error: -[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion] : XCTAssertEqual failed: ("[20, 10, 30]") is not equal to ("[10]")
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1738: error: -[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion] : XCTAssertNil failed: "<UIView: 0x10a489880; frame = (0 0; 440 956); autoresize = W+H; backgroundColor = <UIDynamicSystemColor: 0x106b549c0; name = systemBackgroundColor>; layer = <CALayer: 0x10a4c8750>>"
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1739: error: -[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion] : XCTAssertNil failed: "<UIView: 0x10a48a4c0; frame = (0 0; 440 956); autoresize = W+H; backgroundColor = <UIDynamicSystemColor: 0x106b549c0; name = systemBackgroundColor>; layer = <CALayer: 0x10a4c92f0>>"
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1740: error: -[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion] : XCTAssertEqual failed: ("invalidNavigation") is not equal to ("ok")
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1741: error: -[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion] : XCTAssertEqual failed: ("0") is not equal to ("1")
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion]' failed (15.011 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion]' started.
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1655: error: -[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion] : XCTAssertTrue failed
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1709: error: -[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion] : XCTAssertTrue failed
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1714: error: -[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion] : XCTAssertFalse failed
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1716: error: -[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion] : XCTAssertEqual failed: ("0") is not equal to ("1")
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1717: error: -[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion] : XCTAssertEqual failed: ("0") is not equal to ("1")
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1718: error: -[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion] : XCTAssertTrue failed
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1721: error: -[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion] : XCTAssertTrue failed
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1734: error: -[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion] : XCTAssertEqual failed: ("invalidNavigation") is not equal to ("ok")
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1737: error: -[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion] : XCTAssertEqual failed: ("[10, 20, 30]") is not equal to ("[10]")
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1738: error: -[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion] : XCTAssertNil failed: "<UIView: 0x10a48abc0; frame = (0 0; 440 956); autoresize = W+H; backgroundColor = <UIDynamicSystemColor: 0x106b549c0; name = systemBackgroundColor>; layer = <CALayer: 0x10a7d11a0>>"
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1739: error: -[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion] : XCTAssertNil failed: "<UIView: 0x10a489880; frame = (0 0; 440 956); autoresize = W+H; backgroundColor = <UIDynamicSystemColor: 0x106b549c0; name = systemBackgroundColor>; layer = <CALayer: 0x10a7d3750>>"
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1740: error: -[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion] : XCTAssertEqual failed: ("invalidNavigation") is not equal to ("ok")
+<repository>/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:1741: error: -[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion] : XCTAssertEqual failed: ("0") is not equal to ("1")
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion]' failed (13.106 seconds).
+Test Suite 'NavigationPageTests' failed at 2026-10-29 08:14:04.485.
+	 Executed 2 tests, with 26 failures (0 unexpected) in 28.117 (28.119) seconds
+Test Suite 'NativelyIosTests.xctest' failed at 2026-10-29 08:14:04.486.
+	 Executed 2 tests, with 26 failures (0 unexpected) in 28.117 (28.119) seconds
+Test Suite 'Selected tests' failed at 2026-10-29 08:14:04.486.
+	 Executed 2 tests, with 26 failures (0 unexpected) in 28.117 (28.120) seconds

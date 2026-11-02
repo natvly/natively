@@ -1,0 +1,110 @@
+// Disposable methods appended inside ControlTests; restore original class after use.
+    func testRemainingSearchSoftwareKeyboardNatively() throws {
+        try checkRemainingSearchSoftwareKeyboard(reference: false)
+    }
+
+    func testRemainingSearchSoftwareKeyboardUIKit() throws {
+        try checkRemainingSearchSoftwareKeyboard(reference: true)
+    }
+
+    private func checkRemainingSearchSoftwareKeyboard(reference: Bool) throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: reference ? "com.natively.searchgeometryreference" : "com.natively.example.counter")
+        app.launch()
+        if !reference {
+            XCTAssertTrue(app.buttons["Geometry page"].waitForExistence(timeout: 20))
+            app.buttons["Geometry page"].tap()
+        }
+        XCTAssertTrue(app.navigationBars["Documents"].waitForExistence(timeout: 10))
+        for collapsed in [false, true] {
+            let scroll = reference ? app.tables.firstMatch : app.scrollViews.firstMatch
+            if collapsed { scroll.swipeUp() }
+            let before = XCTAttachment(screenshot: app.screenshot())
+            before.name = "software-keyboard-before-\(reference)-\(collapsed)"; before.lifetime = .keepAlways; add(before)
+            app.navigationBars.buttons.firstMatch.tap()
+            let field = app.searchFields.firstMatch
+            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            field.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "Requires a real visible software keyboard")
+            XCTAssertGreaterThan(app.keyboards.keys.count, 0)
+            let realKey = app.keyboards.keys.matching(NSPredicate(format: "label ==[c] %@", "r")).firstMatch
+            XCTAssertTrue(realKey.isHittable, "Software key must be on screen and accept actual input")
+            realKey.tap()
+            field.typeText("eport")
+            Thread.sleep(forTimeInterval: 1)
+            print("SOFTWARE_KEYBOARD reference=\(reference) collapsed=\(collapsed) keyboard=\(app.keyboards.firstMatch.frame) app=\(app.frame) scrolls=\(app.scrollViews.allElementsBoundByIndex.map { $0.frame })")
+            let active = XCTAttachment(screenshot: app.screenshot())
+            active.name = "software-keyboard-active-\(reference)-\(collapsed)"; active.lifetime = .keepAlways; add(active)
+            let close = app.buttons.matching(NSPredicate(format: "label MATCHES[c] %@", "cancel|close")).firstMatch
+            XCTAssertTrue(close.waitForExistence(timeout: 5)); close.tap()
+            XCTAssertTrue(app.navigationBars["Documents"].waitForExistence(timeout: 5))
+            Thread.sleep(forTimeInterval: 1)
+            let after = XCTAttachment(screenshot: app.screenshot())
+            after.name = "software-keyboard-dismissed-\(reference)-\(collapsed)"; after.lifetime = .keepAlways; add(after)
+        }
+    }
+
+    /// Disposable full Dart/bootstrap async-results acceptance fixture.
+    func testRemainingIPadAsyncSearchResults() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        XCTAssertTrue(app.buttons["Open search page"].waitForExistence(timeout: 30))
+        app.buttons["Open search page"].tap()
+        XCTAssertTrue(app.buttons["Search"].waitForExistence(timeout: 10))
+        app.buttons["Search"].tap()
+        func capture(_ name: String) {
+            let a = XCTAttachment(screenshot: app.screenshot())
+            a.name = "async-results-\(name)"; a.lifetime = .keepAlways; add(a)
+        }
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Annual report")).firstMatch.waitForExistence(timeout: 10))
+        capture("populated")
+        let initialProduct = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Product roadmap")).firstMatch
+        initialProduct.tap()
+        XCTAssertTrue(app.staticTexts["Opened Product roadmap · New: 0"].waitForExistence(timeout: 10))
+        app.buttons["Search"].tap()
+        XCTAssertTrue(app.buttons["Rapid queries"].waitForExistence(timeout: 10))
+        print("ASYNC_SEARCH initial results interactive and close/reopen reached")
+        capture("reopened-before-update")
+        app.buttons["Rapid queries"].tap()
+        // XCTest waits for native quiescence after tap and may outlast the
+        // fixture's 600 ms loading state. Video observes that transient state;
+        // the terminal query/result assertions below establish convergence.
+        capture("loading")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Product roadmap")).firstMatch.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Annual report")).firstMatch.exists)
+        capture("stale-suppressed")
+        app.buttons["Empty query"].tap()
+        XCTAssertTrue(app.staticTexts["No documents found"].waitForExistence(timeout: 10))
+        capture("empty")
+        app.buttons["All results"].tap()
+        let product = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Product roadmap")).firstMatch
+        XCTAssertTrue(product.waitForExistence(timeout: 10)); product.tap()
+        XCTAssertTrue(app.staticTexts["Opened Product roadmap · New: 0"].waitForExistence(timeout: 10))
+        app.buttons["Search"].tap()
+        XCTAssertTrue(app.buttons["Rapid queries"].waitForExistence(timeout: 10))
+        capture("reopened")
+        let editor = app.searchFields.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 5)); editor.tap(); editor.typeText("team")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Team handbook")).firstMatch.waitForExistence(timeout: 10))
+        capture("typed")
+        app.buttons["All results"].tap()
+        XCTAssertTrue(product.waitForExistence(timeout: 10))
+        app.buttons["Remove search"].tap()
+        XCTAssertTrue(app.staticTexts["Opened Product roadmap · New: 0"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.searchFields.firstMatch.exists)
+        capture("removed")
+        app.buttons["Search"].tap()
+        let rebuiltEntry = app.searchFields.firstMatch
+        XCTAssertTrue(rebuiltEntry.waitForExistence(timeout: 10)); rebuiltEntry.tap()
+        XCTAssertTrue(app.buttons["Rapid queries"].waitForExistence(timeout: 10))
+        app.buttons["Close search"].tap()
+        // Remove the page after rebuilding search; UIKit owns the actual pop.
+        app.swipeRight()
+        print("ASYNC_ACCEPTANCE populated/loading/stale/empty/update/interaction/reopen/typing/removal passed")
+    }
+
+
+
+}

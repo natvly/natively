@@ -1,0 +1,27 @@
+import XCTest
+final class ControlTests: XCTestCase {
+    func testSearchGeometry() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.natively.uikitcontrol")
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Documents"].waitForExistence(timeout: 10))
+        for collapsed in [false, true] {
+            if collapsed { app.tables.firstMatch.swipeUp() }
+            for nativeEntry in [false, true] {
+                if nativeEntry {
+                    // UIKit owns whether the entry is exposed after a collapse.
+                    if !app.searchFields.firstMatch.isHittable { app.tables.firstMatch.swipeDown() }
+                    app.searchFields.firstMatch.tap()
+                } else { app.navigationBars.buttons.firstMatch.tap() }
+                print("GEOMETRY_PHASE active collapsed=\(collapsed) native=\(nativeEntry)")
+                XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+                Thread.sleep(forTimeInterval: 1)
+                let a = XCTAttachment(screenshot: app.screenshot()); a.name = "active-\(collapsed)-\(nativeEntry)"; a.lifetime = .keepAlways; add(a)
+                let close = app.buttons.matching(NSPredicate(format: "label MATCHES[c] %@", "cancel|close")).firstMatch
+                XCTAssertTrue(close.waitForExistence(timeout: 5)); close.tap()
+                XCTAssertTrue(app.navigationBars["Documents"].waitForExistence(timeout: 5))
+                Thread.sleep(forTimeInterval: 1)
+            }
+        }
+    }
+}

@@ -1,0 +1,62 @@
+{
+  "source_head": "773cd7c91fa65eb6a8d41a43684c5dec1389f297",
+  "source_state": "Existing uncommitted adaptive-search checkout plus the nine-line classification correction; not an isolated commit tree.",
+  "fixture": "../ColumnSearchAcceptance.dart.txt (copied byte-for-byte into the separate generated app)",
+  "protected_files": {
+    "examples/counter/lib/icon_button.dart": "a9ef451393ea3db98f92ef1e8507e77cdb2518c15da965e99a661c071824aa1b",
+    "examples/counter/ios/Runner.xcodeproj/project.pbxproj": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7"
+  },
+  "local_raw_artifacts_not_in_git": [
+    "/tmp/column-before.log",
+    "/tmp/column-regression-before.log",
+    "/tmp/column-bootstrap-after.log",
+    "/tmp/column-widgets-after.log",
+    "/tmp/column-android-logcat.txt",
+    "/tmp/column-android-build.log",
+    "/tmp/column-ios-build.log",
+    "/tmp/column-android-keyboard-setup-failure.log",
+    "/tmp/column-android-query-observation-failure.log",
+    "/tmp/column-ios264-input.log",
+    "/tmp/column-ios27-input.log",
+    "/tmp/column-control-build/Logs/Test/Test-Control-2026.10.29_17-55-18-+0100.xcresult",
+    "/tmp/column-control-build/Logs/Test/Test-Control-2026.10.29_17-56-23-+0100.xcresult"
+  ],
+  "retained_files": {
+    "ColumnKeyboardAcceptanceTest.kt.txt": {
+      "bytes": 9851,
+      "sha256": "e9ddfcbdfdd16d8e451da5df3079f942322c844d670ff234fa28b3a62c851534"
+    },
+    "ColumnPublicationTests.swift.txt": {
+      "bytes": 2858,
+      "sha256": "dd6c120fe3c4b4042c15857902abf81e5104c8f3bcc94d3cc2054486465afcfd"
+    },
+    "README.md": {
+      "bytes": 12188,
+      "sha256": "2ea4c7ad67576343034b1f13a5f1f76e5a22ff41f4983927006a93116c24a244"
+    },
+    "android-published.png": {
+      "bytes": 49455,
+      "sha256": "48e71fd576b1f81f9ed73082ded520fb4bcdd7904827bcdb2bbcc49efe8ab2fa"
+    },
+    "ios264-before.png": {
+      "bytes": 116223,
+      "sha256": "82de3eef799695caffe960158c9f21d624af51a80d21122443ab131eefe2d877"
+    },
+    "ios264-published.png": {
+      "bytes": 116059,
+      "sha256": "554669c78c035f8d033a15c62b5a867ec00b665040f62769a66d5eb6b357f5bf"
+    },
+    "ios27-before.png": {
+      "bytes": 120635,
+      "sha256": "b47ae16fc3b088399c54f26f7b2da0c354ccc6373706497f4315a46afa802d66"
+    },
+    "ios27-published.png": {
+      "bytes": 120223,
+      "sha256": "4fa93bce8def29335a66b880c42bd29c7419dab3b0529095ccf7c7d042df3e9c"
+    },
+    "run-excerpts.txt": {
+      "bytes": 12021,
+      "sha256": "2330e3eb0d4a00d1dbf59965ba5cd191a23de0f6169aafd4172a83c703f8f811"
+    }
+  }
+}

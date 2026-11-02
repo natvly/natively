@@ -225,3 +225,27 @@ no-op on iOS. Clearing restores current native Android placement. Wrapping and
 truncation remain native-owned; no exact-line-count or forced-newline API is
 admitted. Availability-branch tests on iOS 26.4/27.0 are not execution evidence for
 iOS 16–25, which remains an explicit validation gap.
+
+### Search-entry compatibility — accepted ADR-0044 amendment, 31 October 2026
+
+`AppBarSearchEntry` is an experimental Natively extension. Adaptive preserves all
+existing behavior. Entry is construction-only for a mounted owner; equal values
+are legal in every lifecycle phase, while changing it requires explicit teardown
+and fresh State/native identity. This does not restrict retained placement,
+controller or supported-style updates. Reject before callback/child/release changes.
+
+UIKit inline appBar+field requires titleless/subtitleless composition and uses a
+separate public UISearchBar plus directly presented UISearchController. Its idle
+entry and active editor need not share placement or identity. Automatic field uses
+the pinned managed row. Icon below iOS 26 uses an ordinary native item and direct
+presentation; automatic row uses the accepted stacked/hidesSearchBar fallback.
+None installs no built-in entry and directly presents from application intent.
+Older-runtime execution is owner-deferred; API availability is not execution proof.
+No automatic runtime exception, custom rendering or hard-edge workaround is added.
+
+Nondefault entry needs independent host capability 1; a host lacking it is an
+incompatible protocol, not an older-OS limitation. Default adaptive retains older
+wire selection. Neither entry capability nor v18 upgrades nested button support.
+The accepted iOS 26.4 navigation-legibility limitation remains unfixed. Managed
+search-item ordering remains deferred. See the complete mapping in ADR-0044 and
+[focused implementation evidence](tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/implementation/README.md).

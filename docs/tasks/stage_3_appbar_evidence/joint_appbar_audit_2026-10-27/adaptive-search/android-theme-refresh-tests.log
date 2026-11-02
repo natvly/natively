@@ -1,0 +1,18 @@
+# Excerpt: final JUnit totals, mounted instrumentation outcome and final-process state observations; build chatter omitted.
+com.natively.android.AppBarSearchTest: tests=4 failures=0 errors=0 time=5.297 s
+com.natively.android.SearchThemeProbeTest: tests=1 failures=0 errors=0 time=0.206 s
+com.natively.android.SearchThemeAcceptanceTest:.
+
+Time: 12.357
+
+OK (1 test)
+10-28 07:06:02.616  4777  4777 I SEARCH_THEME_ACCEPTANCE: state=closed dark=true text= selection=[0, 0] active=false edits=1 activities=0
+10-28 07:06:03.252  4777  4777 I SEARCH_THEME_ACCEPTANCE: state=closed dark=false text= selection=[0, 0] active=false edits=1 activities=0
+10-28 07:06:04.560  4777  4777 I SEARCH_THEME_ACCEPTANCE: state=editing dark=true text=café report selection=[2, 5] active=true edits=6 activities=1
+10-28 07:06:05.165  4777  4777 I SEARCH_THEME_ACCEPTANCE: state=editing dark=false text=café report selection=[2, 5] active=true edits=6 activities=1
+10-28 07:06:06.908  4777  4777 I SEARCH_THEME_ACCEPTANCE: state=keyboard-dismissed dark=true text=café report selection=[2, 5] active=true edits=15 activities=3
+10-28 07:06:07.505  4777  4777 I SEARCH_THEME_ACCEPTANCE: state=keyboard-dismissed dark=false text=café report selection=[2, 5] active=true edits=15 activities=3
+10-28 07:06:08.127  4777  4777 I SEARCH_THEME_ACCEPTANCE: state=opening dark=true text=café report selection=[2, 5] active=true edits=24 activities=5
+10-28 07:06:08.720  4777  4777 I SEARCH_THEME_ACCEPTANCE: state=opening dark=false text=café report selection=[2, 5] active=true edits=24 activities=5
+10-28 07:06:09.978  4777  4777 I SEARCH_THEME_ACCEPTANCE: state=closing dark=true text=café report selection=[2, 5] active=false edits=33 activities=8
+10-28 07:06:10.569  4777  4777 I SEARCH_THEME_ACCEPTANCE: state=closing dark=false text=café report selection=[2, 5] active=false edits=33 activities=8

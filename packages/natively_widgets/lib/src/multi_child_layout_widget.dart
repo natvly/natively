@@ -75,6 +75,23 @@ class MultiChildLayoutElement extends LayoutElement {
       } else if (layoutNode.needsLayout) {
         markNativeGeometryChanged();
       }
+    } catch (error, stack) {
+      // An incompatible replacement retires the previous child before its
+      // replacement inflates. Never retain that defunct child for retry: the
+      // slot returns to this element's recorded configuration, which callers
+      // advance only after reconciliation succeeds. The original failure is
+      // the one reported.
+      if (!previous.isActive && identical(_children[index], previous)) {
+        try {
+          _children = List<Element>.of(_children)
+            ..[index] = inflateWidget(childConfigurations[index], index);
+          _syncLayoutNodeChildren();
+          markNativeStructureChanged();
+        } catch (_) {
+          // Restoration cannot replace the actionable cause.
+        }
+      }
+      Error.throwWithStackTrace(error, stack);
     } finally {
       _updatingChildren = false;
     }

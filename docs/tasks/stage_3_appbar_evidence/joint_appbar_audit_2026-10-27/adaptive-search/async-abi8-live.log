@@ -1,0 +1,26 @@
+Excerpt: selected test outcomes/assertions and named diagnostics; build chatter omitted.
+
+Source local log: /tmp/async-abi8-android-acceptance4.log
+OK (1 test)
+
+Source local log: /tmp/async-abi8-ios27-isolated.log
+Test Case '-[ControlTests.ControlTests testNativelyAsyncSearchResults]' started.
+ASYNC_SEARCH initial results interactive and close/reopen reached
+ASYNC_ACCEPTANCE populated/loading/stale/empty/update/interaction/reopen/typing/removal passed
+Test Case '-[ControlTests.ControlTests testNativelyAsyncSearchResults]' passed (38.602 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.602 (38.606) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.602 (38.607) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.602 (38.609) seconds
+** TEST SUCCEEDED **
+
+Source local log: /tmp/search-geometry-natively26-test.log
+Test Case '-[ControlTests.ControlTests testNativelyAsyncSearchResults]' started.
+ASYNC_SEARCH initial results interactive and close/reopen reached
+ASYNC_ACCEPTANCE populated/loading/stale/empty/update/interaction/reopen/typing/removal passed
+Test Case '-[ControlTests.ControlTests testNativelyAsyncSearchResults]' passed (38.419 seconds).
+Test Case '-[ControlTests.ControlTests testNativelySearchGeometry]' started.
+Test Case '-[ControlTests.ControlTests testNativelySearchGeometry]' passed (32.826 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 71.245 (71.247) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 71.245 (71.247) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 71.245 (71.248) seconds
+** TEST SUCCEEDED **

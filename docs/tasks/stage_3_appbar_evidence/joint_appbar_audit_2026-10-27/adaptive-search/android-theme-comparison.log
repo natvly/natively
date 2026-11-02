@@ -1,0 +1,4 @@
+Excerpt: test outcome and SEARCH_THEME output from the Robolectric XML; Gradle build result from the corresponding build log.
+SearchThemeProbeTest: tests=1 failures=0 errors=0 skipped=0 time=4.802s; Robolectric SDK 34, MDC 1.14.0.
+SEARCH_THEME lightBar=fff3edf7 darkReferenceBar=ff211f26 updatedBar=fff3edf7 lightView=fff7f2fa darkReferenceView=ff1d1b20 updatedView=fff7f2fa
+BUILD SUCCESSFUL in 6s

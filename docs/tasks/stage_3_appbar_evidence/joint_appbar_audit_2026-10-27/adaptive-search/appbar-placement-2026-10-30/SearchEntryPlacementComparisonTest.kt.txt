@@ -1,0 +1,136 @@
+package com.natively.android
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.os.SystemClock
+import android.view.ContextThemeWrapper
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.appcompat.widget.Toolbar
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.search.SearchBar
+import com.google.android.material.search.SearchView
+import com.natively.acceptance.searchacceptance.NativeSearchProbeActivity
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Independent documented SearchBar-in-Toolbar alternative; no production owner. */
+class SearchEntryPlacementComparisonTest {
+    @Test fun publicSingleRowWithAndWithoutTitle() {
+        val i = InstrumentationRegistry.getInstrumentation()
+        val activity = i.startActivitySync(Intent(i.targetContext, NativeSearchProbeActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        for (dark in listOf(false, true)) for (titled in listOf(false, true)) {
+            lateinit var root: FrameLayout
+            lateinit var toolbar: MaterialToolbar
+            lateinit var entry: SearchBar
+            lateinit var search: SearchView
+            var leading = 0
+            var action = 0
+            i.runOnMainSync {
+                val config = android.content.res.Configuration(activity.resources.configuration).apply {
+                    uiMode = (uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                        if (dark) android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_NO
+                }
+                val base = ContextThemeWrapper(activity.createConfigurationContext(config), if (dark)
+                    com.google.android.material.R.style.Theme_Material3Expressive_Dark_NoActionBar else
+                    com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar)
+                val c = ContextThemeWrapper(base, activity.resources.getIdentifier("NativelyAppBarSearchTheme", "style", activity.packageName))
+                root = FrameLayout(c).apply { setBackgroundColor(com.google.android.material.color.MaterialColors.getColor(c, com.google.android.material.R.attr.colorSurface, "probe")) }
+                toolbar = MaterialToolbar(c).apply {
+                    if (titled) { title = "Documents"; subtitle = "Personal workspace" }
+                    setNavigationIcon(android.R.drawable.ic_menu_view)
+                    navigationContentDescription = "Menu"
+                    setNavigationOnClickListener { leading++ }
+                    menu.add("New").setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS)
+                    setOnMenuItemClickListener { action++; true }
+                }
+                entry = SearchBar(c).apply { hint = "Search documents" }
+                val a = c.obtainStyledAttributes(null, intArrayOf(android.R.attr.layout_gravity,
+                    android.R.attr.layout_marginStart, android.R.attr.layout_marginEnd),
+                    com.google.android.material.R.attr.materialSearchBarStyle, 0)
+                val p = Toolbar.LayoutParams(-1, -2).apply {
+                    if (a.hasValue(0)) gravity = a.getInt(0, gravity)
+                    marginStart = a.getDimensionPixelSize(1, 0)
+                    marginEnd = a.getDimensionPixelSize(2, 0)
+                }
+                a.recycle()
+                toolbar.addView(entry, p)
+                root.addView(toolbar, FrameLayout.LayoutParams(-1, -2))
+                search = SearchView(c)
+                root.addView(search, FrameLayout.LayoutParams(-1, -1))
+                search.setupWithSearchBar(entry)
+                search.addView(TextView(c).apply { text = "Annual report result" }, ViewGroup.LayoutParams(-1, -2))
+                ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+                    val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                    // Toolbar owns its outer system-bar margin; SearchView handles its own insets.
+                    (toolbar.layoutParams as FrameLayout.LayoutParams).apply {
+                        topMargin = bars.top
+                        leftMargin = bars.left
+                        rightMargin = bars.right
+                    }.also { toolbar.layoutParams = it }
+                    insets
+                }
+                val viewport = FrameLayout(c).apply {
+                    addView(root, FrameLayout.LayoutParams((360 * c.resources.displayMetrics.density).toInt(), -1))
+                }
+                activity.setContentView(viewport)
+                ViewCompat.requestApplyInsets(root)
+            }
+            fun waitFor(check: () -> Boolean) {
+                val until = SystemClock.uptimeMillis() + 10000
+                while (SystemClock.uptimeMillis() < until) {
+                    var ok = false
+                    i.runOnMainSync { ok = check() }
+                    if (ok) return
+                    SystemClock.sleep(10)
+                }
+                throw AssertionError("Native condition not reached")
+            }
+            fun capture(phase: String) {
+                val committed = java.util.concurrent.CountDownLatch(1)
+                i.runOnMainSync {
+                    root.viewTreeObserver.registerFrameCommitCallback { committed.countDown() }
+                    root.invalidate()
+                }
+                assertTrue(committed.await(5, java.util.concurrent.TimeUnit.SECONDS))
+                i.uiAutomation.takeScreenshot().let { b ->
+                    java.io.File(i.targetContext.getExternalFilesDir(null), "entry-$dark-$titled-$phase.png")
+                        .outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    b.recycle()
+                }
+                i.runOnMainSync {
+                    fun visit(v: View) {
+                        android.util.Log.i("SearchPlacement", "dark=$dark titled=$titled phase=$phase ${v.javaClass.simpleName} text=${(v as? TextView)?.text} frame=${v.left},${v.top},${v.width},${v.height} shown=${v.isShown}")
+                        if (v is ViewGroup) for (n in 0 until v.childCount) visit(v.getChildAt(n))
+                    }
+                    visit(toolbar)
+                }
+            }
+            waitFor { entry.width > 0 && root.isAttachedToWindow }
+            capture("idle")
+            val point = IntArray(2)
+            i.runOnMainSync { entry.getLocationOnScreen(point); point[0] += entry.width/2; point[1] += entry.height/2 }
+            for (event in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                val now = SystemClock.uptimeMillis()
+                val e = MotionEvent.obtain(now, now, event, point[0].toFloat(), point[1].toFloat(), 0)
+                e.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                assertTrue(i.uiAutomation.injectInputEvent(e, true)); e.recycle()
+            }
+            waitFor { search.currentTransitionState == SearchView.TransitionState.SHOWN }
+            capture("active")
+            i.runOnMainSync { search.hide() }
+            waitFor { search.currentTransitionState == SearchView.TransitionState.HIDDEN }
+            capture("closed")
+            assertEquals(0, leading); assertEquals(0, action)
+            android.util.Log.i("SearchPlacement", "PASS dark=$dark titled=$titled actual-entry-tap contained-open-close=true")
+        }
+        i.runOnMainSync { activity.finish() }
+    }
+}

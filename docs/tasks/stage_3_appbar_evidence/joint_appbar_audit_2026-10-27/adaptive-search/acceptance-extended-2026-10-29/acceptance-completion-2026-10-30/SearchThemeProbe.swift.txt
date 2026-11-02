@@ -1,0 +1,159 @@
+
+
+// Disposable, scene-backed matched comparison. Never part of Counter production.
+final class SearchThemeProbe: UIViewController, UISearchControllerDelegate, UISearchBarDelegate {
+  private let reference = ProcessInfo.processInfo.arguments.contains("--reference")
+  private let owner = NativelyAppBarSearch()
+  private let referenceResults = SearchThemeProbeResults()
+  private lazy var search: UISearchController = reference
+    ? UISearchController(searchResultsController: referenceResults) : owner.controller
+  private let status = UILabel()
+  private let resultsStatus = UILabel()
+  private var styled = false
+  private var submissions = 0
+  private var activations = 0
+  private var lastEditor: UITextField?
+  private weak var presentationWindow: UIWindow?
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    title = "Documents"
+    view.backgroundColor = .systemBackground
+    navigationController?.navigationBar.prefersLargeTitles = true
+    navigationItem.largeTitleDisplayMode = .always
+    definesPresentationContext = true
+    if reference {
+      search.showsSearchResultsController = true
+      search.obscuresBackgroundDuringPresentation = false
+      search.searchBar.delegate = self
+      navigationItem.searchController = search
+    } else {
+      owner.attach(to: self)
+      owner.emit = { [weak self] name, _ in
+        if name == "submit" { self?.submitted() }
+      }
+    }
+    search.delegate = self
+    navigationItem.hidesSearchBarWhenScrolling = false
+    configure()
+    let pageStack = UIStackView(arrangedSubviews: [status,
+      makeButton("Open search") { [weak self] in self?.search.isActive = true }])
+    pageStack.axis = .vertical
+    pageStack.translatesAutoresizingMaskIntoConstraints = false
+    view.addSubview(pageStack)
+    NSLayoutConstraint.activate([
+      pageStack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+      pageStack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+      pageStack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor)
+    ])
+    status.numberOfLines = 0
+    status.text = "Ready light"
+    let content = SearchThemeProbeResultsContent()
+    content.backgroundColor = .systemBackground
+    let stack = UIStackView(arrangedSubviews: [resultsStatus,
+      makeButton("Annual report result") { [weak self] in
+        guard let self else { return }; activations += 1; resultsStatus.text = "Activation \(activations)"
+      },
+      makeButton("Unavailable report result", enabled: false) {},
+      makeButton("Explicit style") { [weak self] in self?.styled = true; self?.configure() },
+      makeButton("Light appearance") { [weak self] in self?.presentationWindow?.overrideUserInterfaceStyle = .light },
+      makeButton("Clear style") { [weak self] in self?.styled = false; self?.configure() },
+      makeButton("Close search") { [weak self] in self?.search.isActive = false }
+    ])
+    stack.axis = .vertical
+    stack.distribution = .fill
+    stack.translatesAutoresizingMaskIntoConstraints = false
+    content.addSubview(stack)
+    NSLayoutConstraint.activate([
+      stack.leadingAnchor.constraint(equalTo: content.safeAreaLayoutGuide.leadingAnchor),
+      stack.trailingAnchor.constraint(equalTo: content.safeAreaLayoutGuide.trailingAnchor),
+      stack.topAnchor.constraint(equalTo: content.safeAreaLayoutGuide.topAnchor)
+    ])
+    resultsStatus.numberOfLines = 0
+    resultsStatus.text = "No submission"
+    if reference { referenceResults.root = content } else { owner.attachResults(content) }
+  }
+
+  private func makeButton(_ title: String, enabled: Bool = true, action: @escaping () -> Void) -> UIButton {
+    let b = UIButton(type: .system)
+    b.setTitle(title, for: .normal)
+    b.titleLabel?.adjustsFontForContentSizeCategory = true
+    b.isEnabled = enabled
+    b.addAction(UIAction { _ in action() }, for: .touchUpInside)
+    return b
+  }
+
+  private func configure() {
+    let field = search.searchBar.searchTextField
+    if let lastEditor { print("SEARCH_THEME nativeEditorChangedAcrossPresentation=\(lastEditor !== field) reference=\(reference)") }
+    lastEditor = field
+    let text = field.text
+    if reference {
+      search.searchBar.placeholder = "Search documents"
+      let native = UISearchBar().searchTextField
+      field.textColor = styled ? UIColor(red: 175.0/255, green: 82.0/255, blue: 222.0/255, alpha: 1) : nil
+      field.font = styled ? native.font?.withSize(22) : native.font
+    } else {
+      var next = owner.properties
+      next["hintText"] = .stringValue("Search documents")
+      if styled {
+        next["queryColor"] = .colorValue(0xffaf52de)
+        next["queryFontSize"] = .doubleValue(22)
+      } else {
+        next.removeValue(forKey: "queryColor")
+        next.removeValue(forKey: "queryFontSize")
+      }
+      owner.apply(next)
+    }
+    precondition(search.searchBar.searchTextField === field, "Style application must retain current editor")
+    precondition(field.text == text, "Styling must not overwrite query")
+    print("SEARCH_THEME reference=\(reference) style=\(styled) font=\(field.font!.pointSize) query=\(field.text ?? "")")
+  }
+
+  private func submitted() {
+    submissions += 1
+    resultsStatus.text = "Submission \(submissions): \(search.searchBar.text ?? "")"
+    search.searchBar.resignFirstResponder()
+  }
+
+  func searchBarSearchButtonClicked(_ searchBar: UISearchBar) { submitted() }
+
+  func willPresentSearchController(_ controller: UISearchController) {
+    if !reference { owner.willPresentSearchController(controller) }
+    presentationWindow = view.window ?? navigationController?.view.window
+    presentationWindow?.overrideUserInterfaceStyle = .dark
+    print("SEARCH_THEME reference=\(reference) willPresent theme=dark")
+  }
+
+  func didPresentSearchController(_ controller: UISearchController) {
+    if !reference { owner.didPresentSearchController(controller) }
+    status.text = "Presentation complete dark"
+    print("SEARCH_THEME reference=\(reference) didPresent")
+  }
+
+  func willDismissSearchController(_ controller: UISearchController) {
+    if !reference { owner.willDismissSearchController(controller) }
+    presentationWindow?.overrideUserInterfaceStyle = .light
+    print("SEARCH_THEME reference=\(reference) willDismiss theme=light")
+  }
+
+  func didDismissSearchController(_ controller: UISearchController) {
+    if !reference { owner.didDismissSearchController(controller) }
+    status.text = "Dismissal complete light"
+    print("SEARCH_THEME reference=\(reference) didDismiss query=\(controller.searchBar.text ?? "")")
+  }
+}
+
+final class SearchThemeProbeResultsContent: UIView {}
+
+final class SearchThemeProbeResults: UIViewController {
+  var root: UIView? {
+    didSet { if isViewLoaded { oldValue?.removeFromSuperview(); if let root { view.addSubview(root) }; view.setNeedsLayout() } }
+  }
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = .systemBackground
+    if let root { view.addSubview(root) }
+  }
+  override func viewDidLayoutSubviews() { super.viewDidLayoutSubviews(); root?.frame = view.bounds }
+}

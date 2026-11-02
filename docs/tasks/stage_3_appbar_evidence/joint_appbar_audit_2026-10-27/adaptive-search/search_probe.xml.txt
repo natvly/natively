@@ -1,0 +1,1 @@
+<resources><style name="SearchProbeTheme" parent="NormalTheme"><item name="materialSearchViewStyle">@style/Widget.Material3Expressive.SearchView.AppBarWithSearch</item><item name="materialSearchBarStyle">@style/Widget.Material3Expressive.SearchBar.CenteredText.AppBarWithSearch</item></style></resources>

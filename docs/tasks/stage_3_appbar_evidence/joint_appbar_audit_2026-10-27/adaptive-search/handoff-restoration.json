@@ -1,0 +1,72 @@
+[
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyAppBarSearch.swift",
+    "matches_before_diagnostic_or_fixture_build": true,
+    "sha256": "95e8df06e41697a385da3ab8077a9a17057aaf76ce770b8a26bc77e2b2cfab54"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+    "matches_before_diagnostic_or_fixture_build": true,
+    "sha256": "2a31dba18a8f8d917678bcf394843e2a8d195049edc1b631f465441ecd3dc8bc"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyPageNavigation.swift",
+    "matches_before_diagnostic_or_fixture_build": true,
+    "sha256": "916aec4af9cf207e348b6e061afd96cf16a5e309ed00f578a79e352f63c6fa41"
+  },
+  {
+    "path": "examples/counter/lib/search_lifecycle_acceptance.dart",
+    "matches_before_diagnostic_or_fixture_build": true,
+    "sha256": "ee745a3c56e61c82f1c42be54515ed596b3d1742c8ea9caf24d64dea1d42b4ef"
+  },
+  {
+    "path": "tool/ios_navigation_control/ControlTests.swift",
+    "matches_before_diagnostic_or_fixture_build": true,
+    "sha256": "092dd956df700646c200288b29f17b9cd836cf218d6756872843747521850e04"
+  },
+  {
+    "path": "packages/natively_widgets/lib/src/navigation/navigator.dart",
+    "matches_before_diagnostic_or_fixture_build": true,
+    "sha256": "01e41eb9bf45d01e00fb863e04486508bc18c08ecba6a7d988ee949673b3340d"
+  },
+  {
+    "path": "packages/natively_widgets/lib/src/navigation/transaction.dart",
+    "matches_before_diagnostic_or_fixture_build": true,
+    "sha256": "3036a8e66629e2af48f8d66746fd9f99359b2806b94b327ca0d0c050dc2a059e"
+  },
+  {
+    "path": "packages/natively_engine/lib/src/engine.dart",
+    "matches_before_diagnostic_or_fixture_build": true,
+    "sha256": "733d854e9e5b9e6fd2d67175e282a07ea4c8b9e588058336197bc81eba4b49e4"
+  },
+  {
+    "path": "packages/natively_widgets/lib/src/navigation/mounted_host.dart",
+    "matches_before_diagnostic_or_fixture_build": true,
+    "sha256": "c5d314965136322a03cd5c8feacc94c6a2edaa0c151bd14696ff78f7011fbe44"
+  },
+  {
+    "path": "packages/natively_widgets/lib/src/navigation/transaction_commit.dart",
+    "matches_before_diagnostic_or_fixture_build": true,
+    "sha256": "a8ec4de568e8e7db3a9b15c82c08fece58da474bf855fca2d728f9c5e3a3a305"
+  },
+  {
+    "path": "packages/natively_widgets/lib/src/native_control.dart",
+    "matches_before_diagnostic_or_fixture_build": true,
+    "sha256": "c2c43deff3db01ee0b3274114b27f2ce972b817326cee14f124c8d049cab92d4"
+  },
+  {
+    "path": "examples/counter/ios/Flutter/Generated.xcconfig",
+    "matches_before_diagnostic_or_fixture_build": true,
+    "sha256": "e7735d3d162db3b36fbf9de2ce0738bfd35b49cb86e897220318c45cc291cffe"
+  },
+  {
+    "path": "examples/counter/ios/Flutter/flutter_export_environment.sh",
+    "matches_before_diagnostic_or_fixture_build": true,
+    "sha256": "d90c0679741ad4f11e56fa04da4e18e1cee1a53ecd2e9d00705ff6d6d5e852e0"
+  },
+  {
+    "path": "examples/counter/pubspec.lock",
+    "matches_before_diagnostic_or_fixture_build": true,
+    "sha256": "f37d3ca1a538a510aa68207626617d6279bf6e13aae02a4f16a56994a793e2b5"
+  }
+]

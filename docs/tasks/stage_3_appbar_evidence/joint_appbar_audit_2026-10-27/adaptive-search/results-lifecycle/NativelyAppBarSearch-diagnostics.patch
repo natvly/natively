@@ -1,0 +1,44 @@
+--- 
+
++++ 
+
+@@ -227,17 +227,20 @@
+
+     }
+ 
+     func willPresentSearchController(_ searchController: UISearchController) {
++        print("RESULTS_NATIVE \(#function) active=\(searchController.isActive) presenter=\(searchController.presentingViewController != nil) window=\(searchController.viewIfLoaded?.window != nil)")
+         guard owns(searchController) else { return }
+         reportResultsRequired(true)
+     }
+ 
+     func didPresentSearchController(_ searchController: UISearchController) {
++        print("RESULTS_NATIVE \(#function) active=\(searchController.isActive) presenter=\(searchController.presentingViewController != nil) window=\(searchController.viewIfLoaded?.window != nil)")
+         guard owns(searchController) else { return }
+         if searchController.isActive { reportResultsRequired(true) }
+         reportActivity()
+     }
+ 
+     func willDismissSearchController(_ searchController: UISearchController) {
++        print("RESULTS_NATIVE \(#function) active=\(searchController.isActive) presenter=\(searchController.presentingViewController != nil) window=\(searchController.viewIfLoaded?.window != nil)")
+         guard owns(searchController) else { return }
+         // An opening reversed before didPresent can finish through the public
+         // transition completion rather than the dismissal delegate. Observe
+@@ -249,6 +252,7 @@
+
+     }
+ 
+     func didDismissSearchController(_ searchController: UISearchController) {
++        print("RESULTS_NATIVE \(#function) active=\(searchController.isActive) presenter=\(searchController.presentingViewController != nil) window=\(searchController.viewIfLoaded?.window != nil)")
+         guard owns(searchController) else { return }
+         reportCompletedDismissal()
+         reportActivity()
+@@ -261,6 +265,7 @@
+
+     }
+ 
+     private func reportCompletedDismissal() {
++        print("RESULTS_NATIVE hidden-check active=\(controller.isActive) presenter=\(controller.presentingViewController != nil) window=\(controller.viewIfLoaded?.window != nil)")
+         // A results-controller disappearance is a public completed-appearance
+         // callback, including an opening reversed before didPresent. It is not
+         // sufficient when a covering surface leaves search active/presented.

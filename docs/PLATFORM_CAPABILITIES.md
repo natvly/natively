@@ -171,8 +171,11 @@ A public feature cannot be implemented until:
 - Focused visibility: Dart supplies content-space descendant geometry through
   the ABI v3 ensure-visible command; the native scroll host uses its physical
   offset, temporary keyboard-only end range, and 250 ms ease-out animation.
-- Keyboard dismissal: manual by default; UIKit interactive dismissal and
-  Android IME hide after native touch slop are admitted mappings for `onDrag`.
+- Keyboard dismissal: manual by default; `onDrag` uses UIKit immediate dismissal
+  and Android IME hide after native touch slop. The experimental Natively
+  `interactive` option uses reversible UIKit dismissal and the approved Android
+  immediate-on-drag fallback. It requires independent `scrollKeyboardDismissal: 1`
+  host support; missing or unknown versions reject before effects.
 - Unsupported: any Flutter API requiring custom caret/selection overlays,
   renderer gesture semantics, or Material decoration emulation.
 
@@ -193,3 +196,24 @@ Automatic native wrapping/truncation remains authoritative. No exact line count,
 forced newline, search lifecycle, new scheduling or native structural-layout
 ownership is admitted. Android intrinsic capability 3/v15 carries identical
 optional metric intent through the existing measurement service/cache/transport.
+
+## Adaptive AppBar search entry — ADR-0044, capability 1
+
+`appBarSearchEntry` is independent of search, results lifecycle, hidden cleanup,
+placement, configured-button and intrinsic capabilities. Nondefault icon/field/none
+requires version 1 before mounted or measurement effects. Adaptive emits no new
+property and does not require/upgrade entry support. Explicit appBar still requires
+its separate placement capability. Existing search/results/cleanup prerequisites
+remain mandatory. The numeric capability describes host protocol, not OS API
+availability. Apply ADR-0044's approved native fallback mappings independently.
+The capability is unchanged by the 2026-11-01 retirement of the iOS inline field:
+an iOS host maps field to its separate row for both placements, so version 1
+does not promise inline field placement on iOS.
+
+Mounted `searchEntry` is absent for adaptive or the string icon/field/none.
+Unknown types/values and unequal retained entry reject in complete prevalidation.
+Dev and FFI carry the same generic property semantics. The optional FFI capability
+export and development context report the same independent version. Android
+AppBar intrinsic v18 appends one entry byte to the complete v17 record; existing
+v14 nested-button capability selection is unchanged. See FFI_ABI for exact framing.
+No new event, publication opcode, ABI 8 admission, scheduling or renderer is added.

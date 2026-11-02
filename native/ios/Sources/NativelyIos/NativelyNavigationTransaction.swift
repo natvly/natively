@@ -16,6 +16,8 @@ final class NativelyNavigationTransaction {
     private var terminalBytes: Data?
     private var releasedBytes: Data?
 
+    var hasRequestedBegin: Bool { beginRequested }
+
     var terminalEvidence: Data? { terminalBytes }
     var releaseEvidence: Data? { releasedBytes }
 

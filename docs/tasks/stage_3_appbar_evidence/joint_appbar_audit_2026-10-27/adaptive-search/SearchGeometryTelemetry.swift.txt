@@ -1,0 +1,42 @@
+import UIKit
+
+// Disposable observation only. Public view geometry, sampled on display ticks.
+final class SearchGeometryTelemetry: NSObject {
+    static let shared = SearchGeometryTelemetry()
+    weak var owner: UIViewController?
+    weak var search: UISearchController?
+    var link: CADisplayLink?
+    var samples: [[String: Any]] = []
+    var tick = 0
+    var keyboard = CGRect.zero
+    func start(_ owner: UIViewController, search: UISearchController) {
+        self.owner = owner; self.search = search
+        if link != nil { return }
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardChanged(_:)), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+        let value = CADisplayLink(target: self, selector: #selector(sample))
+        value.add(to: .main, forMode: .common); link = value
+    }
+    @objc func keyboardChanged(_ note: Notification) {
+        keyboard = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect) ?? .zero
+    }
+    func rect(_ r: CGRect) -> [Double] { [r.origin.x, r.origin.y, r.width, r.height] }
+    func insets(_ r: UIEdgeInsets) -> [Double] { [r.top, r.left, r.bottom, r.right] }
+    @objc func sample() {
+        tick += 1; if tick % 3 != 0 { return }
+        guard let owner, let window = owner.view.window, let nav = owner.navigationController else { return }
+        func descend(_ v: UIView) -> [UIView] { [v] + v.subviews.flatMap(descend) }
+        let candidates = descend(owner.view).compactMap { $0 as? UIScrollView }.filter { $0.bounds.width > 100 && $0.bounds.height > 100 }
+        guard let scroll = candidates.max(by: { $0.bounds.width * $0.bounds.height < $1.bounds.width * $1.bounds.height }) else { return }
+        let bar = nav.navigationBar
+        let sample: [String: Any] = ["t": CACurrentMediaTime(), "active": search?.isActive ?? false,
+            "bar": rect(bar.convert(bar.bounds, to: window)), "barPresentation": rect(bar.layer.presentation()?.frame ?? bar.frame),
+            "owner": rect(owner.view.convert(owner.view.bounds, to: window)), "safe": insets(owner.view.safeAreaInsets),
+            "scroll": rect(scroll.convert(scroll.bounds, to: window)), "scrollPresentation": rect(scroll.layer.presentation()?.frame ?? scroll.frame),
+            "offset": [scroll.contentOffset.x, scroll.contentOffset.y], "content": [scroll.contentSize.width, scroll.contentSize.height],
+            "inset": insets(scroll.contentInset), "adjusted": insets(scroll.adjustedContentInset), "keyboard": rect(keyboard)]
+        samples.append(sample)
+        if samples.count % 10 == 0, let data = try? JSONSerialization.data(withJSONObject: samples, options: [.sortedKeys]) {
+            try? data.write(to: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("search-geometry.json"), options: .atomic)
+        }
+    }
+}

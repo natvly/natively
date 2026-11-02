@@ -1,0 +1,67 @@
+Excerpt: selected test outcomes/assertions and named diagnostics; build chatter omitted.
+
+Source local log: /tmp/retained-exit-ios26-active-after.log
+    export FLUTTER_TARGET=lib/app_bar_search_async_acceptance.dart
+    export TREAT_MISSING_BASELINES_AS_TEST_FAILURES=NO
+    export FLUTTER_TARGET\=lib/app_bar_search_async_acceptance.dart
+    export TREAT_MISSING_BASELINES_AS_TEST_FAILURES\=NO
+    export FLUTTER_TARGET\=lib/app_bar_search_async_acceptance.dart
+    export TREAT_MISSING_BASELINES_AS_TEST_FAILURES\=NO
+ 1358 |       XCTAssertEqual(styled.bounds.height, fit.height, accuracy: 1)
+ 1359 |       XCTAssertEqual(styled.titleColor(for: .normal), reference.titleColor(for: .normal))
+ 1360 |       XCTAssertEqual(styled.contentEdgeInsets, reference.contentEdgeInsets)
+ 1358 |       XCTAssertEqual(styled.bounds.height, fit.height, accuracy: 1)
+ 1359 |       XCTAssertEqual(styled.titleColor(for: .normal), reference.titleColor(for: .normal))
+ 1360 |       XCTAssertEqual(styled.contentEdgeInsets, reference.contentEdgeInsets)
+ 4595 |           XCTAssertTrue(try bOwner.control(NativelyNavigationCommand(action: 3,
+ 4782 |               XCTAssertFalse(try owner.control(begin),
+ 4859 |           XCTAssertTrue(try pendingOwner.control(NativelyNavigationCommand(action: 3,
+ 6907 |           XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 3,
+ 7168 |           XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 3,
+Test Case '-[RunnerTests.RunnerTests testPublicationDeclaredRetainedExitsRetireBeforeHandoff]' started.
+Test Case '-[RunnerTests.RunnerTests testPublicationDeclaredRetainedExitsRetireBeforeHandoff]' passed (0.010 seconds).
+Test Case '-[RunnerTests.RunnerTests testPublicationNestedScrollEntriesPublishAtomically]' started.
+Test Case '-[RunnerTests.RunnerTests testPublicationNestedScrollEntriesPublishAtomically]' passed (0.007 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.017 (0.018) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.017 (0.019) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.017 (0.019) seconds
+** TEST SUCCEEDED **
+
+Source local log: /tmp/retained-exit-ios27-active-after.log
+    export FLUTTER_TARGET=lib/app_bar_search_async_acceptance.dart
+    export TREAT_MISSING_BASELINES_AS_TEST_FAILURES=NO
+    export FLUTTER_TARGET\=lib/app_bar_search_async_acceptance.dart
+    export TREAT_MISSING_BASELINES_AS_TEST_FAILURES\=NO
+    export FLUTTER_TARGET\=lib/app_bar_search_async_acceptance.dart
+    export TREAT_MISSING_BASELINES_AS_TEST_FAILURES\=NO
+Test Case '-[RunnerTests.RunnerTests testPublicationDeclaredRetainedExitsRetireBeforeHandoff]' started.
+Test Case '-[RunnerTests.RunnerTests testPublicationDeclaredRetainedExitsRetireBeforeHandoff]' passed (0.013 seconds).
+Test Case '-[RunnerTests.RunnerTests testPublicationNestedScrollEntriesPublishAtomically]' started.
+Test Case '-[RunnerTests.RunnerTests testPublicationNestedScrollEntriesPublishAtomically]' passed (0.009 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.022 (0.025) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.022 (0.025) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.022 (0.026) seconds
+** TEST SUCCEEDED **
+
+Source local log: /tmp/retained-exit-ios27-active-before2.log
+    export TREAT_MISSING_BASELINES_AS_TEST_FAILURES=NO
+    export TREAT_MISSING_BASELINES_AS_TEST_FAILURES\=NO
+    export TREAT_MISSING_BASELINES_AS_TEST_FAILURES\=NO
+ 1358 |       XCTAssertEqual(styled.bounds.height, fit.height, accuracy: 1)
+ 1359 |       XCTAssertEqual(styled.titleColor(for: .normal), reference.titleColor(for: .normal))
+ 1360 |       XCTAssertEqual(styled.contentEdgeInsets, reference.contentEdgeInsets)
+ 1358 |       XCTAssertEqual(styled.bounds.height, fit.height, accuracy: 1)
+ 1359 |       XCTAssertEqual(styled.titleColor(for: .normal), reference.titleColor(for: .normal))
+ 1360 |       XCTAssertEqual(styled.contentEdgeInsets, reference.contentEdgeInsets)
+ 4595 |           XCTAssertTrue(try bOwner.control(NativelyNavigationCommand(action: 3,
+ 4782 |               XCTAssertFalse(try owner.control(begin),
+ 4859 |           XCTAssertTrue(try pendingOwner.control(NativelyNavigationCommand(action: 3,
+ 6907 |           XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 3,
+ 7168 |           XCTAssertTrue(try owner.control(NativelyNavigationCommand(action: 3,
+Test Case '-[RunnerTests.RunnerTests testPublicationDeclaredRetainedExitsRetireBeforeHandoff]' started.
+~/Projects/natively (antigravity)/examples/counter/ios/RunnerTests/RunnerTests.swift:3946: error: -[RunnerTests.RunnerTests testPublicationDeclaredRetainedExitsRetireBeforeHandoff] : XCTAssertNotEqual failed: ("ok") is equal to ("ok")
+~/Projects/natively (antigravity)/examples/counter/ios/RunnerTests/RunnerTests.swift:3949: error: -[RunnerTests.RunnerTests testPublicationDeclaredRetainedExitsRetireBeforeHandoff] : XCTAssertFalse failed
+Test Case '-[RunnerTests.RunnerTests testPublicationDeclaredRetainedExitsRetireBeforeHandoff]' failed (0.266 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.266 (0.268) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.266 (0.268) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.266 (0.269) seconds

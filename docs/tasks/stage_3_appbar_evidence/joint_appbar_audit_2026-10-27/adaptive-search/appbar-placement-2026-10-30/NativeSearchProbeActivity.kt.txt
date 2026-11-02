@@ -1,0 +1,3 @@
+package com.natively.acceptance.searchacceptance
+
+class NativeSearchProbeActivity : androidx.fragment.app.FragmentActivity()

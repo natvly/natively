@@ -1,0 +1,17 @@
+{
+  "sourceHead": "773cd7c91fa65eb6a8d41a43684c5dec1389f297",
+  "branch": "phase/15-android-page-transition",
+  "mode": "Simulator/emulator Debug; unsigned profile compile separately, no deployment",
+  "rawLocalOnly": [
+    "/tmp/search-keyboard26-transition.mov",
+    "/tmp/search-keyboard27-transition.mov",
+    "/tmp/search-keyboard26-real3.xcresult",
+    "/tmp/search-keyboard27-real3.xcresult"
+  ],
+  "protected": {
+    "exampleBefore": "e99630d5f68f8c94211846d8543448759420cd66def817199b81a0fc29d34200",
+    "exampleExternalOwnerEdit": "7cfbaff79bdbfc6e869757ffe8e40f855e6c66fa97366c4275af04ecbca4b20c",
+    "xcodeBefore": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7"
+  },
+  "note": "Raw local paths are not included in Git; no physical device operations or performance claims."
+}

@@ -1,0 +1,8 @@
+Test Case '-[ControlTests.ControlTests testNativeOptions]' started.
+REVIEW mode=titlefield-entry keyboard=(0.0, 1000.0, 440.0, 245.0) screen=(440.0, 956.0) field=(20.0, 879.0, 347.0, 45.0)
+REVIEW mode=titlefield-entry-dark keyboard=(0.0, 1000.0, 440.0, 245.0) screen=(440.0, 956.0) field=(20.0, 879.0, 347.0, 45.0)
+Test Case '-[ControlTests.ControlTests testNativeOptions]' passed (40.731 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 40.731 (40.740) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 40.731 (40.746) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 40.731 (40.750) seconds
+** TEST SUCCEEDED **

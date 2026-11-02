@@ -30,8 +30,17 @@ class NavigationRouteSpec<T> {
 }
 
 class NavigationFailure implements Exception {
-  const NavigationFailure(this.message);
+  const NavigationFailure(this.message, {this.outcome});
   final String message;
+
+  /// The native settlement that ended the operation, when it ended there.
+  /// [NavigationOutcome.cancelled] is an ordinary platform cancellation;
+  /// [NavigationOutcome.rolledBack] is a failure after which the previous
+  /// navigation state was restored.
+  final NavigationOutcome? outcome;
+
+  bool get isCancellation => outcome == NavigationOutcome.cancelled;
+
   @override
   String toString() => 'NavigationFailure: $message';
 }
@@ -977,6 +986,7 @@ class NavigationTransactions {
       actualPresentations: event.projection
           .map((p) => p.presentationId)
           .toList(),
+      nativeError: event.error,
     );
   }
 
@@ -985,6 +995,7 @@ class NavigationTransactions {
     NavigationOutcome outcome, {
     required int actualRevision,
     required List<int> actualPresentations,
+    int nativeError = 0,
   }) {
     final tx = _event(id);
     if (tx == null || tx._outcome != null) return;
@@ -1019,13 +1030,56 @@ class NavigationTransactions {
       }
       tx._operation?.done.complete();
     } else if (!tx.native) {
-      _fail(tx, NavigationFailure('Navigation ${outcome.name}'));
+      _fail(
+        tx,
+        NavigationFailure(
+          _settlementMessage(tx, outcome, nativeError, actualRevision),
+          outcome: outcome,
+        ),
+      );
     }
     try {
       acknowledge(tx);
     } catch (error) {
       fault('Settlement acknowledgement failed: $error');
     }
+  }
+
+  /// Structural description only: route keys and paths can carry application
+  /// data, so the message names presentation kinds and identifiers.
+  String _settlementMessage(
+    NavigationTransaction tx,
+    NavigationOutcome outcome,
+    int nativeError,
+    int restoredRevision,
+  ) {
+    final retained = tx.before.map((entry) => entry.lifetimeId).toSet();
+    final remaining = tx.desired.map((entry) => entry.lifetimeId).toSet();
+    final incoming = tx.desired.where((e) => !retained.contains(e.lifetimeId));
+    final leaving = tx.before.where((e) => !remaining.contains(e.lifetimeId));
+    final operation = tx.desired.length > tx.before.length
+        ? 'push'
+        : tx.desired.length < tx.before.length
+        ? 'pop'
+        : 'replace';
+    final involved = (incoming.isNotEmpty ? incoming : leaving)
+        .map(
+          (entry) =>
+              '${entry.spec.presentation.name} presentation ${entry.presentationId}',
+        )
+        .join(', ');
+    final subject = involved.isEmpty ? operation : '$operation of $involved';
+    final transaction = 'transaction ${tx.identity.transactionId}';
+    if (outcome == NavigationOutcome.cancelled) {
+      return 'Navigation $subject was cancelled by the platform ($transaction); '
+          'navigation state is unchanged at revision $restoredRevision.';
+    }
+    return 'Navigation $subject failed during native preparation and was rolled '
+        'back ($transaction, native error $nativeError); the previous '
+        'navigation state was restored at revision $restoredRevision. The '
+        'preceding "Natively navigation" diagnostic names the failing stage; '
+        'an error reported before it, such as a rejected page build, is the '
+        'first cause.';
   }
 
   void _fail(NavigationTransaction tx, NavigationFailure error) {

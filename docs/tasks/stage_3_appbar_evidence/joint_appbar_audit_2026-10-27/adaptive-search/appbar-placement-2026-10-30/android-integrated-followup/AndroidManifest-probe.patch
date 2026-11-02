@@ -1,0 +1,10 @@
+--- android/app/src/main/AndroidManifest.xml
++++ android/app/src/main/AndroidManifest.xml
+@@ -34,6 +34,7 @@
+             </intent-filter>
+             <!-- NATIVELY_LINKS_END -->
+         </activity>
++        <activity android:name=".NativeSearchProbeActivity" android:exported="false" android:theme="@style/NormalTheme" android:windowSoftInputMode="adjustNothing" />
+         <!-- Don't delete the meta-data below.
+              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+         <meta-data

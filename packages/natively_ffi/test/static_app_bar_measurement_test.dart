@@ -39,6 +39,315 @@ const _button = NativeConfiguredButtonRequest(
 void main() {
   const encoder = NativelyMeasurementEncoder();
   const decoder = NativelyMeasurementDecoder();
+  test('v18 independent entry byte preserves complete v17 framing', () {
+    const context = NativeConfiguredButtonContext(
+      platform: 2,
+      mappingVersion: 3,
+      staticAppBarMeasurementVersion: 3,
+      appBarSearchVersion: 1,
+      appBarSearchPlacementVersion: 1,
+      appBarSearchEntryVersion: 1,
+      metricContextSerial: 7,
+      density: 2,
+      locale: 'en',
+      resourceIdentity: 'r',
+    );
+    for (final entry in [1, 2, 3]) {
+      final expected = Uint8List.fromList([
+        ..._hex(_plain),
+        ..._hex('14000000000000000000000000000000000000000000ff00'),
+        ..._hex('0b00000001000400000046696e6400'),
+        1,
+        entry,
+      ]);
+      final data = ByteData.sublistView(expected);
+      data.setUint32(4, 18, Endian.little);
+      data.setUint32(12, expected.length - 16, Endian.little);
+      data.setUint32(16, expected.length - 16, Endian.little);
+      expect(
+        encoder.encodeAppBars([
+          NativeStaticAppBarRequest(
+            context: context,
+            width: 260,
+            presentation: 2,
+            title: 'Docs',
+            searchPresent: true,
+            searchHint: 'Find',
+            searchPlacement: 1,
+            searchEntry: entry,
+          ),
+        ]),
+        expected,
+      );
+    }
+    for (final entry in [-1, 4, 255]) {
+      expect(
+        () => encoder.encodeAppBars([
+          NativeStaticAppBarRequest(
+            context: context,
+            width: 260,
+            presentation: 2,
+            title: 'Docs',
+            searchPresent: true,
+            searchEntry: entry,
+          ),
+        ]),
+        throwsArgumentError,
+      );
+    }
+    expect(
+      () => encoder.encodeAppBars([
+        const NativeStaticAppBarRequest(
+          context: context,
+          width: 260,
+          presentation: 2,
+          title: 'Docs',
+          searchEntry: 3,
+        ),
+      ]),
+      throwsArgumentError,
+    );
+    expect(
+      () => encoder.encodeAppBars([
+        const NativeStaticAppBarRequest(
+          context: _context,
+          width: 260,
+          presentation: 2,
+          title: 'Docs',
+          searchPresent: true,
+          searchEntry: 3,
+        ),
+      ]),
+      throwsUnsupportedError,
+    );
+    final response = _hex(_response)..[4] = 18;
+    expect(
+      decoder
+          .decodeAppBars(response, [7], [260], [2], version: 18)
+          .single
+          .height,
+      154,
+    );
+  });
+
+  test(
+    'v17 placement appends one outer byte without changing nested records',
+    () {
+      const context = NativeConfiguredButtonContext(
+        platform: 2,
+        mappingVersion: 3,
+        staticAppBarMeasurementVersion: 3,
+        appBarSearchVersion: 1,
+        appBarSearchPlacementVersion: 1,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'r',
+      );
+      // Independent v12 prefix + empty subtitle extension + revision-1 search
+      // containing hint Find and no styling + the outer placement byte.
+      final expected = Uint8List.fromList([
+        ..._hex(_plain),
+        ..._hex('14000000000000000000000000000000000000000000ff00'),
+        ..._hex('0b00000001000400000046696e6400'),
+        1,
+      ]);
+      final data = ByteData.sublistView(expected);
+      data.setUint32(4, 17, Endian.little);
+      data.setUint32(12, expected.length - 16, Endian.little);
+      data.setUint32(16, expected.length - 16, Endian.little);
+      expect(
+        encoder.encodeAppBars([
+          const NativeStaticAppBarRequest(
+            context: context,
+            width: 260,
+            presentation: 2,
+            title: 'Docs',
+            searchPresent: true,
+            searchHint: 'Find',
+            searchPlacement: 1,
+          ),
+        ]),
+        expected,
+      );
+      expect(
+        () => encoder.encodeAppBars([
+          const NativeStaticAppBarRequest(
+            context: _context,
+            width: 260,
+            presentation: 2,
+            title: 'Docs',
+            searchPresent: true,
+            searchPlacement: 1,
+          ),
+        ]),
+        throwsUnsupportedError,
+      );
+      expect(
+        () => encoder.encodeAppBars([
+          const NativeStaticAppBarRequest(
+            context: context,
+            width: 260,
+            presentation: 2,
+            title: 'Docs',
+            searchPlacement: 1,
+          ),
+        ]),
+        throwsArgumentError,
+      );
+      expect(
+        () => encoder.encodeAppBars([
+          const NativeStaticAppBarRequest(
+            context: context,
+            width: 260,
+            presentation: 2,
+            title: 'Docs',
+            searchPresent: true,
+            searchPlacement: 2,
+          ),
+        ]),
+        throwsArgumentError,
+      );
+      final response = _hex(_response)..[4] = 17;
+      expect(
+        decoder
+            .decodeAppBars(response, [7], [260], [2], version: 17)
+            .single
+            .height,
+        154,
+      );
+      expect(
+        () => decoder.decodeAppBars(response, [7], [260], [2], version: 16),
+        throwsA(isA<NativelyWireFormatException>()),
+      );
+      for (final presentation in [1, 2]) {
+        expect(
+          () => encoder.encodeAppBars([
+            NativeStaticAppBarRequest(
+              context: context,
+              width: 260,
+              presentation: presentation,
+              title: '',
+              subtitlePresent: true,
+              subtitle: 'Sub',
+              searchPresent: true,
+              searchPlacement: 1,
+            ),
+          ]),
+          throwsUnsupportedError,
+        );
+      }
+      // A standard pinned row is not the excluded medium/large representation.
+      expect(
+        encoder.encodeAppBars([
+          const NativeStaticAppBarRequest(
+            context: context,
+            width: 260,
+            presentation: 3,
+            title: '',
+            subtitlePresent: true,
+            subtitle: 'Sub',
+            searchPresent: true,
+            searchPlacement: 1,
+          ),
+        ]),
+        isNotEmpty,
+      );
+    },
+  );
+
+  test('v16 search record has explicit framing and independent capability', () {
+    const context = NativeConfiguredButtonContext(
+      platform: 2,
+      mappingVersion: 3,
+      staticAppBarMeasurementVersion: 3,
+      appBarSearchVersion: 1,
+      metricContextSerial: 7,
+      density: 2,
+      locale: 'en',
+      resourceIdentity: 'r',
+    );
+    // Independent field-table bytes: empty v15 extension, then a 35-byte
+    // revision-1 search record. Mask 31 retains all five optional fields.
+    final expected = Uint8List.fromList([
+      ..._hex(_plain),
+      ..._hex('14000000000000000000000000000000000000000000ff00'),
+      ..._hex(
+        '2300000001000400000046696e641f332211ff0500000073657269660000000000003240bc0201',
+      ),
+    ]);
+    final data = ByteData.sublistView(expected);
+    data.setUint32(4, 16, Endian.little);
+    data.setUint32(12, expected.length - 16, Endian.little);
+    data.setUint32(16, expected.length - 16, Endian.little);
+    expect(
+      encoder.encodeAppBars([
+        const NativeStaticAppBarRequest(
+          context: context,
+          width: 260,
+          presentation: 2,
+          title: 'Docs',
+          searchPresent: true,
+          searchHint: 'Find',
+          searchColor: 0xff112233,
+          searchFamily: 'serif',
+          searchSize: 18,
+          searchWeight: 700,
+          searchStyle: 1,
+        ),
+      ]),
+      expected,
+    );
+    // No search request does not upgrade an otherwise v12 exchange.
+    expect(
+      encoder.encodeAppBars([
+        const NativeStaticAppBarRequest(
+          context: context,
+          width: 260,
+          presentation: 2,
+          title: 'Docs',
+        ),
+      ]),
+      _hex(_plain),
+    );
+    expect(
+      () => encoder.encodeAppBars([
+        const NativeStaticAppBarRequest(
+          context: _context,
+          width: 260,
+          presentation: 2,
+          title: 'Docs',
+          searchPresent: true,
+        ),
+      ]),
+      throwsUnsupportedError,
+    );
+    expect(
+      () => encoder.encodeAppBars([
+        const NativeStaticAppBarRequest(
+          context: context,
+          width: 260,
+          presentation: 2,
+          title: 'Docs',
+          searchHint: 'Orphan',
+        ),
+      ]),
+      throwsArgumentError,
+    );
+    final response = _hex(_response)..[4] = 16;
+    expect(
+      decoder
+          .decodeAppBars(response, [7], [260], [2], version: 16)
+          .single
+          .height,
+      154,
+    );
+    expect(
+      () => decoder.decodeAppBars(response, [7], [260], [2], version: 15),
+      throwsA(isA<NativelyWireFormatException>()),
+    );
+  });
+
   test(
     'v15 fixed extension golden needs no nested button capabilities when empty',
     () {

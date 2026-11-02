@@ -54,6 +54,51 @@ NativeConfiguredButtonRequest _request(String title) =>
 
 void main() {
   test(
+    'scroll dismissal capability does not upgrade measurement or button mapping',
+    () {
+      for (final version in [null, 0, 1, 2]) {
+        final bindings = _Bindings(3, scrollDismissalVersion: version);
+        final context = FfiMeasurementTransport(
+          bindings: bindings,
+        ).queryButtonContext();
+        expect(context.scrollKeyboardDismissalVersion, version ?? 0);
+        expect(context.mappingVersion, 1);
+        expect(context.appBarSearchVersion, 0);
+        expect(bindings.observedVersions, [3]);
+      }
+    },
+  );
+
+  test('hidden release capability is independent and missing means zero', () {
+    for (final version in [null, 0, 1, 2]) {
+      final bindings = _Bindings(3, releaseVersion: version);
+      final context = FfiMeasurementTransport(
+        bindings: bindings,
+      ).queryButtonContext();
+      expect(context.searchResultsReleasePublication, version ?? 0);
+      expect(context.appBarSearchVersion, 0);
+      expect(context.appBarSearchResultsLifecycleVersion, 0);
+      expect(context.mappingVersion, 1);
+      expect(bindings.observedVersions, [3]);
+    }
+  });
+
+  test(
+    'results lifetime capability is independent of measurement and button mapping',
+    () {
+      for (final version in [null, 0, 1, 2]) {
+        final bindings = _Bindings(3, resultsLifecycleVersion: version);
+        final transport = FfiMeasurementTransport(bindings: bindings);
+        final context = transport.queryButtonContext();
+        expect(context.appBarSearchResultsLifecycleVersion, version ?? 0);
+        expect(context.appBarSearchVersion, 0);
+        expect(context.mappingVersion, 1);
+        expect(bindings.observedVersions, [3]);
+      }
+    },
+  );
+
+  test(
     'v10 numeric version is separate and mandatory; legacy context omits it',
     () {
       const decoder = NativelyMeasurementDecoder();
@@ -609,6 +654,27 @@ void main() {
 
 class _Bindings implements NativelyFfiBindings {
   @override
+  int Function()? get appBarSearchPlacementVersion => null;
+
+  @override
+  int Function()? get appBarSearchEntryVersion => null;
+
+  @override
+  int Function()? get scrollKeyboardDismissalVersion =>
+      scrollDismissalVersion == null ? null : () => scrollDismissalVersion!;
+
+  @override
+  int Function()? get searchResultsReleasePublication =>
+      releaseVersion == null ? null : () => releaseVersion!;
+
+  @override
+  int Function()? get appBarSearchResultsLifecycleVersion =>
+      resultsLifecycleVersion == null ? null : () => resultsLifecycleVersion!;
+
+  @override
+  int Function()? get appBarSearchAbiVersion => null;
+
+  @override
   int Function()? get appBarContentAbiVersion => null;
 
   @override
@@ -620,6 +686,9 @@ class _Bindings implements NativelyFfiBindings {
     this.contentVersion,
     this.hostingVersion,
     this.typographyVersion,
+    this.resultsLifecycleVersion,
+    this.releaseVersion,
+    this.scrollDismissalVersion,
     this.platform = 1,
   });
 
@@ -635,6 +704,9 @@ class _Bindings implements NativelyFfiBindings {
   final int? contentVersion;
   final int? hostingVersion;
   final int? typographyVersion;
+  final int? resultsLifecycleVersion;
+  final int? releaseVersion;
+  final int? scrollDismissalVersion;
   final int platform;
   final observedVersions = <int>[];
   bool invalidLength = false;

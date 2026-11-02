@@ -1,0 +1,76 @@
+## android-test-build-settled.log
+BUILD SUCCESSFUL in 3s
+
+## android-settled-true-false.log
+Time: 21.478
+OK (1 test)
+
+## android-settled-false-false.log
+Time: 14.314
+OK (1 test)
+
+## android-settled-true-true.log
+Time: 11.984
+OK (1 test)
+
+## android-settled-false-true.log
+Time: 11.462
+OK (1 test)
+
+## android36-owner.log
+Time: 33.859
+OK (1 test)
+
+## android-final-true-true.log
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Timeout actual key editing
+java.lang.AssertionError: Timeout actual key editing
+Time: 26.434
+java.lang.AssertionError: Timeout actual key editing
+FAILURES!!!
+
+## android-native-dark-diagnostic.log
+Time: 14.651
+OK (1 test)
+
+## ios26-owner.log
+/tmp/natively-search-ui/ControlTests.swift:23: error: -[ControlTests.ControlTests testMatchedSearchVisuals] : XCTAssertTrue failed
+/tmp/natively-search-ui/ControlTests.swift:30: error: -[ControlTests.ControlTests testMatchedSearchVisuals] : XCTAssertTrue failed
+/tmp/natively-search-ui/ControlTests.swift:33: error: -[ControlTests.ControlTests testMatchedSearchVisuals] : XCTAssertTrue failed
+/tmp/natively-search-ui/ControlTests.swift:34: error: -[ControlTests.ControlTests testMatchedSearchVisuals] : Failed to tap "Cancel" Button: No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate '"Cancel" IN identifiers'`, given input App element pid: 16234
+Test Case '-[ControlTests.ControlTests testMatchedSearchVisuals]' failed (38.588 seconds).
+** TEST FAILED **
+
+## ios26-diagnosis.log
+SEARCH_VISUAL PASS reference=false query/result/callback/reopen/empty/cancel
+Test Case '-[ControlTests.ControlTests testMatchedSearchVisuals]' passed (15.758 seconds).
+** TEST SUCCEEDED **
+
+## ios27-owner.log
+SEARCH_VISUAL PASS reference=false query/result/callback/reopen/empty/cancel
+Test Case '-[ControlTests.ControlTests testMatchedSearchVisuals]' passed (16.721 seconds).
+** TEST SUCCEEDED **
+
+## ios26-native-dark.log
+/tmp/natively-search-ui/ControlTests.swift:22: error: -[ControlTests.ControlTests testMatchedSearchVisuals] : Failed to not hittable: Cell, {{0.0, 121.0}, {440.0, 83.0}}
+Test Case '-[ControlTests.ControlTests testMatchedSearchVisuals]' failed (16.659 seconds).
+** TEST FAILED **
+
+## ios26-native-dark-final.log
+SEARCH_VISUAL PASS reference=true query/result/callback/reopen/empty/cancel
+Test Case '-[ControlTests.ControlTests testMatchedSearchVisuals]' passed (23.009 seconds).
+** TEST SUCCEEDED **
+
+## ios27-native-dark-final.log
+SEARCH_VISUAL PASS reference=true query/result/callback/reopen/empty/cancel
+Test Case '-[ControlTests.ControlTests testMatchedSearchVisuals]' passed (22.560 seconds).
+** TEST SUCCEEDED **
+
+## ios26-owner-dark-final.log
+SEARCH_VISUAL PASS reference=false query/result/callback/reopen/empty/cancel
+Test Case '-[ControlTests.ControlTests testMatchedSearchVisuals]' passed (22.472 seconds).
+** TEST SUCCEEDED **
+
+## ios27-owner-dark-final.log
+SEARCH_VISUAL PASS reference=false query/result/callback/reopen/empty/cancel
+Test Case '-[ControlTests.ControlTests testMatchedSearchVisuals]' passed (22.835 seconds).
+** TEST SUCCEEDED **

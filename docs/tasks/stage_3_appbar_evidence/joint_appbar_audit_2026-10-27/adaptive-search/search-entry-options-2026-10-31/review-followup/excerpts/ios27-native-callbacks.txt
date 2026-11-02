@@ -1,0 +1,45 @@
+
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 0.0, 440.0, 62.0) active=false trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 0.0, 440.0, 62.0) active=false trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 0.0, 440.0, 62.0) active=false trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 0.0, 440.0, 62.0) active=false trait=UICTContentSizeCategoryM
+REVIEW shouldBegin mode=titlefield-entry active=false responder=false
+REVIEW shouldBegin mode=titlefield-entry active=true responder=false
+REVIEW didBegin mode=titlefield-entry active=true presenter=Optional(<Control.DocumentsController: 0x103e84a00>)
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 54.0, 440.0, 0.0) active=true trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 54.0, 440.0, 0.0) active=true trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 54.0, 440.0, 0.0) active=true trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 54.0, 440.0, 0.0) active=true trait=UICTContentSizeCategoryM
+REVIEW activation count=1 query=report
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 54.0, 440.0, 0.0) active=false trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 64.0)) leading=nil mode=titlefield-entry placement=2 nav=(0.0, 0.0, 440.0, 64.0) field=(0.0, 0.0, 440.0, 0.0) active=false trait=UICTContentSizeCategoryM
+REVIEW completedDismiss mode=titlefield-entry active=false presenter=nil count=1
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 64.0)) leading=nil mode=titlefield-entry placement=2 nav=(0.0, 0.0, 440.0, 64.0) field=(0.0, 0.0, 440.0, 0.0) active=false trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 64.0)) leading=nil mode=titlefield-entry placement=2 nav=(0.0, 0.0, 440.0, 64.0) field=(0.0, 0.0, 440.0, 0.0) active=false trait=UICTContentSizeCategoryM
+REVIEW shouldBegin mode=titlefield-entry active=false responder=false
+REVIEW shouldBegin mode=titlefield-entry active=true responder=false
+REVIEW didBegin mode=titlefield-entry active=true presenter=Optional(<Control.DocumentsController: 0x103e84a00>)
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 64.0)) leading=nil mode=titlefield-entry placement=2 nav=(0.0, 0.0, 440.0, 64.0) field=(0.0, 54.0, 440.0, 0.0) active=true trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 64.0)) leading=nil mode=titlefield-entry placement=2 nav=(0.0, 0.0, 440.0, 64.0) field=(0.0, 54.0, 440.0, 0.0) active=true trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry-dark placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 0.0, 440.0, 62.0) active=false trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry-dark placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 0.0, 440.0, 62.0) active=false trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry-dark placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 0.0, 440.0, 62.0) active=false trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry-dark placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 0.0, 440.0, 62.0) active=false trait=UICTContentSizeCategoryM
+REVIEW shouldBegin mode=titlefield-entry-dark active=false responder=false
+REVIEW shouldBegin mode=titlefield-entry-dark active=true responder=false
+REVIEW didBegin mode=titlefield-entry-dark active=true presenter=Optional(<Control.DocumentsController: 0x106a98500>)
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry-dark placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 54.0, 440.0, 0.0) active=true trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry-dark placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 54.0, 440.0, 0.0) active=true trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry-dark placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 54.0, 440.0, 0.0) active=true trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry-dark placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 54.0, 440.0, 0.0) active=true trait=UICTContentSizeCategoryM
+REVIEW activation count=1 query=report
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 62.0)) leading=nil mode=titlefield-entry-dark placement=2 nav=(0.0, 0.0, 440.0, 62.0) field=(0.0, 54.0, 440.0, 0.0) active=false trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 64.0)) leading=nil mode=titlefield-entry-dark placement=2 nav=(0.0, 0.0, 440.0, 64.0) field=(0.0, 0.0, 440.0, 0.0) active=false trait=UICTContentSizeCategoryM
+REVIEW completedDismiss mode=titlefield-entry-dark active=false presenter=nil count=1
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 64.0)) leading=nil mode=titlefield-entry-dark placement=2 nav=(0.0, 0.0, 440.0, 64.0) field=(0.0, 0.0, 440.0, 0.0) active=false trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 64.0)) leading=nil mode=titlefield-entry-dark placement=2 nav=(0.0, 0.0, 440.0, 64.0) field=(0.0, 0.0, 440.0, 0.0) active=false trait=UICTContentSizeCategoryM
+REVIEW shouldBegin mode=titlefield-entry-dark active=false responder=false
+REVIEW shouldBegin mode=titlefield-entry-dark active=true responder=false
+REVIEW didBegin mode=titlefield-entry-dark active=true presenter=Optional(<Control.DocumentsController: 0x106a98500>)
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 64.0)) leading=nil mode=titlefield-entry-dark placement=2 nav=(0.0, 0.0, 440.0, 64.0) field=(0.0, 54.0, 440.0, 0.0) active=true trait=UICTContentSizeCategoryM
+REVIEW title=nil titleView=Optional((0.0, 0.0, 440.0, 64.0)) leading=nil mode=titlefield-entry-dark placement=2 nav=(0.0, 0.0, 440.0, 64.0) field=(0.0, 54.0, 440.0, 0.0) active=true trait=UICTContentSizeCategoryM

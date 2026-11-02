@@ -704,9 +704,11 @@ class LazyScrollView extends NativeControl {
         'contentScrollView': const NativeValue.bool(true),
       'scrollbarVisible': NativeValue.bool(scrollbarVisible),
       'keyboardDismissBehavior': NativeValue.int(
-        keyboardDismissBehavior == ScrollViewKeyboardDismissBehavior.manual
-            ? 0
-            : 1,
+        switch (keyboardDismissBehavior) {
+          ScrollViewKeyboardDismissBehavior.manual => 0,
+          ScrollViewKeyboardDismissBehavior.onDrag => 1,
+          ScrollViewKeyboardDismissBehavior.interactive => 2,
+        },
       ),
       if (textDirection != null)
         'textDirection': NativeValue.int(

@@ -1,0 +1,12 @@
+Test Suite 'Selected tests' started at 2026-10-29 15:41:23.294.
+Test Suite 'ControlTests.xctest' started at 2026-10-29 15:41:23.297.
+Test Suite 'ControlTests' started at 2026-10-29 15:41:23.297.
+Test Case '-[ControlTests.ControlTests testSearchQueryRetentionComposition]' started.
+Test Case '-[ControlTests.ControlTests testSearchQueryRetentionComposition]' passed (124.884 seconds).
+Test Suite 'ControlTests' passed at 2026-10-29 15:43:28.199.
+	 Executed 1 test, with 0 failures (0 unexpected) in 124.884 (124.902) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-29 15:43:28.208.
+	 Executed 1 test, with 0 failures (0 unexpected) in 124.884 (124.911) seconds
+Test Suite 'Selected tests' passed at 2026-10-29 15:43:28.209.
+	 Executed 1 test, with 0 failures (0 unexpected) in 124.884 (124.915) seconds
+** TEST SUCCEEDED **

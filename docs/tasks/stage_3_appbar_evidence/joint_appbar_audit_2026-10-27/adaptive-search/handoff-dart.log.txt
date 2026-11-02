@@ -1,0 +1,12 @@
+00:00 +0: loading packages/natively_widgets/test/app_bar_search_test.dart
+00:00 +0: controller commands require attachment and activity follows completed native state
+00:00 +1: user edits update value before current callback, programmatic updates do not echo
+00:00 +2: results wait for real bounds and retain State/native identity across close/reopen
+00:00 +3: controller replacement keeps node and transfers completed activity without callback
+00:00 +4: results can mount a real scrollable subtree after its environment arrives
+00:00 +5: retained results resize without traversing native-owned search geometry
+00:00 +6: missing search capability fails explicitly before transport
+00:00 +7: submission uses only the current callback and removal does not echo
+00:00 +8: queued activity from a replaced controller is retired
+00:00 +9: malformed events cannot change editing or completed activity
+00:00 +10: All tests passed!

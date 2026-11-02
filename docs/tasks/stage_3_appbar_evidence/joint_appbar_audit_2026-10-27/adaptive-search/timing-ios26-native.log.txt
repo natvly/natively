@@ -1,0 +1,86 @@
+Excerpt from local full log /tmp/search-timing-fixed26.log
+Not a full build log.
+
+Test Suite 'Selected tests' started at 2026-10-29 08:24:04.626.
+Test Suite 'NativelyIosTests.xctest' started at 2026-10-29 08:24:04.631.
+Test Suite 'NativelyAppBarSearchTests' started at 2026-10-29 08:24:04.632.
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testEditingRangesUseUTF16AndRejectPartialOrOutOfBoundsRanges]' started.
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testEditingRangesUseUTF16AndRejectPartialOrOutOfBoundsRanges]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalCancellationDismissesOnceAndTeardownRetiresOldCompletion]' started.
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalCancellationDismissesOnceAndTeardownRetiresOldCompletion]' passed (0.435 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalRejectsRetiredOrForeignAssociation]' started.
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalRejectsRetiredOrForeignAssociation]' passed (0.008 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalSettledCompletionIsOnceAndDoesNotReplaceResultsOrEditor]' started.
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalSettledCompletionIsOnceAndDoesNotReplaceResultsOrEditor]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalUnavailableCompletionFailsInsteadOfRemainingPending]' started.
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalUnavailableCompletionFailsInsteadOfRemainingPending]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testPartialFontOverridesAndClearingPreserveTheNativeEditor]' started.
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testPartialFontOverridesAndClearingPreserveTheNativeEditor]' passed (0.016 seconds).
+Test Suite 'NativelyAppBarSearchTests' passed at 2026-10-29 08:24:05.102.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.468 (0.471) seconds
+Test Suite 'NavigationPageTests' started at 2026-10-29 08:24:05.103.
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedNoBarPushRestoresVisibleBar]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedNoBarPushRestoresVisibleBar]' passed (1.180 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresNoBar]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresNoBar]' passed (1.012 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresVisibleBar]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresVisibleBar]' passed (1.023 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareActivatesOnlyAfterWholeBatchValidation]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareActivatesOnlyAfterWholeBatchValidation]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareAdmitsCompletePageHierarchy]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareAdmitsCompletePageHierarchy]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' passed (0.415 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testIncomingChromeIsConfiguredBeforePushIncludingGenuineNoBarPages]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testIncomingChromeIsConfiguredBeforePushIncludingGenuineNoBarPages]' passed (1.492 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testInitialDidShowBeforePreparationBeginSettlesAndAdmitsNextPush]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testInitialDidShowBeforePreparationBeginSettlesAndAdmitsNextPush]' passed (1.499 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testInvalidWholeBatchDoesNotScheduleUIKitPreparation]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testInvalidWholeBatchDoesNotScheduleUIKitPreparation]' passed (0.052 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testKeyedAppBarGroupsRetainItemsAndRejectConflictingBatches]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testKeyedAppBarGroupsRetainItemsAndRejectConflictingBatches]' passed (0.104 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalAssociationLossRollsBackAndRetiredCompletionCannotStartNextTransaction]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalAssociationLossRollsBackAndRetiredCompletionCannotStartNextTransaction]' passed (1.603 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalOwnerCloseRetiresPendingCompletion]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalOwnerCloseRetiresPendingCompletion]' passed (1.046 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalRefusedCompletionRollsBackInsteadOfWaitingForever]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalRefusedCompletionRollsBackInsteadOfWaitingForever]' passed (1.016 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalTeardownTerminatesPendingHandoff]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalTeardownTerminatesPendingHandoff]' passed (1.041 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership]' passed (0.018 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testMissingContentReadinessRestoresBeforeBeginAndReleasesAfterAcknowledgement]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testMissingContentReadinessRestoresBeforeBeginAndReleasesAfterAcknowledgement]' passed (0.073 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testNavigationEventRegistrationDoesNotInstallGestureHandler]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testNavigationEventRegistrationDoesNotInstallGestureHandler]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testPresentationOwnerIsExplicitAndCannotChangeWhileRegistered]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testPresentationOwnerIsExplicitAndCannotChangeWhileRegistered]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testProductionPagePreparationCommitAndNativePop]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testProductionPagePreparationCommitAndNativePop]' passed (1.479 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion]' passed (1.528 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalDuringOwnedSearchOpeningWaitsForDismissalAndSettlesOnce]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalDuringOwnedSearchOpeningWaitsForDismissalAndSettlesOnce]' passed (1.544 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion]' passed (1.569 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' passed (1.039 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesCommittedPageBeforeProof]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesCommittedPageBeforeProof]' passed (0.018 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesOnlyMatchingContainerAndReplaysProof]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesOnlyMatchingContainerAndReplaysProof]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSessionEpochAdvancesAcrossResetAndHostReplacement]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testSessionEpochAdvancesAcrossResetAndHostReplacement]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSuffixRemovalRetainsDestinationAndSettlesOnce]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testSuffixRemovalRetainsDestinationAndSettlesOnce]' passed (1.469 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testVoiceOverEscapeUsesNativePageSettlement]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testVoiceOverEscapeUsesNativePageSettlement]' passed (0.991 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence]' passed (0.017 seconds).
+Test Suite 'NavigationPageTests' passed at 2026-10-29 08:24:26.363.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 21.251 (21.260) seconds
+Test Suite 'NativelyIosTests.xctest' passed at 2026-10-29 08:24:26.363.
+	 Executed 35 tests, with 0 failures (0 unexpected) in 21.719 (21.732) seconds
+Test Suite 'Selected tests' passed at 2026-10-29 08:24:26.364.
+	 Executed 35 tests, with 0 failures (0 unexpected) in 21.719 (21.737) seconds
+** TEST SUCCEEDED **

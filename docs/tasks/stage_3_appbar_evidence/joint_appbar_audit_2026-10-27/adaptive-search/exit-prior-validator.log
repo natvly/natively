@@ -1,0 +1,4 @@
+Excerpt: selected test outcomes/assertions and named diagnostics; build chatter omitted.
+
+Source local log: /tmp/retained-exit-prior-ios.log
+PRIOR_IOS_ABI7 rejects ABI8 CREATE+OPEN before command application; effects=0

@@ -1,0 +1,12 @@
+Test Suite 'All tests' started at 2026-10-31 09:20:55.375.
+Test Suite 'ControlTests.xctest' started at 2026-10-31 09:20:55.375.
+Test Suite 'ControlTests' started at 2026-10-31 09:20:55.375.
+Test Case '-[ControlTests.ControlTests testNativeOptions]' started.
+Test Case '-[ControlTests.ControlTests testNativeOptions]' passed (38.606 seconds).
+Test Suite 'ControlTests' passed at 2026-10-31 09:21:33.982.
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.606 (38.606) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-31 09:21:33.982.
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.606 (38.607) seconds
+Test Suite 'All tests' passed at 2026-10-31 09:21:33.982.
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.606 (38.608) seconds
+** TEST SUCCEEDED **

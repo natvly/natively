@@ -1,0 +1,4 @@
+android-results-drag-before.txt: mInputShown=true
+android-results-drag-after.txt: mInputShown=false
+android-ordinary-before.txt: mInputShown=true
+android-ordinary-after.txt: mInputShown=false

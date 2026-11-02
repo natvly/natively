@@ -1,0 +1,65 @@
+10-29 15:52:36.681  8875  8875 I flutter : QUERY_RESULTS mount=1
+10-29 15:52:36.690  8875  8875 I flutter : QUERY_RESULTS request lifetime=1 query=Report
+10-29 15:52:37.022  8875  8875 I flutter : QUERY_RESULTS loaded lifetime=1 query=Report rows=[Report document 1, Report document 2]
+10-29 15:52:37.132  8875  8875 I flutter : QUERY_RESULTS active=true
+10-29 15:52:37.335  8875  8875 I flutter : QUERY_RESULTS tap=Report document 1 count=1
+10-29 15:52:38.102  8875  8875 I flutter : QUERY_RESULTS active=false
+10-29 15:52:38.412  8875  8875 I flutter : QUERY_RESULTS request lifetime=1 query=Team
+10-29 15:52:38.742  8875  8875 I flutter : QUERY_RESULTS loaded lifetime=1 query=Team rows=[Team document 1, Team document 2]
+10-29 15:52:38.836  8875  8875 I flutter : QUERY_RESULTS active=true
+10-29 15:52:39.985  8875  8875 I flutter : QUERY_RESULTS active=false
+10-29 15:52:40.176  8875  8875 I flutter : QUERY_RESULTS request lifetime=1 query=error
+10-29 15:52:40.489  8875  8875 I flutter : QUERY_RESULTS error lifetime=1 query=error
+10-29 15:52:40.566  8875  8875 I flutter : QUERY_RESULTS active=true
+10-29 15:52:41.350  8875  8875 I flutter : QUERY_RESULTS active=false
+10-29 15:52:41.456  8875  8875 I flutter : QUERY_RESULTS request lifetime=1 query=empty
+10-29 15:52:41.770  8875  8875 I flutter : QUERY_RESULTS loaded lifetime=1 query=empty rows=[]
+10-29 15:52:41.856  8875  8875 I flutter : QUERY_RESULTS active=true
+10-29 15:52:43.183  8875  8875 I flutter : QUERY_RESULTS active=false
+10-29 15:52:43.349  8875  8875 I flutter : QUERY_RESULTS request lifetime=1 query=pending
+10-29 15:52:43.721  8875  8875 I flutter : QUERY_RESULTS active=true
+10-29 15:52:44.154  8875  8875 I flutter : QUERY_RESULTS active=false
+10-29 15:52:44.493  8875  8875 I flutter : QUERY_RESULTS loaded lifetime=1 query=pending rows=[pending document 1]
+10-29 15:52:44.737  8875  8875 I flutter : QUERY_RESULTS request lifetime=1 query=Team
+10-29 15:52:45.043  8875  8875 I flutter : QUERY_RESULTS loaded lifetime=1 query=Team rows=[Team document 1, Team document 2]
+10-29 15:52:45.100  8875  8875 I flutter : QUERY_RESULTS active=true
+10-29 15:52:45.535  8875  8875 I flutter : QUERY_RESULTS active=false
+10-29 15:52:46.095  8875  8875 I flutter : QUERY_RESULTS request lifetime=1 query=pending error
+10-29 15:52:46.481  8875  8875 I flutter : QUERY_RESULTS active=true
+10-29 15:52:46.911  8875  8875 I flutter : QUERY_RESULTS active=false
+10-29 15:52:47.100  8875  8875 I flutter : QUERY_RESULTS request lifetime=1 query=Team
+10-29 15:52:47.402  8875  8875 I flutter : QUERY_RESULTS loaded lifetime=1 query=Team rows=[Team document 1, Team document 2]
+10-29 15:52:47.464  8875  8875 I flutter : QUERY_RESULTS active=true
+10-29 15:52:47.867  8875  8875 I flutter : QUERY_RESULTS active=false
+10-29 15:52:48.153  8875  8875 I flutter : QUERY_RESULTS ignored error lifetime=1 query=pending error
+10-29 15:52:48.581  8875  8875 I flutter : QUERY_RESULTS active=true
+10-29 15:52:49.007  8875  8875 I flutter : QUERY_RESULTS active=false
+10-29 15:52:49.559  8875  8875 I flutter : QUERY_RESULTS request lifetime=1 query=Replacement
+10-29 15:52:49.867  8875  8875 I flutter : QUERY_RESULTS loaded lifetime=1 query=Replacement rows=[Replacement document 1, Replacement document 2]
+10-29 15:52:49.922  8875  8875 I flutter : QUERY_RESULTS active=true
+10-29 15:52:50.295  8875  8875 I flutter : QUERY_RESULTS active=false
+10-29 15:52:50.646  8875  8875 I flutter : QUERY_RESULTS dispose=1 total=1
+10-29 15:52:51.158  8875  8875 I flutter : QUERY_RESULTS mount=2
+10-29 15:52:51.158  8875  8875 I flutter : QUERY_RESULTS request lifetime=2 query=pending
+10-29 15:52:51.903  8875  8875 I flutter : QUERY_RESULTS active=true
+10-29 15:52:52.494  8875  8875 I flutter : QUERY_RESULTS active=false
+10-29 15:52:52.503  8875  8875 I flutter : QUERY_RESULTS dispose=2 total=2
+10-29 15:52:52.966  8875  8875 I flutter : QUERY_RESULTS ignored success lifetime=2 query=pending
+10-29 15:52:53.493  8875  8875 I flutter : QUERY_RESULTS mount=3
+10-29 15:52:53.493  8875  8875 I flutter : QUERY_RESULTS request lifetime=3 query=Replacement
+10-29 15:52:53.811  8875  8875 I flutter : QUERY_RESULTS loaded lifetime=3 query=Replacement rows=[Replacement document 1, Replacement document 2]
+10-29 15:52:53.871  8875  8875 I flutter : QUERY_RESULTS active=true
+10-29 15:52:54.423  8875  8875 I flutter : QUERY_RESULTS active=false
+10-29 15:52:54.427  8875  8875 I flutter : QUERY_RESULTS dispose=3 total=3
+10-29 15:52:54.943  8875  8875 I flutter : QUERY_RESULTS mount=4
+10-29 15:52:54.943  8875  8875 I flutter : QUERY_RESULTS request lifetime=4 query=Replacement
+10-29 15:52:55.260  8875  8875 I flutter : QUERY_RESULTS loaded lifetime=4 query=Replacement rows=[Replacement document 1, Replacement document 2]
+10-29 15:52:55.323  8875  8875 I flutter : QUERY_RESULTS active=true
+10-29 15:52:55.757  8875  8875 I flutter : QUERY_RESULTS active=false
+10-29 15:52:55.870  8875  8875 I flutter : QUERY_RESULTS dispose=4 total=4
+10-29 15:52:56.409  8875  8875 I flutter : QUERY_RESULTS mount=5
+10-29 15:52:56.409  8875  8875 I flutter : QUERY_RESULTS request lifetime=5 query=Replacement
+10-29 15:52:56.711  8875  8875 I flutter : QUERY_RESULTS loaded lifetime=5 query=Replacement rows=[Replacement document 1, Replacement document 2]
+10-29 15:52:56.782  8875  8875 I flutter : QUERY_RESULTS active=true
+10-29 15:52:56.787  8875  8875 I flutter : QUERY_RESULTS tap=Replacement document 1 count=2
+10-29 15:52:56.789  8875  8890 I System.out: QUERY_RETENTION root=6 retained-query=pass error=pass empty=pass replacement=pass default-disposal=pass

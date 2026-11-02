@@ -1,0 +1,141 @@
+import XCTest
+
+final class ControlTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+    }
+
+    func testBulkFirstDivergence() throws {
+        let app = openSearch()
+        mark("bulk query begin")
+        app.searchFields.firstMatch.typeText("report")
+        mark("bulk query returned")
+        capture("bulk-query")
+        assertQuery(app, "report")
+        assertCommittedResult(app, "Annual report", absent: "Product roadmap")
+        submit(app, count: 1)
+        activate(app, "Annual report")
+    }
+
+    func testKeyboardSequence() throws {
+        let app = openSearch()
+        for query in ["report", "team", "zzzz", "team"] {
+            replaceByKeyboard(app, query)
+            assertQuery(app, query)
+            if query == "zzzz" {
+                wait(app.staticTexts["No documents found"], "empty result")
+                expect("no stale Annual result") { !app.buttons["Annual report"].exists }
+                expect("no stale Team result") { !app.buttons["Team handbook"].exists }
+            } else {
+                let title = query == "report" ? "Annual report" : "Team handbook"
+                let absent = query == "report" ? "Team handbook" : "Annual report"
+                assertCommittedResult(app, title, absent: absent)
+            }
+            capture("committed-" + query)
+        }
+        submit(app, count: 1)
+        activate(app, "Team handbook")
+        app.searchFields.firstMatch.tap()
+        wait(app.keyboards.firstMatch, "reopened keyboard")
+        replaceByKeyboard(app, "report")
+        assertCommittedResult(app, "Annual report", absent: "Team handbook")
+        let close = app.buttons.matching(NSPredicate(format: "label == 'close' OR label == 'Cancel'")).firstMatch
+        wait(close, "native close")
+        mark("close frame=\(close.frame)")
+        close.tap()
+        expect("search results dismissed") { !app.staticTexts["Search results"].exists }
+        capture("reopened-and-dismissed")
+    }
+
+    private func openSearch() -> XCUIApplication {
+        let app = XCUIApplication(bundleIdentifier: "com.natively.example.counter")
+        app.launch()
+        wait(app.staticTexts["Documents"].firstMatch, "Documents fixture")
+        capture("launch")
+        let field = app.searchFields.firstMatch
+        wait(field, "native search")
+        mark("open search frame=\(field.frame)")
+        field.tap()
+        wait(app.keyboards.firstMatch, "software keyboard")
+        return app
+    }
+
+    private func replaceByKeyboard(_ app: XCUIApplication, _ query: String) {
+        let field = app.searchFields.firstMatch
+        if let value = field.value as? String, !value.isEmpty, value != "Search documents" {
+            let clear = app.buttons["Clear text"].firstMatch
+            wait(clear, "native clear")
+            mark("clear frame=\(clear.frame)")
+            clear.tap()
+        }
+        for letter in query {
+            let label = String(letter)
+            let key = app.keyboards.keys.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+            wait(key, "keyboard key " + label)
+            XCTAssertTrue(key.isHittable)
+            mark("key=\(label) frame=\(key.frame)")
+            key.tap()
+            mark("key delivered field=\(field.value ?? "nil")")
+        }
+    }
+
+    private func assertQuery(_ app: XCUIApplication, _ query: String) {
+        expect("native query " + query) {
+            (app.searchFields.firstMatch.value as? String)?.lowercased() == query
+        }
+        mark("query observed=\(app.searchFields.firstMatch.value ?? "nil")")
+    }
+
+    private func assertCommittedResult(_ app: XCUIApplication, _ title: String, absent: String) {
+        expect("committed " + title) {
+            app.buttons[title].isHittable && !app.buttons[absent].exists &&
+                !app.staticTexts["Searching documents…"].exists &&
+                !app.staticTexts["No documents found"].exists
+        }
+        mark("result observed=\(title) frame=\(app.buttons[title].frame)")
+    }
+
+    private func submit(_ app: XCUIApplication, count: Int) {
+        let query = app.searchFields.firstMatch.value as! String
+        let search = app.keyboards.buttons["Search"]
+        wait(search, "mandatory native Search key")
+        mark("submit query=\(query) frame=\(search.frame)")
+        search.tap()
+        wait(app.staticTexts["Submission \(count): \(query)"], "application submit callback")
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Submission \(count + 1):")).firstMatch.exists)
+        capture("submitted")
+    }
+
+    private func activate(_ app: XCUIApplication, _ title: String) {
+        let result = app.buttons[title]
+        XCTAssertTrue(result.isHittable)
+        mark("activate=\(title) frame=\(result.frame)")
+        result.tap()
+        wait(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Opened " + title)).firstMatch, "application result callback")
+        expect("result surface dismissed") { !app.staticTexts["Search results"].exists }
+        capture("activated")
+    }
+
+    private func wait(_ element: XCUIElement, _ description: String) {
+        XCTAssertTrue(element.waitForExistence(timeout: 10), description)
+    }
+
+    private func expect(_ description: String, condition: @escaping () -> Bool) {
+        let predicate = NSPredicate { _, _ in condition() }
+        let result = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: nil)], timeout: 10)
+        if result != .completed { capture("first-divergence-" + description) }
+        XCTAssertEqual(result, .completed, description)
+    }
+
+    private func mark(_ message: String) {
+        print("AUDIT wall=\(Date().timeIntervalSince1970) uptime=\(ProcessInfo.processInfo.systemUptime) \(message)")
+    }
+
+    private func capture(_ name: String) {
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = name
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+}

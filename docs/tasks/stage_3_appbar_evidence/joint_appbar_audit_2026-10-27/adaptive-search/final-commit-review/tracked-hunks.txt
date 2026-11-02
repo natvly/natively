@@ -1,0 +1,526 @@
+Tracked hunk inventory at 2026-10-29 review checkpoint; no staging performed.
+Owner example payload excluded; see inventory.tsv for its unchanged checkpoint hash.
+
+docs/FFI_ABI.md
+  @@ -69 +69 @@ uint32_t natively_ios_abi_version(void);
+  @@ -91 +91 @@ unstaged ordinary records for trailing lazy entry roots (accepted ADR-0026
+  @@ -1200,0 +1201,105 @@ unavailable API and displays no subtitle; no content fallback is installed.
+
+docs/RECONCILIATION.md
+  @@ -208,0 +209,13 @@ Before releasing native identity:
+
+docs/SUPPORTED_SURFACE.md
+  @@ -1454 +1454,2 @@ for exact tests and limits. Phase 15 remains open.
+  @@ -1457,0 +1459,34 @@ See [the six-area matrix](reports/joint_appbar_capability_audit_2026-10-27.md) a
+
+docs/adr/0026-coherent-native-replacement-publication.md
+  @@ -229,0 +230,111 @@ retained siblings.
+  @@ -330,0 +442,610 @@ Do not implement this decision if integration requires two authoritative Dart tr
+
+docs/adr/0027-native-staging-and-publication-abi.md
+  @@ -10,0 +11,9 @@
+
+docs/adr/README.md
+  @@ -99,0 +100,4 @@ None for Phase 14E.
+
+docs/reports/joint_appbar_capability_audit_2026-10-27.md
+  @@ -6,2 +6,2 @@ Android alignment, native automatic wrapping/truncation and the scoped v15
+  @@ -12,0 +13,9 @@ of a preferred API must not automatically become an exception.
+  @@ -44 +53 @@ of a preferred API must not automatically become an exception.
+  @@ -56 +65 @@ passing existing-behavior slice does not complete the joint task.
+  @@ -202,2 +211,3 @@ excuse to transfer ownership or add synchronization machinery.
+
+docs/tasks/stage_2_native_app_bar_api_preimplementation.md
+  @@ -3782,0 +3783,6 @@ Android Toolbar/CTL public subtitles already provide native mappings.
+  @@ -3822,0 +3829,8 @@ This is a concrete scope recommendation, not a platform-wide impossibility claim
+  @@ -3871,0 +3886,136 @@ Phase 15 remain open. Nothing staged, committed or pushed.
+
+examples/counter/android/app/src/main/res/values-night/styles.xml
+  @@ -4,0 +5 @@
+  @@ -18,0 +20 @@
+
+examples/counter/android/app/src/main/res/values/styles.xml
+  @@ -4,0 +5 @@
+  @@ -18,0 +20 @@
+  @@ -23,0 +26,4 @@
+
+examples/counter/android/app/src/test/kotlin/com/natively/android/NativelyAndroidHostTest.kt
+  @@ -29,0 +30 @@ import org.junit.Assert.assertNotNull
+  @@ -61 +62,2 @@ class NativelyAndroidHostTest {
+  @@ -65 +67 @@ class NativelyAndroidHostTest {
+  @@ -68 +70 @@ class NativelyAndroidHostTest {
+  @@ -75,0 +78,2 @@ class NativelyAndroidHostTest {
+  @@ -349,0 +354,234 @@ class NativelyAndroidHostTest {
+  @@ -1883,0 +2122,178 @@ class NativelyAndroidHostTest {
+  @@ -2687,0 +3104,5 @@ class NativelyAndroidHostTest {
+
+examples/counter/android/app/src/test/kotlin/com/natively/android/StaticAppBarMeasurementTest.kt
+  @@ -168 +168 @@ class StaticAppBarMeasurementTest {
+  @@ -173,2 +173,2 @@ class StaticAppBarMeasurementTest {
+  @@ -190,0 +191 @@ class StaticAppBarMeasurementTest {
+  @@ -195,0 +197,29 @@ class StaticAppBarMeasurementTest {
+
+examples/counter/ios/Runner.xcodeproj/project.pbxproj
+  @@ -21 +20,0 @@
+  @@ -26,0 +26,2 @@
+  @@ -74 +74,0 @@
+  @@ -79,0 +80,2 @@
+  @@ -148,0 +151 @@
+  @@ -318,0 +322 @@
+  MIXED: four search source registration additions only; exclude symbol-catalogue moves.
+
+examples/counter/ios/RunnerTests/RunnerTests.swift
+  @@ -20,0 +21,10 @@ private var sWithheldRuntimePublished: (UInt64, Data)?
+  @@ -2920,0 +2931,179 @@ final class RunnerTests: XCTestCase {
+  @@ -3859,0 +4049,273 @@ final class RunnerTests: XCTestCase {
+  @@ -9736,0 +10199,2 @@ final class RunnerTests: XCTestCase {
+  @@ -9784,0 +10249,5 @@ final class RunnerTests: XCTestCase {
+
+examples/counter/lib/icon_button.dart
+  EXCLUDE every hunk; owner work.
+
+native/android/src/main/cpp/natively_android_jni.cpp
+  @@ -210 +210 @@ uint32_t natively_android_abi_version(void) {
+  @@ -719,0 +720,5 @@ int32_t natively_android_clipboard_has_text(void) {
+
+native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt
+  @@ -604,0 +605,11 @@ class NativelyAndroidHost(
+  @@ -611 +622,11 @@ class NativelyAndroidHost(
+  @@ -624,0 +646 @@ class NativelyAndroidHost(
+  @@ -701 +723,4 @@ class NativelyAndroidHost(
+  @@ -712,0 +738,46 @@ class NativelyAndroidHost(
+  @@ -717,0 +789,7 @@ class NativelyAndroidHost(
+  @@ -729 +807,2 @@ class NativelyAndroidHost(
+  @@ -772,0 +852,53 @@ class NativelyAndroidHost(
+  @@ -775,0 +908,17 @@ class NativelyAndroidHost(
+  @@ -781 +930 @@ class NativelyAndroidHost(
+  @@ -797 +946,2 @@ class NativelyAndroidHost(
+  @@ -858 +1008,3 @@ class NativelyAndroidHost(
+  @@ -918 +1070 @@ class NativelyAndroidHost(
+  @@ -1012,4 +1164,8 @@ class NativelyAndroidHost(
+  @@ -1117 +1273,4 @@ class NativelyAndroidHost(
+  @@ -1136,0 +1296,29 @@ class NativelyAndroidHost(
+  @@ -1158,5 +1346,4 @@ class NativelyAndroidHost(
+  @@ -1169 +1356 @@ class NativelyAndroidHost(
+  @@ -1188 +1375 @@ class NativelyAndroidHost(
+  @@ -1217 +1404,2 @@ class NativelyAndroidHost(
+  @@ -1245 +1433,2 @@ class NativelyAndroidHost(
+  @@ -1249 +1438,3 @@ class NativelyAndroidHost(
+  @@ -1280 +1471,7 @@ class NativelyAndroidHost(
+  @@ -1286 +1483 @@ class NativelyAndroidHost(
+  @@ -1292 +1489 @@ class NativelyAndroidHost(
+  @@ -1306,0 +1504 @@ class NativelyAndroidHost(
+  @@ -1325,0 +1524 @@ class NativelyAndroidHost(
+  @@ -1327 +1526,2 @@ class NativelyAndroidHost(
+  @@ -2006,0 +2207,3 @@ class NativelyAndroidHost(
+  @@ -2144 +2347,2 @@ class NativelyAndroidHost(
+  @@ -2148,2 +2352,4 @@ class NativelyAndroidHost(
+  @@ -2167,0 +2374 @@ class NativelyAndroidHost(
+  @@ -2196,0 +2404 @@ class NativelyAndroidHost(
+  @@ -2212,0 +2421 @@ class NativelyAndroidHost(
+  @@ -2313,0 +2523 @@ class NativelyAndroidHost(
+  @@ -2346,0 +2557 @@ class NativelyAndroidHost(
+  @@ -2454,0 +2666,4 @@ class NativelyAndroidHost(
+  @@ -2516,0 +2732,3 @@ class NativelyAndroidHost(
+  @@ -2548 +2766,14 @@ class NativelyAndroidHost(
+  @@ -2612 +2843 @@ class NativelyAndroidHost(
+  @@ -2696,0 +2928,4 @@ class NativelyAndroidHost(
+  @@ -2739 +2974 @@ class NativelyAndroidHost(
+  @@ -2747 +2982,3 @@ class NativelyAndroidHost(
+  @@ -2770 +3007 @@ class NativelyAndroidHost(
+  @@ -2799 +3036,6 @@ class NativelyAndroidHost(
+  @@ -2819 +3061 @@ class NativelyAndroidHost(
+  @@ -2874,0 +3117 @@ class NativelyAndroidHost(
+  @@ -2982,0 +3226,16 @@ class NativelyAndroidHost(
+  @@ -3319 +3578 @@ class NativelyAndroidHost(
+  @@ -3321,0 +3581 @@ class NativelyAndroidHost(
+  @@ -3332,0 +3593 @@ class NativelyAndroidHost(
+  @@ -3346 +3607 @@ class NativelyAndroidHost(
+  @@ -5033,0 +5295 @@ class NativelyAndroidHost(
+  @@ -5329,0 +5592,8 @@ class NativelyAndroidHost(
+
+native/android/src/main/kotlin/com/natively/android/NativelyAppBar.kt
+  @@ -37,0 +38,76 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
+  @@ -77 +153 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
+  @@ -115 +191 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
+  @@ -126,0 +203,2 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
+  @@ -162,0 +241 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
+  @@ -209,0 +289 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
+
+native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt
+  @@ -936 +936,2 @@ object NativelyMeasurementHost {
+  @@ -983 +984 @@ object NativelyMeasurementHost {
+  @@ -1007 +1008 @@ object NativelyMeasurementHost {
+  @@ -1009 +1010 @@ object NativelyMeasurementHost {
+  @@ -1026,0 +1028,20 @@ object NativelyMeasurementHost {
+  @@ -1031 +1052 @@ object NativelyMeasurementHost {
+  @@ -1091,0 +1113,6 @@ object NativelyMeasurementHost {
+  @@ -1092,0 +1120,2 @@ object NativelyMeasurementHost {
+  @@ -1164 +1193 @@ object NativelyMeasurementHost {
+  @@ -1178 +1207 @@ object NativelyMeasurementHost {
+
+native/android/src/main/kotlin/com/natively/android/NativelyViewGroup.kt
+  @@ -26 +26 @@ open class NativelyViewGroup @JvmOverloads constructor(
+  @@ -44 +44 @@ open class NativelyViewGroup @JvmOverloads constructor(
+  @@ -47,2 +47,3 @@ open class NativelyViewGroup @JvmOverloads constructor(
+  @@ -61,4 +62,5 @@ open class NativelyViewGroup @JvmOverloads constructor(
+
+native/android/src/main/kotlin/com/natively/android/NativelyWireDecoder.kt
+  @@ -93 +93,2 @@ sealed class NativelyCommand {
+  @@ -154,0 +156 @@ sealed class NativelyCommand {
+  @@ -182 +184 @@ class NativelyWireDecoder {
+  @@ -324,0 +327,8 @@ class NativelyWireDecoder {
+  @@ -415 +425 @@ class NativelyWireDecoder {
+  @@ -425,0 +436,12 @@ class NativelyWireDecoder {
+  @@ -427 +449 @@ class NativelyWireDecoder {
+
+native/ios/Sources/NativelyIos/NativelyIosHost.swift
+  @@ -2877,0 +2878,11 @@ public final class NativelyIosHost: NSObject {
+  @@ -2884,0 +2896,9 @@ public final class NativelyIosHost: NSObject {
+  @@ -2951 +2971 @@ public final class NativelyIosHost: NSObject {
+  @@ -2969,0 +2990,61 @@ public final class NativelyIosHost: NSObject {
+  @@ -2981,0 +3063,6 @@ public final class NativelyIosHost: NSObject {
+  @@ -2992,0 +3080 @@ public final class NativelyIosHost: NSObject {
+  @@ -3035,5 +3123,8 @@ public final class NativelyIosHost: NSObject {
+  @@ -3040,0 +3132 @@ public final class NativelyIosHost: NSObject {
+  @@ -3045,0 +3138,62 @@ public final class NativelyIosHost: NSObject {
+  @@ -3047,0 +3202,18 @@ public final class NativelyIosHost: NSObject {
+  @@ -3052 +3224,2 @@ public final class NativelyIosHost: NSObject {
+  @@ -3082 +3255 @@ public final class NativelyIosHost: NSObject {
+  @@ -3142,0 +3316,3 @@ public final class NativelyIosHost: NSObject {
+  @@ -3154,0 +3331 @@ public final class NativelyIosHost: NSObject {
+  @@ -3216 +3393 @@ public final class NativelyIosHost: NSObject {
+  @@ -3456,0 +3634,8 @@ public final class NativelyIosHost: NSObject {
+  @@ -3533,2 +3718,3 @@ public final class NativelyIosHost: NSObject {
+  @@ -3566 +3752,7 @@ public final class NativelyIosHost: NSObject {
+  @@ -3570 +3762 @@ public final class NativelyIosHost: NSObject {
+  @@ -3576,0 +3769,5 @@ public final class NativelyIosHost: NSObject {
+  @@ -3589,0 +3787,15 @@ public final class NativelyIosHost: NSObject {
+  @@ -3609,0 +3822,2 @@ public final class NativelyIosHost: NSObject {
+  @@ -3612,4 +3826,4 @@ public final class NativelyIosHost: NSObject {
+  @@ -3640 +3854 @@ public final class NativelyIosHost: NSObject {
+  @@ -3664 +3878,2 @@ public final class NativelyIosHost: NSObject {
+  @@ -3667 +3882,3 @@ public final class NativelyIosHost: NSObject {
+  @@ -3699 +3916,2 @@ public final class NativelyIosHost: NSObject {
+  @@ -3737,2 +3955,6 @@ public final class NativelyIosHost: NSObject {
+  @@ -3743 +3965 @@ public final class NativelyIosHost: NSObject {
+  @@ -3746,0 +3969,4 @@ public final class NativelyIosHost: NSObject {
+  @@ -3760,0 +3987 @@ public final class NativelyIosHost: NSObject {
+  @@ -3775,0 +4003 @@ public final class NativelyIosHost: NSObject {
+  @@ -3777,0 +4006 @@ public final class NativelyIosHost: NSObject {
+  @@ -4106,0 +4336 @@ public final class NativelyIosHost: NSObject {
+  @@ -5582,0 +5813 @@ public final class NativelyIosHost: NSObject {
+  @@ -5589,0 +5821,6 @@ public final class NativelyIosHost: NSObject {
+  @@ -5600,4 +5837,10 @@ public final class NativelyIosHost: NSObject {
+  @@ -5609,10 +5852,4 @@ public final class NativelyIosHost: NSObject {
+  @@ -5635,2 +5872,2 @@ public final class NativelyIosHost: NSObject {
+  @@ -5639 +5876 @@ public final class NativelyIosHost: NSObject {
+  @@ -5694 +5931 @@ public final class NativelyIosHost: NSObject {
+  @@ -5772 +6009 @@ public final class NativelyIosHost: NSObject {
+  @@ -5780,0 +6018,3 @@ public final class NativelyIosHost: NSObject {
+  @@ -5907,0 +6148,6 @@ public final class NativelyIosHost: NSObject {
+  @@ -5919 +6165 @@ public final class NativelyIosHost: NSObject {
+  @@ -5933 +6179 @@ public final class NativelyIosHost: NSObject {
+  @@ -5956,0 +6203,5 @@ public final class NativelyIosHost: NSObject {
+  @@ -5996 +6247 @@ public final class NativelyIosHost: NSObject {
+  @@ -6069,0 +6321,15 @@ public final class NativelyIosHost: NSObject {
+  @@ -6072 +6338 @@ public final class NativelyIosHost: NSObject {
+  @@ -6243,0 +6510,13 @@ public final class NativelyIosHost: NSObject {
+  @@ -6325 +6604 @@ public final class NativelyIosHost: NSObject {
+  @@ -6337 +6616,5 @@ public final class NativelyIosHost: NSObject {
+  @@ -6374 +6657 @@ public final class NativelyIosHost: NSObject {
+  @@ -6419,0 +6703,3 @@ public final class NativelyIosHost: NSObject {
+  @@ -6470,0 +6757,3 @@ public final class NativelyIosHost: NSObject {
+  @@ -6675,0 +6965,16 @@ public final class NativelyIosHost: NSObject {
+  @@ -6811,0 +7117,6 @@ public final class NativelyIosHost: NSObject {
+  @@ -8831,0 +9143,4 @@ public final class NativelyIosHost: NSObject {
+  @@ -8837,0 +9153 @@ public final class NativelyIosHost: NSObject {
+
+native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift
+  @@ -1832,0 +1833,8 @@ public func natively_ios_app_bar_content_abi_version() -> UInt32 { 1 }
+
+native/ios/Sources/NativelyIos/NativelyNavigationTransaction.swift
+  @@ -18,0 +19,2 @@ final class NativelyNavigationTransaction {
+
+native/ios/Sources/NativelyIos/NativelyPageNavigation.swift
+  @@ -146,0 +147,5 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
+  @@ -487,2 +492 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
+  @@ -505,0 +510,4 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
+  @@ -508,0 +517,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
+  @@ -557,0 +576,4 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
+  @@ -771,4 +793,3 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
+  @@ -776,4 +797 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
+  @@ -802,0 +821,47 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
+
+native/ios/Sources/NativelyIos/NativelyWire.swift
+  @@ -106,0 +107 @@ public enum NativelyCommand: Equatable {
+  @@ -153,0 +155 @@ public struct NativelyPublicationOpen: Equatable {
+  @@ -155 +157,2 @@ public struct NativelyPublicationOpen: Equatable {
+  @@ -158,0 +162 @@ public struct NativelyPublicationOpen: Equatable {
+  @@ -261 +265 @@ public final class NativelyWireDecoder {
+  @@ -303 +307 @@ public final class NativelyWireDecoder {
+  @@ -312,0 +317,12 @@ public final class NativelyWireDecoder {
+  @@ -336 +352,2 @@ public final class NativelyWireDecoder {
+  @@ -580,0 +598,8 @@ public final class NativelyWireDecoder {
+
+native/ios/Tests/NativelyIosTests/NativelyIosTests.swift
+  @@ -91,0 +92,200 @@ final class NativelyIosTests: XCTestCase {
+  @@ -1301 +1501 @@ final class NativelyIosTests: XCTestCase {
+
+native/ios/Tests/NativelyIosTests/NavigationPageTests.swift
+  @@ -1529,0 +1530,215 @@ final class NavigationPageTests: XCTestCase {
+  @@ -1909 +2124 @@ final class NavigationPageTests: XCTestCase {
+
+packages/natively/lib/natively.dart
+  @@ -87,0 +88,2 @@ export 'package:natively_widgets/natively_widgets.dart'
+
+packages/natively/lib/src/ffi_measurement_service.dart
+  @@ -33,0 +34,3 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
+  @@ -197,0 +201,3 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
+  @@ -210,0 +217,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
+
+packages/natively/test/bootstrap_test.dart
+  @@ -38,0 +39,3 @@ import 'package:test/test.dart';
+  @@ -460,0 +464,6 @@ class _MockBindings implements NativelyFfiBindings {
+  @@ -487,0 +497,3 @@ class _MockBindings implements NativelyFfiBindings {
+  @@ -1013,0 +1026,46 @@ Uint8List _publicationEvent(
+  @@ -1088,0 +1147,47 @@ class _FailingState extends State<_FailingWidget> {
+  @@ -1090,0 +1196 @@ class _ButtonContextMeasurement extends IntrinsicMeasurementService {
+  @@ -1103,0 +1210,3 @@ class _ButtonContextMeasurement extends IntrinsicMeasurementService {
+  @@ -1110 +1219,3 @@ class _ButtonContextMeasurement extends IntrinsicMeasurementService {
+  @@ -1136,0 +1248,84 @@ class _ButtonContextMeasurement extends IntrinsicMeasurementService {
+  @@ -1137,0 +1333,930 @@ void main() {
+
+packages/natively/test/ffi_measurement_service_test.dart
+  @@ -34,0 +35,9 @@ class _NoopBindings implements NativelyFfiBindings {
+
+packages/natively_cli/test/create_test.dart
+  @@ -118 +118,4 @@ void main() {
+  @@ -124,0 +128,5 @@ void main() {
+  @@ -215 +223,4 @@ void main() {
+  @@ -255,0 +267 @@ void main() {
+
+packages/natively_engine/test/engine_flush_test.dart
+  @@ -462,2 +462,2 @@ void main() {
+  @@ -483 +483 @@ void main() {
+
+packages/natively_engine/test/support/fake_native_host.dart
+  @@ -234,0 +235,3 @@ class FakeNativeHost implements MutationConsumer {
+
+packages/natively_ffi/lib/src/transport/bindings.dart
+  @@ -288,0 +289,18 @@ class NativelyFfiBindings {
+  @@ -415,0 +434,3 @@ class NativelyFfiBindings {
+
+packages/natively_ffi/lib/src/transport/ffi_event_bridge.dart
+  @@ -7,0 +8 @@ import 'bindings.dart';
+  @@ -91 +92,2 @@ class FfiEventBridge {
+
+packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart
+  @@ -124,0 +125,3 @@ class FfiMeasurementTransport {
+  @@ -186 +189 @@ class FfiMeasurementTransport {
+  @@ -200,0 +204,3 @@ class FfiMeasurementTransport {
+  @@ -204 +210 @@ class FfiMeasurementTransport {
+  @@ -210 +216 @@ class FfiMeasurementTransport {
+
+packages/natively_ffi/lib/src/wire/decoder.dart
+  @@ -87 +87 @@ class BinaryMutationBatchDecoder {
+  @@ -104,0 +105,27 @@ class BinaryMutationBatchDecoder {
+  @@ -115,0 +143 @@ class BinaryMutationBatchDecoder {
+  @@ -648,0 +677,15 @@ class BinaryMutationBatchDecoder {
+
+packages/natively_ffi/lib/src/wire/encoder.dart
+  @@ -55,0 +56 @@ class BinaryMutationBatchEncoder {
+  @@ -75 +76,16 @@ class BinaryMutationBatchEncoder {
+  @@ -78 +94 @@ class BinaryMutationBatchEncoder {
+  @@ -82,0 +99,8 @@ class BinaryMutationBatchEncoder {
+  @@ -367,0 +392,7 @@ class BinaryMutationBatchEncoder {
+
+packages/natively_ffi/lib/src/wire/measurement_decoder.dart
+  @@ -22,0 +23,3 @@ class NativeConfiguredButtonContext {
+  @@ -37,0 +41,7 @@ class NativeConfiguredButtonContext {
+  @@ -131,0 +142,3 @@ class NativelyMeasurementDecoder {
+  @@ -142,0 +156,3 @@ class NativelyMeasurementDecoder {
+  @@ -259 +275 @@ class NativelyMeasurementDecoder {
+
+packages/natively_ffi/lib/src/wire/measurement_encoder.dart
+  @@ -125,0 +126,7 @@ class NativeStaticAppBarRequest {
+  @@ -149,0 +157,6 @@ class NativeStaticAppBarRequest {
+  @@ -358 +371 @@ class NativelyMeasurementEncoder {
+  @@ -410 +423 @@ class NativelyMeasurementEncoder {
+  @@ -438,0 +452,15 @@ class NativelyMeasurementEncoder {
+  @@ -474 +502 @@ class NativelyMeasurementEncoder {
+  @@ -483 +511 @@ class NativelyMeasurementEncoder {
+  @@ -532 +560 @@ class NativelyMeasurementEncoder {
+  @@ -549,0 +578,39 @@ class NativelyMeasurementEncoder {
+
+packages/natively_ffi/lib/src/wire/protocol.dart
+  @@ -52 +52,3 @@ enum NativeOpcode {
+  @@ -229 +231 @@ const int nativelyWireMagic = 0x5654414E;
+
+packages/natively_ffi/test/configured_button_measurement_wire_test.dart
+  @@ -55,0 +56,24 @@ void main() {
+  @@ -610,0 +635,11 @@ class _Bindings implements NativelyFfiBindings {
+  @@ -622,0 +658,2 @@ class _Bindings implements NativelyFfiBindings {
+  @@ -637,0 +675,2 @@ class _Bindings implements NativelyFfiBindings {
+
+packages/natively_ffi/test/publication_open_wire_test.dart
+  @@ -9 +9 @@ Uint8List _literalFixture() {
+  @@ -12 +12 @@ Uint8List _literalFixture() {
+  @@ -22,2 +22,49 @@ void main() {
+  @@ -30 +77 @@ void main() {
+  @@ -35 +82 @@ void main() {
+  @@ -45 +92 @@ void main() {
+  @@ -64,0 +112,64 @@ void main() {
+  @@ -87 +198 @@ void main() {
+  @@ -90 +201 @@ void main() {
+  @@ -93 +204 @@ void main() {
+  @@ -99 +210 @@ void main() {
+  @@ -141 +252 @@ void main() {
+  @@ -144 +255 @@ void main() {
+  @@ -147 +258 @@ void main() {
+  @@ -158 +269 @@ void main() {
+
+packages/natively_ffi/test/publication_publish_wire_test.dart
+  @@ -34 +34 @@ void main() {
+  @@ -36,2 +36,2 @@ void main() {
+  @@ -39 +39 @@ void main() {
+  @@ -87 +87 @@ void main() {
+  @@ -93 +93 @@ void main() {
+
+packages/natively_ffi/test/publication_recovery_wire_test.dart
+  @@ -51 +51 @@ void main() {
+  @@ -83,2 +83,2 @@ void main() {
+
+packages/natively_ffi/test/publication_stage_wire_test.dart
+  @@ -55,2 +55,2 @@ void main() {
+  @@ -58 +58 @@ void main() {
+  @@ -103 +103 @@ void main() {
+  @@ -106 +106 @@ void main() {
+
+packages/natively_ffi/test/static_app_bar_measurement_test.dart
+  @@ -41,0 +42,49 @@ void main() {
+
+packages/natively_ffi/test/wire_encoder_decoder_test.dart
+  @@ -554 +554 @@ void main() {
+
+packages/natively_layout/lib/src/intrinsic_measurement.dart
+  @@ -31,0 +32,3 @@ class ConfiguredButtonMeasurementContext {
+  @@ -47,0 +51,9 @@ class ConfiguredButtonMeasurementContext {
+  @@ -101,0 +114,3 @@ class ConfiguredButtonMeasurementContext {
+  @@ -118,0 +134,3 @@ class ConfiguredButtonMeasurementContext {
+  @@ -155,0 +174,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
+  @@ -184,0 +210,6 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
+  @@ -263,0 +295,15 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
+  @@ -308,0 +355,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
+  @@ -344,0 +398,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
+
+packages/natively_native_model/lib/natively_native_model.dart
+  @@ -17,0 +18 @@ export 'src/mutation.dart'
+
+packages/natively_native_model/lib/src/mutation.dart
+  @@ -25 +25 @@ final class PublicationOpenMutation extends NativeMutation {
+  @@ -29 +29,2 @@ final class PublicationOpenMutation extends NativeMutation {
+  @@ -36,0 +38,3 @@ final class PublicationOpenMutation extends NativeMutation {
+  @@ -42 +46,6 @@ final class PublicationOpenMutation extends NativeMutation {
+  @@ -45 +54,6 @@ final class PublicationOpenMutation extends NativeMutation {
+  @@ -550,0 +565,15 @@ abstract interface class MutationConsumer {
+
+packages/natively_native_model/lib/src/tree.dart
+  @@ -53 +53 @@ class NativeTreeSnapshot {
+  @@ -463 +463,3 @@ void _validateGeometryAuthority(NativeNode node, NativeTreeSnapshot snapshot) {
+  @@ -480,2 +482,5 @@ void _validateGeometryAuthority(NativeNode node, NativeTreeSnapshot snapshot) {
+  @@ -483,0 +489,8 @@ void _validateGeometryAuthority(NativeNode node, NativeTreeSnapshot snapshot) {
+
+packages/natively_widgets/lib/src/app_bar.dart
+  @@ -79,0 +80 @@ class AppBar extends NativeControl {
+  @@ -95,0 +97 @@ class AppBar extends NativeControl {
+  @@ -108,0 +111 @@ class AppBar extends NativeControl {
+  @@ -264,0 +268,3 @@ class _AppBarElement extends NativeControlElement {
+  @@ -398,0 +405,8 @@ class _AppBarElement extends NativeControlElement {
+  @@ -401,0 +416,2 @@ class _AppBarElement extends NativeControlElement {
+  @@ -513,0 +530,7 @@ class _AppBarElement extends NativeControlElement {
+  @@ -582,0 +606 @@ class _AppBarContents extends Widget {
+  @@ -588,0 +613 @@ class _AppBarContents extends Widget {
+  @@ -603,0 +629 @@ class _AppBarContentsElement extends Element {
+  @@ -621,0 +648 @@ class _AppBarContentsElement extends Element {
+  @@ -623,0 +651,5 @@ class _AppBarContentsElement extends Element {
+  @@ -645,0 +678 @@ class _AppBarContentsElement extends Element {
+
+packages/natively_widgets/lib/src/native_control.dart
+  @@ -25,0 +26,3 @@ class _PublicationAdmission {
+  @@ -30,2 +33,8 @@ class _PublicationAdmission {
+  @@ -36,2 +45,2 @@ class _PublicationAdmission {
+  @@ -40,0 +50,4 @@ class _PublicationAdmission {
+  @@ -369 +382 @@ class NativeControlRoot extends SingleChildLayoutWidget {
+  @@ -375,0 +389,34 @@ class NativeControlRoot extends SingleChildLayoutWidget {
+  @@ -556,0 +604,4 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -592,0 +644,3 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -875,0 +930,146 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -886,0 +1087,19 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -910,0 +1130,3 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -916,0 +1139 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1013,0 +1237,3 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1053,0 +1280 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1059,0 +1287 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1072,0 +1301 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1111,0 +1341,6 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1120 +1355 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1129 +1364,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1131,5 +1372,0 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1157,0 +1395,4 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1159 +1400 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1164,0 +1406,2 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1176 +1419 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1190 +1433,2 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1197 +1441 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1208,0 +1453,3 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1221,3 +1468,85 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1231,5 +1560 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1237,6 +1562,29 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1243,0 +1592,5 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1244,0 +1598,2 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1256,0 +1612 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1284 +1640,23 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1326,0 +1705,3 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1460,3 +1841,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1465 +1852,3 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1476,0 +1866,3 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -1485,0 +1878 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -2262,0 +2656 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -2312,0 +2707,11 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+  @@ -2314,0 +2720 @@ class NativeControlRootElement extends SingleChildLayoutElement {
+
+packages/natively_widgets/lib/src/navigation/presentation_root.dart
+  @@ -1,3 +1 @@
+  @@ -5,3 +3 @@ import 'package:natively_native_model/natively_native_model.dart';
+  @@ -9,97 +5,2 @@ import '../native_control.dart';
+
+packages/natively_widgets/lib/src/text_button.dart
+  @@ -8,0 +9,4 @@ import 'app_bar_envelope.dart';
+  @@ -13 +17,2 @@ import 'button_style.dart';
+  @@ -30,0 +36 @@ part 'app_bar.dart';
+
+packages/natively_widgets/lib/src/text_field.dart
+  @@ -0,0 +1 @@
+  @@ -6 +6,0 @@ import 'dart:async';
+  @@ -17,0 +18 @@ import 'focus_node.dart';
+  @@ -29,127 +29,0 @@ import 'text_style.dart';
+  @@ -1279 +1153 @@ class _TextFieldElement extends NativeControlElement
+  @@ -1344 +1218 @@ class _TextFieldElement extends NativeControlElement
+
+packages/natively_widgets/test/navigation_presentation_root_test.dart
+  @@ -128,4 +128,4 @@ void main() {
+  @@ -134 +134 @@ void main() {
+  @@ -136 +135,0 @@ void main() {
+  @@ -137,0 +137,20 @@ void main() {
+
+test/tool/ios_acceptance_selection_test.dart
+  @@ -128,0 +129,40 @@ void main() {
+
+tool/ios_navigation_control/ControlTests.swift
+  @@ -3161,0 +3162,392 @@ final class ControlTests: XCTestCase {
+
+tool/src/ios_acceptance_selection.dart
+  @@ -38,0 +39,2 @@ const iosNativeTests = <String>[
+  @@ -54,0 +57 @@ const iosNativeTests = <String>[
+

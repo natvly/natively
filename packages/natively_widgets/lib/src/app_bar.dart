@@ -77,6 +77,7 @@ class AppBar extends NativeControl {
     super.key,
     this.title,
     this.subtitle,
+    this.search,
     this.leading,
     this.automaticallyImplyLeading = true,
     this.leadingWidth,
@@ -93,6 +94,7 @@ class AppBar extends NativeControl {
   /// nor styling. Query the measurement context's supportsAppBarSubtitle when
   /// supplying alternative content; no prompt or custom titleView is installed.
   final Widget? subtitle;
+  final AppBarSearch? search;
   final Widget? leading;
   final bool automaticallyImplyLeading;
   final double? leadingWidth;
@@ -106,6 +108,7 @@ class AppBar extends NativeControl {
   Widget get child => _AppBarContents(
     title: title,
     subtitle: subtitle,
+    search: search,
     leading: leading,
     actions: actions ?? const [],
   );
@@ -237,6 +240,26 @@ class _AppBarElement extends NativeControlElement {
       },
   };
 
+  @override
+  void update(NativeControl newWidget) {
+    final previous = (widget as AppBar).search;
+    final next = (newWidget as AppBar).search;
+    if (previous != null && next != null) previous._validateRetainedEntry(next);
+    _validateSearchEntry(newWidget);
+    super.update(newWidget);
+  }
+
+  void _validateSearchEntry(AppBar bar) {
+    if (bar.search case final search?) {
+      if (search.entry != AppBarSearchEntry.adaptive &&
+          root.measurementContext?.appBarSearchEntryVersion != 1) {
+        throw UnsupportedError(
+          'AppBarSearch.entry requires entry capability 1. Update the native host.',
+        );
+      }
+    }
+  }
+
   /// UIKit's navigation controller owns every iOS AppBar's chrome.
   bool get _iosManaged => root.measurementContext?.platform == 1;
 
@@ -262,6 +285,9 @@ class _AppBarElement extends NativeControlElement {
 
   @override
   Element? scopedChildElement(Widget candidate) {
+    if (candidate is _AppBarSearchControl) {
+      return candidate.createElement();
+    }
     if (candidate is _AppBarContents) {
       return _AppBarContentsElement(candidate, this);
     }
@@ -301,6 +327,7 @@ class _AppBarElement extends NativeControlElement {
   @override
   void completeChildConfiguration() {
     final bar = widget as AppBar;
+    _validateSearchEntry(bar);
     bar._validateTitleSize();
     if (bar.leadingWidth != null) {
       throw UnsupportedError(
@@ -396,9 +423,40 @@ class _AppBarElement extends NativeControlElement {
     if (_iosManaged && groups != null) {
       _requireIOS26(root.measurementContext!, 'IOSAppBarStyle.actionGroups');
     }
+    if (bar.search != null &&
+        (root.measurementContext?.appBarSearchVersion != 1 ||
+            root.measurementContext?.appBarSearchResultsLifecycleVersion != 1 ||
+            root.measurementContext?.searchResultsReleasePublication != 1)) {
+      throw UnsupportedError(
+        'AppBar.search requires native search, results-lifecycle and release-publication capabilities 1. Update the native host.',
+      );
+    }
+    if (bar.search?.placement == AppBarSearchPlacement.appBar) {
+      if (root.measurementContext?.appBarSearchPlacementVersion != 1) {
+        throw UnsupportedError(
+          'AppBar-integrated search requires placement capability 1. Update the native host.',
+        );
+      }
+      if (!_iosManaged &&
+          bar.search?.entry != AppBarSearchEntry.icon &&
+          bar.search?.entry != AppBarSearchEntry.none &&
+          bar.titleSize != AppBarTitleSize.standard &&
+          (subtitle?.resolved?['text'] as NativeStringValue?)
+                  ?.value
+                  .isNotEmpty ==
+              true &&
+          ((projected?.resolved?['text'] as NativeStringValue?)?.value ?? '')
+              .isEmpty) {
+        throw UnsupportedError(
+          'Android integrated medium/large search with subtitle requires a title. Use automatic placement.',
+        );
+      }
+    }
     final pageBack = NavigationActivity.canImplyPageBack(this);
     final previousTitleSize = _configuration?['appBarTitleSize'];
     _configuration = Map.unmodifiable({
+      if (contents?.search case final _AppBarSearchElement element)
+        'searchNode': NativeValue.int(element.nativeId.value),
       if (bar.titleSize != AppBarTitleSize.standard)
         'appBarTitleSize': NativeValue.int(bar.titleSize.index),
       if (leadingItem != null)
@@ -423,6 +481,12 @@ class _AppBarElement extends NativeControlElement {
         'appBarExpandedTitleAlignment': NativeValue.int(
           bar.android!.expandedTitleAlignment!.index + 1,
         ),
+      // Leading, title and actions lay out in the ambient direction, with or
+      // without a title. An explicit title or subtitle direction applies only
+      // to that text, as Text.textDirection does.
+      'appBarDirection': NativeValue.int(
+        Directionality.maybeOf(this) == TextDirection.rtl ? 0 : 1,
+      ),
       if (subtitle != null)
         for (final entry in subtitle.resolved!.entries)
           'appBarSubtitle.${entry.key}': entry.value,
@@ -482,9 +546,7 @@ class _AppBarElement extends NativeControlElement {
       presentation: presentation ?? bar.titleSize.index,
       title:
           (properties['appBarTitle.text'] as NativeStringValue?)?.value ?? '',
-      direction:
-          (properties['appBarTitle.textDirection'] as NativeIntValue?)?.value ??
-          (Directionality.maybeOf(this) == TextDirection.rtl ? 0 : 1),
+      direction: (properties['appBarDirection'] as NativeIntValue).value,
       brightness:
           (getInheritedWidgetOfExactType<Theme>() == null
                   ? MediaQuery.maybePlatformBrightnessOf(this) ??
@@ -511,6 +573,15 @@ class _AppBarElement extends NativeControlElement {
           (properties['appBarExpandedTitleAlignment'] as NativeIntValue?)
               ?.value ??
           0,
+      searchPresent: bar.search != null,
+      searchPlacement: bar.search?.placement.index ?? 0,
+      searchEntry: bar.search?.entry.index ?? 0,
+      searchHint: bar.search?.hintText ?? '',
+      searchColor: bar.search?.queryTextStyle?.color?.value,
+      searchFamily: bar.search?.queryTextStyle?.fontFamily,
+      searchSize: bar.search?.queryTextStyle?.fontSize,
+      searchWeight: bar.search?.queryTextStyle?.fontWeight?.value,
+      searchStyle: bar.search?.queryTextStyle?.fontStyle?.index,
       subtitlePresent: properties.containsKey('appBarSubtitle.text'),
       subtitle:
           (properties['appBarSubtitle.text'] as NativeStringValue?)?.value ??
@@ -580,12 +651,14 @@ class _AppBarContents extends Widget {
   const _AppBarContents({
     required this.title,
     required this.subtitle,
+    required this.search,
     required this.leading,
     required this.actions,
   });
 
   final Widget? title;
   final Widget? subtitle;
+  final AppBarSearch? search;
   final Widget? leading;
   final List<Widget> actions;
 
@@ -601,6 +674,7 @@ class _AppBarContentsElement extends Element {
 
   Element? title;
   Element? subtitle;
+  Element? search;
   Element? leading;
   List<Element> actions = [];
 
@@ -619,8 +693,14 @@ class _AppBarContentsElement extends Element {
   @override
   void performRebuild() {
     final contents = widget as _AppBarContents;
+    contents.search?._validateContent();
     title = updateChild(title, contents.title, 'title');
     subtitle = updateChild(subtitle, contents.subtitle, 'subtitle');
+    search = updateChild(
+      search,
+      contents.search == null ? null : _AppBarSearchControl(contents.search!),
+      'search',
+    );
     final previousLeading = leading;
     leading = updateChild(leading, contents.leading, 'leading');
     if (!identical(previousLeading, leading)) {
@@ -643,6 +723,7 @@ class _AppBarContentsElement extends Element {
   void visitChildren(ElementVisitor visitor) {
     if (title != null) visitor(title!);
     if (subtitle != null) visitor(subtitle!);
+    if (search != null) visitor(search!);
     if (leading != null) visitor(leading!);
     for (final action in actions) {
       visitor(action);
@@ -687,9 +768,7 @@ class _AppBarTitleTextElement extends Element {
       properties.remove('fontStyle');
       properties.remove('fontFamily');
     }
-    if (isSubtitle && title.textDirection == null) {
-      properties.remove('textDirection');
-    }
+    if (title.textDirection == null) properties.remove('textDirection');
     resolved = Map.unmodifiable(properties);
     super.performRebuild();
   }

@@ -1,0 +1,243 @@
+{
+  "schema": 1,
+  "scope": "Native search placement proposal and withdrawn-candidate evidence; existing defaults preserved, 2026-10-30",
+  "retained_files": [
+    {
+      "path": "AndroidManifest-probe.patch",
+      "bytes": 535,
+      "sha256": "28402e39722c0b202b0a149875a48bad3d3e81afc80f507dde9ecb2109523edc"
+    },
+    {
+      "path": "CandidatePlacementRegression.swift.txt",
+      "bytes": 1657,
+      "sha256": "50ec944bf4285668a4f21785ae3f08b5db6ddf53af9f55f37fabe4e3e22d6134"
+    },
+    {
+      "path": "ControlTests.swift.txt",
+      "bytes": 3047,
+      "sha256": "3d51a08bd0b732b62e4fbe297bacf898e1472e9ed0dcf5753b07ec0d055e1658"
+    },
+    {
+      "path": "NativeSearchProbeActivity.kt.txt",
+      "bytes": 125,
+      "sha256": "061efddff7a1e5a251a261d5d77a207fa0e562be144259adadc7776c33ac311b"
+    },
+    {
+      "path": "README.md",
+      "bytes": 20145,
+      "sha256": "b6c12725d97833ef3ba958905b5703062d29dff5aa4509e65835763d0c52fe9c"
+    },
+    {
+      "path": "SceneDelegate-probe.patch",
+      "bytes": 8985,
+      "sha256": "a49a5bb0c5fed25854bf613a649df3f9f40aaf4eb3c1a5b5364d69326e598cb8"
+    },
+    {
+      "path": "SearchEntryPlacementComparisonTest.kt.txt",
+      "bytes": 7797,
+      "sha256": "5e12b7578a22d21bd013ff61f357f0d61693bf949ec4a52a86015f1324601577"
+    },
+    {
+      "path": "SearchPlacementProbe.swift.txt",
+      "bytes": 8092,
+      "sha256": "24c190cc4d5b28379697becc9265512ca7fc4ae3af91ec3672d26f68fb132e6f"
+    },
+    {
+      "path": "android-geometry-excerpts.txt",
+      "bytes": 1956,
+      "sha256": "96f3f47a34651bdede5afef84ee5cae474faf1667a0c9ec70ddd4d0294c016e6"
+    },
+    {
+      "path": "android-integrated-followup/AndroidManifest-probe.patch",
+      "bytes": 530,
+      "sha256": "71dad8ab2499ab0dd2f8e0a0c0663c7512d0a41ffde4e3594de3add3fc57567b"
+    },
+    {
+      "path": "android-integrated-followup/IntegratedSearchFollowupTest.kt.txt",
+      "bytes": 13332,
+      "sha256": "49f9ee977d00bb6aa4174cf65dfb136e23c76976672839bd3ab5ccd33005705e"
+    },
+    {
+      "path": "android-integrated-followup/README.md",
+      "bytes": 13483,
+      "sha256": "f63a2679b9c71f1c41442fc72153c5d54b30be20da4255ee70b1e29b5ae168ce"
+    },
+    {
+      "path": "android-integrated-followup/compact-coexistence.jpg",
+      "bytes": 99575,
+      "sha256": "d70005cc812bf067f1ec30266b49d81ffd18ff6e80f699732f7eadc9208e2709"
+    },
+    {
+      "path": "android-integrated-followup/dark-rtl-input.jpg",
+      "bytes": 61082,
+      "sha256": "9cae8c0cddd7951d58db6288816ec231771fcc285f458f4b140dfb617d2caab9"
+    },
+    {
+      "path": "android-integrated-followup/expanded-collapsed.jpg",
+      "bytes": 98197,
+      "sha256": "12e6c05caca5f4e2dae58eb64312be5d77249f8fa4c4e1e9c0967292ca7d5964"
+    },
+    {
+      "path": "android-integrated-followup/geometry-excerpts.txt",
+      "bytes": 35678,
+      "sha256": "a8cb0888104f0afcb8b28ed1a0c4a95708fb4101dc77ac32ee2100bbde569e1a"
+    },
+    {
+      "path": "android-integrated-followup/manifest.json",
+      "bytes": 9520,
+      "sha256": "f6c9d64d0b02e0ce3361400990c82213ffa4fccf9de5088e8eabe9843c7665ac"
+    },
+    {
+      "path": "android-integrated-followup/run-excerpts.txt",
+      "bytes": 3747,
+      "sha256": "f630ba93300d8d6e6b01a00de79d29e4afa5c1b193fd1afbd223bdc7047d90dc"
+    },
+    {
+      "path": "android-single-toolbar.jpg",
+      "bytes": 82107,
+      "sha256": "231747eefa90b8f6cdb097108d3c396ecd62253f60907945b7d3c4f214e989e1"
+    },
+    {
+      "path": "ios26-contact.jpg",
+      "bytes": 113502,
+      "sha256": "ae77a616e0fa85d71f62fe6318b8394f58808e724d675f7f08dd37fd77e40ca5"
+    },
+    {
+      "path": "ios27-closing.jpg",
+      "bytes": 172093,
+      "sha256": "eaaaa635012db0220ca5bd9f640b2d3f25a8d219b6b3532c2cf3efe2adb4fcc4"
+    },
+    {
+      "path": "ios27-contact.jpg",
+      "bytes": 165056,
+      "sha256": "b964347ef23a6eb1737be74dac58e1bf18df46a939841099bf7ec67ab499cc29"
+    },
+    {
+      "path": "ios27-opening.jpg",
+      "bytes": 144600,
+      "sha256": "a2398931833fdcabe05da7e131b72060471845dcd74a18a7b9812791cb54cb37"
+    },
+    {
+      "path": "ipad27-contact.jpg",
+      "bytes": 130428,
+      "sha256": "7820e90745d7ddc56cdfd1ae0e2c41390d4190d894bd160813ca58a9928e5b9b"
+    },
+    {
+      "path": "run-excerpts.txt",
+      "bytes": 6308,
+      "sha256": "1c8c1c6c0493f28eb77d5fe36ab6674c1e3cfa125284ef93e6d21f82eac20f05"
+    }
+  ],
+  "local_raw_artifacts": [
+    {
+      "path": "/tmp/natively-search-placement-20261030/ios26-placement.mov",
+      "bytes": 58457981,
+      "sha256": "a4ab60146ed93461112be96b0591298b21f4d4c610d09f0256504d0cecde480c",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-20261030/ios27-placement.mov",
+      "bytes": 44261785,
+      "sha256": "49512ad51b800d5dbb56b6f0f47850441cc9ae29b63c6c7876bf0504ca5517e0",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-20261030/ipad27-placement.mov",
+      "bytes": 37919877,
+      "sha256": "7029fd9aa1c684929eff59d1c65ebe8c4d69fd9c72347ce518493c5cf4baf047",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-20261030/native-before.log",
+      "bytes": 139171,
+      "sha256": "9a5db50b5cd8ca395a39cc1a22cb63e12aea9e9c465d7f39c96f47dd3d5e04cd",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-20261030/native-after26.log",
+      "bytes": 11388,
+      "sha256": "583a64b5e79cc4a8681edc69b3385ace6507222e71f2cf9df91268767f6c8160",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-20261030/native-after27.log",
+      "bytes": 43854,
+      "sha256": "7c4f1597232c08ba2e20b865944d9b7feae6f233a0183fcd71dc529e75f6f9bc",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-20261030/ios26-input-v2.log",
+      "bytes": 75922,
+      "sha256": "985330b0c87eeaf5886478426ea928adaaf9040ee05cba4340bc74b2588eff1c",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-20261030/ios27-input.log",
+      "bytes": 93774,
+      "sha256": "13641e00886bad7f4c1db7d43e467c785caadca7b451f6fa27a27156047d7d7e",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-20261030/ipad27-input.log",
+      "bytes": 134648,
+      "sha256": "17754d9b8a1d5d06719018dc5abed3894418f0a2076253e60823f620445e285a",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-20261030/android-insets-final.log",
+      "bytes": 799,
+      "sha256": "6282e99eed4c759e331d2939feabc9e3aa5e6eb8d3f39fe8427046c5fc57bc6a",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-20261030/android-entry.log",
+      "bytes": 3741,
+      "sha256": "120e0cdada5d287871add4386df74de49bc683d3a1bc310ef7c340e72857f007",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-20261030/android-narrow-install.log",
+      "bytes": 141,
+      "sha256": "2df238547e7d1553649f8c1a91287b8f1d90465a8f750bdb5e0d5fc57f30a933",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-20261030/android-constrained-install.log",
+      "bytes": 141,
+      "sha256": "2df238547e7d1553649f8c1a91287b8f1d90465a8f750bdb5e0d5fc57f30a933",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-placement-20261030/android-insets-geometry.log",
+      "bytes": 12892,
+      "sha256": "2d895470c417367c0916cc11dde8a44681e38b12fbe4384608807ad1f847b003",
+      "included_in_git": false
+    }
+  ],
+  "disposable_project_restoration": [
+    {
+      "path": "/tmp/natively-search-final/search_acceptance/ios/Runner/SceneDelegate.swift",
+      "sha256": "22b4002c71b185b180291c72630bd6b2f2cfe2226ec90467dc63788f26dbdcca",
+      "restored": true
+    },
+    {
+      "path": "/tmp/natively-search-final/search_acceptance/natively_sdk/native/ios/Sources/NativelyIos/NativelyAppBarSearch.swift",
+      "sha256": "70d8428f813d9ed22c1117e6a4bd4bd2ea7d6fbda5333566b6dfe58bedd40c02",
+      "restored": true
+    },
+    {
+      "path": "/tmp/natively-search-final/search_acceptance/android/app/src/main/AndroidManifest.xml",
+      "sha256": "52d829ecb584d35d6f2e6abf9bd56da6c0e26d038db7bbdb2a9526c2c47ac5fa",
+      "restored": true
+    }
+  ],
+  "protected_example_final_sha256": "a5bda5ee0ac4adf1d2b1a7c32259735ae794228f44a8619972d3ab983987315f",
+  "protected_xcode_final_sha256": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7",
+  "limitations": [
+    "Native-only fresh probes are not full Dart publication/lifecycle acceptance.",
+    "Older runtime execution owner-deferred; Live Dev excluded.",
+    "No physical device operation.",
+    "iOS 26.4 native title/subtitle transition legibility remains accepted and unfixed.",
+    "Fresh iOS tests exercise a withdrawn candidate placement, not an implemented opt-in API. Public/property/fitting proposal requires approval."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "date": "2026-10-29",
+  "mode": "debug simulator/emulator; no performance claims",
+  "runtimes": {
+    "ios264": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+    "ios270": "394B2939-328F-412D-9199-74C45E9164E6",
+    "android": "Pixel_9_Pro_Fold emulator-5554 API 37"
+  },
+  "fixtures": [
+    "examples/counter/lib/search_results_lifecycle_acceptance.dart",
+    "examples/counter/lib/search_lifecycle_acceptance.dart"
+  ],
+  "local_raw_artifacts_not_in_git": [
+    "/tmp/hidden-cleanup-ios26-complete.mov",
+    "/tmp/hidden-cleanup-ios27-acceptance.mov",
+    "/tmp/hidden-cleanup-android-acceptance.mp4"
+  ],
+  "image_sampling": {
+    "hidden-cleanup-ios264-close-reopen.png": "movie seconds 230 through 247 inclusive, 1 fps, 192 px wide tiles; left-to-right then top-to-bottom",
+    "hidden-cleanup-ios27-transition.png": "movie seconds 22 through 39 inclusive, 1 fps, 192 px wide tiles; left-to-right then top-to-bottom",
+    "hidden-cleanup-android-transition.png": "movie seconds 8.5 through 14, 2 fps, 192 px wide tiles; left-to-right then top-to-bottom"
+  },
+  "limits": [
+    "Deterministic bootstrap/native checks establish exact OPEN/STAGE/PUBLISH orderings; application recordings do not expose phase timing.",
+    "No actual VoiceOver, older-runtime disposal or live Dev transport execution.",
+    "Screen samples establish observed transitions, not display hitch counts, finger latency or universal absence of blanks."
+  ],
+  "final_reference_retention_checks": {
+    "ios264": "2 passed, /tmp/hidden-cleanup-ios26-retention-after-final.log",
+    "ios270": "2 passed, /tmp/hidden-cleanup-ios27-retention-after-final.log",
+    "android": "guard passed, /tmp/hidden-cleanup-android-retention-after.log",
+    "before": "Consumed-token assertions failed; initial iOS weak-lifetime check needed an autorelease-pool drain, recorded separately."
+  }
+}

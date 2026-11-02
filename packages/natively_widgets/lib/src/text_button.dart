@@ -6,11 +6,16 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'app_bar_envelope.dart';
+import 'editor_payload.dart';
+import 'text_editing_controller.dart';
+import 'presentation_root.dart';
+import 'layout_element.dart';
 import 'attributed_text.dart';
 import 'borders.dart';
 import 'button.dart';
 import 'button_style.dart';
-import 'decoration.dart' show Clip;
+import 'decoration.dart' show Clip, BoxDecoration;
+import 'decorated_box.dart';
 import 'directionality.dart';
 import 'focus_node.dart';
 import 'icon.dart';
@@ -28,6 +33,7 @@ import 'widget_state.dart';
 
 part 'icon_button.dart';
 part 'app_bar.dart';
+part 'app_bar_search.dart';
 
 bool _orderedStyleValuesEqual<T>(List<T>? left, List<T>? right) {
   if (identical(left, right)) return true;
@@ -58,6 +64,57 @@ void _requireIOS26(ConfiguredButtonMeasurementContext context, String setting) {
       'Remove this setting on older iOS versions.',
     );
   }
+}
+
+/// The UIButton configuration factory used for [requested] on this device.
+///
+/// Liquid Glass factories exist from iOS 26. Earlier systems use the same
+/// fallback as the IconButton constructor defaults: glass and clearGlass become
+/// plain, prominentGlass and prominentClearGlass become filled. A host that
+/// cannot report its iOS version cannot transport the request.
+IOSButtonAppearance? _availableIOSAppearance(
+  ConfiguredButtonMeasurementContext context,
+  IOSButtonAppearance? requested,
+) {
+  final fallback = switch (requested) {
+    IOSButtonAppearance.glass ||
+    IOSButtonAppearance.clearGlass => IOSButtonAppearance.plain,
+    IOSButtonAppearance.prominentGlass ||
+    IOSButtonAppearance.prominentClearGlass => IOSButtonAppearance.filled,
+    _ => null,
+  };
+  if (fallback == null) return requested;
+  if (context.osMajorVersion == null) {
+    throw UnsupportedError(
+      'IOSButtonStyle.appearance ($requested) needs the host to report a '
+      'numeric device iOS version. Rebuild/update the iOS host to measurement '
+      'ABI v10.',
+    );
+  }
+  return context.osMajorVersion! >= 26 ? requested : fallback;
+}
+
+/// Whether UIKit bar items draw shared and prominent backgrounds (iOS 26+).
+///
+/// Before iOS 26 no bar item has a shared background, so
+/// IOSBarItemStyle.standalone has no effect, and prominent(fill:) falls back to
+/// the control's own appearance with `fill` as its background (hosted control)
+/// or glyph tint (system item). A host that cannot report its iOS version
+/// cannot transport the request and must be updated.
+bool _iosBarItemBackgrounds(
+  ConfiguredButtonMeasurementContext context,
+  IOSBarItemStyle style,
+) {
+  if (context.osMajorVersion == null) {
+    final setting = style._prominent
+        ? 'IOSBarItemStyle.prominent'
+        : 'IOSBarItemStyle.standalone';
+    throw UnsupportedError(
+      '$setting needs the host to report a numeric device iOS version. '
+      'Rebuild/update the iOS host to measurement ABI v10.',
+    );
+  }
+  return context.osMajorVersion! >= 26;
 }
 
 void _validateIOSButtonStyle(IOSButtonStyle? nativeStyle) {
@@ -844,15 +901,11 @@ class _ConfiguredButtonElement extends NativeControlElement
         'ios: IOSBarItemStyle.prominent(fill: X) to colour the item.',
       );
     }
-    final prominent = context.platform == 1 && barStyle?._prominent == true;
-    if (context.platform == 1 && barStyle?._isolated == true) {
-      _requireIOS26(
-        context,
-        barStyle!._prominent
-            ? 'IOSBarItemStyle.prominent'
-            : 'IOSBarItemStyle.standalone',
-      );
-    }
+    final isolated =
+        context.platform == 1 &&
+        barStyle?._isolated == true &&
+        _iosBarItemBackgrounds(context, barStyle!);
+    final prominent = isolated && barStyle._prominent;
     if (!hosted) {
       (layoutNode as _ConfiguredButtonLayoutNode).configuration = next;
     }
@@ -860,11 +913,16 @@ class _ConfiguredButtonElement extends NativeControlElement
         ? _ButtonConfiguration(
             next.request,
             Map.unmodifiable({
-              if (context.platform == 1 && barStyle?._isolated == true)
+              if (isolated)
                 'buttonIOSBarSharesBackground': const NativeValue.bool(false),
               if (prominent)
                 'buttonIOSBarProminent': const NativeValue.bool(true),
-              if (prominent && !_hostedControl && barStyle!.fill != null)
+              // A prominent system item's fill is its tint; before iOS 26 the
+              // tint alone carries the emphasis.
+              if (context.platform == 1 &&
+                  barStyle?._prominent == true &&
+                  !_hostedControl &&
+                  barStyle!.fill != null)
                 'buttonIconColor': NativeValue.color(barStyle.fill!.value),
               if (_hostedControl) ...{
                 ...next.properties,
@@ -1103,27 +1161,24 @@ class _ButtonConfiguration {
     // item owns the background and toolbar interaction, not a standalone glass
     // button nested inside it. Explicit button factories remain independent.
     final barStyle = element._hostedBarStyle;
-    final barAppearance =
+    // Before iOS 26 an isolated bar style has no bar-owned background, so the
+    // control keeps its own appearance (see _iosBarItemBackgrounds).
+    final hostedBarControl =
         context.platform == 1 &&
         element.hosted &&
         element._hostedControl &&
         barStyle != null;
+    final barAppearance =
+        hostedBarControl &&
+        (!barStyle._isolated || _iosBarItemBackgrounds(context, barStyle));
     final prominentControl = barAppearance && barStyle._prominent;
-    final appearance = barAppearance
+    final requested = barAppearance
         ? IOSButtonAppearance.plain
         : iosStyle?.appearance;
-    if (prominentControl ||
-        appearance == IOSButtonAppearance.glass ||
-        appearance == IOSButtonAppearance.prominentGlass ||
-        appearance == IOSButtonAppearance.clearGlass ||
-        appearance == IOSButtonAppearance.prominentClearGlass) {
-      _requireIOS26(
-        context,
-        prominentControl
-            ? 'IOSBarItemStyle.prominent'
-            : 'IOSButtonStyle.appearance ($appearance)',
-      );
-    }
+    if (prominentControl) _requireIOS26(context, 'IOSBarItemStyle.prominent');
+    final appearance = context.platform == 1
+        ? _availableIOSAppearance(context, requested)
+        : requested;
     if ((barAppearance || iosStyle?._requiresNativeStyle == true) &&
         context.mappingVersion < 7) {
       throw UnsupportedError(
@@ -1140,8 +1195,8 @@ class _ButtonConfiguration {
       );
     }
     if (iosStyle?.backgroundColor != null &&
-        (appearance == IOSButtonAppearance.glass ||
-            appearance == IOSButtonAppearance.clearGlass)) {
+        (requested == IOSButtonAppearance.glass ||
+            requested == IOSButtonAppearance.clearGlass)) {
       throw UnsupportedError(
         'This glass factory does not preserve a literal '
         'backgroundColor; use prominentGlass or filled for an explicit fill.',
@@ -1330,7 +1385,7 @@ class _ButtonConfiguration {
       throw ArgumentError('Invalid button style size bounds.');
     }
     final background =
-        (prominentControl ? barStyle.fill : null) ??
+        (hostedBarControl && barStyle._prominent ? barStyle.fill : null) ??
         iosStyle?.backgroundColor ??
         resolve(localStyle?.backgroundColor, themeStyle?.backgroundColor);
 

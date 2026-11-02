@@ -207,7 +207,7 @@ Java_com_natively_android_NativelyAndroidBridge_nativeDispatchEvent(
 
 __attribute__((visibility("default")))
 uint32_t natively_android_abi_version(void) {
-    return 6;
+    return 8;
 }
 
 __attribute__((visibility("default")))
@@ -717,3 +717,12 @@ int32_t natively_android_clipboard_has_text(void) {
 }
 
 } // extern "C"
+
+extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_entry_version() { return 1; }
+extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_placement_version() { return 1; }
+extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_abi_version() { return 1; }
+extern "C" __attribute__((visibility("default"))) int32_t natively_android_app_bar_search_results_lifecycle_version() { return 1; }
+
+extern "C" __attribute__((visibility("default"))) uint32_t natively_search_results_release_publication_capability() { return 1; }
+
+extern "C" __attribute__((visibility("default"))) int32_t natively_android_scroll_keyboard_dismissal_version() { return 1; }

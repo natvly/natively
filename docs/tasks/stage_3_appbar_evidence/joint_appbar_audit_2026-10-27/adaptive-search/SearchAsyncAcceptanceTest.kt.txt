@@ -1,0 +1,133 @@
+package com.natively.android
+
+import android.content.Intent
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.test.platform.app.InstrumentationRegistry
+import com.natively.counter.MainActivity
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Disposable application-level acceptance; Dart fixture supplies delayed results. */
+class SearchAsyncAcceptanceTest {
+    @Test fun asynchronousResultsThroughBootstrap() {
+        val i = InstrumentationRegistry.getInstrumentation()
+        val activity = i.startActivitySync(Intent(i.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        fun views(): List<View> {
+            val all = mutableListOf<View>()
+            fun walk(v: View) { all.add(v); if (v is ViewGroup) for (n in 0 until v.childCount) walk(v.getChildAt(n)) }
+            i.runOnMainSync {
+                val search = NativelyAndroidHost.shared?.registry?.values
+                    ?.filterIsInstance<NativelyAppBarSearch>()?.singleOrNull()
+                if (search?.searchView?.currentTransitionState == com.google.android.material.search.SearchView.TransitionState.SHOWN) {
+                    // Search obscures the page; inspect its results rather than
+                    // independently retained summaries on the underlying page.
+                    walk(search.searchView)
+                } else walk(activity.window.decorView)
+            }
+            return all
+        }
+        fun find(text: String): View? {
+            val candidates = views().filterIsInstance<TextView>().filter { it.isShown }
+            return candidates.lastOrNull { it.text.toString() == text }
+                ?: candidates.lastOrNull { it.text.toString().contains(text) }
+        }
+        fun waitText(text: String): View {
+            val end = SystemClock.uptimeMillis() + 15000
+            while (SystemClock.uptimeMillis() < end) { find(text)?.let { return it }; SystemClock.sleep(80) }
+            throw AssertionError("Missing $text; visible=${views().filterIsInstance<TextView>().filter { it.isShown }.map { it.text }}")
+        }
+        fun tap(text: String) {
+            val v = waitText(text)
+            val r = Rect()
+            i.runOnMainSync { assertTrue("Visible bounds $text", v.getGlobalVisibleRect(r)) }
+            val t = SystemClock.uptimeMillis()
+            i.sendPointerSync(MotionEvent.obtain(t,t,MotionEvent.ACTION_DOWN,r.exactCenterX(),r.exactCenterY(),0))
+            i.sendPointerSync(MotionEvent.obtain(t,t+80,MotionEvent.ACTION_UP,r.exactCenterX(),r.exactCenterY(),0))
+            SystemClock.sleep(200)
+        }
+        fun capture(name: String) {
+            val b = i.uiAutomation.takeScreenshot()
+            java.io.File(i.targetContext.getExternalFilesDir(null), "search-async-$name.png").outputStream().use {
+                b.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)
+            }; b.recycle()
+        }
+        tap("Open search page")
+        val ownerDeadline = SystemClock.uptimeMillis()+10000
+        while (NativelyAndroidHost.shared!!.registry.values.none { it is NativelyAppBarSearch } && SystemClock.uptimeMillis()<ownerDeadline) SystemClock.sleep(80)
+        val owner = NativelyAndroidHost.shared!!.registry.values.filterIsInstance<NativelyAppBarSearch>().single()
+        // Wait for the route transition to settle before acquiring the real search bar.
+        SystemClock.sleep(1200)
+        val searchBounds = Rect()
+        i.runOnMainSync { assertTrue(owner.searchBar.getGlobalVisibleRect(searchBounds)) }
+        val searchDown = SystemClock.uptimeMillis()
+        i.sendPointerSync(MotionEvent.obtain(searchDown,searchDown,MotionEvent.ACTION_DOWN,searchBounds.exactCenterX(),searchBounds.exactCenterY(),0))
+        i.sendPointerSync(MotionEvent.obtain(searchDown,searchDown+80,MotionEvent.ACTION_UP,searchBounds.exactCenterX(),searchBounds.exactCenterY(),0))
+        SystemClock.sleep(900)
+        println("ASYNC_SEARCH actual bar touch bounds=$searchBounds state=${owner.searchView.currentTransitionState}")
+        val root = owner.searchView.findViewById<ViewGroup>(com.google.android.material.R.id.open_search_view_content_container).getChildAt(0)
+        waitText("Rapid queries")
+        waitText("Annual report")
+        capture("populated")
+        tap("Product roadmap")
+        waitText("Opened Product roadmap")
+        val closedDeadline = SystemClock.uptimeMillis()+5000
+        while (owner.searchView.currentTransitionState != com.google.android.material.search.SearchView.TransitionState.HIDDEN && SystemClock.uptimeMillis()<closedDeadline) SystemClock.sleep(50)
+        assertEquals(com.google.android.material.search.SearchView.TransitionState.HIDDEN, owner.searchView.currentTransitionState)
+        i.runOnMainSync { assertTrue(owner.searchBar.getGlobalVisibleRect(searchBounds)) }
+        val reopenDown = SystemClock.uptimeMillis()
+        i.sendPointerSync(MotionEvent.obtain(reopenDown,reopenDown,MotionEvent.ACTION_DOWN,searchBounds.exactCenterX(),searchBounds.exactCenterY(),0))
+        i.sendPointerSync(MotionEvent.obtain(reopenDown,reopenDown+80,MotionEvent.ACTION_UP,searchBounds.exactCenterX(),searchBounds.exactCenterY(),0))
+        waitText("Rapid queries")
+        waitText("Annual report")
+        assertSame(root, owner.searchView.findViewById<ViewGroup>(com.google.android.material.R.id.open_search_view_content_container).getChildAt(0))
+        println("ASYNC_SEARCH initial results interactive, close/reopen retained actual results root")
+        capture("reopened-before-update")
+        tap("Rapid queries")
+        waitText("Searching documents")
+        capture("loading")
+        waitText("Product roadmap")
+        SystemClock.sleep(2000)
+        assertNull("Stale annual completion cannot replace product", find("Annual report"))
+        assertSame(root, owner.searchView.findViewById<ViewGroup>(com.google.android.material.R.id.open_search_view_content_container).getChildAt(0))
+        capture("stale-suppressed")
+        tap("Empty query")
+        waitText("No documents found")
+        capture("empty")
+        tap("All results")
+        waitText("Annual report")
+        tap("Product roadmap")
+        waitText("Opened Product roadmap")
+        val secondClose = SystemClock.uptimeMillis() + 5000
+        while (owner.searchView.currentTransitionState != com.google.android.material.search.SearchView.TransitionState.HIDDEN && SystemClock.uptimeMillis() < secondClose) SystemClock.sleep(50)
+        assertEquals(com.google.android.material.search.SearchView.TransitionState.HIDDEN, owner.searchView.currentTransitionState)
+        tap("Search")
+        val shownDeadline = SystemClock.uptimeMillis() + 5000
+        while (owner.searchView.currentTransitionState != com.google.android.material.search.SearchView.TransitionState.SHOWN && SystemClock.uptimeMillis() < shownDeadline) SystemClock.sleep(50)
+        assertEquals(com.google.android.material.search.SearchView.TransitionState.SHOWN, owner.searchView.currentTransitionState)
+        waitText("Annual report")
+        assertSame(owner, NativelyAndroidHost.shared!!.registry.values.filterIsInstance<NativelyAppBarSearch>().single())
+        capture("reopened")
+        // Real native text entry, not controller assignment.
+        i.runOnMainSync { owner.searchView.editText.requestFocus() }
+        i.sendStringSync("team")
+        waitText("Team handbook")
+        val typedDeadline = SystemClock.uptimeMillis() + 10000
+        while (find("Annual report") != null && SystemClock.uptimeMillis() < typedDeadline) SystemClock.sleep(80)
+        assertNull("Typed query must converge after the asynchronous completion", find("Annual report"))
+        capture("typed")
+        tap("All results")
+        waitText("Annual report")
+        tap("Remove search")
+        val deadline = SystemClock.uptimeMillis()+5000
+        while (NativelyAndroidHost.shared!!.registry.values.any { it is NativelyAppBarSearch } && SystemClock.uptimeMillis()<deadline) SystemClock.sleep(80)
+        assertFalse(NativelyAndroidHost.shared!!.registry.values.any { it is NativelyAppBarSearch })
+        waitText("Opened Product roadmap")
+        println("ASYNC_ACCEPTANCE passed populated/loading/stale/empty/update/interaction/reopen/typing/removal")
+    }
+}

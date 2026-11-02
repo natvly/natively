@@ -1,0 +1,122 @@
+Fresh Android native comparisons (not full Dart or actual IME acceptance):
+
+android-owner-theme-contained.log
+Time: 7.107
+OK (1 test)
+
+android-reference-theme-contained.log
+Time: 7.628
+OK (1 test)
+
+android-owner-theme-motion-contained.log
+Time: 9.251
+OK (1 test)
+
+android-reference-theme-motion-contained.log
+Time: 15.296
+OK (1 test)
+
+android-geometry-owner.log
+Time: 4.559
+OK (1 test)
+
+android-geometry-reference.log
+Time: 4.272
+OK (1 test)
+
+Exact public geometry diagnostics, pixels (final verification runs):
+--------- beginning of main
+10-30 16:56:48.704 20986 20986 I SearchThemeProbe: GEOMETRY reference=false phase=opening-light entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+10-30 16:56:48.916 20986 20986 I SearchThemeProbe: GEOMETRY reference=false phase=opening-settled-dark entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+10-30 16:56:49.068 20986 20986 I SearchThemeProbe: GEOMETRY reference=false phase=explicit-dark entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+10-30 16:56:49.244 20986 20986 I SearchThemeProbe: GEOMETRY reference=false phase=explicit-light entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+10-30 16:56:49.378 20986 20986 I SearchThemeProbe: GEOMETRY reference=false phase=cleared-light entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+10-30 16:56:49.533 20986 20986 I SearchThemeProbe: GEOMETRY reference=false phase=closing-light entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+10-30 16:56:49.720 20986 20986 I SearchThemeProbe: GEOMETRY reference=false phase=closing-settled-dark entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+10-30 16:56:50.518 20986 20986 I SearchThemeProbe: GEOMETRY reference=false phase=reopened-dark entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+10-30 16:56:54.103 21143 21143 I SearchThemeProbe: GEOMETRY reference=true phase=opening-light entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+10-30 16:56:54.324 21143 21143 I SearchThemeProbe: GEOMETRY reference=true phase=opening-settled-dark entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+10-30 16:56:54.480 21143 21143 I SearchThemeProbe: GEOMETRY reference=true phase=explicit-dark entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+10-30 16:56:54.675 21143 21143 I SearchThemeProbe: GEOMETRY reference=true phase=explicit-light entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+10-30 16:56:54.814 21143 21143 I SearchThemeProbe: GEOMETRY reference=true phase=cleared-light entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+10-30 16:56:54.988 21143 21143 I SearchThemeProbe: GEOMETRY reference=true phase=closing-light entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+10-30 16:56:55.165 21143 21143 I SearchThemeProbe: GEOMETRY reference=true phase=closing-settled-dark entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+10-30 16:56:55.809 21143 21143 I SearchThemeProbe: GEOMETRY reference=true phase=reopened-dark entry=534,9,989,137 parent=0,156,2076,156 padding=20,20 resultsY=0.0 viewport=2076,2152
+
+ios26-theme-test.log
+Test Case '-[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing]' started.
+/tmp/natively-search-acceptance-20261030/ios-control/ControlTests.swift:14: error: -[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing] : XCTAssertTrue failed
+/tmp/natively-search-acceptance-20261030/ios-control/ControlTests.swift:28: error: -[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing] : Failed to application com.natively.acceptance.searchacceptance is not running
+Test Case '-[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing]' failed (46.930 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 46.930 (46.931) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 46.930 (46.932) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 46.930 (46.932) seconds
+** TEST FAILED **
+
+ios26-theme-corrected.log
+Test Case '-[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing]' started.
+/tmp/natively-search-acceptance-20261030/ios-control/ControlTests.swift:14: error: -[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing] : XCTAssertTrue failed
+/tmp/natively-search-acceptance-20261030/ios-control/ControlTests.swift:14: error: -[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing] : XCTAssertTrue failed
+Test Case '-[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing]' failed (64.561 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 64.561 (64.563) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 64.561 (64.563) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 64.561 (64.565) seconds
+** TEST FAILED **
+
+ios26-theme-final.log
+Test Case '-[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing]' started.
+Test Case '-[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing]' passed (44.972 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 44.972 (44.974) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 44.972 (44.974) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 44.972 (44.978) seconds
+** TEST SUCCEEDED **
+
+ios27-theme-test.log
+Test Case '-[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing]' started.
+/tmp/natively-search-acceptance-20261030/ios-control/ControlTests.swift:14: error: -[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing] : XCTAssertTrue failed
+/tmp/natively-search-acceptance-20261030/ios-control/ControlTests.swift:28: error: -[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing] : Failed to application com.natively.acceptance.searchacceptance is not running
+Test Case '-[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing]' failed (81.692 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 81.692 (81.705) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 81.692 (81.707) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 81.692 (81.711) seconds
+** TEST FAILED **
+
+ios27-theme-corrected.log
+Test Case '-[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing]' started.
+/tmp/natively-search-acceptance-20261030/ios-control/ControlTests.swift:14: error: -[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing] : XCTAssertTrue failed
+/tmp/natively-search-acceptance-20261030/ios-control/ControlTests.swift:14: error: -[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing] : XCTAssertTrue failed
+Test Case '-[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing]' failed (74.294 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 74.294 (74.305) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 74.294 (74.310) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 74.294 (74.311) seconds
+
+ios27-theme-final.log
+Test Case '-[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing]' started.
+Test Case '-[ControlTests.ControlTests testMatchedThemeInterruptionAndStyleClearing]' passed (50.551 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 50.551 (50.556) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 50.551 (50.560) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 50.551 (50.572) seconds
+** TEST SUCCEEDED **
+
+Failed fixture/driver cause (not production changes):
+Initial scene fixture asserted pre-presentation UITextField identity across UIKit presentation.
+The app crash was a precondition in temporary SceneDelegate.swift:172 (EXC_BREAKPOINT).
+The reference uses UIKit's own editor lifecycle; final fixture asserts identity within style application.
+Next driver required the keyboard before tapping the search field; both runtimes failed that same assertion.
+Final driver taps the field first, requires the software keyboard, then requires its Search button and Submission 1: report.
+A results button originally accessed page view.window during presentation, which can be nil;
+final fixture retains its presentation window weakly in willPresent, rather than adding any production observer.
+
+Older runtime setup evidence (reused attempts; no identical failed downloads repeated):
+
+ios17-download.log
+Finding content...
+iOS 17.5 (universal) is not available for download.
+
+ios18-download.log
+Finding content...
+iOS 18.0 is not available for download.
+
+ios18-universal-download.log
+Finding content...
+iOS 18.5 is not available for download.

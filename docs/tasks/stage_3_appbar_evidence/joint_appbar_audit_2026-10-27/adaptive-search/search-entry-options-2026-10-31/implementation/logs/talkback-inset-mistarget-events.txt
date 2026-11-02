@@ -1,0 +1,3 @@
+--------- beginning of main
+I/SEARCH_A11Y(31664): GESTURE EXPLORE 1021 229
+I/SEARCH_A11Y(31664): FOCUS Documents/null/true

@@ -1,0 +1,16 @@
+Test Case '-[ControlTests.ControlTests testSearchDartPageAndSheetLifecycle]' started.
+DART_SEARCH_LIFECYCLE route=Open page mode=Remove owner passed
+DART_SEARCH_LIFECYCLE route=Open page mode=Theme and remove passed
+DART_SEARCH_LIFECYCLE route=Open page mode=Open theme remove passed
+DART_SEARCH_LIFECYCLE route=Open page mode=Close theme remove passed
+DART_SEARCH_LIFECYCLE route=Open page mode=Open cancel remove passed
+DART_SEARCH_LIFECYCLE route=Open sheet mode=Remove owner passed
+DART_SEARCH_LIFECYCLE route=Open sheet mode=Theme and remove passed
+DART_SEARCH_LIFECYCLE route=Open sheet mode=Open theme remove passed
+DART_SEARCH_LIFECYCLE route=Open sheet mode=Close theme remove passed
+DART_SEARCH_LIFECYCLE route=Open sheet mode=Open cancel remove passed
+Test Case '-[ControlTests.ControlTests testSearchDartPageAndSheetLifecycle]' passed (123.167 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 123.167 (123.168) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 123.167 (123.169) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 123.167 (123.169) seconds
+** TEST SUCCEEDED **

@@ -551,7 +551,7 @@ void main() {
         );
         final bytes = encoder.encode(MutationBatch([mutation]));
         final data = ByteData.sublistView(bytes);
-        expect(data.getUint32(4, Endian.little), 6);
+        expect(data.getUint32(4, Endian.little), 7);
         expect(data.getUint32(12, Endian.little), 17);
         expect(data.getUint8(16), 0x0E);
         expect(data.getUint64(17, Endian.little), 77);

@@ -2832,6 +2832,16 @@ public final class NativelyIosHost: NSObject {
     @discardableResult
     private func updateEnvironment(forceMeasurementContext: Bool) -> Bool {
         let snapshot = sampleEnvironment()
+        #if canImport(UIKit)
+        // A search presentation can keep its full-size bounds while keyboard
+        // occlusion changes. Its local environment is independent of root
+        // geometry and must refresh even when the root snapshot deduplicates.
+        for node in platformNodes.values {
+            if case .view(let view) = node, let search = view as? NativelyAppBarSearch {
+                search.refreshEnvironment()
+            }
+        }
+        #endif
         guard snapshot.logicalWidth > 0, snapshot.logicalHeight > 0 else {
             // Ignore transient unmeasured/detached states and do not cache
             // them, so the next measured environment is still dispatched.
@@ -2875,6 +2885,17 @@ public final class NativelyIosHost: NSObject {
     }
     #endif
 
+    private struct SearchResultsReleaseProof {
+        let owner: NativelyAppBarSearch
+        let release: NativelyAppBarSearch.ResultsRelease
+        let root: UIView
+        let old: UIView
+        let nodes: [UInt64: UIView]
+        let parents: [UInt64: UInt64]
+        let children: [UInt64: [UInt64]]
+        let rootChildren: [UInt64]
+    }
+
     private struct PublicationHold {
         let command: NativelyPublicationOpen
         let oldView: UIView?
@@ -2882,6 +2903,15 @@ public final class NativelyIosHost: NSObject {
         let childOwner: UIView
         let publishedIndex: Int
         let shield: UIView?
+        let exits: [UInt64: PublicationExitHold]
+        var resultsRelease: SearchResultsReleaseProof? = nil
+    }
+
+    private struct PublicationExitHold {
+        let view: UIView
+        let parent: UIView
+        let shield: UIView
+        let accessibilityElementsHidden: Bool
     }
 
     private struct PublicationStageState {
@@ -2948,7 +2978,7 @@ public final class NativelyIosHost: NSObject {
     func isPublicationHeldNode(_ nodeId: UInt64) -> Bool {
         var current: UInt64? = nodeId
         while let id = current {
-            if publicationHolds.values.contains(where: { $0.command.oldRootId == id }) {
+            if publicationHolds.values.contains(where: { ($0.command.oldRootId == id || $0.command.additionalExitRootIds.contains(id)) }) {
                 return true
             }
             current = nodeParents[id]
@@ -2967,6 +2997,67 @@ public final class NativelyIosHost: NSObject {
 
     /// Gate A's local UIKit hold. The shield wins only new hit tests; it does
     /// not disable an old view that UIKit has already chosen for a touch.
+    #if canImport(UIKit)
+    private func searchResultsReleaseProof(
+        _ command: NativelyPublicationOpen
+    ) -> SearchResultsReleaseProof? {
+        guard command.scopeKind == 0, command.identity.candidateRootId == 0,
+              command.additionalExitRootIds.isEmpty,
+              let root = nativeView(command.identity.boundaryNodeId),
+              let old = nativeView(command.oldRootId),
+              type(of: old) == UIView.self,
+              root.bounds.width > 0, root.bounds.height > 0 else { return nil }
+        let owners = platformNodes.keys.compactMap { nativeView($0) as? NativelyAppBarSearch }
+            .filter { $0.resultsRoot === root }
+        guard owners.count == 1, let owner = owners.first,
+              let release = owner.releaseFor(root, old: old) else { return nil }
+        var views: [UInt64: UIView] = [:]
+        var parents: [UInt64: UInt64] = [:]
+        var children: [UInt64: [UInt64]] = [:]
+        func collect(_ id: UInt64) -> Bool {
+            guard views[id] == nil, let view = nativeView(id),
+                  let parent = nodeParents[id], stagedNodeOwners[id] == nil,
+                  pageNavigators[id] == nil, !(view is NativelyAppBarSearch) else { return false }
+            views[id] = view
+            parents[id] = parent
+            children[id] = childrenMap[id] ?? []
+            return (children[id] ?? []).allSatisfy(collect)
+        }
+        guard collect(command.oldRootId) else { return nil }
+        return SearchResultsReleaseProof(owner: owner, release: release, root: root,
+                                         old: old, nodes: views, parents: parents, children: children,
+                                         rootChildren: childrenMap[command.identity.boundaryNodeId] ?? [])
+    }
+
+    private func validSearchResultsRelease(_ hold: PublicationHold) -> Bool {
+        guard let proof = hold.resultsRelease,
+              hold.command.identity.candidateRootId == 0,
+              hold.command.additionalExitRootIds.isEmpty,
+              nativeView(hold.command.identity.boundaryNodeId) === proof.root,
+              hold.boundaryView === proof.root, hold.oldView === proof.old,
+              proof.root.bounds.width > 0, proof.root.bounds.height > 0,
+              proof.owner.ownsRelease(proof.release, root: proof.root, old: proof.old),
+              platformNodes.keys.contains(where: { nativeView($0) === proof.owner }),
+              proof.old.superview === proof.root,
+              (childrenMap[hold.command.identity.boundaryNodeId] ?? []) == proof.rootChildren,
+              nodeParents[hold.command.oldRootId] == hold.command.identity.boundaryNodeId else { return false }
+        return proof.nodes.allSatisfy { id, view in
+            nativeView(id) === view && nodeParents[id] == proof.parents[id] &&
+                (childrenMap[id] ?? []) == proof.children[id]
+        }
+    }
+
+    private func isSearchResultsReleaseReady(_ state: PublicationStageState) -> Bool {
+        guard let hold = publicationHolds[state.command.identity.boundaryNodeId],
+              hold.command.identity == state.command.identity,
+              state.command.mutations.isEmpty, state.command.requirements.isEmpty,
+              state.candidate == nil, state.compartment == nil,
+              state.command.identity.expectedPublishedGeneration ==
+                (publishedGenerations[state.command.identity.boundaryNodeId] ?? 0) else { return false }
+        return validSearchResultsRelease(hold)
+    }
+    #endif
+
     @discardableResult
     public func openPublication(
         _ command: NativelyPublicationOpen,
@@ -2979,6 +3070,12 @@ public final class NativelyIosHost: NSObject {
         guard identity.sessionEpoch == navigationEpoch, navigationEpoch != 0 else {
             return .publicationStaleEpoch
         }
+        guard command.additionalExitRootIds.count <= 65535,
+              command.additionalExitRootIds.allSatisfy({ $0 > 0 && $0 <= UInt64(Int64.max) && $0 != command.oldRootId }),
+              zip(command.additionalExitRootIds, command.additionalExitRootIds.dropFirst()).allSatisfy({ $0 < $1 }),
+              command.additionalExitRootIds.isEmpty || (identity.candidateRootId == 0 && command.scopeKind == 0) else {
+            return .invalidPublication
+        }
         let key = publicationKey(identity)
         if let terminal = publicationTerminals[key] {
             return terminal.open == command ? .ok : .invalidPublication
@@ -2990,6 +3087,7 @@ public final class NativelyIosHost: NSObject {
                   (5...7).contains(terminal.phase),
                   command.oldRootId == existing.command.oldRootId,
                   command.scopeKind == existing.command.scopeKind,
+                  Set(command.additionalExitRootIds).isSuperset(of: existing.command.additionalExitRootIds),
                   !pendingPublicationReleases.contains(identity.boundaryNodeId) else {
                 return .invalidPublication
             }
@@ -3032,24 +3130,109 @@ public final class NativelyIosHost: NSObject {
             }
             logicalIndex = childrenMap[identity.boundaryNodeId]?.count ?? 0
         }
-        guard let window = boundary.window,
-              let scene = window.windowScene,
-              scene.activationState == .foregroundActive,
-              boundary.bounds.width > 0, boundary.bounds.height > 0 else {
-            return .publicationPlatformUnavailable
+        let resultsRelease = searchResultsReleaseProof(command)
+        if resultsRelease == nil {
+            guard let window = boundary.window,
+                  let scene = window.windowScene,
+                  scene.activationState == .foregroundActive,
+                  boundary.bounds.width > 0, boundary.bounds.height > 0 else {
+                return .publicationPlatformUnavailable
+            }
         }
+
         if let old, old.bounds.width <= 0 || old.bounds.height <= 0 ||
             old.isHidden || old.alpha < 0.01 {
             return .publicationPlatformUnavailable
         }
 
+        let exitRoots = Set(command.additionalExitRootIds)
+        var exitIds = Set<UInt64>()
+        func isDescendant(_ node: UInt64, of ancestor: UInt64) -> Bool {
+            var current: UInt64? = node
+            while let id = current {
+                if id == ancestor { return true }
+                current = nodeParents[id]
+            }
+            return false
+        }
+        if publicationHolds.values.contains(where: { other in
+            other.command.identity.boundaryNodeId != identity.boundaryNodeId &&
+                ([other.command.oldRootId] + other.command.additionalExitRootIds).contains {
+                    $0 != 0 && isDescendant(identity.boundaryNodeId, of: $0)
+                }
+        }) { return .publicationScopeMismatch }
+        let routeRoots = Set(pageNavigators.values.flatMap { $0.ownedRoots })
+        func ordinaryExit(_ id: UInt64) -> Bool {
+            guard exitIds.insert(id).inserted, let view = nativeView(id),
+                  stagedNodeOwners[id] == nil, pageNavigators[id] == nil, !routeRoots.contains(id),
+                  !(view is NativelyScrollView), !(view is NativelyAppBarSearch),
+                  !registeredEvents.contains(where: { $0.nodeId == id && ["navigation", "publication"].contains($0.eventType) }),
+                  !publicationHolds.values.contains(where: {
+                      $0.command.identity.boundaryNodeId != identity.boundaryNodeId &&
+                      (isDescendant(id, of: $0.command.identity.boundaryNodeId) ||
+                       isDescendant($0.command.identity.boundaryNodeId, of: id))
+                  }) else { return false }
+            if case .appBar = platformNodes[id] { return false }
+            return (childrenMap[id] ?? []).allSatisfy(ordinaryExit)
+        }
+        for root in command.additionalExitRootIds {
+            var ancestor = nodeParents[root]
+            while let id = ancestor, id != identity.boundaryNodeId {
+                if stagedNodeOwners[id] != nil || pageNavigators[id] != nil || routeRoots.contains(id) ||
+                    nativeView(id) is NativelyAppBarSearch ||
+                    registeredEvents.contains(where: { $0.nodeId == id && ["navigation", "publication"].contains($0.eventType) }) {
+                    return .publicationScopeMismatch
+                }
+                ancestor = nodeParents[id]
+            }
+            guard let parentId = nodeParents[root], parentId != identity.boundaryNodeId,
+                  let scroll = nativeView(parentId) as? NativelyScrollView,
+                  let view = nativeView(root), view.superview === scroll.contentContainer,
+                  isDescendant(parentId, of: identity.boundaryNodeId),
+                  !isDescendant(root, of: command.oldRootId), !isDescendant(command.oldRootId, of: root),
+                  !exitRoots.contains(where: { $0 != root && isDescendant(root, of: $0) }),
+                  ordinaryExit(root) else { return .publicationScopeMismatch }
+        }
+        for id in exitIds {
+            guard let view = nativeView(id) else { return .publicationScopeMismatch }
+            #if canImport(UIKit)
+            if let control = view as? UIControl, control.isTracking || control.isHighlighted {
+                return .publicationPlatformUnavailable
+            }
+            #endif
+            if view.isFirstResponder ||
+                (view as? NativelyTextField)?.ownsNativeEditingLifecycle == true ||
+                (view as? NativelyTextView)?.ownsNativeEditingLifecycle == true {
+                return .publicationPlatformUnavailable
+            }
+        }
+
         if validateOnly { return .ok }
+
+        func holdExits(_ previous: [UInt64: PublicationExitHold] = [:]) -> [UInt64: PublicationExitHold] {
+            var exits = previous
+            for id in command.additionalExitRootIds where exits[id] == nil {
+                let view = nativeView(id)!
+                let parent = view.superview!
+                let shield = PublicationHitShield(frame: parent.bounds)
+                shield.heldView = view
+                shield.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+                shield.isAccessibilityElement = false
+                shield.accessibilityElementsHidden = true
+                parent.insertSubview(shield, aboveSubview: view)
+                exits[id] = PublicationExitHold(view: view, parent: parent, shield: shield,
+                                               accessibilityElementsHidden: view.accessibilityElementsHidden)
+                view.accessibilityElementsHidden = true
+            }
+            return exits
+        }
 
         if let existing = publicationHolds[identity.boundaryNodeId] {
             publicationHolds[identity.boundaryNodeId] = PublicationHold(
                 command: command, oldView: existing.oldView,
                 boundaryView: existing.boundaryView, childOwner: existing.childOwner, publishedIndex: existing.publishedIndex,
-                shield: existing.shield
+                shield: existing.shield, exits: holdExits(existing.exits),
+                resultsRelease: existing.resultsRelease ?? resultsRelease
             )
             lastPublicationIds[identity.boundaryNodeId] = identity.publicationId
             if let ancestorBoundary = stagedNodeOwners[identity.boundaryNodeId],
@@ -3079,7 +3262,7 @@ public final class NativelyIosHost: NSObject {
             boundaryView: boundary,
             childOwner: childOwner,
             publishedIndex: logicalIndex,
-            shield: shield
+            shield: shield, exits: holdExits(), resultsRelease: resultsRelease
         )
         lastPublicationIds[identity.boundaryNodeId] = identity.publicationId
         if let ancestorBoundary = stagedNodeOwners[identity.boundaryNodeId],
@@ -3140,6 +3323,9 @@ public final class NativelyIosHost: NSObject {
             }
             previousRequirement = key
         }
+        if hold.resultsRelease != nil {
+            guard validSearchResultsRelease(hold) else { return .publicationScopeMismatch }
+        } else {
         guard nativeView(identity.boundaryNodeId) === hold.boundaryView,
               ((hold.boundaryView as? NativelyScrollView)?.contentContainer
                 ?? hold.boundaryView) === hold.childOwner,
@@ -3151,6 +3337,7 @@ public final class NativelyIosHost: NSObject {
               let root = presentationController?.viewIfLoaded,
               hold.boundaryView === root || hold.boundaryView.isDescendant(of: root) else {
             return .publicationPlatformUnavailable
+        }
         }
         if let old = hold.oldView,
            old.superview !== hold.childOwner ||
@@ -3213,7 +3400,7 @@ public final class NativelyIosHost: NSObject {
             case .publicationOpen, .publicationStage, .publicationPublish,
                  .publicationAbort, .publicationQueryStatus:
                 return .invalidPublication
-            case .scrollTo, .ensureVisible, .correctScrollOffset:
+            case .scrollTo, .ensureVisible, .correctScrollOffset, .searchActive:
                 return .invalidPublication
             }
             guard ids.allSatisfy(staged) else { return .invalidPublication }
@@ -3454,6 +3641,14 @@ public final class NativelyIosHost: NSObject {
             }
         }
 
+        if stage.command.identity.candidateRootId == 0,
+           publicationHolds[identity.boundaryNodeId]?.resultsRelease != nil {
+            guard isSearchResultsReleaseReady(stage) else { return }
+            emitPublicationEvent(NativelyPublicationEvents.drawable(identity, revision: revision),
+                                 boundary: identity.boundaryNodeId)
+            return
+        }
+
         guard let evidence = currentPublicationDrawableEvidence(stage, resolveLayout: true) else {
             return
         }
@@ -3530,8 +3725,9 @@ public final class NativelyIosHost: NSObject {
            publicationTerminals[ancestor]?.phase != 4 {
             return .publicationNotDrawable
         }
-        guard stage.drawableEvidence != nil,
-              isPublicationDrawable(identity, revision: command.stageRevision) else {
+        let authorized = hold.resultsRelease != nil ? isSearchResultsReleaseReady(stage) :
+            (stage.drawableEvidence != nil && isPublicationDrawable(identity, revision: command.stageRevision))
+        guard authorized else {
             return .publicationNotDrawable
         }
 
@@ -3563,17 +3759,28 @@ public final class NativelyIosHost: NSObject {
             }
         }
 
-        var oldIds = oldId == 0 ? Set<UInt64>() : Set<UInt64>([oldId])
+        let exitRoots = Set(hold.command.additionalExitRootIds)
+        for (id, exit) in hold.exits {
+            guard nativeView(id) === exit.view, exit.view.superview === exit.parent,
+                  exit.shield.superview === exit.parent else { return .publicationScopeMismatch }
+        }
+        let heldRoots = exitRoots.union(oldId == 0 ? [] : [oldId])
+        var oldIds = heldRoots
         for id in platformNodes.keys {
             var parent = nodeParents[id]
             while let current = parent {
-                if current == oldId { oldIds.insert(id); break }
+                if heldRoots.contains(current) { oldIds.insert(id); break }
                 parent = nodeParents[current]
             }
         }
         for id in oldIds {
             guard platformNodes[id] != nil else { return .publicationScopeMismatch }
             guard let view = nativeView(id) else { continue }
+            #if canImport(UIKit)
+            if let control = view as? UIControl, control.isTracking || control.isHighlighted {
+                return .publicationPlatformUnavailable
+            }
+            #endif
             if view.isFirstResponder ||
                 (view as? NativelyTextField)?.ownsNativeEditingLifecycle == true ||
                 (view as? NativelyTextView)?.ownsNativeEditingLifecycle == true {
@@ -3585,6 +3792,21 @@ public final class NativelyIosHost: NSObject {
                $0.blocksPublicationRemoval(of: oldIds, oldView: old)
            }) {
             return .publicationPlatformUnavailable
+        }
+
+        // Hidden release authority is exclusively destructive. Reuse the full
+        // canonical removal validator below after excluding all other effects.
+        if let proof = hold.resultsRelease {
+            guard oldIds == Set(proof.nodes.keys), command.mutations.allSatisfy({ mutation in
+                switch mutation {
+                case .unregisterEvent(let id, _), .deleteNode(let id):
+                    return oldIds.contains(id)
+                case .removeChild(let parent, let child):
+                    return oldIds.contains(child) && proof.parents[child] == parent
+                default:
+                    return false
+                }
+            }) else { return .publicationScopeMismatch }
         }
 
         let expectedEvents = Set(registeredEvents.filter { stagedIds.contains($0.nodeId) })
@@ -3607,12 +3829,14 @@ public final class NativelyIosHost: NSObject {
         var finalInternalEdges = Set<UInt64>()
         var rootInserts = 0
         var oldRemoves = 0
+        var removedExitRoots = Set<UInt64>()
+        var deletedHeldIds = Set<UInt64>()
         var normalized: [NativelyCommand] = []
 
-        // ADR-0026 (2026-10-18): a no-slot scroll removal may also create
-        // ordinary lazy entries, appended after every retained child in the
-        // same synchronous handoff. Nothing here is staged or held.
-        let admitsEntries = identity.candidateRootId == 0 && hold.boundaryView is NativelyScrollView
+        // ADR-0026: no-slot removal admits the original scroll-boundary suffix
+        // and fresh ordinary entries under retained scroll descendants. Validate
+        // the complete shadow batch before changing the published projection.
+        let admitsEntries = identity.candidateRootId == 0
         var entryIds = Set<UInt64>()
         var entryEdges = Set<UInt64>()
         var boundaryChildren = childrenMap[boundaryId] ?? []
@@ -3637,7 +3861,7 @@ public final class NativelyIosHost: NSObject {
             switch mutation {
             case .createNode(let id, let type) where !stagedIds.contains(id):
                 guard admitsEntries, nativeView(id) == nil, platformNodes[id] == nil,
-                      !["AppBar", "AppBarIconButton"].contains(type),
+                      !["AppBar", "AppBarIconButton", "AppBarEnvelope", "AppBarSearch"].contains(type),
                       entryIds.insert(id).inserted else { return .publicationScopeMismatch }
                 normalized.append(mutation)
 
@@ -3661,10 +3885,13 @@ public final class NativelyIosHost: NSObject {
                 if parent == boundaryId {
                     // Contiguous trailing run: each root appends after the
                     // retained children and any earlier entry root.
-                    guard index == boundaryChildren.count else { return .publicationScopeMismatch }
+                    guard hold.boundaryView is NativelyScrollView,
+                          index == boundaryChildren.count else { return .publicationScopeMismatch }
                     boundaryChildren.append(child)
                 } else {
-                    guard entryIds.contains(parent) else { return .publicationScopeMismatch }
+                    guard entryIds.contains(parent) ||
+                          (nativeView(parent) is NativelyScrollView && retainedRemovalGeometry(parent))
+                    else { return .publicationScopeMismatch }
                 }
                 normalized.append(mutation)
 
@@ -3696,7 +3923,8 @@ public final class NativelyIosHost: NSObject {
                         return .invalidPublication
                     }
                 } else {
-                    guard id == boundaryId, retainedRemovalGeometry(id),
+                    guard (id == boundaryId || nativeView(id) is NativelyScrollView),
+                          retainedRemovalGeometry(id),
                           ["contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax"].contains(name)
                     else { return .publicationScopeMismatch }
                     normalized.append(mutation)
@@ -3734,14 +3962,22 @@ public final class NativelyIosHost: NSObject {
                     }
                     boundaryChildren.removeAll { $0 == oldId }
                 } else {
-                    guard oldIds.contains(parent), oldIds.contains(child) else {
-                        return .publicationScopeMismatch
+                    if exitRoots.contains(child) {
+                        guard nodeParents[child] == parent,
+                              removedExitRoots.insert(child).inserted else { return .publicationScopeMismatch }
+                    } else {
+                        guard oldIds.contains(parent), oldIds.contains(child),
+                              nodeParents[child] == parent else { return .publicationScopeMismatch }
                     }
                 }
                 normalized.append(mutation)
 
-            case .unregisterEvent(let id, _), .deleteNode(let id):
+            case .unregisterEvent(let id, _):
                 guard oldIds.contains(id) else { return .publicationScopeMismatch }
+                normalized.append(mutation)
+
+            case .deleteNode(let id):
+                guard oldIds.contains(id), deletedHeldIds.insert(id).inserted else { return .publicationScopeMismatch }
                 normalized.append(mutation)
 
             default:
@@ -3758,6 +3994,7 @@ public final class NativelyIosHost: NSObject {
               rootInserts == (identity.candidateRootId == 0 ? 0 : 1),
               entryEdges == entryIds,
               oldRemoves == (oldId == 0 ? 0 : 1),
+              removedExitRoots == exitRoots, deletedHeldIds == oldIds,
               (oldId == 0 || command.mutations.contains(where: { $0 == .deleteNode(id: oldId) })) else {
             return .invalidPublication
         }
@@ -3773,8 +4010,10 @@ public final class NativelyIosHost: NSObject {
 
         stage.compartment?.removeFromSuperview()
         hold.shield?.removeFromSuperview()
+        for exit in hold.exits.values { exit.shield.removeFromSuperview() }
         for id in stagedIds { stagedNodeOwners.removeValue(forKey: id) }
         publicationStages.removeValue(forKey: boundaryId)
+        hold.resultsRelease?.release.consumed = true
         publicationHolds.removeValue(forKey: boundaryId)
         publishedGenerations[boundaryId] = identity.publicationId
         publishedRequests[boundaryId, default: [:]][identity.publicationId] = command
@@ -4104,6 +4343,7 @@ public final class NativelyIosHost: NSObject {
 
     public func cleanupNodeResources(_ id: UInt64) {
         #if canImport(UIKit)
+        (nativeView(id) as? NativelyAppBarSearch)?.teardown()
         if configuredButtonProperties[id] != nil {
             (nativeView(id) as? UIButton)?.configurationUpdateHandler = nil
         }
@@ -4521,6 +4761,12 @@ public final class NativelyIosHost: NSObject {
     private static let diagnosticEventType = "__natively_diagnostic__"
 
     private func emitImageDiagnostic(_ message: String, nodeId: UInt64) {
+        emitDiagnostic(message, nodeId: nodeId)
+    }
+
+    /// Developer diagnostics for native-owned stages Dart cannot observe. The
+    /// message must not contain application text or query content.
+    func emitDiagnostic(_ message: String, nodeId: UInt64) {
         // Native stdout/stderr/unified logging is not reliably forwarded by the
         // managed Flutter runtime. Prefer the already-registered native-to-Dart
         // callback so diagnostics are emitted by Dart and are therefore visible
@@ -5580,6 +5826,7 @@ public final class NativelyIosHost: NSObject {
         for (id, node) in platformNodes {
             if case .item = node { types[id] = "AppBarIconButton" }
             if case .appBar = node { types[id] = "AppBar" }
+            if case .view(let view) = node, view is NativelyAppBarSearch { types[id] = "AppBarSearch" }
         }
         #endif
         for (id, properties) in configuredButtonProperties {
@@ -5587,6 +5834,12 @@ public final class NativelyIosHost: NSObject {
                 types[id] = properties["buttonFamily"] == .intValue(2) ? "IconButton" : "TextButton"
             }
         }
+        #if canImport(UIKit)
+        var searchProperties = platformNodes.compactMapValues { node -> [String: NativelyValue]? in
+            if case .view(let view) = node { return (view as? NativelyAppBarSearch)?.properties }
+            return nil
+        }
+        #endif
         var shadowButtonProperties = configuredButtonProperties
         var changedButtons = Set<UInt64>()
         var buttonCreations: [UInt64: Int] = [:]
@@ -5597,25 +5850,25 @@ public final class NativelyIosHost: NSObject {
         var children = childrenMap
         var shadowEvents = registeredEvents
 
-        let heldRoots = Set(publicationHolds.values.compactMap {
-            $0.command.identity.boundaryNodeId == publishingBoundary || $0.command.oldRootId == 0
-                ? nil : $0.command.oldRootId
-        }).union(openings.compactMap { $0.oldRootId == 0 ? nil : $0.oldRootId })
+        let retainedHolds = publicationHolds.values.filter {
+            $0.command.identity.boundaryNodeId != publishingBoundary
+        }
+        let retainedRoots: [UInt64] = retainedHolds.flatMap {
+            [$0.command.oldRootId] + $0.command.additionalExitRootIds
+        }
+        let openingRoots: [UInt64] = openings.flatMap {
+            [$0.oldRootId] + $0.additionalExitRootIds
+        }
+        let heldRoots = Set((retainedRoots + openingRoots).filter { $0 != 0 })
 
         let heldCandidates = Set(publicationHolds.values.compactMap {
             $0.command.identity.candidateRootId == 0 ? nil : $0.command.identity.candidateRootId
         }).union(openings.compactMap { $0.identity.candidateRootId == 0 ? nil : $0.identity.candidateRootId })
 
-        let heldSlots = publicationHolds.values.filter {
-            $0.command.identity.boundaryNodeId != publishingBoundary && $0.command.oldRootId != 0
-        }.map {
-            (boundary: $0.command.identity.boundaryNodeId, old: $0.command.oldRootId,
-             index: $0.publishedIndex)
-        } + openings.compactMap { open -> (boundary: UInt64, old: UInt64, index: Int)? in
-            guard open.oldRootId != 0,
-                  let index = childrenMap[open.identity.boundaryNodeId]?.firstIndex(of: open.oldRootId)
-            else { return nil }
-            return (open.identity.boundaryNodeId, open.oldRootId, index)
+        let heldSlots = heldRoots.compactMap { root -> (boundary: UInt64, old: UInt64, index: Int)? in
+            guard let parent = nodeParents[root],
+                  let index = childrenMap[parent]?.firstIndex(of: root) else { return nil }
+            return (parent, root, index)
         }
 
         func isInsideHeldBranch(_ id: UInt64) -> Bool {
@@ -5632,11 +5885,11 @@ public final class NativelyIosHost: NSObject {
             // active interaction. Its retained object can finish retirement
             // after the canonical handoff removes this published branch.
             guard let publishingBoundary,
-                  let oldRoot = publicationHolds[publishingBoundary]?.command.oldRootId,
-                  oldRoot != 0 else { return false }
+                  let hold = publicationHolds[publishingBoundary] else { return false }
+            let roots = Set([hold.command.oldRootId] + hold.command.additionalExitRootIds)
             var current: UInt64? = id
             while let node = current {
-                if node == oldRoot { return true }
+                if roots.contains(node) { return true }
                 current = nodeParents[node]
             }
             return false
@@ -5691,7 +5944,7 @@ public final class NativelyIosHost: NSObject {
                 case .createNode(let id, _), .deleteNode(let id), .setFrame(let id, _, _, _, _),
                      .setProperty(let id, _, _), .registerEvent(let id, _),
                      .unregisterEvent(let id, _), .scrollTo(let id, _, _, _, _),
-                     .correctScrollOffset(let id, _),
+                     .correctScrollOffset(let id, _), .searchActive(let id, _),
                      .ensureVisible(let id, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _):
                     ids = [id]
                 case .insertChild(let parent, let child, _),
@@ -5769,7 +6022,7 @@ public final class NativelyIosHost: NSObject {
                 guard !heldCandidates.contains(id) || stagingBoundary != nil || publishingBoundary != nil else {
                     return .invalidPublication
                 }
-                guard ["UIView", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
+                guard ["UIView", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
                     return .unsupportedViewType
                 }
                 guard !nodes.contains(id) else {
@@ -5778,6 +6031,9 @@ public final class NativelyIosHost: NSObject {
                 nodes.insert(id)
                 types[id] = type
                 children[id] = []
+                #if canImport(UIKit)
+                if type == "AppBarSearch" { searchProperties[id] = [:] }
+                #endif
                 if ["TextButton", "IconButton", "AppBarIconButton", "AppBar"].contains(type) {
                     shadowButtonProperties[id] = [:]
                     changedButtons.insert(id)
@@ -5905,6 +6161,12 @@ public final class NativelyIosHost: NSObject {
                 guard validatePropertyType(viewType: types[id], name: name, value: value) else {
                     return .invalidPropertyType
                 }
+                #if canImport(UIKit)
+                if types[id] == "AppBarSearch" {
+                    if value == .nullValue { searchProperties[id]?.removeValue(forKey: name) }
+                    else { searchProperties[id]?[name] = value }
+                }
+                #endif
                 if ["TextButton", "IconButton", "AppBarIconButton", "AppBar"].contains(types[id] ?? "") {
                     if case .nullValue = value { shadowButtonProperties[id]?.removeValue(forKey: name) }
                     else { shadowButtonProperties[id]?[name] = value }
@@ -5916,7 +6178,7 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard types[id] != "AppBar", (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
+                guard types[id] != "AppBar", (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -5930,7 +6192,7 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard types[id] != "AppBar", (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView")) else {
+                guard types[id] != "AppBar", (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -5953,6 +6215,11 @@ public final class NativelyIosHost: NSObject {
                 if animated && curveId > 4 {
                     return .invalidPropertyType
                 }
+
+            case .searchActive(let id, _):
+                guard !isInsideHeldBranch(id) else { return .invalidPublication }
+                guard nodes.contains(id) else { return .unknownNodeId }
+                guard types[id] == "AppBarSearch" else { return .unsupportedViewType }
 
             case .correctScrollOffset(let id, let delta):
                 guard !isInsideHeldBranch(id) else { return .invalidPublication }
@@ -5993,7 +6260,7 @@ public final class NativelyIosHost: NSObject {
                 guard let parent = parents[id], types[parent] == "AppBar",
                       (children[id] ?? []).isEmpty else { return .invalidParent }
             }
-            if types[id] == "AppBar" && !(children[id] ?? []).allSatisfy({ types[$0] == "AppBarIconButton" }) {
+            if types[id] == "AppBar" && !(children[id] ?? []).allSatisfy({ ["AppBarIconButton", "AppBarSearch"].contains(types[$0] ?? "") }) {
                 return .invalidParent
             }
         }
@@ -6067,9 +6334,27 @@ public final class NativelyIosHost: NSObject {
                 leadingItems[id] = UInt64(value)
             }
         }
+        for id in nodes where types[id] == "AppBarSearch" {
+            let nextEntry = searchProperties[id]?["searchEntry"]
+            if let retained = nativeView(id) as? NativelyAppBarSearch,
+               retained.properties["searchEntry"] != nextEntry { return .invalidPropertyType }
+            guard let parent = parents[id], types[parent] == "AppBar",
+                  let p = searchProperties[id], NativelyAppBarSearch.validEditing(p),
+                  case .intValue(let root)? = p["resultsRoot"], root > 0,
+                  (children[id] ?? []).isEmpty, parents[UInt64(root)] == nil, types[UInt64(root)] == "UIView",
+                  shadowButtonProperties[parent]?["searchNode"] == .intValue(Int64(id))
+            else { return .invalidPropertyType }
+        }
+        for id in nodes where types[id] == "AppBar" {
+            let searches = (children[id] ?? []).filter { types[$0] == "AppBarSearch" }
+            guard searches.count <= 1 else { return .invalidParent }
+            if case .intValue(let search)? = shadowButtonProperties[id]?["searchNode"] {
+                guard searches == [UInt64(search)] else { return .invalidPropertyType }
+            } else if !searches.isEmpty { return .invalidPropertyType }
+        }
         var preparedGroups: [UInt64: [Int]] = [:]
         for id in nodes where types[id] == "AppBar" {
-            let trailing = (children[id] ?? []).filter { $0 != leadingItems[id] }
+            let trailing = (children[id] ?? []).filter { $0 != leadingItems[id] && types[$0] == "AppBarIconButton" }
             if case .stringValue(let encoded)? = shadowButtonProperties[id]?["appBarIOSActionGroups"] {
                 guard #available(iOS 26.0, *),
                       let groups = appBarGroupLengths(encoded, count: trailing.count)
@@ -6241,6 +6526,19 @@ public final class NativelyIosHost: NSObject {
                 #endif
                 let view: UIView
                 #if canImport(UIKit)
+                if type == "AppBarSearch" {
+                    let search = NativelyAppBarSearch()
+                    search.emit = { [weak self, weak search] event, bytes in
+                        guard let self, let search, self.nativeView(id) === search else { return }
+                        self.dispatch(nodeId: id, eventType: event, payload: bytes)
+                    }
+                    search.environment = { [weak self] view in self?.sampleEnvironment(in: view).encodeRoot() ?? [] }
+                    platformNodes[id] = .view(search)
+                    childrenMap[id] = []
+                    continue
+                }
+                #endif
+                #if canImport(UIKit)
                 if ["TextButton", "IconButton"].contains(type), let prepared = preparedDeletedCreations[commandIndex] ?? preparedButtons[id]?.0 {
                     view = prepared
                     liveConfiguredButtons.insert(id)
@@ -6322,7 +6620,7 @@ public final class NativelyIosHost: NSObject {
 
             case .insertChild(let parentId, let childId, let index):
                 #if canImport(UIKit)
-                if nativeItem(childId) != nil || nativeAppBar(childId) != nil {
+                if nativeItem(childId) != nil || nativeAppBar(childId) != nil || nativeView(childId) is NativelyAppBarSearch {
                     nodeParents[childId] = parentId
                     childrenMap[parentId, default: []].insert(childId, at: index)
                     continue
@@ -6334,7 +6632,11 @@ public final class NativelyIosHost: NSObject {
                     #if canImport(UIKit)
                     child.layoutIfNeeded()
                     #endif
-                    if let scroll = parent as? NativelyScrollView {
+                    if let search = parent as? NativelyAppBarSearch {
+                        search.results.view.insertSubview(child, at: index)
+                        child.frame = search.results.view.bounds
+                        search.results.view.setNeedsLayout()
+                    } else if let scroll = parent as? NativelyScrollView {
                         // Place after the preceding logical sibling: host-owned
                         // overlays such as a publication hold shield share the
                         // content container but are not logical children.
@@ -6371,7 +6673,7 @@ public final class NativelyIosHost: NSObject {
 
             case .moveChild(let parentId, let childId, let newIndex):
                 #if canImport(UIKit)
-                if nativeItem(childId) != nil || nativeAppBar(childId) != nil {
+                if nativeItem(childId) != nil || nativeAppBar(childId) != nil || nativeView(childId) is NativelyAppBarSearch {
                     childrenMap[parentId]?.removeAll { $0 == childId }
                     childrenMap[parentId]?.insert(childId, at: newIndex)
                     continue
@@ -6417,6 +6719,9 @@ public final class NativelyIosHost: NSObject {
 
             case .setProperty(let id, let name, let value):
                 if changedButtons.contains(id) || liveConfiguredButtons.contains(id) { continue }
+                #if canImport(UIKit)
+                if nativeView(id) is NativelyAppBarSearch { continue }
+                #endif
                 let view = nativeView(id)!
                 let mappingScroll = (view as? NativelyScrollView).flatMap { scroll in
                     ["scrollDirection", "reverse", "textDirection", "contentWidth", "contentHeight",
@@ -6467,6 +6772,9 @@ public final class NativelyIosHost: NSObject {
                     // this back to true and request a final remap.
                     scrollBatchNeedsRemap[id] = false
                 }
+
+            case .searchActive:
+                break // Applied after all associations and editor properties below.
 
             case .correctScrollOffset(let id, let delta):
                 if let scroll = nativeView(id) as? NativelyScrollView {
@@ -6663,7 +6971,7 @@ public final class NativelyIosHost: NSObject {
             let owned = appBarOwners.filter { $0.value.0 === owner }
             let bars = Dictionary(uniqueKeysWithValues: owned.map { ($0.value.1, $0.key) })
             let directions = Dictionary(uniqueKeysWithValues: owned.compactMap { entry -> (UInt64, Int64)? in
-                if case .intValue(let direction)? = shadowButtonProperties[entry.key]?["appBarTitle.textDirection"] {
+                if case .intValue(let direction)? = shadowButtonProperties[entry.key]?["appBarDirection"] {
                     return (entry.value.1, direction)
                 }
                 return nil
@@ -6672,6 +6980,29 @@ public final class NativelyIosHost: NSObject {
             owner.configureContentScrollViews(contentScrollRoots.compactMapValues {
                 nativeView($0) as? NativelyScrollView
             })
+        }
+        for id in nodes where types[id] == "AppBarSearch" {
+            guard let search = nativeView(id) as? NativelyAppBarSearch,
+                  let parent = parents[id], let (owner, root, _) = appBarOwners[parent],
+                  let page = owner.viewController(forRoot: root) else { return .invalidNavigation }
+            search.apply(searchProperties[id] ?? [:])
+            search.attach(to: page)
+            if case .intValue(let result)? = searchProperties[id]?["resultsRoot"],
+               let view = nativeView(UInt64(result)) {
+                search.attachResults(view)
+                search.associationIsCurrent = { [weak self, weak search, weak owner, weak page, weak view] in
+                    guard let self, let search, let owner, let page, let view else { return false }
+                    return self.nativeView(id) === search && self.nodeParents[id] == parent &&
+                        self.nativeAppBar(parent) === page.navigationItem && owner.viewController(forRoot: root) === page &&
+                        self.nativeView(UInt64(result)) === view && search.resultsRoot === view &&
+                        search.controller.searchResultsController === search.results
+                }
+            }
+        }
+        for command in commands {
+            if case .searchActive(let id, let active) = command {
+                (nativeView(id) as? NativelyAppBarSearch)?.setActive(active)
+            }
         }
         for (id, prepared) in preparedButtons {
             guard let button = eventView(id) as? UIButton else { return .invalidPropertyType }
@@ -6809,6 +7140,12 @@ public final class NativelyIosHost: NSObject {
 
     private func validatePropertyType(viewType: String?, name: String, value: NativelyValue) -> Bool {
         #if canImport(UIKit)
+        if viewType == "AppBarSearch" { return NativelyAppBarSearch.valid(name, value) }
+        if viewType == "AppBar" && name == "searchNode" {
+            if value == .nullValue { return true }
+            if case .intValue(let id) = value { return id > 0 }
+            return false
+        }
         if ["TextButton", "IconButton"].contains(viewType ?? "") {
             return NativelyMeasurementHost.validButtonProperty(name, value)
         }
@@ -6853,6 +7190,11 @@ public final class NativelyIosHost: NSObject {
                 if case .nullValue = value { return true }
                 guard #available(iOS 26.0, *) else { return false }
                 if case .stringValue = value { return true }
+                return false
+            }
+            if name == "appBarDirection" {
+                if case .nullValue = value { return true }
+                if case .intValue(let direction) = value { return direction == 0 || direction == 1 }
                 return false
             }
             if name == "appBarTitleAlignment" || name == "appBarExpandedTitleAlignment" {
@@ -7074,7 +7416,7 @@ public final class NativelyIosHost: NSObject {
 
         case "keyboardDismissBehavior":
             if viewType == nil || viewType == "UIScrollView" || viewType == "ScrollView" {
-                if case .intValue(let behavior) = value { return behavior == 0 || behavior == 1 }
+                if case .intValue(let behavior) = value { return (0...2).contains(behavior) }
                 if case .nullValue = value { return true }
             }
 
@@ -7815,7 +8157,11 @@ public final class NativelyIosHost: NSObject {
         case ("keyboardDismissBehavior", .intValue(let behavior)):
             if let scroll = view as? NativelyScrollView {
                 #if canImport(UIKit)
-                scroll.keyboardDismissMode = behavior == 1 ? .interactive : .none
+                switch behavior {
+                case 1: scroll.keyboardDismissMode = .onDrag
+                case 2: scroll.keyboardDismissMode = .interactive
+                default: scroll.keyboardDismissMode = .none
+                }
                 #else
                 scroll.keyboardDismissMode = Int(behavior)
                 #endif
@@ -8610,8 +8956,13 @@ public final class NativelyIosHost: NSObject {
 
     private func applyAppBarTitle(_ item: UINavigationItem, properties: [String: NativelyValue]) -> [NSAttributedString.Key: Any] {
         let prefix = "appBarTitle."
-        if case .stringValue(let title)? = properties[prefix + "text"] { item.title = title }
-        else { item.title = nil }
+        if case .stringValue(let title)? = properties[prefix + "text"] {
+            // An explicit title direction applies only to the title text, as an
+            // isolate inside the bar's own direction (appBarDirection).
+            if case .intValue(let direction)? = properties[prefix + "textDirection"] {
+                item.title = (direction == 0 ? "\u{2067}" : "\u{2066}") + title + "\u{2069}"
+            } else { item.title = title }
+        } else { item.title = nil }
         var attributes: [NSAttributedString.Key: Any] = [:]
         if case .colorValue(let color)? = properties[prefix + "textColor"] {
             attributes[.foregroundColor] = NativelyTextStyleResolver.resolveColor(color)
@@ -8829,12 +9180,17 @@ public final class NativelyIosHost: NSObject {
         stagedNodeOwners.removeAll()
         for hold in publicationHolds.values {
             hold.shield?.removeFromSuperview()
+            for exit in hold.exits.values {
+                exit.shield.removeFromSuperview()
+                exit.view.accessibilityElementsHidden = exit.accessibilityElementsHidden
+            }
         }
         publicationHolds.removeAll()
         lastPublicationIds.removeAll()
         publishedGenerations.removeAll()
         publishedRequests.removeAll()
         #if canImport(UIKit)
+        for id in platformNodes.keys { (nativeView(id) as? NativelyAppBarSearch)?.teardown() }
         Array(pageNavigators.values).forEach { $0.close() }
         retiredNavigators.removeAll()
         #endif

@@ -1,0 +1,28 @@
+00:00 +0: loading test/app_bar_search_test.dart
+00:00 +0: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +1: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +2: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +3: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +4: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:03 +5: test/app_bar_search_test.dart: builder observes text only in local context and preserves identity
+00:03 +6: test/app_bar_search_test.dart: retention freezes delivered query, resumes and cannot cancel release
+00:03 +7: test/app_bar_search_test.dart: content sources are exclusive and validated before mounting
+00:03 +8: test/app_bar_search_test.dart: retained close coalescing and controller replacement keep current State
+00:03 +9: test/app_bar_search_test.dart: direct results receive no query-only invalidation
+00:03 +10: test/app_bar_search_test.dart: completed release survives close and reopen coalesced before one rebuild
+00:03 +11: test/app_bar_search_test.dart: cancelled dismissal preserves results and reversed opening releases without public activity
+00:03 +12: test/app_bar_search_test.dart: controller replacement and hidden configuration updates do not remount results
+00:03 +13: test/app_bar_search_test.dart: results lifecycle accepts only the exact binary event contract
+00:03 +14: test/app_bar_search_test.dart: search rejects incompatible hidden release hosts before feature effects
+00:03 +15: test/app_bar_search_test.dart: search requires its independent results lifecycle capability
+00:03 +16: test/app_bar_search_test.dart: controller commands require attachment and activity follows completed native state
+00:03 +17: test/app_bar_search_test.dart: user edits update value before current callback, programmatic updates do not echo
+00:03 +18: test/app_bar_search_test.dart: results require native presentation and dispose before fresh identical-bounds reopen
+00:03 +19: test/app_bar_search_test.dart: controller replacement keeps node and transfers completed activity without callback
+00:03 +20: test/app_bar_search_test.dart: results can mount a real scrollable subtree after its environment arrives
+00:03 +21: test/app_bar_search_test.dart: retained results resize without traversing native-owned search geometry
+00:03 +22: test/app_bar_search_test.dart: missing search capability fails explicitly before transport
+00:03 +23: test/app_bar_search_test.dart: submission uses only the current callback and removal does not echo
+00:03 +24: test/app_bar_search_test.dart: queued activity from a replaced controller is retired
+00:03 +25: test/app_bar_search_test.dart: malformed events cannot change editing or completed activity
+00:03 +26: All tests passed!

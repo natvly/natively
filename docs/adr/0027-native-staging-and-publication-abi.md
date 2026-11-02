@@ -8,6 +8,15 @@
 
 **Successor note (2026-10-04):** [ADR-0028](0028-platform-native-terminal-outcomes-during-publication.md) narrows this ADR's interaction-terminal rule for ordinary view-owned interactions during real structural `PUBLISH`. This ADR's publication and ABI architecture remains authoritative; its original decision is preserved below as historical context.
 
+**Owner-approved ABI 8 amendment (2026-10-28):**
+[ADR-0026's ordinary retained-exit amendment](0026-coherent-native-replacement-publication.md#approved-amendment-ordinary-retained-exits-under-retained-scroll-descendants-2026-10-28)
+extends OPEN with an immutable additional-exit-root manifest. The historical
+49-byte OPEN table below describes the earlier ABI; ABI 8 uses exactly
+`51 + 8 * count` bytes, appending a u16 count and ascending unique positive u64
+root IDs. All other action/event layouts remain unchanged. Exact-version
+negotiation rejects incompatible ABI 7 before effects. See
+[the current wire contract](../FFI_ABI.md#adr-0026-retained-exit-open-manifest-mutation-abi-8).
+
 ## Context and feasibility finding
 
 [ADR-0026](0026-coherent-native-replacement-publication.md) is accepted, but its implementation feasibility gate failed against the current host/ABI. ABI v4 has route `prepare`, `contentReady`, `begin`, settlement acknowledgement/status and scoped retirement. It cannot (1) stage a distinct candidate at prospective geometry without publishing it, (2) leave the old pixels visible while making that old projection inert, (3) prove current-generation native drawability separately from Dart `contentReady` and route/transition settlement, or (4) publish/abort the staged replacement through the canonical mutation path. The recreated-A recording in [Phase 14B acceptance](../tasks/phase_14b_scoped_retirement_acceptance.md) remains the observed failure. `ANDROID-INITIAL-PRESENTATION` remains **PARTIAL / OPEN**.

@@ -22,11 +22,12 @@ sealed class NativeMutation {
 ///
 /// This canonical mutation does not advance the published snapshot.
 final class PublicationOpenMutation extends NativeMutation {
-  const PublicationOpenMutation({
+  PublicationOpenMutation({
     required this.identity,
     required this.oldRootId,
     required this.scopeKind,
-  });
+    List<NativeNodeId> additionalExitRootIds = const [],
+  }) : additionalExitRootIds = List.unmodifiable(additionalExitRootIds);
 
   final NativePublicationIdentity identity;
   final NativeNodeId oldRootId;
@@ -34,15 +35,28 @@ final class PublicationOpenMutation extends NativeMutation {
   /// 0: retained native ancestor; 1: externally owned application root.
   final int scopeKind;
 
+  /// Immutable snapshot of canonical ascending exit roots (ADR-0026).
+  final List<NativeNodeId> additionalExitRootIds;
+
   @override
   bool operator ==(Object other) =>
       other is PublicationOpenMutation &&
       other.identity == identity &&
       other.oldRootId == oldRootId &&
-      other.scopeKind == scopeKind;
+      other.scopeKind == scopeKind &&
+      other.additionalExitRootIds.length == additionalExitRootIds.length &&
+      Iterable<int>.generate(additionalExitRootIds.length).every(
+        (index) =>
+            other.additionalExitRootIds[index] == additionalExitRootIds[index],
+      );
 
   @override
-  int get hashCode => Object.hash(identity, oldRootId, scopeKind);
+  int get hashCode => Object.hash(
+    identity,
+    oldRootId,
+    scopeKind,
+    Object.hashAll(additionalExitRootIds),
+  );
 }
 
 /// One route presentation whose staged native content must be drawable.
@@ -547,4 +561,19 @@ class MutationBatch {
 abstract interface class MutationConsumer {
   /// Atomically consumes and applies the given [batch].
   void consume(MutationBatch batch);
+}
+
+/// Explicit native-search activity intent. Never replayed by property sync.
+final class SearchActiveMutation extends NativeMutation {
+  const SearchActiveMutation({required this.id, required this.active});
+
+  final NativeNodeId id;
+  final bool active;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SearchActiveMutation && id == other.id && active == other.active;
+
+  @override
+  int get hashCode => Object.hash(id, active);
 }

@@ -84,7 +84,7 @@ class BinaryMutationBatchDecoder {
           _requireRemaining(bytes, offset + 5, length);
           final body = offset + 5;
           const maxId = 0x7FFFFFFFFFFFFFFF;
-          if (action == 1 && length == 49) {
+          if (action == 1 && length >= 51) {
             final values = [
               for (var index = 0; index < 6; index++)
                 byteData.getUint64(body + index * 8, Endian.little),
@@ -102,6 +102,33 @@ class BinaryMutationBatchDecoder {
                 body,
               );
             }
+            final count = byteData.getUint16(body + 49, Endian.little);
+            if (length != 51 + count * 8) {
+              throw NativelyWireFormatException(
+                'Invalid OPEN manifest length',
+                body,
+              );
+            }
+            final exits = <NativeNodeId>[];
+            var prior = 0;
+            for (var index = 0; index < count; index++) {
+              final root = byteData.getUint64(
+                body + 51 + index * 8,
+                Endian.little,
+              );
+              if (root <= prior ||
+                  root > maxId ||
+                  root == values[5] ||
+                  values[4] != 0 ||
+                  scopeKind != 0) {
+                throw NativelyWireFormatException(
+                  'Invalid OPEN exit root',
+                  body,
+                );
+              }
+              exits.add(NativeNodeId(root));
+              prior = root;
+            }
             mutations.add(
               PublicationOpenMutation(
                 identity: NativePublicationIdentity(
@@ -113,6 +140,7 @@ class BinaryMutationBatchDecoder {
                 ),
                 oldRootId: NativeNodeId(values[5]),
                 scopeKind: scopeKind,
+                additionalExitRootIds: List.unmodifiable(exits),
               ),
             );
           } else if (action == 2 && length >= 58) {
@@ -645,6 +673,21 @@ class BinaryMutationBatchDecoder {
               ),
             );
           }
+
+        case NativeOpcode.searchActive:
+          _requireRemaining(bytes, offset, 9);
+          final id = byteData.getUint64(offset, Endian.little);
+          final active = byteData.getUint8(offset + 8);
+          if (active > 1) {
+            throw NativelyWireFormatException(
+              'Invalid SEARCH_ACTIVE flag',
+              offset + 8,
+            );
+          }
+          offset += 9;
+          mutations.add(
+            SearchActiveMutation(id: NativeNodeId(id), active: active == 1),
+          );
 
         case NativeOpcode.correctScrollOffset:
           _requireRemaining(bytes, offset, 8 + 8);

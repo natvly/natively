@@ -1,0 +1,29 @@
+{'name': 'com.natively.android.AppBarSearchTest', 'tests': '9', 'failures': '0', 'errors': '0', 'skipped': '0'}
+  integratedNativeAssemblyMatchesIndependentDocumentedContainerAndClearsDefaults
+  integratedAssemblyRefreshesNativeSurfacesWithoutReplacingToolbar
+  everyEntryUsesOnlyItsNativeAffordanceAndRetainsEditorAcrossConfiguration
+  nativeAdaptiveSearchEntryMatchesIndependentMaterialToolbarPlacement
+  resultsAndToolbarRemainRetainedAcrossThemeAndActivityTransitions
+  themeReplacementTransfersNativeCompositionAndRetiresEditorCallbacks
+  placementAndClearingRetainTheEditorResultsAndPrimaryToolbar
+  editorDefaultsAndPartialTypographyRestoreWithOnlyConstructionThemeReplacement
+  resultsLifecycleIsOrderedDeduplicatedAndIndependentOfEnvironmentAndRetiredViews
+{'name': 'com.natively.android.NativelyAndroidHostTest', 'tests': '1', 'failures': '0', 'errors': '0', 'skipped': '0'}
+  retainedSearchEntryChangeRejectsTheWholeBatchBeforeEffects
+{'name': 'com.natively.android.StaticAppBarMeasurementTest', 'tests': '16', 'failures': '0', 'errors': '0', 'skipped': '0'}
+  partialTitleTypographyRetainsTheCurrentNativeTypeface
+  explicitTypographyMatchesIndependentNativeTitleSpans
+  v18EntryHasExactOuterFramingAndPreservesNestedButtons
+  v16SearchUsesExactRevisionFramingWithAndWithoutHostedButtons
+  v15FramingAndNestedVersionAreExplicitAndAtomic
+  collapsingAnimationUsesTheCurrentNativeThemeWithoutReplacingToolbarControls
+  subtitleAndAlignmentClearToNativeDefaultsOnRetainedToolbar
+  retainedSubtitleUsesCurrentNativeThemeAndPreservesExplicitSpans
+  v17PlacementIsOneOuterByteAndMalformedInputHasNoPartialResults
+  collapsingEnvelopeLetsMdcMeasureItsNaturalExpandedHeight
+  staticHeightsMatchIndependentNativeComponentsWithoutSystemInsets
+  mixedConstrainedControlsMatchIndependentMdc
+  subtitleFittingMatchesIndependentNativeComponents
+  malformedAndStaleRequestsNeverPublishPartialResults
+  expandedSubtitleReplacesAndClearsStylingWithoutChangingTextOrIdentity
+  malformedSecondRecordAndNestedBoundsAreAtomic

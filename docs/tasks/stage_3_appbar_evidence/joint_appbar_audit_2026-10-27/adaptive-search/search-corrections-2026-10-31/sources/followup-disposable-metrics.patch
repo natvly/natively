@@ -1,0 +1,49 @@
+--- a/native/ios/Sources/NativelyIos/NativelyAppBarSearch.swift
++++ b/native/ios/Sources/NativelyIos/NativelyAppBarSearch.swift
+@@ -532,6 +532,18 @@
+         // keyboard insets through the ordinary inherited environment.
+         for child in view.subviews { child.frame = view.bounds }
+         changed?(view)
++        var lines = ["TIME=\(Date().timeIntervalSince1970) results=\(view.bounds) safe=\(view.safeAreaInsets) root=\(view.subviews.map { $0.frame })"]
++        func inspect(_ v: UIView) {
++            if let scroll = v as? UIScrollView {
++                lines.append("scroll=\(scroll.frame) bounds=\(scroll.bounds) inset=\(scroll.contentInset) adjusted=\(scroll.adjustedContentInset) adjustment=\(scroll.contentInsetAdjustmentBehavior.rawValue) size=\(scroll.contentSize) offset=\(scroll.contentOffset) safe=\(scroll.safeAreaInsets)")
++            }
++            v.subviews.forEach(inspect)
++        }
++        inspect(view)
++        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("owner-geometry.log")
++        let line = lines.joined(separator: " | ") + "\n"
++        if let handle = try? FileHandle(forWritingTo: url) { handle.seekToEndOfFile(); handle.write(Data(line.utf8)); try? handle.close() }
++        else { try? line.write(to: url, atomically: true, encoding: .utf8) }
+     }
+ }
+ #endif
+--- a/native/ios/Sources/NativelyIos/NativelyIosHost.swift
++++ b/native/ios/Sources/NativelyIos/NativelyIosHost.swift
+@@ -1444,6 +1444,12 @@
+     #if canImport(UIKit)
+     public override func layoutSubviews() {
+         super.layoutSubviews()
++        let ownerTrace = "\(Date().timeIntervalSince1970) frame=\(frame) bounds=\(bounds) inset=\(contentInset) adjusted=\(adjustedContentInset) adjustment=\(contentInsetAdjustmentBehavior.rawValue) offset=\(contentOffset) content=\(contentSize) safe=\(safeAreaInsets) children=\(subviews.filter { !String(describing: type(of: $0)).contains("Indicator") }.map { $0.frame })\n"
++        if let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.appendingPathComponent("owner-scroll.log"), let data = ownerTrace.data(using: .utf8) {
++            if !FileManager.default.fileExists(atPath: url.path) { FileManager.default.createFile(atPath: url.path, contents: nil) }
++            if let file = try? FileHandle(forWritingTo: url) { file.seekToEndOfFile(); file.write(data); try? file.close() }
++        }
++
+         // UIScrollView may lay out while contentOffset changes during an active
+         // native gesture. Reapplying currentLogical on every layout pass can
+         // fight the user's physical scroll. Only remap when viewport size
+--- a/packages/natively_widgets/lib/src/app_bar_search.dart
++++ b/packages/natively_widgets/lib/src/app_bar_search.dart
+@@ -285,6 +285,10 @@
+     search._validateContent();
+     _bindController();
+     final environment = _environment;
++    if (environment != null) {
++      final media = mediaQueryDataFromNativeSnapshot(environment);
++      File('${Directory.systemTemp.path}/owner-dart-geometry.log').writeAsStringSync('${DateTime.now().toIso8601String()} size=${media.size} padding=${media.padding} viewPadding=${media.viewPadding} viewInsets=${media.viewInsets}\n', mode: FileMode.append);
++    }
+     final empty = NativePresentationRoot(
+       key: const ValueKey('search-results'),
+       environment: environment == null

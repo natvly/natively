@@ -234,6 +234,91 @@ void main() {
     },
   );
 
+  test(
+    'integrated search validates only the admitted subtitle-only exclusion',
+    () {
+      const current = ConfiguredButtonMeasurementContext(
+        platform: 2,
+        mappingVersion: 3,
+        staticAppBarMeasurementVersion: 3,
+        appBarSearchVersion: 1,
+        appBarSearchPlacementVersion: 1,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'expressive',
+      );
+      StaticAppBarMeasurementRequest search(int presentation, int placement) =>
+          StaticAppBarMeasurementRequest(
+            context: current,
+            width: 360,
+            presentation: presentation,
+            title: '',
+            subtitlePresent: true,
+            subtitle: 'Workspace',
+            searchPresent: true,
+            searchPlacement: placement,
+          );
+
+      for (final presentation in [0, 3]) {
+        expect(() => search(presentation, 1).validate(), returnsNormally);
+      }
+      for (final presentation in [1, 2]) {
+        expect(
+          () => search(presentation, 1).validate(),
+          throwsUnsupportedError,
+        );
+        expect(() => search(presentation, 0).validate(), returnsNormally);
+      }
+
+      final native = _Native();
+      final cache = CachedIntrinsicMeasurementService(delegate: native);
+      final automatic = search(0, 0);
+      final integrated = search(0, 1);
+      expect(automatic, isNot(integrated));
+      cache.measureAppBarBatch([automatic, integrated, automatic]);
+      expect(native.calls.single, [automatic, integrated]);
+      cache.measureAppBarBatch([integrated, automatic]);
+      expect(native.calls.length, 1);
+    },
+  );
+
+  test('entry intent and independent capability separate cached metrics', () {
+    ConfiguredButtonMeasurementContext context(int capability) =>
+        ConfiguredButtonMeasurementContext(
+          platform: 2,
+          mappingVersion: 3,
+          staticAppBarMeasurementVersion: 3,
+          appBarSearchVersion: 1,
+          appBarSearchEntryVersion: capability,
+          metricContextSerial: 7,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'expressive',
+        );
+    StaticAppBarMeasurementRequest entry(int value, int capability) =>
+        StaticAppBarMeasurementRequest(
+          context: context(capability),
+          width: 360,
+          presentation: 0,
+          title: 'Documents',
+          searchPresent: true,
+          searchEntry: value,
+        );
+    final inputs = [entry(0, 0), for (var i = 0; i < 4; i++) entry(i, 1)];
+    expect(inputs.toSet().length, 5);
+    for (final input in inputs) {
+      input.validate();
+    }
+    final native = _Native();
+    final cache = CachedIntrinsicMeasurementService(delegate: native);
+    cache.measureAppBarBatch([...inputs, ...inputs]);
+    expect(native.calls.single, inputs);
+    cache.measureAppBarBatch(inputs.reversed.toList());
+    expect(native.calls.length, 1);
+    expect(() => entry(1, 0).validate(), throwsUnsupportedError);
+  });
+
   test('a failed batch cannot populate a partial cache', () {
     final native = _Native()..invalid = true;
     final service = CachedIntrinsicMeasurementService(delegate: native);

@@ -1,0 +1,8 @@
+
+com.natively.android.SearchThemeAcceptanceTest:.
+
+Time: 8.473
+
+OK (1 test)
+
+

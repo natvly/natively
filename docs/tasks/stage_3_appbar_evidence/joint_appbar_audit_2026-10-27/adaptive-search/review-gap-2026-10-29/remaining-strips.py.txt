@@ -1,0 +1,23 @@
+from PIL import Image, ImageDraw
+from pathlib import Path
+import subprocess
+root=Path('/tmp/search-review-20261029')
+out=Path('docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/review-gap-2026-10-29')
+cases={
+ 'ios27-dark-opening':[('reference','ios27-reference-submit.mp4',12.5),('owner','ios27-owner-submit.mp4',15.3)],
+ 'ios27-dark-result-close':[('reference','ios27-reference-submit.mp4',20.8),('owner','ios27-owner-submit.mp4',23.0)],
+ 'ios26-light-opening':[('reference','ios26-reference-light-submit.mp4',13.8),('owner','ios26-owner-light-submit.mp4',11.8)],
+ 'ios26-light-result-close':[('reference','ios26-reference-light-submit.mp4',22.0),('owner','ios26-owner-light-submit.mp4',19.5)],
+ 'android-light-opening':[('reference','android-reference-light.mp4',2.0),('owner','android-owner-light.mp4',2.7)]
+}
+for name,runs in cases.items():
+ tw=135;th=330;sheet=Image.new('RGB',(tw*12,th*2+25),'#333');d=ImageDraw.Draw(sheet)
+ for row,(kind,movie,start) in enumerate(runs):
+  for col in range(12):
+   t=start+col/4;p=root/'sample.png'
+   subprocess.run(['ffmpeg','-v','error','-y','-ss',str(t),'-i',str(root/movie),'-frames:v','1',str(p)],check=True)
+   im=Image.open(p).convert('RGB');im.thumbnail((tw-3,th-27));x=tw*col;y=th*row+25
+   sheet.paste(im,(x,y+22));d.text((x+3,y+4),f'{kind} {t:.3f}s',fill='white')
+ d.text((5,5),name+' - approximate phase alignment; sampled at 4 fps; not duration evidence',fill='white')
+ sheet.save(out/f'{name}.jpg',quality=84)
+ print(name)

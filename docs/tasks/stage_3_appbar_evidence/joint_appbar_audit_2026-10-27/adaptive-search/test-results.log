@@ -1,0 +1,21 @@
+# Excerpt: final test outcomes only, filtered from named xcodebuild and instrumentation logs; build chatter excluded.
+
+SOURCE ios26-final2.log
+Test Case '-[ControlTests.ControlTests testSearchContainment]' passed (28.848 seconds).
+** TEST SUCCEEDED **
+
+SOURCE ios27-final2.log
+Test Case '-[ControlTests.ControlTests testSearchContainment]' passed (32.002 seconds).
+** TEST SUCCEEDED **
+
+SOURCE ipad27-run3.log
+Test Case '-[ControlTests.ControlTests testSearchContainment]' passed (45.493 seconds).
+** TEST SUCCEEDED **
+
+SOURCE android-final.log
+Time: 11.781
+OK (1 test)
+
+SOURCE android-toolbar-run.log
+Time: 6.798
+OK (1 test)

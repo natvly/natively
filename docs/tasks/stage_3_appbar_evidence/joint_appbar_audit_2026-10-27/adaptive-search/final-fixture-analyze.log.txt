@@ -1,0 +1,12 @@
+Analyzing search_lifecycle_acceptance.dart...
+
+   info - search_lifecycle_acceptance.dart:61:5 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print
+   info - search_lifecycle_acceptance.dart:63:5 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print
+   info - search_lifecycle_acceptance.dart:67:5 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print
+   info - search_lifecycle_acceptance.dart:98:33 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print
+   info - search_lifecycle_acceptance.dart:99:39 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print
+   info - search_lifecycle_acceptance.dart:100:35 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print
+   info - search_lifecycle_acceptance.dart:164:5 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print
+   info - search_lifecycle_acceptance.dart:169:5 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print
+
+8 issues found.

@@ -1,0 +1,57 @@
+--- a/examples/counter/lib/app_bar_search_acceptance.dart
++++ b/examples/counter/lib/app_bar_search_acceptance.dart
+@@ -26,6 +26,8 @@
+   bool _styled = false;
+   bool _rtl = false;
+   int _actions = 0;
++  int _submissions = 0;
++  String _submittedQuery = '';
+   String _status = 'Your workspace';
+ 
+   @override
+@@ -65,12 +67,18 @@
+             : null,
+         results: _DocumentResults(
+           controller: _search,
++          submissions: _submissions,
++          submittedQuery: _submittedQuery,
+           onSelected: (title) {
+             setState(() => _status = 'Opened $title');
+             _search.close();
+           },
+         ),
+-        onSubmitted: (query) => setState(() => _status = 'Submitted $query'),
++        onSubmitted: (query) => setState(() {
++          _submissions++;
++          _submittedQuery = query;
++          _status = 'Submitted $query';
++        }),
+       ),
+     );
+     return Directionality(
+@@ -128,9 +136,16 @@
+ }
+ 
+ class _DocumentResults extends StatefulWidget {
+-  const _DocumentResults({required this.controller, required this.onSelected});
++  const _DocumentResults({
++    required this.controller,
++    required this.onSelected,
++    required this.submissions,
++    required this.submittedQuery,
++  });
+   final AppBarSearchController controller;
+   final void Function(String) onSelected;
++  final int submissions;
++  final String submittedQuery;
+ 
+   @override
+   State<_DocumentResults> createState() => _DocumentResultsState();
+@@ -203,6 +218,7 @@
+               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+             ),
+           ),
++          Text('Submission ${widget.submissions}: ${widget.submittedQuery}'),
+           if (_loading) const Text('Searching documents…'),
+           if (!_loading && _matches.isEmpty) const Text('No documents found'),
+           Expanded(

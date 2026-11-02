@@ -26,6 +26,7 @@
 		F40000000000000000000006 /* NativelyIngressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000016 /* NativelyIngressStore.swift */; };
 		F50000000000000000000000 /* NativelyAssets in Resources */ = {isa = PBXBuildFile; fileRef = F50000000000000000000010 /* NativelyAssets */; };
 		F60000000000000000000001 /* GateDPublicationFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = F60000000000000000000011 /* GateDPublicationFixture.swift */; };
+		A83BD715CC904E0AB420F001 /* NativelyAppBarSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = A83BD715CC904E0AB420F002 /* NativelyAppBarSearch.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -79,6 +80,7 @@
 		F40000000000000000000016 /* NativelyIngressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyIngressStore.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyIngressStore.swift; sourceTree = SOURCE_ROOT; };
 		F50000000000000000000010 /* NativelyAssets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = NativelyAssets; sourceTree = "<group>"; };
 		F60000000000000000000011 /* GateDPublicationFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateDPublicationFixture.swift; sourceTree = "<group>"; };
+		A83BD715CC904E0AB420F002 /* NativelyAppBarSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NativelyAppBarSearch.swift; path = ../../../native/ios/Sources/NativelyIos/NativelyAppBarSearch.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -146,6 +148,7 @@
 				F40000000000000000000014 /* NativelyNavigationTransaction.swift */,
 				F40000000000000000000015 /* NativelyPageNavigation.swift */,
 				F40000000000000000000016 /* NativelyIngressStore.swift */,
+				A83BD715CC904E0AB420F002 /* NativelyAppBarSearch.swift */,
 				F40000000000000000000011 /* NativelyWire.swift */,
 				F40000000000000000000010 /* NativelyIosHost.swift */,
 				F40000000000000000000019 /* NativelySymbolCatalogue.generated.swift */,
@@ -316,6 +319,7 @@
 				F40000000000000000000004 /* NativelyNavigationTransaction.swift in Sources */,
 				F40000000000000000000005 /* NativelyPageNavigation.swift in Sources */,
 				F40000000000000000000006 /* NativelyIngressStore.swift in Sources */,
+				A83BD715CC904E0AB420F001 /* NativelyAppBarSearch.swift in Sources */,
 				F40000000000000000000001 /* NativelyWire.swift in Sources */,
 				F40000000000000000000000 /* NativelyIosHost.swift in Sources */,
 				F40000000000000000000009 /* NativelySymbolCatalogue.generated.swift in Sources */,

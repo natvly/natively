@@ -1,0 +1,100 @@
+--- a/examples/counter/android/app/src/androidTest/kotlin/com/natively/android/SearchMotionAcceptanceTest.kt
++++ b/examples/counter/android/app/src/androidTest/kotlin/com/natively/android/SearchMotionAcceptanceTest.kt
+@@ -50,6 +50,7 @@
+         var owner: NativelyAppBarSearch? = null
+         var clicked = 0
+         var submitted = 0
++        var submittedQuery = ""
+         val label = "$reference-$dark-$scale"
+ 
+         fun waitFor(label: String, condition: () -> Boolean) {
+@@ -86,6 +87,11 @@
+                 setBackgroundColor(com.google.android.material.color.MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface))
+             }
+             val width = a.window.decorView.width
++            // The route's structural placement uses the window's actual safe
++            // inset; the modal SearchView continues to handle its own insets.
++            val topInset = ViewCompat.getRootWindowInsets(a.window.decorView)
++                ?.getInsets(WindowInsetsCompat.Type.systemBars())?.top
++                ?: throw AssertionError("Missing window insets")
+             results = LinearLayout(themed).apply { orientation = LinearLayout.VERTICAL }
+             annual = MaterialButton(themed).apply {
+                 text = "Annual report result"
+@@ -111,14 +117,23 @@
+                 row.addView(entry, placement); rows.addView(row, LinearLayout.LayoutParams(-1, -2))
+                 rows.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+-                viewport.addView(rows, NativelyViewGroup.LayoutParams(0, 0, width, rows.measuredHeight))
++                viewport.addView(rows, NativelyViewGroup.LayoutParams(0, topInset, width, rows.measuredHeight))
+                 search = SearchView(overlay).apply {
+                     hint = "Search documents"; setupWithSearchBar(entry)
+                     addView(results, FrameLayout.LayoutParams(-1, -1))
+                 }
+                 search.editText.setOnEditorActionListener { _, action, _ ->
+-                    if (action == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) { submitted++; true } else false
++                    if (action == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) { submitted++; submittedQuery = search.editText.text.toString(); true } else false
+                 }
++                // Application query synchronization is independent of MDC's
++                // presentation; mirror the documented controller contract.
++                search.editText.addTextChangedListener(object : android.text.TextWatcher {
++                    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
++                    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
++                        entry.setText(s)
++                    }
++                    override fun afterTextChanged(s: android.text.Editable?) {}
++                })
+                 viewport.addView(search, NativelyViewGroup.LayoutParams().apply { fillsPresentationBounds = true })
+             } else {
+                 val bar = NativelyAppBar.create(themed)
+@@ -126,12 +141,12 @@
+                 owner = NativelyAppBarSearch(themed).also {
+                     it.apply(mapOf("hintText" to NativelyValue.StringValue("Search documents")))
+                     it.attach(bar, viewport); it.attachResults(results)
+-                    it.emit = { name, _ -> if (name == "submit") submitted++ }
++                    it.emit = { name, _ -> if (name == "submit") { submitted++; submittedQuery = search.editText.text.toString() } }
+                 }
+                 search = owner!!.searchView; entry = owner!!.searchBar
+                 bar.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+-                viewport.addView(bar, 0, NativelyViewGroup.LayoutParams(0, 0, width, bar.measuredHeight))
++                viewport.addView(bar, 0, NativelyViewGroup.LayoutParams(0, topInset, width, bar.measuredHeight))
+             }
+             (a.window.decorView as ViewGroup).addView(viewport, ViewGroup.LayoutParams(-1, -1))
+         }
+@@ -170,8 +185,26 @@
+             println("SEARCH_INPUT actual=${search.editText.text}")
+             waitFor("actual key editing") { search.editText.text.toString() == "report" }
+             capture("editing")
+-            // Editor-action assertion supplements, rather than substitutes for, real key input.
+-            i.runOnMainSync { search.editText.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) }
++            val imeKeys = i.uiAutomation.windows.filter {
++                it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD
++            }.flatMap { nodes(it.root) }
++            val submitKey = imeKeys.firstOrNull {
++                it.contentDescription?.toString()?.equals("Search", ignoreCase = true) == true ||
++                    it.text?.toString()?.equals("Search", ignoreCase = true) == true
++            }
++            assertNotNull("Actual keyboard Search key: ${imeKeys.map { it.text ?: it.contentDescription }}", submitKey)
++            val submitBounds = android.graphics.Rect()
++            submitKey!!.getBoundsInScreen(submitBounds)
++            val submitDown = SystemClock.uptimeMillis()
++            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
++                val event = MotionEvent.obtain(submitDown, SystemClock.uptimeMillis(), action,
++                    submitBounds.exactCenterX(), submitBounds.exactCenterY(), 0)
++                event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
++                assertTrue(i.uiAutomation.injectInputEvent(event, true)); event.recycle()
++                SystemClock.sleep(60)
++            }
++            waitFor("actual keyboard submission") { submitted == 1 }
++            assertEquals("report", submittedQuery)
+             assertEquals(1, submitted)
+             i.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+             waitFor("keyboard dismissed") { ViewCompat.getRootWindowInsets(search)?.isVisible(WindowInsetsCompat.Type.ime()) != true }
+@@ -188,6 +221,7 @@
+             }
+             i.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+             waitFor("native back closes search") { search.currentTransitionState == SearchView.TransitionState.HIDDEN }
++            i.runOnMainSync { assertEquals("Closed query stays synchronized", "report", entry.text.toString()) }
+             capture("closed")
+             touch(entry)
+             waitFor("reopened") { search.currentTransitionState == SearchView.TransitionState.SHOWN }

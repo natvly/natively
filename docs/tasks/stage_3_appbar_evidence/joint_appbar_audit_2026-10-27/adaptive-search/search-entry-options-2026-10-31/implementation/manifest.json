@@ -1,0 +1,470 @@
+{
+  "date": "2026-10-31",
+  "raw_artifacts": "Absolute /tmp sources identify local-only artifacts, not files included in Git. Device identifiers are omitted.",
+  "captures": [
+    {
+      "file": "captures/ios26-light-inline.jpg",
+      "sha256": "cb9b6e194785d3df513395da8ca225a2b24cecd49510f9c14ed81cc64bbccce3",
+      "dimensions": [
+        2580,
+        1070
+      ],
+      "sources": [
+        {
+          "label": "UIKit idle",
+          "local_source": "/tmp/natively-search-entry-review-20261031/matched26-captures/88902618-3719-45E7-90C3-CA323D312E36.png",
+          "sha256": "c09f063834d456e5699c7cb0974c334e2517d89fc99fc30064e850c74aecec2d"
+        },
+        {
+          "label": "Natively idle",
+          "local_source": "/tmp/natively-entry-export-26/2F5F16C5-C2A6-45EE-BB36-5C346F228012.png",
+          "sha256": "6935e221ce363aaca1c50b8ece00f3ab5c181e85eca783edf626a57ece039655"
+        },
+        {
+          "label": "UIKit keyboard",
+          "local_source": "/tmp/natively-search-entry-review-20261031/matched26-captures/FEF61B68-967F-4DE5-9F00-0B20867A2AC4.png",
+          "sha256": "a2ab3248535de12c6b2c870f93f0e718e550dec0cfe6bdbc1d18dc29f4cea303"
+        },
+        {
+          "label": "Natively keyboard",
+          "local_source": "/tmp/natively-entry-export-26/7148B648-7D06-4A73-A531-B2F2CDC603C8.png",
+          "sha256": "ec298de78a80f8950562d195c8f5fffe076432dc751deef2d5b2c3f54546faad"
+        },
+        {
+          "label": "UIKit dismissed",
+          "local_source": "/tmp/natively-search-entry-review-20261031/matched26-captures/CE61ACAD-5E63-4F2A-9953-A479EB99AB62.png",
+          "sha256": "c0fc91ab43f713307f66a3572d224fc14216b4c7a512597cf7542fc576fc7fc9"
+        },
+        {
+          "label": "Natively dismissed",
+          "local_source": "/tmp/natively-entry-export-26/ABAC0EFD-C2BD-4203-B53C-D1193CE07938.png",
+          "sha256": "ef1de07c3855fab1f95a3f6fc7a5bab8ca2d11f6d5d06718e3723c9d50d3d282"
+        }
+      ]
+    },
+    {
+      "file": "captures/ios26-dark-rtl-large.jpg",
+      "sha256": "e6fee8f313532a1d62c32880bcfe61e6978c36fc3aeb16a4f79d4650a5545dad",
+      "dimensions": [
+        2580,
+        1070
+      ],
+      "sources": [
+        {
+          "label": "UIKit idle",
+          "local_source": "/tmp/natively-entry-export-native-global-large26/502EC962-0FCD-4519-82F0-7AF3B78C87D1.png",
+          "sha256": "01df1b7d0aa6a6b4e0c60188f97545f7ae6a1e8615edda4e8a6d89530c55a016"
+        },
+        {
+          "label": "Natively idle",
+          "local_source": "/tmp/natively-entry-export-reference-matched26/9D20D914-12DC-41CB-AC22-85109513963E.png",
+          "sha256": "9156c4f4dd41caa44acc550a46c51f7bcc06dcb6b4905f8153569241dda5d2e2"
+        },
+        {
+          "label": "UIKit results",
+          "local_source": "/tmp/natively-entry-export-native-global-large26/91993262-008A-4CB3-9603-BBAB3AE1896F.png",
+          "sha256": "a5ddc06e0eb34edb546a047080f45678bf8fdcb07299c5a9b171fd1653b431d5"
+        },
+        {
+          "label": "Natively results",
+          "local_source": "/tmp/natively-entry-export-reference-matched26/22BB64FA-6B83-453E-8F23-2AD6B956BB44.png",
+          "sha256": "9f8cf873394a8926d96f2eea7debc5c5131045caea4de3d00782c217e4bef008"
+        },
+        {
+          "label": "UIKit dismissed",
+          "local_source": "/tmp/natively-entry-export-native-global-large26/27C04BF9-3840-40FD-99E9-EDB73D4EB940.png",
+          "sha256": "5798177e0efc84526bb6574c0e01b4c512e1468a9e9a666602f1b2d4b706c2d8"
+        },
+        {
+          "label": "Natively dismissed",
+          "local_source": "/tmp/natively-entry-export-reference-matched26/D6BF5B84-5108-481B-A844-8DF597C9F8E7.png",
+          "sha256": "c9b6e768dff98780fe46dfb5e8e652c824ec3bedb73a4c9028c3a06bab9f60a8"
+        }
+      ]
+    },
+    {
+      "file": "captures/ios27-dark-rtl-large.jpg",
+      "sha256": "f591ccaaa8cc07fe77bc47ca90c2e192e9ba6c5700c9d902ee1f62c129d64949",
+      "dimensions": [
+        2580,
+        1070
+      ],
+      "sources": [
+        {
+          "label": "UIKit idle",
+          "local_source": "/tmp/natively-entry-export-native-global-large27/4BDDABD4-FECF-44A7-8DFF-246CB50F0FB4.png",
+          "sha256": "c0f5a9060ef03a81bf16fd516e4e553db18889ed512a5eee2134ddde7a0e06ca"
+        },
+        {
+          "label": "Natively idle",
+          "local_source": "/tmp/natively-entry-export-final-matched27/9C964EEE-C53B-4E93-97AA-B868492B5B9B.png",
+          "sha256": "602134c332b9bcdbd0fd0fab240fa89c7fc8bef69923f9eaa3971ddbfce3d9fa"
+        },
+        {
+          "label": "UIKit results",
+          "local_source": "/tmp/natively-entry-export-native-global-large27/6CE35A02-8DF7-416B-9B25-3C52F81BB222.png",
+          "sha256": "b23db7c865af1c8ebae40c8b8ce37130484756ea03914cdc2c983a1ab3dbb956"
+        },
+        {
+          "label": "Natively results",
+          "local_source": "/tmp/natively-entry-export-final-matched27/8F1902AE-1F8A-4504-89D9-00EE8F3C3AD7.png",
+          "sha256": "6354a42d3ba2c8968ab66a81d10c2c28495e63db5a72834ab81d150ceb187363"
+        },
+        {
+          "label": "UIKit dismissed",
+          "local_source": "/tmp/natively-entry-export-native-global-large27/11E3BC1A-B985-499F-8CB4-780613D60252.png",
+          "sha256": "f518f9bee031f9bd30d76f5ed0aaa73f5fad381a7f8445af561c626ed27ffb0c"
+        },
+        {
+          "label": "Natively dismissed",
+          "local_source": "/tmp/natively-entry-export-final-matched27/7DBB6901-74FB-4B21-A016-20B8B50040A5.png",
+          "sha256": "bec2a1be2573ebc7a6805a7ef84b5b5e38a9c879d84bdffb5697de47d81696a7"
+        }
+      ]
+    },
+    {
+      "file": "captures/ipad27-inline-input.jpg",
+      "sha256": "0a7b25c640412c8e33cbb78766ca9a075b72eab44661319002a241d441c88ab5",
+      "dimensions": [
+        2150,
+        1070
+      ],
+      "sources": [
+        {
+          "label": "idle",
+          "local_source": "/tmp/natively-entry-export-ipad/DEBB8A72-5D61-48C8-AA3D-AD1B3EE234B5.png",
+          "sha256": "afae5fbae7f8f5b284c803570420480e1a77dd4da8a778a1b4f23684b1bbad49"
+        },
+        {
+          "label": "keyboard",
+          "local_source": "/tmp/natively-entry-export-ipad/2F56C54D-C095-4666-A889-4164087B7C3C.png",
+          "sha256": "0b0e488b3a66f473296c9f680f71ed969ecaf4f9f025a70f677227b715efe554"
+        },
+        {
+          "label": "results",
+          "local_source": "/tmp/natively-entry-export-ipad/EFED2258-BAB2-44F8-B673-FE1FF01EB48F.png",
+          "sha256": "d798d576f48512896f5862eaa98ca4ca83b07c567195efa3b92a5110d30421e6"
+        },
+        {
+          "label": "dismissed",
+          "local_source": "/tmp/natively-entry-export-ipad/A57F3B00-4E5E-4935-95A7-9C0816CD1E82.png",
+          "sha256": "1aa9a5ec6bcc8078e82e8f293e72ae00e245b3044a526d78bb8d7f4c7145eb88"
+        },
+        {
+          "label": "reopened",
+          "local_source": "/tmp/natively-entry-export-ipad/37CFBA32-0EDE-4506-8BFB-F61EB7B258FD.png",
+          "sha256": "eb6bcc6270e8f7eaed4e3e8b3c63eb39fc49943bddf14ca4fb4f7559517b4426"
+        }
+      ]
+    },
+    {
+      "file": "captures/android-icon-light.jpg",
+      "sha256": "5449935e4d2826fd42d3bc45da44d6848d1530c2cab4b40dfbc3865005fb17e2",
+      "dimensions": [
+        2580,
+        1070
+      ],
+      "sources": [
+        {
+          "label": "MDC idle",
+          "local_source": "/tmp/natively-search-entry-review-20261031/android-light-committed-captures/options-icon-idle.png",
+          "sha256": "6e620f997a4ce20c3a34bfc3ca12588b3daacf22e78240ba6c29c2ac2a7f43eb"
+        },
+        {
+          "label": "Natively idle",
+          "local_source": "/tmp/natively-entry-android-matched-light/icon appBar-idle.png",
+          "sha256": "a72b6f387f6759816fe093e64773f57e285d3caed0551ac23d3419d163722d83"
+        },
+        {
+          "label": "MDC results",
+          "local_source": "/tmp/natively-search-entry-review-20261031/android-light-committed-captures/options-icon-results.png",
+          "sha256": "f121d0879054de11a7dcdf09bc8c1cb5e408d736f3cce7429aac9195ef544837"
+        },
+        {
+          "label": "Natively results",
+          "local_source": "/tmp/natively-entry-android-matched-light/icon appBar-results.png",
+          "sha256": "346371987f4bd44cff69acc54f4de18ba22b1b5a6fe0ab215e324f00ba67633c"
+        },
+        {
+          "label": "MDC dismissed",
+          "local_source": "/tmp/natively-search-entry-review-20261031/android-light-committed-captures/options-icon-dismissed.png",
+          "sha256": "8962fdff8527977576645b39dfd31247c7dfcd24bca67d7b34308c4ee601695a"
+        },
+        {
+          "label": "Natively dismissed",
+          "local_source": "/tmp/natively-entry-android-matched-light/icon appBar-dismissed.png",
+          "sha256": "8d2541cd629d40b4fdad4bd6ccc36a6361c19f4dcf810b7419b9c1ab5767e2cf"
+        }
+      ]
+    },
+    {
+      "file": "captures/android-field-light.jpg",
+      "sha256": "1b13b9490f1ed943f2a33b3fd5ca33f2f878cbe8d49c040b0626110e5af14599",
+      "dimensions": [
+        2580,
+        1070
+      ],
+      "sources": [
+        {
+          "label": "MDC idle",
+          "local_source": "/tmp/natively-search-entry-review-20261031/android-light-committed-captures/options-field-idle.png",
+          "sha256": "4b59107d6a5e95b63ba42694662b798bee9179b47b2d1c32bdfb1389f097db98"
+        },
+        {
+          "label": "Natively idle",
+          "local_source": "/tmp/natively-entry-android-matched-light/field appBar-idle.png",
+          "sha256": "fa205117405f499f82aeb77d9e3584aa592893971573dd8e260cffaf6b982ab3"
+        },
+        {
+          "label": "MDC results",
+          "local_source": "/tmp/natively-search-entry-review-20261031/android-light-committed-captures/options-field-results.png",
+          "sha256": "884c7938507718cabbbf787c81a812a1adccce65dc5d204e85c5b5d98dd645bb"
+        },
+        {
+          "label": "Natively results",
+          "local_source": "/tmp/natively-entry-android-matched-light/field appBar-results.png",
+          "sha256": "90e06a4adbd3632c5df50989ee17f531400b417e90209c34fcdab2cc3fbe6aaa"
+        },
+        {
+          "label": "MDC dismissed",
+          "local_source": "/tmp/natively-search-entry-review-20261031/android-light-committed-captures/options-field-dismissed.png",
+          "sha256": "edc3d9f34488bb99b97bf8459a5d00894508ce295a6e306f1fb0ab5c61132a61"
+        },
+        {
+          "label": "Natively dismissed",
+          "local_source": "/tmp/natively-entry-android-matched-light/field appBar-dismissed.png",
+          "sha256": "eaede0650ed87538ab1c9549f2350edd77d2284798594abdd399ea39e82f309c"
+        }
+      ]
+    },
+    {
+      "file": "captures/android-row-light.jpg",
+      "sha256": "46fa8e0558623da68c4321e059d989781f99ed2f7e98da5c1ad59a58d2a4b012",
+      "dimensions": [
+        2580,
+        1070
+      ],
+      "sources": [
+        {
+          "label": "MDC idle",
+          "local_source": "/tmp/natively-search-entry-review-20261031/android-light-committed-captures/options-row-idle.png",
+          "sha256": "f0b0a2ffd58464e25853c6a0493e30e195e3d72b1db17324e04488fbb5e7cf5e"
+        },
+        {
+          "label": "Natively idle",
+          "local_source": "/tmp/natively-entry-android-matched-light/field automatic-idle.png",
+          "sha256": "459c9fd4bd016ac3602db43a592191902ba7a6ed8446723c33e2d3760d20b15a"
+        },
+        {
+          "label": "MDC results",
+          "local_source": "/tmp/natively-search-entry-review-20261031/android-light-committed-captures/options-row-results.png",
+          "sha256": "884c7938507718cabbbf787c81a812a1adccce65dc5d204e85c5b5d98dd645bb"
+        },
+        {
+          "label": "Natively results",
+          "local_source": "/tmp/natively-entry-android-matched-light/field automatic-results.png",
+          "sha256": "5ee8fc62d2d074f7d9753325470180c183734b7c43cbdad3f2288aa28bfc5786"
+        },
+        {
+          "label": "MDC dismissed",
+          "local_source": "/tmp/natively-search-entry-review-20261031/android-light-committed-captures/options-row-dismissed.png",
+          "sha256": "ae02837b0cf8fb9571fead4d60b2ae83071717049c074c8902e6bc95f483bceb"
+        },
+        {
+          "label": "Natively dismissed",
+          "local_source": "/tmp/natively-entry-android-matched-light/field automatic-dismissed.png",
+          "sha256": "c7f4bb508c472948c8a78d714c4a3175dbffa8fb73d61d9f2516a67c9e7a5cba"
+        }
+      ]
+    },
+    {
+      "file": "captures/android-standalone-dark.jpg",
+      "sha256": "c09214211b43779ccff395d63a0322a9ea52cdd3093d30315371a2a889268919",
+      "dimensions": [
+        1720,
+        1070
+      ],
+      "sources": [
+        {
+          "label": "MDC idle",
+          "local_source": "/tmp/natively-search-entry-review-20261031/android-dark-committed-captures/options-custom-idle.png",
+          "sha256": "aed36c64e9dcae3576b8d0928d753e54d6673d7d2d25ced6998b57cc7d1c2096"
+        },
+        {
+          "label": "MDC results",
+          "local_source": "/tmp/natively-search-entry-review-20261031/android-dark-committed-captures/options-custom-results.png",
+          "sha256": "6b38f11f2f040bea2228967e7076b415e427a2631c876ea2078c06018a2481e0"
+        },
+        {
+          "label": "Natively results",
+          "local_source": "/tmp/natively-entry-android-extra/dark-cleared.png",
+          "sha256": "1381813f8e6dde64e2d7553bf7ad77f6f72b8179dc5a81b9a87d5b354d5f4f35"
+        },
+        {
+          "label": "Natively retained",
+          "local_source": "/tmp/natively-entry-android-extra/retained-counts.png",
+          "sha256": "3a1c8d3b35cc793c9e8503961a7002cd6be34fabe22bc6fc5f0daee58a308392"
+        }
+      ]
+    },
+    {
+      "file": "captures/ios26-opening-samples.jpg",
+      "sha256": "682a160d77150e3a10bfb0587a68ff6479f63261d9a084f866575c6c4bb4d2af",
+      "dimensions": [
+        4300,
+        1070
+      ],
+      "sources": [
+        {
+          "label": "native 7.5s",
+          "local_source": "/tmp/natively-entry-opening-native-7.5.png",
+          "sha256": "daf39cef69c5f68c7bde77b4ed0b5a6db02c352715653bd31106cda5a207c5f8"
+        },
+        {
+          "label": "native 7.8s",
+          "local_source": "/tmp/natively-entry-opening-native-7.8.png",
+          "sha256": "317fa65dcc863feab0d83e13e428268535354ad283f2049c5ba422ac7afbba6b"
+        },
+        {
+          "label": "native 8.1s",
+          "local_source": "/tmp/natively-entry-opening-native-8.1.png",
+          "sha256": "b8879afe740405c695a195d2f1f45ab15cf7d4ddb1b9eb9cc9508a197ccb9461"
+        },
+        {
+          "label": "native 8.4s",
+          "local_source": "/tmp/natively-entry-opening-native-8.4.png",
+          "sha256": "107b04f85d8f1bd483acd6447c66b53c78d401deea38cb7b6d47583ae4bc204e"
+        },
+        {
+          "label": "native 8.7s",
+          "local_source": "/tmp/natively-entry-opening-native-8.7.png",
+          "sha256": "c8a895c82740a16d94dc5ca834acc5d57a2fa90781eace84434d6ef753b45bfb"
+        },
+        {
+          "label": "dart 14.0s",
+          "local_source": "/tmp/natively-entry-opening-dart-14.0.png",
+          "sha256": "1392d05e6db86bc1e155585284a91669bde88c4c4ed23a6dd3eb4e2cb52e4ac2"
+        },
+        {
+          "label": "dart 14.3s",
+          "local_source": "/tmp/natively-entry-opening-dart-14.3.png",
+          "sha256": "1392d05e6db86bc1e155585284a91669bde88c4c4ed23a6dd3eb4e2cb52e4ac2"
+        },
+        {
+          "label": "dart 14.6s",
+          "local_source": "/tmp/natively-entry-opening-dart-14.6.png",
+          "sha256": "2871c204cabbf664eac98d6f10c86b7d551210c9ffcb98cbda35908b1c55d1d3"
+        },
+        {
+          "label": "dart 14.9s",
+          "local_source": "/tmp/natively-entry-opening-dart-14.9.png",
+          "sha256": "9354349580c26846ed900f97112a812e99cdde56e83fc493085fbe9b257d0198"
+        },
+        {
+          "label": "dart 15.2s",
+          "local_source": "/tmp/natively-entry-opening-dart-15.2.png",
+          "sha256": "a367b8587d792c2e3fff5b67fb553bafe3cd86d1e29a3d18b7fb1aa3b9f409f8"
+        }
+      ]
+    },
+    {
+      "file": "captures/ios26-closing-samples.jpg",
+      "sha256": "27223d4e9b972365dd64722745e4b05c103e28fb41d39794efa868d6deee49b3",
+      "dimensions": [
+        4300,
+        1070
+      ],
+      "sources": [
+        {
+          "label": "native 11.7s",
+          "local_source": "/tmp/natively-entry-closing-native-11.7.png",
+          "sha256": "a1700dac6f6fce75f89c8a97ca7a480bb898f489e42ab6bd57484f9d447f53cd"
+        },
+        {
+          "label": "native 12.0s",
+          "local_source": "/tmp/natively-entry-closing-native-12.0.png",
+          "sha256": "121ffb4f00f551bac92e7ca008da0451b6bebd8c2efe6c8961dbb3714e2f4989"
+        },
+        {
+          "label": "native 12.3s",
+          "local_source": "/tmp/natively-entry-closing-native-12.3.png",
+          "sha256": "cec87a1f4886e078bc910616a8679fb781febb04add78fb278219e5600e7ad6c"
+        },
+        {
+          "label": "native 12.6s",
+          "local_source": "/tmp/natively-entry-closing-native-12.6.png",
+          "sha256": "9ca6ed47c9f14a27324cd23e8c5a475a819c79d13e47ffacc3551c96abc1c6a3"
+        },
+        {
+          "label": "native 12.9s",
+          "local_source": "/tmp/natively-entry-closing-native-12.9.png",
+          "sha256": "79247706038e854918f842d0ab49b1adbb9f1e2eaee3ed4ef41f7c518a4d99d9"
+        },
+        {
+          "label": "dart 22.0s",
+          "local_source": "/tmp/natively-entry-closing-dart-22.0.png",
+          "sha256": "533c5f9c5465b91dcc7e8682dea53fe6ec5f9ed197c53e3559653d2a11aa10b9"
+        },
+        {
+          "label": "dart 22.3s",
+          "local_source": "/tmp/natively-entry-closing-dart-22.3.png",
+          "sha256": "533c5f9c5465b91dcc7e8682dea53fe6ec5f9ed197c53e3559653d2a11aa10b9"
+        },
+        {
+          "label": "dart 22.6s",
+          "local_source": "/tmp/natively-entry-closing-dart-22.6.png",
+          "sha256": "b4a5852dcdf4f64dd5d54d1aff04fa6194a16dafa11a7b07c349e68edcf0a49b"
+        },
+        {
+          "label": "dart 22.9s",
+          "local_source": "/tmp/natively-entry-closing-dart-22.9.png",
+          "sha256": "36f29b324b46382a2835974a612190d71d9e487b4c90e6a31218731e563ba63a"
+        },
+        {
+          "label": "dart 23.2s",
+          "local_source": "/tmp/natively-entry-closing-dart-23.2.png",
+          "sha256": "ddeb3baa73f9677f68b3f35ea147344b1a998adff16dcddc9ecb8d10db63bf3d"
+        }
+      ]
+    },
+    {
+      "file": "captures/android-talkback.jpg",
+      "sha256": "b24cc48681895f79ddb928e7b966cfda6ff2ecaa2f5c9fa0de4bfec2b868145b",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "sources": [
+        {
+          "label": "MDC traversal",
+          "local_source": "/tmp/natively-entry-a11y-true-field-appBar-captures/traversal.png",
+          "sha256": "fe519f1b4c94f567ae8b9d20a5d00cd2ed038507d00b2a1204048362d0f8ed52"
+        },
+        {
+          "label": "MDC closed",
+          "local_source": "/tmp/natively-entry-a11y-true-field-appBar-captures/closed.png",
+          "sha256": "ffdd8db1d4f69863cb8b252adde34229b331548dc7314bad735e24aad7c1b2ef"
+        },
+        {
+          "label": "Natively traversal",
+          "local_source": "/tmp/natively-entry-a11y-false-field-appBar-captures/traversal.png",
+          "sha256": "2f12995d5c061b72ccc19036c04c9002e8287b2461014b259f06ace2c8474f69"
+        },
+        {
+          "label": "Natively closed",
+          "local_source": "/tmp/natively-entry-a11y-false-field-appBar-captures/closed.png",
+          "sha256": "0b3469f0c4786fe3c37548cd51b31cdc66d17256778d8d9aacf3e52d2ee500b4"
+        }
+      ]
+    }
+  ],
+  "local_raw_recordings": [
+    "/tmp/natively-entry-motion-native26.mov",
+    "/tmp/natively-entry-final-motion-dart26.mov"
+  ],
+  "local_results": [
+    "/tmp/natively-entry-ui-27-all-real.xcresult",
+    "/tmp/natively-entry-ui27-final-direct.xcresult",
+    "/tmp/natively-entry-ui-ipad-inline-valid.xcresult"
+  ]
+}

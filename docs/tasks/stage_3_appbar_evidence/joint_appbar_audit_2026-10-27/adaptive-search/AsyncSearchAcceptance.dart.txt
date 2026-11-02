@@ -1,0 +1,324 @@
+import 'app_bar_search_geometry_acceptance.dart';
+import 'package:natively/natively.dart';
+import 'package:natively_widgets/natively_widgets.dart'
+    show ScrollViewKeyboardDismissBehavior;
+
+void main() => runApp(const NativeApp(home: _AcceptanceHome()));
+
+class _AcceptanceHome extends StatelessWidget {
+  const _AcceptanceHome();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: const AppBar(title: Text('Search acceptance')),
+    body: Center(
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [TextButton(onPressed: () => Navigator.of(context).push(NativePageRoute<void>(builder: (context) => const SearchGeometryPage())), child: const Text('Geometry page')), TextButton(
+        onPressed: () => Navigator.of(context).push(
+          NativePageRoute<void>(builder: (context) => const _SearchPage()),
+        ),
+        child: const Text('Open search page'),
+      )]),
+    ),
+  );
+}
+
+const _documents = <(String, String)>[
+  ('Annual report', 'Finance · Updated today'),
+  ('Product roadmap', 'Planning · Updated yesterday'),
+  ('Travel itinerary', 'Personal · Updated Monday'),
+  ('Team handbook', 'People · Updated last week'),
+  ('Research notes', 'Research · Updated last week'),
+  ('Meeting summary', 'Planning · Updated last month'),
+];
+
+class _SearchPage extends StatefulWidget {
+  const _SearchPage();
+
+  @override
+  State<_SearchPage> createState() => _SearchPageState();
+}
+
+class _SearchPageState extends State<_SearchPage> {
+  final _search = AppBarSearchController();
+  bool _static = false;
+  bool _styled = false;
+  bool _rtl = false;
+  int _actions = 0;
+  bool _includeSearch = true;
+  String _status = 'Your workspace';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bar = AppBar(
+      title: const Text('Documents'),
+      subtitle: const Text('Personal workspace'),
+      titleSize: AppBarTitleSize.large,
+      leading: IconButton(
+        icon: const Icon.adaptive(
+          sfSymbol: SFSymbols.house,
+          material: Icons.home,
+        ),
+        onPressed: () => setState(() => _status = 'Home selected'),
+        tooltip: 'Home',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => setState(() => _actions++),
+          child: const Text('New'),
+        ),
+      ],
+      search: !_includeSearch
+          ? null
+          : AppBarSearch(
+              controller: _search,
+              hintText: 'Search documents',
+              queryTextStyle: _styled
+                  ? const TextStyle(
+                      color: Color(0xFF8042B5),
+                      fontWeight: FontWeight.w700,
+                    )
+                  : null,
+              results: _DocumentResults(
+                controller: _search,
+                onRemove: () => setState(() => _includeSearch = false),
+                onSelected: (title) {
+                  setState(() => _status = 'Opened $title');
+                  _search.close();
+                },
+              ),
+              onSubmitted: (query) =>
+                  setState(() => _status = 'Submitted $query'),
+            ),
+    );
+    return Directionality(
+      textDirection: _rtl ? TextDirection.rtl : TextDirection.ltr,
+      child: Scaffold(
+        appBar: _static ? Padding(padding: EdgeInsets.zero, child: bar) : bar,
+        body: ListView(
+          children: [
+            Text('$_status · New: $_actions'),
+            Row(
+              children: [
+                TextButton(
+                  onPressed: () {
+                    if (_includeSearch) {
+                      _search.open();
+                    } else {
+                      setState(() => _includeSearch = true);
+                    }
+                  },
+                  child: const Text('Search'),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => _static = !_static),
+                  child: const Text('Static'),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => _styled = !_styled),
+                  child: const Text('Style'),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => _rtl = !_rtl),
+                  child: const Text('RTL'),
+                ),
+              ],
+            ),
+            for (final document in _documents)
+              _DocumentSummary(document: document),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DocumentSummary extends StatelessWidget {
+  const _DocumentSummary({required this.document});
+  final (String, String) document;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(document.$1, style: const TextStyle(fontSize: 20)),
+        Text(document.$2),
+      ],
+    ),
+  );
+}
+
+class _DocumentResults extends StatefulWidget {
+  const _DocumentResults({
+    required this.controller,
+    required this.onSelected,
+    required this.onRemove,
+  });
+  final void Function() onRemove;
+  final AppBarSearchController controller;
+  final void Function(String) onSelected;
+
+  @override
+  State<_DocumentResults> createState() => _DocumentResultsState();
+}
+
+class _DocumentResultsState extends State<_DocumentResults> {
+  Future<List<(String, String)>>? _pending;
+  List<(String, String)> _matches = const [];
+  String _query = '';
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_changed);
+    print('ASYNC_RESULTS init');
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant _DocumentResults oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_changed);
+      widget.controller.addListener(_changed);
+      _load();
+    }
+  }
+
+  void _changed() {
+    if (_query != widget.controller.text.toLowerCase()) setState(_load);
+  }
+
+  void _load() {
+    _query = widget.controller.text.toLowerCase();
+    _loading = true;
+    final query = _query;
+    // Application-owned asynchronous results, independent of native editing.
+    // A superseded request cannot overwrite a newer query's result subtree.
+    final request = Future<List<(String, String)>>.delayed(
+      Duration(milliseconds: query == 'annual' ? 1800 : 600),
+      () => _documents
+          .where((row) => row.$1.toLowerCase().contains(query))
+          .toList(),
+    );
+    _pending = request;
+    request.then((matches) {
+      if (!mounted || !identical(_pending, request)) {
+        print('ASYNC_RESULTS stale query=$query mounted=$mounted');
+        return;
+      }
+      print('ASYNC_RESULTS committed query=$query count=${matches.length}');
+      setState(() {
+        _matches = matches;
+        _loading = false;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_changed);
+    print('ASYNC_RESULTS dispose');
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              _query.isEmpty ? 'Recent documents' : 'Search results',
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            ),
+          ),
+          Row(
+            children: [
+              TextButton(
+                onPressed: () {
+                  widget.controller.text = 'annual';
+                  Future<void>.delayed(const Duration(milliseconds: 100), () {
+                    if (mounted) widget.controller.text = 'product';
+                  });
+                },
+                child: const Text('Rapid queries'),
+              ),
+              TextButton(
+                onPressed: () => widget.controller.text = 'zzzz',
+                child: const Text('Empty query'),
+              ),
+              TextButton(
+                onPressed: () => widget.controller.text = '',
+                child: const Text('All results'),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              TextButton(
+                onPressed: widget.controller.close,
+                child: const Text('Close search'),
+              ),
+              TextButton(
+                onPressed: widget.onRemove,
+                child: const Text('Remove search'),
+              ),
+            ],
+          ),
+          if (_loading) const Text('Searching documents…'),
+          if (!_loading && _matches.isEmpty) const Text('No documents found'),
+          Expanded(
+            child: ListView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              children: [
+                for (final document in _matches)
+                  _DocumentResultRow(
+                    key: ValueKey(document.$1),
+                    document: document,
+                    onSelected: widget.onSelected,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DocumentResultRow extends StatelessWidget {
+  const _DocumentResultRow({
+    super.key,
+    required this.document,
+    required this.onSelected,
+  });
+
+  final (String, String) document;
+  final void Function(String) onSelected;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextButton(
+          onPressed: () => onSelected(document.$1),
+          child: Text(document.$1, style: const TextStyle(fontSize: 20)),
+        ),
+        Text(document.$2),
+      ],
+    ),
+  );
+}

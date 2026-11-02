@@ -1,0 +1,303 @@
+[
+  {
+    "run": "ios26-captures",
+    "name": "large-integrated_0_5B37A7FA-20FF-4D40-BD1C-94CEC08C997F.png",
+    "local_file": "AC78F603-C7F9-498B-9C6F-ED3FE80B4429.png",
+    "timestamp": 1793388491.517,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios26-captures",
+    "name": "medium-automatic_0_A456A10F-B83D-4D79-97C5-143399925916.png",
+    "local_file": "DB2BE340-F0C6-4B04-8B9A-D7ECD91F9956.png",
+    "timestamp": 1793388488.815,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios26-captures",
+    "name": "automatic-idle_0_FE12C6B2-02F7-483A-B0BC-6CECEFF7D34D.png",
+    "local_file": "64F572A9-1433-482F-9735-0BD3A8E498DE.png",
+    "timestamp": 1793388483.611,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios26-captures",
+    "name": "appbar-closed_0_4E153748-F423-44AE-8426-F9152B1D33CF.png",
+    "local_file": "8F83BD85-C430-462F-B3E6-3BC0B44146C9.png",
+    "timestamp": 1793388466.663,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios26-captures",
+    "name": "explicit-active-style_0_860ACA57-B9D2-4FE8-8FBC-2D7DA78EC0C6.png",
+    "local_file": "350A881C-90F3-419B-B91C-927F8D233079.png",
+    "timestamp": 1793388458.694,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios26-captures",
+    "name": "automatic-active_0_DF3EB33D-A7DD-406E-AD73-F1BAD0F49B86.png",
+    "local_file": "668CC222-E297-40B3-8A39-4DD87F8FA65C.png",
+    "timestamp": 1793388457.949,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios26-captures",
+    "name": "appbar-results_0_DA30A75F-2E4C-40AE-93A8-F1A31570F196.png",
+    "local_file": "07F33288-4838-4954-B6B2-AE345375A115.png",
+    "timestamp": 1793388455.483,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios26-captures",
+    "name": "appbar-editing_0_6D19B86E-EE4E-4CA8-A191-D9245D0BC353.png",
+    "local_file": "9AE5BFC7-AD2D-425D-A5DF-868202F379CF.png",
+    "timestamp": 1793388452.951,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios26-captures",
+    "name": "appbar-idle_0_901757DD-1B4B-456B-BA49-9F5F8BD20B1E.png",
+    "local_file": "A189B704-DBA2-4BD4-8877-0C7676E52AAB.png",
+    "timestamp": 1793388444.041,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios27-captures",
+    "name": "large-integrated_0_B98CEE0D-E4DA-4613-95B2-3AB85653D437.png",
+    "local_file": "EE7D7259-F1AC-4F00-899A-7D758F79D73D.png",
+    "timestamp": 1793388622.049,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ios27-captures",
+    "name": "medium-automatic_0_90541F72-73DD-4009-A864-3B901542F403.png",
+    "local_file": "4866611D-9B70-4F82-AC59-2AF17D4FF6FF.png",
+    "timestamp": 1793388620.661,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ios27-captures",
+    "name": "automatic-idle_0_3DD72D41-35EC-4838-BA57-507F41EFADD3.png",
+    "local_file": "DBB26C90-606A-4158-857F-2EB90FB8FBBB.png",
+    "timestamp": 1793388616.506,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ios27-captures",
+    "name": "appbar-closed_0_E1954729-7F84-4A86-A1D7-6C025C35503F.png",
+    "local_file": "D1D64FDB-53B9-4FCA-880F-1649A5736406.png",
+    "timestamp": 1793388604.153,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ios27-captures",
+    "name": "explicit-active-style_0_B8B89208-CAAD-4740-90C5-F6FB06CA18CE.png",
+    "local_file": "4FAA978A-50C0-4C72-B9E7-9D47675C7195.png",
+    "timestamp": 1793388598.198,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ios27-captures",
+    "name": "automatic-active_0_5EB5828A-AB11-494A-8280-6CB1E888AF97.png",
+    "local_file": "9B3343CF-F136-422A-95D0-EB10082C9AAB.png",
+    "timestamp": 1793388597.46,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ios27-captures",
+    "name": "appbar-results_0_8983D38B-D061-4BE6-AD66-398AB042AD19.png",
+    "local_file": "41D8769A-F75A-488B-8D1F-B7708E8FEC07.png",
+    "timestamp": 1793388595.608,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ios27-captures",
+    "name": "appbar-editing_0_6F8686EC-5AEE-4D01-81F6-E2007EA20DA0.png",
+    "local_file": "976A0CD2-C338-4D35-845C-8AAD82A3197A.png",
+    "timestamp": 1793388593.042,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ios27-captures",
+    "name": "appbar-idle_0_E64199C2-ED69-4C51-A38A-1F8CA1D16672.png",
+    "local_file": "04313DF2-8FD7-483B-9854-BBA481A74937.png",
+    "timestamp": 1793388584.21,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ipad27-captures",
+    "name": "large-integrated_0_AEBB9A97-6E78-463D-9241-D7135E913368.png",
+    "local_file": "7E311239-CB0A-44C6-8417-58953789FA42.png",
+    "timestamp": 1793388779.426,
+    "runtime": "iPad Pro 13-inch (M5)"
+  },
+  {
+    "run": "ipad27-captures",
+    "name": "medium-automatic_0_D05D05A1-628D-4372-A36F-33C33C19F899.png",
+    "local_file": "51DF0050-8C23-47AE-AA39-27D2291C7432.png",
+    "timestamp": 1793388777.831,
+    "runtime": "iPad Pro 13-inch (M5)"
+  },
+  {
+    "run": "ipad27-captures",
+    "name": "automatic-idle_0_937947C4-C9B7-4D4D-8980-95F56783AE95.png",
+    "local_file": "C5C296C4-B4A5-4713-A68A-F6F3A37D15D4.png",
+    "timestamp": 1793388773.481,
+    "runtime": "iPad Pro 13-inch (M5)"
+  },
+  {
+    "run": "ipad27-captures",
+    "name": "appbar-closed_0_0ECFFCCA-2ED2-498D-887C-282DD407FF96.png",
+    "local_file": "FA05EB95-B45B-4869-B686-945F528BC600.png",
+    "timestamp": 1793388761.043,
+    "runtime": "iPad Pro 13-inch (M5)"
+  },
+  {
+    "run": "ipad27-captures",
+    "name": "explicit-active-style_0_68E1FCFC-DF55-4DF1-A94B-85F13B9EA44D.png",
+    "local_file": "69619EEC-8FE5-4544-92CA-B7383BDBA696.png",
+    "timestamp": 1793388754.888,
+    "runtime": "iPad Pro 13-inch (M5)"
+  },
+  {
+    "run": "ipad27-captures",
+    "name": "automatic-active_0_1ED7FFF8-FB33-4B5F-9810-A40105888BFB.png",
+    "local_file": "D0544014-5D07-4EBE-9E66-E15A30483CD3.png",
+    "timestamp": 1793388754.042,
+    "runtime": "iPad Pro 13-inch (M5)"
+  },
+  {
+    "run": "ipad27-captures",
+    "name": "appbar-results_0_C9CE8861-5E0C-464D-B49F-8254FABD5838.png",
+    "local_file": "0B72FEF6-BF21-414C-8B1C-2AB1B33A1187.png",
+    "timestamp": 1793388752.072,
+    "runtime": "iPad Pro 13-inch (M5)"
+  },
+  {
+    "run": "ipad27-captures",
+    "name": "appbar-editing_0_29CEB7CE-A81E-474D-AB6D-0490179D0915.png",
+    "local_file": "1BFBF8C2-1EDC-4C2E-8189-D4CBC6967ECC.png",
+    "timestamp": 1793388749.404,
+    "runtime": "iPad Pro 13-inch (M5)"
+  },
+  {
+    "run": "ipad27-captures",
+    "name": "appbar-idle_0_9810449B-035E-4C12-BA8A-BF8515817860.png",
+    "local_file": "E7E28D75-BC5C-4D38-BB38-CD2E1A0FAE79.png",
+    "timestamp": 1793388740.864,
+    "runtime": "iPad Pro 13-inch (M5)"
+  },
+  {
+    "run": "ios26-settled-theme-captures",
+    "name": "light-closed_0_17F83CC7-3DAC-4869-9832-605B27208DFE.png",
+    "local_file": "875B462D-AF30-41B7-B14C-2D1E3A46DA86.png",
+    "timestamp": 1793390449.394,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios26-settled-theme-captures",
+    "name": "cleared-query-style_0_150D005A-BECB-4F2A-8D40-B13D8379A533.png",
+    "local_file": "96E9578B-D4BE-446B-B818-740D81D39BE9.png",
+    "timestamp": 1793390443.705,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios26-settled-theme-captures",
+    "name": "explicit-query-style_0_B9F56B86-66CB-455C-91B4-F140E0728E9E.png",
+    "local_file": "88AE7ABC-5C66-48CC-A5E7-0D85BD2DEF2D.png",
+    "timestamp": 1793390442.951,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios26-settled-theme-captures",
+    "name": "light-empty_0_07ED1DBA-0D16-4F91-A9DF-6E9793939FDD.png",
+    "local_file": "79F34A12-9BDD-4A20-A933-82A564098BBC.png",
+    "timestamp": 1793390437.216,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios26-settled-theme-captures",
+    "name": "light-active_0_A43DAF93-517D-4494-87B7-E632AC716E18.png",
+    "local_file": "BD317741-67DC-4B53-9E5F-638A02187C78.png",
+    "timestamp": 1793390432.782,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios26-settled-theme-captures",
+    "name": "dark-error_0_44A17CB6-1C13-4BF7-A73D-2469F9C992E1.png",
+    "local_file": "3F6B63F3-5D3B-4390-87A6-59334A1F8419.png",
+    "timestamp": 1793390430.652,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios26-settled-theme-captures",
+    "name": "dark-idle_0_FEF22735-FA71-4AC3-B05B-071768B46F5B.png",
+    "local_file": "1216CB19-20A5-468B-9762-8A0496728619.png",
+    "timestamp": 1793390422.478,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios26-settled-theme-captures",
+    "name": "light-idle_0_F3018993-B5CD-42A1-9AF6-CBBA2415933B.png",
+    "local_file": "320AA2D5-4799-47DE-8FBF-32C1F60BAC3E.png",
+    "timestamp": 1793390420.352,
+    "runtime": "iPhone 17 Pro Max (iOS 26.4)"
+  },
+  {
+    "run": "ios27-settled-theme-captures",
+    "name": "light-closed_0_1446B617-547D-46DC-86CD-2D4BA3AACBCC.png",
+    "local_file": "64B4F460-2C89-4979-B026-912A486CE322.png",
+    "timestamp": 1793390571.493,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ios27-settled-theme-captures",
+    "name": "cleared-query-style_0_D35D8E9E-275F-4BA6-95DC-21AD8477462C.png",
+    "local_file": "86D6D6EB-833F-4B08-947E-3C68E58EB19A.png",
+    "timestamp": 1793390566.839,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ios27-settled-theme-captures",
+    "name": "explicit-query-style_0_1A984495-4222-4C49-85BC-B844B5443587.png",
+    "local_file": "ECEA0B99-A0DC-4998-A70F-21E2C0094D11.png",
+    "timestamp": 1793390566.061,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ios27-settled-theme-captures",
+    "name": "light-empty_0_98986E52-F383-45E8-9063-151612750020.png",
+    "local_file": "D06DDFFB-AC58-4D74-8789-72266290203A.png",
+    "timestamp": 1793390560.052,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ios27-settled-theme-captures",
+    "name": "light-active_0_1A0B72DB-AE08-4992-8299-D796CBE6CC31.png",
+    "local_file": "44A480F1-3BE8-4155-90D2-0B0027D408A0.png",
+    "timestamp": 1793390555.071,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ios27-settled-theme-captures",
+    "name": "dark-error_0_CA38CADF-E68E-49D2-9AED-CE919768B61C.png",
+    "local_file": "959A1334-9F1B-4A1C-B67A-BC6442D08EA4.png",
+    "timestamp": 1793390552.854,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ios27-settled-theme-captures",
+    "name": "dark-idle_0_47283E33-933A-4670-BF87-B6490446F6DD.png",
+    "local_file": "CDF59FFF-5E12-4565-A5DA-46A7A4373DB8.png",
+    "timestamp": 1793390544.188,
+    "runtime": "iPhone 18 Pro Max"
+  },
+  {
+    "run": "ios27-settled-theme-captures",
+    "name": "light-idle_0_838073B8-5279-4AB3-AC8E-08C3326D8102.png",
+    "local_file": "ABAF6F60-FC5F-40C3-B04E-D9ED7E32E361.png",
+    "timestamp": 1793390541.895,
+    "runtime": "iPhone 18 Pro Max"
+  }
+]

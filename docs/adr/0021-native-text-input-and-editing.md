@@ -166,7 +166,7 @@ fresh reveal request.
 Surrounding scrollables admit `ScrollViewKeyboardDismissBehavior.manual` and
 `onDrag`. Null resolves to manual because Natively does not admit Flutter's
 ambient `ScrollBehavior`. iOS maps `onDrag` to `UIScrollViewKeyboardDismissMode`
-`.interactive`; Android hides the IME only after native touch slop establishes
+`.onDrag`; Android hides the IME only after native touch slop establishes
 a real drag. Android retains `adjustNothing`.
 
 This does not move, recreate, or custom-render the native editor. Caret,

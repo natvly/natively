@@ -1,0 +1,57 @@
+{
+  "date": "2026-10-29",
+  "head": "773cd7c91fa65eb6a8d41a43684c5dec1389f297",
+  "branch": "phase/15-android-page-transition",
+  "mode": "Debug iOS simulator; existing uncommitted adaptive search/ABI 8 plus timing fix",
+  "runtime": "pinned Flutter Zero 0.1.0-c61ae743ad8c7cf5ebd3152dd62442708f9987c7-f98b486b54eb4fa6237be0c29842fd0ef5c76412",
+  "sourceSha256": {
+    "native/ios/Sources/NativelyIos/NativelyPageNavigation.swift": "c2e24005f05b51d0e13ad023fcee5c90fc8d6e57e960c8202dcea39007b4a72b",
+    "native/ios/Sources/NativelyIos/NativelyAppBarSearch.swift": "3850c139fffa97bfe4be884bae5c9145009a115a7a892928832b6984a350ac33",
+    "native/ios/Tests/NativelyIosTests/NavigationPageTests.swift": "af54d5271bb34f3ec45cf655a1f34f9f0af90ddabeab9f918eda027dd107d02d",
+    "tool/ios_navigation_control/ControlTests.swift": "5758b5edc8826da2b41ff784427d7251da198a89f32edc5f923b982b2aaa0f2a",
+    "SearchRemovalTimingFixture.dart.txt": "050a5d0f5042913590767268057552ca2cb6ae2fa6e89462abe83f6116b6c5a6"
+  },
+  "localArtifacts": [
+    {
+      "path": "/tmp/search-timing26.mp4",
+      "includedInGit": false,
+      "bytes": 12149507,
+      "sha256": "4de1320e666b198369da98fc7a1c00784ec8c37b8e927437aae9d24dcc759186",
+      "durationSeconds": 35.57,
+      "note": "Local temporary raw simulator recording; may be removed by OS temporary-file cleanup. Compact samples retained beside report."
+    },
+    {
+      "path": "/tmp/search-timing27.mp4",
+      "includedInGit": false,
+      "bytes": 9326409,
+      "sha256": "557ef471655ffaafe066b6eabdb938a36415573e3379c0396432257d87dec367",
+      "durationSeconds": 41.111667,
+      "note": "Local temporary raw simulator recording; may be removed by OS temporary-file cleanup. Compact samples retained beside report."
+    }
+  ],
+  "restoration": {
+    "examples/counter/ios/Flutter/Generated.xcconfig": {
+      "restored": true,
+      "beforeAndAfterSha256": "e7735d3d162db3b36fbf9de2ce0738bfd35b49cb86e897220318c45cc291cffe"
+    },
+    "examples/counter/ios/Flutter/flutter_export_environment.sh": {
+      "restored": true,
+      "beforeAndAfterSha256": "d90c0679741ad4f11e56fa04da4e18e1cee1a53ecd2e9d00705ff6d6d5e852e0"
+    },
+    "disposableFixture": {
+      "removedFromExample": true,
+      "retainedVerbatim": "SearchRemovalTimingFixture.dart.txt"
+    },
+    "examples/counter/lib/icon_button.dart": {
+      "beforeSha256": "9c934aa910d59fbc1b11decad731c81b0a1f91a16952cd285325441a415d54a5",
+      "afterSha256": "9c934aa910d59fbc1b11decad731c81b0a1f91a16952cd285325441a415d54a5",
+      "unchanged": true
+    },
+    "examples/counter/ios/Runner.xcodeproj/project.pbxproj": {
+      "beforeSha256": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7",
+      "afterSha256": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7",
+      "unchanged": true
+    },
+    "xctestDevicesDirectoryExists": false
+  }
+}

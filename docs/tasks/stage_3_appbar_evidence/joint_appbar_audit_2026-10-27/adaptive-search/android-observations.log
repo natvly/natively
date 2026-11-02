@@ -1,0 +1,22 @@
+# Excerpt: final two-toolbar run observations only; elapsedRealtimeNanos timestamps unchanged.
+1528848396186 native AppBar title/subtitle + search toolbar height=312 bar=761x137 toolbar=1060x156
+1529007663228 state HIDDEN->SHOWING focus=false attached=true rootParent=true observed=true rootA11y=0
+1529013999769 edit= selection=0 composition=-1
+1529418435103 state SHOWING->SHOWN focus=false attached=true rootParent=true observed=true rootA11y=4
+1529648952853 edit=h selection=1 composition=-1
+1529710422436 edit=he selection=2 composition=-1
+1529722325395 edit=hel selection=3 composition=-1
+1529737349520 edit=hell selection=4 composition=-1
+1529753933770 edit=hello selection=5 composition=-1
+1529857698895 result=1
+1529921778812 submit=3 text=hello
+1529936869062 results bounds=600x160 visible=true nativeSearch=1080x2424
+1530942834229 back1 state=SHOWN
+1530960732854 state SHOWN->HIDING focus=true attached=true rootParent=true observed=true rootA11y=4
+1531321904187 state HIDING->HIDDEN focus=false attached=true rootParent=true observed=true rootA11y=0
+1531328281396 edit=replacement selection=0 composition=-1
+1531422764021 state HIDDEN->SHOWING focus=false attached=true rootParent=true observed=true rootA11y=0
+1531423396979 edit=replacement selection=0 composition=-1
+1531802743354 state SHOWING->SHOWN focus=false attached=true rootParent=true observed=true rootA11y=4
+1532526052896 publicPredictiveCancel state=SHOWN query=replacement rootDirect=true
+1532537830896 detachOpen a11yRestored=true rootDirect=true observedUnchanged=true focus=false

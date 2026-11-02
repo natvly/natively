@@ -1,0 +1,82 @@
+Focused disposal review, 2026-10-29. Debug native tests only.
+Raw logs/result bundles named below are local artifacts, not Git contents.
+
+iOS 26.4 package search + hidden cleanup
+Local full log: /tmp/search-review-lease-ios264.log
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testEditingRangesUseUTF16AndRejectPartialOrOutOfBoundsRanges]' passed (0.010 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalCancellationDismissesOnceAndTeardownRetiresOldCompletion]' passed (0.885 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalRejectsRetiredOrForeignAssociation]' passed (0.012 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalSettledCompletionIsOnceAndDoesNotReplaceResultsOrEditor]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalUnavailableCompletionFailsInsteadOfRemainingPending]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testPartialFontOverridesAndClearingPreserveTheNativeEditor]' passed (0.043 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testReleaseProofDoesNotOwnDetachedDescendants]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testResultsDismissalCompletionRequiresHiddenOwnedControllerAndDeduplicates]' passed (0.007 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testResultsLifetimeIsSeparateFromPublicActivityAndRetiredCompletions]' passed (0.006 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.974 (0.978) seconds
+Test Case '-[NativelyIosTests.NativelyIosTests testHiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening]' passed (0.436 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.436 (0.438) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 1.410 (1.422) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 1.410 (1.429) seconds
+** TEST SUCCEEDED **
+Local xcresult: /tmp/natively-hidden-cleanup-derived/Logs/Test/Test-NativelyIos-2026.10.29_14-42-31-+0100.xcresult
+
+iOS 27.0 package search + hidden cleanup
+Local full log: /tmp/search-review-lease-ios27.log
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testEditingRangesUseUTF16AndRejectPartialOrOutOfBoundsRanges]' passed (0.042 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalCancellationDismissesOnceAndTeardownRetiresOldCompletion]' passed (0.908 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalRejectsRetiredOrForeignAssociation]' passed (0.035 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalSettledCompletionIsOnceAndDoesNotReplaceResultsOrEditor]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalUnavailableCompletionFailsInsteadOfRemainingPending]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testPartialFontOverridesAndClearingPreserveTheNativeEditor]' passed (0.018 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testReleaseProofDoesNotOwnDetachedDescendants]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testResultsDismissalCompletionRequiresHiddenOwnedControllerAndDeduplicates]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testResultsLifetimeIsSeparateFromPublicActivityAndRetiredCompletions]' passed (0.005 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 1.021 (1.028) seconds
+Test Case '-[NativelyIosTests.NativelyIosTests testHiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening]' passed (0.512 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.512 (0.513) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 1.534 (1.545) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 1.534 (1.548) seconds
+** TEST SUCCEEDED **
+Local xcresult: /tmp/natively-hidden-cleanup-derived/Logs/Test/Test-NativelyIos-2026.10.29_14-51-41-+0100.xcresult
+
+Android actual hidden cleanup
+Local full log: /tmp/search-review-lease-android.log
+BUILD SUCCESSFUL in 14s
+
+iOS 26.4 scene-backed Runner final
+Local full log: /tmp/search-review-scene-ios264-final.log
+SCENE_RESULTS searchResultsRequired [1] active=false presented=false
+SCENE_RESULTS searchResultsRequired [0] active=false presented=false
+SCENE_RESULTS searchResultsRequired [1] active=false presented=false
+SCENE_RESULTS searchActivity [1] active=true presented=true
+SCENE_RESULTS searchResultsRequired [0] active=false presented=false
+SCENE_RESULTS searchActivity [0] active=false presented=false
+Test Case '-[RunnerTests.RunnerTests testSearchResultsInterruptedOpeningCompletesCleanupInScene]' passed (4.926 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 4.926 (4.927) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 4.926 (4.928) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 4.926 (4.929) seconds
+** TEST SUCCEEDED **
+Local xcresult: /tmp/natively-search-review-runner/Logs/Test/Test-Runner-2026.10.29_14-55-09-+0100.xcresult
+
+iOS 27.0 scene-backed Runner final
+Local full log: /tmp/search-review-scene-ios27-final.log
+SCENE_RESULTS searchResultsRequired [1] active=false presented=false
+SCENE_RESULTS searchResultsRequired [0] active=false presented=false
+SCENE_RESULTS searchResultsRequired [1] active=false presented=false
+SCENE_RESULTS searchActivity [1] active=true presented=true
+SCENE_RESULTS searchResultsRequired [0] active=false presented=false
+SCENE_RESULTS searchActivity [0] active=false presented=false
+Test Case '-[RunnerTests.RunnerTests testSearchResultsInterruptedOpeningCompletesCleanupInScene]' passed (5.796 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.796 (5.798) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.796 (5.800) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.796 (5.801) seconds
+** TEST SUCCEEDED **
+Local xcresult: /tmp/natively-search-review-runner/Logs/Test/Test-Runner-2026.10.29_14-57-41-+0100.xcresult
+
+Root classification: pinned Dart test test/tool/ios_acceptance_selection_test.dart
+17 passed. Dart format: 2 files checked; test file formatting updated.
+git diff --check: passed.
+
+Protected hashes before/after:
+d21d537912f85dbe355df0ad976a927759108ef9330164a96f015b8b99c12dc7 examples/counter/lib/icon_button.dart
+cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7 examples/counter/ios/Runner.xcodeproj/project.pbxproj

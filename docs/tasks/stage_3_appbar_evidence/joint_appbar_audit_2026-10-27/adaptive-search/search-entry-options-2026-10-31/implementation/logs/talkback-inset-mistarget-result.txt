@@ -1,0 +1,21 @@
+
+com.natively.android.SearchAccessibilityAcceptanceTest:
+Error in matchedNativeTraversal(com.natively.android.SearchAccessibilityAcceptanceTest):
+java.lang.AssertionError: Native entry acquired by touch exploration: Documents/null/true
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.natively.android.SearchAccessibilityAcceptanceTest.matchedNativeTraversal(SearchAccessibilityAcceptanceTest.kt:163)
+
+
+Time: 5.296
+There was 1 failure:
+1) matchedNativeTraversal(com.natively.android.SearchAccessibilityAcceptanceTest)
+java.lang.AssertionError: Native entry acquired by touch exploration: Documents/null/true
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.natively.android.SearchAccessibilityAcceptanceTest.matchedNativeTraversal(SearchAccessibilityAcceptanceTest.kt:163)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+

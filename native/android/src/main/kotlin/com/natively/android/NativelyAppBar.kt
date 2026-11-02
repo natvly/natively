@@ -18,7 +18,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         fun create(context: Context): NativelyAppBar {
             val themed = android.view.ContextThemeWrapper(context,
                 com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
-            return NativelyAppBar(themed, com.google.android.material.appbar.MaterialToolbar(themed))
+            return NativelyAppBar(themed, com.google.android.material.appbar.MaterialToolbar(android.view.ContextThemeWrapper(themed, 0)))
         }
 
         fun metricTitle(context: Context, text: String, size: Double, family: String?, weight: Int, style: Int): android.text.SpannableString {
@@ -33,6 +33,170 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
                 0, title.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             return title
         }
+    }
+
+    private var searchToolbar: com.google.android.material.appbar.MaterialToolbar? = null
+    private var entry: com.google.android.material.search.SearchBar? = null
+    private var integratedSearch = false
+    private var integratedHost: AppBarLayout? = null
+    private var nativeButtonGravity: Int? = null
+
+    private val compactRowHeight: Int
+        get() = resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_appbar_size_compact)
+
+    private fun assemblyContext(): Context = android.view.ContextThemeWrapper(themeContext,
+        if (integratedSearch) com.google.android.material.R.style.ThemeOverlay_Material3Expressive_AppBarWithSearch else 0)
+
+    /** Resolve XML parent attributes as well as component attributes, without copying MDC tokens. */
+    private fun searchLayout(search: com.google.android.material.search.SearchBar): Toolbar.LayoutParams {
+        val style = android.util.TypedValue()
+        require(search.context.theme.resolveAttribute(com.google.android.material.R.attr.materialSearchBarStyle, style, true))
+        val attributes = search.context.obtainStyledAttributes(style.resourceId, intArrayOf(
+            android.R.attr.layout_gravity, android.R.attr.layout_marginStart, android.R.attr.layout_marginEnd))
+        return Toolbar.LayoutParams(-1, -2).also { placement ->
+            try {
+                if (attributes.hasValue(0)) placement.gravity = attributes.getInt(0, placement.gravity)
+                if (attributes.hasValue(1)) placement.marginStart = attributes.getDimensionPixelSize(1, 0)
+                if (attributes.hasValue(2)) placement.marginEnd = attributes.getDimensionPixelSize(2, 0)
+            } finally { attributes.recycle() }
+        }
+    }
+
+    /** Move the retained entry; native Toolbar/SearchBar own fitting and sibling motion. */
+    fun setSearchBar(search: com.google.android.material.search.SearchBar?, integrated: Boolean = false) {
+        val target = search != null && integrated
+        if (entry === search && integratedSearch == target) return
+        entry?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        searchToolbar?.let { (it.parent as? ViewGroup)?.removeView(it); it.removeAllViews() }
+        searchToolbar = null
+        entry = search
+        val changed = integratedSearch != target
+        integratedSearch = target
+        if (changed) applyAssemblyStyle()
+        if (search != null) {
+            (search.parent as? ViewGroup)?.removeView(search)
+            if (target) toolbar.addView(search, searchLayout(search))
+            else searchToolbar = com.google.android.material.appbar.MaterialToolbar(search.context).apply {
+                addView(search, searchLayout(search))
+            }
+        }
+        placeIntegratedContent()
+        placeSearchRow()
+        requestLayout()
+    }
+
+    /** Public retained setters reproduce the selected native style, including clearing. */
+    private fun applyAssemblyStyle() {
+        val context = assemblyContext()
+        val native = com.google.android.material.appbar.MaterialToolbar(context)
+        // The primary Toolbar has its own construction context. Updating that
+        // theme does not change the search owner's construction-theme identity.
+        toolbar.context.theme.setTo(native.context.theme)
+        toolbar.background = native.background
+        toolbar.minimumHeight = native.minimumHeight
+        toolbar.setPaddingRelative(native.paddingStart, native.paddingTop, native.paddingEnd, native.paddingBottom)
+        toolbar.setContentInsetsRelative(native.contentInsetStart, native.contentInsetEnd)
+        toolbar.contentInsetStartWithNavigation = native.contentInsetStartWithNavigation
+        toolbar.contentInsetEndWithActions = native.contentInsetEndWithActions
+        toolbar.setTitleMargin(native.titleMarginStart, native.titleMarginTop, native.titleMarginEnd, native.titleMarginBottom)
+        toolbar.popupTheme = native.popupTheme
+        toolbar.touchscreenBlocksFocus = native.touchscreenBlocksFocus
+        val attributes = native.context.obtainStyledAttributes(null, intArrayOf(
+            androidx.appcompat.R.attr.buttonGravity, android.R.attr.layout_marginEnd,
+            androidx.appcompat.R.attr.titleTextAppearance, androidx.appcompat.R.attr.subtitleTextAppearance),
+            androidx.appcompat.R.attr.toolbarStyle, androidx.appcompat.R.style.Widget_AppCompat_Toolbar)
+        try {
+            nativeButtonGravity = attributes.getInt(0, android.view.Gravity.TOP)
+            (toolbar.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
+                it.marginEnd = attributes.getDimensionPixelSize(1, 0)
+                toolbar.layoutParams = it
+            }
+            val title = attributes.getResourceId(2, 0)
+            val subtitle = attributes.getResourceId(3, 0)
+            if (title != 0) toolbar.setTitleTextAppearance(native.context, title)
+            if (subtitle != 0) toolbar.setSubtitleTextAppearance(native.context, subtitle)
+        } finally { attributes.recycle() }
+        collapsingHost?.let(::styleSearchHost)
+        integratedHost?.let(::styleSearchHost)
+    }
+
+    private fun styleSearchHost(host: AppBarLayout) {
+        val native = AppBarLayout(assemblyContext())
+        host.background = native.background
+        host.setPaddingRelative(native.paddingStart, native.paddingTop, native.paddingEnd, native.paddingBottom)
+        host.minimumHeight = native.minimumHeight
+        host.touchscreenBlocksFocus = native.touchscreenBlocksFocus
+    }
+
+    private fun placeIntegratedContent() {
+        val content = expanded ?: toolbar
+        if (collapsingHost != null) return
+        if (integratedSearch) {
+            val host = integratedHost ?: AppBarLayout(assemblyContext()).also { integratedHost = it }
+            styleSearchHost(host)
+            if (content.parent !== host) {
+                (content.parent as? ViewGroup)?.removeView(content)
+                host.addView(content, AppBarLayout.LayoutParams(-1, -2).apply { scrollFlags = 0 })
+            }
+            if (host.parent !== this) addView(host, LayoutParams(-1, -2))
+        } else if (integratedHost?.parent === this) {
+            (content.parent as? ViewGroup)?.removeView(content)
+            removeView(integratedHost)
+            addView(content, LayoutParams(-1, -1))
+        }
+    }
+
+    private fun placeSearchRow() {
+        val row = searchToolbar ?: return
+        (row.parent as? ViewGroup)?.removeView(row)
+        val host = collapsingHost
+        if (host != null) host.addView(row, AppBarLayout.LayoutParams(-1, -2).apply { scrollFlags = 0 })
+        else addView(row, LayoutParams(-1, -2))
+    }
+
+    private fun measureSearchRow(width: Int): Int {
+        val row = searchToolbar ?: return 0
+        row.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+        return row.measuredHeight
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        // Toolbar's constructor-only buttonGravity is expressed through its
+        // public child layout parameters on retained navigation/menu views.
+        nativeButtonGravity?.let { gravity ->
+            for (index in 0 until toolbar.childCount) {
+                val child = toolbar.getChildAt(index)
+                if (child is android.widget.ImageButton || child is androidx.appcompat.widget.ActionMenuView) {
+                    (child.layoutParams as? Toolbar.LayoutParams)?.let {
+                        it.gravity = (it.gravity and android.view.Gravity.VERTICAL_GRAVITY_MASK.inv()) or gravity
+                    }
+                }
+            }
+        }
+        if (searchToolbar == null || collapsingHost != null) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            return
+        }
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        val rowHeight = measureSearchRow(width)
+        val mode = MeasureSpec.getMode(heightMeasureSpec)
+        val remaining = (MeasureSpec.getSize(heightMeasureSpec) - rowHeight).coerceAtLeast(0)
+        val content = expanded ?: toolbar
+        content.measure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(remaining, mode))
+        setMeasuredDimension(resolveSize(content.measuredWidth, widthMeasureSpec),
+            resolveSize(content.measuredHeight + rowHeight, heightMeasureSpec))
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        if (searchToolbar == null || collapsingHost != null) {
+            super.onLayout(changed, left, top, right, bottom)
+            return
+        }
+        val row = searchToolbar!!
+        val split = (height - row.measuredHeight).coerceAtLeast(0)
+        (expanded ?: toolbar).layout(0, 0, width, split)
+        row.layout(0, split, width, height)
     }
 
     private var titleSize = 0
@@ -57,6 +221,13 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     /** The theme the medium/large layout is created under; see [refreshTheme]. */
     private var themeContext: Context = context
 
+    internal val actionIconTint: android.content.res.ColorStateList?
+        get() {
+            val attributes = themeContext.obtainStyledAttributes(
+                intArrayOf(androidx.appcompat.R.attr.colorControlNormal))
+            return try { attributes.getColorStateList(0) } finally { attributes.recycle() }
+        }
+
     init {
         addView(toolbar, LayoutParams(-1, -1))
     }
@@ -74,7 +245,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
 
     /** The same native pinned-row constraint is used in detached fitting. */
     val collapsedHeight: Int
-        get() = resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_appbar_size_compact)
+        get() = compactRowHeight + measureSearchRow(width.takeIf { it > 0 } ?: toolbar.measuredWidth)
 
     fun configure(size: Int, title: CharSequence, direction: Int,
         subtitle: CharSequence? = null, compactAlignment: Int = 0, expandedAlignment: Int = 0) {
@@ -112,7 +283,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
                 addView(toolbar, LayoutParams(-1, -1))
             } else {
                 // Native component design owns the pinned action-row constraint.
-                container.addView(toolbar, CollapsingToolbarLayout.LayoutParams(-1, collapsedHeight).apply {
+                container.addView(toolbar, CollapsingToolbarLayout.LayoutParams(-1, compactRowHeight).apply {
                     collapseMode = CollapsingToolbarLayout.LayoutParams.COLLAPSE_MODE_PIN
                 })
                 if (host != null) {
@@ -124,6 +295,9 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
             }
         }
 
+        placeIntegratedContent()
+        if (searchToolbar?.parent == null) placeSearchRow()
+        searchToolbar?.layoutDirection = direction
         expanded?.let {
             it.layoutDirection = direction
             it.title = title
@@ -157,9 +331,12 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         // The host may insert the bar before configuring its size in the same
         // batch; configure() then places the new layout in the remembered host.
         collapsingHost = host
+        if (integratedSearch) styleSearchHost(host)
+        integratedHost?.let { removeView(it) }
         val container = expanded ?: return
-        removeView(container)
+        (container.parent as? ViewGroup)?.removeView(container)
         host.addView(container, collapsingParams())
+        placeSearchRow()
     }
 
     /**
@@ -170,6 +347,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
      */
     fun refreshTheme(theme: Context) {
         themeContext = theme
+        if (integratedSearch) applyAssemblyStyle()
 
         // Toolbar caches subtitle appearance when its TextView is first created.
         // Refresh that retained view through the native style, not a resolved
@@ -207,6 +385,8 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         val container = expanded ?: return
         host.removeView(container)
         addView(container, LayoutParams(-1, -1))
+        placeIntegratedContent()
+        placeSearchRow()
     }
 
     /**

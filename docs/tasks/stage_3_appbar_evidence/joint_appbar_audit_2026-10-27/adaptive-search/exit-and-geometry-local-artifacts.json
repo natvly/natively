@@ -1,0 +1,62 @@
+[
+  {
+    "localPath": "/tmp/search-geometry-reference26.mov",
+    "bytes": 25833070,
+    "sha256": "ff3a4628584d17c2e58e9edf58d50cbaf25c171ea575e6deec54538f6481a4bb",
+    "includedInGit": false
+  },
+  {
+    "localPath": "/tmp/search-geometry-reference26.json",
+    "bytes": 245282,
+    "sha256": "f9e3b131d3c3a86a837731b4b600926dc0a9d803d73496d06653dd53de01dc21",
+    "includedInGit": false
+  },
+  {
+    "localPath": "/tmp/search-geometry-reference27-clean.mov",
+    "bytes": 19528679,
+    "sha256": "054e92d62f12203e8c19762e4868314e6ca0da3b97731beb77e73fc1607c0f62",
+    "includedInGit": false
+  },
+  {
+    "localPath": "/tmp/search-geometry-reference27-clean.json",
+    "bytes": 226871,
+    "sha256": "21c654a9b7737e42e8a1364323131784f8b7b8800afa0256abd52adb82a91ac7",
+    "includedInGit": false
+  },
+  {
+    "localPath": "/tmp/search-geometry-natively26-clean.mov",
+    "bytes": 14098653,
+    "sha256": "b8d612fbc1bdf81c037a6609c7325b0dde45e6caf74c3f170584570751b89b11",
+    "includedInGit": false
+  },
+  {
+    "localPath": "/tmp/search-geometry-natively26-clean.json",
+    "bytes": 187181,
+    "sha256": "0dab6752e0845510874ea6de438b3af6a7182c33ef01ed9131ed882e56f36be1",
+    "includedInGit": false
+  },
+  {
+    "localPath": "/tmp/search-geometry-natively27-clean.mov",
+    "bytes": 11400953,
+    "sha256": "e7b5f803510aef968e4992ba1ba969ef41c6f0830ea2394cdacbae3af6fe23f8",
+    "includedInGit": false
+  },
+  {
+    "localPath": "/tmp/search-geometry-natively27-clean.json",
+    "bytes": 155520,
+    "sha256": "1c52be1ed7d7021f6e8364be6721ce4583c8ceb04a8ab34edfe46cbe604c41bf",
+    "includedInGit": false
+  },
+  {
+    "localPath": "/tmp/search-geometry-natively26.mov",
+    "bytes": 44830307,
+    "sha256": "9595f11e10e7ff8f3b09642c6c27d3b1c80538df8b5ff6f59a3a00b601e31bec",
+    "includedInGit": false
+  },
+  {
+    "localPath": "/tmp/async-abi8-android-logcat.log",
+    "bytes": 1593947,
+    "sha256": "f7bb93257a4db9d08d11fd1d5fc6d113596c57ff00b52a704b212971f52a33b5",
+    "includedInGit": false
+  }
+]

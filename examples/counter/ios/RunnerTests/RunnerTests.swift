@@ -19,6 +19,16 @@ private var sWithholdNextRuntimePublished = false
 private var sWithheldRuntimePublished: (UInt64, Data)?
 
 @MainActor
+private final class SearchResultsLifecyclePage: UIViewController {
+  var appeared: (() -> Void)?
+
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    appeared?()
+  }
+}
+
+@MainActor
 private final class NativeSequenceFrameObserver: NSObject {
   var onFrame: (() -> Void)?
   private var displayLink: CADisplayLink?
@@ -2919,6 +2929,363 @@ final class RunnerTests: XCTestCase {
   private var scopedInteractiveBegin: (() -> Void)?
 
   @MainActor
+  // Expected chrome behavior comes from UIKit's own default results controller
+  // in an identical hierarchy, not from Natively's selection implementation.
+  func testManagedResultsContentScrollMatchesUIKitDefaultInScene() throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    func spin(_ t: TimeInterval) { RunLoop.main.run(until: Date().addingTimeInterval(t)) }
+    func scroller(_ name: String, horizontal: Bool = false) -> UIScrollView {
+      let s = UIScrollView(); s.accessibilityIdentifier = name
+      s.contentSize = horizontal ? CGSize(width: 4000, height: 10) : CGSize(width: 10, height: 6000)
+      s.backgroundColor = horizontal ? .systemTeal : .systemYellow
+      return s
+    }
+    // Compositions: root view with scroll views laid out by frames.
+    typealias Build = (UIView) -> [UIScrollView]
+    let compositions: [(String, Build)] = Array([
+      ("A single vertical", { r in let v = scroller("V"); v.frame = r.bounds; v.autoresizingMask = [.flexibleWidth, .flexibleHeight]; r.addSubview(v); return [v] }),
+      ("B horizontal before vertical", { r in
+        let h = scroller("H", horizontal: true); h.frame = CGRect(x: 0, y: 0, width: r.bounds.width, height: 120)
+        let v = scroller("V"); v.frame = CGRect(x: 0, y: 120, width: r.bounds.width, height: r.bounds.height - 120)
+        r.addSubview(h); r.addSubview(v); return [h, v] }),
+      ("C sibling verticals", { r in
+        let a = scroller("V1"); a.frame = CGRect(x: 0, y: 0, width: r.bounds.width, height: r.bounds.height / 2)
+        let b = scroller("V2"); b.frame = CGRect(x: 0, y: r.bounds.height / 2, width: r.bounds.width, height: r.bounds.height / 2)
+        r.addSubview(a); r.addSubview(b); return [a, b] }),
+      ("D vertical containing horizontal", { r in
+        let v = scroller("Vouter"); v.frame = r.bounds
+        let h = scroller("Hinner", horizontal: true); h.frame = CGRect(x: 0, y: 300, width: r.bounds.width, height: 120)
+        v.addSubview(h); r.addSubview(v); return [v, h] }),
+      ("E horizontal pager containing vertical", { r in
+        let h = scroller("Hpager", horizontal: true); h.frame = r.bounds
+        let v = scroller("Vpage"); v.frame = r.bounds
+        h.addSubview(v); r.addSubview(h); return [h, v] }),
+      ("F wrapped vertical", { r in
+        let w = UIView(frame: r.bounds); let w2 = UIView(frame: r.bounds)
+        let v = scroller("Vdeep"); v.frame = r.bounds
+        w2.addSubview(v); w.addSubview(w2); r.addSubview(w); return [v] }),
+    ])
+    final class PlainResults: UIViewController {}
+    // mode: 0 = composition present before activation; 1 = loading then content
+    // after activation; 2 = first composition replaced by a fresh one after activation.
+    func run(_ name: String, _ build: Build, target: Int, kind: String, mode: Int) -> String {
+      let window = UIWindow(windowScene: scene)
+      let page = UIViewController()
+      page.title = "Chats"
+      page.view.backgroundColor = .systemBackground
+      page.navigationItem.largeTitleDisplayMode = .always
+      let results: UIViewController = kind == "uikit" ? PlainResults() : NativelySearchResultsController()
+      results.view.backgroundColor = .systemBackground
+      let root = UIView(frame: CGRect(x: 0, y: 0, width: 440, height: 956))
+      results.view.addSubview(root)
+      let search = UISearchController(searchResultsController: results)
+      search.showsSearchResultsController = true
+      page.navigationItem.searchController = search
+      page.navigationItem.hidesSearchBarWhenScrolling = false
+      if #available(iOS 26.0, *) {
+        page.navigationItem.preferredSearchBarPlacement = .integratedButton
+        page.navigationItem.searchBarPlacementAllowsToolbarIntegration = false
+      } else if #available(iOS 16.0, *) { page.navigationItem.preferredSearchBarPlacement = .stacked }
+      let nav = UINavigationController(rootViewController: page)
+      nav.navigationBar.prefersLargeTitles = true
+      page.definesPresentationContext = true
+      window.rootViewController = nav
+      window.makeKeyAndVisible()
+      defer { search.isActive = false; spin(0.6); window.isHidden = true }
+      spin(0.6)
+      root.frame = results.view.bounds
+      var scrolls: [UIScrollView] = []
+      if mode == 0 || mode == 2 { scrolls = build(root) }
+      if mode == 1 { let spinner = UIActivityIndicatorView(style: .large); spinner.center = root.center; root.addSubview(spinner); spinner.startAnimating() }
+      search.isActive = true
+      spin(1.0)
+      root.frame = results.view.bounds
+      if mode == 1 {
+        root.subviews.forEach { $0.removeFromSuperview() }
+        scrolls = build(root)
+        spin(0.4)
+      }
+      if mode == 2 {
+        let old = scrolls
+        old.forEach { $0.removeFromSuperview() }
+        scrolls = build(root)
+        for v in scrolls { v.accessibilityIdentifier = v.accessibilityIdentifier! + "'" }
+        spin(0.4)
+      }
+      let bar0 = nav.navigationBar.frame.maxY
+      let selected = results.contentScrollView(for: .top)?.accessibilityIdentifier ?? "nil"
+      let s = scrolls[target]
+      let horizontal = s.contentSize.width > s.contentSize.height
+      s.setContentOffset(horizontal ? CGPoint(x: 400, y: 0) : CGPoint(x: 0, y: 400), animated: false)
+      spin(0.6)
+      let bar1 = nav.navigationBar.frame.maxY
+      return String(format: "%@ scroll %@: bar %.0f -> %.0f %@ (cs.top=%@)", kind, s.accessibilityIdentifier!, bar0, bar1,
+                    bar1 < bar0 - 1 ? "COLLAPSES" : "no-change", selected)
+    }
+    var collapsingCases = 0
+    for (name, build) in compositions {
+      let count = build(UIView(frame: CGRect(x: 0, y: 0, width: 440, height: 956))).count
+      for mode in [0, 1, 2] {
+        if mode != 0 && !(name.hasPrefix("A") || name.hasPrefix("B")) { continue }
+        for target in 0..<count {
+          let reference = run(name, build, target: target, kind: "uikit", mode: mode)
+          let natively = run(name, build, target: target, kind: "natively", mode: mode)
+          if reference.contains("COLLAPSES") { collapsingCases += 1 }
+          XCTAssertEqual(reference.contains("COLLAPSES"), natively.contains("COLLAPSES"),
+                         "[\(name)] mode \(mode): UIKit \(reference) vs Natively \(natively)")
+        }
+      }
+    }
+    if #available(iOS 26.0, *) {
+      XCTAssertGreaterThan(collapsingCases, 0, "The reference must exercise native large-title collapse")
+    } else {
+      // Earlier stacked search keeps hidesNavigationBarDuringPresentation's
+      // default, so active search leaves UIKit no large title to collapse.
+      XCTAssertEqual(collapsingCases, 0, "UIKit reference unexpectedly collapsed before iOS 26")
+    }
+  }
+  @MainActor
+  func testDirectSearchReopeningLeavesRetainedResultsInsetAndOffsetToDartInScene() throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let previousKey = scene.windows.first(where: \.isKeyWindow)
+    let window = UIWindow(windowScene: scene)
+    let page = SearchResultsLifecyclePage()
+    let appeared = expectation(description: "Scene-backed page completed appearance")
+    page.appeared = { appeared.fulfill() }
+    page.view.backgroundColor = .systemBackground
+    window.rootViewController = UINavigationController(rootViewController: page)
+    window.makeKeyAndVisible()
+    wait(for: [appeared], timeout: 5)
+    page.appeared = nil
+
+    // Entry none presents its search controller directly.
+    let search = NativelyAppBarSearch()
+    let direct: [String: NativelyValue] = ["searchEntry": .stringValue("none")]
+    search.apply(direct)
+    search.attach(to: page)
+    search.associationIsCurrent = { true }
+    search.apply(direct)
+    defer {
+      search.teardown()
+      window.isHidden = true
+      previousKey?.makeKeyAndVisible()
+    }
+
+    // A retained results root already hosts its scroll view, as after a first
+    // opening with retainResultsOnClose. Dart consumes the local safe area.
+    let root = UIView()
+    let scroll = NativelyScrollView(frame: .zero)
+    scroll.contentSize = CGSize(width: window.bounds.width, height: 8000)
+    root.addSubview(scroll)
+    search.attachResults(root)
+    scroll.frame = window.bounds
+    scroll.contentOffset = CGPoint(x: 0, y: 900)
+
+    func settle(presented: Bool) {
+      let done = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+        (search.controller.presentingViewController != nil) == presented &&
+          (search.results.viewIfLoaded?.window != nil) == presented &&
+          search.controller.transitionCoordinator == nil
+      }, object: nil)
+      wait(for: [done], timeout: 5)
+    }
+
+    for cycle in 0..<3 {
+      search.setActive(true)
+      settle(presented: true)
+      XCTAssertGreaterThan(search.results.view.safeAreaInsets.top, 0, "cycle \(cycle): real local safe area")
+      XCTAssertEqual(scroll.contentInset, .zero, "cycle \(cycle): no second native top inset")
+      XCTAssertEqual(scroll.adjustedContentInset, .zero, "cycle \(cycle)")
+      XCTAssertEqual(scroll.contentOffset.y, 900, accuracy: 0.5, "cycle \(cycle): retained offset")
+      search.setActive(false)
+      settle(presented: false)
+    }
+  }
+
+  @MainActor
+  func testSearchResultsInterruptedOpeningCompletesCleanupInScene() throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let previousKey = scene.windows.first(where: \.isKeyWindow)
+    let window = UIWindow(windowScene: scene)
+    let page = SearchResultsLifecyclePage()
+    let appeared = expectation(description: "Scene-backed page completed appearance")
+    page.appeared = { appeared.fulfill() }
+    page.view.backgroundColor = .systemBackground
+    let navigation = UINavigationController(rootViewController: page)
+    window.rootViewController = navigation
+    window.makeKeyAndVisible()
+    wait(for: [appeared], timeout: 5)
+    page.appeared = nil
+    XCTAssertTrue(page.view.window === window)
+    XCTAssertTrue(window.windowScene === scene)
+
+    let host = NativelyIosHost()
+    host.rootView = page.view
+    XCTAssertEqual(host.setPresentationController(page), .ok)
+    func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+      buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+    }
+    defer {
+      sRetirementEvent = nil
+      host.reset()
+      window.isHidden = true
+      previousKey?.makeKeyAndVisible()
+    }
+    let owner = try NativelyPageNavigation(host: host, container: page.view,
+      epoch: host.navigationEpoch, navigator: 9)
+    XCTAssertEqual(apply([.createNode(id: 10, viewType: "UIView")]), .ok)
+    let route = NativelyNavigationPresentation(lifetime: 1, presentation: 1,
+      root: 10, presenter: 0, kind: 0)
+    let transaction = NativelyNavigationIdentity(epoch: host.navigationEpoch,
+      navigator: 9, transaction: 1, revision: 0)
+    var generation: UInt64 = 0
+    var began = false
+    host.eventDispatcher = retirementEventDispatcher
+    sRetirementEvent = { name, bytes in
+      if name == "navigation", bytes.count >= 55, bytes[2] == 2 {
+        generation = (0..<8).reduce(UInt64(0)) {
+          $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
+        }
+      }
+      guard name == "__natively_runtime_frame__", generation > 1, !began else { return }
+      do {
+        XCTAssertTrue(try owner.control(.init(action: 2, identity: transaction,
+          presentation: 1, generation: generation)))
+        if generation > 1 && !began {
+          began = true
+          XCTAssertTrue(try owner.control(.init(action: 3, identity: transaction)))
+        }
+      } catch { XCTFail("Scene route readiness failed: \(error)") }
+    }
+    try owner.prepare(.init(action: 1,
+      identity: .init(epoch: host.navigationEpoch, navigator: 9, transaction: 1, revision: 0),
+      edits: [.init(kind: 1, index: 0, incoming: route)]))
+    XCTAssertEqual(apply([
+      .createNode(id: 90, viewType: "AppBar"),
+      .createNode(id: 91, viewType: "AppBarSearch"),
+      .createNode(id: 1, viewType: "UIView"),
+      .createNode(id: 2, viewType: "UIView"),
+      .createNode(id: 3, viewType: "UIButton"),
+      .setFrame(id: 1, x: 0, y: 0, width: 300, height: 600),
+      .setFrame(id: 2, x: 0, y: 0, width: 300, height: 600),
+      .setFrame(id: 3, x: 0, y: 0, width: 100, height: 40),
+      .insertChild(parentId: 1, childId: 2, index: 0),
+      .insertChild(parentId: 2, childId: 3, index: 0),
+      .setProperty(id: 91, name: "resultsRoot", value: .intValue(1)),
+      .setProperty(id: 90, name: "searchNode", value: .intValue(91)),
+      .insertChild(parentId: 90, childId: 91, index: 0),
+      .insertChild(parentId: 10, childId: 90, index: 0),
+      .registerEvent(id: 3, eventType: "onPressed")
+    ]), .ok)
+    let search = try XCTUnwrap(host.nativeView(91) as? NativelyAppBarSearch)
+    let root = try XCTUnwrap(host.nativeView(1))
+    let editor = search.controller
+    let routePage = try XCTUnwrap(owner.viewController(forRoot: 10))
+    let visible = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+      routePage.viewIfLoaded?.window === window && routePage.transitionCoordinator == nil
+    }, object: nil)
+    wait(for: [visible], timeout: 5)
+    search.attach(to: routePage)
+    search.attachResults(root)
+    var required = [UInt8]()
+    var publicActivity = [UInt8]()
+    let hidden = expectation(description: "Interrupted opening actually completed hidden")
+    let reopened = expectation(description: "Fresh lifetime completed opening")
+    let closedAgain = expectation(description: "Fresh lifetime completed dismissal")
+    var reverseOpening = true
+    search.emit = { name, bytes in
+      print("SCENE_RESULTS \(name) \(bytes) active=\(editor.isActive) presented=\(editor.presentingViewController != nil)")
+      if name == "searchActivity" {
+        publicActivity.append(bytes[0])
+        if bytes == [1] && !reverseOpening { reopened.fulfill() }
+      }
+      guard name == "searchResultsRequired" else { return }
+      required.append(bytes[0])
+      if bytes == [1] && reverseOpening {
+        // Reverse on the next main turn, as in the historical reproduction;
+        // release must come from UIKit completion, never from this request.
+        DispatchQueue.main.async { search.setActive(false) }
+      } else if bytes == [0] {
+        if reverseOpening { hidden.fulfill() } else { closedAgain.fulfill() }
+      }
+    }
+    func capture(_ name: String) {
+      let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+        window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
+      }
+      let attachment = XCTAttachment(image: image)
+      attachment.name = name
+      attachment.lifetime = .keepAlways
+      add(attachment)
+    }
+    capture("scene-before-opening")
+    search.setActive(true)
+    wait(for: [hidden], timeout: 8)
+    XCTAssertEqual(required, [1, 0])
+    XCTAssertTrue(publicActivity.isEmpty, "Reversal must precede public active completion")
+    XCTAssertFalse(editor.isActive)
+    XCTAssertNil(editor.presentingViewController)
+    capture("scene-interrupted-opening-hidden")
+
+    func cleanup(_ oldId: UInt64, _ childId: UInt64, _ publication: UInt64, _ baseline: UInt64) throws {
+      let old = try XCTUnwrap(host.nativeView(oldId))
+      let release = try XCTUnwrap(search.releaseFor(root, old: old))
+      let identity = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+        boundaryNodeId: 1, publicationId: publication,
+        expectedPublishedGeneration: baseline, candidateRootId: 0)
+      XCTAssertEqual(host.openPublication(.init(identity: identity, oldRootId: oldId, scopeKind: 0)), .ok)
+      XCTAssertEqual(host.stagePublication(.init(identity: identity, revision: 1,
+        requirements: [], mutations: [])), .ok)
+      let removal: [NativelyCommand] = [
+        .unregisterEvent(id: childId, eventType: "onPressed"),
+        .removeChild(parentId: oldId, childId: childId), .deleteNode(id: childId),
+        .removeChild(parentId: 1, childId: oldId), .deleteNode(id: oldId)
+      ]
+      let publish = NativelyPublicationPublish(identity: identity, stageRevision: 1,
+        mutationBytes: Data(), mutations: removal)
+      XCTAssertEqual(host.publishPublication(publish), .ok)
+      XCTAssertEqual(host.publishPublication(publish), .ok)
+      XCTAssertTrue(release.consumed)
+      XCTAssertNil(host.nativeView(oldId))
+      XCTAssertNil(host.nativeView(childId))
+      XCTAssertTrue(host.nativeView(1) === root)
+      XCTAssertTrue(search.controller === editor)
+    }
+    try cleanup(2, 3, 1, 0)
+    XCTAssertEqual(apply([
+      .createNode(id: 4, viewType: "UIView"),
+      .createNode(id: 5, viewType: "UIButton"),
+      .setFrame(id: 4, x: 0, y: 0, width: 300, height: 600),
+      .setFrame(id: 5, x: 0, y: 0, width: 100, height: 40),
+      .insertChild(parentId: 1, childId: 4, index: 0),
+      .insertChild(parentId: 4, childId: 5, index: 0),
+      .registerEvent(id: 5, eventType: "onPressed")
+    ]), .ok)
+    reverseOpening = false
+    search.setActive(true)
+    wait(for: [reopened], timeout: 8)
+    capture("scene-fresh-lifetime-presented")
+    // A duplicate old dismissal callback cannot release a presented lifetime.
+    search.didDismissSearchController(editor)
+    XCTAssertEqual(required, [1, 0, 1])
+    XCTAssertTrue(host.nativeView(5)?.superview === host.nativeView(4))
+    search.setActive(false)
+    wait(for: [closedAgain], timeout: 8)
+    XCTAssertEqual(required, [1, 0, 1, 0])
+    try cleanup(4, 5, 2, 1)
+    capture("scene-fresh-lifetime-hidden")
+    search.teardown()
+    search.didDismissSearchController(editor)
+    XCTAssertEqual(required, [1, 0, 1, 0])
+  }
+
+  @MainActor
   func testIosPrepublicationNativeSequenceCoherenceInExistingScene() throws {
     let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
       .compactMap { $0 as? UIWindowScene }
@@ -3155,20 +3522,22 @@ final class RunnerTests: XCTestCase {
   }
 
   func testPublicationOpenMatchesDartV5ExternalLiteral() throws {
-    // Literal from packages/natively_ffi/test/fixtures/publication_open_v6.hex.
-    let fixture = "4e4154560600000001000000370000000d013100000001000000000000000200000000000000030000000000000000000000000000000400000000000000050000000000000000"
+    // Literal from packages/natively_ffi/test/fixtures/publication_open_v8.hex
+    // (v8 adds a u16 count of additional exit roots after the scope kind).
+    let fixture = "4e4154560800000001000000390000000d0133000000010000000000000002000000000000000300000000000000000000000000000004000000000000000500000000000000000000"
     let bytes = stride(from: 0, to: fixture.count, by: 2).map { offset in
       let start = fixture.index(fixture.startIndex, offsetBy: offset)
       let end = fixture.index(start, offsetBy: 2)
       return UInt8(fixture[start..<end], radix: 16)!
     }
-    XCTAssertEqual(bytes.count, 71)
+    XCTAssertEqual(bytes.count, 73)
 
     let decoder = NativelyWireDecoder()
     let commands = try bytes.withUnsafeBytes { try decoder.decode(buffer: $0) }
 
     let body = Array(bytes.dropFirst(22))
     let open = try body.withUnsafeBytes { try decoder.decodePublicationOpenBody($0) }
+    XCTAssertEqual(open.additionalExitRootIds, [])
     XCTAssertEqual(open.identity.sessionEpoch, 1)
     XCTAssertEqual(open.identity.boundaryNodeId, 2)
     XCTAssertEqual(open.identity.publicationId, 3)
@@ -3180,7 +3549,7 @@ final class RunnerTests: XCTestCase {
   }
 
   func testPublicationStageMatchesDartV5ExternalLiteral() throws {
-    let fixture = "4e 41 54 56 06 00 00 00 01 00 00 00 9a 00 00 00 0d 02 94 00 00 00 01 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 01 00 04 00 00 00 00 00 00 00 07 00 00 00 00 00 00 00 08 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 02 00 00 00 3a 00 00 00 01 04 00 00 00 00 00 00 00 06 00 55 49 56 69 65 77 06 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 49 40 00 00 00 00 00 00 4e 40"
+    let fixture = "4e 41 54 56 08 00 00 00 01 00 00 00 9a 00 00 00 0d 02 94 00 00 00 01 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 01 00 04 00 00 00 00 00 00 00 07 00 00 00 00 00 00 00 08 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 02 00 00 00 3a 00 00 00 01 04 00 00 00 00 00 00 00 06 00 55 49 56 69 65 77 06 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 49 40 00 00 00 00 00 00 4e 40"
     let bytes = fixture.split(separator: " ").compactMap { UInt8($0, radix: 16) }
     XCTAssertEqual(bytes.count, 170)
 
@@ -3225,10 +3594,10 @@ final class RunnerTests: XCTestCase {
   }
 
   func testPublicationPublishMatchesDartV5ExternalLiteral() throws {
-    let fixture = "4e 41 54 56 06 00 00 00 01 00 00 00 7e 00 00 00 0d 03 78 00 00 00 01 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 04 00 00 00 40 00 00 00 05 02 00 00 00 00 00 00 00 05 00 00 00 00 00 00 00 02 05 00 00 00 00 00 00 00 01 04 00 00 00 00 00 00 00 06 00 55 49 56 69 65 77 03 02 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00 00 00 00 00"
+    let fixture = "4e 41 54 56 08 00 00 00 01 00 00 00 7e 00 00 00 0d 03 78 00 00 00 01 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 04 00 00 00 40 00 00 00 05 02 00 00 00 00 00 00 00 05 00 00 00 00 00 00 00 02 05 00 00 00 00 00 00 00 01 04 00 00 00 00 00 00 00 06 00 55 49 56 69 65 77 03 02 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00 00 00 00 00"
     let bytes = fixture.split(separator: " ").compactMap { UInt8($0, radix: 16) }
     let decoder = NativelyWireDecoder()
-    XCTAssertEqual(NativelyWireDecoder.abiVersion, 6)
+    XCTAssertEqual(NativelyWireDecoder.abiVersion, 8)
     let commands = try bytes.withUnsafeBytes { try decoder.decode(buffer: $0) }
 
     let body = Array(bytes.dropFirst(22))
@@ -3264,8 +3633,8 @@ final class RunnerTests: XCTestCase {
   func testPublicationRecoveryActionsMatchDartV5ExternalLiterals() throws {
     let decoder = NativelyWireDecoder()
     let fixtures: [(String, Int)] = [
-      ("4e 41 54 56 06 00 00 00 01 00 00 00 2f 00 00 00 0d 04 29 00 00 00 01 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00 01", 4),
-      ("4e 41 54 56 06 00 00 00 01 00 00 00 2e 00 00 00 0d 05 28 00 00 00 01 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00", 5)
+      ("4e 41 54 56 08 00 00 00 01 00 00 00 2f 00 00 00 0d 04 29 00 00 00 01 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00 01", 4),
+      ("4e 41 54 56 08 00 00 00 01 00 00 00 2e 00 00 00 0d 05 28 00 00 00 01 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00", 5)
     ]
 
     for (fixture, action) in fixtures {
@@ -3854,6 +4223,279 @@ final class RunnerTests: XCTestCase {
     XCTAssertTrue(entryButton.superview === entryView)
     XCTAssertEqual(host.triggerEvent(nodeId: 101, eventType: "onTap"), -1)
     XCTAssertEqual(host.triggerEvent(nodeId: 102, eventType: "onPressed"), 0)
+    XCTAssertEqual(host.triggerEvent(nodeId: 104, eventType: "onPressed"), 0)
+  }
+
+  @MainActor
+  func testPublicationNestedScrollEntriesPublishAtomically() throws {
+    try runNestedScrollEntries(overlap: false)
+    try runNestedScrollEntries(overlap: true)
+  }
+
+  @MainActor
+  func testPublicationDeclaredRetainedExitsRetireBeforeHandoff() throws {
+    try runNestedScrollEntries(overlap: false, retainedExit: true)
+  }
+
+  @MainActor
+  private func runNestedScrollEntries(overlap: Bool, retainedExit: Bool = false) throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
+    let root = try XCTUnwrap(window.rootViewController)
+    root.loadViewIfNeeded()
+    let containing = UIViewController()
+    root.addChild(containing)
+    containing.view.frame = root.view.bounds
+    root.view.addSubview(containing.view)
+    containing.didMove(toParent: root)
+
+    let host = NativelyIosHost()
+    host.rootView = containing.view
+    XCTAssertEqual(host.setPresentationController(root), .ok)
+    defer {
+      host.reset()
+      containing.willMove(toParent: nil)
+      containing.view.removeFromSuperview()
+      containing.removeFromParent()
+    }
+    func apply(_ commands: [NativelyCommand]) {
+      buildBatchBuffer(commands: commands).withUnsafeBytes {
+        XCTAssertEqual(host.applyMutations(buffer: $0), .ok)
+      }
+    }
+    func publication(_ command: NativelyCommand) -> NativelyWireError {
+      publicationPacket(command).withUnsafeBytes { host.applyMutations(buffer: $0) }
+    }
+
+    apply([
+      .createNode(id: 100, viewType: "UIView"),
+      .createNode(id: 101, viewType: "UIView"),
+      .createNode(id: 102, viewType: "UIScrollView"),
+      .createNode(id: 105, viewType: "UIButton"),
+      .createNode(id: 106, viewType: "UIButton"),
+      .setFrame(id: 100, x: 0, y: 0, width: 320, height: 200),
+      .setFrame(id: 101, x: 0, y: 0, width: 320, height: 100),
+      .setFrame(id: 102, x: 0, y: 100, width: 320, height: 100),
+      .insertChild(parentId: 100, childId: 101, index: 0),
+      .insertChild(parentId: 100, childId: 102, index: 1),
+      .registerEvent(id: 101, eventType: "onTap"),
+      .insertChild(parentId: 102, childId: 105, index: 0),
+      .insertChild(parentId: 102, childId: 106, index: 1),
+      .setFrame(id: 105, x: 0, y: 0, width: 320, height: 40),
+      .setFrame(id: 106, x: 0, y: 40, width: 320, height: 40),
+      .registerEvent(id: 105, eventType: "onPressed"),
+      .setProperty(id: 102, name: "contentHeight", value: .doubleValue(400)),
+    ])
+    apply([.createNode(id: 199, viewType: "UIView")])
+    XCTAssertEqual(host.mountContentRoot(100), .ok)
+    let boundary = try XCTUnwrap(host.registry[100])
+    let childOwner = (boundary as? NativelyScrollView)?.contentContainer ?? boundary
+    let old = try XCTUnwrap(host.registry[101])
+    let sibling = try XCTUnwrap(host.registry[102])
+    let scroll = try XCTUnwrap(sibling as? NativelyScrollView)
+    let first = try XCTUnwrap(host.registry[105])
+    let last = try XCTUnwrap(host.registry[106])
+    first.isAccessibilityElement = true
+    first.accessibilityLabel = "Retained first result"
+    var removal = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100, publicationId: 1, expectedPublishedGeneration: 0,
+      candidateRootId: 0)
+    host.eventDispatcher = retirementEventDispatcher
+    if retainedExit {
+      for invalid in [UInt64(999), 199, 100, 101, 102] {
+        XCTAssertNotEqual(publication(.publicationOpen(NativelyPublicationOpen(identity: removal,
+          oldRootId: 101, scopeKind: 0, additionalExitRootIds: [invalid]))), .ok)
+        XCTAssertFalse(first.accessibilityElementsHidden)
+        XCTAssertTrue(old.superview === childOwner)
+        XCTAssertEqual(scroll.contentContainer.subviews, [first, last])
+      }
+      (first as? UIButton)?.isHighlighted = true
+      XCTAssertNotEqual(publication(.publicationOpen(NativelyPublicationOpen(identity: removal,
+        oldRootId: 101, scopeKind: 0, additionalExitRootIds: [105]))), .ok)
+      (first as? UIButton)?.isHighlighted = false
+      XCTAssertFalse(first.accessibilityElementsHidden)
+    }
+    XCTAssertEqual(publication(.publicationOpen(NativelyPublicationOpen(identity: removal,
+      oldRootId: 101, scopeKind: 0,
+      additionalExitRootIds: retainedExit ? [105] : []))), .ok)
+    XCTAssertEqual(publication(.publicationStage(NativelyPublicationStage(identity: removal,
+      revision: 1, requirements: [], mutations: []))), .ok)
+    XCTAssertTrue(host.isPublicationDrawable(removal, revision: 1))
+    if retainedExit {
+      XCTAssertTrue(first.accessibilityElementsHidden)
+      var retirementDeliveredEventCount = 0
+      sRetirementEvent = { name, _ in
+        if name == "onPressed" { retirementDeliveredEventCount += 1 }
+      }
+      defer { sRetirementEvent = nil }
+      (first as? UIButton)?.sendActions(for: .touchUpInside)
+      XCTAssertEqual(retirementDeliveredEventCount, 0)
+      let mutations: [NativelyCommand] = [
+        .unregisterEvent(id: 101, eventType: "onTap"),
+        .unregisterEvent(id: 105, eventType: "onPressed"),
+        .removeChild(parentId: 100, childId: 101),
+        .removeChild(parentId: 102, childId: 105),
+        .deleteNode(id: 101), .deleteNode(id: 105),
+        .setFrame(id: 102, x: 0, y: 0, width: 320, height: 200),
+        .setFrame(id: 106, x: 0, y: 0, width: 320, height: 40),
+        .createNode(id: 103, viewType: "UIButton"),
+        .setFrame(id: 103, x: 0, y: 40, width: 320, height: 40),
+        .registerEvent(id: 103, eventType: "onPressed"),
+        .insertChild(parentId: 102, childId: 103, index: 1),
+      ]
+      func publish(_ commands: [NativelyCommand]) -> NativelyWireError {
+        publication(.publicationPublish(NativelyPublicationPublish(identity: removal,
+          stageRevision: 1, mutationBytes: Data(buildBatchBuffer(commands: commands).dropFirst(16)),
+          mutations: commands)))
+      }
+      XCTAssertNotEqual(publish(mutations + [.setFrame(id: 199, x: 0, y: 0, width: 1, height: 1)]), .ok)
+      XCTAssertTrue(host.registry[101] === old)
+      XCTAssertTrue(host.registry[105] === first)
+      XCTAssertNil(host.registry[103])
+      XCTAssertEqual(publication(.publicationAbort(NativelyPublicationAbort(identity: removal, reason: 1))), .ok)
+      XCTAssertNotEqual(publish(mutations), .ok)
+      XCTAssertTrue(first.accessibilityElementsHidden)
+      removal = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+        boundaryNodeId: 100, publicationId: 2, expectedPublishedGeneration: 0, candidateRootId: 0)
+      XCTAssertEqual(publication(.publicationOpen(NativelyPublicationOpen(identity: removal,
+        oldRootId: 101, scopeKind: 0, additionalExitRootIds: [105]))), .ok)
+      XCTAssertEqual(publication(.publicationStage(NativelyPublicationStage(identity: removal,
+        revision: 1, requirements: [], mutations: []))), .ok)
+      XCTAssertEqual(publish(mutations), .ok)
+      XCTAssertTrue(host.registry[102] === scroll)
+      XCTAssertTrue(scroll.contentContainer.subviews[0] === last)
+      XCTAssertTrue(scroll.contentContainer.subviews[1] === host.registry[103])
+      XCTAssertNil(host.registry[105])
+      XCTAssertNil(host.registry[101])
+      (host.registry[103] as? UIButton)?.sendActions(for: .touchUpInside)
+      XCTAssertEqual(retirementDeliveredEventCount, 1)
+      return
+    }
+    // ABI 7 identifies only loading (101) at OPEN; it cannot tell the host
+    // that result (105), a currently live sibling, has also left Dart truth.
+    XCTAssertTrue(host.isPublicationHeldNode(101))
+    XCTAssertTrue(old.accessibilityElementsHidden)
+    XCTAssertFalse(host.isPublicationHeldNode(105))
+    XCTAssertFalse(first.accessibilityElementsHidden)
+    XCTAssertTrue(first.isAccessibilityElement)
+    XCTAssertEqual(host.triggerEvent(nodeId: 105, eventType: "onPressed"), 0)
+
+    func publish(_ mutations: [NativelyCommand]) -> NativelyWireError {
+      let packet = buildBatchBuffer(commands: mutations)
+      return publication(.publicationPublish(NativelyPublicationPublish(identity: removal,
+        stageRevision: 1, mutationBytes: Data(packet.dropFirst(16)), mutations: mutations)))
+    }
+    let removeOld: [NativelyCommand] = [
+      .unregisterEvent(id: 101, eventType: "onTap"),
+      .setFrame(id: 102, x: 0, y: 0, width: 320, height: 200),
+      .removeChild(parentId: 100, childId: 101),
+      .deleteNode(id: 101),
+    ]
+    let createEntry: [NativelyCommand] = [
+      .createNode(id: 103, viewType: "UIView"),
+      .createNode(id: 104, viewType: "UIButton"),
+      .setFrame(id: 103, x: 0, y: 100, width: 320, height: 100),
+      .setFrame(id: 104, x: 0, y: 0, width: 320, height: 100),
+      .registerEvent(id: 104, eventType: "onPressed"),
+    ]
+    let nestEntry: [NativelyCommand] = [.insertChild(parentId: 103, childId: 104, index: 0)]
+
+    func assertUnchanged(_ file: StaticString = #filePath, _ line: UInt = #line) {
+      XCTAssertTrue(old.superview === childOwner, file: file, line: line)
+      XCTAssertTrue(sibling.superview === childOwner, file: file, line: line)
+      XCTAssertEqual(sibling.frame.origin.y, 100, file: file, line: line)
+      XCTAssertEqual(scroll.contentContainer.subviews, [first, last], file: file, line: line)
+      XCTAssertEqual(last.frame.origin.y, 40, file: file, line: line)
+      XCTAssertFalse(host.isPublicationHeldNode(105), file: file, line: line)
+      XCTAssertFalse(first.accessibilityElementsHidden, file: file, line: line)
+      XCTAssertEqual(host.triggerEvent(nodeId: 105, eventType: "onPressed"), 0, file: file, line: line)
+      XCTAssertNil(host.registry[103], file: file, line: line)
+      XCTAssertNil(host.registry[104], file: file, line: line)
+    }
+
+    let entryAt1: [NativelyCommand] = [.insertChild(parentId: 102, childId: 103, index: 1)]
+    let navigationEvent: [NativelyCommand] = [.registerEvent(id: 103, eventType: "navigation")]
+    let entry: [NativelyCommand] = createEntry + nestEntry
+
+    let removeResult: [NativelyCommand] = [
+      .unregisterEvent(id: 105, eventType: "onPressed"),
+      .removeChild(parentId: 102, childId: 105),
+      .deleteNode(id: 105),
+      .setFrame(id: 106, x: 0, y: 0, width: 320, height: 40),
+    ]
+    // Prove exit compatibility separately from fresh-entry compatibility.
+    for (name, commands) in [
+      ("retained exit only", removeOld + removeResult),
+      ("retained exit with fresh entry", removeOld + removeResult + entry +
+        [.insertChild(parentId: 102, childId: 103, index: 0)]),
+    ] {
+      XCTAssertEqual(publish(commands), .publicationScopeMismatch, name)
+      assertUnchanged()
+      XCTAssertTrue(host.isPublicationDrawable(removal, revision: 1))
+      print("RETAINED_EXIT_PRECEDING_VALIDATOR: \(name) rejected before effects; overlap=\(overlap)")
+    }
+
+    let negatives: [(String, [NativelyCommand], NativelyWireError)] = [
+      ("ordinary parent", removeOld + entry + [.insertChild(parentId: 100, childId: 103, index: 1)], .publicationScopeMismatch),
+      ("foreign parent", removeOld + entry + [.insertChild(parentId: 199, childId: 103, index: 0)], .publicationScopeMismatch),
+      ("boundary escape", removeOld + entry + entryAt1 + [.setFrame(id: 199, x: 0, y: 0, width: 10, height: 10)], .publicationScopeMismatch),
+      ("presentation owner", removeOld + [.createNode(id: 103, viewType: "AppBarSearch"), .insertChild(parentId: 102, childId: 103, index: 1)], .publicationScopeMismatch),
+      ("stale ID", removeOld + [.createNode(id: 105, viewType: "UIButton")], .publicationScopeMismatch),
+      ("retained reorder", removeOld + entry + entryAt1 + [.moveChild(parentId: 102, childId: 106, newIndex: 0)], .invalidPublication),
+      ("retained reparent", removeOld + entry + entryAt1 + [.insertChild(parentId: 100, childId: 105, index: 1)], .publicationScopeMismatch),
+      ("navigation entry", removeOld + entry + navigationEvent + entryAt1, .publicationScopeMismatch),
+      ("unattached entry", removeOld + createEntry + entryAt1, .invalidPublication),
+    ]
+    for (name, mutations, expected) in negatives {
+      XCTAssertEqual(publish(mutations), expected, name)
+      assertUnchanged()
+    }
+
+    if overlap {
+      let nested = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+        boundaryNodeId: 102, publicationId: 1, expectedPublishedGeneration: 0, candidateRootId: 0)
+      XCTAssertEqual(publication(.publicationOpen(NativelyPublicationOpen(identity: nested,
+        oldRootId: 105, scopeKind: 0))), .ok)
+      XCTAssertEqual(publish(removeOld + entry + entryAt1), .publicationScopeMismatch)
+      XCTAssertEqual(publication(.publicationAbort(NativelyPublicationAbort(identity: nested, reason: 1))), .ok)
+      // The terminal nested hold remains protective; it is not a successful handoff.
+      XCTAssertTrue(first.superview === scroll.contentContainer)
+      XCTAssertTrue(last.superview === scroll.contentContainer)
+      XCTAssertEqual(scroll.contentContainer.subviews.filter { $0 === first || $0 === last }, [first, last])
+      XCTAssertNil(host.registry[103])
+      XCTAssertNil(host.registry[104])
+      return
+    }
+
+
+    XCTAssertEqual(publication(.publicationAbort(NativelyPublicationAbort(identity: removal, reason: 1))), .ok)
+    XCTAssertEqual(publish(removeOld + entry + entryAt1), .invalidPublication)
+    assertUnchanged()
+    removal = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+      boundaryNodeId: 100, publicationId: 2, expectedPublishedGeneration: 0, candidateRootId: 0)
+    XCTAssertEqual(publication(.publicationOpen(NativelyPublicationOpen(identity: removal,
+      oldRootId: 101, scopeKind: 0))), .ok)
+    XCTAssertEqual(publication(.publicationStage(NativelyPublicationStage(identity: removal,
+      revision: 1, requirements: [], mutations: []))), .ok)
+    XCTAssertEqual(publish(removeOld + entry + entryAt1 + [
+      .setProperty(id: 102, name: "contentHeight", value: .doubleValue(500)),
+      .setFrame(id: 106, x: 0, y: 140, width: 320, height: 40),
+    ]), .ok)
+    let entryView = try XCTUnwrap(host.registry[103])
+    let entryButton = try XCTUnwrap(host.registry[104])
+    // The deleted view may be recycled; only its published slot must be gone.
+    XCTAssertNil(host.registry[101])
+    XCTAssertTrue(old.superview !== childOwner || old === entryView || old === entryButton)
+    XCTAssertTrue(scroll === host.registry[102])
+    XCTAssertEqual(childOwner.subviews.filter { $0 === sibling || $0 === entryView }, [sibling])
+    XCTAssertEqual(scroll.contentContainer.subviews, [first, entryView, last])
+    XCTAssertEqual(sibling.frame.origin.y, 0)
+    XCTAssertEqual(entryView.frame.origin.y, 100)
+    XCTAssertTrue(entryButton.superview === entryView)
+    XCTAssertEqual(host.triggerEvent(nodeId: 101, eventType: "onTap"), -1)
+    XCTAssertEqual(host.triggerEvent(nodeId: 105, eventType: "onPressed"), 0)
     XCTAssertEqual(host.triggerEvent(nodeId: 104, eventType: "onPressed"), 0)
   }
 
@@ -8624,7 +9266,7 @@ final class RunnerTests: XCTestCase {
     // Binary wire batch produced by Dart Flex layout kernel:
     // Column(children: [Text, Row(children: [Text, Expanded]), Flexible, Button])
     let initialBatch = Data([
-      0x4e, 0x41, 0x54, 0x56, 0x06, 0x00, 0x00, 0x00, 0x1c, 0x00, 0x00, 0x00, 0x06, 0x03, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x55, 0x49, 0x56, 0x69, 0x65, 0x77, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x55, 0x49, 0x42, 0x75, 0x74, 0x74, 0x6f, 0x6e, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x79, 0x40, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x54, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x6f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x76, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x48, 0x65, 0x61, 0x64, 0x69, 0x6e, 0x67, 0x3a, 0x20, 0x30, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x08, 0x00, 0x50, 0x72, 0x65, 0x66, 0x69, 0x78, 0x3a, 0x20, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x11, 0x00, 0x44, 0x79, 0x6e, 0x61, 0x6d, 0x69, 0x63, 0x20, 0x64, 0x65, 0x74, 0x61, 0x69, 0x6c, 0x73, 0x20, 0x30, 0x07, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x04, 0x06, 0x00, 0x41, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x08, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x6f, 0x6e, 0x50, 0x72, 0x65, 0x73, 0x73, 0x65, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00
+      0x4e, 0x41, 0x54, 0x56, 0x08, 0x00, 0x00, 0x00, 0x1c, 0x00, 0x00, 0x00, 0x06, 0x03, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x55, 0x49, 0x56, 0x69, 0x65, 0x77, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x55, 0x49, 0x42, 0x75, 0x74, 0x74, 0x6f, 0x6e, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x79, 0x40, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x54, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x6f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x76, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x48, 0x65, 0x61, 0x64, 0x69, 0x6e, 0x67, 0x3a, 0x20, 0x30, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x08, 0x00, 0x50, 0x72, 0x65, 0x66, 0x69, 0x78, 0x3a, 0x20, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x69, 0x7a, 0x65, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x40, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x53, 0x74, 0x79, 0x6c, 0x65, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x66, 0x6f, 0x6e, 0x74, 0x57, 0x65, 0x69, 0x67, 0x68, 0x74, 0x02, 0x90, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x11, 0x00, 0x44, 0x79, 0x6e, 0x61, 0x6d, 0x69, 0x63, 0x20, 0x64, 0x65, 0x74, 0x61, 0x69, 0x6c, 0x73, 0x20, 0x30, 0x07, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x04, 0x06, 0x00, 0x41, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x08, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x6f, 0x6e, 0x50, 0x72, 0x65, 0x73, 0x73, 0x65, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00
     ])
 
     initialBatch.withUnsafeBytes { raw in
@@ -8667,7 +9309,7 @@ final class RunnerTests: XCTestCase {
 
     // Apply geometry-changing state update batch
     let updateBatch = Data([
-      0x4e, 0x41, 0x54, 0x56, 0x06, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0xba, 0x00, 0x00, 0x00, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x6f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x48, 0x65, 0x61, 0x64, 0x69, 0x6e, 0x67, 0x3a, 0x20, 0x31, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x11, 0x00, 0x44, 0x79, 0x6e, 0x61, 0x6d, 0x69, 0x63, 0x20, 0x64, 0x65, 0x74, 0x61, 0x69, 0x6c, 0x73, 0x20, 0x31
+      0x4e, 0x41, 0x54, 0x56, 0x08, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0xba, 0x00, 0x00, 0x00, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3e, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x6f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x48, 0x65, 0x61, 0x64, 0x69, 0x6e, 0x67, 0x3a, 0x20, 0x31, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x11, 0x00, 0x44, 0x79, 0x6e, 0x61, 0x6d, 0x69, 0x63, 0x20, 0x64, 0x65, 0x74, 0x61, 0x69, 0x6c, 0x73, 0x20, 0x31
     ])
     updateBatch.withUnsafeBytes { raw in
       XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
@@ -8711,7 +9353,7 @@ final class RunnerTests: XCTestCase {
     //   Positioned(right: 15, bottom: 20, width: 100, height: 44, Button('Action', onPressed)),
     // ])
     let initialBatch = Data([
-      0x4e, 0x41, 0x54, 0x56, 0x06, 0x00, 0x00, 0x00, 0x0f, 0x00, 0x00, 0x00, 0x93, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x55, 0x49, 0x56, 0x69, 0x65, 0x77, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x55, 0x49, 0x42, 0x75, 0x74, 0x74, 0x6f, 0x6e, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x69, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x54, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x67, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x6d, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0d, 0x00, 0x42, 0x61, 0x63, 0x6b, 0x67, 0x72, 0x6f, 0x75, 0x6e, 0x64, 0x3a, 0x20, 0x30, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x4f, 0x76, 0x65, 0x72, 0x6c, 0x61, 0x79, 0x3a, 0x20, 0x30, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x04, 0x06, 0x00, 0x41, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x08, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x6f, 0x6e, 0x50, 0x72, 0x65, 0x73, 0x73, 0x65, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00
+      0x4e, 0x41, 0x54, 0x56, 0x08, 0x00, 0x00, 0x00, 0x0f, 0x00, 0x00, 0x00, 0x93, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x55, 0x49, 0x56, 0x69, 0x65, 0x77, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x55, 0x49, 0x4c, 0x61, 0x62, 0x65, 0x6c, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x55, 0x49, 0x42, 0x75, 0x74, 0x74, 0x6f, 0x6e, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x72, 0x40, 0x06, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x69, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x06, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x49, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x54, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x40, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x67, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x6d, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0d, 0x00, 0x42, 0x61, 0x63, 0x6b, 0x67, 0x72, 0x6f, 0x75, 0x6e, 0x64, 0x3a, 0x20, 0x30, 0x07, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0a, 0x00, 0x4f, 0x76, 0x65, 0x72, 0x6c, 0x61, 0x79, 0x3a, 0x20, 0x30, 0x07, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x04, 0x06, 0x00, 0x41, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x08, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x00, 0x6f, 0x6e, 0x50, 0x72, 0x65, 0x73, 0x73, 0x65, 0x64, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00
     ])
 
     initialBatch.withUnsafeBytes { raw in
@@ -8757,7 +9399,7 @@ final class RunnerTests: XCTestCase {
 
     // Apply update batch: move Positioned button and update text
     let updateBatch = Data([
-      0x4e, 0x41, 0x54, 0x56, 0x06, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x48, 0x00, 0x00, 0x00, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xa0, 0x64, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x6b, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0d, 0x00, 0x42, 0x61, 0x63, 0x6b, 0x67, 0x72, 0x6f, 0x75, 0x6e, 0x64, 0x3a, 0x20, 0x31
+      0x4e, 0x41, 0x54, 0x56, 0x08, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x48, 0x00, 0x00, 0x00, 0x06, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xa0, 0x64, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x6b, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x59, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46, 0x40, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x74, 0x65, 0x78, 0x74, 0x04, 0x0d, 0x00, 0x42, 0x61, 0x63, 0x6b, 0x67, 0x72, 0x6f, 0x75, 0x6e, 0x64, 0x3a, 0x20, 0x31
     ])
     updateBatch.withUnsafeBytes { raw in
       XCTAssertEqual(host.applyMutations(buffer: raw), .ok)
@@ -9734,6 +10376,8 @@ final class RunnerTests: XCTestCase {
       identity(open.identity)
       append(open.oldRootId)
       body.append(open.scopeKind)
+      append(UInt16(open.additionalExitRootIds.count))
+      for root in open.additionalExitRootIds { append(root) }
     case .publicationStage(let stage):
       action = 2
       identity(stage.identity)
@@ -9782,6 +10426,11 @@ final class RunnerTests: XCTestCase {
     var payload = Data()
     for cmd in commands {
       switch cmd {
+      case .searchActive(let id, let active):
+        payload.append(0x0F)
+        var idLE = id.littleEndian
+        payload.append(Data(bytes: &idLE, count: 8))
+        payload.append(active ? 1 : 0)
       case .publicationOpen, .publicationStage, .publicationPublish,
            .publicationAbort, .publicationQueryStatus:
         fatalError("Use a canonical ABI-v6 publication packet for external host tests")
@@ -10390,5 +11039,202 @@ final class RunnerTests: XCTestCase {
       "A genuine UITextView blur must still reach Dart"
     )
     XCTAssertEqual(sTextInputPayload, Data([0]))
+  }
+
+  @MainActor
+  func testSearchCloseReportsNativeQueryOutcomeInScene() throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let previousKey = scene.windows.first(where: \.isKeyWindow)
+    defer { previousKey?.makeKeyAndVisible() }
+    func spin(_ t: TimeInterval) { RunLoop.main.run(until: Date().addingTimeInterval(t)) }
+
+    // UIKit's managed dismissal clears the query between willDismiss and
+    // didDismiss without a public text callback (iOS 26.4/27.0 probe). Dart
+    // must learn UIKit's actual outcome once, before activity reports closed.
+    let managed: [String: NativelyValue] = ["searchEntry": .stringValue("field"), "text": .stringValue("kept")]
+    let direct = managed.merging(["searchPlacement": .stringValue("appBar")]) { $1 }
+    for (label, mapping) in [("managed", managed), ("direct", direct)] {
+      let window = UIWindow(windowScene: scene)
+      let page = UIViewController()
+      page.view.backgroundColor = .systemBackground
+      window.rootViewController = UINavigationController(rootViewController: page)
+      window.makeKeyAndVisible()
+      spin(0.6)
+
+      let search = NativelyAppBarSearch()
+      var events: [(String, [UInt8])] = []
+      search.emit = { events.append(($0, $1)) }
+      search.apply(mapping)
+      search.attach(to: page)
+      search.associationIsCurrent = { true }
+      search.apply(mapping)
+      search.attachResults(UIView())
+      spin(0.6)
+
+      search.setActive(true)
+      let shown = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+        (search.controller.isActive || search.controller.presentingViewController != nil) &&
+          search.controller.transitionCoordinator == nil
+      }, object: nil)
+      wait(for: [shown], timeout: 5)
+      XCTAssertEqual(search.controller.searchBar.text, "kept", label)
+      events.removeAll()
+
+      search.setActive(false)
+      let hidden = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+        !search.controller.isActive && search.controller.presentingViewController == nil &&
+          search.controller.transitionCoordinator == nil && events.contains { $0.0 == "searchActivity" }
+      }, object: nil)
+      wait(for: [hidden], timeout: 5)
+
+      let native = search.controller.searchBar.text ?? ""
+      let edits = events.filter { $0.0 == "edit" }.map { bytes -> String in
+        let count = Int(bytes.1[0]) | Int(bytes.1[1]) << 8 | Int(bytes.1[2]) << 16 | Int(bytes.1[3]) << 24
+        return String(decoding: bytes.1[4..<(4 + count)], as: UTF8.self)
+      }
+      if native == "kept" {
+        XCTAssertEqual(edits, [], "\(label): an unchanged query reports no edit")
+      } else {
+        XCTAssertEqual(edits, [native], "\(label): UIKit's actual query is reported once")
+        let editIndex = events.firstIndex { $0.0 == "edit" }!
+        let activityIndex = events.firstIndex { $0.0 == "searchActivity" }!
+        XCTAssertLessThan(editIndex, activityIndex, "\(label): query outcome precedes closed activity")
+      }
+      XCTAssertEqual(search.properties["text"], .stringValue(native), "\(label): owner records UIKit's outcome")
+      print("CLOSEOUTCOME os=\(UIDevice.current.systemVersion) \(label) native=\(native) edits=\(edits) events=\(events.map(\.0))")
+
+      search.teardown()
+      window.isHidden = true
+      spin(0.3)
+    }
+  }
+
+  @MainActor
+  func testManagedSearchReopeningKeepsRetainedResultsOffsetAndInsetInScene() throws {
+    try managedReopening(entry: "field")
+    if #available(iOS 26.0, *) { try managedReopening(entry: "icon") }
+  }
+
+  @MainActor
+  private func managedReopening(entry: String) throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive })
+    let previousKey = scene.windows.first(where: \.isKeyWindow)
+    defer { previousKey?.makeKeyAndVisible() }
+    func spin(_ t: TimeInterval) { RunLoop.main.run(until: Date().addingTimeInterval(t)) }
+
+    // Managed navigation-item search with a retained Dart results root whose
+    // NativelyScrollView keeps ADR-0017's .never adjustment: Dart consumes the
+    // local safe area, so UIKit must add no inset, and reopening must keep the
+    // retained offset. Large-title collapse is compared with an independent
+    // UIKit results controller holding an equivalent plain scroll view.
+    func page(in window: UIWindow) -> (UIViewController, UINavigationController) {
+      let page = UIViewController()
+      page.title = "Chats"
+      page.view.backgroundColor = .systemBackground
+      page.navigationItem.largeTitleDisplayMode = .always
+      let nav = UINavigationController(rootViewController: page)
+      nav.navigationBar.prefersLargeTitles = true
+      window.rootViewController = nav
+      window.makeKeyAndVisible()
+      spin(0.6)
+      return (page, nav)
+    }
+
+    let window = UIWindow(windowScene: scene)
+    let (owner, nav) = page(in: window)
+    let search = NativelyAppBarSearch()
+    // Icon uses the appBar placement: UIKit's integrated button with toolbar
+    // integration disabled, the configuration in which UIKit collapses.
+    var managed: [String: NativelyValue] = ["searchEntry": .stringValue(entry)]
+    if entry == "icon" { managed["searchPlacement"] = .stringValue("appBar") }
+    search.apply(managed)
+    search.attach(to: owner)
+    search.associationIsCurrent = { true }
+    search.apply(managed)
+    defer {
+      search.teardown()
+      window.isHidden = true
+    }
+    let root = UIView()
+    let scroll = NativelyScrollView(frame: .zero)
+    scroll.contentSize = CGSize(width: window.bounds.width, height: 8000)
+    root.addSubview(scroll)
+    search.attachResults(root)
+    spin(0.6)
+
+    func settle(_ active: Bool) {
+      let done = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+        search.controller.isActive == active &&
+          (search.results.viewIfLoaded?.window != nil) == active &&
+          search.controller.transitionCoordinator == nil
+      }, object: nil)
+      wait(for: [done], timeout: 5)
+    }
+
+    var nativelyCollapse: CGFloat = 0
+    for cycle in 0..<3 {
+      search.setActive(true)
+      settle(true)
+      spin(0.3)
+      scroll.frame = search.results.view.bounds
+      XCTAssertTrue(search.results.contentScrollView(for: .top) === scroll, "\(entry) cycle \(cycle): retained list designated")
+      XCTAssertEqual(scroll.contentInset, .zero, "\(entry) cycle \(cycle): no native top inset")
+      XCTAssertEqual(scroll.adjustedContentInset, .zero, "\(entry) cycle \(cycle): Dart owns the local inset")
+      if cycle == 0 {
+        let before = nav.navigationBar.frame.maxY
+        scroll.setContentOffset(CGPoint(x: 0, y: 900), animated: false)
+        spin(0.6)
+        nativelyCollapse = before - nav.navigationBar.frame.maxY
+      } else {
+        XCTAssertEqual(scroll.contentOffset.y, 900, accuracy: 0.5, "\(entry) cycle \(cycle): retained offset")
+      }
+      search.setActive(false)
+      settle(false)
+    }
+
+    // Independent UIKit reference: same navigation and placement, UIKit's own
+    // results controller and an equivalent scroll view. `.never` matches
+    // Natively's results ownership; `.automatic` records UIKit's default.
+    func measureReference(_ adjustment: UIScrollView.ContentInsetAdjustmentBehavior) -> CGFloat {
+      let referenceWindow = UIWindow(windowScene: scene)
+      let (reference, referenceNav) = page(in: referenceWindow)
+      defer { referenceWindow.isHidden = true }
+      let results = UIViewController()
+      results.view.backgroundColor = .systemBackground
+      let plain = UIScrollView()
+      plain.contentInsetAdjustmentBehavior = adjustment
+      plain.contentSize = scroll.contentSize
+      results.view.addSubview(plain)
+      let controller = UISearchController(searchResultsController: results)
+      controller.showsSearchResultsController = true
+      controller.obscuresBackgroundDuringPresentation = false
+      reference.navigationItem.searchController = controller
+      reference.navigationItem.hidesSearchBarWhenScrolling = false
+      if #available(iOS 26.0, *) {
+        reference.navigationItem.preferredSearchBarPlacement = entry == "icon" ? .integratedButton : .stacked
+        reference.navigationItem.searchBarPlacementAllowsToolbarIntegration = entry != "icon"
+      } else if #available(iOS 16.0, *) { reference.navigationItem.preferredSearchBarPlacement = .stacked }
+      reference.definesPresentationContext = true
+      spin(0.6)
+      controller.isActive = true
+      spin(1.0)
+      plain.frame = results.view.bounds
+      let before = referenceNav.navigationBar.frame.maxY
+      plain.setContentOffset(CGPoint(x: 0, y: 900), animated: false)
+      spin(0.6)
+      let collapse = before - referenceNav.navigationBar.frame.maxY
+      controller.isActive = false
+      spin(0.6)
+      return collapse
+    }
+    let referenceCollapse = measureReference(.never)
+    let automaticCollapse = measureReference(.automatic)
+    XCTAssertEqual(nativelyCollapse > 1, referenceCollapse > 1,
+                   "\(entry) large-title collapse: Natively \(nativelyCollapse) vs UIKit \(referenceCollapse)")
+    print("MANAGEDREOPEN os=\(UIDevice.current.systemVersion) \(entry) collapse natively=\(nativelyCollapse) uikit-never=\(referenceCollapse) uikit-automatic=\(automaticCollapse)")
   }
 }

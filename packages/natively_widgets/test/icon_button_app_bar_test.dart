@@ -38,9 +38,12 @@ class _Measurement extends IntrinsicMeasurementService {
   List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
       requests.map(measure).toList();
 
+  final appBarRequests = <StaticAppBarMeasurementRequest>[];
+
   @override
   MeasurementResult measureAppBar(StaticAppBarMeasurementRequest request) {
     request.validate();
+    appBarRequests.add(request);
     return MeasurementResult(size: Size(request.width, 61));
   }
 
@@ -507,6 +510,92 @@ class _HostedButton extends StatelessWidget {
         tooltip: label,
       ),
     };
+  }
+}
+
+class _BarStyleFallbackBar extends StatelessWidget {
+  const _BarStyleFallbackBar({required this.styled});
+
+  final bool styled;
+
+  static const fill = Color(0xFF00AF5A);
+
+  @override
+  Widget build(BuildContext context) => AppBar(
+    leading: IconButton.filled(
+      key: const ValueKey('leading'),
+      onPressed: () {},
+      ios: styled ? const IOSBarItemStyle.standalone() : null,
+      icon: const Icon.adaptive(
+        sfSymbol: SFSymbols.ellipsis,
+        material: Icons.more_horiz,
+      ),
+    ),
+    actions: [
+      IconButton.filled(
+        key: const ValueKey('camera'),
+        onPressed: () {},
+        ios: styled ? const IOSBarItemStyle.standalone() : null,
+        icon: const Icon.adaptive(
+          sfSymbol: SFSymbols.cameraFill,
+          material: Icons.camera,
+        ),
+      ),
+      IconButton.filled(
+        key: const ValueKey('add'),
+        onPressed: () {},
+        ios: styled ? const IOSBarItemStyle.prominent(fill: fill) : null,
+        icon: const Icon.adaptive(
+          sfSymbol: SFSymbols.plus,
+          material: Icons.add,
+        ),
+      ),
+    ],
+  );
+}
+
+/// The owner's iOS 18 flow in one root: the home bar's isolated styles, then
+/// the next page's explicitly glass text buttons. [glass] false requests the
+/// documented plain fallback directly, as an independent reference.
+class _LegacyFlowPage extends StatelessWidget {
+  const _LegacyFlowPage({required this.next, this.glass = true});
+
+  final bool next;
+  final bool glass;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!next) return const _BarStyleFallbackBar(styled: true);
+    final appearance = glass
+        ? IOSButtonAppearance.glass
+        : IOSButtonAppearance.plain;
+    return Row(
+      textDirection: TextDirection.ltr,
+      children: [
+        TextButton(
+          key: const ValueKey('text'),
+          onPressed: () {},
+          ios: IOSButtonStyle(
+            controlSize: IOSControlSize.large,
+            appearance: appearance,
+          ),
+          child: const Text('Text Button'),
+        ),
+        TextButton.icon(
+          key: const ValueKey('icon'),
+          onPressed: () {},
+          ios: IOSButtonStyle(
+            controlSize: IOSControlSize.large,
+            appearance: appearance,
+          ),
+          icon: const Icon.adaptive(
+            sfSymbol: SFSymbols.plus,
+            material: Icons.add,
+          ),
+          label: const Text('Text Button with Icon'),
+        ),
+      ],
+    );
   }
 }
 
@@ -1408,7 +1497,130 @@ void main() {
     }
   }
   test(
-    'prominent text uses numeric iOS availability and is ignored on Android',
+    'isolated bar styles fall back before iOS 26 instead of failing the build',
+    () {
+      ConfiguredButtonMeasurementContext ios(int major) =>
+          ConfiguredButtonMeasurementContext(
+            nativeButtonTypographyVersion: 1,
+            nativeButtonIconMetricsVersion: 1,
+            platform: 1,
+            mappingVersion: 9,
+            appBarButtonHostingVersion: 1,
+            osMajorVersion: major,
+            osMinorVersion: 7,
+            osPatchVersion: 9,
+            metricContextSerial: 7,
+            density: 2,
+            locale: 'en',
+            resourceIdentity: 'fixture',
+          );
+      List<Map<String, NativeValue>> items(_Fixture fixture) => fixture
+          .engine
+          .committedSnapshot
+          .nodes
+          .values
+          .where((node) => node.viewType.value == 'AppBarIconButton')
+          .map((node) => node.properties)
+          .toList();
+
+      // iOS 18: standalone has no effect, so those items match an unstyled bar
+      // exactly; a prominent system item keeps its fill as the glyph tint.
+      final reference = _Fixture(
+        const _BarStyleFallbackBar(styled: false),
+        context: ios(18),
+      );
+      addTearDown(reference.dispose);
+      final legacy = _Fixture(
+        const _BarStyleFallbackBar(styled: true),
+        context: ios(18),
+      );
+      addTearDown(legacy.dispose);
+      final expected = items(reference);
+      final actual = items(legacy);
+      expect(actual, hasLength(3));
+      expect(actual[0], expected[0]);
+      expect(actual[1], expected[1]);
+      for (final properties in actual) {
+        expect(properties.containsKey('buttonIOSBarSharesBackground'), isFalse);
+        expect(properties.containsKey('buttonIOSBarProminent'), isFalse);
+      }
+      // The prominent system item keeps its fill as the glyph tint.
+      expect(actual[2], {
+        ...expected[2],
+        'buttonIconColor': NativeValue.color(_BarStyleFallbackBar.fill.value),
+      });
+
+      // iOS 26 keeps the bar-owned isolation and prominence.
+      final current = _Fixture(
+        const _BarStyleFallbackBar(styled: true),
+        context: ios(26),
+      );
+      addTearDown(current.dispose);
+      final modern = items(current);
+      for (final properties in modern) {
+        expect(
+          properties['buttonIOSBarSharesBackground'],
+          const NativeValue.bool(false),
+        );
+      }
+      expect(modern[2]['buttonIOSBarProminent'], const NativeValue.bool(true));
+    },
+  );
+
+  test(
+    'iOS 18 flow builds the home bar and then the next page\'s explicit glass buttons',
+    () {
+      final context = ConfiguredButtonMeasurementContext(
+        nativeButtonTypographyVersion: 1,
+        nativeButtonIconMetricsVersion: 1,
+        platform: 1,
+        mappingVersion: 9,
+        appBarButtonHostingVersion: 1,
+        osMajorVersion: 18,
+        osMinorVersion: 7,
+        osPatchVersion: 9,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'fixture',
+      );
+      List<Map<String, NativeValue>> buttons(_Fixture fixture) => fixture
+          .engine
+          .committedSnapshot
+          .nodes
+          .values
+          .where((node) => node.viewType.value == 'TextButton')
+          .map((node) => node.properties)
+          .toList();
+      const wide = BoxConstraints(maxWidth: 600, maxHeight: 200);
+
+      // Launch: the home bar's standalone/prominent styles build on iOS 18.
+      final flow = _Fixture(
+        const _LegacyFlowPage(next: false),
+        context: context,
+        constraints: wide,
+      );
+      addTearDown(flow.dispose);
+      expect(flow.engine.dirtyQueue.hasUnresolvedBuildFailure, isFalse);
+
+      // Next page: explicit glass resolves to the documented plain fallback
+      // instead of rejecting the build that a push would need.
+      flow.update(const _LegacyFlowPage(next: true));
+      expect(flow.engine.dirtyQueue.hasUnresolvedBuildFailure, isFalse);
+      final reference = _Fixture(
+        const _LegacyFlowPage(next: true, glass: false),
+        context: context,
+        constraints: wide,
+      );
+      addTearDown(reference.dispose);
+      final actual = buttons(flow);
+      expect(actual, hasLength(2));
+      expect(actual, buttons(reference));
+    },
+  );
+
+  test(
+    'prominent text falls back to its own filled appearance before iOS 26 and is ignored on Android',
     () {
       for (final platform in [1, 2]) {
         final context = ConfiguredButtonMeasurementContext(
@@ -1427,19 +1639,32 @@ void main() {
           resourceIdentity: 'fixture',
         );
         if (platform == 1) {
-          expect(
-            () => _Fixture(
-              const _ProminentTextBar(image: true, leading: false),
-              context: context,
-            ),
-            throwsA(
-              isA<UnsupportedError>().having(
-                (e) => e.message,
-                'availability',
-                contains('iOS 26'),
-              ),
-            ),
+          // Before iOS 26 UIKit bar items have no prominent background: the
+          // hosted control keeps its own appearance with `fill` as background.
+          final fixture = _Fixture(
+            const _ProminentTextBar(image: true, leading: false),
+            context: context,
           );
+          addTearDown(fixture.dispose);
+          final original = fixture.engine.committedSnapshot.nodes.values
+              .singleWhere((node) => node.viewType.value == 'AppBarIconButton');
+          for (final fill in [Colors.blue, null]) {
+            fixture.update(
+              _ProminentTextBar(image: true, leading: false, fill: fill),
+            );
+            final properties =
+                fixture.engine.committedSnapshot.nodes[original.id]!.properties;
+            expect(properties['buttonHostedControl'], const NativeValue.int(1));
+            expect(properties.containsKey('buttonIOSBarProminent'), isFalse);
+            expect(
+              properties.containsKey('buttonIOSBarSharesBackground'),
+              isFalse,
+            );
+            expect(
+              properties['buttonBackground'],
+              fill == null ? null : NativeValue.color(fill.value),
+            );
+          }
         } else {
           final fixture = _Fixture(
             const _ProminentTextBar(
@@ -2402,6 +2627,24 @@ void main() {
         if (int.parse(version.split('.').first) >= 26) {
           final fixture = _Fixture(entry.value, context: context);
           addTearDown(fixture.dispose);
+        } else if (entry.key != 'IOSAppBarStyle.actionGroups') {
+          // Before iOS 26 there is no bar-owned background: standalone has no
+          // effect and a fill-less prominent item is the plain system item.
+          final plain = _Fixture(const _GroupedBar(), context: context);
+          addTearDown(plain.dispose);
+          Map<String, NativeValue> first() => plain
+              .engine
+              .committedSnapshot
+              .nodes
+              .values
+              .where((node) => node.viewType.value == 'AppBarIconButton')
+              .first
+              .properties;
+          final expected = first();
+          final published = plain.transport.batches.length;
+          plain.update(entry.value);
+          expect(plain.transport.batches.length, published);
+          expect(first(), expected);
         } else {
           final plain = _Fixture(const _GroupedBar(), context: context);
           addTearDown(plain.dispose);
@@ -3625,10 +3868,7 @@ void main() {
       ),
     );
     final current = fixture.engine.committedSnapshot.nodes[original.id]!;
-    expect(
-      current.properties['appBarTitle.textDirection'],
-      const NativeValue.int(0),
-    );
+    expect(current.properties['appBarDirection'], const NativeValue.int(0));
     expect(batch.mutations, isNotEmpty);
   });
 
@@ -3652,19 +3892,42 @@ void main() {
     final original = fixture.engine.committedSnapshot.nodes.values.singleWhere(
       (node) => node.viewType.value == 'AppBar',
     );
-    expect(
-      original.properties['appBarTitle.textDirection'],
-      const NativeValue.int(1),
-    );
+    expect(original.properties['appBarDirection'], const NativeValue.int(1));
 
     fixture.update(
       const Directionality(textDirection: TextDirection.rtl, child: bar),
     );
     final current = fixture.engine.committedSnapshot.nodes[original.id]!;
-    expect(
-      current.properties['appBarTitle.textDirection'],
-      const NativeValue.int(0),
+    expect(current.properties['appBarDirection'], const NativeValue.int(0));
+  });
+
+  test('titleless AppBar publishes and tracks ambient bar direction', () {
+    // Both hosts read the bar direction from `appBarDirection`. Without a title, an RTL
+    // environment must still mirror leading and action items.
+    const bar = AppBar(
+      leading: IconButton(
+        onPressed: null,
+        icon: Icon.adaptive(
+          material: Icons.more_horiz,
+          sfSymbol: SFSymbols.ellipsis,
+        ),
+      ),
     );
+    final fixture = _Fixture(
+      const Directionality(textDirection: TextDirection.rtl, child: bar),
+    );
+    addTearDown(fixture.dispose);
+    final original = fixture.engine.committedSnapshot.nodes.values.singleWhere(
+      (node) => node.viewType.value == 'AppBar',
+    );
+    expect(original.properties.containsKey('appBarTitle.text'), isFalse);
+    expect(original.properties['appBarDirection'], const NativeValue.int(0));
+
+    fixture.update(
+      const Directionality(textDirection: TextDirection.ltr, child: bar),
+    );
+    final current = fixture.engine.committedSnapshot.nodes[original.id]!;
+    expect(current.properties['appBarDirection'], const NativeValue.int(1));
   });
 
   test(
@@ -4015,6 +4278,197 @@ void main() {
         throwsUnsupportedError,
       );
       expect(fixture.engine.committedSnapshot, same(committed));
+    },
+  );
+
+  test(
+    'bar follows ambient direction while title direction stays text-only',
+    () {
+      // The bar always follows ambient direction (`appBarDirection`); an
+      // explicit title direction applies only to the title text.
+      // UIKit owns iOS bar geometry; Android static bars are also measured,
+      // and that request must carry the same direction and title.
+      const android = ConfiguredButtonMeasurementContext(
+        platform: 2,
+        mappingVersion: 3,
+        staticAppBarMeasurementVersion: 3,
+        appBarButtonHostingVersion: 1,
+        appBarContentVersion: 1,
+        nativeButtonTypographyVersion: 1,
+        nativeButtonIconMetricsVersion: 1,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'fixture',
+      );
+      for (final context in [_context, android]) {
+        final calls = <String>[];
+        Widget bar(
+          int generation,
+          TextDirection ambient, {
+          String? title,
+          TextDirection? titleDirection,
+        }) => Directionality(
+          textDirection: ambient,
+          child: AppBar(
+            title: title == null
+                ? null
+                : Text(title, textDirection: titleDirection),
+            leading: IconButton(
+              onPressed: () => calls.add('leading $generation'),
+              icon: const Icon.adaptive(
+                material: Icons.more_horiz,
+                sfSymbol: SFSymbols.ellipsis,
+              ),
+            ),
+            actions: [
+              IconButton(
+                onPressed: () => calls.add('action $generation'),
+                icon: const Icon.adaptive(
+                  material: Icons.add,
+                  sfSymbol: SFSymbols.plus,
+                ),
+              ),
+            ],
+          ),
+        );
+
+        var generation = 0;
+        final fixture = _Fixture(
+          bar(generation, TextDirection.ltr),
+          context: context,
+        );
+        NativeNode node() => fixture.engine.committedSnapshot.nodes.values
+            .singleWhere((node) => node.viewType.value == 'AppBar');
+        List<NativeNode> buttons() => fixture
+            .engine
+            .committedSnapshot
+            .nodes
+            .values
+            .where((node) => node.viewType.value == 'AppBarIconButton')
+            .toList();
+        final barId = node().id;
+        final buttonIds = buttons().map((node) => node.id).toSet();
+        expect(buttonIds, hasLength(2));
+
+        void expectBar(
+          int direction, {
+          String? title,
+          TextDirection? titleDirection,
+        }) {
+          final current = node();
+          expect(current.id, barId);
+          expect(
+            current.properties['appBarDirection'],
+            NativeValue.int(direction),
+          );
+          expect(
+            current.properties['appBarTitle.textDirection'],
+            titleDirection == null
+                ? isNull
+                : NativeValue.int(titleDirection == TextDirection.rtl ? 0 : 1),
+          );
+          final titleKeys = current.properties.keys
+              .where((key) => key.startsWith('appBarTitle.'))
+              .toSet();
+          if (title == null) {
+            expect(titleKeys, isEmpty);
+          } else {
+            expect(
+              current.properties['appBarTitle.text'],
+              NativeValue.string(title),
+            );
+          }
+          if (context.platform == 2) {
+            final request = fixture.service.appBarRequests.last;
+            expect(request.direction, direction);
+            expect(request.title, title ?? '');
+          }
+          expect(buttons().map((node) => node.id).toSet(), buttonIds);
+          for (final button in buttons()) {
+            expect(button.properties['enabled'], const NativeValue.bool(true));
+          }
+          calls.clear();
+          for (final id in buttonIds) {
+            fixture.root.dispatchEvent(
+              NativeEventDescriptor(nodeId: id, eventType: 'onPressed'),
+            );
+          }
+          expect(
+            calls,
+            unorderedEquals(['leading $generation', 'action $generation']),
+          );
+        }
+
+        // The bar direction is always the ambient direction.
+        void step(
+          TextDirection ambient, {
+          String? title,
+          TextDirection? titleDirection,
+        }) {
+          generation++;
+          fixture.update(
+            bar(
+              generation,
+              ambient,
+              title: title,
+              titleDirection: titleDirection,
+            ),
+          );
+          expectBar(
+            ambient == TextDirection.rtl ? 0 : 1,
+            title: title,
+            titleDirection: titleDirection,
+          );
+        }
+
+        expectBar(1);
+
+        // Titleless LTR -> RTL -> LTR.
+        step(TextDirection.rtl);
+        step(TextDirection.ltr);
+
+        // Titleless -> ordinary title -> titleless, in both ambient directions.
+        step(TextDirection.ltr, title: 'Chats');
+        step(TextDirection.ltr);
+        step(TextDirection.rtl, title: 'Chats');
+        step(TextDirection.rtl);
+
+        // Explicit LTR title under ambient RTL, then title removal.
+        step(
+          TextDirection.rtl,
+          title: 'Chats',
+          titleDirection: TextDirection.ltr,
+        );
+        step(TextDirection.rtl);
+
+        // Explicit RTL title under ambient LTR, then title removal.
+        step(
+          TextDirection.ltr,
+          title: 'Chats',
+          titleDirection: TextDirection.rtl,
+        );
+        step(TextDirection.ltr);
+
+        // Clearing an explicit direction while retaining the title.
+        step(
+          TextDirection.rtl,
+          title: 'Chats',
+          titleDirection: TextDirection.ltr,
+        );
+        step(TextDirection.rtl, title: 'Chats');
+
+        // Ambient changes while an explicit title direction remains set.
+        for (final ambient in [
+          TextDirection.ltr,
+          TextDirection.rtl,
+          TextDirection.ltr,
+        ]) {
+          step(ambient, title: 'Chats', titleDirection: TextDirection.rtl);
+        }
+        step(TextDirection.ltr);
+        fixture.dispose();
+      }
     },
   );
 }

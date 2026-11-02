@@ -104,6 +104,7 @@ public enum NativelyCommand: Equatable {
     case unregisterEvent(id: UInt64, eventType: String)
     case scrollTo(id: UInt64, offset: Double, animated: Bool, durationMicros: UInt32, curveId: UInt8)
     /// ADR-0018: relative, momentum-preserving logical offset correction.
+    case searchActive(id: UInt64, active: Bool)
     case correctScrollOffset(id: UInt64, delta: Double)
     case ensureVisible(
         id: UInt64,
@@ -151,11 +152,14 @@ public struct NativelyPublicationOpen: Equatable {
     public let identity: NativelyPublicationIdentity
     public let oldRootId: UInt64
     public let scopeKind: UInt8
+    public let additionalExitRootIds: [UInt64]
 
-    public init(identity: NativelyPublicationIdentity, oldRootId: UInt64, scopeKind: UInt8) {
+    public init(identity: NativelyPublicationIdentity, oldRootId: UInt64, scopeKind: UInt8,
+                additionalExitRootIds: [UInt64] = []) {
         self.identity = identity
         self.oldRootId = oldRootId
         self.scopeKind = scopeKind
+        self.additionalExitRootIds = additionalExitRootIds
     }
 }
 
@@ -258,7 +262,7 @@ enum NativelyPublicationEvents {
 /// UTF-8 validation, and geometry finiteness checks.
 public final class NativelyWireDecoder {
     public static let magic: UInt32 = 0x5654414E // 'NATV'
-    public static let abiVersion: UInt32 = 6
+    public static let abiVersion: UInt32 = 8
     public static let headerLength = 16
 
     public init() {}
@@ -300,7 +304,7 @@ public final class NativelyWireDecoder {
 
     /// Parses the OPEN body used by the external publication record.
     public func decodePublicationOpenBody(_ body: UnsafeRawBufferPointer) throws -> NativelyPublicationOpen {
-        guard body.count == 49 else { throw NativelyWireError.invalidLength }
+        guard body.count >= 51 else { throw NativelyWireError.invalidLength }
 
         var offset = 0
         let epoch = try readUInt64LE(body, at: &offset)
@@ -310,6 +314,18 @@ public final class NativelyWireDecoder {
         let candidate = try readUInt64LE(body, at: &offset)
         let old = try readUInt64LE(body, at: &offset)
         let scope = body[offset]
+        offset += 1
+        let count = Int(try readUInt16LE(body, at: &offset))
+        guard body.count == 51 + count * 8 else { throw NativelyWireError.invalidLength }
+        var exits: [UInt64] = []
+        var prior: UInt64 = 0
+        for _ in 0..<count {
+            let root = try readUInt64LE(body, at: &offset)
+            guard root > prior, root <= UInt64(Int64.max), root != old,
+                  candidate == 0, scope == 0 else { throw NativelyWireError.invalidPublication }
+            exits.append(root)
+            prior = root
+        }
 
         let maximum = UInt64(Int64.max)
         guard epoch > 0, epoch <= maximum,
@@ -333,7 +349,8 @@ public final class NativelyWireDecoder {
                 candidateRootId: candidate
             ),
             oldRootId: old,
-            scopeKind: scope
+            scopeKind: scope,
+            additionalExitRootIds: exits
         )
     }
 
@@ -577,6 +594,14 @@ public final class NativelyWireDecoder {
                 } else {
                     commands.append(.scrollTo(id: id, offset: scrollOffset, animated: false, durationMicros: 0, curveId: 0))
                 }
+
+            case 0x0F: // SEARCH_ACTIVE
+                let id = try readUInt64LE(buffer, at: &offset)
+                guard offset < buffer.count else { throw NativelyWireError.truncatedBuffer }
+                let active = buffer[offset]
+                offset += 1
+                guard active <= 1 else { throw NativelyWireError.invalidPropertyType }
+                commands.append(.searchActive(id: id, active: active == 1))
 
             case 0x0E: // CORRECT_SCROLL_OFFSET
                 let id = try readUInt64LE(buffer, at: &offset)

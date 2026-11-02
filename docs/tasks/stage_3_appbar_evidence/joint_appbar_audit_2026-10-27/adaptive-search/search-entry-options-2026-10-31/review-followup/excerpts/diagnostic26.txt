@@ -1,0 +1,10 @@
+Test Case '-[ControlTests.ControlTests testNativeOptions]' started.
+/tmp/natively-search-entry-review-20261031/ios/ControlTests.swift:31: error: -[ControlTests.ControlTests testNativeOptions] : failed - titlefield keyboard absent: Attributes: Application, 0x107a40280, pid: 97112, label: 'Control'
+/tmp/natively-search-entry-review-20261031/ios/ControlTests.swift:31: error: -[ControlTests.ControlTests testNativeOptions] : failed - titlefield-activate keyboard absent: Attributes: Application, 0x107b60280, pid: 97164, label: 'Control'
+REVIEW mode=stacked-first keyboard=(0.0, 655.0, 440.0, 243.0) screen=(440.0, 956.0) field=(20.0, 70.0, 351.0, 38.0)
+REVIEW mode=custom keyboard=(0.0, 655.0, 440.0, 243.0) screen=(440.0, 956.0) field=(20.0, 556.0, 347.0, 45.0)
+Test Case '-[ControlTests.ControlTests testNativeOptions]' failed (52.807 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 52.807 (52.808) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 52.807 (52.810) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 52.807 (52.811) seconds
+** TEST FAILED **

@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-29",
+  "mode": "debug",
+  "production_changes": false,
+  "checks": [
+    {
+      "check": "iOS 26.4 package search + hidden cleanup",
+      "local_log": "/tmp/search-review-lease-ios264.log",
+      "local_xcresult": "/tmp/natively-hidden-cleanup-derived/Logs/Test/Test-NativelyIos-2026.10.29_14-42-31-+0100.xcresult"
+    },
+    {
+      "check": "iOS 27.0 package search + hidden cleanup",
+      "local_log": "/tmp/search-review-lease-ios27.log",
+      "local_xcresult": "/tmp/natively-hidden-cleanup-derived/Logs/Test/Test-NativelyIos-2026.10.29_14-51-41-+0100.xcresult"
+    },
+    {
+      "check": "Android actual hidden cleanup",
+      "local_log": "/tmp/search-review-lease-android.log",
+      "local_xcresult": null
+    },
+    {
+      "check": "iOS 26.4 scene-backed Runner final",
+      "local_log": "/tmp/search-review-scene-ios264-final.log",
+      "local_xcresult": "/tmp/natively-search-review-runner/Logs/Test/Test-Runner-2026.10.29_14-55-09-+0100.xcresult"
+    },
+    {
+      "check": "iOS 27.0 scene-backed Runner final",
+      "local_log": "/tmp/search-review-scene-ios27-final.log",
+      "local_xcresult": "/tmp/natively-search-review-runner/Logs/Test/Test-Runner-2026.10.29_14-57-41-+0100.xcresult"
+    }
+  ],
+  "checkpoint_image": "scene-review-checkpoints.jpg",
+  "image_sources": {
+    "iOS26.4": "/tmp/natively-search-review-runner/Logs/Test/Test-Runner-2026.10.29_14-52-20-+0100.xcresult",
+    "iOS27.0": "/tmp/natively-search-review-runner/Logs/Test/Test-Runner-2026.10.29_14-51-33-+0100.xcresult"
+  },
+  "image_scope": "Settled lifecycle checkpoints from preceding passing run; final rerun additionally asserts no public activity completion. No new transition recording or full visual acceptance claim."
+}

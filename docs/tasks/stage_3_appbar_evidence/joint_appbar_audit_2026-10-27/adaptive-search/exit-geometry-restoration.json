@@ -1,0 +1,58 @@
+{
+  "scope": "Disposable instrumentation restoration only. Approved framework/search/publication changes and unrelated owner edits remain uncommitted. This does not claim whole-tree restoration.",
+  "protectedFiles": {
+    "examples/counter/lib/icon_button.dart": {
+      "before": "e99630d5f68f8c94211846d8543448759420cd66def817199b81a0fc29d34200",
+      "after": "e99630d5f68f8c94211846d8543448759420cd66def817199b81a0fc29d34200",
+      "changedByThisWork": false
+    },
+    "examples/counter/ios/Runner.xcodeproj/project.pbxproj": {
+      "before": "3a52ef51eadd37f7061aa5ef45c3cf4c692346dda24f7761f5a6f23d99a09eb8",
+      "after": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7",
+      "externalChangeObserved": true,
+      "changedByThisWork": false,
+      "action": "Preserved current owner/concurrent contents; did not overwrite with previous snapshot."
+    }
+  },
+  "restorationChecks": [
+    {
+      "path": "tool/ios_navigation_control/ControlTests.swift",
+      "snapshot": "/tmp/abi8-ControlTests.original",
+      "byteForByteMatch": true,
+      "sha256": "e7ae22d9b243cc7dd1b76edd5e5e0eedaf0a754b150dc410166fd558cd383e8a"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "snapshot": "/tmp/search-geometry-host.original",
+      "byteForByteMatch": true,
+      "sha256": "2a31dba18a8f8d917678bcf394843e2a8d195049edc1b631f465441ecd3dc8bc"
+    },
+    {
+      "path": "/private/tmp/natively-search-ui/AppDelegate.swift",
+      "snapshot": "/tmp/SearchGeometryReference.original",
+      "byteForByteMatch": true,
+      "sha256": "76e8b9ba50d5269cbd9b76b4995c7bf3649e247cdb21a38b19eb9d40a2ba0aad"
+    },
+    {
+      "path": "/private/tmp/natively-search-ui/ControlTests.swift",
+      "snapshot": "/tmp/SearchGeometryReferenceTests.original",
+      "byteForByteMatch": true,
+      "sha256": "f7f1baf8615510f73fc4987f82d76ae9d5cbab1c320b807456006decd0ef792f"
+    }
+  ],
+  "taskOwnedProbePathsRemoved": [
+    "examples/counter/lib/app_bar_search_async_acceptance.dart",
+    "examples/counter/lib/app_bar_search_geometry_acceptance.dart",
+    "examples/counter/android/app/src/androidTest/kotlin/com/natively/android/SearchAsyncAcceptanceTest.kt",
+    "examples/counter/android/app/src/test/kotlin/com/natively/prior/PreviousWireDecoder.kt",
+    "examples/counter/android/app/src/test/kotlin/com/natively/prior/PreviousValidatorProofTest.kt"
+  ],
+  "xctestClonesPresent": false,
+  "kotlinCache": {
+    "path": "examples/counter/android/.kotlin",
+    "exists": true,
+    "files": 1,
+    "note": "Pre-existing empty directory preserved; no task-owned cache files remain."
+  },
+  "rawArtifacts": "Local-only paths and hashes in exit-and-geometry-local-artifacts.json; not included in Git."
+}

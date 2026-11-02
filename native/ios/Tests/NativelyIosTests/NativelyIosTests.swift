@@ -90,6 +90,253 @@ final class NativelyIosTests: XCTestCase {
 
     #if canImport(UIKit)
     @MainActor
+    func testRetainedSearchEntryChangeRejectsWholeBatchBeforeEffects() throws {
+        let host = NativelyIosHost()
+        defer { host.reset() }
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        parent.loadViewIfNeeded()
+        host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer { window.isHidden = true }
+        XCTAssertEqual(apply([.createNode(id: 10, viewType: "UIView")]), .ok)
+        let route = NativelyNavigationPresentation(lifetime: 1, presentation: 1,
+            root: 10, presenter: 0, kind: 0)
+        try owner.prepare(.init(action: 1,
+            identity: .init(epoch: 1, navigator: 9, transaction: 1, revision: 0),
+            edits: [.init(kind: 1, index: 0, incoming: route)]))
+        XCTAssertEqual(apply([
+            .createNode(id: 90, viewType: "AppBar"),
+            .createNode(id: 91, viewType: "AppBarSearch"),
+            .createNode(id: 1, viewType: "UIView"),
+            .setProperty(id: 91, name: "resultsRoot", value: .intValue(1)),
+            .setProperty(id: 90, name: "searchNode", value: .intValue(91)),
+            .insertChild(parentId: 90, childId: 91, index: 0),
+            .insertChild(parentId: 10, childId: 90, index: 0)
+        ]), .ok)
+        let search = host.nativeView(91) as! NativelyAppBarSearch
+        let editor = search.controller.searchBar.searchTextField
+        XCTAssertEqual(apply([
+            .createNode(id: 99, viewType: "UIView"),
+            .setProperty(id: 91, name: "hintText", value: .stringValue("Rejected")),
+            .setProperty(id: 91, name: "searchEntry", value: .stringValue("none"))
+        ]), .invalidPropertyType)
+        XCTAssertNil(host.nativeView(99))
+        XCTAssertNil(search.properties["hintText"])
+        XCTAssertNil(search.properties["searchEntry"])
+        XCTAssertTrue(editor === search.controller.searchBar.searchTextField)
+        XCTAssertEqual(apply([
+            .setProperty(id: 91, name: "hintText", value: .stringValue("Accepted"))
+        ]), .ok)
+        XCTAssertEqual(search.properties["hintText"], .stringValue("Accepted"))
+    }
+
+    func testHiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening() throws {
+        for ordering in ["noDismissal", "beforeStage", "afterStage", "abort", "association", "teardown", "laterDismissal", "retirementLease"] {
+            let host = NativelyIosHost()
+            func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+                let bytes = buildBatchBuffer(commands: commands)
+                return bytes.withUnsafeBytes { host.applyMutations(buffer: $0) }
+            }
+            let parent = UIViewController()
+            let window = UIWindow(frame: UIScreen.main.bounds)
+            window.rootViewController = parent
+            window.makeKeyAndVisible()
+            parent.loadViewIfNeeded()
+            host.rootView = parent.view
+            XCTAssertEqual(host.setPresentationController(parent), .ok)
+            let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+            defer { host.reset(); window.isHidden = true }
+            XCTAssertEqual(apply([.createNode(id: 10, viewType: "UIView")]), .ok)
+            let route = NativelyNavigationPresentation(lifetime: 1, presentation: 1,
+                root: 10, presenter: 0, kind: 0)
+            try owner.prepare(.init(action: 1,
+                identity: .init(epoch: 1, navigator: 9, transaction: 1, revision: 0),
+                edits: [.init(kind: 1, index: 0, incoming: route)]))
+            XCTAssertEqual(apply([
+                .createNode(id: 90, viewType: "AppBar"),
+                .createNode(id: 91, viewType: "AppBarSearch"),
+                .createNode(id: 1, viewType: "UIView"),
+                .createNode(id: 2, viewType: "UIView"),
+                .createNode(id: 3, viewType: "UIButton"),
+                .setFrame(id: 1, x: 0, y: 0, width: 300, height: 600),
+                .setFrame(id: 2, x: 0, y: 0, width: 300, height: 600),
+                .setFrame(id: 3, x: 0, y: 0, width: 100, height: 40),
+                .insertChild(parentId: 1, childId: 2, index: 0),
+                .insertChild(parentId: 2, childId: 3, index: 0),
+                .setProperty(id: 91, name: "resultsRoot", value: .intValue(1)),
+                .setProperty(id: 90, name: "searchNode", value: .intValue(91)),
+                .insertChild(parentId: 90, childId: 91, index: 0),
+                .insertChild(parentId: 10, childId: 90, index: 0),
+                .registerEvent(id: 3, eventType: "onPressed")
+            ]), .ok)
+            let search = host.nativeView(91) as! NativelyAppBarSearch
+            let root = host.nativeView(1)!
+            let old = host.nativeView(2)!
+            let native = SearchRemovalController(searchResultsController: search.results)
+            search.controller = native
+            let page = try XCTUnwrap(owner.viewController(forRoot: 10))
+            page.navigationItem.searchController = native
+            search.attach(to: page)
+            search.attachResults(root)
+            root.frame = CGRect(x: 0, y: 0, width: 300, height: 600)
+            if ordering == "retirementLease" {
+                // ADR-0025's native owner protects this scope until terminal
+                // retirement; hidden-results release cannot supersede it.
+                parent.view.addSubview(root)
+                _ = try NativelyPageNavigation(host: host, container: old, epoch: host.navigationEpoch, navigator: 2)
+            }
+            native.isActive = true
+            search.willPresentSearchController(native)
+            XCTAssertNil(search.releaseFor(root, old: old))
+            if ordering == "noDismissal" {
+                root.removeFromSuperview()
+                let identity = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+                    boundaryNodeId: 1, publicationId: 1, expectedPublishedGeneration: 0, candidateRootId: 0)
+                XCTAssertEqual(host.openPublication(.init(identity: identity, oldRootId: 2, scopeKind: 0)),
+                    .publicationPlatformUnavailable)
+                XCTAssertTrue(host.nativeView(2) === old)
+                XCTAssertTrue(old.superview === root)
+                XCTAssertNil(host.nativeView(50))
+                continue
+            }
+            native.isActive = false
+            search.didDismissSearchController(native)
+            let release = try XCTUnwrap(search.releaseFor(root, old: old))
+            root.removeFromSuperview()
+            let stale = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+                boundaryNodeId: 1, publicationId: 1, expectedPublishedGeneration: 1, candidateRootId: 0)
+            XCTAssertEqual(host.openPublication(.init(identity: stale, oldRootId: 2, scopeKind: 0)), .publicationBaselineMismatch)
+            let foreign = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+                boundaryNodeId: 2, publicationId: 1, expectedPublishedGeneration: 0, candidateRootId: 0)
+            XCTAssertNotEqual(host.openPublication(.init(identity: foreign, oldRootId: 3, scopeKind: 0)), .ok)
+            var identity = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+                boundaryNodeId: 1, publicationId: 1, expectedPublishedGeneration: 0, candidateRootId: 0)
+            let open = NativelyPublicationOpen(identity: identity, oldRootId: 2, scopeKind: 0)
+            let candidateIdentity = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+                boundaryNodeId: 1, publicationId: 1, expectedPublishedGeneration: 0, candidateRootId: 50)
+            XCTAssertNotEqual(host.openPublication(.init(identity: candidateIdentity, oldRootId: 2, scopeKind: 0)), .ok)
+            XCTAssertNotEqual(host.openPublication(.init(identity: identity, oldRootId: 2, scopeKind: 0,
+                additionalExitRootIds: [3])), .ok)
+            if ordering == "retirementLease" {
+                let control = try XCTUnwrap(host.nativeView(3) as? UIControl)
+                let targets = control.allTargets
+                XCTAssertEqual(host.openPublication(open), .publicationPlatformUnavailable)
+                XCTAssertTrue(host.nativeView(2) === old)
+                XCTAssertTrue(host.nativeView(3) === control)
+                XCTAssertTrue(old.superview === root)
+                XCTAssertEqual(control.allTargets, targets)
+                XCTAssertTrue(search.releaseFor(root, old: old) === release)
+                XCTAssertFalse(release.consumed)
+                XCTAssertNotNil(host.pageNavigators[2])
+
+                XCTAssertTrue(try XCTUnwrap(host.pageNavigators[2]).control(.init(action: 6,
+                    identity: .init(epoch: host.navigationEpoch, navigator: 2, transaction: 1, revision: 0))))
+                XCTAssertNil(host.pageNavigators[2])
+                // Reuse baseline zero: the rejected OPEN must not promote it.
+            }
+            XCTAssertEqual(host.openPublication(open), .ok)
+            let overlapping = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+                boundaryNodeId: 1, publicationId: 2, expectedPublishedGeneration: 0, candidateRootId: 0)
+            XCTAssertNotEqual(host.openPublication(.init(identity: overlapping, oldRootId: 2, scopeKind: 0)), .ok)
+            XCTAssertNotEqual(host.openPublication(.init(identity: foreign, oldRootId: 3, scopeKind: 0)), .ok)
+            XCTAssertEqual(host.stagePublication(.init(identity: identity, revision: 1,
+                requirements: [], mutations: [.createNode(id: 50, viewType: "UIView")])), .invalidPublication)
+            XCTAssertNil(host.nativeView(50))
+            if ordering == "beforeStage" {
+                native.isActive = true
+                search.willPresentSearchController(native)
+            }
+            XCTAssertEqual(host.stagePublication(.init(identity: identity, revision: 1,
+                requirements: [], mutations: [])), .ok)
+            if ordering == "abort" {
+                XCTAssertEqual(host.abortPublication(.init(identity: identity, reason: 0)), .ok)
+                XCTAssertTrue(host.nativeView(2) === old)
+                XCTAssertNil(host.nativeView(50))
+                XCTAssertFalse(release.consumed)
+                identity = .init(sessionEpoch: host.navigationEpoch, boundaryNodeId: 1,
+                    publicationId: 2, expectedPublishedGeneration: 0, candidateRootId: 0)
+                XCTAssertEqual(host.openPublication(.init(identity: identity, oldRootId: 2, scopeKind: 0)), .ok)
+                XCTAssertEqual(host.stagePublication(.init(identity: identity, revision: 1,
+                    requirements: [], mutations: [])), .ok)
+            }
+            native.isActive = true
+            search.willPresentSearchController(native)
+            let removal: [NativelyCommand] = [
+                .unregisterEvent(id: 3, eventType: "onPressed"),
+                .removeChild(parentId: 2, childId: 3), .deleteNode(id: 3),
+                .removeChild(parentId: 1, childId: 2), .deleteNode(id: 2)
+            ]
+            if ordering == "association" || ordering == "teardown" {
+                if ordering == "association" { search.attachResults(UIView()) }
+                else { search.teardown() }
+                XCTAssertNotEqual(host.publishPublication(.init(identity: identity, stageRevision: 1,
+                    mutationBytes: Data(), mutations: removal)), .ok)
+                XCTAssertTrue(host.nativeView(2) === old)
+                XCTAssertNil(host.nativeView(50))
+                continue
+            }
+            var laterRelease: NativelyAppBarSearch.ResultsRelease?
+            if ordering == "laterDismissal" {
+                native.isActive = false
+                search.didDismissSearchController(native)
+                laterRelease = try XCTUnwrap(search.releaseFor(root, old: old))
+                XCTAssertFalse(laterRelease === release)
+            }
+            XCTAssertNotEqual(host.publishPublication(.init(identity: identity, stageRevision: 2,
+                mutationBytes: Data(), mutations: removal)), .ok)
+            for extra: NativelyCommand in [
+                .createNode(id: 50, viewType: "UIView"),
+                .setFrame(id: 1, x: 0, y: 0, width: 200, height: 300), .deleteNode(id: 91)
+            ] {
+                XCTAssertNotEqual(host.publishPublication(.init(identity: identity, stageRevision: 1,
+                    mutationBytes: Data(), mutations: removal + [extra])), .ok)
+                XCTAssertTrue(host.nativeView(2) === old)
+                XCTAssertTrue(old.superview === root)
+                XCTAssertFalse(release.consumed)
+            }
+            let control = host.nativeView(3) as! UIControl
+            control.isHighlighted = true
+            XCTAssertEqual(host.publishPublication(.init(identity: identity, stageRevision: 1,
+                mutationBytes: Data(), mutations: removal)), .publicationPlatformUnavailable)
+            XCTAssertTrue(host.nativeView(2) === old)
+            XCTAssertFalse(release.consumed)
+            control.isHighlighted = false
+            XCTAssertEqual(host.publishPublication(.init(identity: identity, stageRevision: 1,
+                mutationBytes: Data(), mutations: removal)), .ok)
+            XCTAssertTrue(release.consumed)
+            XCTAssertTrue(release.children.isEmpty, "Consumed release proof must not retain retired descendants")
+            XCTAssertEqual(host.publishPublication(.init(identity: identity, stageRevision: 1,
+                mutationBytes: Data(), mutations: removal)), .ok)
+            if let laterRelease { XCTAssertFalse(laterRelease.consumed) }
+            XCTAssertNil(host.nativeView(2))
+            XCTAssertNil(host.nativeView(3))
+            XCTAssertTrue(host.nativeView(1) === root)
+            XCTAssertTrue(host.nativeView(91) === search)
+            XCTAssertTrue(root.subviews.isEmpty)
+            if ordering == "retirementLease" {
+                XCTAssertEqual(apply([
+                    .createNode(id: 4, viewType: "UIButton"),
+                    .insertChild(parentId: 1, childId: 4, index: 0),
+                    .registerEvent(id: 4, eventType: "onPressed")
+                ]), .ok)
+                let fresh = host.nativeView(4)
+                XCTAssertEqual(host.publishPublication(.init(identity: identity, stageRevision: 1,
+                    mutationBytes: Data(), mutations: removal)), .ok)
+                XCTAssertTrue(host.nativeView(4) === fresh)
+                XCTAssertTrue(fresh?.superview === root)
+            }
+            search.teardown()
+        }
+    }
+
+    @MainActor
     func testGeometryBeforeCorrectionUsesThePreBatchLiveLogicalOffset() {
         for horizontal in [false, true] {
             for reverse in [false, true] {
@@ -280,7 +527,7 @@ final class NativelyIosTests: XCTestCase {
         let decoder = NativelyWireDecoder()
 
         // 1. empty_batch
-        let emptyHex = "4e415456060000000000000000000000"
+        let emptyHex = "4e415456080000000000000000000000"
         let emptyData = dataFromHex(emptyHex)
         try emptyData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -288,7 +535,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 2. create_single_view
-        let createHex = "4e415456060000000100000011000000012a000000000000000600554956696577"
+        let createHex = "4e415456080000000100000011000000012a000000000000000600554956696577"
         let createData = dataFromHex(createHex)
         try createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -297,7 +544,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 3. set_frame_basic
-        let frameHex = "4e415456060000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940"
+        let frameHex = "4e415456080000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940"
         let frameData = dataFromHex(frameHex)
         try frameData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -306,7 +553,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 4. set_property_int_color
-        let propHex = "4e41545606000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff"
+        let propHex = "4e41545608000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff"
         let propData = dataFromHex(propHex)
         try propData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -315,7 +562,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 5. insert_child_basic
-        let insertHex = "4e4154560600000001000000150000000301000000000000002a0000000000000000000000"
+        let insertHex = "4e4154560800000001000000150000000301000000000000002a0000000000000000000000"
         let insertData = dataFromHex(insertHex)
         try insertData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -324,7 +571,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // 6. register_event_tap
-        let regHex = "4e415456060000000100000010000000082a0000000000000005006f6e546170"
+        let regHex = "4e415456080000000100000010000000082a0000000000000005006f6e546170"
         let regData = dataFromHex(regHex)
         try regData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let commands = try decoder.decode(buffer: raw)
@@ -405,7 +652,7 @@ final class NativelyIosTests: XCTestCase {
         let host = NativelyIosHost.shared
 
         // Create node 42
-        let createData = dataFromHex("4e415456060000000100000011000000012a000000000000000600554956696577")
+        let createData = dataFromHex("4e415456080000000100000011000000012a000000000000000600554956696577")
         createData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
@@ -424,7 +671,7 @@ final class NativelyIosTests: XCTestCase {
         }
 
         // Update frame on node 42
-        let frameData = dataFromHex("4e415456060000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940")
+        let frameData = dataFromHex("4e415456080000000100000029000000062a000000000000000000000000002440000000000000344000000000000059400000000000006940")
         frameData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
@@ -440,7 +687,7 @@ final class NativelyIosTests: XCTestCase {
         XCTAssertEqual(view2.frame, CGRect(x: 10, y: 20, width: 100, height: 200))
 
         // Update backgroundColor property on node 42
-        let propData = dataFromHex("4e41545606000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff")
+        let propData = dataFromHex("4e41545608000000010000001f000000072a000000000000000f006261636b67726f756e64436f6c6f720700ff00ff")
         propData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
             XCTAssertEqual(err, .ok)
@@ -454,7 +701,7 @@ final class NativelyIosTests: XCTestCase {
 
         // Delete node 42
         // Header (16) + opcode 0x02 + id 42 (8) = 25 bytes. payload = 9
-        let deleteHex = "4e415456060000000100000009000000022a00000000000000"
+        let deleteHex = "4e415456080000000100000009000000022a00000000000000"
         let deleteData = dataFromHex(deleteHex)
         deleteData.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             let err = host.applyMutations(buffer: raw)
@@ -645,7 +892,7 @@ final class NativelyIosTests: XCTestCase {
     }
 
     func testMalformedHugeCountDoesNotAllocateFromUntrustedHeader() throws {
-        let bytes = dataFromHex("4e41545606000000ffffffff00000000")
+        let bytes = dataFromHex("4e41545608000000ffffffff00000000")
         try bytes.withUnsafeBytes { raw in
             XCTAssertThrowsError(try NativelyWireDecoder().decode(buffer: raw)) { error in
                 XCTAssertEqual(error as? NativelyWireError, .truncatedBuffer)
@@ -1298,7 +1545,7 @@ final class NativelyIosTests: XCTestCase {
         var payload = Data()
         for cmd in commands {
             switch cmd {
-            case .navigation, .publicationOpen, .publicationStage,
+            case .searchActive, .navigation, .publicationOpen, .publicationStage,
                  .publicationPublish, .publicationAbort, .publicationQueryStatus:
                 preconditionFailure("Use literal navigation and publication ABI fixtures")
             case .createNode(let id, let viewType):
@@ -2668,6 +2915,110 @@ final class NativelyIosTests: XCTestCase {
         #endif
     }
 
+    #if canImport(UIKit)
+    @MainActor
+    func testSearchEnvironmentRefreshesKeyboardWithoutResultsRelayout() throws {
+        let host = NativelyIosHost()
+        defer { host.reset() }
+        let page = UIViewController()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        window.rootViewController = page
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        host.rootView = page.view
+        XCTAssertEqual(host.setPresentationController(page), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: page.view, epoch: 1, navigator: 9)
+        buildBatchBuffer(commands: [.createNode(id: 10, viewType: "UIView")])
+            .withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        try owner.prepare(.init(action: 1,
+            identity: .init(epoch: 1, navigator: 9, transaction: 1, revision: 0),
+            edits: [.init(kind: 1, index: 0, incoming: .init(lifetime: 1, presentation: 1,
+                root: 10, presenter: 0, kind: 0))]))
+        buildBatchBuffer(commands: [
+            .createNode(id: 90, viewType: "AppBar"),
+            .createNode(id: 91, viewType: "AppBarSearch"),
+            .createNode(id: 92, viewType: "UIView"),
+            .setProperty(id: 91, name: "resultsRoot", value: .intValue(92)),
+            .setProperty(id: 90, name: "searchNode", value: .intValue(91)),
+            .insertChild(parentId: 90, childId: 91, index: 0),
+            .insertChild(parentId: 10, childId: 90, index: 0)
+        ]).withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        let search = try XCTUnwrap(host.nativeView(91) as? NativelyAppBarSearch)
+        search.attach(to: page)
+        page.view.addSubview(search.results.view)
+        search.results.view.frame = page.view.bounds
+        search.results.view.layoutIfNeeded()
+        var keyboardInsets = [Double]()
+        search.environment = { view in
+            let value = host.sampleEnvironment(in: view)
+            keyboardInsets.append(value.viewInsetsBottom)
+            return value.encodeRoot()
+        }
+        var events = 0
+        search.emit = { name, _ in if name == "searchEnvironment" { events += 1 } }
+        search.results.viewDidLayoutSubviews()
+        XCTAssertEqual(keyboardInsets.last, 0)
+        let count = events
+
+        // Keyboard movement need not resize this full-screen results view.
+        // Sampling its unchanged geometry must still deliver local occlusion.
+        let frame = window.convert(CGRect(x: 0, y: 600, width: 400, height: 200), to: nil)
+        NotificationCenter.default.post(name: UIResponder.keyboardWillChangeFrameNotification,
+            object: nil, userInfo: [UIResponder.keyboardFrameEndUserInfoKey: frame])
+        XCTAssertEqual(keyboardInsets.last, 200)
+        XCTAssertEqual(events, count + 1)
+        _ = host.updateEnvironment()
+        XCTAssertEqual(events, count + 1, "Unchanged local environment remains deduplicated")
+        NotificationCenter.default.post(name: UIResponder.keyboardDidHideNotification, object: nil)
+        XCTAssertEqual(keyboardInsets.last, 0)
+        XCTAssertEqual(events, count + 2)
+        search.teardown()
+        _ = host.updateEnvironment()
+        XCTAssertEqual(events, count + 2, "Retired search cannot emit local geometry")
+    }
+
+    func testInteractiveKeyboardDismissalUpdatesAndRejectsInvalidBatchAtomically() {
+        let host = NativelyIosHost()
+        defer { host.reset() }
+        buildBatchBuffer(commands: [
+            .createNode(id: 151, viewType: "UIScrollView"),
+            .setProperty(id: 151, name: "keyboardDismissBehavior", value: .intValue(2)),
+        ]).withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        let scroll = host.registry[151] as! NativelyScrollView
+        XCTAssertEqual(scroll.keyboardDismissMode, .interactive)
+        buildBatchBuffer(commands: [
+            .setProperty(id: 151, name: "keyboardDismissBehavior", value: .intValue(1)),
+            .setProperty(id: 151, name: "keyboardDismissBehavior", value: .intValue(3)),
+        ]).withUnsafeBytes { XCTAssertNotEqual(host.applyMutations(buffer: $0), .ok) }
+        XCTAssertEqual(scroll.keyboardDismissMode, .interactive, "Rejected batch has no partial effects")
+        for (value, expected) in [(NativelyValue.intValue(1), UIScrollView.KeyboardDismissMode.onDrag),
+                                  (.intValue(0), .none), (.intValue(2), .interactive), (.nullValue, .none)] {
+            buildBatchBuffer(commands: [.setProperty(id: 151, name: "keyboardDismissBehavior", value: value)])
+                .withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+            XCTAssertTrue(host.registry[151] === scroll)
+            XCTAssertEqual(scroll.keyboardDismissMode, expected)
+        }
+        XCTAssertEqual(natively_ios_scroll_keyboard_dismissal_version(), 1)
+    }
+
+    func testOnDragKeyboardDismissalUsesImmediateNativeDragModeAndClears() {
+        let host = NativelyIosHost()
+        defer { host.reset() }
+        buildBatchBuffer(commands: [
+            .createNode(id: 151, viewType: "UIScrollView"),
+            .setProperty(id: 151, name: "keyboardDismissBehavior", value: .intValue(1)),
+        ]).withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        let scroll = host.registry[151] as! NativelyScrollView
+        XCTAssertEqual(scroll.keyboardDismissMode, .onDrag)
+
+        buildBatchBuffer(commands: [
+            .setProperty(id: 151, name: "keyboardDismissBehavior", value: .nullValue),
+        ]).withUnsafeBytes { XCTAssertEqual(host.applyMutations(buffer: $0), .ok) }
+        XCTAssertTrue(host.registry[151] === scroll)
+        XCTAssertEqual(scroll.keyboardDismissMode, .none)
+    }
+    #endif
+
     #if !canImport(UIKit)
     func testUserScrollCancelsEnsureVisibleIntentAndKeyboardDismissBehaviorMapsToNative() {
         let host = NativelyIosHost.shared
@@ -2683,7 +3034,7 @@ final class NativelyIosTests: XCTestCase {
             return XCTFail("Node 151 must be a NativelyScrollView")
         }
         #if canImport(UIKit)
-        XCTAssertEqual(scrollView.keyboardDismissMode, .interactive)
+        XCTAssertEqual(scrollView.keyboardDismissMode, .onDrag)
         #else
         XCTAssertEqual(scrollView.keyboardDismissMode, 1)
         #endif

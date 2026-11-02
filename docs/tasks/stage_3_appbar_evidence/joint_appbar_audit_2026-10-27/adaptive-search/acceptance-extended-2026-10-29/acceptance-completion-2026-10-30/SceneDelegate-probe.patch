@@ -1,0 +1,18 @@
+--- SceneDelegate.swift
++++ SceneDelegate.swift
+@@ -48,6 +48,15 @@
+       gateDFixture = GateDPublicationFixture(controller: controller)
+       return
+     }
++    if ProcessInfo.processInfo.arguments.contains("--search-theme-probe") {
++      let page = SearchThemeProbe()
++      win.rootViewController = UINavigationController(rootViewController: page)
++      win.overrideUserInterfaceStyle = .light
++      if #available(iOS 17.0, *) { win.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge }
++      self.window = win
++      win.makeKeyAndVisible()
++      return
++    }
+     let vc = NativelyViewController()
+     win.rootViewController = vc
+     self.window = win

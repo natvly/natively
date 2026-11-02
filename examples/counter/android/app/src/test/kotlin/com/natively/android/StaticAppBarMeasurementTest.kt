@@ -165,13 +165,14 @@ class StaticAppBarMeasurementTest {
     // Independent wire writer follows FFI_ABI's v12 table, not the production codec.
     private fun request(width: Double, size: Int, scale: Double, rtl: Boolean,
                         serialDelta: Long = 0, mixed: Boolean = false, styled: Boolean = false, subtitle: String? = null,
-                        compact: Int = 0, expanded: Int = 0): ByteBuffer {
+                        compact: Int = 0, expanded: Int = 0, search: ByteArray? = null, placement: Int? = null, entry: Int? = null,
+                        titleText: String = "A long expressive title"): ByteBuffer {
         val c = NativelyMeasurementHost.currentButtonContext(context)
         val resource = c.resource.toByteArray(); val locale = c.locale.toByteArray()
-        val title = "A long expressive title".toByteArray()
+        val title = titleText.toByteArray()
         val b = ByteBuffer.allocate(4096).order(ByteOrder.LITTLE_ENDIAN)
-        val v15 = subtitle != null || compact != 0 || expanded != 0
-        b.putInt(0x4d54414e).putInt(if (v15) 15 else 12).putInt(1).putInt(0)
+        val v15 = subtitle != null || compact != 0 || expanded != 0 || search != null
+        b.putInt(0x4d54414e).putInt(if (entry != null) 18 else if (placement != null) 17 else if (search != null) 16 else if (v15) 15 else 12).putInt(1).putInt(0)
         b.putInt(0).putShort(3).putShort(0).putLong(c.serial + serialDelta).putDouble(c.density)
         b.putShort(resource.size.toShort()).putShort(locale.size.toShort()).put(resource).put(locale)
         b.putDouble(width).put(size.toByte()).put(if (rtl) 0 else 1).put(1).put(if (mixed) 3 else 0)
@@ -188,9 +189,82 @@ class StaticAppBarMeasurementTest {
                 .putShort(text.size.toShort()).putShort(0).put(text)
                 .putDouble(0.0).putShort(0).put(255.toByte()).put(0)
         }
+        if (search != null) b.putInt(search.size).put(search)
+        if (placement != null || entry != null) b.put((placement ?: 0).toByte())
+        if (entry != null) b.put(entry.toByte())
         val length = b.position()
         b.putInt(12, length - 16).putInt(16, length - 16)
         b.flip(); return b
+    }
+
+
+    @Test fun v18EntryHasExactOuterFramingAndPreservesNestedButtons() {
+        val record = "01000400000046696e6400".chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        for (entry in 0..3) for (placement in 0..1) for (mixed in listOf(false, true)) {
+            val output = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+            assertEquals(68L, NativelyMeasurementHost.measureBatch(request(600.0, 0, 1.0, false,
+                mixed = mixed, search = record, placement = placement, entry = entry), output, context))
+            assertEquals(18, output.getInt(4))
+            assertTrue(output.getDouble(36) > 0)
+        }
+        for (invalid in listOf(
+            request(600.0, 0, 1.0, false, search = record, entry = 4),
+            request(600.0, 0, 1.0, false, search = byteArrayOf(), entry = 1),
+            request(600.0, 0, 1.0, false, search = record, entry = 1).apply { limit(limit() - 1) },
+            request(600.0, 0, 1.0, false, search = record, entry = 1).apply { val end = limit(); limit(end + 1); put(end, 0) }
+        )) {
+            val output = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+            assertTrue(NativelyMeasurementHost.measureBatch(invalid, output, context) < 0)
+            assertEquals(0, output.position())
+        }
+    }
+
+    @Test fun v17PlacementIsOneOuterByteAndMalformedInputHasNoPartialResults() {
+        val record = "01000400000046696e6400".chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        for (size in 0..3) for (mixed in listOf(false, true)) {
+            val output = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+            assertEquals(68L, NativelyMeasurementHost.measureBatch(
+                request(600.0, size, 1.0, false, mixed = mixed, search = record, placement = 1), output, context))
+            assertEquals(17, output.getInt(4))
+            assertTrue(output.getDouble(36) > 0)
+        }
+        for (invalid in listOf(
+            request(600.0, 0, 1.0, false, search = record, placement = 2),
+            request(600.0, 0, 1.0, false, search = byteArrayOf(), placement = 1),
+            request(600.0, 0, 1.0, false, search = record, placement = 1).apply { limit(limit() - 1) }
+        )) {
+            val output = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+            assertTrue(NativelyMeasurementHost.measureBatch(invalid, output, context) < 0)
+            assertEquals(0, output.position())
+        }
+    }
+
+    @Test fun v16SearchUsesExactRevisionFramingWithAndWithoutHostedButtons() {
+        // Independent byte fixture: revision 1, hint Find, every optional editor
+        // field (ARGB ff112233, serif, 18 sp, weight 700, italic).
+        val record = "01000400000046696e641f332211ff0500000073657269660000000000003240bc0201"
+            .chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        for (mixed in listOf(false, true)) for (search in listOf(byteArrayOf(), record)) {
+            val output = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+            assertEquals(68L, NativelyMeasurementHost.measureBatch(
+                request(600.0, 1, 1.0, false, mixed = mixed, search = search), output, context))
+            assertEquals(16, output.getInt(4))
+            assertTrue(output.getDouble(36) > 0)
+        }
+        val invalid = listOf(
+            record.copyOf().apply { this[0] = 2 }, // unknown revision
+            record.copyOf().apply { this[10] = 32 }, // unknown presence bit
+            record.copyOf(record.size - 1), // absent final style byte
+            record + byteArrayOf(0), // trailing data
+            record.copyOf().apply { this[2] = 0x7f; this[3] = 0x7f }, // hint exceeds record
+            record.copyOf().apply { this[lastIndex] = 2 } // invalid italic enum
+        )
+        for (search in invalid) {
+            val output = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+            assertTrue("malformed search must reject the whole batch", NativelyMeasurementHost.measureBatch(
+                request(600.0, 1, 1.0, false, search = search), output, context) < 0)
+            assertEquals("no partial result", 0, output.position())
+        }
     }
 
     private fun nestedButton(rtl: Boolean, scale: Double, v14: Boolean = false): ByteArray {
@@ -216,7 +290,8 @@ class StaticAppBarMeasurementTest {
     }
 
     // Plain MDC composition: no Natively factory, title resolver or measurement helper.
-    private fun reference(width: Double, size: Int, scale: Double, rtl: Boolean, mixed: Boolean = false, styled: Boolean = false, subtitle: String? = null, compact: Int = 0, expanded: Int = 0): Double {
+    private fun reference(width: Double, size: Int, scale: Double, rtl: Boolean, mixed: Boolean = false, styled: Boolean = false, subtitle: String? = null, compact: Int = 0, expanded: Int = 0,
+                          titleText: String = "A long expressive title", titleRtl: Boolean? = null): Double {
         val configuration = Configuration(context.resources.configuration).apply {
             fontScale = scale.toFloat()
             uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or Configuration.UI_MODE_NIGHT_NO
@@ -245,7 +320,12 @@ class StaticAppBarMeasurementTest {
                 actionView = button()
             }
         }
-        val title = android.text.SpannableString("A long expressive title")
+        // An explicit title direction isolates the text inside the bar's
+        // direction, exactly as the mounted host wraps it (applyAppBarTitle).
+        val text = if (titleRtl == null) titleText else androidx.core.text.BidiFormatter.getInstance(rtl)
+            .unicodeWrap(titleText, if (titleRtl) androidx.core.text.TextDirectionHeuristicsCompat.RTL
+                else androidx.core.text.TextDirectionHeuristicsCompat.LTR)
+        val title = android.text.SpannableString(text)
         if (styled) {
             title.setSpan(android.text.style.AbsoluteSizeSpan(
                 kotlin.math.ceil(30 * themed.resources.displayMetrics.density).toInt()),
@@ -390,6 +470,37 @@ class StaticAppBarMeasurementTest {
                 assertEquals(reference(width, size, scale, rtl, mixed = true, subtitle = "Subtitle", compact = 2, expanded = 1),
                     output.getDouble(36), 0.001)
             }
+    }
+
+    /**
+     * The measurement record carries no title direction: static measurement
+     * lays out the plain title, while the mounted bar isolates an explicit
+     * title direction with BidiFormatter. Measured through the production
+     * path, the plain title fits to the same height as independent MDC bars
+     * holding the wrapped title, including mixed-script text, explicit
+     * typography, subtitles, hosted controls and every bar size.
+     */
+    @Test fun explicitTitleDirectionNeedsNoMeasurementField() {
+        // Bounded by Robolectric heap; the wider width/scale/script matrix is
+        // AppBarTitleDirectionMeasurementTest's independent MDC comparison.
+        val titles = listOf("A long title with 12,345 items and المزيد من النص العربي هنا")
+        var cases = 0
+        for (size in 0..3) for (width in listOf(180.0)) for (scale in listOf(1.0, 2.0))
+            for (rtl in listOf(false, true)) for (text in titles)
+                for ((mixed, styled, subtitle) in listOf(Triple(false, false, null), Triple(true, true, "3 unread chats"))) {
+                    val output = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+                    assertEquals(68L, NativelyMeasurementHost.measureBatch(request(width, size, scale, rtl,
+                        mixed = mixed, styled = styled, subtitle = subtitle, titleText = text), output, context))
+                    val measured = output.getDouble(36)
+                    for (titleRtl in listOf(true, false)) {
+                        cases++
+                        assertEquals("size=$size width=$width scale=$scale rtl=$rtl mixed=$mixed styled=$styled " +
+                            "subtitle=$subtitle titleRtl=$titleRtl text=${text.take(10)}",
+                            reference(width, size, scale, rtl, mixed, styled, subtitle, titleText = text, titleRtl = titleRtl),
+                            measured, 0.001)
+                    }
+                }
+        println("TITLEDIR production-measurement cases=$cases")
     }
 
     @Test fun v15FramingAndNestedVersionAreExplicitAndAtomic() {

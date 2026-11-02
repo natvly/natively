@@ -1,0 +1,171 @@
+
+## column-before.log
+00:00 +0: loading test/bootstrap_test.dart
+00:00 +0: bootstrap publishes asynchronous search loading removal and result insertion on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +0 -1: bootstrap publishes asynchronous search loading removal and result insertion on platform 1 [E]
+  Bad state: Unopened replacement must refill the original ordinary slot only.
+  package:natively_widgets/src/native_control.dart 967:23   NativeControlRootElement._normalizeUnopenedSameSlotReplacement.reject
+  package:natively_widgets/src/native_control.dart 1012:7   NativeControlRootElement._normalizeUnopenedSameSlotReplacement
+  package:natively_widgets/src/native_control.dart 1087:25  NativeControlRootElement._resolvePublicationBoundary
+  package:natively_widgets/src/native_control.dart 905:24   NativeControlRootElement.resolvePublicationBoundaries
+  package:natively/src/bootstrap.dart 730:34                _runApp.<fn>
+  package:natively_engine/src/materializer.dart 138:25      DelegateNativeTreeMaterializer.materialiseIncremental
+  package:natively_engine/src/engine.dart 417:40            NativelyEngine._flush
+  package:natively_engine/src/engine.dart 304:7             NativelyEngine.flush
+  package:natively_runtime/src/runtime_adapter.dart 119:12  RuntimeSession._flushEngine
+  package:natively_runtime/src/runtime_adapter.dart 63:9    RuntimeSession.requestFlush.<fn>
+  test/bootstrap_test.dart 212:9                            _FakeAdapter.drain
+  test/bootstrap_test.dart 2069:17                          main.<fn>
+  
+00:00 +0 -1: bootstrap publishes asynchronous search loading removal and result insertion on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+
+Failing tests:
+  test/bootstrap_test.dart: bootstrap publishes asynchronous search loading removal and result insertion on platform 1
+  test/bootstrap_test.dart: bootstrap publishes asynchronous search loading removal and result insertion on platform 2
+  test/bootstrap_test.dart: bootstrap publishes retained result exits during coupled loading removal on platform 1
+  test/bootstrap_test.dart: bootstrap publishes retained result exits during coupled loading removal on platform 2
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.
+
+## column-bootstrap-after.log
+00:00 +0: loading test/bootstrap_test.dart
+00:00 +0: bootstrap publishes asynchronous search loading removal and result insertion on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +1: bootstrap publishes asynchronous search loading removal and result insertion on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +2: bootstrap publishes retained result exits during coupled loading removal on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +3: bootstrap publishes retained result exits during coupled loading removal on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +4: bootstrap publishes ordinary asynchronous loading removal and result insertion
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +5: All tests passed!
+
+## column-widgets-after.log
+00:00 +0: loading test/column_loading_publication_test.dart
+00:00 +0: test/column_loading_publication_test.dart: Column suffix shift stays a coupled removal, not a fresh refill
+00:00 +1: test/column_loading_publication_test.dart: retained slot classification does not admit retained reorder
+00:00 +2: test/column_loading_publication_test.dart: retained slot classification does not admit retained reparent
+00:00 +3: test/unopened_same_slot_replacement_test.dart: ordinary same-slot refill uses one existing replacement and exact proof
+00:00 +4: test/unopened_same_slot_replacement_test.dart: ordinary same-slot refill uses one existing replacement and exact proof
+00:00 +5: test/coupled_removal_lazy_entry_test.dart: removal publishes the revealed lazy entry in the same handoff
+00:00 +6: test/coupled_removal_lazy_entry_test.dart: removal publishes the revealed lazy entry in the same handoff
+00:00 +7: test/coupled_removal_lazy_entry_test.dart: removal publishes the revealed lazy entry in the same handoff
+00:00 +8: test/coupled_removal_lazy_entry_test.dart: removal publishes the revealed lazy entry in the same handoff
+00:01 +9: test/coupled_removal_lazy_entry_test.dart: removal publishes the revealed lazy entry in the same handoff
+00:01 +10: test/coupled_removal_lazy_entry_test.dart: removal publishes the revealed lazy entry in the same handoff
+00:01 +11: test/coupled_removal_lazy_entry_test.dart: removal publishes the revealed lazy entry in the same handoff
+00:01 +12: test/unopened_same_slot_replacement_test.dart: aborted normalized candidate stays unpublished and cannot accept stale proof
+00:01 +13: test/coupled_removal_lazy_entry_test.dart: an entry containing a navigation owner fails explicitly
+00:01 +14: test/coupled_removal_lazy_entry_test.dart: an entry containing a navigation owner fails explicitly
+00:01 +15: test/coupled_removal_lazy_entry_test.dart: an entry containing a navigation owner fails explicitly
+00:01 +16: test/coupled_removal_lazy_entry_test.dart: retained exits, reorders and interleaved entries fail explicitly
+00:01 +17: test/publication_open_admission_test.dart: ordinary coupled removal retains native identities: epoch=null
+00:01 +18: test/publication_open_admission_test.dart: ordinary coupled removal retains native identities: epoch=null
+00:01 +19: test/publication_open_admission_test.dart: ordinary coupled removal retains native identities: epoch=33
+00:01 +20: test/publication_open_admission_test.dart: no-slot removes one child without changing same-parent sibling
+00:01 +21: test/publication_open_admission_test.dart: no-slot and independent sibling publish in either order: true
+00:01 +22: test/publication_open_admission_test.dart: no-slot and independent sibling publish in either order: false
+00:01 +23: test/publication_open_admission_test.dart: no-slot removal publishes without a candidate view
+00:01 +24: test/publication_open_admission_test.dart: zero-old insertion publishes without an old view
+00:01 +25: test/publication_open_admission_test.dart: independent siblings: boundary 0 published first
+00:01 +26: test/publication_open_admission_test.dart: independent siblings: boundary 0 lost terminal first
+00:01 +27: test/publication_open_admission_test.dart: independent siblings: boundary 0 aborted first
+00:01 +28: test/publication_open_admission_test.dart: independent siblings: boundary 0 faulted first
+00:01 +29: test/publication_open_admission_test.dart: independent siblings: boundary 1 published first
+00:01 +30: test/publication_open_admission_test.dart: independent siblings: boundary 1 lost terminal first
+00:01 +31: test/publication_open_admission_test.dart: independent siblings: boundary 1 aborted first
+00:01 +32: test/publication_open_admission_test.dart: independent siblings: boundary 1 faulted first
+00:01 +33: test/publication_open_admission_test.dart: nested candidate is subordinate while independent sibling opens
+00:01 +34: test/publication_open_admission_test.dart: publication stages contentReady after other candidate changes
+00:01 +35: test/publication_open_admission_test.dart: recreated Navigator admits OPEN at the native replacement slot
+00:01 +36: test/publication_open_admission_test.dart: terminal evidence revokes the candidate and leaves a recovery owner
+00:01 +37: test/publication_open_admission_test.dart: a staged Navigator can be superseded without publishing its identity
+00:01 +38: test/publication_open_admission_test.dart: a terminal candidate admits a successor against the held baseline
+00:01 +39: All tests passed!
+
+## column-android-input.log
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchFullDartKeyboardAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.SearchFullDartKeyboardAcceptanceTest:
+INSTRUMENTATION_STATUS: test=realKeyboardSubmissionAsyncResultsDisposalAndRetention
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchFullDartKeyboardAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=realKeyboardSubmissionAsyncResultsDisposalAndRetention
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 13.091
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+## column-android-repeated-query-input.log
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchFullDartKeyboardAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.SearchFullDartKeyboardAcceptanceTest:
+INSTRUMENTATION_STATUS: test=realKeyboardSubmissionAsyncResultsDisposalAndRetention
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchFullDartKeyboardAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=realKeyboardSubmissionAsyncResultsDisposalAndRetention
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 16.102
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+## column-ios264-input.log
+Test Case '-[ControlTests.ControlTests testColumnLoadingPublication]' started.
+COLUMN_PUBLICATION PASS two native query/submission/async loading-removal/activation/close cycles
+Test Case '-[ControlTests.ControlTests testColumnLoadingPublication]' passed (37.673 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 37.673 (37.674) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 37.673 (37.674) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 37.673 (37.675) seconds
+
+## column-ios27-input.log
+Test Case '-[ControlTests.ControlTests testColumnLoadingPublication]' started.
+COLUMN_PUBLICATION PASS two native query/submission/async loading-removal/activation/close cycles
+Test Case '-[ControlTests.ControlTests testColumnLoadingPublication]' passed (38.136 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.136 (38.183) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.136 (38.198) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.136 (38.400) seconds
+
+## Android repeated-query run, process 13649 only
+10-29 17:57:59.971 13649 13649 I flutter : DART_A11Y results-init mounts=1 disposals=0
+10-29 17:58:00.431 13649 13649 I flutter : DART_A11Y active=true
+10-29 17:58:07.024 13649 13649 I flutter : DART_A11Y submitted=1 query=report
+10-29 17:58:07.437 13649 13649 I flutter : DART_A11Y obsolete-activated=1
+10-29 17:58:07.692 13649 13649 I flutter : DART_A11Y async-published clicks=1
+10-29 17:58:08.370 13649 13649 I flutter : DART_A11Y active=false
+10-29 17:58:08.376 13649 13649 I flutter : DART_A11Y results-dispose mounts=1 disposals=1
+10-29 17:58:08.955 13649 13649 I flutter : DART_A11Y results-init mounts=2 disposals=1
+10-29 17:58:09.494 13649 13649 I flutter : DART_A11Y active=true
+10-29 17:58:10.153 13649 13649 I flutter : DART_A11Y obsolete-activated=1
+10-29 17:58:10.404 13649 13649 I flutter : DART_A11Y async-published clicks=1
+10-29 17:58:10.932 13649 13649 I flutter : DART_A11Y active=false
+10-29 17:58:11.731 13649 13649 I flutter : DART_A11Y active=true
+10-29 17:58:12.550 13649 13649 I flutter : DART_A11Y retained-activated
+10-29 17:58:12.938 13649 13649 I flutter : DART_A11Y active=false

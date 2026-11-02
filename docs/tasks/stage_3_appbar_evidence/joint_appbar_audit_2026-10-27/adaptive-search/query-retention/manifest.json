@@ -1,0 +1,107 @@
+{
+  "recorded": "2026-10-29",
+  "build": "Debug; behavioral simulator/emulator evidence, not performance measurements",
+  "runtimes": [
+    "Pixel_9_Pro_Fold AVD Android 17 API 37",
+    "iOS Simulator 26.4",
+    "iOS Simulator 27.0"
+  ],
+  "raw_local_artifacts_not_in_git": [
+    "/tmp/query-retention-ios26.mov",
+    "/tmp/query-retention-ios27.mov",
+    "/tmp/query-retention-ios26-extended.xcresult",
+    "/tmp/query-retention-ios27-extended.xcresult",
+    "/tmp/query-retention-ios26-owner.xcresult",
+    "/tmp/query-retention-ios27-owner.xcresult"
+  ],
+  "transition_sampling": "Six frames at 8 fps. iOS26 opening 11.9s, closing 15.5s; iOS27 opening 25.95s, closing 29.55s, reopening 33.9s. Samples establish inspected states, not absence of every transient frame defect.",
+  "protected_example_initial_sha256": "d21d537912f85dbe355df0ad976a927759108ef9330164a96f015b8b99c12dc7",
+  "protected_example_final_sha256": "6ba7f6c842d6aa2d700fc1170f33b5e9f38b3e6825de9345d9decda3d46722be",
+  "protected_xcode_initial_and_final_sha256": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7",
+  "retained_files": {
+    "analysis.txt": {
+      "bytes": 116,
+      "sha256": "0e2042553954430ad22adfc6ac1bef6ae799b5389cf1479ec2558a4a2eed1920"
+    },
+    "android-application.txt": {
+      "bytes": 5601,
+      "sha256": "4f4d13ee5a1def8b8c0201b6d352d8fa9d59bbf2688558a3365755967082e26b"
+    },
+    "android-driver-correction.txt": {
+      "bytes": 118,
+      "sha256": "123dd4eaf2a7a1eaf0b76c319569de37a751fb70f07f485386dafb64ca3f4162"
+    },
+    "android-missed-input.txt": {
+      "bytes": 1169,
+      "sha256": "004fa4ce511d35640ff476e2a9161a0cba9b257b3364e3fd1b10dd2bb8c69ff2"
+    },
+    "android-states.jpg": {
+      "bytes": 44773,
+      "sha256": "80b0043fd7233164cae2df0ffb49161d3c3ea1cbddddb2cb2fe7d2e57ac163fd"
+    },
+    "android.txt": {
+      "bytes": 189,
+      "sha256": "6a15f5eafc3934b93c5d55a423d67f2184c146cd8a910aced075d46ddfc3f9ab"
+    },
+    "bootstrap.txt": {
+      "bytes": 5400,
+      "sha256": "2e34d98db6b62dacbbd2681d52cef9c0f115d383ffcc1db8fb9e919138c2366d"
+    },
+    "ios26-closing-strip.jpg": {
+      "bytes": 48457,
+      "sha256": "ce6eb19853362ce96dac6870d4f31a512904dd46df50d9db3c2a51d7cc397051"
+    },
+    "ios26-extended.txt": {
+      "bytes": 834,
+      "sha256": "592b75133a7b3f5c11ebd508e109b9c4f72bd54b3a19b0edc4897dbe2e2e4e1d"
+    },
+    "ios26-opening-strip.jpg": {
+      "bytes": 41478,
+      "sha256": "b4cb9d25fafdd298161ab6dcc16b38fc7de22ef90074e1484a575eb8f6be00d0"
+    },
+    "ios26-owner.txt": {
+      "bytes": 827,
+      "sha256": "a074bacfce4a2acacfbd83f7aeb3621ad1c7dd973f724c7f1deb48d6666e89e6"
+    },
+    "ios26-states.jpg": {
+      "bytes": 44674,
+      "sha256": "b32d9bcc95a3f1eadfa1bfab4c4c1ee4e7973ba76848a19bca8591da6c7d96eb"
+    },
+    "ios27-closing-strip.jpg": {
+      "bytes": 57243,
+      "sha256": "0ec001b4674a1c9195a7eefdb94a7d5148036a39a22ec1468a6d628cf5097fef"
+    },
+    "ios27-extended.txt": {
+      "bytes": 834,
+      "sha256": "cab95d6b2ff387914f3cc61784e1c51d31228aa40c7deb6dbc92ae4e09f27c8a"
+    },
+    "ios27-opening-strip.jpg": {
+      "bytes": 43848,
+      "sha256": "85e939f422fa543276df81347202fd28900077e2a8b0a05a8acb7fbc5344f3ab"
+    },
+    "ios27-owner.txt": {
+      "bytes": 827,
+      "sha256": "6def39136c04b0bf07798dcb40b3843328e008aefa995297ee3df0c30a868d60"
+    },
+    "ios27-reopening-strip.jpg": {
+      "bytes": 41524,
+      "sha256": "f02b9b36ba05a1c099f9020fd11443f3d2b8a3cd03c6dd0967896c1a476e4c90"
+    },
+    "ios27-states.jpg": {
+      "bytes": 47805,
+      "sha256": "97d56cf7b997dc70d32470b7d94275dc2394efea326b6f454b8e0db1ebe20a60"
+    },
+    "root-replacement-observation.txt": {
+      "bytes": 1031,
+      "sha256": "37e24d62b204bd426a2eb2b23962d0da116d09acbffcf48282972f1fabbdc8e9"
+    },
+    "transport.txt": {
+      "bytes": 170,
+      "sha256": "ac3020fbb2a87ece595df353c53581ee7610834cd592236b51ee9226d132d272"
+    },
+    "widget-root.txt": {
+      "bytes": 3015,
+      "sha256": "f7cc4ee0b5268afd93303cee1458cc2c7c3c5ff1097fdadee70883741d4b9169"
+    }
+  }
+}

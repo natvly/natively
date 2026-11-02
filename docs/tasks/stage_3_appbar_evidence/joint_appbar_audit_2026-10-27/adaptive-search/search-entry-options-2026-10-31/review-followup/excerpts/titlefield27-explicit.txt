@@ -1,0 +1,5 @@
+Test Case '-[ControlTests.ControlTests testNativeOptions]' started.
+/tmp/natively-search-entry-review-20261031/ios/ControlTests.swift:29: error: -[ControlTests.ControlTests testNativeOptions] : XCTAssertTrue failed - titlefield keyboard: Attributes: Application, 0x10aeb5540, pid: 96553, label: 'Control'
+/tmp/natively-search-entry-review-20261031/ios/ControlTests.swift:32: error: -[ControlTests.ControlTests testNativeOptions] : Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type Keyboard`, given input App element pid: 96553
+Test Case '-[ControlTests.ControlTests testNativeOptions]' failed (20.443 seconds).
+** TEST FAILED **

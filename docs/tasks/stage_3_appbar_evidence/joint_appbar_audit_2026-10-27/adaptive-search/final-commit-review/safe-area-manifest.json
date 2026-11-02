@@ -1,0 +1,56 @@
+{
+  "fixture": "examples/counter/lib/search_query_retention_acceptance.dart",
+  "test": "ControlTests.testSearchQueryResultsSafeArea",
+  "buildMode": "Debug simulator",
+  "images": "four settled native-input UI-test states per runtime; not transition or performance evidence",
+  "captures": [
+    {
+      "runtime": "26.4",
+      "state": "Loading documents",
+      "xcresultAttachment": "D49F709C-8C87-4DB6-9E07-6B1EABC5B7AE.png",
+      "timestampUnixSeconds": 1793286864.558
+    },
+    {
+      "runtime": "26.4",
+      "state": "Unable to load documents",
+      "xcresultAttachment": "10707C61-71DE-46D2-A826-6CCB913FD5AD.png",
+      "timestampUnixSeconds": 1793286869.591
+    },
+    {
+      "runtime": "26.4",
+      "state": "No documents",
+      "xcresultAttachment": "7474FAEC-C035-449C-9816-BFF4C0FB34FD.png",
+      "timestampUnixSeconds": 1793286874.53
+    },
+    {
+      "runtime": "26.4",
+      "state": "Report document 1",
+      "xcresultAttachment": "7ADBD93B-12DF-4DB6-A0B9-647531F1A254.png",
+      "timestampUnixSeconds": 1793286859.383
+    },
+    {
+      "runtime": "27.0",
+      "state": "Loading documents",
+      "xcresultAttachment": "18B8D87F-0D41-4D8B-8499-2E3439C7A574.png",
+      "timestampUnixSeconds": 1793286964.838
+    },
+    {
+      "runtime": "27.0",
+      "state": "Unable to load documents",
+      "xcresultAttachment": "8D3C5F52-2EB2-4639-AB1F-461B67956640.png",
+      "timestampUnixSeconds": 1793286969.133
+    },
+    {
+      "runtime": "27.0",
+      "state": "No documents",
+      "xcresultAttachment": "FCDBF457-6B00-4C05-AF28-337D3119C5F2.png",
+      "timestampUnixSeconds": 1793286973.368
+    },
+    {
+      "runtime": "27.0",
+      "state": "Report document 1",
+      "xcresultAttachment": "2A888E6A-B375-4E66-AF12-5F19221A0D1B.png",
+      "timestampUnixSeconds": 1793286960.246
+    }
+  ]
+}

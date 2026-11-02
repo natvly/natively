@@ -1,0 +1,41 @@
+
+com.natively.android.SearchAccessibilityAcceptanceTest:.
+
+Time: 24.594
+
+OK (1 test)
+
+
+
+--------- beginning of main
+I/SEARCH_A11Y( 2903): GESTURE EXPLORE 68 229
+I/SEARCH_A11Y( 2903): FOCUS null/Search documents/true
+I/SEARCH_A11Y( 2903): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y( 2903): FOCUS null/Back/true
+I/SEARCH_A11Y( 2903): GESTURE RIGHT
+I/SEARCH_A11Y( 2903): FOCUS Search documents/null/true
+I/SEARCH_A11Y( 2903): GESTURE RIGHT
+I/SEARCH_A11Y( 2903): FOCUS Annual report result/null/true
+I/SEARCH_A11Y( 2903): GESTURE RIGHT
+I/SEARCH_A11Y( 2903): FOCUS Unavailable report result/null/false
+I/SEARCH_A11Y( 2903): GESTURE RIGHT
+I/SEARCH_A11Y( 2903): FOCUS Unavailable report result/null/false
+I/SEARCH_A11Y( 2903): GESTURE RIGHT
+I/SEARCH_A11Y( 2903): FOCUS null/Back/true
+I/SEARCH_A11Y( 2903): GESTURE RIGHT
+I/SEARCH_A11Y( 2903): FOCUS Search documents/null/true
+I/SEARCH_A11Y( 2903): GESTURE RIGHT
+I/SEARCH_A11Y( 2903): FOCUS Annual report result/null/true
+I/SEARCH_A11Y( 2903): GESTURE RIGHT
+I/SEARCH_A11Y( 2903): FOCUS Unavailable report result/null/false
+I/SEARCH_A11Y( 2903): TRAVERSAL reference=false driver=touchscreen [null/Back/true, Search documents/null/true, Annual report result/null/true, Unavailable report result/null/false, Unavailable report result/null/false, null/Back/true, Search documents/null/true, Annual report result/null/true, Unavailable report result/null/false]
+I/SEARCH_A11Y( 2903): GESTURE LEFT
+I/SEARCH_A11Y( 2903): FOCUS Annual report result/null/true
+I/SEARCH_A11Y( 2903): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y( 2903): FOCUS Annual report result/null/true
+I/SEARCH_A11Y( 2903): GESTURE RIGHT
+I/SEARCH_A11Y( 2903): FOCUS null/Back/true
+I/SEARCH_A11Y( 2903): RESTORED null/Search documents/true entry=true
+I/SEARCH_A11Y( 2903): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y( 2903): FOCUS null/Back/true
+I/SEARCH_A11Y( 2903): PASS reference=false entry=none integrated=false traversal, disabled discovery, activation, focused removal, dismissal

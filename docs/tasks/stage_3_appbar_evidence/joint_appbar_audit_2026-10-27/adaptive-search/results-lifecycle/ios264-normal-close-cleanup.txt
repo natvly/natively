@@ -1,0 +1,8 @@
+2026-10-29 12:37:41.900 Df Runner[57239:1ef1e93] (Flutter) flutter: RESULTS_LIFETIME mount=1 listeners=1
+2026-10-29 12:37:42.052 Df Runner[57239:1ef1e93] (Flutter) flutter: RESULTS_LIFETIME loaded=1 query=
+2026-10-29 12:37:42.281 Df Runner[57239:1ef1e93] (Flutter) flutter: RESULTS_LIFETIME active=true
+2026-10-29 12:37:46.149 Df Runner[57239:1ef1e93] (Flutter) flutter: RESULTS_LIFETIME loaded=1 query=report
+2026-10-29 12:37:49.752 Df Runner[57239:1ef1e93] (Flutter) flutter: RESULTS_LIFETIME loaded=1 query=
+2026-10-29 12:37:50.018 Df Runner[57239:1ef1e93] (Flutter) flutter: RESULTS_LIFETIME active=false
+2026-10-29 12:37:50.021 Df Runner[57239:1ef1e93] (Flutter) flutter: RESULTS_LIFETIME dispose=1 total=1 listeners=0
+2026-10-29 12:37:51.262 Df Runner[57239:1ef1e93] (Flutter) flutter: RESULTS_LIFETIME inspect mounts=1 disposals=1 listeners=0

@@ -1,0 +1,43 @@
+
+com.natively.android.SearchAccessibilityAcceptanceTest:.
+
+Time: 26.138
+
+OK (1 test)
+
+
+
+--------- beginning of main
+I/SEARCH_A11Y( 1781): GESTURE EXPLORE 1021 229
+I/SEARCH_A11Y( 1781): FOCUS null/Search/true
+I/SEARCH_A11Y( 1781): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y( 1781): FOCUS null/Back/true
+I/SEARCH_A11Y( 1781): GESTURE RIGHT
+I/SEARCH_A11Y( 1781): FOCUS Search documents/null/true
+I/SEARCH_A11Y( 1781): GESTURE RIGHT
+I/SEARCH_A11Y( 1781): FOCUS Annual report result/null/true
+I/SEARCH_A11Y( 1781): GESTURE RIGHT
+I/SEARCH_A11Y( 1781): FOCUS Unavailable report result/null/false
+I/SEARCH_A11Y( 1781): GESTURE RIGHT
+I/SEARCH_A11Y( 1781): FOCUS Unavailable report result/null/false
+I/SEARCH_A11Y( 1781): GESTURE RIGHT
+I/SEARCH_A11Y( 1781): FOCUS null/Back/true
+I/SEARCH_A11Y( 1781): GESTURE RIGHT
+I/SEARCH_A11Y( 1781): FOCUS Search documents/null/true
+I/SEARCH_A11Y( 1781): GESTURE RIGHT
+I/SEARCH_A11Y( 1781): FOCUS Annual report result/null/true
+I/SEARCH_A11Y( 1781): GESTURE RIGHT
+I/SEARCH_A11Y( 1781): FOCUS Unavailable report result/null/false
+I/SEARCH_A11Y( 1781): TRAVERSAL reference=false driver=touchscreen [null/Back/true, Search documents/null/true, Annual report result/null/true, Unavailable report result/null/false, Unavailable report result/null/false, null/Back/true, Search documents/null/true, Annual report result/null/true, Unavailable report result/null/false]
+I/SEARCH_A11Y( 1781): GESTURE LEFT
+I/SEARCH_A11Y( 1781): FOCUS Annual report result/null/true
+I/SEARCH_A11Y( 1781): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y( 1781): FOCUS Annual report result/null/true
+I/SEARCH_A11Y( 1781): GESTURE RIGHT
+I/SEARCH_A11Y( 1781): FOCUS null/Back/true
+I/SEARCH_A11Y( 1781): RESTORED Documents/null/true entry=false
+I/SEARCH_A11Y( 1781): GESTURE RIGHT
+I/SEARCH_A11Y( 1781): FOCUS null/Search/true
+I/SEARCH_A11Y( 1781): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y( 1781): FOCUS null/Back/true
+I/SEARCH_A11Y( 1781): PASS reference=false entry=icon integrated=false traversal, disabled discovery, activation, focused removal, dismissal

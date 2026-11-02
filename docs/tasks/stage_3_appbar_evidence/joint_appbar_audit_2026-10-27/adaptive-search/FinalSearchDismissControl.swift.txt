@@ -1,0 +1,16 @@
+
+    func testUIKitSearchDismissBeforePopReference() throws {
+        for mode in ["deactivate", "dismiss"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-search-pop-reference"]
+            if mode == "dismiss" { app.launchArguments.append("-dismiss-search-first") }
+            app.launch()
+            let open = app.buttons["Open and pop reference"]
+            XCTAssertTrue(open.waitForExistence(timeout: 10), mode)
+            open.tap()
+            XCTAssertTrue(app.navigationBars["Reference home"].waitForExistence(timeout: 10), mode)
+            XCTAssertFalse(app.searchFields.firstMatch.exists, mode)
+            XCTAssertFalse(app.keyboards.firstMatch.exists, mode)
+            app.terminate()
+        }
+    }

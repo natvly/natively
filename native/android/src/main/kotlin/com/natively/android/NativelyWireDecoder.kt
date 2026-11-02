@@ -90,7 +90,8 @@ sealed class NativelyCommand {
         val expectedPublishedGeneration: Long,
         val candidateRootId: Long,
         val oldRootId: Long,
-        val scopeKind: Int
+        val scopeKind: Int,
+        val additionalExitRootIds: List<Long> = emptyList()
     ) : NativelyCommand()
 
     data class PublicationRequiredPresentation(
@@ -152,6 +153,7 @@ sealed class NativelyCommand {
     data class UnregisterEvent(val id: Long, val eventType: String) : NativelyCommand()
     data class ScrollTo(val id: Long, val offset: Double, val animated: Boolean, val durationMicros: Long = 0L, val curveId: Int = 0) : NativelyCommand()
     /** ADR-0018: relative, momentum-preserving logical offset correction. */
+    data class SearchActive(val id: Long, val active: Boolean) : NativelyCommand()
     data class CorrectScrollOffset(val id: Long, val delta: Double) : NativelyCommand()
     data class EnsureVisible(
         val id: Long,
@@ -179,7 +181,7 @@ sealed class NativelyCommand {
 class NativelyWireDecoder {
     companion object {
         const val MAGIC = 0x5654414E // 'NATV' in Little-Endian
-        const val ABI_VERSION = 6
+        const val ABI_VERSION = 8
         const val HEADER_SIZE = 16
 
         const val OPCODE_CREATE_NODE: Byte = 0x01
@@ -322,6 +324,14 @@ class NativelyWireDecoder {
                     commands.add(NativelyCommand.UnregisterEvent(id, eventType))
                 }
 
+                0x0F.toByte() -> {
+                    if (le.remaining() < 9) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val id = le.long
+                    val active = le.get().toInt()
+                    if (active !in 0..1) throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
+                    commands.add(NativelyCommand.SearchActive(id, active == 1))
+                }
+
                 OPCODE_CORRECT_SCROLL_OFFSET -> {
                     if (le.remaining() < 8 + 8) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
                     val id = le.getLong()
@@ -412,7 +422,7 @@ class NativelyWireDecoder {
                     if (le.remaining() < length) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
                     when (action) {
                         1 -> {
-                            if (length != 49L) throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            if (length < 51L) throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
                             val values = LongArray(6) { le.long }
                             val scopeKind = le.get().toInt() and 0xff
                             if (values.any { it < 0L } || values[0] == 0L || values[2] == 0L ||
@@ -423,8 +433,20 @@ class NativelyWireDecoder {
                                 (scopeKind == 1 && values[1] != 0L)) {
                                 throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
                             }
+                            val count = le.short.toInt() and 0xffff
+                            if (length != 51L + count * 8L) {
+                                throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                            }
+                            val exits = List(count) { le.long }
+                            var prior = 0L
+                            for (root in exits) {
+                                if (root <= prior || root == values[5] || values[4] != 0L || scopeKind != 0) {
+                                    throw NativelyWireException(NativelyWireError.INVALID_PUBLICATION)
+                                }
+                                prior = root
+                            }
                             commands.add(NativelyCommand.PublicationOpen(
-                                values[0], values[1], values[2], values[3], values[4], values[5], scopeKind
+                                values[0], values[1], values[2], values[3], values[4], values[5], scopeKind, exits
                             ))
                         }
                         2 -> {

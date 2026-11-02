@@ -1,0 +1,4 @@
+# Excerpt: selected test outcomes or final-process async diagnostics; build chatter omitted.
+> Task :app:testDebugUnitTest
+BUILD SUCCESSFUL in 17s
+JUnit suite: name=com.natively.android.NativelyAndroidHostTest, tests=111, skipped=0, failures=0, errors=0, time=12.485

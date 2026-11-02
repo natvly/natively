@@ -1,0 +1,32 @@
+[
+  [
+    "Dart",
+    "opening",
+    59.338
+  ],
+  [
+    "Dart",
+    "closing",
+    67.988
+  ],
+  [
+    "UIKit",
+    "opening",
+    30.938000000000002
+  ],
+  [
+    "UIKit",
+    "closing",
+    43.208
+  ],
+  [
+    "Dart",
+    "reversal",
+    101.738
+  ],
+  [
+    "UIKit",
+    "reversal",
+    83.838
+  ]
+]

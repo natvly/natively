@@ -740,7 +740,7 @@ class NativelyScrollView @JvmOverloads constructor(
     }
 
     private fun dismissImeForDragIfNeeded() {
-        if (keyboardDismissBehavior != 1 || imeDismissedForGesture) return
+        if (keyboardDismissBehavior !in 1..2 || imeDismissedForGesture) return
         imeDismissedForGesture = true
         imeDismissRequestCount++
         val handler = imeDismissHandler

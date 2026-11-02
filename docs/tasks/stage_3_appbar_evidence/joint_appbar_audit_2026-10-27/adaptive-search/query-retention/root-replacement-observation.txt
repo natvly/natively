@@ -1,0 +1,12 @@
+Earlier experimental bootstrap teardown replaced the whole mounted NativeApp with Text.
+This was not the final search-owner removal test. It failed at the existing resolver:
+QUERY_RESULTS dispose=3 total=3
+00:00 +0 -1: query builder ADR async example publishes loading and current results on platform 1 [E]
+  Bad state: Publication boundary disappeared before OPEN.
+  package:natively_widgets/src/native_control.dart 1170:7   NativeControlRootElement._resolvePublicationBoundary
+  package:natively_widgets/src/native_control.dart 905:24   NativeControlRootElement.resolvePublicationBoundaries
+  package:natively/src/bootstrap.dart 730:34                _runApp.<fn>
+  package:natively_engine/src/materializer.dart 138:25      DelegateNativeTreeMaterializer.materialiseIncremental
+  package:natively_engine/src/engine.dart 417:40            NativelyEngine._flush
+  package:natively_engine/src/engine.dart 304:7             NativelyEngine.flush
+  package:natively_runtime/src/runtime_adapter.dart 119:12  RuntimeSession._flushEngine

@@ -3159,4 +3159,396 @@ final class ControlTests: XCTestCase {
         print("CONTROL_CONTENT_RESULT hidden=\(hidden) popped=\(popped)")
         XCTAssertEqual(popped, expectedPop)
     }
+
+    // Requires the retained SearchRemovalTimingFixture.dart.txt diagnostic target.
+    // Retained diagnostic source: adaptive-search/SearchRemovalTimingFixture.dart.txt.
+    func testSearchActivationAfterRemovalPreparation() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        func button(_ label: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+        }
+        for route in ["Open page", "Open sheet"] {
+            XCTAssertTrue(button(route).waitForExistence(timeout: 20))
+            button(route).tap()
+            XCTAssertTrue(button("Remove with late search").waitForExistence(timeout: 10))
+            button("Remove with late search").tap()
+            XCTAssertTrue(button("Open page").waitForExistence(timeout: 10))
+            XCTAssertFalse(app.searchFields.firstMatch.exists)
+            XCTAssertFalse(app.keyboards.firstMatch.exists)
+            XCTAssertTrue(button("Open page").isHittable)
+
+            // Exercise the surviving route, then reopen real results to prove
+            // no retired handoff can consume the next page's callbacks.
+            button("Open page").tap()
+            XCTAssertTrue(button("Open search").waitForExistence(timeout: 10))
+            button("Open search").tap()
+            let annual = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", "Annual report clicks")).firstMatch
+            XCTAssertTrue(annual.waitForExistence(timeout: 8))
+            let count = Int(annual.label.components(separatedBy: " ").last!)!
+            annual.tap()
+            XCTAssertTrue(button("Annual report clicks \(count + 1)").waitForExistence(timeout: 5))
+            button("Remove owner").tap()
+            XCTAssertTrue(button("Open page").waitForExistence(timeout: 10))
+            XCTAssertTrue(button("Open page").isHittable)
+            XCTAssertFalse(app.searchFields.firstMatch.exists)
+            print("LATE_SEARCH_REMOVAL route=\(route) survived and current callback activated once")
+        }
+    }
+
+    // Requires lib/search_lifecycle_acceptance.dart, separate from the owner example.
+    func testSearchDartPageAndSheetLifecycle() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        func button(_ label: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+        }
+        for route in ["Open page", "Open sheet"] {
+            for mode in ["Remove owner", "Theme and remove", "Open theme remove", "Close theme remove", "Open cancel remove"] {
+                XCTAssertTrue(button(route).waitForExistence(timeout: 20))
+                button(route).tap()
+                XCTAssertTrue(button("Open search").waitForExistence(timeout: 10))
+                if !mode.hasPrefix("Open ") {
+                    button("Open search").tap()
+                    XCTAssertTrue(button("Change theme").waitForExistence(timeout: 8))
+                    let resultsState = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Results state ")).firstMatch.label
+                    button("Change theme").tap()
+                    XCTAssertTrue(app.staticTexts[resultsState].exists, "Theme keeps the results State")
+                    XCTAssertTrue(button("Change style").isHittable)
+                    button("Change style").tap()
+                    button("Change style").tap()
+
+                    let annual = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", "Annual report clicks")).firstMatch
+                    XCTAssertTrue(annual.isHittable)
+                    let count = Int(annual.label.components(separatedBy: " ").last!)!
+                    annual.tap()
+                    XCTAssertTrue(button("Annual report clicks \(count + 1)").waitForExistence(timeout: 5))
+                    if mode == "Remove owner" {
+                        let editor = app.searchFields.firstMatch
+                        XCTAssertTrue(editor.isHittable)
+                        editor.tap()
+                        editor.typeText("annual")
+                        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+                        XCTAssertEqual(editor.value as? String, "annual")
+                    }
+                }
+                XCTAssertTrue(button(mode).waitForExistence(timeout: 5))
+                button(mode).tap()
+                XCTAssertTrue(button("Open page").waitForExistence(timeout: 10))
+                let noKeyboard = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in !app.keyboards.firstMatch.exists }, object: nil)
+                XCTAssertEqual(XCTWaiter.wait(for: [noKeyboard], timeout: 5), .completed)
+                XCTAssertFalse(app.searchFields.firstMatch.exists, "No orphan native search editor")
+                XCTAssertTrue(button("Open page").isHittable, "Underlying page regains interaction")
+                print("DART_SEARCH_LIFECYCLE route=\(route) mode=\(mode) passed")
+            }
+        }
+    }
+    // Independent lifetime observation. The async-results test below remains required.
+    func testSearchResultsCloseReopenWithoutQuery() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.activate()
+        func button(_ text: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", text)).firstMatch
+        }
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "results-lifecycle-isolated-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        XCTAssertTrue(button("Open search").waitForExistence(timeout: 30))
+        for generation in 1...2 {
+            button("Open search").tap()
+            XCTAssertTrue(app.staticTexts["Results generation \(generation)"].waitForExistence(timeout: 8))
+            capture("opened-\(generation)")
+            XCTAssertTrue(button("Close search").isHittable)
+            button("Close search").tap()
+            XCTAssertTrue(button("Inspect lifetimes").waitForExistence(timeout: 8))
+            button("Inspect lifetimes").tap()
+            XCTAssertTrue(app.staticTexts["Mounted \(generation) disposed \(generation) listeners 0"].waitForExistence(timeout: 5), app.debugDescription)
+            capture("closed-\(generation)")
+        }
+        button("Reverse opening").tap()
+        let hidden = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            button("Inspect lifetimes").isHittable && !app.searchFields.firstMatch.isHittable
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 8), .completed)
+        button("Inspect lifetimes").tap()
+        XCTAssertTrue(app.staticTexts["Mounted 3 disposed 3 listeners 0"].waitForExistence(timeout: 5), app.debugDescription)
+        capture("interrupted-opening")
+        button("Open search").tap()
+        XCTAssertTrue(app.staticTexts["Results generation 4"].waitForExistence(timeout: 8))
+        XCTAssertTrue(button("Close search").isHittable)
+        capture("usable-after-interruption")
+    }
+
+    // Observational run; the existing hidden-completion acceptance remains separate.
+    func testSearchResultsOpeningReversalObservation() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.terminate()
+        app.launch()
+        let reverse = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "Reverse opening")).firstMatch
+        XCTAssertTrue(reverse.waitForExistence(timeout: 30))
+        reverse.tap()
+        let observable = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            app.staticTexts["Results generation 1"].exists ||
+                app.buttons.matching(NSPredicate(format: "label ==[c] %@", "Inspect lifetimes")).firstMatch.isHittable
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [observable], timeout: 8), .completed)
+        print("RESULTS_REVERSAL_APPLICATION \(app.debugDescription)")
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "results-opening-reversal-observed"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    // Separate results-lifecycle fixture, not the owner's example.
+    func testSearchResultsDisposalLifecycle() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.terminate()
+        app.launch()
+        func button(_ text: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", text)).firstMatch
+        }
+        func text(_ value: String) -> XCUIElement { app.staticTexts[value] }
+        func waitForDismissal(_ generation: Int) {
+            let completed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                !text("Results generation \(generation)").exists && button("Inspect lifetimes").isHittable
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [completed], timeout: 8), .completed)
+        }
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "results-lifecycle-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        XCTAssertTrue(button("Open search").waitForExistence(timeout: 30))
+        button("Open search").tap()
+        XCTAssertTrue(text("Results generation 1").waitForExistence(timeout: 8))
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("report")
+        let report = button("Report report clicks 0")
+        XCTAssertTrue(report.waitForExistence(timeout: 8))
+        report.tap()
+        XCTAssertTrue(button("Report report clicks 1").waitForExistence(timeout: 5))
+        capture("first-results")
+        button("Close search").tap()
+        waitForDismissal(1)
+        button("Inspect lifetimes").tap()
+        XCTAssertTrue(text("Mounted 1 disposed 1 listeners 0").waitForExistence(timeout: 5))
+        capture("released")
+        button("Hidden theme").tap()
+        XCTAssertTrue(text("Mounted 1 disposed 1 listeners 0").waitForExistence(timeout: 5))
+        button("Open search").tap()
+        XCTAssertTrue(text("Results generation 2").waitForExistence(timeout: 8))
+        // UIKit clears the query on native dismissal. Results disposal must not
+        // add a query reset or require retention contrary to that native policy.
+        XCTAssertTrue(button("Report  clicks 1").waitForExistence(timeout: 8))
+        button("Active theme").tap()
+        XCTAssertTrue(text("Results generation 2").waitForExistence(timeout: 5))
+        capture("fresh-reopen")
+        button("Close search").tap()
+        waitForDismissal(2)
+        button("Inspect lifetimes").tap()
+        XCTAssertTrue(text("Mounted 2 disposed 2 listeners 0").waitForExistence(timeout: 5))
+        button("Reverse opening").tap()
+        let hidden = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            button("Inspect lifetimes").isHittable && !text("Results generation 3").exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 8), .completed)
+        button("Inspect lifetimes").tap()
+        XCTAssertTrue(text("Mounted 3 disposed 3 listeners 0").waitForExistence(timeout: 5), app.debugDescription)
+        capture("interrupted-release")
+        button("Open search").tap()
+        XCTAssertTrue(text("Results generation 4").waitForExistence(timeout: 8))
+        capture("usable-after-interruption")
+        button("Close and reopen").tap()
+        XCTAssertTrue(text("Results generation 5").waitForExistence(timeout: 8))
+        XCTAssertFalse(text("Results generation 4").exists)
+        button("Replace controller").tap()
+        XCTAssertTrue(text("Results generation 5").waitForExistence(timeout: 5))
+        let replacementField = app.searchFields.firstMatch
+        replacementField.tap()
+        replacementField.typeText("current")
+        let current = button("Report current clicks 1")
+        XCTAssertTrue(current.waitForExistence(timeout: 8))
+        current.tap()
+        XCTAssertTrue(button("Report current clicks 2").waitForExistence(timeout: 5))
+        capture("rapid-reopen-replaced-controller")
+        button("Close search").tap()
+        waitForDismissal(5)
+        button("Inspect lifetimes").tap()
+        XCTAssertTrue(text("Mounted 5 disposed 5 listeners 0").waitForExistence(timeout: 5))
+    }
+
+    /// The fixture consumes its presentation-local safe area for every state.
+    func testSearchQueryResultsSafeArea() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.terminate()
+        app.launch()
+
+        func button(_ label: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+        }
+        func verify(_ label: String, resultButton: Bool = false) {
+            button("Open search").tap()
+            let message = resultButton ? button(label) : app.staticTexts[label]
+            XCTAssertTrue(message.waitForExistence(timeout: 10), app.debugDescription)
+            let statusBar = XCUIApplication(bundleIdentifier: "com.apple.springboard").statusBars.firstMatch
+            XCTAssertTrue(statusBar.exists, app.debugDescription)
+            XCTAssertGreaterThanOrEqual(message.frame.minY, statusBar.frame.maxY)
+            XCTAssertTrue(app.windows.firstMatch.frame.contains(message.frame))
+            XCTAssertTrue(message.isHittable, app.debugDescription)
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "query-safe-area-" + label
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            button("close").tap()
+            let closed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                button("Inspect counts").isHittable && !button("close").exists && !app.keyboards.firstMatch.exists
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [closed], timeout: 10), .completed)
+        }
+
+        XCTAssertTrue(button("Open search").waitForExistence(timeout: 30))
+        verify("Report document 1", resultButton: true)
+        button("Pending query").tap()
+        verify("Loading documents")
+        button("Error query").tap()
+        verify("Unable to load documents")
+        button("Empty query").tap()
+        verify("No documents")
+    }
+
+    /// Full query-builder fixture, including Text/ListView replacement.
+    func testSearchQueryRetentionComposition() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.terminate()
+        app.launch()
+        func button(_ label: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+        }
+        func wait(_ label: String) {
+            XCTAssertTrue(app.staticTexts[label].waitForExistence(timeout: 10), app.debugDescription)
+        }
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "query-retention-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        func open(_ expected: String) {
+            button("Open search").tap()
+            XCTAssertTrue(button(expected).waitForExistence(timeout: 10) || app.staticTexts[expected].exists, app.debugDescription)
+        }
+        func close() {
+            let cancel = button("close")
+            XCTAssertTrue(cancel.waitForExistence(timeout: 5), app.debugDescription)
+            cancel.tap()
+            let completed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                button("Inspect counts").isHittable && !button("close").exists && !app.keyboards.firstMatch.exists
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [completed], timeout: 10), .completed, app.debugDescription)
+        }
+        XCTAssertTrue(button("Open search").waitForExistence(timeout: 30))
+        open("Report document 1")
+        button("Report document 1").tap()
+        capture("populated")
+        close()
+        button("Hidden Team query").tap()
+        button("Inspect counts").tap()
+        wait("Mounts 1 disposals 0 retain true")
+        open("Team document 1")
+        capture("latest-query")
+        close()
+        button("Error query").tap()
+        open("Unable to load documents")
+        capture("error")
+        close()
+        button("Empty query").tap()
+        open("No documents")
+        capture("empty")
+        close()
+        button("Pending query").tap()
+        open("Loading documents")
+        close()
+        button("Complete requests").tap()
+        button("Hidden Team query").tap()
+        open("Team document 1")
+        close()
+        button("Pending error query").tap()
+        open("Loading documents")
+        close()
+        button("Hidden Team query").tap()
+        open("Team document 1")
+        close()
+        button("Complete requests").tap()
+        // UIKit may clear the native query on dismissal; supply the fixture's
+        // current application query before observing the stale failure.
+        button("Hidden Team query").tap()
+        open("Team document 1")
+        close()
+        button("Replace controller").tap()
+        open("Replacement document 1")
+        close()
+        button("Toggle retention").tap()
+        button("Inspect counts").tap()
+        wait("Mounts 1 disposals 1 retain false")
+        button("Pending query").tap()
+        open("Loading documents")
+        close()
+        button("Inspect counts").tap()
+        wait("Mounts 2 disposals 2 retain false")
+        button("Complete requests").tap()
+        button("Replace controller").tap()
+        open("Replacement document 1")
+        close()
+        button("Inspect counts").tap()
+        wait("Mounts 3 disposals 3 retain false")
+        capture("disposed")
+    }
+
+    func testSearchQueryRetainedOwnerRemoval() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.terminate()
+        app.launch()
+        func button(_ label: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+        }
+        XCTAssertTrue(button("Open search").waitForExistence(timeout: 30))
+        button("Open search").tap()
+        XCTAssertTrue(button("Report document 1").waitForExistence(timeout: 10))
+        button("close").tap()
+        let completed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            button("Inspect counts").isHittable && !button("close").exists && !app.keyboards.firstMatch.exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [completed], timeout: 10), .completed)
+        button("Inspect counts").tap()
+        XCTAssertTrue(app.staticTexts["Mounts 1 disposals 0 retain true"].waitForExistence(timeout: 5))
+        button("Toggle owner").tap()
+        button("Inspect counts").tap()
+        XCTAssertTrue(app.staticTexts["Mounts 1 disposals 1 retain true"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.searchFields.firstMatch.exists, app.debugDescription)
+        button("Toggle owner").tap()
+        button("Replace controller").tap()
+        button("Open search").tap()
+        XCTAssertTrue(button("Replacement document 1").waitForExistence(timeout: 10))
+        button("Replacement document 1").tap()
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "query-retention-new-owner"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
 }

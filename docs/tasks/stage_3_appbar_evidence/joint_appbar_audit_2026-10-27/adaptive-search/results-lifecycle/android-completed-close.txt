@@ -1,0 +1,5 @@
+10-29 11:57:15.460 I/flutter (17617): RESULTS_LIFETIME mount=1 listeners=1
+10-29 11:57:15.823 I/flutter (17617): RESULTS_LIFETIME loaded=1 query=
+10-29 11:57:16.226 I/flutter (17617): RESULTS_LIFETIME active=true
+10-29 11:57:31.791 I/flutter (17617): RESULTS_LIFETIME active=false
+10-29 11:57:31.807 I/flutter (17617): RESULTS_LIFETIME dispose=1 total=1 listeners=0

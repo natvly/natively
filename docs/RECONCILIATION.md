@@ -206,6 +206,19 @@ Before releasing native identity:
 - emit removal mutation
 - release handles only after the host can no longer reference them
 
+### Retained native search results roots
+
+Under ADR-0044, a measured NativePresentationRoot may retain its Element/native
+identity and environment with no application child. A child still requires a
+positive local environment. This does not relax navigation readiness/release.
+Search results reconcile to empty only after native completed dismissal; normal
+unmount invokes dispose and unregisters results-owned listeners. Reopening creates
+a fresh application lifetime even with identical keys/bounds. Cached hidden
+geometry cannot mount results. Public onActiveChanged is not a disposal-completion
+callback; application-owned controllers/data and arbitrary asynchronous work remain
+application responsibilities. ADR-0026 bounds pending replacement and hidden native
+cleanup; exact PUBLISHED, ordinary guards and native interaction ownership remain.
+
 ## Required tests
 
 - compatible stateless update (implemented in Phase 1: `packages/natively_framework/test/stateless_lifecycle_test.dart`)

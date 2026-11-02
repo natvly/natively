@@ -37,7 +37,6 @@ class SceneDelegate: FlutterSceneDelegate {
     super.scene(scene, willConnectTo: session, options: connectionOptions)
     guard let windowScene = scene as? UIWindowScene else { return }
 
-    print("[iOS Host] SceneDelegate willConnectTo windowScene, setting up NativelyViewController")
     let win = UIWindow(windowScene: windowScene)
     if ProcessInfo.processInfo.arguments.contains("--natively-gate-d-publication") {
       let controller = GateDLaunchController()

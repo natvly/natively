@@ -1,0 +1,73 @@
+Attributes: Application, 0x10a334500, pid: 98296, label: 'Control'
+Element subtree:
+ →Application, 0x10a334500, pid: 98296, label: 'Control'
+    Window (Main), 0x10a334640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a334780, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a3348c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a334a00, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a334b40, {{0.0, 62.0}, {440.0, 64.0}}, identifier: 'Control.Documents'
+              Button, 0x10a334c80, {{24.0, 66.0}, {36.0, 36.0}}, label: 'Home'
+              SearchField, 0x10a334dc0, {{72.0, 72.0}, {273.0, 44.0}}, identifier: 'Entry query', label: 'Search documents', placeholderValue: 'Search documents'
+                Image, 0x10a334f00, {{84.0, 84.0}, {20.7, 19.3}}, identifier: 'magnifyingglass', label: 'Search'
+              Button, 0x10a335040, {{357.0, 66.0}, {59.0, 36.0}}, label: 'New'
+            Other, 0x10a335180, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a3352c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Table, 0x10a335400, {{0.0, 0.0}, {440.0, 956.0}}
+                  Cell, 0x10a335540, {{0.0, 126.0}, {440.0, 51.0}}
+                    Other, 0x10a335680, {{0.0, 126.0}, {440.0, 51.0}}
+                      Other, 0x10a3357c0, {{0.0, 126.0}, {440.0, 51.0}}
+                    Other, 0x10a335900, {{20.0, 126.0}, {400.0, 1.0}}
+                    StaticText, 0x10a335a40, {{20.0, 142.0}, {160.3, 19.3}}, label: 'Opened Annual report'
+                    Other, 0x10a335b80, {{20.0, 176.0}, {400.0, 1.0}}
+                  Cell, 0x10a335cc0, {{0.0, 177.0}, {440.0, 59.0}}
+                    Other, 0x10a335e00, {{0.0, 177.0}, {440.0, 59.0}}
+                      Other, 0x10a335f40, {{0.0, 177.0}, {440.0, 59.0}}
+                    StaticText, 0x10a336080, {{20.0, 186.0}, {98.7, 19.3}}, label: 'Annual report'
+                    StaticText, 0x10a3361c0, {{20.0, 208.3}, {157.7, 17.0}}, label: 'Finance · Updated today'
+                    Other, 0x10a336300, {{20.0, 235.0}, {400.0, 1.0}}
+                  Cell, 0x10a336440, {{0.0, 236.0}, {440.0, 59.0}}
+                    Other, 0x10a336580, {{0.0, 236.0}, {440.0, 59.0}}
+                      Other, 0x10a3366c0, {{0.0, 236.0}, {440.0, 59.0}}
+                    StaticText, 0x10a336800, {{20.0, 245.0}, {126.0, 19.3}}, label: 'Product roadmap'
+                    StaticText, 0x10a336940, {{20.0, 267.3}, {189.7, 17.0}}, label: 'Planning · Updated yesterday'
+                    Other, 0x10a336a80, {{20.0, 294.0}, {400.0, 1.0}}
+                  Cell, 0x10a336bc0, {{0.0, 295.0}, {440.0, 59.0}}
+                    Other, 0x10a336d00, {{0.0, 295.0}, {440.0, 59.0}}
+                      Other, 0x10a336e40, {{0.0, 295.0}, {440.0, 59.0}}
+                    StaticText, 0x10a336f80, {{20.0, 304.0}, {106.7, 19.3}}, label: 'Travel itinerary'
+                    StaticText, 0x10a3370c0, {{20.0, 326.3}, {178.3, 17.0}}, label: 'Personal · Updated Monday'
+                    Other, 0x10a337200, {{20.0, 353.0}, {400.0, 1.0}}
+                  Cell, 0x10a337340, {{0.0, 354.0}, {440.0, 59.0}}
+                    Other, 0x10a337480, {{0.0, 354.0}, {440.0, 59.0}}
+                      Other, 0x10a3375c0, {{0.0, 354.0}, {440.0, 59.0}}
+                    StaticText, 0x10a337700, {{20.0, 363.0}, {116.0, 19.3}}, label: 'Team handbook'
+                    StaticText, 0x10a337840, {{20.0, 385.3}, {175.7, 17.0}}, label: 'People · Updated last week'
+                    Other, 0x10a337980, {{20.0, 412.0}, {400.0, 1.0}}
+                  Cell, 0x10a337ac0, {{0.0, 413.0}, {440.0, 59.0}}
+                    Other, 0x10a337c00, {{0.0, 413.0}, {440.0, 59.0}}
+                      Other, 0x10a337d40, {{0.0, 413.0}, {440.0, 59.0}}
+                    StaticText, 0x10a337e80, {{20.0, 422.0}, {112.3, 19.3}}, label: 'Research notes'
+                    StaticText, 0x109c6ef80, {{20.0, 444.3}, {191.7, 17.0}}, label: 'Research · Updated last week'
+                    Other, 0x109c6f340, {{20.0, 471.0}, {400.0, 1.0}}
+                  Cell, 0x109c6f5c0, {{0.0, 472.0}, {440.0, 59.0}}
+                    Other, 0x109c6f700, {{0.0, 472.0}, {440.0, 59.0}}
+                      Other, 0x109c6f480, {{0.0, 472.0}, {440.0, 59.0}}
+                    StaticText, 0x109c6f840, {{20.0, 481.0}, {130.3, 19.3}}, label: 'Meeting summary'
+                    StaticText, 0x106e7d400, {{20.0, 503.3}, {194.7, 17.0}}, label: 'Planning · Updated last month'
+                    Other, 0x106e7fc00, {{20.0, 530.0}, {400.0, 1.0}}
+                  Other, 0x106e7d540, {{407.0, 126.0}, {30.0, 768.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10a37c000, {{434.0, 520.0}, {3.0, 371.0}}
+                  Other, 0x10a37c140, {{62.0, 923.0}, {316.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10a37c280, {{65.0, 950.0}, {310.0, 3.0}}
+            Toolbar, 0x10a37c3c0, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a37c500, {{0.0, 0.0}, {440.0, 956.0}}
+    Window, 0x10a37c640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a37c780, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a37c8c0, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a334500, pid: 98296, label: 'Control'
+Query chain:
+ →Find: Target Application 'com.natively.uikitcontrol'
+  Output: {
+    Application, 0x10a37ca00, pid: 98296, label: 'Control'
+  }

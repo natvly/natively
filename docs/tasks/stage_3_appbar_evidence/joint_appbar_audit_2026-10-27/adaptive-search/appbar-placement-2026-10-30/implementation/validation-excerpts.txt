@@ -1,0 +1,127 @@
+## layout-regression-before.log
+  Expected: return normally
+    Actual: <Closure: () => void>
+
+## layout-regression-after.log
+00:00 +6: All tests passed!
+
+## android-surface-before.log
+AppBarSearchTest > integratedAssemblyRefreshesNativeSurfacesWithoutReplacingToolbar FAILED
+    java.lang.AssertionError at AppBarSearchTest.kt:96
+> Task :app:testDebugUnitTest FAILED
+BUILD FAILED in 6s
+
+## android-surface-after.log
+BUILD SUCCESSFUL in 28s
+
+## android-focused-tests.log
+BUILD SUCCESSFUL in 27s
+
+## android-final-motion-english.log
+BUILD SUCCESSFUL in 21s
+
+## android-theme-surface-targeted.log
+BUILD SUCCESSFUL in 13s
+
+## android-wide-rtl-scale.log
+BUILD SUCCESSFUL in 15s
+
+## android-narrow-rtl-scale.log
+BUILD SUCCESSFUL in 13s
+
+## android-active-display-final.log
+BUILD SUCCESSFUL in 14s
+
+## android-static-insets-final.log
+BUILD SUCCESSFUL in 12s
+
+## ios26-native.log
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testPlacementAndClearingUseRetainedNativeNavigationItemPreferences]' passed (0.459 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.459 (0.460) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.459 (0.460) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.459 (0.464) seconds
+
+## ios27-native.log
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testPlacementAndClearingUseRetainedNativeNavigationItemPreferences]' passed (0.742 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.742 (0.743) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.742 (0.744) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.742 (0.748) seconds
+
+## ios26-app-corrected.log
+PLACEMENT_FULL_DART keyboardSubmit=1 activation=1 disabled=true bothPlacements=true retainedActiveUpdate=true styleClear=true disposal=1 retainedReopen=true
+Test Case '-[ControlTests.ControlTests testFullDartPlacement]' passed (52.465 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 52.465 (52.467) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 52.465 (52.468) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 52.465 (52.469) seconds
+
+## ios27-app.log
+PLACEMENT_FULL_DART keyboardSubmit=1 activation=1 disabled=true bothPlacements=true retainedActiveUpdate=true styleClear=true disposal=1 retainedReopen=true
+Test Case '-[ControlTests.ControlTests testFullDartPlacement]' passed (44.707 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 44.707 (44.716) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 44.707 (44.720) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 44.707 (44.722) seconds
+
+## ipad27-app.log
+PLACEMENT_FULL_DART keyboardSubmit=1 activation=1 disabled=true bothPlacements=true retainedActiveUpdate=true styleClear=true disposal=1 retainedReopen=true
+Test Case '-[ControlTests.ControlTests testFullDartPlacement]' passed (44.925 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 44.925 (44.928) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 44.925 (44.930) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 44.925 (44.931) seconds
+
+## ios26-settled-theme.log
+PLACEMENT_THEME light-dark-light queryRetained=true asyncErrorEmptyPopulated=true submissions=3 activation=1 disposal=1
+Test Case '-[ControlTests.ControlTests testMountedThemeAndAsyncStates]' passed (35.361 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 35.361 (35.362) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 35.361 (35.362) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 35.361 (35.364) seconds
+
+## ios27-settled-theme.log
+PLACEMENT_THEME light-dark-light queryRetained=true asyncErrorEmptyPopulated=true submissions=3 activation=1 disposal=1
+Test Case '-[ControlTests.ControlTests testMountedThemeAndAsyncStates]' passed (36.654 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 36.654 (36.657) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 36.654 (36.658) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 36.654 (36.659) seconds
+
+## logcat-com.natively.android.SearchPlacementAcceptanceTest-rtlLargerTextNativeLeadingActionsAndSearch.txt
+10-30 21:10:22.746 14651 14668 I System.out: PLACEMENT_TAP Menu Rect(816, 167 - 1031, 292)
+10-30 21:10:22.866 14651 14668 I System.out: PLACEMENT_TAP Inspect counts Rect(0, 1183 - 1080, 1308)
+10-30 21:10:23.015 14651 14668 I System.out: PLACEMENT_TAP Open search Rect(0, 308 - 1080, 433)
+10-30 21:10:23.516 14651 14668 I System.out: PLACEMENT_TAP Annual report result Rect(0, 799 - 1080, 924)
+10-30 21:10:24.016 14651 14668 I System.out: PLACEMENT_TAP Close search Rect(0, 549 - 1080, 674)
+10-30 21:10:24.751 14651 14668 I System.out: PLACEMENT_TAP Inspect counts Rect(0, 1183 - 1080, 1308)
+10-30 21:10:24.769 14651 14668 I System.out: PLACEMENT_RTL fontScale=1.3 width=1060 entry=571x137 leading=1 action=1 result=1 disabled=true
+
+## logcat-com.natively.android.SearchPlacementAcceptanceTest-crowdedNativeOverflowWithSearch.txt
+10-30 21:10:18.747 14651 14668 I System.out: PLACEMENT_TAP Menu Rect(816, 167 - 1031, 292)
+10-30 21:10:19.385 14651 14668 I System.out: PLACEMENT_TAP Manage documents Rect(40, 684 - 499, 750)
+10-30 21:10:19.634 14651 14668 I System.out: PLACEMENT_TAP Inspect counts Rect(0, 1183 - 1080, 1308)
+10-30 21:10:19.682 14651 14668 I System.out: PLACEMENT_TAP Open search Rect(0, 308 - 1080, 433)
+10-30 21:10:20.201 14651 14668 I System.out: PLACEMENT_TAP Annual report result Rect(0, 799 - 1080, 924)
+10-30 21:10:20.503 14651 14668 I System.out: PLACEMENT_TAP Close search Rect(0, 549 - 1080, 674)
+10-30 21:10:21.200 14651 14668 I System.out: PLACEMENT_TAP Inspect counts Rect(0, 1183 - 1080, 1308)
+10-30 21:10:21.318 14651 14668 I System.out: PLACEMENT_OVERFLOW realMenuTap=true leading=1 action=1 result=1 IF_ROOM=true
+
+## logcat-com.natively.android.SearchPlacementAcceptanceTest-staticAndCollapsingNativeFitting.txt
+10-30 21:27:28.251 14370 14370 I System.out: PLACEMENT_BOUNDS standard bar=1080x156 toolbar=1060x156 entry=309x137 visible=Rect(264, 161 - 573, 298) title=Documents subtitle=Workspace
+10-30 21:27:28.251 14370 14370 I System.out: PLACEMENT_CONTAINER standard NativelyAppBar=1080x156
+10-30 21:27:28.379 14370 14385 I System.out: PLACEMENT_TAP Change size Rect(0, 893 - 1080, 1010)
+10-30 21:27:28.566 14370 14370 I System.out: PLACEMENT_BOUNDS medium bar=0x0 toolbar=1060x156 entry=309x137 visible=Rect(264, 161 - 573, 298) title=Documents subtitle=Workspace
+10-30 21:27:28.567 14370 14370 I System.out: PLACEMENT_CONTAINER medium AppBarLayout=1080x486
+10-30 21:27:28.728 14370 14385 I System.out: PLACEMENT_TAP Change size Rect(0, 1071 - 1080, 1188)
+10-30 21:27:28.763 14370 14370 I System.out: PLACEMENT_BOUNDS large bar=0x0 toolbar=1060x156 entry=309x137 visible=Rect(264, 161 - 573, 298) title=Documents subtitle=Workspace
+10-30 21:27:28.763 14370 14370 I System.out: PLACEMENT_CONTAINER large AppBarLayout=1080x525
+10-30 21:27:28.929 14370 14385 I System.out: PLACEMENT_TAP Change static Rect(0, 1227 - 1080, 1344)
+10-30 21:27:29.088 14370 14370 I System.out: PLACEMENT_BOUNDS static-large bar=1080x373 toolbar=1060x156 entry=309x137 visible=Rect(264, 161 - 573, 298) title=Documents subtitle=Workspace
+10-30 21:27:29.089 14370 14370 I System.out: PLACEMENT_CONTAINER static-large NativelyAppBar=1080x373
+10-30 21:27:29.229 14370 14385 I System.out: PLACEMENT_TAP Change size Rect(0, 1110 - 1080, 1227)
+10-30 21:27:29.324 14370 14370 I System.out: PLACEMENT_BOUNDS static-standard bar=1080x156 toolbar=1060x156 entry=309x137 visible=Rect(264, 161 - 573, 298) title=Documents subtitle=Workspace
+10-30 21:27:29.324 14370 14370 I System.out: PLACEMENT_CONTAINER static-standard NativelyAppBar=1080x156
+10-30 21:27:29.465 14370 14385 I System.out: PLACEMENT_TAP Change size Rect(0, 893 - 1080, 1010)
+10-30 21:27:29.548 14370 14370 I System.out: PLACEMENT_BOUNDS static-medium bar=1080x334 toolbar=1060x156 entry=309x137 visible=Rect(264, 161 - 573, 298) title=Documents subtitle=Workspace
+10-30 21:27:29.548 14370 14370 I System.out: PLACEMENT_CONTAINER static-medium NativelyAppBar=1080x334
+10-30 21:27:29.747 14370 14385 I System.out: PLACEMENT_TAP Open search Rect(0, 486 - 1080, 603)
+10-30 21:27:30.281 14370 14385 I System.out: PLACEMENT_TAP Annual report result Rect(0, 767 - 1080, 884)
+10-30 21:27:30.681 14370 14385 I System.out: PLACEMENT_TAP Close search Rect(0, 533 - 1080, 650)
+
+AppBarSearchTest: tests=8 failures=0 errors=0 skipped=0
+StaticAppBarMeasurementTest: tests=15 failures=0 errors=0 skipped=0

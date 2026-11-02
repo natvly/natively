@@ -1,0 +1,13 @@
+--- search_placement_acceptance.dart
++++ search_placement_acceptance.crowded.dart
+@@ -81,6 +81,10 @@
+           ),
+         ),
+         TextButton(onPressed: null, child: const Text('Unavailable action')),
++        TextButton(onPressed: () => setState(() => _action++), child: const Text('Archive documents')),
++        TextButton(onPressed: () => setState(() => _action++), child: const Text('Export documents')),
++        TextButton(onPressed: () => setState(() => _action++), child: const Text('Share documents')),
++        TextButton(onPressed: () => setState(() => _action++), child: const Text('Manage documents')),
+       ],
+       search: AppBarSearch(
+         controller: _controller,

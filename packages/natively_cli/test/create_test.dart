@@ -115,13 +115,21 @@ void main() {
         );
         expect(androidBuild, isNot(contains('com.example.my_cool_app')));
         expect(androidBuild, contains('proguardFiles("proguard-rules.pro")'));
-        expect(androidBuild, contains('com.google.android.material:material:1.14.0'));
+        expect(
+          androidBuild,
+          contains('com.google.android.material:material:1.14.0'),
+        );
         for (final qualifier in ['values', 'values-night']) {
           final styles = File(
             '${projectDir.path}/android/app/src/main/res/$qualifier/styles.xml',
           ).readAsStringSync();
           expect(styles, contains('Theme.Material3Expressive.DayNight.NoActionBar'));
           expect(styles, contains('?attr/colorSurface'));
+          expect(styles, contains('Widget.Material3Expressive.SearchView.AppBarWithSearch'));
+          if (qualifier == 'values') {
+            expect(styles, contains('NativelyAppBarSearchTheme'));
+            expect(styles, contains('ThemeOverlay.Material3Expressive.AppBarWithSearch'));
+          }
         }
 
         // Debug acceptance activities must compile outside the source checkout.
@@ -212,7 +220,10 @@ void main() {
         expect(infoPlist.existsSync(), isTrue);
         final infoPlistContent = infoPlist.readAsStringSync();
         // Generated apps must not opt out of the native Liquid Glass appearance.
-        expect(infoPlistContent, isNot(contains('UIDesignRequiresCompatibility')));
+        expect(
+          infoPlistContent,
+          isNot(contains('UIDesignRequiresCompatibility')),
+        );
         expect(
           infoPlistContent,
           contains(
@@ -253,6 +264,7 @@ void main() {
           'NativelyMeasurementHost.swift',
           'NativelyNavigationTransaction.swift',
           'NativelyPageNavigation.swift',
+          'NativelyAppBarSearch.swift',
         ]) {
           expect(xcodeProject, contains('$source in Sources'));
           expect(

@@ -1,0 +1,15 @@
+# Excerpt: retained test outcomes/assertions; build chatter omitted.
+Test Suite 'Selected tests' started at 2026-10-28 13:02:57.043.
+Test Suite 'ControlTests.xctest' started at 2026-10-28 13:02:57.046.
+Test Suite 'ControlTests' started at 2026-10-28 13:02:57.047.
+Test Case '-[ControlTests.ControlTests testRemainingSearchSoftwareKeyboardNatively]' started.
+Test Case '-[ControlTests.ControlTests testRemainingSearchSoftwareKeyboardNatively]' passed (33.212 seconds).
+Test Case '-[ControlTests.ControlTests testRemainingSearchSoftwareKeyboardUIKit]' started.
+Test Case '-[ControlTests.ControlTests testRemainingSearchSoftwareKeyboardUIKit]' passed (35.130 seconds).
+Test Suite 'ControlTests' passed at 2026-10-28 13:04:05.408.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 68.342 (68.361) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-28 13:04:05.411.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 68.342 (68.365) seconds
+Test Suite 'Selected tests' passed at 2026-10-28 13:04:05.412.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 68.342 (68.369) seconds
+** TEST SUCCEEDED **

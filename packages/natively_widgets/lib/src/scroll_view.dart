@@ -16,6 +16,11 @@ enum ScrollViewKeyboardDismissBehavior {
 
   /// The native host dismisses the keyboard once a real drag begins.
   onDrag,
+
+  /// UIKit couples dismissal to the drag and permits reversal. Android uses
+  /// immediate dismissal on drag; it does not provide reversible interaction.
+  /// Requires host scrollKeyboardDismissal capability 1.
+  interactive,
 }
 
 /// Base class for Natively scroll views that combine scrolling and a viewport.

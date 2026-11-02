@@ -1,0 +1,4 @@
+Starting 1 tests on Pixel_9_Pro_Fold(AVD) - 17
+Pixel_9_Pro_Fold(AVD) - 17 Tests 0/1 completed. (0 skipped) (0 failed)
+Finished 1 tests on Pixel_9_Pro_Fold(AVD) - 17
+BUILD SUCCESSFUL in 33s

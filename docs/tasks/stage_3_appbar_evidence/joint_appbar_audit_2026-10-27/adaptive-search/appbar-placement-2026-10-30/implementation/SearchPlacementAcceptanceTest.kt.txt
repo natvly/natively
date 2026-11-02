@@ -1,0 +1,306 @@
+package com.natively.android
+
+import android.content.Intent
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import android.widget.TextView
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.search.SearchView
+import com.natively.acceptance.searchacceptance.MainActivity
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Full Dart fixture: touch input, actual IME keys, retained native identity and fitting. */
+class SearchPlacementAcceptanceTest {
+    private val i = InstrumentationRegistry.getInstrumentation()
+    private val automation get() = i.uiAutomation
+
+    private fun shell(command: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(
+        automation.executeShellCommand(command)).use { it.readBytes().toString(Charsets.UTF_8) }
+
+    private fun nodes(n: AccessibilityNodeInfo?): List<AccessibilityNodeInfo> = if (n == null) emptyList()
+        else listOf(n) + (0 until n.childCount).flatMap { nodes(n.getChild(it)) }
+
+    private fun all() = automation.windows.flatMap { nodes(it.root) }
+
+    private fun await(label: String, condition: () -> Boolean) {
+        val end = SystemClock.uptimeMillis() + 15000
+        while (SystemClock.uptimeMillis() < end) {
+            if (condition()) return
+            SystemClock.sleep(40)
+        }
+        throw AssertionError("Timeout $label: ${all().map { it.text ?: it.contentDescription }}")
+    }
+
+    private fun target(label: String) = all().lastOrNull {
+        it.isVisibleToUser && Rect().let { bounds ->
+            it.getBoundsInScreen(bounds)
+            val screen = i.targetContext.resources.displayMetrics
+            bounds.width() > 0 && bounds.height() > 0 && bounds.left >= 0 && bounds.top >= 0 && bounds.right <= screen.widthPixels && bounds.bottom <= screen.heightPixels
+        } && (it.text?.toString()?.equals(label, true) == true || it.contentDescription?.toString()?.equals(label, true) == true)
+    }
+
+    private fun tap(label: String) {
+        await(label) { target(label) != null }
+        val r = Rect(); target(label)!!.getBoundsInScreen(r)
+        assertFalse(r.isEmpty)
+        val down = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, r.exactCenterX(), r.exactCenterY(), 0)
+            e.source = InputDevice.SOURCE_TOUCHSCREEN
+            assertTrue(automation.injectInputEvent(e, true)); e.recycle()
+        }
+        println("PLACEMENT_TAP $label $r")
+    }
+
+    private fun capture(name: String) {
+        automation.takeScreenshot().let { bitmap ->
+            val display = i.targetContext.resources.displayMetrics
+            assertEquals(display.widthPixels, bitmap.width)
+            assertEquals(display.heightPixels, bitmap.height)
+            val file = java.io.File(i.targetContext.getExternalFilesDir(null), "placement-$name.png")
+            file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            bitmap.recycle()
+            shell("cp ${file.absolutePath} /data/local/tmp/placement-$name.png")
+        }
+    }
+
+    private fun launch(): NativelyAppBarSearch {
+        automation.serviceInfo = automation.serviceInfo.apply {
+            flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        }
+        i.startActivitySync(Intent(i.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        await("fixture") { target("Open search") != null }
+        return NativelyAndroidHost.shared!!.registry.values.filterIsInstance<NativelyAppBarSearch>().single()
+    }
+
+    private fun keyboardGone() {
+        if (automation.windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }) shell("input keyevent KEYCODE_BACK")
+        await("keyboard removed") { automation.windows.none { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD } }
+    }
+
+    private fun shown(search: NativelyAppBarSearch) = await("shown") {
+        search.searchView.currentTransitionState == SearchView.TransitionState.SHOWN && target("Close search") != null
+    }
+
+    private fun close(search: NativelyAppBarSearch) {
+        keyboardGone(); tap("Close search")
+        await("hidden") { search.searchView.currentTransitionState == SearchView.TransitionState.HIDDEN && target("Open search") != null }
+        await("IME removed") { automation.windows.none { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD } }
+    }
+
+    @Test fun realInputRetainedPlacementAndNativeDefaults() {
+        val search = launch()
+        val root = search.resultsRoot!!
+        val entry = search.searchBar
+        val surface = search.searchView
+        val editor = surface.editText
+        val host = NativelyAndroidHost.shared!!
+        val bar = host.registry.values.filterIsInstance<NativelyAppBar>().single()
+        val toolbar = bar.toolbar
+        assertSame(toolbar, entry.parent)
+        capture("appbar-idle")
+        tap("Search documents"); shown(search)
+        await("keyboard") { automation.windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD } }
+        var expected = ""
+        for (letter in "report") {
+            tap(letter.toString()); expected += letter
+            await("query $expected") { editor.text.toString() == expected }
+        }
+        tap("Search")
+        await("submission") { target("Submission 1 activation 0 leading 0 action 0") != null || editor.text.toString() == "report" }
+        keyboardGone()
+        await("loaded") { target("report report result") != null }
+        assertFalse(target("Unavailable report result")!!.isEnabled)
+        tap("report report result")
+        capture("appbar-results")
+        tap("Change active placement")
+        await("automatic row") { entry.parent !== toolbar }
+        assertSame(surface, search.searchView); assertSame(editor, search.searchView.editText)
+        assertSame(root, search.resultsRoot); assertEquals(SearchView.TransitionState.SHOWN, surface.currentTransitionState)
+        capture("automatic-active")
+        tap("Change active style")
+        await("style applied") { editor.textSize / editor.resources.displayMetrics.scaledDensity > 19f }
+        tap("Change active style")
+        tap("Change active placement")
+        await("integrated retained") { entry.parent === toolbar }
+        assertSame(editor, search.searchView.editText)
+        close(search)
+        tap("Inspect counts")
+        await("exact callbacks and disposal") { target("Submission 1 activation 1 leading 0 action 0") != null && target("Mounts 1 disposals 1") != null }
+        tap("Menu")
+        tap("Inspect counts")
+        await("leading callback") { target("Submission 1 activation 1 leading 1 action 0") != null }
+        capture("appbar-closed")
+        tap("Retention false")
+        tap("Open search"); shown(search); keyboardGone()
+        close(search)
+        tap("Inspect counts")
+        await("retained lifetime") { target("Mounts 2 disposals 1") != null }
+        tap("Open search"); shown(search); keyboardGone()
+        assertSame(root, search.resultsRoot)
+        close(search)
+        tap("Change placement")
+        await("cleared automatic") { entry.parent !== toolbar }
+        tap("Open search"); shown(search); keyboardGone()
+        close(search)
+        println("PLACEMENT_FULL_DART keyboardSubmit=1 result=1 disabled=true placements=both active-update=retained clear=true retention=true root=${System.identityHashCode(root)} editor=${System.identityHashCode(editor)} toolbar=${System.identityHashCode(toolbar)}")
+    }
+
+    @Test fun mountedThemeAndAsyncStates() {
+        shell("cmd uimode night no")
+        val search = launch()
+        val root = search.resultsRoot!!
+        val originalEntry = search.searchBar
+        capture("light-idle")
+        shell("cmd uimode night yes")
+        tap("Change theme")
+        await("dark construction") { search.searchBar !== originalEntry }
+        capture("dark-idle")
+        tap("Open search"); shown(search); keyboardGone()
+        val darkEditor = search.searchView.editText
+        val query = "error"
+        i.runOnMainSync { darkEditor.setText(query) }
+        await("error results") { target("Unable to load documents") != null }
+        capture("dark-error")
+        shell("cmd uimode night no")
+        tap("Change active theme")
+        await("light reconstruction") { search.searchView.editText !== darkEditor }
+        assertSame(root, search.resultsRoot)
+        assertEquals("error", search.searchView.editText.text.toString())
+        assertEquals(SearchView.TransitionState.SHOWN, search.searchView.currentTransitionState)
+        capture("light-active")
+        val editor = search.searchView.editText
+        i.runOnMainSync { editor.setText("empty") }
+        await("empty results") { target("No documents") != null }
+        capture("light-empty")
+        i.runOnMainSync { editor.setText("report") }
+        await("populated results") { target("report report result") != null }
+        tap("report report result")
+        tap("Change active style")
+        await("explicit style") { search.searchView.editText.textSize / search.resources.displayMetrics.scaledDensity > 19f }
+        tap("Change active style")
+        close(search)
+        tap("Inspect counts")
+        await("same results lifetime") { target("Mounts 1 disposals 1") != null && target("Submission 0 activation 1 leading 0 action 0") != null }
+        capture("light-cleared-closed")
+        println("PLACEMENT_THEME light-dark-light currentQuery=true rootRetained=true asyncErrorEmptyPopulated=true activation=1 disposal=1")
+    }
+
+    @Test fun staticAndCollapsingNativeFitting() {
+        launch()
+        val host = NativelyAndroidHost.shared!!
+        fun log(name: String) {
+            // Standard/collapsing changes deliberately replace Scaffold's chrome branch.
+            val search = host.registry.values.filterIsInstance<NativelyAppBarSearch>().single()
+            val bar = host.registry.values.filterIsInstance<NativelyAppBar>().single()
+            val entry = search.searchBar
+            await("entry laid out $name") { entry.isShown && entry.width > 0 && entry.height > 0 }
+            i.runOnMainSync {
+                val rect = Rect(); entry.getGlobalVisibleRect(rect)
+                println("PLACEMENT_BOUNDS $name bar=${bar.width}x${bar.height} toolbar=${bar.toolbar.width}x${bar.toolbar.height} entry=${entry.width}x${entry.height} visible=$rect title=${bar.toolbar.title} subtitle=${bar.toolbar.subtitle}")
+                assertTrue(entry.isShown && !rect.isEmpty)
+                val nativeContainer = if (bar.isCollapsingMounted) {
+                    (bar.toolbar.parent as View).parent as View
+                } else bar
+                assertTrue("Mounted native content has an allocated slot", nativeContainer.height >= entry.height)
+                println("PLACEMENT_CONTAINER $name ${nativeContainer.javaClass.simpleName}=${nativeContainer.width}x${nativeContainer.height}")
+            }
+            capture(name)
+        }
+        log("standard")
+        tap("Change size"); await("medium") { target("Placement appBar size medium static false") != null }; log("medium")
+        tap("Change size"); await("large") { target("Placement appBar size large static false") != null }; log("large")
+        tap("Change static"); await("static") { target("Placement appBar size large static true") != null }; log("static-large")
+        tap("Change size"); await("static standard") { target("Placement appBar size standard static true") != null }; log("static-standard")
+        tap("Change size"); await("static medium") { target("Placement appBar size medium static true") != null }; log("static-medium")
+        val current = host.registry.values.filterIsInstance<NativelyAppBarSearch>().single()
+        tap("Open search"); shown(current); keyboardGone(); tap("Annual report result"); close(current)
+    }
+    @Test fun rtlLargerTextNativeLeadingActionsAndSearch() {
+        val search = launch()
+        val host = NativelyAndroidHost.shared!!
+        val bar = host.registry.values.filterIsInstance<NativelyAppBar>().single()
+        await("native RTL") { bar.toolbar.layoutDirection == View.LAYOUT_DIRECTION_RTL }
+        assertTrue(search.resources.configuration.fontScale >= 1.29f)
+        val toolbar = bar.toolbar
+        val entry = search.searchBar
+        await("native entry bounds") { entry.isShown && entry.width > 0 }
+        fun physicalTap(view: View) {
+            val r = Rect()
+            i.runOnMainSync { assertTrue(view.getGlobalVisibleRect(r)) }
+            val display = i.targetContext.resources.displayMetrics
+            assertTrue(r.left >= 0 && r.top >= 0 && r.right <= display.widthPixels && r.bottom <= display.heightPixels)
+            val down = SystemClock.uptimeMillis()
+            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                val e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, r.exactCenterX(), r.exactCenterY(), 0)
+                e.source = InputDevice.SOURCE_TOUCHSCREEN
+                assertTrue(automation.injectInputEvent(e, true)); e.recycle()
+            }
+        }
+        tap("Menu")
+        val enabled = toolbar.menu.getItem(0)
+        val disabled = toolbar.menu.getItem(1)
+        assertTrue(enabled.isEnabled)
+        assertFalse(disabled.isEnabled)
+        val action = toolbar.findViewById<View>(enabled.itemId)
+        if (action != null && action.isShown) {
+            physicalTap(action)
+        } else {
+            val overflow = (0 until toolbar.childCount).map { toolbar.getChildAt(it) }
+                .filterIsInstance<ViewGroup>().flatMap { group -> (0 until group.childCount).map { group.getChildAt(it) } }
+                .single { it.javaClass.simpleName == "OverflowMenuButton" }
+            physicalTap(overflow)
+            val title = enabled.title.toString()
+            assertTrue("Enabled overflow entry needs application label", title.isNotBlank())
+            tap(title)
+        }
+        tap("Inspect counts")
+        await("distinct leading/action callbacks") { target("Submission 0 activation 0 leading 1 action 1") != null }
+        capture("rtl-scale-idle")
+        tap("Open search"); shown(search); keyboardGone()
+        tap("Annual report result")
+        capture("rtl-scale-results")
+        close(search)
+        tap("Inspect counts")
+        await("result exact once and cleanup") { target("Submission 0 activation 1 leading 1 action 1") != null && target("Mounts 1 disposals 1") != null }
+        println("PLACEMENT_RTL fontScale=${search.resources.configuration.fontScale} width=${toolbar.width} entry=${entry.width}x${entry.height} leading=1 action=1 result=1 disabled=true")
+    }
+
+    @Test fun crowdedNativeOverflowWithSearch() {
+        val search = launch()
+        val toolbar = NativelyAndroidHost.shared!!.registry.values.filterIsInstance<NativelyAppBar>().single().toolbar
+        await("entry visible") { search.searchBar.isShown && search.searchBar.width > 0 }
+        tap("Menu")
+        val overflow = (0 until toolbar.childCount).map { toolbar.getChildAt(it) }
+            .filterIsInstance<ViewGroup>().flatMap { group -> (0 until group.childCount).map { group.getChildAt(it) } }
+            .single { it.javaClass.simpleName == "OverflowMenuButton" }
+        val r = Rect(); i.runOnMainSync { assertTrue(overflow.getGlobalVisibleRect(r)) }
+        val down = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, r.exactCenterX(), r.exactCenterY(), 0)
+            e.source = InputDevice.SOURCE_TOUCHSCREEN
+            assertTrue(automation.injectInputEvent(e, true)); e.recycle()
+        }
+        await("native overflow entry") { target("Manage documents") != null }
+        capture("crowded-native-overflow")
+        assertTrue(target("Manage documents")!!.isEnabled)
+        tap("Manage documents")
+        tap("Inspect counts")
+        await("overflow distinct callback") { target("Submission 0 activation 0 leading 1 action 1") != null }
+        tap("Open search"); shown(search); keyboardGone()
+        tap("Annual report result"); close(search)
+        tap("Inspect counts")
+        await("search retained current callbacks") { target("Submission 0 activation 1 leading 1 action 1") != null }
+        capture("crowded-closed")
+        println("PLACEMENT_OVERFLOW realMenuTap=true leading=1 action=1 result=1 IF_ROOM=true")
+    }
+
+}

@@ -1,0 +1,46 @@
+{
+  "head": "773cd7c91fa65eb6a8d41a43684c5dec1389f297",
+  "build_command": "pinned flutter build ios --simulator --debug -t lib/app_bar_search_acceptance.dart",
+  "files": {
+    "examples/counter/lib/app_bar_search_acceptance.dart": {
+      "sha256": "918438a031fd83a03e0c70f583c74eb130a55d448ab47e7e774bb8fd322f2a68",
+      "bytes": 7603
+    },
+    "packages/natively_widgets/lib/src/native_control.dart": {
+      "sha256": "c2c43deff3db01ee0b3274114b27f2ce972b817326cee14f124c8d049cab92d4",
+      "bytes": 108250
+    },
+    "packages/natively/lib/natively.dart": {
+      "sha256": "4ac73f087d7d2764fc7e82418c81b2c28a5fc9090ed4f97b5c7753ffc5553f79",
+      "bytes": 5496
+    },
+    "native/ios/Sources/NativelyIos/NativelyIosHost.swift": {
+      "sha256": "2a31dba18a8f8d917678bcf394843e2a8d195049edc1b631f465441ecd3dc8bc",
+      "bytes": 407478
+    },
+    "examples/counter/build/ios/iphonesimulator/Runner.app/Runner.debug.dylib": {
+      "sha256": "9b640a3533a697a9cc2cf3d61fbf99a10845d2a533fe2fcfa972a05dd1123074",
+      "bytes": 8911568
+    },
+    "examples/counter/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/kernel_blob.bin": {
+      "sha256": "35ec9f923bb42748178dbfc842e6759701a154723c22b847e94b557e280742fe",
+      "bytes": 7687696
+    },
+    "/tmp/natively-search-ui/ControlTests.swift": {
+      "sha256": "8e4638e279d51226384e7be74373cea8fd939aa065456f483ae96f7c20d5b30c",
+      "bytes": 6093
+    },
+    "packages/natively/lib/src/bootstrap.dart": {
+      "sha256": "f88831022de04c703ce26a9f47ed5b0c8085cc60d8a5d72e61b991b71cf218ef",
+      "bytes": 43079,
+      "note": "Audited source hash recorded after runs; no edits made to this file in this audit."
+    }
+  },
+  "runtime": {
+    "os": "iOS 26.4 (23E244)",
+    "device": "iPhone 17 Pro Max Simulator",
+    "appearance": "dark",
+    "content_size": "accessibility-extra-extra-extra-large",
+    "mode": "debug"
+  }
+}

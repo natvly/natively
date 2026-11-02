@@ -214,6 +214,9 @@ internal class NativelyPageNavigation(
                 if (it.phase != 1) {
                     faulted = true
                     removeBackGuard()
+                    host.emitHostDiagnostic(navigator, "Natively navigation: navigator $navigator transaction " +
+                        "${it.identity.transaction} failed: a system back pop started before the transaction " +
+                        "began (phase ${it.phase}).")
                     emit(NativelyNavigationEvents.fault(it.identity, NativelyWireError.NAVIGATION_FAILED.code))
                 }
                 return
@@ -631,6 +634,9 @@ internal class NativelyPageNavigation(
             reconciliationIncoming = emptyList()
         } catch (error: RuntimeException) {
             faulted = true
+            host.emitHostDiagnostic(navigator, "Natively navigation: navigator $navigator transaction " +
+                "${transaction.identity.transaction} failed while applying fragment changes: " +
+                "${error.javaClass.simpleName}: ${error.message}")
             emit(NativelyNavigationEvents.fault(transaction.identity,
                 NativelyWireError.NAVIGATION_FAILED.code))
             return

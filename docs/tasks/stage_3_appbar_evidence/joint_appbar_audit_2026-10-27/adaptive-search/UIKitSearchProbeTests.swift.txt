@@ -1,0 +1,48 @@
+import XCTest
+
+final class ControlTests: XCTestCase {
+    func testSearchContainment() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.buttons["Push"].waitForExistence(timeout: 10))
+        app.buttons["Push"].tap()
+        XCTAssertTrue(app.buttons["Activate"].waitForExistence(timeout: 5))
+        app.buttons.matching(identifier: "Activate").allElementsBoundByIndex.first(where: { $0.isHittable })!.tap()
+        let result = app.buttons["result"]
+        XCTAssertTrue(result.waitForExistence(timeout: 8))
+        XCTAssertTrue(result.isHittable)
+        result.tap()
+        XCTAssertEqual(result.label, "Result 1")
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.isHittable)
+        field.tap()
+        field.typeText("x\n")
+        for title in ["Theme active", "Style active", "Clear style active", "Theme active"] { app.buttons[title].tap() }
+        let image = XCTAttachment(screenshot: app.screenshot()); image.name = "search-active"; image.lifetime = .keepAlways; add(image)
+        
+        print("SEARCH_HIERARCHY " + app.debugDescription)
+        let cancel = app.buttons["close"].exists ? app.buttons["close"] : (app.buttons["Cancel"].exists ? app.buttons["Cancel"] : app.buttons["Dismiss search"])
+        XCTAssertTrue(cancel.isHittable)
+        cancel.tap()
+        XCTAssertTrue(app.buttons["Programmatic"].waitForExistence(timeout: 5))
+        app.buttons["Programmatic"].tap()
+        for title in ["Style", "Theme", "Clear style", "Theme"] { app.buttons[title].tap() }
+        app.buttons.matching(identifier: "Activate").allElementsBoundByIndex.first(where: { $0.isHittable })!.tap()
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.value as? String == "replacement")
+        let restored = XCTAttachment(screenshot: app.screenshot()); restored.name = "search-cleared-style"; restored.lifetime = .keepAlways; add(restored)
+        app.buttons["Remove active"].tap()
+        XCTAssertFalse(app.searchFields.firstMatch.exists)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["Sheet"].waitForExistence(timeout: 5))
+        app.buttons["Sheet"].tap()
+        app.buttons.matching(identifier: "Activate").allElementsBoundByIndex.first(where: { $0.isHittable })!.tap()
+        XCTAssertTrue(app.buttons["result"].waitForExistence(timeout: 5))
+        app.buttons["Close owner"].tap()
+        XCTAssertTrue(app.buttons["Push"].waitForExistence(timeout: 5))
+        app.buttons["Interrupt"].tap()
+        XCTAssertTrue(app.buttons["Push"].isHittable)
+        print("SEARCH_INPUT passed results/edit/cancel/programmatic/style-clear/theme/removal/sheet")
+    }
+}

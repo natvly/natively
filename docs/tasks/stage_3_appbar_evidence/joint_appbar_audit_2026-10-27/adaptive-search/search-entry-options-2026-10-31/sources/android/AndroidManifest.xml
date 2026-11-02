@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Relevant registration excerpt from the executed disposable app. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="Search Options" android:supportsRtl="true">
+        <activity
+            android:name="com.natively.acceptance.searchacceptance.SearchOptionsActivity"
+            android:exported="true"
+            android:theme="@style/NormalTheme"
+            android:windowSoftInputMode="adjustNothing"
+            android:hardwareAccelerated="true" />
+    </application>
+</manifest>

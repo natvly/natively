@@ -1,0 +1,205 @@
+=== geometry.txt; final process 32218 ===
+10-30 19:20:56.659 32218 32218 I IntegratedFollowup: w360-c0-s0-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:20:56.660 32218 32218 I IntegratedFollowup: w360-c0-s0-dfalse-rfalse-f1.0 idle SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:20:58.488 32218 32256 I IntegratedFollowup: PASS w360-c0-s0-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:20:58.648 32218 32218 I IntegratedFollowup: w360-c1-s0-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:20:58.648 32218 32218 I IntegratedFollowup: w360-c1-s0-dfalse-rfalse-f1.0 idle AppCompatTextView text=Documents xy=60.307693,72.61539 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:20:58.648 32218 32218 I IntegratedFollowup: w360-c1-s0-dfalse-rfalse-f1.0 idle SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:20:59.938 32218 32256 I IntegratedFollowup: PASS w360-c1-s0-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:21:00.115 32218 32218 I IntegratedFollowup: w360-c2-s0-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:21:00.115 32218 32218 I IntegratedFollowup: w360-c2-s0-dfalse-rfalse-f1.0 idle AppCompatTextView text=Personal workspace xy=60.307693,79.589745 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:21:00.115 32218 32218 I IntegratedFollowup: w360-c2-s0-dfalse-rfalse-f1.0 idle SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:21:01.371 32218 32256 I IntegratedFollowup: PASS w360-c2-s0-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:21:01.528 32218 32218 I IntegratedFollowup: w360-c3-s0-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:21:01.528 32218 32218 I IntegratedFollowup: w360-c3-s0-dfalse-rfalse-f1.0 idle AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:21:01.528 32218 32218 I IntegratedFollowup: w360-c3-s0-dfalse-rfalse-f1.0 idle AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:21:01.528 32218 32218 I IntegratedFollowup: w360-c3-s0-dfalse-rfalse-f1.0 idle SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:21:02.872 32218 32256 I IntegratedFollowup: PASS w360-c3-s0-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:21:03.041 32218 32218 I IntegratedFollowup: w840-c0-s0-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:21:03.041 32218 32218 I IntegratedFollowup: w840-c0-s0-dfalse-rfalse-f1.0 idle SearchBar text=null xy=246.15384,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:21:04.404 32218 32256 I IntegratedFollowup: PASS w840-c0-s0-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:21:04.570 32218 32218 I IntegratedFollowup: w840-c1-s0-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:21:04.570 32218 32218 I IntegratedFollowup: w840-c1-s0-dfalse-rfalse-f1.0 idle AppCompatTextView text=Documents xy=64.0,72.61539 wh=113.23077,29.948717 alpha=1.0 visible=true
+10-30 19:21:04.570 32218 32218 I IntegratedFollowup: w840-c1-s0-dfalse-rfalse-f1.0 idle SearchBar text=null xy=246.15384,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:21:05.942 32218 32256 I IntegratedFollowup: PASS w840-c1-s0-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:21:06.128 32218 32218 I IntegratedFollowup: w840-c2-s0-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:21:06.128 32218 32218 I IntegratedFollowup: w840-c2-s0-dfalse-rfalse-f1.0 idle AppCompatTextView text=Personal workspace xy=64.0,79.589745 wh=116.51282,16.0 alpha=1.0 visible=true
+10-30 19:21:06.128 32218 32218 I IntegratedFollowup: w840-c2-s0-dfalse-rfalse-f1.0 idle SearchBar text=null xy=246.15384,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:21:07.472 32218 32256 I IntegratedFollowup: PASS w840-c2-s0-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:21:07.655 32218 32218 I IntegratedFollowup: w840-c3-s0-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:21:07.655 32218 32218 I IntegratedFollowup: w840-c3-s0-dfalse-rfalse-f1.0 idle AppCompatTextView text=Documents xy=64.0,64.82051 wh=113.23077,29.948717 alpha=1.0 visible=true
+10-30 19:21:07.655 32218 32218 I IntegratedFollowup: w840-c3-s0-dfalse-rfalse-f1.0 idle AppCompatTextView text=Personal workspace xy=64.0,94.76923 wh=116.51282,16.0 alpha=1.0 visible=true
+10-30 19:21:07.655 32218 32218 I IntegratedFollowup: w840-c3-s0-dfalse-rfalse-f1.0 idle SearchBar text=null xy=246.15384,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:21:09.457 32218 32256 I IntegratedFollowup: PASS w840-c3-s0-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:21:09.938 32218 32218 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:21:09.939 32218 32218 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 idle AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:21:09.939 32218 32218 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 idle AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:21:09.939 32218 32218 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 idle SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:21:09.939 32218 32218 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 idle CollapsingToolbarLayout text=null xy=4.1025643,0.0 wh=351.58975,192.82051 alpha=1.0 visible=true
+10-30 19:21:11.536 32218 32218 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 collapsed MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:21:11.536 32218 32218 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:21:11.536 32218 32218 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:21:11.536 32218 32218 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 collapsed SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:21:11.536 32218 32218 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 collapsed CollapsingToolbarLayout text=null xy=4.1025643,-73.02564 wh=351.58975,192.82051 alpha=1.0 visible=true
+10-30 19:21:11.537 32218 32256 I IntegratedFollowup: PASS w360-c3-s1-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:21:11.725 32218 32218 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:21:11.725 32218 32218 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 idle AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:21:11.725 32218 32218 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 idle AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:21:11.725 32218 32218 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 idle SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:21:11.725 32218 32218 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 idle CollapsingToolbarLayout text=null xy=4.1025643,0.0 wh=351.58975,208.82051 alpha=1.0 visible=true
+10-30 19:21:13.321 32218 32218 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 collapsed MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:21:13.321 32218 32218 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:21:13.321 32218 32218 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:21:13.321 32218 32218 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 collapsed SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:21:13.321 32218 32218 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 collapsed CollapsingToolbarLayout text=null xy=4.1025643,-89.02564 wh=351.58975,208.82051 alpha=1.0 visible=true
+10-30 19:21:13.321 32218 32256 I IntegratedFollowup: PASS w360-c3-s2-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:21:13.508 32218 32218 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:21:13.508 32218 32218 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 idle AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:21:13.508 32218 32218 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 idle AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:21:13.508 32218 32218 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 idle SearchBar text=null xy=416.0,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:21:13.509 32218 32218 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 idle CollapsingToolbarLayout text=null xy=4.1025643,0.0 wh=831.5897,192.82051 alpha=1.0 visible=true
+10-30 19:21:15.039 32218 32218 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 collapsed MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:21:15.039 32218 32218 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:21:15.039 32218 32218 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:21:15.039 32218 32218 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 collapsed SearchBar text=null xy=416.0,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:21:15.039 32218 32218 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 collapsed CollapsingToolbarLayout text=null xy=4.1025643,-73.02564 wh=831.5897,192.82051 alpha=1.0 visible=true
+10-30 19:21:15.039 32218 32256 I IntegratedFollowup: PASS w840-c3-s1-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:21:15.230 32218 32218 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:21:15.230 32218 32218 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 idle AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:21:15.230 32218 32218 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 idle AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:21:15.230 32218 32218 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 idle SearchBar text=null xy=416.0,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:21:15.230 32218 32218 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 idle CollapsingToolbarLayout text=null xy=4.1025643,0.0 wh=831.5897,208.82051 alpha=1.0 visible=true
+10-30 19:21:16.789 32218 32218 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 collapsed MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:21:16.789 32218 32218 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:21:16.789 32218 32218 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:21:16.789 32218 32218 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 collapsed SearchBar text=null xy=416.0,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:21:16.789 32218 32218 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 collapsed CollapsingToolbarLayout text=null xy=4.1025643,-89.02564 wh=831.5897,208.82051 alpha=1.0 visible=true
+10-30 19:21:16.789 32218 32256 I IntegratedFollowup: PASS w840-c3-s2-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:21:16.971 32218 32218 I IntegratedFollowup: w360-c0-s0-dtrue-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:21:16.972 32218 32218 I IntegratedFollowup: w360-c0-s0-dtrue-rfalse-f1.0 idle SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:21:18.255 32218 32256 I IntegratedFollowup: PASS w360-c0-s0-dtrue-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:21:18.423 32218 32218 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:21:18.423 32218 32218 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle AppCompatTextView text=Documents xy=779.4872,60.307693 wh=0.0,33.641026 alpha=1.0 visible=true
+10-30 19:21:18.423 32218 32218 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle AppCompatTextView text=Personal workspace xy=779.4872,93.948715 wh=0.0,21.333334 alpha=1.0 visible=true
+10-30 19:21:18.423 32218 32218 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle SearchBar text=null xy=76.30769,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:21:18.423 32218 32218 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle CollapsingToolbarLayout text=null xy=4.1025643,0.0 wh=831.5897,213.74359 alpha=1.0 visible=true
+10-30 19:21:19.937 32218 32218 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:21:19.937 32218 32218 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed AppCompatTextView text=Documents xy=779.4872,60.307693 wh=0.0,33.641026 alpha=1.0 visible=true
+10-30 19:21:19.937 32218 32218 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed AppCompatTextView text=Personal workspace xy=779.4872,93.948715 wh=0.0,21.333334 alpha=1.0 visible=true
+10-30 19:21:19.937 32218 32218 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed SearchBar text=null xy=76.30769,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:21:19.937 32218 32218 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed CollapsingToolbarLayout text=null xy=4.1025643,-93.948715 wh=831.5897,213.74359 alpha=1.0 visible=true
+10-30 19:21:19.939 32218 32256 I IntegratedFollowup: PASS w840-c3-s2-dtrue-rtrue-f1.3 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+=== collapse-final-geometry.txt; final process 6856 ===
+10-30 19:36:41.585  6856  6856 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:36:41.585  6856  6856 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 idle AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:36:41.585  6856  6856 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 idle AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:36:41.585  6856  6856 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 idle SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:36:41.585  6856  6856 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 idle CollapsingToolbarLayout text=null xy=4.1025643,0.0 wh=351.58975,192.82051 alpha=1.0 visible=true
+10-30 19:36:43.305  6856  6856 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 collapsed MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:36:43.305  6856  6856 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:36:43.305  6856  6856 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:36:43.305  6856  6856 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 collapsed SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:36:43.305  6856  6856 I IntegratedFollowup: w360-c3-s1-dfalse-rfalse-f1.0 collapsed CollapsingToolbarLayout text=null xy=4.1025643,-73.02564 wh=351.58975,192.82051 alpha=1.0 visible=true
+10-30 19:36:44.706  6856  6922 I IntegratedFollowup: PASS w360-c3-s1-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:36:45.121  6856  6856 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:36:45.121  6856  6856 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 idle AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:36:45.121  6856  6856 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 idle AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:36:45.121  6856  6856 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 idle SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:36:45.121  6856  6856 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 idle CollapsingToolbarLayout text=null xy=4.1025643,0.0 wh=351.58975,208.82051 alpha=1.0 visible=true
+10-30 19:36:46.773  6856  6856 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 collapsed MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:36:46.773  6856  6856 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:36:46.773  6856  6856 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:36:46.773  6856  6856 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 collapsed SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:36:46.773  6856  6856 I IntegratedFollowup: w360-c3-s2-dfalse-rfalse-f1.0 collapsed CollapsingToolbarLayout text=null xy=4.1025643,-89.02564 wh=351.58975,208.82051 alpha=1.0 visible=true
+10-30 19:36:47.039  6856  6922 I IntegratedFollowup: PASS w360-c3-s2-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:36:47.234  6856  6856 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:36:47.234  6856  6856 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 idle AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:36:47.234  6856  6856 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 idle AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:36:47.234  6856  6856 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 idle SearchBar text=null xy=416.0,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:36:47.234  6856  6856 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 idle CollapsingToolbarLayout text=null xy=4.1025643,0.0 wh=831.5897,192.82051 alpha=1.0 visible=true
+10-30 19:36:49.119  6856  6856 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 collapsed MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:36:49.120  6856  6856 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:36:49.120  6856  6856 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:36:49.120  6856  6856 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 collapsed SearchBar text=null xy=416.0,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:36:49.120  6856  6856 I IntegratedFollowup: w840-c3-s1-dfalse-rfalse-f1.0 collapsed CollapsingToolbarLayout text=null xy=4.1025643,-73.02564 wh=831.5897,192.82051 alpha=1.0 visible=true
+10-30 19:36:49.792  6856  6922 I IntegratedFollowup: PASS w840-c3-s1-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:36:50.064  6856  6856 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:36:50.064  6856  6856 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 idle AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:36:50.064  6856  6856 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 idle AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:36:50.064  6856  6856 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 idle SearchBar text=null xy=416.0,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:36:50.064  6856  6856 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 idle CollapsingToolbarLayout text=null xy=4.1025643,0.0 wh=831.5897,208.82051 alpha=1.0 visible=true
+10-30 19:36:52.177  6856  6856 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 collapsed MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:36:52.177  6856  6856 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Documents xy=60.307693,64.82051 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:36:52.177  6856  6856 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Personal workspace xy=60.307693,94.76923 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:36:52.177  6856  6856 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 collapsed SearchBar text=null xy=416.0,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:36:52.177  6856  6856 I IntegratedFollowup: w840-c3-s2-dfalse-rfalse-f1.0 collapsed CollapsingToolbarLayout text=null xy=4.1025643,-89.02564 wh=831.5897,208.82051 alpha=1.0 visible=true
+10-30 19:36:52.708  6856  6922 I IntegratedFollowup: PASS w840-c3-s2-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:36:52.903  6856  6856 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:36:52.903  6856  6856 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle AppCompatTextView text=Documents xy=779.4872,60.307693 wh=0.0,33.641026 alpha=1.0 visible=true
+10-30 19:36:52.903  6856  6856 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle AppCompatTextView text=Personal workspace xy=779.4872,93.948715 wh=0.0,21.333334 alpha=1.0 visible=true
+10-30 19:36:52.903  6856  6856 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle SearchBar text=null xy=76.30769,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:36:52.903  6856  6856 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle CollapsingToolbarLayout text=null xy=4.1025643,0.0 wh=831.5897,213.74359 alpha=1.0 visible=true
+10-30 19:36:54.572  6856  6856 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:36:54.572  6856  6856 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed AppCompatTextView text=Documents xy=779.4872,60.307693 wh=0.0,33.641026 alpha=1.0 visible=true
+10-30 19:36:54.572  6856  6856 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed AppCompatTextView text=Personal workspace xy=779.4872,93.948715 wh=0.0,21.333334 alpha=1.0 visible=true
+10-30 19:36:54.572  6856  6856 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed SearchBar text=null xy=76.30769,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:36:54.572  6856  6856 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed CollapsingToolbarLayout text=null xy=4.1025643,-93.948715 wh=831.5897,213.74359 alpha=1.0 visible=true
+10-30 19:36:54.804  6856  6922 I IntegratedFollowup: PASS w840-c3-s2-dtrue-rtrue-f1.3 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+=== boundary-geometry.txt; final process 9187 ===
+10-30 19:44:11.604  9187  9187 I IntegratedFollowup: w360-c1-s1-dfalse-rfalse-f1.0 idle publicMode=1 contentScrimAlpha=0 appbarRange=52.51282
+10-30 19:44:11.605  9187  9187 I IntegratedFollowup: w360-c1-s1-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:44:11.605  9187  9187 I IntegratedFollowup: w360-c1-s1-dfalse-rfalse-f1.0 idle AppCompatTextView text=Documents xy=60.307693,72.61539 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:44:11.605  9187  9187 I IntegratedFollowup: w360-c1-s1-dfalse-rfalse-f1.0 idle SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:44:11.605  9187  9187 I IntegratedFollowup: w360-c1-s1-dfalse-rfalse-f1.0 idle CollapsingToolbarLayout text=null xy=4.1025643,0.0 wh=351.58975,172.3077 alpha=1.0 visible=true
+10-30 19:44:13.537  9187  9187 I IntegratedFollowup: w360-c1-s1-dfalse-rfalse-f1.0 collapsed publicMode=1 contentScrimAlpha=255 appbarRange=52.51282
+10-30 19:44:13.537  9187  9187 I IntegratedFollowup: w360-c1-s1-dfalse-rfalse-f1.0 collapsed MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:44:13.537  9187  9187 I IntegratedFollowup: w360-c1-s1-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Documents xy=60.307693,72.61539 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:44:13.538  9187  9187 I IntegratedFollowup: w360-c1-s1-dfalse-rfalse-f1.0 collapsed SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:44:13.538  9187  9187 I IntegratedFollowup: w360-c1-s1-dfalse-rfalse-f1.0 collapsed CollapsingToolbarLayout text=null xy=4.1025643,-52.51282 wh=351.58975,172.3077 alpha=1.0 visible=true
+10-30 19:44:13.669  9187  9254 I IntegratedFollowup: PASS w360-c1-s1-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:44:13.844  9187  9187 I IntegratedFollowup: w360-c2-s1-dfalse-rfalse-f1.0 idle publicMode=1 contentScrimAlpha=0 appbarRange=48.0
+10-30 19:44:13.845  9187  9187 I IntegratedFollowup: w360-c2-s1-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:44:13.845  9187  9187 I IntegratedFollowup: w360-c2-s1-dfalse-rfalse-f1.0 idle AppCompatTextView text=Personal workspace xy=60.307693,79.589745 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:44:13.845  9187  9187 I IntegratedFollowup: w360-c2-s1-dfalse-rfalse-f1.0 idle SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:44:13.845  9187  9187 I IntegratedFollowup: w360-c2-s1-dfalse-rfalse-f1.0 idle CollapsingToolbarLayout text=null xy=4.1025643,0.0 wh=351.58975,167.79488 alpha=1.0 visible=true
+10-30 19:44:15.689  9187  9187 I IntegratedFollowup: w360-c2-s1-dfalse-rfalse-f1.0 collapsed publicMode=1 contentScrimAlpha=255 appbarRange=48.0
+10-30 19:44:15.689  9187  9187 I IntegratedFollowup: w360-c2-s1-dfalse-rfalse-f1.0 collapsed MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:44:15.689  9187  9187 I IntegratedFollowup: w360-c2-s1-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Personal workspace xy=60.307693,79.589745 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:44:15.689  9187  9187 I IntegratedFollowup: w360-c2-s1-dfalse-rfalse-f1.0 collapsed SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:44:15.689  9187  9187 I IntegratedFollowup: w360-c2-s1-dfalse-rfalse-f1.0 collapsed CollapsingToolbarLayout text=null xy=4.1025643,-48.0 wh=351.58975,167.79488 alpha=1.0 visible=true
+10-30 19:44:15.820  9187  9254 I IntegratedFollowup: PASS w360-c2-s1-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:44:16.015  9187  9187 I IntegratedFollowup: w360-c1-s2-dfalse-rfalse-f1.0 idle publicMode=1 contentScrimAlpha=0 appbarRange=61.94872
+10-30 19:44:16.015  9187  9187 I IntegratedFollowup: w360-c1-s2-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:44:16.015  9187  9187 I IntegratedFollowup: w360-c1-s2-dfalse-rfalse-f1.0 idle AppCompatTextView text=Documents xy=60.307693,72.61539 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:44:16.015  9187  9187 I IntegratedFollowup: w360-c1-s2-dfalse-rfalse-f1.0 idle SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:44:16.015  9187  9187 I IntegratedFollowup: w360-c1-s2-dfalse-rfalse-f1.0 idle CollapsingToolbarLayout text=null xy=4.1025643,0.0 wh=351.58975,181.74359 alpha=1.0 visible=true
+10-30 19:44:17.793  9187  9187 I IntegratedFollowup: w360-c1-s2-dfalse-rfalse-f1.0 collapsed publicMode=1 contentScrimAlpha=255 appbarRange=61.94872
+10-30 19:44:17.793  9187  9187 I IntegratedFollowup: w360-c1-s2-dfalse-rfalse-f1.0 collapsed MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:44:17.793  9187  9187 I IntegratedFollowup: w360-c1-s2-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Documents xy=60.307693,72.61539 wh=0.0,29.948717 alpha=1.0 visible=true
+10-30 19:44:17.793  9187  9187 I IntegratedFollowup: w360-c1-s2-dfalse-rfalse-f1.0 collapsed SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:44:17.793  9187  9187 I IntegratedFollowup: w360-c1-s2-dfalse-rfalse-f1.0 collapsed CollapsingToolbarLayout text=null xy=4.1025643,-61.94872 wh=351.58975,181.74359 alpha=1.0 visible=true
+10-30 19:44:17.922  9187  9254 I IntegratedFollowup: PASS w360-c1-s2-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:44:18.100  9187  9187 I IntegratedFollowup: w360-c2-s2-dfalse-rfalse-f1.0 idle publicMode=1 contentScrimAlpha=0 appbarRange=56.205128
+10-30 19:44:18.100  9187  9187 I IntegratedFollowup: w360-c2-s2-dfalse-rfalse-f1.0 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:44:18.101  9187  9187 I IntegratedFollowup: w360-c2-s2-dfalse-rfalse-f1.0 idle AppCompatTextView text=Personal workspace xy=60.307693,79.589745 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:44:18.101  9187  9187 I IntegratedFollowup: w360-c2-s2-dfalse-rfalse-f1.0 idle SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:44:18.101  9187  9187 I IntegratedFollowup: w360-c2-s2-dfalse-rfalse-f1.0 idle CollapsingToolbarLayout text=null xy=4.1025643,0.0 wh=351.58975,176.0 alpha=1.0 visible=true
+10-30 19:44:20.344  9187  9187 I IntegratedFollowup: w360-c2-s2-dfalse-rfalse-f1.0 collapsed publicMode=1 contentScrimAlpha=255 appbarRange=56.205128
+10-30 19:44:20.344  9187  9187 I IntegratedFollowup: w360-c2-s2-dfalse-rfalse-f1.0 collapsed MaterialToolbar text=null xy=4.1025643,55.794872 wh=351.58975,64.0 alpha=1.0 visible=true
+10-30 19:44:20.344  9187  9187 I IntegratedFollowup: w360-c2-s2-dfalse-rfalse-f1.0 collapsed AppCompatTextView text=Personal workspace xy=60.307693,79.589745 wh=0.0,16.0 alpha=1.0 visible=true
+10-30 19:44:20.344  9187  9187 I IntegratedFollowup: w360-c2-s2-dfalse-rfalse-f1.0 collapsed SearchBar text=null xy=68.51282,59.48718 wh=214.97437,56.205128 alpha=1.0 visible=true
+10-30 19:44:20.344  9187  9187 I IntegratedFollowup: w360-c2-s2-dfalse-rfalse-f1.0 collapsed CollapsingToolbarLayout text=null xy=4.1025643,-56.205128 wh=351.58975,176.0 alpha=1.0 visible=true
+10-30 19:44:20.472  9187  9254 I IntegratedFollowup: PASS w360-c2-s2-dfalse-rfalse-f1.0 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true
+10-30 19:44:20.737  9187  9187 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle publicMode=1 contentScrimAlpha=0 appbarRange=93.948715
+10-30 19:44:20.738  9187  9187 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:44:20.738  9187  9187 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle AppCompatTextView text=Documents xy=779.4872,60.307693 wh=0.0,33.641026 alpha=1.0 visible=true
+10-30 19:44:20.738  9187  9187 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle AppCompatTextView text=Personal workspace xy=779.4872,93.948715 wh=0.0,21.333334 alpha=1.0 visible=true
+10-30 19:44:20.738  9187  9187 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle SearchBar text=null xy=76.30769,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:44:20.738  9187  9187 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 idle CollapsingToolbarLayout text=null xy=4.1025643,0.0 wh=831.5897,213.74359 alpha=1.0 visible=true
+10-30 19:44:26.833  9187  9187 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed publicMode=1 contentScrimAlpha=255 appbarRange=93.948715
+10-30 19:44:26.833  9187  9187 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed MaterialToolbar text=null xy=4.1025643,55.794872 wh=831.5897,64.0 alpha=1.0 visible=true
+10-30 19:44:26.833  9187  9187 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed AppCompatTextView text=Documents xy=779.4872,60.307693 wh=0.0,33.641026 alpha=1.0 visible=true
+10-30 19:44:26.833  9187  9187 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed AppCompatTextView text=Personal workspace xy=779.4872,93.948715 wh=0.0,21.333334 alpha=1.0 visible=true
+10-30 19:44:26.833  9187  9187 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed SearchBar text=null xy=76.30769,59.48718 wh=347.48718,56.205128 alpha=1.0 visible=true
+10-30 19:44:26.833  9187  9187 I IntegratedFollowup: w840-c3-s2-dtrue-rtrue-f1.3 collapsed CollapsingToolbarLayout text=null xy=4.1025643,-93.948715 wh=831.5897,213.74359 alpha=1.0 visible=true
+10-30 19:44:26.989  9187  9254 I IntegratedFollowup: PASS w840-c3-s2-dtrue-rtrue-f1.3 entry/result/nav/action=1 nativeSHOWN-HIDDEN=true

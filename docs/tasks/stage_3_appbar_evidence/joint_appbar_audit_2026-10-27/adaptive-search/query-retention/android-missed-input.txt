@@ -1,0 +1,10 @@
+10-29 15:47:48.975  6605  6605 I flutter : QUERY_RESULTS active=false
+10-29 15:47:48.975  6605  6605 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@dd1de5c
+10-29 15:47:49.155   523   596 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+10-29 15:47:49.155   523   596 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+10-29 15:47:49.155  6605  6621 I System.out: QUERY_TAP Pending error query Rect(349, 1640 - 731, 1757)
+10-29 15:47:49.208 24588 24588 I GoogleInputMethodService: GoogleInputMethodService.onFinishInputView():1757 onFinishInputView(false)
+10-29 15:47:49.233  6605  6621 I System.out: QUERY_TAP Open search Rect(405, 821 - 676, 938)
+10-29 15:47:49.235 24588 24588 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():152 Tooltip with id undo_access_point_promotion_banner not found in tooltipManager.
+10-29 15:47:49.235 24588 24588 I GoogleInputMethodService: GoogleInputMethodService.onWindowHidden():2495
+10-29 15:47:49.235 24588 24588 D ImeBackCallbackSender: Unregister OnBackInvokedCallback at app window (packageName=com.natively.counter)

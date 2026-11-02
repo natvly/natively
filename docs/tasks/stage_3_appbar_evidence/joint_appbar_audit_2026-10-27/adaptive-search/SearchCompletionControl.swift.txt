@@ -1,0 +1,19 @@
+
+    func testUIKitSearchCompletionHandoffReference() throws {
+        for mode in ["direct-completion", "completion", "deactivate-delegate", "closing"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-search-pop-reference", "handoff=" + mode]
+            app.launch()
+            let open = app.buttons["Open and remove reference"]
+            XCTAssertTrue(open.waitForExistence(timeout: 10), mode)
+            open.tap()
+            XCTAssertTrue(app.navigationBars["Reference home"].waitForExistence(timeout: 7), mode)
+            XCTAssertFalse(app.searchFields.firstMatch.exists, mode)
+            XCTAssertFalse(app.keyboards.firstMatch.exists, mode)
+            let image = XCTAttachment(screenshot: app.screenshot())
+            image.name = "handoff-" + mode
+            image.lifetime = .keepAlways
+            add(image)
+            app.terminate()
+        }
+    }

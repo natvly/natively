@@ -23,20 +23,33 @@ class _PublicationAdmission {
     required this.oldRootId,
     required this.candidateRootId,
     required this.candidateBranch,
+    this.removedSlotOwner,
+    this.removedSlot,
+    this.removalBaseline,
   });
 
   final NativeNodeId boundaryId;
   final NativeNodeId oldRootId;
-  final NativeNodeId candidateRootId;
-  final Element? candidateBranch;
+  NativeNodeId candidateRootId;
+  Element? candidateBranch;
+
+  // Provenance captured before ordinary reconciliation detaches the old child.
+  // It authorizes only an unopened refill of that same live slot.
+  final Element? removedSlotOwner;
+  final Object? removedSlot;
+  final NativeTreeSnapshot? removalBaseline;
 
   final Map<NativeNodeId, NativeNode> coupledBaselines = {};
   final Map<NativeNodeId, NativeNode> coupledTargets = {};
 
-  // ADR-0026 (2026-10-18): unstaged lazy entries revealed by a no-slot
-  // removal. Roots are trailing boundary children; values cover each subtree.
+  // ADR-0026: unstaged ordinary entries revealed by a no-slot removal.
+  // Roots attach to an admitted retained scroll owner; values cover subtrees.
   List<NativeNodeId> entryRoots = const [];
   Map<NativeNodeId, NativeNode> entryNodes = const {};
+
+  // ABI 8 binds logical exits to OPEN before native input can reach them.
+  List<NativeNodeId> exitRoots = const [];
+  Map<NativeNodeId, NativeNode> exitNodes = const {};
 
   _PublicationAdmission? unpublishedAncestor;
   PublicationOpenMutation? open;
@@ -175,6 +188,12 @@ class NativeControlElement extends NativeHostElement {
       return _lastProperties!;
     }
     final props = control.computeProperties(this);
+    if (props['keyboardDismissBehavior'] == const NativeValue.int(2) &&
+        root.measurementContext?.scrollKeyboardDismissalVersion != 1) {
+      throw UnsupportedError(
+        'Interactive keyboard dismissal requires scrollKeyboardDismissal capability 1. Update the native host.',
+      );
+    }
     _lastProperties = props;
     return props;
   }
@@ -366,11 +385,45 @@ class NativeControlRoot extends SingleChildLayoutWidget {
   final double textScaleFactor;
 
   @override
-  LayoutNode createLayoutNode() => SizedBoxLayoutNode();
+  LayoutNode createLayoutNode() => _NativeRootLayout();
   @override
   void updateLayoutNode(BuildContext context, LayoutNode layoutNode) {}
   @override
   NativeControlRootElement createElement() => NativeControlRootElement(this);
+}
+
+// Detached presentation roots participate in the existing layout traversal,
+// using their measured container bounds rather than the application viewport.
+class _NativeRootLayout extends SizedBoxLayoutNode {
+  final Map<NativeNodeId, LayoutNode> presentations = {};
+
+  void addPresentation(NativeNodeId id, LayoutNode node) {
+    if (identical(presentations[id], node)) return;
+    removePresentation(id);
+    presentations[id] = node;
+    adoptChild(node);
+  }
+
+  void removePresentation(NativeNodeId id) {
+    final node = presentations.remove(id);
+    if (node != null) dropChild(node);
+  }
+
+  @override
+  void visitChildren(void Function(LayoutNode) visitor) {
+    super.visitChildren(visitor);
+    for (final node in presentations.values) {
+      visitor(node);
+    }
+  }
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    for (final node in presentations.values) {
+      node.layout(const BoxConstraints());
+    }
+  }
 }
 
 /// Widget-side materialisation, connected to the engine by its existing delegate.
@@ -554,6 +607,10 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       return null;
     }
 
+    final removedSlotOwner = newWidget == null ? oldChild?.parent : null;
+    final removedSlot = oldChild?.slot;
+    final removalBaseline = _committedNativeTree;
+
     return (replacement) {
       final newRoots = replacement == null
           ? const <NativeNodeId>[]
@@ -590,6 +647,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         oldRootId: supersedesCandidate ? active.oldRootId : oldRootId,
         candidateRootId: candidateRootId,
         candidateBranch: replacement,
+        removedSlotOwner: removedSlotOwner,
+        removedSlot: removedSlot,
+        removalBaseline: removalBaseline,
       );
 
       if (supersedesCandidate) {
@@ -873,6 +933,161 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     );
   }
 
+  Set<NativeNodeId> _normalizeUnopenedSameSlotReplacement(
+    _PublicationAdmission admission,
+    NativeTreeSnapshot previous,
+    NativeTreeSnapshot desired,
+  ) {
+    final owner = admission.removedSlotOwner;
+    if (admission.candidateRootId.value != 0 ||
+        owner == null ||
+        !owner.isActive) {
+      return const {};
+    }
+    final children = <Element>[];
+    owner.visitChildren((child) {
+      if (child.slot == admission.removedSlot) children.add(child);
+    });
+    if (children.isEmpty)
+      return const {}; // An ordinary removal still has no candidate.
+
+    // Removing a child shifts retained suffix Elements into earlier list slots.
+    // A reused numeric slot is not a fresh same-slot replacement. Leave these
+    // branches to coupled-removal validation, which proves retained parent/order,
+    // eligible entries/exits and geometry against the published baseline.
+    if (children.length == 1) {
+      final roots = _immediateNativeRoots(children.single);
+      if (roots.isNotEmpty && roots.every(previous.contains)) return const {};
+    }
+
+    // A reopened search lifetime is not a replacement candidate for an already
+    // opened release. Keep it outside that transaction's projection; exact
+    // PUBLISHED will expose it to the ordinary subsequent reconciliation pass.
+    final searchOwners = previous.nodes.values
+        .where(
+          (node) =>
+              node.viewType.value == 'AppBarSearch' &&
+              node.properties['resultsRoot'] ==
+                  NativeValue.int(admission.boundaryId.value),
+        )
+        .toList();
+    final openedSearchCleanup =
+        admission.open != null &&
+        _openPublications[admission.boundaryId] == admission &&
+        measurementContext?.searchResultsReleasePublication == 1 &&
+        previous.presentationRootIds.contains(admission.boundaryId) &&
+        searchOwners.length == 1 &&
+        desired[searchOwners.single.id] == searchOwners.single;
+
+    Never reject() => throw StateError(
+      'Unopened replacement must refill the original ordinary slot only.',
+    );
+
+    if (children.length != 1 ||
+        !identical(children.single.parent, owner) ||
+        !children.single.isActive ||
+        (!openedSearchCleanup &&
+            (_pendingPublications[admission.boundaryId] != admission ||
+                admission.open != null ||
+                admission.stagedSnapshot != null)) ||
+        admission.unpublishedAncestor != null ||
+        admission.supersessionPending ||
+        admission.terminalPhase != null ||
+        (!openedSearchCleanup &&
+            (admission.publishingRevision != null ||
+                admission.drawableRevision != null)) ||
+        admission.entryNodes.isNotEmpty ||
+        admission.exitNodes.isNotEmpty ||
+        admission.coupledBaselines.isNotEmpty ||
+        (!openedSearchCleanup &&
+            _openPublications.containsKey(admission.boundaryId)) ||
+        _successorPublications.containsKey(admission.boundaryId) ||
+        (!openedSearchCleanup &&
+            !identical(admission.removalBaseline, _committedNativeTree))) {
+      reject();
+    }
+
+    final branch = children.single;
+    final roots = _immediateNativeRoots(branch);
+    final old = previous[admission.oldRootId];
+    final boundary = previous[admission.boundaryId];
+    if (roots.length != 1 || old == null || boundary == null) reject();
+    final candidate = desired[roots.single];
+    final nextBoundary = desired[admission.boundaryId];
+    if (old!.viewType.value != 'UIView' ||
+        boundary!.viewType.value != 'UIView' ||
+        candidate == null ||
+        candidate.viewType.value != 'UIView' ||
+        candidate.parentId != boundary.id ||
+        nextBoundary == null ||
+        boundary.copyWith(children: nextBoundary.children) != nextBoundary ||
+        boundary.children.indexOf(old.id) < 0 ||
+        boundary.children.indexOf(old.id) !=
+            nextBoundary.children.indexOf(candidate.id)) {
+      reject();
+    }
+
+    final candidateIds = _candidateNativeIds(branch);
+    final oldIds = <NativeNodeId>{};
+    void collect(NativeNodeId id) {
+      if (!oldIds.add(id)) return;
+      for (final child in previous[id]!.children) {
+        collect(child);
+      }
+    }
+
+    collect(old.id);
+    final leased = _leasedNativeIds();
+    if (!candidateIds.contains(candidate!.id) ||
+        candidateIds.any(
+          (id) => previous.contains(id) || leased.contains(id),
+        ) ||
+        oldIds.any(leased.contains)) {
+      reject();
+    }
+    for (final id in candidateIds) {
+      var node = desired[id];
+      while (node != null &&
+          node.id != candidate.id &&
+          candidateIds.contains(node.id)) {
+        node = node.parentId == null ? null : desired[node.parentId!];
+      }
+      if (node?.id != candidate.id) reject();
+    }
+    for (final other in <_PublicationAdmission>{
+      ..._pendingPublications.values,
+      ..._openPublications.values,
+      ..._successorPublications.values,
+    }) {
+      if (identical(other, admission)) continue;
+      if (_candidateNativeIds(
+            other.candidateBranch,
+          ).any(candidateIds.contains) ||
+          _isInsidePublishedRoot(previous, other.boundaryId, old.id) ||
+          candidateIds.contains(other.boundaryId)) {
+        reject();
+      }
+    }
+
+    // No extra exit, entry or coupled reflow may be hidden in this replacement.
+    // The ordinary resolver below also proves the exact parent/index and order.
+    for (final node in previous.nodes.values) {
+      if (oldIds.contains(node.id) || node.id == boundary.id) continue;
+      if (desired[node.id] != node) reject();
+    }
+    for (final node in desired.nodes.values) {
+      if (!previous.contains(node.id) && !candidateIds.contains(node.id))
+        reject();
+      if (oldIds.contains(node.id)) reject();
+    }
+
+    if (openedSearchCleanup) return candidateIds;
+
+    admission.candidateRootId = candidate.id;
+    admission.candidateBranch = branch;
+    return const {};
+  }
+
   ({
     PublicationOpenMutation? open,
     NativeTreeSnapshot published,
@@ -884,6 +1099,25 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     NativeTreeSnapshot previous,
     NativeTreeSnapshot desired,
   ) {
+    final withheldIds = _normalizeUnopenedSameSlotReplacement(
+      admission,
+      previous,
+      desired,
+    );
+    if (withheldIds.isNotEmpty) {
+      final boundary = desired[admission.boundaryId]!;
+      desired = desired.update(
+        removeNodeIds: withheldIds,
+        upsertNodes: [
+          boundary.copyWith(
+            children: boundary.children
+                .where((id) => !withheldIds.contains(id))
+                .toList(),
+          ),
+        ],
+      );
+    }
+
     final successor = _successorPublications[admission.boundaryId];
     if (successor != null && admission.supersessionPending) {
       final candidateIds = _candidateNativeIds(successor.candidateBranch);
@@ -908,12 +1142,16 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       }
 
       if (old != null) collectHeld(old.id);
+      for (final root in admission.exitRoots) {
+        collectHeld(root);
+      }
 
       return (
         open: null,
         published: previous,
         candidateIds: candidateIds,
         excludedIds: {
+          ...withheldIds,
           ...candidateIds,
           ..._candidateNativeIds(admission.candidateBranch),
           ...heldIds,
@@ -1011,6 +1249,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     }
 
     if (oldRoot != null) collectOld(oldRoot.id);
+    for (final root in admission.exitRoots) {
+      collectOld(root);
+    }
     // A native retirement lease can keep the frozen old branch materialized
     // while the new logical Navigator is already mounted. It remains the
     // published baseline, never part of the candidate lifetime.
@@ -1051,12 +1292,14 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         ),
         oldRootId: admission.oldRootId,
         scopeKind: 0,
+        additionalExitRootIds: admission.exitRoots,
       );
       return (
         open: open,
         published: published,
         candidateIds: candidateIds,
         excludedIds: {
+          ...withheldIds,
           ...candidateIds,
           ...oldIds,
           ...admission.coupledTargets.keys,
@@ -1070,6 +1313,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       published: published,
       candidateIds: candidateIds,
       excludedIds: {
+        ...withheldIds,
         ...candidateIds,
         ...oldIds,
         ...admission.coupledTargets.keys,
@@ -1109,6 +1353,12 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       ancestor = before.parentId;
     }
     final leasedIds = _leasedNativeIds();
+    final exitRoots = _captureRetainedExits(
+      admission,
+      previous,
+      desired,
+      leasedIds,
+    );
     final entryRoots = _captureLazyEntries(
       admission,
       previous,
@@ -1117,7 +1367,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     );
 
     void visit(NativeNodeId id) {
-      if (id == admission.oldRootId) return;
+      if (id == admission.oldRootId || exitRoots.contains(id)) return;
       final before = previous[id];
       final after = desired[id];
       if (before == null ||
@@ -1126,13 +1376,15 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           before.viewType != after.viewType ||
           !_sameNativeIds(
             before.children
-                .where((child) => child != admission.oldRootId)
+                .where(
+                  (child) =>
+                      child != admission.oldRootId &&
+                      !exitRoots.contains(child),
+                )
                 .toList(),
-            id == admission.boundaryId
-                ? after.children
-                      .where((child) => !entryRoots.contains(child))
-                      .toList()
-                : after.children,
+            after.children
+                .where((child) => !entryRoots.contains(child))
+                .toList(),
           )) {
         throw StateError('Coupled removal changed retained native structure.');
       }
@@ -1155,13 +1407,19 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           'Publication boundary properties changed outside layout.',
         );
       }
+      final scrollOwner =
+          before.viewType == const NativeViewType('UIScrollView');
+      final entriesChanged = after.children.any(entryRoots.contains);
+      final exitsChanged = before.children.any(exitRoots.contains);
       final layoutPropertiesChanged =
-          boundary &&
+          (boundary || scrollOwner) &&
           _publicationLayoutProperties.any(
             (name) => before.properties[name] != after.properties[name],
           );
       if (before.dartFrame != after.dartFrame ||
           layoutPropertiesChanged ||
+          entriesChanged ||
+          exitsChanged ||
           admission.coupledBaselines.containsKey(id)) {
         if (before.eventTypes.contains('navigation') ||
             (id != admission.boundaryId &&
@@ -1173,7 +1431,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         final measured = _lastDesired?[id];
         if (measured == null ||
             measured.dartFrame != after.dartFrame ||
-            (boundary &&
+            ((boundary || scrollOwner) &&
                 _publicationLayoutProperties.any(
                   (name) => measured.properties[name] != after.properties[name],
                 )) ||
@@ -1187,14 +1445,15 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           id,
           () => before,
         );
-        if (baseline.dartFrame != before.dartFrame) {
+        if (baseline.dartFrame != before.dartFrame ||
+            !_sameNativeIds(baseline.children, before.children)) {
           throw StateError(
             'Coupled publication baseline changed before PUBLISHED.',
           );
         }
         if (admission.publishingRevision == null) {
           final properties = Map<String, NativeValue>.of(baseline.properties);
-          if (boundary) {
+          if (boundary || scrollOwner) {
             for (final name in _publicationLayoutProperties) {
               if (after.properties.containsKey(name)) {
                 properties[name] = after.properties[name]!;
@@ -1206,6 +1465,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           admission.coupledTargets[id] = baseline.copyWith(
             frame: after.dartFrame,
             properties: properties,
+            children: entriesChanged || exitsChanged
+                ? after.children
+                : baseline.children,
           );
         }
       }
@@ -1218,9 +1480,91 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     visit(admission.boundaryId);
   }
 
-  /// Admits lazy-viewport entries revealed by this removal (ADR-0026
-  /// 2026-10-18 amendment). Returns the admitted entry roots; anything outside
-  /// rules 1–4 fails explicitly as changed retained structure.
+  /// Records only complete ordinary subtrees leaving a retained nested scroll.
+  /// Surviving sequence/parent checks remain in the coupled-geometry proof.
+  Set<NativeNodeId> _captureRetainedExits(
+    _PublicationAdmission admission,
+    NativeTreeSnapshot previous,
+    NativeTreeSnapshot desired,
+    Set<NativeNodeId> leasedIds,
+  ) {
+    final roots = <NativeNodeId>[];
+    final nodes = <NativeNodeId, NativeNode>{};
+    final otherOwned = <NativeNodeId>{
+      ...leasedIds,
+      for (final other in {
+        ..._pendingPublications.values,
+        ..._openPublications.values,
+      })
+        if (!identical(other, admission)) ...{
+          other.boundaryId,
+          other.oldRootId,
+          other.candidateRootId,
+          ..._candidateNativeIds(other.candidateBranch),
+          ...other.entryNodes.keys,
+          ...other.exitNodes.keys,
+        },
+    };
+
+    void collectExit(NativeNodeId id) {
+      final node = previous[id];
+      if (node == null ||
+          desired.contains(id) ||
+          nodes.containsKey(id) ||
+          otherOwned.contains(id) ||
+          previous.presentationRootIds.contains(id) ||
+          node.eventTypes.contains('navigation') ||
+          node.eventTypes.contains('publication') ||
+          node.viewType == const NativeViewType('UIScrollView') ||
+          node.viewType.value.startsWith('AppBar')) {
+        throw StateError(
+          'Publication exit is not an unowned ordinary subtree.',
+        );
+      }
+      nodes[id] = node;
+      node.children.forEach(collectExit);
+    }
+
+    void visit(NativeNodeId id) {
+      if (id == admission.oldRootId) return;
+      final before = previous[id];
+      final after = desired[id];
+      if (before == null || after == null) return;
+      if (otherOwned.contains(id)) {
+        throw StateError('Publication exit overlaps another native owner.');
+      }
+      for (final child in before.children) {
+        if (child == admission.oldRootId) continue;
+        if (!desired.contains(child)) {
+          if (id == admission.boundaryId ||
+              before.viewType != const NativeViewType('UIScrollView')) {
+            throw StateError(
+              'Coupled removal changed retained native structure.',
+            );
+          }
+          roots.add(child);
+          collectExit(child);
+        } else {
+          visit(child);
+        }
+      }
+    }
+
+    visit(admission.boundaryId);
+    roots.sort((a, b) => a.value.compareTo(b.value));
+    if (admission.open != null &&
+        !_sameNativeIds(admission.open!.additionalExitRootIds, roots)) {
+      throw StateError('Publication exit manifest changed after OPEN.');
+    }
+    if (admission.publishingRevision == null) {
+      admission.exitRoots = List.unmodifiable(roots);
+      admission.exitNodes = Map.unmodifiable(nodes);
+    }
+    return roots.toSet();
+  }
+
+  /// Admits the existing boundary suffix and nested retained-scroll entries
+  /// under ADR-0026. Retained edges must remain in their published order.
   Set<NativeNodeId> _captureLazyEntries(
     _PublicationAdmission admission,
     NativeTreeSnapshot previous,
@@ -1228,20 +1572,46 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     Set<NativeNodeId> leasedIds,
   ) {
     final boundaryId = admission.boundaryId;
-    final children = desired[boundaryId]!.children;
-    final firstEntry = children.indexWhere((id) => !previous.contains(id));
-    final roots = firstEntry < 0
-        ? const <NativeNodeId>[]
-        : children.sublist(firstEntry);
+    final roots = <NativeNodeId>[];
 
-    if (roots.isNotEmpty) {
-      // Rule 2: one contiguous run after every retained child, under a lazy
-      // scroll host's existing content container.
-      if (roots.any(previous.contains) ||
-          _controls[boundaryId]?.widget is! LazyScrollView) {
-        throw StateError('Coupled removal changed retained native structure.');
+    void visitRetained(NativeNodeId id) {
+      if (id == admission.oldRootId) return;
+      final before = previous[id];
+      final after = desired[id];
+      if (before == null || after == null) return;
+      final fresh = after.children.where((child) => !previous.contains(child));
+      if (fresh.isNotEmpty) {
+        if (id == boundaryId) {
+          // The October 18 direct-boundary exception remains suffix-only.
+          final first = after.children.indexOf(fresh.first);
+          if (_controls[id]?.widget is! LazyScrollView ||
+              after.children.skip(first).any(previous.contains)) {
+            throw StateError(
+              'Coupled removal changed retained native structure.',
+            );
+          }
+        } else if (before.viewType != const NativeViewType('UIScrollView')) {
+          throw StateError(
+            'Coupled removal changed retained native structure.',
+          );
+        }
+        if (before.eventTypes.contains('navigation') ||
+            leasedIds.contains(id) ||
+            (id != boundaryId && previous.presentationRootIds.contains(id))) {
+          throw StateError(
+            'Coupled removal crosses a native presentation owner.',
+          );
+        }
+        roots.addAll(fresh);
       }
+      if (before.eventTypes.contains('navigation')) return;
+      for (final child in before.children) {
+        visitRetained(child);
+      }
+    }
 
+    visitRetained(boundaryId);
+    if (roots.isNotEmpty) {
       final otherOwned = <NativeNodeId>{
         ...leasedIds,
         for (final other in {
@@ -1254,6 +1624,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
             other.candidateRootId,
             ..._candidateNativeIds(other.candidateBranch),
             ...other.entryNodes.keys,
+            ...other.exitNodes.keys,
           },
       };
 
@@ -1281,7 +1652,29 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         node.children.forEach(collect);
       }
 
-      roots.forEach(collect);
+      for (final root in roots) {
+        final parent = desired[root]?.parentId;
+        if (parent == null || !previous.contains(parent)) {
+          throw StateError(
+            'Publication entry lost its retained scroll parent.',
+          );
+        }
+        var ancestor = parent;
+        while (true) {
+          if (otherOwned.contains(ancestor)) {
+            throw StateError('Publication entry overlaps another publication.');
+          }
+          if (ancestor == boundaryId) break;
+          final next = previous[ancestor]?.parentId;
+          if (next == null) {
+            throw StateError(
+              'Publication entry escaped its physical boundary.',
+            );
+          }
+          ancestor = next;
+        }
+        collect(root);
+      }
       if (admission.publishingRevision == null) {
         admission.entryRoots = List.unmodifiable(roots);
         admission.entryNodes = Map.unmodifiable(nodes);
@@ -1324,6 +1717,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     return node.copyWith(
       frame: before.dartFrame == after.dartFrame ? null : after.dartFrame,
       properties: properties,
+      children: _sameNativeIds(before.children, after.children)
+          ? null
+          : after.children,
     );
   }
 
@@ -1457,12 +1853,20 @@ class NativeControlRootElement extends SingleChildLayoutElement {
                 current.contains(entry.key) ||
                 admission.entryNodes[entry.key] != entry.value,
           ) ||
-          entries.roots.any(
-            (id) => entries.nodes[id]?.parentId != boundaryId,
-          )) {
+          entries.roots.any((id) {
+            final parent = entries.nodes[id]?.parentId;
+            if (parent == boundaryId) return false;
+            return parent == null ||
+                current[parent]?.viewType !=
+                    const NativeViewType('UIScrollView') ||
+                !_isInsidePublishedRoot(current, parent, boundaryId) ||
+                !coupledNodes.containsKey(parent);
+          })) {
         throw StateError('Publication entries left their admitted boundary.');
       }
-      children.addAll(entries.roots);
+      children.addAll(
+        entries.roots.where((id) => entries.nodes[id]?.parentId == boundaryId),
+      );
     }
 
     final oldIds = <NativeNodeId>{};
@@ -1474,6 +1878,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     }
 
     if (oldRoot != null) collectOld(oldRoot.id);
+    for (final root in admission.exitRoots) {
+      collectOld(root);
+    }
 
     final retained = <NativeNode>[];
     for (final entry in coupledNodes.entries) {
@@ -1483,6 +1890,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
           node == null ||
           admission.coupledTargets[entry.key] != entry.value ||
           node.dartFrame != baseline.dartFrame ||
+          !_sameNativeIds(node.children, baseline.children) ||
           node.parentId != baseline.parentId ||
           node.viewType != baseline.viewType ||
           oldIds.contains(entry.key) ||
@@ -2260,6 +2668,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     PublicationAbortMutation(:final identity) => identity.boundaryNodeId,
     ScrollToMutation(:final id) => id,
     CorrectScrollOffsetMutation(:final id) => id,
+    SearchActiveMutation(:final id) => id,
     EnsureVisibleMutation(:final id) => id,
     SetPropertyMutation(:final id) => id,
     _ => null,
@@ -2310,8 +2719,20 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     markNativeStructureChanged();
   }
 
+  /// Adds a non-route native presentation to the existing layout owner.
+  void attachPresentationLayout(NativeHostElement element) {
+    if (!element.isPresentationRoot) {
+      throw StateError('Detached layout requires a presentation root.');
+    }
+    (layoutNode as _NativeRootLayout).addPresentation(
+      element.nativeId,
+      element.layoutNode,
+    );
+  }
+
   /// Unregisters a native control/host element from this root.
   void unregisterControl(NativeNodeId id) {
+    (layoutNode as _NativeRootLayout).removePresentation(id);
     _controls.remove(id);
     _attachedPresentationRoots.remove(id);
     _mountWaiters.remove(id);

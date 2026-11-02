@@ -1,0 +1,35 @@
+[
+  {
+    "policy": "manual",
+    "inputShownBefore": true,
+    "inputShownAfter": true,
+    "dragStart": [
+      540,
+      855
+    ],
+    "query": "report",
+    "ordinaryInputShownAfter": true
+  },
+  {
+    "policy": "onDrag",
+    "inputShownBefore": true,
+    "inputShownAfter": false,
+    "dragStart": [
+      540,
+      855
+    ],
+    "query": "report",
+    "ordinaryInputShownAfter": false
+  },
+  {
+    "policy": "interactive",
+    "inputShownBefore": true,
+    "inputShownAfter": false,
+    "dragStart": [
+      540,
+      855
+    ],
+    "query": "report",
+    "ordinaryInputShownAfter": false
+  }
+]

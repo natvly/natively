@@ -196,8 +196,11 @@ physical offset. Phase 13 joins those contracts:
   viewport are dropped rather than replayed after interaction settles;
 - reveal uses a native 250 ms ease-out animation;
 - `ScrollViewKeyboardDismissBehavior.manual` is the default.
-  `onDrag` maps to interactive dismissal on iOS and hides the Android IME only
-  after touch slop establishes a genuine drag;
+  `onDrag` maps to native immediate drag dismissal (`.onDrag`) on iOS and hides the Android IME only
+  after touch slop establishes a genuine drag. The experimental Natively extension
+  `interactive` uses UIKit's reversible `.interactive` mode; Android uses the
+  approved immediate-on-drag fallback. Only this third value requires independent
+  `scrollKeyboardDismissal: 1` host support; omission/null remains manual;
 - if no surrounding scrollable can move the field, Natively does not fabricate
   layout movement outside the application's declared widget tree.
 

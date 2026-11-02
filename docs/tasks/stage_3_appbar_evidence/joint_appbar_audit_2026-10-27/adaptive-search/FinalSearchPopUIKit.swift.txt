@@ -1,0 +1,46 @@
+// Disposable UIKit reproduction; run in a scene-backed app.
+// Install this navigation controller as the scene window root, make visible,
+// then push SearchPopReferencePage without animation.
+// Tap "Open and pop reference". Inspect actual transition acquisition log.
+import UIKit
+
+func makeSearchPopReference() -> UINavigationController {
+    let root = UIViewController()
+    root.title = "Reference home"
+    root.view.backgroundColor = .systemBackground
+    let navigation = UINavigationController(rootViewController: root)
+    navigation.pushViewController(SearchPopReferencePage(), animated: false)
+    return navigation
+}
+
+private final class SearchPopReferencePage: UIViewController, UISearchControllerDelegate {
+    let search = UISearchController(searchResultsController: UIViewController())
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "Reference search page"
+        view.backgroundColor = .systemBackground
+        definesPresentationContext = true
+        search.delegate = self
+        search.showsSearchResultsController = true
+        search.obscuresBackgroundDuringPresentation = false
+        navigationItem.searchController = search
+        let button = UIButton(type: .system)
+        button.setTitle("Open and pop reference", for: .normal)
+        button.frame = CGRect(x: 40, y: 320, width: 330, height: 60)
+        button.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            search.isActive = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [weak self] in
+                guard let self, let nav = navigationController else { return }
+                let transition = nav.transitionCoordinator
+                let acquired = transition?.viewController(forKey: .to) === search
+                let popped = nav.popViewController(animated: true)
+                NSLog("SEARCH_POP_REFERENCE acquired=%@ returnedPage=%@ searchActive=%@", String(acquired), String(popped === self), String(search.isActive))
+            }
+        }, for: .touchUpInside)
+        view.addSubview(button)
+    }
+    func didPresentSearchController(_ searchController: UISearchController) {
+        NSLog("SEARCH_POP_REFERENCE didPresent top=%@", String(describing: navigationController?.topViewController))
+    }
+}

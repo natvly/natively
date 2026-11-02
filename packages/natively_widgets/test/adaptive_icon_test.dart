@@ -405,20 +405,35 @@ void main() {
           );
           addTearDown(fixture.dispose);
         } else {
-          expect(
-            () => _Fixture(child, _context(1, mapping: 7, version: version)),
-            throwsA(
-              isA<UnsupportedError>().having(
-                (e) => e.message,
-                'diagnostic',
-                allOf(
-                  contains('IOSButtonStyle.appearance'),
-                  contains('iOS 26'),
-                  contains('iOS $version'),
-                ),
-              ),
-            ),
+          // Before iOS 26 the request uses the constructor-default fallback:
+          // the same control as explicitly requesting plain or filled.
+          final fallback =
+              appearance == IOSIconButtonAppearance.prominentGlass ||
+                  appearance == IOSIconButtonAppearance.prominentClearGlass
+              ? IOSIconButtonAppearance.filled
+              : IOSIconButtonAppearance.plain;
+          final fixture = _Fixture(
+            child,
+            _context(1, mapping: 7, version: version),
           );
+          addTearDown(fixture.dispose);
+          final reference = _Fixture(
+            _PlatformStyleButton(ios: IOSIconButtonStyle(appearance: fallback)),
+            _context(1, mapping: 7, version: version),
+          );
+          addTearDown(reference.dispose);
+          List<Map<String, NativeValue>> controls(_Fixture f) => f
+              .engine
+              .committedSnapshot
+              .nodes
+              .values
+              .map((node) => node.properties)
+              .where(
+                (properties) => properties.containsKey('buttonIOSAppearance'),
+              )
+              .toList();
+          expect(controls(fixture), isNotEmpty);
+          expect(controls(fixture), controls(reference));
         }
         final android = _Fixture(
           child,
@@ -1592,7 +1607,7 @@ void main() {
       // The bar and the sibling keep the ambient direction.
       expect(_int(items.first, 'textDirection'), 1);
       expect(_int(items.last, 'textDirection'), 1);
-      expect(_int(bar, 'appBarTitle.textDirection'), 1);
+      expect(_int(bar, 'appBarDirection'), 1);
     });
   });
 }

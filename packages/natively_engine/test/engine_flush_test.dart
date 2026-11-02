@@ -459,8 +459,8 @@ void main() {
         ),
       },
     );
-    const open = PublicationOpenMutation(
-      identity: NativePublicationIdentity(
+    final open = PublicationOpenMutation(
+      identity: const NativePublicationIdentity(
         sessionEpoch: 7,
         boundaryNodeId: boundaryId,
         publicationId: 1,
@@ -480,7 +480,7 @@ void main() {
         materialiseIncrementalCallback: (_, previous) =>
             NativeMaterializationResult(
               snapshot: desired,
-              preCommitMutations: isOpening ? const [open] : const [],
+              preCommitMutations: isOpening ? [open] : const [],
               promoteSnapshotOnCommit: !isOpening,
             ),
       ),

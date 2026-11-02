@@ -1,0 +1,25 @@
+# Excerpt: retained test outcomes/assertions; build chatter omitted.
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchThemeAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.SearchThemeAcceptanceTest:
+INSTRUMENTATION_STATUS: test=mountedThemeTransferRetainsResultsAndEditing
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchThemeAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=mountedThemeTransferRetainsResultsAndEditing
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 6.45
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+

@@ -1,0 +1,8 @@
+Test Case '-[ControlTests.ControlTests testNativeOptions]' started.
+REVIEW mode=titlefield-entry keyboard=(0.0, 655.0, 440.0, 243.0) screen=(440.0, 956.0) field=(20.0, 556.0, 347.0, 45.0)
+/tmp/natively-search-entry-review-20261031/ios/ControlTests.swift:57: error: -[ControlTests.ControlTests testNativeOptions] : Failed to tap Button (First Match): No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate 'label CONTAINS[c] "house" OR label == "Home"'`, given input App element pid: 97819
+Test Case '-[ControlTests.ControlTests testNativeOptions]' failed (13.242 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 13.242 (13.243) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 13.242 (13.244) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 13.242 (13.245) seconds
+** TEST FAILED **

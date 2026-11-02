@@ -1,0 +1,80 @@
+00:00 +0: loading test/bootstrap_test.dart
+00:00 +0: query builder ADR async example publishes loading and current results on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+QUERY_RESULTS mount=1
+QUERY_RESULTS request lifetime=1 query=Report
+QUERY_RESULTS loaded lifetime=1 query=Report rows=[Report document 1, Report document 2]
+QUERY_RESULTS request lifetime=1 query=Team
+QUERY_RESULTS loaded lifetime=1 query=Team rows=[Team document 1]
+QUERY_RESULTS request lifetime=1 query=hidden
+QUERY_RESULTS loaded lifetime=1 query=hidden rows=[]
+QUERY_RESULTS request lifetime=1 query=old success
+QUERY_RESULTS request lifetime=1 query=old failure
+QUERY_RESULTS request lifetime=1 query=current
+QUERY_RESULTS loaded lifetime=1 query=current rows=[Current document]
+QUERY_RESULTS ignored success lifetime=1 query=old success
+QUERY_RESULTS ignored error lifetime=1 query=old failure
+QUERY_RESULTS request lifetime=1 query=hidden completion
+QUERY_RESULTS loaded lifetime=1 query=hidden completion rows=[Hidden document]
+QUERY_RESULTS request lifetime=1 query=latest hidden
+QUERY_RESULTS error lifetime=1 query=latest hidden
+QUERY_RESULTS dispose=1 total=1
+QUERY_RESULTS mount=2
+QUERY_RESULTS request lifetime=2 query=Replacement
+QUERY_RESULTS dispose=2 total=2
+QUERY_RESULTS ignored success lifetime=2 query=Replacement
+QUERY_RESULTS mount=3
+QUERY_RESULTS request lifetime=3 query=Replacement
+QUERY_RESULTS dispose=3 total=3
+00:00 +1: query builder ADR async example publishes loading and current results on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+QUERY_RESULTS mount=1
+QUERY_RESULTS request lifetime=1 query=Report
+QUERY_RESULTS loaded lifetime=1 query=Report rows=[Report document 1, Report document 2]
+QUERY_RESULTS request lifetime=1 query=Team
+QUERY_RESULTS loaded lifetime=1 query=Team rows=[Team document 1]
+QUERY_RESULTS request lifetime=1 query=hidden
+QUERY_RESULTS loaded lifetime=1 query=hidden rows=[]
+QUERY_RESULTS request lifetime=1 query=old success
+QUERY_RESULTS request lifetime=1 query=old failure
+QUERY_RESULTS request lifetime=1 query=current
+QUERY_RESULTS loaded lifetime=1 query=current rows=[Current document]
+QUERY_RESULTS ignored success lifetime=1 query=old success
+QUERY_RESULTS ignored error lifetime=1 query=old failure
+QUERY_RESULTS request lifetime=1 query=hidden completion
+QUERY_RESULTS loaded lifetime=1 query=hidden completion rows=[Hidden document]
+QUERY_RESULTS request lifetime=1 query=latest hidden
+QUERY_RESULTS error lifetime=1 query=latest hidden
+QUERY_RESULTS dispose=1 total=1
+QUERY_RESULTS mount=2
+QUERY_RESULTS request lifetime=2 query=Replacement
+QUERY_RESULTS dispose=2 total=2
+QUERY_RESULTS ignored success lifetime=2 query=Replacement
+QUERY_RESULTS mount=3
+QUERY_RESULTS request lifetime=3 query=Replacement
+QUERY_RESULTS dispose=3 total=3
+00:00 +2: bootstrap results completed-close boundary survives coalesced reopening on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +3: bootstrap results completed-close boundary survives coalesced reopening on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +4: bootstrap retained results cleanup rejects until native retirement release on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +5: bootstrap retained results cleanup rejects until native retirement release on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +6: bootstrap results completed-close boundary survives reopening after cleanup OPEN on platform 1 repeated=false
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +7: bootstrap results completed-close boundary survives reopening after cleanup OPEN on platform 1 repeated=true
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +8: bootstrap results completed-close boundary survives reopening after cleanup STAGE on platform 1 repeated=false
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +9: bootstrap results completed-close boundary survives reopening after cleanup STAGE on platform 1 repeated=true
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +10: bootstrap results completed-close boundary survives reopening after cleanup OPEN on platform 2 repeated=false
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +11: bootstrap results completed-close boundary survives reopening after cleanup OPEN on platform 2 repeated=true
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +12: bootstrap results completed-close boundary survives reopening after cleanup STAGE on platform 2 repeated=false
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +13: bootstrap results completed-close boundary survives reopening after cleanup STAGE on platform 2 repeated=true
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +14: All tests passed!

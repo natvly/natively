@@ -3780,6 +3780,12 @@ assessment; an iOS-26-only subtitle exception is not presumed. No iOS 16–25 ru
 is installed, so legacy fallback validation remains open rather than impossible.
 Android Toolbar/CTL public subtitles already provide native mappings.
 
+ADR-0042 subtitle/alignment/measurement amendment and separate ADR-0044 adaptive
+search are **Proposed**. Neither public API/wire extension nor a new title-view or
+search lifecycle mapping is implemented or approved. Existing accepted decisions,
+owner example/Xcode changes and native scrolling remain intact. Full AppBar and
+Phase 15 acceptance remain open. No physical operations, staging, commit or push.
+
 
 Same-day policy reconciliation: re-read the updated AGENTS Public API policy.
 Explicit documented/tested no-ops are valid compatibility behavior alongside native
@@ -3819,6 +3825,14 @@ and independent capability/v15 remain unapproved. Resolved wrapping assessment:
 selected native defaults remain; no exact-line-count/forced-newline API proposed
 in this slice, given restricted MDC runtime setters and UIKit managed-title limits.
 This is a concrete scope recommendation, not a platform-wide impossibility claim.
+
+Separate Proposed ADR-0044 now specifies query/controller events, native focus/IME,
+submission/dismissal/back, removal/teardown/accessibility and the Android modal
+containment decision. No new navigation lifecycle or search wire implemented.
+Existing accepted native hosting, prominence/grouping/overflow and navigation
+remain unchanged. Framework-wide compatibility policy is accepted; it does not
+approve these APIs or v15. Disposable probes restored; no production changes,
+physical operations, staging, commit or push. Phase 15 remains open.
 
 
 ### Checkpoint — approved subtitle/alignment first slice, 27 October 2026
@@ -3869,3 +3883,165 @@ Prior passing implementation/input evidence is reused; this continuation changes
 documentation only. A commit is not a claim of full transition, legacy-runtime,
 generated-project, accessibility or search acceptance. The six-area task and
 Phase 15 remain open. Nothing staged, committed or pushed.
+
+
+### Checkpoint — implementation-ready adaptive-search proposal, 27 October 2026
+
+[Proposed ADR-0044](../adr/0044-adaptive-native-appbar-search.md) now specifies required
+application results inside native search content, retained results State/root and
+local environment, exact controller/activity/editor-only styling semantics,
+platform/runtime mapping and an independently negotiated, unallocated wire and
+intrinsic-record extension. No new production architecture or ABI was implemented.
+
+[Focused native evidence](stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/README.md):
+five passing disposable probe executions across iPhone 26.4/27.0, iPad 27.0 and
+API-37 Fold; actual results/query input, native back, root/publication preservation,
+UIKit active removal/sheet close and interrupted activity signals. Actual system
+predictive back, screen-reader focus restoration, Android page/sheet teardown,
+legacy execution and full Dart results/static/collapsing integration are not
+claimed. The iPad fixture overlap is retained as a limit, not visual acceptance.
+
+The single six-area matrix remains authoritative for overall progress. Owner
+review is required for the public composition, results-local environment and
+independent capability/wire boundary. Accepted subtitle/alignment and unfixed
+26.4 native legibility limitation remain intact; no hard-edge workaround. Control
+fixtures restored byte-for-byte and protected example/project hashes unchanged.
+No physical device, staging, commit or push. Phase 15 remains open.
+
+
+### Checkpoint — proposed Android search theme identity exception, 28 October 2026
+
+ADR-0044's original scoped search decisions are accepted and implementation is in
+progress. The owner authorized **preparation only** of the
+[construction-theme amendment](../adr/0044-adaptive-native-appbar-search.md#accepted-amendment--android-construction-theme-refresh-28-october-2026).
+It proposes search-native component replacement while retaining Dart controller,
+results State/root and registry IDs. Native-editor identity, IME-session restart
+and settling theme-interrupted motion are explicit review points. No replacement
+exception, new ABI or scheduling mechanism is implemented by this amendment.
+
+[Comparison and current blockers](stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/android-theme-amendment.md):
+one independent MDC 1.14.0/Robolectric SDK34 characterization confirms retained
+light surfaces differ from fresh dark controls despite public update attempts.
+Separately, actual asynchronous Dart results replacement on API37 fails the
+existing coupled-removal publication guard. That integration issue is unresolved;
+do not infer acceptance from the 224 affected Dart checks or two focused native
+iOS tests per runtime (26.4/27.0). These validation results are reused, not rerun
+for the documentation amendment. The six-area matrix is updated, Phase 15 and
+visual acceptance stay open, and protected example/project hashes are unchanged.
+No physical device, staging, commit or push.
+
+
+### Checkpoint — Android search theme correction and draft-only results admission, 28 October 2026
+
+Supersedes the previous preparation-only theme checkpoint: the owner approved the
+ADR-0044 construction-theme exception, including composition restart and settling
+interrupted native motion. The existing native owner now rebuilds only its
+SearchBar/SearchView/editor on effective construction-resource changes. Actual
+text/selection and the same results-root/toolbar survive; ordinary updates retain
+native identity. Old application listeners are retired while MDC may finish the
+detached pair's animation. Nulling that pair's SearchBar association caused a
+native closing-animation crash; retaining the internal pair fixes that tested case.
+No new scheduler, observer, queue or ABI is introduced by the theme correction.
+
+[Fresh evidence and exact limitations](stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/android-theme-amendment.md):
+5 Android unit tests and 1 mounted API37 emulator test pass. The mounted test covers
+dark/light for closed, editing, keyboard-dismissed, opening and closing, with
+actual editor InputConnection text/selection/composition checks. It is native-owner
+integration, not complete Dart results publication or real IME/TalkBack/predictive
+back acceptance. Inspected editor crops are retained; native-only results styling
+and closed-page arrangement have explicit fixture limits. No complete visual
+acceptance claim.
+
+Real application bootstrap reproduces the same publication rejection for Android
+and iOS search contexts **and ordinary non-search content**: loading removal changes
+children inside a retained scroll descendant. The full bootstrap test file has
+**83 passes and 3 new failing reproductions**; targeted analysis has no issues.
+The existing direct-boundary lazy suffix exception does not admit this structure.
+At the owner's instruction, [ADR-0026 contains a Proposed nested-entry amendment](../adr/0026-coherent-native-replacement-publication.md#proposed-amendment--nested-ordinary-entries-during-coupled-removal-2026-10-28),
+including scope, atomic hold/publication, unchanged-framing proposal and required
+host validation. **Draft only: guard and native validators remain unchanged pending
+approval.** Async results are not fixed or accepted.
+
+Historical 224 affected Dart checks and iOS native search 2 per runtime are reused,
+not rerun or generalized to these failing cases. All six AppBar areas remain in
+the progress matrix. Protected example/project hashes match baseline. No physical
+device, staging, commit or push. Complete search acceptance and Phase 15 stay open.
+
+### Approved nested-entry publication implementation — 2026-10-28
+
+ADR-0026's restricted fresh nested ordinary-entry admission is implemented using the existing Dart scoped projection and both native validators. The three full-bootstrap reproductions pass; exact-PUBLISHED baseline promotion and prior projection preservation remain enforced. Fresh validation: bootstrap 88/88, focused widget admission 25/25, Android host 111/111, iOS nested regression 1/1 on each of 26.4 and 27.0. Pre-extension Android/iOS validators reject the newly admitted batch before effects, satisfying the conditional unchanged-ABI-7 decision for those tested implementations.
+
+Real initial results, result input and close/reopen reached on all three runtimes. A later 6→1 results update removes retained rows together with loading and is still rejected, as restriction 1 requires. Two bootstrap negatives protect this boundary; no broader admission was implemented. All three complete async application checks therefore **fail**, and empty/subsequent-removal/teardown acceptance remains incomplete. Theme correction's native-owner checks do not establish real IME/predictive-back/accessibility or matched transition acceptance. [Excerpts, sources, visuals and exact remaining decision](stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/nested-publication-followup.md). Phase 15 remains open.
+
+**Retained-exit follow-up — 2026-10-28:** owner authorized a draft only; the [bounded ADR-0026 proposal](../adr/0026-coherent-native-replacement-publication.md#proposed-amendment--ordinary-retained-exits-under-retained-scroll-descendants-2026-10-28) is Proposed, with the production guard and two negative regressions unchanged. Complete asynchronous-results acceptance remains blocked; no exit, framing or lifecycle extension has been implemented.
+
+
+### Executed retained-exit / originating-page comparison checkpoint — 2026-10-28
+
+Supersedes the draft-only retained-exit checkpoint above. The owner approved the
+restricted ordinary exits and separately ABI8 OPEN additional-exit manifest.
+Existing scoped projection/differ and native hold/validators now publish loading
+removal, eligible obsolete rows, fresh entries and coupled geometry atomically,
+retiring removed controls before handoff and preserving survivors. Exact PUBLISHED
+promotion, active-interaction rejection and all unrelated guards remain.
+
+Fresh wire15, selected full-bootstrap6, final Android manifest1, iOS nested/exit2
+per runtime pass; preceding ABI7 decoders reject ABI8 before effects. Real async
+results acceptance passes on API37, iOS26.4 and27.0, including subsequent fewer,
+empty/restored and actual callbacks. [Detailed evidence and limits](stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/retained-exit-publication-followup.md).
+Historical full-suite/theme results are identified as reused, not rerun.
+
+[Originating AppBar/ListView comparison](stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/originating-page-search-geometry.md):
+four clean UIKit/Natively tests on26.4/27.0 plus recorded transition inspection.
+The common top-bar/inset/offset changes restore after dismissal; no extra geometry
+fix retained. Existing keyboard-resize differences and unverified configurations
+are explicit. No compensating offset, frozen transition or scrolling change.
+
+Complete search, native-motion, actual IME/accessibility/predictive-back and
+older-runtime gates remain open. All six AppBar areas remain in the audit matrix.
+Example hash unchanged; Xcode changed externally during this task and its latest
+contents were preserved without restoring an old hash. Disposable probes restored
+and compact sources retained. No physical-device operations, staging, commit or
+push; Phase15 remains open.
+
+
+### Adaptive search remaining-acceptance checkpoint — 2026-10-28
+
+ABI-8 OPEN snapshots caller-owned exit roots; 45 affected wire/engine tests pass
+without a publication expansion. Fresh real Android IME/candidate and back
+cancellation checks pass in the native-owner fixture. Actual software-keyboard
+comparisons ran on iOS 26.4/27.0; the underlying Scaffold resize follows its
+existing keyboard policy and differs from UIKit's table-inset model. No geometry
+workaround was added. Actual iPad asynchronous application results pass.
+TalkBack swipe traversal failed; VoiceOver/focus restoration, older-runtime
+execution and complete matched-motion acceptance remain open. Normal unsigned
+profile Counter compile and generated permanent Swift inclusion pass.
+See [full status matrix, sources, visuals and exact limitations](stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/remaining-acceptance-followup.md).
+Search and Phase 15 are not complete. No physical-device operations, staging,
+commits or pushes. The externally edited owner example was not restored.
+
+
+### Explicit search-placement implementation checkpoint — 2026-10-30
+
+The owner-approved automatic/appBar option, independent capability 1 and scoped
+NATM/NATR v17 AppBar fitting extension are implemented using existing search,
+assembly, measurement/cache and transport owners. Automatic remains the default.
+Android uses MDC 1.14.0's Expressive AppBarWithSearch overlay and direct Toolbar
+entry; UIKit adapts its integrated preference. Narrow compact headings have no
+persistent visibility guarantee; only Android integrated medium/large subtitle-only
+bars are excluded. ABI 8, publication, navigation and results lifetime rules are
+unchanged.
+
+Fresh retained-theme evidence exposed and fixed the enclosing Android surface's
+stale background. The static acceptance fixture's inset error was corrected using
+Scaffold's existing static slot, with no production geometry change. Focused unit,
+codec, measurement and native checks pass. Full-Dart input passes on Android API37,
+iOS26.4/27.0 and iPad27.0; mounted light/dark updates, active placement/style
+clearing, default disposal/retention, RTL/text scaling, static fitting and crowded
+overflow have bounded fresh evidence. Exact tests, sources, visuals and limits are
+in the [implementation matrix](stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/appbar-placement-2026-10-30/implementation/README.md).
+
+Earlier native/lifecycle/accessibility evidence is reused where unchanged. Older
+runtime execution is owner-deferred; Live Dev excluded; the accepted iOS26.4
+native transition-legibility limitation remains unfixed. No physical-device
+operations, staging, commits or pushes. Broader search and Phase15 remain open.

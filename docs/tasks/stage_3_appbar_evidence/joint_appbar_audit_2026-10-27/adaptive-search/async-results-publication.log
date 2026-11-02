@@ -1,0 +1,79 @@
+# Excerpt: all three application-bootstrap failures plus the disposable boundary diagnostic; no production guard change.
+00:00 +0 -1: bootstrap publishes asynchronous search loading removal and result insertion on platform 1 [E]
+  Bad state: Coupled removal changed retained native structure.
+  package:natively_widgets/src/native_control.dart 1171:9   NativeControlRootElement._captureCoupledRemovalGeometry.visit
+  package:natively_widgets/src/native_control.dart 1248:9   NativeControlRootElement._captureCoupledRemovalGeometry.visit
+  package:natively_widgets/src/native_control.dart 1252:5   NativeControlRootElement._captureCoupledRemovalGeometry
+  package:natively_widgets/src/native_control.dart 984:7    NativeControlRootElement._resolvePublicationBoundary
+  package:natively_widgets/src/native_control.dart 885:24   NativeControlRootElement.resolvePublicationBoundaries
+  package:natively/src/bootstrap.dart 730:34                _runApp.<fn>
+  package:natively_engine/src/materializer.dart 138:25      DelegateNativeTreeMaterializer.materialiseIncremental
+  package:natively_engine/src/engine.dart 417:40            NativelyEngine._flush
+  package:natively_engine/src/engine.dart 304:7             NativelyEngine.flush
+  package:natively_runtime/src/runtime_adapter.dart 119:12  RuntimeSession._flushEngine
+  package:natively_runtime/src/runtime_adapter.dart 63:9    RuntimeSession.requestFlush.<fn>
+  test/bootstrap_test.dart 209:9                            _FakeAdapter.drain
+  test/bootstrap_test.dart 1219:17                          main.<fn>
+  
+00:00 +0 -1: bootstrap publishes asynchronous search loading removal and result insertion on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +0 -2: bootstrap publishes asynchronous search loading removal and result insertion on platform 2 [E]
+  Bad state: Coupled removal changed retained native structure.
+  package:natively_widgets/src/native_control.dart 1171:9   NativeControlRootElement._captureCoupledRemovalGeometry.visit
+  package:natively_widgets/src/native_control.dart 1248:9   NativeControlRootElement._captureCoupledRemovalGeometry.visit
+  package:natively_widgets/src/native_control.dart 1252:5   NativeControlRootElement._captureCoupledRemovalGeometry
+  package:natively_widgets/src/native_control.dart 984:7    NativeControlRootElement._resolvePublicationBoundary
+  package:natively_widgets/src/native_control.dart 885:24   NativeControlRootElement.resolvePublicationBoundaries
+  package:natively/src/bootstrap.dart 730:34                _runApp.<fn>
+  package:natively_engine/src/materializer.dart 138:25      DelegateNativeTreeMaterializer.materialiseIncremental
+  package:natively_engine/src/engine.dart 417:40            NativelyEngine._flush
+  package:natively_engine/src/engine.dart 304:7             NativelyEngine.flush
+  package:natively_runtime/src/runtime_adapter.dart 119:12  RuntimeSession._flushEngine
+  package:natively_runtime/src/runtime_adapter.dart 63:9    RuntimeSession.requestFlush.<fn>
+  test/bootstrap_test.dart 209:9                            _FakeAdapter.drain
+  test/bootstrap_test.dart 1219:17                          main.<fn>
+  
+00:00 +0 -2: bootstrap publishes ordinary asynchronous loading removal and result insertion
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +0 -3: bootstrap publishes ordinary asynchronous loading removal and result insertion [E]
+  Bad state: Coupled removal changed retained native structure.
+  package:natively_widgets/src/native_control.dart 1171:9   NativeControlRootElement._captureCoupledRemovalGeometry.visit
+  package:natively_widgets/src/native_control.dart 1248:9   NativeControlRootElement._captureCoupledRemovalGeometry.visit
+  package:natively_widgets/src/native_control.dart 1252:5   NativeControlRootElement._captureCoupledRemovalGeometry
+  package:natively_widgets/src/native_control.dart 984:7    NativeControlRootElement._resolvePublicationBoundary
+  package:natively_widgets/src/native_control.dart 885:24   NativeControlRootElement.resolvePublicationBoundaries
+  package:natively/src/bootstrap.dart 730:34                _runApp.<fn>
+  package:natively_engine/src/materializer.dart 138:25      DelegateNativeTreeMaterializer.materialiseIncremental
+  package:natively_engine/src/engine.dart 417:40            NativelyEngine._flush
+  package:natively_engine/src/engine.dart 304:7             NativelyEngine.flush
+  package:natively_runtime/src/runtime_adapter.dart 119:12  RuntimeSession._flushEngine
+  package:natively_runtime/src/runtime_adapter.dart 63:9    RuntimeSession.requestFlush.<fn>
+  test/bootstrap_test.dart 209:9                            _FakeAdapter.drain
+  test/bootstrap_test.dart 1253:15                          main.<fn>
+  
+00:00 +0 -3: Some tests failed.
+
+Failing tests:
+  test/bootstrap_test.dart: bootstrap publishes asynchronous search loading removal and result insertion on platform 1
+  test/bootstrap_test.dart: bootstrap publishes asynchronous search loading removal and result insertion on platform 2
+  test/bootstrap_test.dart: bootstrap publishes ordinary asynchronous loading removal and result insertion
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.
+
+# Earlier disposable error-message instrumentation, restored afterward:
+  Bad state: Coupled removal changed retained native structure: boundary=NativeNodeId(4) removed=NativeNodeId(6) node=NativeNodeId(7) before=NativeViewType("UIScrollView")/NativeNodeId(4)/[] after=NativeViewType("UIScrollView")/NativeNodeId(4)/[NativeNodeId(8), NativeNodeId(9)]
+# Full bootstrap file final summary:
+00:00 +80 -3: Natively environment bootstrap and dynamic propagation bootstrap throws StateError when native host environment is missing
+00:00 +81 -3: Natively environment bootstrap and dynamic propagation runtime environment update rejects zero viewport before mutating session state
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +82 -3: Natively environment bootstrap and dynamic propagation bootstrap throws StateError when native viewport dimensions are non-positive
+00:00 +83 -3: Some tests failed.
+
+Failing tests:
+  test/bootstrap_test.dart: bootstrap publishes asynchronous search loading removal and result insertion on platform 1
+  test/bootstrap_test.dart: bootstrap publishes asynchronous search loading removal and result insertion on platform 2
+  test/bootstrap_test.dart: bootstrap publishes ordinary asynchronous loading removal and result insertion
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

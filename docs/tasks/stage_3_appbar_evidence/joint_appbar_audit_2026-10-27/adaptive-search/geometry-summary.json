@@ -1,0 +1,350 @@
+{
+  "reference26": {
+    "samples": 710,
+    "durationSeconds": 44.26654250000138,
+    "phases": [
+      {
+        "active": false,
+        "startSeconds": 0.0,
+        "endSeconds": 2.449633,
+        "barHeight": 125.33333333333331,
+        "offsetY": -187.33333333333334,
+        "adjustedTop": 187.33333333333334,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 2.566785,
+        "endSeconds": 8.033026,
+        "barHeight": 0,
+        "offsetY": -62,
+        "adjustedTop": 62,
+        "scrollHeight": 956
+      },
+      {
+        "active": false,
+        "startSeconds": 8.116219,
+        "endSeconds": 12.216334,
+        "barHeight": 125.33333333333331,
+        "offsetY": -187.33333333333334,
+        "adjustedTop": 187.33333333333334,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 12.516175,
+        "endSeconds": 18.083063,
+        "barHeight": 0,
+        "offsetY": -62,
+        "adjustedTop": 62,
+        "scrollHeight": 956
+      },
+      {
+        "active": false,
+        "startSeconds": 18.199517,
+        "endSeconds": 24.23306,
+        "barHeight": 54,
+        "offsetY": 477.6666666666667,
+        "adjustedTop": 116,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 24.285622,
+        "endSeconds": 29.833034,
+        "barHeight": 0,
+        "offsetY": 531.6666666666666,
+        "adjustedTop": 62,
+        "scrollHeight": 955.9999999999999
+      },
+      {
+        "active": false,
+        "startSeconds": 29.91625,
+        "endSeconds": 34.266358,
+        "barHeight": 54,
+        "offsetY": 477.6666666666667,
+        "adjustedTop": 116,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 34.432892,
+        "endSeconds": 40.583047,
+        "barHeight": 0,
+        "offsetY": 531.6666666666666,
+        "adjustedTop": 62,
+        "scrollHeight": 955.9999999999999
+      },
+      {
+        "active": false,
+        "startSeconds": 40.662011,
+        "endSeconds": 44.266543,
+        "barHeight": 54,
+        "offsetY": 477.6666666666667,
+        "adjustedTop": 116,
+        "scrollHeight": 956
+      }
+    ]
+  },
+  "reference27-clean": {
+    "samples": 660,
+    "durationSeconds": 43.35063220828306,
+    "phases": [
+      {
+        "active": false,
+        "startSeconds": 0.0,
+        "endSeconds": 2.616098,
+        "barHeight": 125.33333333333331,
+        "offsetY": -187.33333333333334,
+        "adjustedTop": 187.33333333333334,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 2.766007,
+        "endSeconds": 7.866163,
+        "barHeight": 0,
+        "offsetY": -62,
+        "adjustedTop": 62,
+        "scrollHeight": 956
+      },
+      {
+        "active": false,
+        "startSeconds": 7.949429,
+        "endSeconds": 11.466045,
+        "barHeight": 125.33333333333331,
+        "offsetY": -187.33333333333334,
+        "adjustedTop": 187.33333333333334,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 11.916102,
+        "endSeconds": 17.332893,
+        "barHeight": 0,
+        "offsetY": -62,
+        "adjustedTop": 62,
+        "scrollHeight": 956
+      },
+      {
+        "active": false,
+        "startSeconds": 17.440688,
+        "endSeconds": 23.216293,
+        "barHeight": 54,
+        "offsetY": 477.6666666666667,
+        "adjustedTop": 116,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 23.316063,
+        "endSeconds": 29.582949,
+        "barHeight": 0,
+        "offsetY": 531.6666666666666,
+        "adjustedTop": 62,
+        "scrollHeight": 955.9999999999999
+      },
+      {
+        "active": false,
+        "startSeconds": 29.666311,
+        "endSeconds": 33.249558,
+        "barHeight": 54,
+        "offsetY": 477.6666666666667,
+        "adjustedTop": 116,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 33.436376,
+        "endSeconds": 39.082964,
+        "barHeight": 0,
+        "offsetY": 531.6666666666666,
+        "adjustedTop": 62,
+        "scrollHeight": 955.9999999999999
+      },
+      {
+        "active": false,
+        "startSeconds": 39.249423,
+        "endSeconds": 43.350632,
+        "barHeight": 54,
+        "offsetY": 477.6666666666667,
+        "adjustedTop": 116,
+        "scrollHeight": 956
+      }
+    ]
+  },
+  "natively26-clean": {
+    "samples": 550,
+    "durationSeconds": 28.58333466667682,
+    "phases": [
+      {
+        "active": false,
+        "startSeconds": 0.0,
+        "endSeconds": 2.150061,
+        "barHeight": 125.33333333333331,
+        "offsetY": -187.33333333333334,
+        "adjustedTop": 187.33333333333334,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 2.200089,
+        "endSeconds": 5.58339,
+        "barHeight": 0,
+        "offsetY": -62,
+        "adjustedTop": 62,
+        "scrollHeight": 956
+      },
+      {
+        "active": false,
+        "startSeconds": 5.683241,
+        "endSeconds": 7.783387,
+        "barHeight": 125.33333333333331,
+        "offsetY": -187.33333333333334,
+        "adjustedTop": 187.33333333333334,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 8.083195,
+        "endSeconds": 11.233405,
+        "barHeight": 0,
+        "offsetY": -62,
+        "adjustedTop": 62,
+        "scrollHeight": 611
+      },
+      {
+        "active": false,
+        "startSeconds": 11.349878,
+        "endSeconds": 15.983439,
+        "barHeight": 54,
+        "offsetY": 477.6666666666667,
+        "adjustedTop": 116,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 16.033441,
+        "endSeconds": 19.383378,
+        "barHeight": 0,
+        "offsetY": 531.6666666666666,
+        "adjustedTop": 62,
+        "scrollHeight": 955.9999999999999
+      },
+      {
+        "active": false,
+        "startSeconds": 19.466632,
+        "endSeconds": 21.916771,
+        "barHeight": 54,
+        "offsetY": 477.6666666666667,
+        "adjustedTop": 116,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 22.066556,
+        "endSeconds": 25.233391,
+        "barHeight": 0,
+        "offsetY": 531.6666666666666,
+        "adjustedTop": 62,
+        "scrollHeight": 610.9999999999999
+      },
+      {
+        "active": false,
+        "startSeconds": 25.30675,
+        "endSeconds": 28.583335,
+        "barHeight": 54,
+        "offsetY": 477.6666666666667,
+        "adjustedTop": 116,
+        "scrollHeight": 956
+      }
+    ]
+  },
+  "natively27-clean": {
+    "samples": 460,
+    "durationSeconds": 24.06692408339586,
+    "phases": [
+      {
+        "active": false,
+        "startSeconds": 0.0,
+        "endSeconds": 1.633227,
+        "barHeight": 125.33333333333331,
+        "offsetY": -187.33333333333334,
+        "adjustedTop": 187.33333333333334,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 1.72512,
+        "endSeconds": 4.449995,
+        "barHeight": 0,
+        "offsetY": -62,
+        "adjustedTop": 62,
+        "scrollHeight": 956
+      },
+      {
+        "active": false,
+        "startSeconds": 4.533193,
+        "endSeconds": 6.0666,
+        "barHeight": 125.33333333333331,
+        "offsetY": -187.33333333333334,
+        "adjustedTop": 187.33333333333334,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 6.420975,
+        "endSeconds": 9.633276,
+        "barHeight": 0,
+        "offsetY": -62,
+        "adjustedTop": 62,
+        "scrollHeight": 956
+      },
+      {
+        "active": false,
+        "startSeconds": 9.733287,
+        "endSeconds": 13.903092,
+        "barHeight": 54,
+        "offsetY": 490.3333333333333,
+        "adjustedTop": 116,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 13.983197,
+        "endSeconds": 16.800035,
+        "barHeight": 0,
+        "offsetY": 544.3333333333334,
+        "adjustedTop": 62,
+        "scrollHeight": 956.0000000000001
+      },
+      {
+        "active": false,
+        "startSeconds": 16.883181,
+        "endSeconds": 18.433298,
+        "barHeight": 54,
+        "offsetY": 490.3333333333333,
+        "adjustedTop": 116,
+        "scrollHeight": 956
+      },
+      {
+        "active": true,
+        "startSeconds": 18.603564,
+        "endSeconds": 21.783285,
+        "barHeight": 0,
+        "offsetY": 544.3333333333334,
+        "adjustedTop": 62,
+        "scrollHeight": 956.0000000000001
+      },
+      {
+        "active": false,
+        "startSeconds": 21.899827,
+        "endSeconds": 24.066924,
+        "barHeight": 54,
+        "offsetY": 490.3333333333333,
+        "adjustedTop": 116,
+        "scrollHeight": 956
+      }
+    ]
+  }
+}

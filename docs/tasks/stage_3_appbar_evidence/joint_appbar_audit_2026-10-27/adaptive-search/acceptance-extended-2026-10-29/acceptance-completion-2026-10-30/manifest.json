@@ -1,0 +1,140 @@
+{
+  "date": "2026-10-30",
+  "head": "773cd7c91fa65eb6a8d41a43684c5dec1389f297",
+  "branch": "phase/15-android-page-transition",
+  "dirty_tree": true,
+  "staged_snapshot_validated": false,
+  "protected_files": {
+    "examples/counter/lib/icon_button.dart": "a9ef451393ea3db98f92ef1e8507e77cdb2518c15da965e99a661c071824aa1b",
+    "examples/counter/ios/Runner.xcodeproj/project.pbxproj": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7"
+  },
+  "local_only_raw_artifacts": [
+    {
+      "path": "/tmp/natively-search-acceptance-20261030/ios26-theme-final.mp4",
+      "bytes": 15838682,
+      "sha256": "607c56c6b6368b9b5c063f9614fea906a4d2cbd70a9aa2a849d0fc3dbcd9086d",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-acceptance-20261030/ios27-theme-final.mp4",
+      "bytes": 12368488,
+      "sha256": "2adc7424484ee6ee2ec2a5e2aeb8b7002f9e7b1479666d3b52598c0e40abaea5",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-acceptance-20261030/android-owner-contained.mp4",
+      "bytes": 2401717,
+      "sha256": "67ce5ee7275fcdaceaf7acebd9875d6202364b09e0e036e16f402ddce274d960",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-acceptance-20261030/android-reference-contained.mp4",
+      "bytes": 2555698,
+      "sha256": "76c3ca1f0c033842f30523c5f6cb80dc94c78febeeb214af307d763997bbd1cb",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-acceptance-20261030/ios26-theme-final.log",
+      "bytes": 52695,
+      "sha256": "ff5e6a0b299de220df7204f93d51fd12d44e945b71d710ea87fce98a4fb9c5b0",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-acceptance-20261030/ios27-theme-final.log",
+      "bytes": 52950,
+      "sha256": "f2dbb624e3d0bbb3cb86e2e6a278d0a068f6c195ca077ff51f929c97fc19d2f7",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-acceptance-20261030/ios26-theme-test.log",
+      "bytes": 116702,
+      "sha256": "e1a0fe18a278452f50956c83488cdd23b44ea13c4c87d2427886e01efa441ba5",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-acceptance-20261030/ios27-theme-test.log",
+      "bytes": 116515,
+      "sha256": "020e5e227ba31f1c38379646c61fa5ee8f15ae4102ab2915c10d2c674dede04b",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-acceptance-20261030/ios26-theme-corrected.log",
+      "bytes": 33674,
+      "sha256": "5f255317a6f5f62810aa3ed9ddf1a3df9e74de5b16f00e2094dc5d33381e6adc",
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/natively-search-acceptance-20261030/ios27-theme-corrected.log",
+      "bytes": 32878,
+      "sha256": "f8cbe387412a23fb6e15f382b3b6a9f9720304023bffe17b4bebb7c77a455b35",
+      "included_in_git": false
+    }
+  ],
+  "retained_files": [
+    {
+      "file": "AndroidSearchThemeMotionComparisonTest.kt.txt",
+      "bytes": 14622,
+      "sha256": "41ed969fd0de35d6bd29a34df562db5490e28bfc44f867492435eafa4b606eb3"
+    },
+    {
+      "file": "ControlTests.swift.txt",
+      "bytes": 2601,
+      "sha256": "93e8a2a097cb0dbbf20a0785e26ae0decbd1cff2a4a0166a88949b46a38ddb65"
+    },
+    {
+      "file": "README.md",
+      "bytes": 14644,
+      "sha256": "853994afd6dab3d636cd1874e77c0fd2eed771167d7eca9e963ca2a561dd4288"
+    },
+    {
+      "file": "SceneDelegate-probe.patch",
+      "bytes": 695,
+      "sha256": "79cd74bae78a1244f6b94569f4f40b30b6b8041b4a1937b26e4815c0390a4dfe"
+    },
+    {
+      "file": "SearchThemeProbe.swift.txt",
+      "bytes": 7096,
+      "sha256": "e3884338ee6edd8072fd209658bcc74bf66e8ae1705f2af4c216f1c4d1d81511"
+    },
+    {
+      "file": "android-contained-comparison.jpg",
+      "bytes": 88601,
+      "sha256": "e822d143820425a60672aaffb7643041032ed6d2a3f5fb559f4df35bcab15823"
+    },
+    {
+      "file": "android-owner-contained-samples.jpg",
+      "bytes": 40309,
+      "sha256": "483e61d22d6cdaa1e56e2702295b3b404fe80157d2303941035415579b108f30"
+    },
+    {
+      "file": "android-reference-contained-samples.jpg",
+      "bytes": 66148,
+      "sha256": "066050fa6d58b620e02403d5af82960b4d46e8fda4d043b7a2498d6306034aa7"
+    },
+    {
+      "file": "ios26-matched-theme.jpg",
+      "bytes": 128057,
+      "sha256": "8f323794716953b1d7c571a579ae38ba17b3151cc2a58d3a00e3750d2085399f"
+    },
+    {
+      "file": "ios26-theme-final-samples.jpg",
+      "bytes": 168932,
+      "sha256": "b93cacb402b7c949446b24d4a71928fc84682538b73304f5681cfb0bcf6cba24"
+    },
+    {
+      "file": "ios27-matched-theme.jpg",
+      "bytes": 131730,
+      "sha256": "6ada8d43216a04cfaad7ac9ccebc5af8e841f9ba5d25ac80fe9b6d3d0cf96f2a"
+    },
+    {
+      "file": "ios27-theme-final-samples.jpg",
+      "bytes": 219809,
+      "sha256": "44588ff12b3d5afbc2afea181aa4ef621929840a38ef8a4c123595be701f3851"
+    },
+    {
+      "file": "run-excerpts.txt",
+      "bytes": 9055,
+      "sha256": "fe0fca717bcf8ef6fb531211dc6ca3bc7ff4a900aa6c399e79e0857797605e1b"
+    }
+  ]
+}

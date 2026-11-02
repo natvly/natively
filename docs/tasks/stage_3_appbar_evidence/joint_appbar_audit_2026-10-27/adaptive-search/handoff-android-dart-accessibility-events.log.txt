@@ -1,0 +1,28 @@
+--------- beginning of main
+I/SEARCH_A11Y( 4008): GESTURE EXPLORE 1028 369
+I/SEARCH_A11Y( 4008): FOCUS Search documents/null/true
+I/SEARCH_A11Y( 4008): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y( 4008): FOCUS null/Back/true
+I/SEARCH_A11Y( 4008): GESTURE RIGHT
+I/SEARCH_A11Y( 4008): FOCUS Search documents/null/true
+I/SEARCH_A11Y( 4008): GESTURE RIGHT
+I/SEARCH_A11Y( 4008): FOCUS Annual report result/Annual report result/true
+I/SEARCH_A11Y( 4008): GESTURE RIGHT
+I/SEARCH_A11Y( 4008): FOCUS Unavailable report result/Unavailable report result/false
+I/SEARCH_A11Y( 4008): GESTURE RIGHT
+I/SEARCH_A11Y( 4008): FOCUS Retained report result/Retained report result/true
+I/SEARCH_A11Y( 4008): GESTURE RIGHT
+I/SEARCH_A11Y( 4008): FOCUS Retained report result/Retained report result/true
+I/SEARCH_A11Y( 4008): GESTURE RIGHT
+I/SEARCH_A11Y( 4008): FOCUS null/Back/true
+I/SEARCH_A11Y( 4008): GESTURE RIGHT
+I/SEARCH_A11Y( 4008): FOCUS Search documents/null/true
+I/SEARCH_A11Y( 4008): GESTURE RIGHT
+I/SEARCH_A11Y( 4008): FOCUS Annual report result/Annual report result/true
+I/SEARCH_A11Y( 4008): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y( 4008): FOCUS Unavailable report result/Unavailable report result/false
+I/SEARCH_A11Y( 4008): GESTURE RIGHT
+I/SEARCH_A11Y( 4008): FOCUS Retained report result/Retained report result/true
+I/SEARCH_A11Y( 4008): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y( 4008): FOCUS Retained report result/Retained report result/true
+I/SEARCH_A11Y( 4008): PASS full-Dart async focused removal, identity, disabled discovery, current activation, native dismissal

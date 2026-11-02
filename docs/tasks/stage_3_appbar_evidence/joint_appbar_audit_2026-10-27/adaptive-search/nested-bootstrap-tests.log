@@ -1,0 +1,7 @@
+# Excerpt: selected test outcomes or final-process async diagnostics; build chatter omitted.
+00:00 +0: bootstrap publishes asynchronous search loading removal and result insertion on platform 1
+00:00 +1: bootstrap publishes asynchronous search loading removal and result insertion on platform 2
+00:00 +2: bootstrap rejects retained result exits during coupled loading removal on platform 1
+00:00 +3: bootstrap rejects retained result exits during coupled loading removal on platform 2
+00:00 +4: bootstrap publishes ordinary asynchronous loading removal and result insertion
+00:00 +88: All tests passed!

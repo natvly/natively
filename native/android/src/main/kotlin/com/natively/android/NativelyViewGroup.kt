@@ -23,7 +23,7 @@ open class NativelyViewGroup @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : ViewGroup(context, attrs, defStyleAttr) {
 
-    private var publicationBlockedChild: View? = null
+    private val publicationBlockedChildren = mutableSetOf<View>()
     private var consumingBlockedTouch = false
     private var inputBlocked = false
     private var consumingOwnTouch = false
@@ -41,11 +41,12 @@ open class NativelyViewGroup @JvmOverloads constructor(
      * stream already dispatched to a platform owner before publication OPEN. */
     fun blockPublishedChildInput(child: View) {
         require(child.parent === this)
-        publicationBlockedChild = child
+        publicationBlockedChildren.add(child)
     }
 
-    fun clearPublishedChildInput() {
-        publicationBlockedChild = null
+    fun clearPublishedChildInput(child: View? = null) {
+        if (child == null) publicationBlockedChildren.clear()
+        else publicationBlockedChildren.remove(child)
         consumingBlockedTouch = false
     }
 
@@ -58,10 +59,11 @@ open class NativelyViewGroup @JvmOverloads constructor(
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             consumingOwnTouch = inputBlocked
-            val child = publicationBlockedChild
-            consumingBlockedTouch = child != null &&
-                event.x >= child.left && event.x < child.right &&
-                event.y >= child.top && event.y < child.bottom
+            consumingBlockedTouch = publicationBlockedChildren.any { child ->
+                child.parent === this &&
+                    event.x >= child.left && event.x < child.right &&
+                    event.y >= child.top && event.y < child.bottom
+            }
         }
         if (consumingOwnTouch || consumingBlockedTouch) {
             if (event.actionMasked == MotionEvent.ACTION_UP ||

@@ -1,0 +1,14 @@
+--- 
+
++++ 
+
+@@ -65,7 +65,7 @@
+
+               child: const Text('Reverse opening'),
+             ),
+             TextButton(
+-              onPressed: () => setState(() {}),
++              onPressed: () { print("RESULTS_LIFETIME inspect mounts=$_mounts disposals=$_disposals listeners=$_listeners"); setState(() {}); },
+               child: const Text('Inspect lifetimes'),
+             ),
+             TextButton(

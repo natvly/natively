@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:typed_data';
@@ -5,6 +6,7 @@ import 'dart:typed_data';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'bindings.dart';
+import '../wire/environment_wire.dart';
 
 const String _nativeDiagnosticEventType = '__natively_diagnostic__';
 
@@ -88,7 +90,16 @@ class FfiEventBridge {
       eventType: eventType,
     );
     _dispatchCount++;
-    onEvent(descriptor, payload);
+    try {
+      onEvent(descriptor, eventType == 'searchEnvironment' && payload != null
+          ? NativeEnvironmentCodec.decodeRoot(payload) : payload);
+    } catch (error, stack) {
+      // An exception cannot cross this isolate-local native callback; it would
+      // be lost. Report it as an ordinary uncaught error so the original cause
+      // (for example a build failure during a native-requested frame) stays
+      // visible instead of only its downstream consequences.
+      Zone.current.handleUncaughtError(error, stack);
+    }
   }
 
   /// Programmatically triggers an event via the native host test entry point.

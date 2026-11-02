@@ -29,6 +29,12 @@ class ConfiguredButtonMeasurementContext {
     this.appBarButtonHostingVersion = 0,
     this.staticAppBarMeasurementVersion = 0,
     this.appBarContentVersion = 0,
+    this.appBarSearchVersion = 0,
+    this.appBarSearchPlacementVersion = 0,
+    this.appBarSearchEntryVersion = 0,
+    this.scrollKeyboardDismissalVersion = 0,
+    this.appBarSearchResultsLifecycleVersion = 0,
+    this.searchResultsReleasePublication = 0,
     this.nativeButtonTypographyVersion = 0,
     this.nativeButtonIconMetricsVersion = 0,
     this.osMajorVersion,
@@ -44,6 +50,20 @@ class ConfiguredButtonMeasurementContext {
 
   /// Independent subtitle/alignment projection; not OS feature availability.
   final int appBarContentVersion;
+
+  /// Independent adaptive search capability; zero means absent.
+  final int appBarSearchVersion;
+  final int appBarSearchPlacementVersion;
+  final int appBarSearchEntryVersion;
+
+  /// Independent reversible keyboard-dismissal property capability.
+  final int scrollKeyboardDismissalVersion;
+
+  /// Independent results lifetime protocol; not an OS availability flag.
+  final int appBarSearchResultsLifecycleVersion;
+
+  /// Independent release-only publication admission; not OS availability.
+  final int searchResultsReleasePublication;
 
   /// Independent Android native-default button typography capability.
   final int nativeButtonTypographyVersion;
@@ -99,6 +119,14 @@ class ConfiguredButtonMeasurementContext {
       appBarButtonHostingVersion == other.appBarButtonHostingVersion &&
       staticAppBarMeasurementVersion == other.staticAppBarMeasurementVersion &&
       appBarContentVersion == other.appBarContentVersion &&
+      appBarSearchVersion == other.appBarSearchVersion &&
+      appBarSearchPlacementVersion == other.appBarSearchPlacementVersion &&
+      appBarSearchEntryVersion == other.appBarSearchEntryVersion &&
+      scrollKeyboardDismissalVersion == other.scrollKeyboardDismissalVersion &&
+      appBarSearchResultsLifecycleVersion ==
+          other.appBarSearchResultsLifecycleVersion &&
+      searchResultsReleasePublication ==
+          other.searchResultsReleasePublication &&
       nativeButtonTypographyVersion == other.nativeButtonTypographyVersion &&
       nativeButtonIconMetricsVersion == other.nativeButtonIconMetricsVersion &&
       platform == other.platform &&
@@ -112,10 +140,16 @@ class ConfiguredButtonMeasurementContext {
       osPatchVersion == other.osPatchVersion;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     appBarButtonHostingVersion,
     staticAppBarMeasurementVersion,
     appBarContentVersion,
+    appBarSearchVersion,
+    appBarSearchPlacementVersion,
+    appBarSearchEntryVersion,
+    scrollKeyboardDismissalVersion,
+    appBarSearchResultsLifecycleVersion,
+    searchResultsReleasePublication,
     nativeButtonTypographyVersion,
     nativeButtonIconMetricsVersion,
     platform,
@@ -127,7 +161,7 @@ class ConfiguredButtonMeasurementContext {
     osMajorVersion,
     osMinorVersion,
     osPatchVersion,
-  );
+  ]);
 }
 
 /// Content-only native AppBar fitting at a Dart-allocated width (ADR-0042).
@@ -153,6 +187,15 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     this.subtitleFontSize = 0,
     this.subtitleFontWeight = 0,
     this.subtitleFontStyle = 255,
+    this.searchPresent = false,
+    this.searchPlacement = 0,
+    this.searchEntry = 0,
+    this.searchHint = '',
+    this.searchColor,
+    this.searchFamily,
+    this.searchSize,
+    this.searchWeight,
+    this.searchStyle,
     this.automaticLeading = false,
     this.leading,
     this.leadingPresentation = 1,
@@ -181,6 +224,14 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
 
   bool get requiresContentExtension =>
       subtitlePresent || compactAlignment != 0 || expandedAlignment != 0;
+
+  final bool searchPresent;
+  final int searchPlacement;
+  final int searchEntry;
+  final String searchHint;
+  final int? searchColor, searchWeight, searchStyle;
+  final String? searchFamily;
+  final double? searchSize;
 
   final bool automaticLeading;
   final ConfiguredButtonMeasurementRequest? leading;
@@ -261,6 +312,64 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
         'v15 nested buttons require typography and icon metrics capability 1.',
       );
     }
+    if (searchEntry < 0 ||
+        searchEntry > 3 ||
+        !searchPresent && searchEntry != 0) {
+      throw ArgumentError('Invalid search entry.');
+    }
+    if (searchEntry != 0 && context.appBarSearchEntryVersion != 1) {
+      throw UnsupportedError('Host requires AppBar search entry capability 1.');
+    }
+    if (searchPlacement != 0 && searchPlacement != 1 ||
+        !searchPresent && searchPlacement != 0) {
+      throw ArgumentError('Invalid search placement.');
+    }
+    if (searchPlacement == 1 && context.appBarSearchPlacementVersion != 1) {
+      throw UnsupportedError(
+        'Host requires AppBar search placement capability 1.',
+      );
+    }
+    if (searchPlacement == 1 &&
+        searchEntry != 1 &&
+        searchEntry != 3 &&
+        (presentation == 1 || presentation == 2) &&
+        subtitle.isNotEmpty &&
+        title.isEmpty) {
+      throw UnsupportedError(
+        'Android integrated medium/large search requires a title when a subtitle is supplied. Use automatic placement.',
+      );
+    }
+    if (searchPresent &&
+        (context.appBarSearchVersion != 1 ||
+            context.staticAppBarMeasurementVersion < 3)) {
+      throw UnsupportedError(
+        'Search fitting requires search capability 1 and AppBar capability 3.',
+      );
+    }
+    if ((requiresContentExtension || searchPresent) &&
+        (leading != null || actions.isNotEmpty) &&
+        (context.nativeButtonTypographyVersion != 1 ||
+            context.nativeButtonIconMetricsVersion != 1)) {
+      throw UnsupportedError(
+        'Search fitting nested buttons require typography/icon metrics capability 1.',
+      );
+    }
+    if (searchSize != null &&
+            (!searchSize!.isFinite || searchSize! <= 0 || searchSize! > 4096) ||
+        searchWeight != null &&
+            (searchWeight! < 100 ||
+                searchWeight! > 900 ||
+                searchWeight! % 100 != 0) ||
+        searchStyle != null && ![0, 1].contains(searchStyle) ||
+        !searchPresent &&
+            (searchHint.isNotEmpty ||
+                searchColor != null ||
+                searchFamily != null ||
+                searchSize != null ||
+                searchWeight != null ||
+                searchStyle != null)) {
+      throw ArgumentError('Invalid search fitting intent.');
+    }
     for (final button in [?leading, ...actions]) {
       button.validate();
       if (button.context != context ||
@@ -306,6 +415,15 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
       subtitleFontSize == other.subtitleFontSize &&
       subtitleFontWeight == other.subtitleFontWeight &&
       subtitleFontStyle == other.subtitleFontStyle &&
+      searchPresent == other.searchPresent &&
+      searchPlacement == other.searchPlacement &&
+      searchEntry == other.searchEntry &&
+      searchHint == other.searchHint &&
+      searchColor == other.searchColor &&
+      searchFamily == other.searchFamily &&
+      searchSize == other.searchSize &&
+      searchWeight == other.searchWeight &&
+      searchStyle == other.searchStyle &&
       automaticLeading == other.automaticLeading &&
       leading == other.leading &&
       leadingPresentation == other.leadingPresentation &&
@@ -342,6 +460,15 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     subtitleFontSize,
     subtitleFontWeight,
     subtitleFontStyle,
+    searchPresent,
+    searchPlacement,
+    searchEntry,
+    searchHint,
+    searchColor,
+    searchFamily,
+    searchSize,
+    searchWeight,
+    searchStyle,
     automaticLeading,
     leading,
     Object.hashAll(actions),

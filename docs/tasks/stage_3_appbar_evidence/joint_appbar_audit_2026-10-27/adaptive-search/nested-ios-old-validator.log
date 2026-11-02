@@ -1,0 +1,7 @@
+# Excerpt: selected test outcomes or final-process async diagnostics; build chatter omitted.
+Test Case '-[RunnerTests.RunnerTests testPublicationNestedScrollEntriesPublishAtomically]' started.
+Test Case '-[RunnerTests.RunnerTests testPublicationNestedScrollEntriesPublishAtomically]' passed (0.010 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.010 (0.012) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.010 (0.014) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.010 (0.015) seconds
+** TEST SUCCEEDED **

@@ -602,13 +602,34 @@ class NativelyAndroidHost(
 
     fun nativeItem(id: Long): MenuItem? = (platformNodes[id] as? PlatformNode.NativeItem)?.item
 
+    private data class SearchResultsReleaseProof(
+        val owner: NativelyAppBarSearch,
+        val release: NativelyAppBarSearch.ResultsRelease,
+        val root: NativelyViewGroup,
+        val old: View,
+        val nodes: Map<Long, View>,
+        val parents: Map<Long, Long>,
+        val children: Map<Long, List<Long>>,
+        val rootChildren: List<Long>
+    )
+
     private data class PublicationHold(
         val open: NativelyCommand.PublicationOpen,
         val boundary: NativelyViewGroup,
         val oldView: View?,
         val previousAccessibility: Int?,
         val previousFocusable: Boolean?,
-        val previousDescendantFocusability: Int?
+        val previousDescendantFocusability: Int?,
+        val exits: Map<Long, PublicationExitHold> = emptyMap(),
+        val resultsRelease: SearchResultsReleaseProof? = null
+    )
+
+    private data class PublicationExitHold(
+        val view: View,
+        val parent: NativelyViewGroup,
+        val accessibility: Int,
+        val focusable: Boolean,
+        val descendantFocusability: Int?
     )
 
     private val publicationHolds = HashMap<Long, PublicationHold>()
@@ -622,6 +643,7 @@ class NativelyAndroidHost(
         val candidate: View?,
         val expectedFrame: NativelyDensity.DeviceRect?,
         var drawable: Boolean = false,
+        var releaseReady: Boolean = false,
         var observer: ViewTreeObserver? = null,
         var listener: ViewTreeObserver.OnPreDrawListener? = null
     )
@@ -698,7 +720,10 @@ class NativelyAndroidHost(
     }
 
     private fun isPublicationBlocked(nodeId: Long): Boolean =
-        publicationHolds.values.any { isInOldPublication(nodeId, it.open.oldRootId) }
+        publicationHolds.values.any { hold ->
+            (listOf(hold.open.oldRootId) + hold.open.additionalExitRootIds)
+                .any { isInOldPublication(nodeId, it) }
+        }
 
     private fun publicationChildOwner(open: NativelyCommand.PublicationOpen): NativelyViewGroup? {
         val boundary = if (open.scopeKind == 1) rootView else registry[open.boundaryNodeId]
@@ -710,11 +735,64 @@ class NativelyAndroidHost(
         } else boundary as? NativelyViewGroup
     }
 
+    private fun searchResultsReleaseProof(open: NativelyCommand.PublicationOpen): SearchResultsReleaseProof? {
+        if (open.scopeKind != 0 || open.candidateRootId != 0L || open.additionalExitRootIds.isNotEmpty()) return null
+        val root = registry[open.boundaryNodeId] as? NativelyViewGroup ?: return null
+        val old = registry[open.oldRootId] ?: return null
+        if (old.javaClass != NativelyViewGroup::class.java || root.width <= 0 || root.height <= 0) return null
+        val owners = registry.values.filterIsInstance<NativelyAppBarSearch>().filter { it.resultsRoot === root }
+        val owner = owners.singleOrNull() ?: return null
+        val release = owner.releaseFor(root, old) ?: return null
+        val nodes = mutableMapOf<Long, View>()
+        val parents = mutableMapOf<Long, Long>()
+        val children = mutableMapOf<Long, List<Long>>()
+        fun collect(id: Long): Boolean {
+            val view = registry[id] ?: return false
+            val parent = nodeParents[id] ?: return false
+            if (id in nodes || id in stagedNodeOwners || id in pageNavigators || view is NativelyAppBarSearch) return false
+            nodes[id] = view
+            parents[id] = parent
+            children[id] = (childrenMap[id] ?: emptyList()).toList()
+            return children.getValue(id).all(::collect)
+        }
+        if (!collect(open.oldRootId)) return null
+        return SearchResultsReleaseProof(owner, release, root, old, nodes, parents, children,
+            (childrenMap[open.boundaryNodeId] ?: emptyList()).toList())
+    }
+
+    private fun validSearchResultsRelease(hold: PublicationHold): Boolean {
+        val proof = hold.resultsRelease ?: return false
+        return hold.open.candidateRootId == 0L && hold.open.additionalExitRootIds.isEmpty() &&
+            registry[hold.open.boundaryNodeId] === proof.root && hold.boundary === proof.root &&
+            hold.oldView === proof.old && proof.root.width > 0 && proof.root.height > 0 &&
+            registry.values.any { it === proof.owner } &&
+            proof.owner.ownsRelease(proof.release, proof.root, proof.old) &&
+            (childrenMap[hold.open.boundaryNodeId] ?: emptyList()) == proof.rootChildren &&
+            proof.old.parent === proof.root && nodeParents[hold.open.oldRootId] == hold.open.boundaryNodeId &&
+            proof.nodes.all { (id, view) -> registry[id] === view &&
+                nodeParents[id] == proof.parents[id] && (childrenMap[id] ?: emptyList()) == proof.children[id] }
+    }
+
+    private fun isSearchResultsReleaseReady(boundaryId: Long, state: PublicationStageState): Boolean {
+        val hold = publicationHolds[boundaryId] ?: return false
+        return state.command.candidateRootId == 0L && state.command.mutations.isEmpty() &&
+            state.command.required.isEmpty() && state.candidate == null && state.compartment == null &&
+            state.command.expectedPublishedGeneration == (publishedGenerations[boundaryId] ?: 0L) &&
+            validSearchResultsRelease(hold)
+    }
+
     private fun validatePublicationOpen(open: NativelyCommand.PublicationOpen): NativelyWireError {
         if (open.sessionEpoch != navigationEpoch || navigationEpoch == 0L) {
             return NativelyWireError.PUBLICATION_STALE_EPOCH
         }
 
+        if (open.additionalExitRootIds.size > 65535 ||
+            open.additionalExitRootIds.any { it <= 0L || it == open.oldRootId } ||
+            open.additionalExitRootIds.zipWithNext().any { (a, b) -> a >= b } ||
+            (open.additionalExitRootIds.isNotEmpty() &&
+                (open.candidateRootId != 0L || open.scopeKind != 0))) {
+            return NativelyWireError.INVALID_PUBLICATION
+        }
         publicationTerminals[open.boundaryNodeId to open.publicationId]?.let { terminal ->
             return if (terminal.open == open) NativelyWireError.OK
                 else NativelyWireError.INVALID_PUBLICATION
@@ -726,7 +804,8 @@ class NativelyAndroidHost(
             val oldKey = existing.open.boundaryNodeId to existing.open.publicationId
             if (publicationTerminals[oldKey]?.phase !in listOf(5, 6, 7) ||
                 open.oldRootId != existing.open.oldRootId ||
-                open.scopeKind != existing.open.scopeKind) {
+                open.scopeKind != existing.open.scopeKind ||
+                !open.additionalExitRootIds.containsAll(existing.open.additionalExitRootIds)) {
                 return NativelyWireError.INVALID_PUBLICATION
             }
             if (open.boundaryNodeId in pendingPublicationReleases) {
@@ -770,7 +849,77 @@ class NativelyAndroidHost(
                 oldView is Button && !oldView.isPressed
             if (!idleButtonRemoval) return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
         }
+        // A nested publication must not reacquire authority inside another
+        // hold's retired branch. Staged candidate nesting keeps its prior path.
+        if (publicationHolds.values.any { other ->
+                other.open.boundaryNodeId != open.boundaryNodeId &&
+                    (listOf(other.open.oldRootId) + other.open.additionalExitRootIds).any {
+                        it != 0L && isInOldPublication(open.boundaryNodeId, it)
+                    }
+            }) return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+        val routeRoots = pageNavigators.values.flatMap { it.ownedRoots }.toSet()
+        val roots = open.additionalExitRootIds.toSet()
+        val seen = mutableSetOf<Long>()
+        fun ordinaryExit(id: Long): Boolean {
+            val view = registry[id] ?: return false
+            if (!seen.add(id) || id == open.oldRootId ||
+                id in stagedNodeOwners || id in pageNavigators || id in routeRoots ||
+                view is NativelyScrollView || view is NativelyAppBar ||
+                view is NativelyAppBarEnvelope || view is NativelyAppBarSearch ||
+                registeredEvents.contains(EventKey(id, "navigation")) ||
+                registeredEvents.contains(EventKey(id, "publication")) ||
+                publicationHolds.values.any { other ->
+                    other.open.boundaryNodeId != open.boundaryNodeId &&
+                        (isInOldPublication(id, other.open.boundaryNodeId) ||
+                            isInOldPublication(other.open.boundaryNodeId, id))
+                }) return false
+            return (childrenMap[id] ?: emptyList()).all(::ordinaryExit)
+        }
+        for (root in roots) {
+            val parent = nodeParents[root] ?: return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+            val scroll = registry[parent] as? NativelyScrollView
+                ?: return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+            var ancestor: Long? = parent
+            while (ancestor != null && ancestor != open.boundaryNodeId) {
+                if (ancestor in stagedNodeOwners || ancestor in pageNavigators || ancestor in routeRoots ||
+                    registry[ancestor] is NativelyAppBarSearch ||
+                    registeredEvents.contains(EventKey(ancestor, "navigation")) ||
+                    registeredEvents.contains(EventKey(ancestor, "publication"))) {
+                    return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                }
+                ancestor = nodeParents[ancestor]
+            }
+            if (parent == open.boundaryNodeId || registry[root]?.parent !== scroll.contentContainer ||
+                !isInOldPublication(parent, open.boundaryNodeId) ||
+                isInOldPublication(root, open.oldRootId) ||
+                isInOldPublication(open.oldRootId, root) ||
+                roots.any { it != root && isInOldPublication(root, it) } ||
+                !ordinaryExit(root)) return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+        }
+        for (id in seen) {
+            val view = registry.getValue(id)
+            if (view.isPressed || (view.hasFocus() && view !is Button)) {
+                return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
+            }
+        }
         return NativelyWireError.OK
+    }
+
+    private fun holdPublicationExits(
+        open: NativelyCommand.PublicationOpen,
+        prior: Map<Long, PublicationExitHold> = emptyMap()
+    ): Map<Long, PublicationExitHold> = open.additionalExitRootIds.associateWith { id ->
+        prior[id] ?: registry.getValue(id).let { view ->
+            val parent = view.parent as NativelyViewGroup
+            PublicationExitHold(view, parent, view.importantForAccessibility,
+                view.isFocusable, (view as? ViewGroup)?.descendantFocusability).also {
+                parent.blockPublishedChildInput(view)
+                view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                view.isFocusable = false
+                if (view is Button && view.hasFocus()) view.clearFocus()
+                if (view is ViewGroup) view.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+            }
+        }
     }
 
     private fun applyPublicationOpen(open: NativelyCommand.PublicationOpen) {
@@ -778,7 +927,7 @@ class NativelyAndroidHost(
         val previous = publicationHolds[open.boundaryNodeId]
         if (previous != null) {
             if (previous.open == open) return
-            publicationHolds[open.boundaryNodeId] = previous.copy(open = open)
+            publicationHolds[open.boundaryNodeId] = previous.copy(open = open, exits = holdPublicationExits(open, previous.exits))
             lastPublicationIds[open.boundaryNodeId] = open.publicationId
             val ancestorBoundary = stagedNodeOwners[open.boundaryNodeId]
             val ancestor = ancestorBoundary?.let { publicationHolds[it]?.open }
@@ -794,7 +943,8 @@ class NativelyAndroidHost(
 
         publicationHolds[open.boundaryNodeId] = PublicationHold(
             open, boundary, oldView, oldView?.importantForAccessibility,
-            oldView?.isFocusable, previousDescendantFocusability
+            oldView?.isFocusable, previousDescendantFocusability, holdPublicationExits(open),
+            searchResultsReleaseProof(open)
         )
         lastPublicationIds[open.boundaryNodeId] = open.publicationId
         val ancestorBoundary = stagedNodeOwners[open.boundaryNodeId]
@@ -855,7 +1005,9 @@ class NativelyAndroidHost(
         val activity = context as? androidx.fragment.app.FragmentActivity
             ?: return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
         if (activity.isDestroyed || activity.supportFragmentManager.isStateSaved ||
-            !hold.boundary.isAttachedToWindow || publicationChildOwner(open) !== hold.boundary) {
+            (!hold.boundary.isAttachedToWindow && !validSearchResultsRelease(hold)) ||
+            publicationChildOwner(open) !== hold.boundary ||
+            (hold.resultsRelease != null && !validSearchResultsRelease(hold))) {
             return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
         }
 
@@ -915,7 +1067,7 @@ class NativelyAndroidHost(
                 is NativelyCommand.PublicationOpen, is NativelyCommand.PublicationStage,
                 is NativelyCommand.PublicationPublish, is NativelyCommand.PublicationAbort,
                 is NativelyCommand.PublicationQueryStatus,
-                is NativelyCommand.ScrollTo, is NativelyCommand.EnsureVisible,
+                is NativelyCommand.SearchActive, is NativelyCommand.ScrollTo, is NativelyCommand.EnsureVisible,
                 is NativelyCommand.CorrectScrollOffset ->
                     return NativelyWireError.INVALID_PUBLICATION
             }
@@ -1009,10 +1161,14 @@ class NativelyAndroidHost(
                 error = NativelyWireError.PUBLICATION_STAGE_FAILED.code)
             return
         }
-        if (state.command.stageRevision != revision || state.drawable) return
-        if (!isPublicationDrawable(boundaryId, state)) return
-
-        state.drawable = true
+        if (state.command.stageRevision != revision || state.drawable || state.releaseReady) return
+        if (hold.resultsRelease != null) {
+            if (!isSearchResultsReleaseReady(boundaryId, state)) return
+            state.releaseReady = true
+        } else {
+            if (!isPublicationDrawable(boundaryId, state)) return
+            state.drawable = true
+        }
         state.listener?.let { listener -> state.observer?.takeIf { it.isAlive }
             ?.removeOnPreDrawListener(listener) }
         state.listener = null
@@ -1114,7 +1270,10 @@ class NativelyAndroidHost(
         if (activity.isDestroyed || activity.supportFragmentManager.isStateSaved) {
             return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
         }
-        if (!stage.drawable || !isPublicationDrawable(publish.boundaryNodeId, stage)) {
+        val authorized = if (hold.resultsRelease != null) {
+            stage.releaseReady && isSearchResultsReleaseReady(publish.boundaryNodeId, stage)
+        } else stage.drawable && isPublicationDrawable(publish.boundaryNodeId, stage)
+        if (!authorized) {
             return NativelyWireError.PUBLICATION_NOT_DRAWABLE
         }
 
@@ -1133,6 +1292,35 @@ class NativelyAndroidHost(
                     nodeParents[publish.candidateRootId] != null))) {
             return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
         }
+
+        val exitRoots = hold.open.additionalExitRootIds.toSet()
+        val heldIds = registry.keys.filterTo(mutableSetOf()) { id ->
+            (exitRoots + oldId).any { isInOldPublication(id, it) }
+        }
+        for ((id, exit) in hold.exits) {
+            if (registry[id] !== exit.view || exit.view.parent !== exit.parent) {
+                return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+            }
+        }
+        if (heldIds.any { id -> registry[id]?.let { it.isPressed ||
+                (it.hasFocus() && it !is Button) } == true }) {
+            return NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE
+        }
+        // Completed dismissal permits only the captured lifetime's removal.
+        // The canonical validator below still proves complete edges/deletions.
+        hold.resultsRelease?.let { proof ->
+            if (heldIds != proof.nodes.keys || publish.mutations.any { mutation ->
+                when (mutation) {
+                    is NativelyCommand.UnregisterEvent -> mutation.id !in heldIds
+                    is NativelyCommand.DeleteNode -> mutation.id !in heldIds
+                    is NativelyCommand.RemoveChild -> mutation.childId !in heldIds ||
+                        proof.parents[mutation.childId] != mutation.parentId
+                    else -> true
+                }
+            }) return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+        }
+        val removedExitRoots = mutableSetOf<Long>()
+        val deletedHeldIds = mutableSetOf<Long>()
 
         val stagedIds = stagedNodeOwners.filterValues { it == publish.boundaryNodeId }.keys
         if ((publish.candidateRootId == 0L && stagedIds.isNotEmpty()) ||
@@ -1155,18 +1343,17 @@ class NativelyAndroidHost(
         var oldRemoveCount = 0
         val normalized = ArrayList<NativelyCommand>()
 
-        // ADR-0026 (2026-10-18): a no-slot scroll removal may also create
-        // ordinary lazy entries, appended after every retained child in the
-        // same UI-thread handoff. Nothing here is staged or held.
-        val admitsEntries = publish.candidateRootId == 0L &&
-            registry[publish.boundaryNodeId] is NativelyScrollView
+        // ADR-0026: no-slot removal admits the original scroll-boundary suffix
+        // and fresh ordinary entries under retained scroll descendants. The
+        // complete shadow batch is validated before the published tree changes.
+        val admitsEntries = publish.candidateRootId == 0L
         val entryIds = mutableSetOf<Long>()
         val entryEdges = mutableSetOf<Long>()
         val boundaryChildren = publishedOrder.toMutableList()
 
         fun retainedRemovalGeometry(id: Long): Boolean {
             if (publish.candidateRootId != 0L || id !in registry ||
-                id in stagedNodeOwners || isInOldPublication(id, oldId)) return false
+                id in stagedNodeOwners || id in heldIds) return false
             var current: Long? = id
             while (current != null) {
                 val node = current
@@ -1185,7 +1372,7 @@ class NativelyAndroidHost(
                 is NativelyCommand.CreateNode -> {
                     if (mutation.id !in stagedIds) {
                         if (!admitsEntries || mutation.id in registry ||
-                            mutation.type == "AppBar" || mutation.type == "AppBarIconButton" ||
+                            mutation.type in setOf("AppBar", "AppBarIconButton", "AppBarEnvelope", "AppBarSearch") ||
                             !entryIds.add(mutation.id)) {
                             return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
                         }
@@ -1214,7 +1401,8 @@ class NativelyAndroidHost(
                         }
                     } else {
                         if (!retainedRemovalGeometry(mutation.id) ||
-                            mutation.id != publish.boundaryNodeId ||
+                            (mutation.id != publish.boundaryNodeId &&
+                                registry[mutation.id] !is NativelyScrollView) ||
                             mutation.name !in setOf("contentWidth", "contentHeight",
                                 "preparedScrollMin", "preparedScrollMax")) {
                             return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
@@ -1242,11 +1430,14 @@ class NativelyAndroidHost(
                         }
                         if (mutation.parentId == publish.boundaryNodeId) {
                             // Contiguous trailing run after retained children.
-                            if (mutation.index != boundaryChildren.size) {
+                            if (registry[mutation.parentId] !is NativelyScrollView ||
+                                mutation.index != boundaryChildren.size) {
                                 return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
                             }
                             boundaryChildren.add(mutation.childId)
-                        } else if (mutation.parentId !in entryIds) {
+                        } else if (mutation.parentId !in entryIds &&
+                            (registry[mutation.parentId] !is NativelyScrollView ||
+                                !retainedRemovalGeometry(mutation.parentId))) {
                             return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
                         }
                         normalized.add(mutation)
@@ -1277,19 +1468,25 @@ class NativelyAndroidHost(
                             return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
                         }
                         boundaryChildren.remove(oldId)
-                    } else if (!isInOldPublication(mutation.childId, oldId)) {
+                    } else if (mutation.childId in exitRoots) {
+                        if (nodeParents[mutation.childId] != mutation.parentId ||
+                            !removedExitRoots.add(mutation.childId)) {
+                            return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
+                        }
+                    } else if (mutation.childId !in heldIds || mutation.parentId !in heldIds ||
+                        nodeParents[mutation.childId] != mutation.parentId) {
                         return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
                     }
                     normalized.add(mutation)
                 }
                 is NativelyCommand.UnregisterEvent -> {
-                    if (!isInOldPublication(mutation.id, oldId)) {
+                    if (mutation.id !in heldIds) {
                         return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
                     }
                     normalized.add(mutation)
                 }
                 is NativelyCommand.DeleteNode -> {
-                    if (!isInOldPublication(mutation.id, oldId)) {
+                    if (mutation.id !in heldIds || !deletedHeldIds.add(mutation.id)) {
                         return NativelyWireError.PUBLICATION_SCOPE_MISMATCH
                     }
                     normalized.add(mutation)
@@ -1304,6 +1501,7 @@ class NativelyAndroidHost(
             finalInternalEdges != expectedInternalEdges ||
             rootInsertCount != (if (publish.candidateRootId == 0L) 0 else 1) ||
             entryEdges != entryIds ||
+            removedExitRoots != exitRoots || deletedHeldIds != heldIds ||
             oldRemoveCount != (if (oldId == 0L) 0 else 1) ||
             (oldId != 0L && publish.mutations.filterIsInstance<NativelyCommand.DeleteNode>()
                 .none { it.id == oldId })) {
@@ -1323,8 +1521,10 @@ class NativelyAndroidHost(
         stage.compartment?.let(boundary::removeView)
         stagedIds.forEach { stagedNodeOwners.remove(it) }
         publicationStages.remove(publish.boundaryNodeId)
+        hold.resultsRelease?.release?.consumed = true
         publicationHolds.remove(publish.boundaryNodeId)
-        boundary.clearPublishedChildInput()
+        hold.oldView?.let { boundary.clearPublishedChildInput(it) }
+        hold.exits.values.forEach { it.parent.clearPublishedChildInput(it.view) }
         publishedGenerations[publish.boundaryNodeId] = publish.publicationId
         publishedRequests[requestKey] = publish
         publicationTerminals[requestKey] = PublicationTerminal(hold.open, publish.stageRevision, 4)
@@ -2004,6 +2204,9 @@ class NativelyAndroidHost(
             registry.values.filterIsInstance<NativelyAppBarEnvelope>().forEach {
                 it.refreshTheme(liveAppBarTheme(it.context))
             }
+            registry.values.filterIsInstance<NativelyAppBarSearch>().forEach {
+                it.apply(it.properties, liveAppBarTheme(it.context))
+            }
         }
         lastEnvironmentSnapshot = snapshot
         val bytes = snapshot.encodeRoot()
@@ -2141,12 +2344,15 @@ class NativelyAndroidHost(
             val error = validatePublicationOpen(open)
             if (error != NativelyWireError.OK) return error
         }
-        val heldRoots = publicationHolds.values.map { it.open.oldRootId } + opening.map { it.oldRootId }
+        val heldRoots = publicationHolds.values.flatMap { listOf(it.open.oldRootId) + it.open.additionalExitRootIds } +
+            opening.flatMap { listOf(it.oldRootId) + it.additionalExitRootIds }
         val heldBoundaries = publicationHolds.keys + opening.map { it.boundaryNodeId }
         fun blocked(id: Long) = publicationHolds.values.any { hold ->
             hold.open.boundaryNodeId != publishingBoundary &&
-                isInOldPublication(id, hold.open.oldRootId)
-        } || opening.any { isInOldPublication(id, it.oldRootId) }
+                (listOf(hold.open.oldRootId) + hold.open.additionalExitRootIds).any { isInOldPublication(id, it) }
+        } || opening.any { open ->
+            (listOf(open.oldRootId) + open.additionalExitRootIds).any { isInOldPublication(id, it) }
+        }
         for (command in commands) {
             val affected = when (command) {
                 is NativelyCommand.PublicationOpen, is NativelyCommand.PublicationStage,
@@ -2165,6 +2371,7 @@ class NativelyAndroidHost(
                 is NativelyCommand.ScrollTo -> listOf(command.id)
                 is NativelyCommand.CorrectScrollOffset -> listOf(command.id)
                 is NativelyCommand.EnsureVisible -> listOf(command.id)
+                is NativelyCommand.SearchActive -> listOf(command.id)
             }
             if (affected.any(::blocked)) return NativelyWireError.INVALID_PUBLICATION
             if (stagingBoundary == null && publishingBoundary == null &&
@@ -2194,6 +2401,7 @@ class NativelyAndroidHost(
                     view is NativelyEditText -> "UITextField"
                     else -> "UILabel"
                 }
+                is NativelyAppBarSearch -> "AppBarSearch"
                 is NativelyScrollView -> "UIScrollView"
                 is NativelyAppBarEnvelope -> "AppBarEnvelope"
                 is NativelyViewGroup -> "UIView"
@@ -2210,6 +2418,7 @@ class NativelyAndroidHost(
             }
         }
         val shadowButtonProperties = configuredButtonProperties.mapValues { HashMap(it.value) }.toMutableMap()
+        val shadowSearch = registry.mapNotNull { (id, view) -> (view as? NativelyAppBarSearch)?.let { id to HashMap(it.properties) } }.toMap().toMutableMap()
         val changedButtons = LinkedHashSet<Long>()
         val buttonCreations = HashMap<Long, Int>()
         val deletedButtonCreations = HashMap<Int, Map<String, NativelyValue>>()
@@ -2311,6 +2520,7 @@ class NativelyAndroidHost(
                     }
                     shadowNodes.add(cmd.id)
                     shadowTypes[cmd.id] = type
+                    if (type == "AppBarSearch") shadowSearch[cmd.id] = HashMap()
                     shadowChildren[cmd.id] = ArrayList()
                     if (type in setOf("TextButton", "IconButton", "AppBarIconButton", "AppBar")) {
                         shadowButtonProperties[cmd.id] = HashMap()
@@ -2344,6 +2554,7 @@ class NativelyAndroidHost(
                         }
                     }
                     shadowButtonProperties.remove(cmd.id)
+                    shadowSearch.remove(cmd.id)
                     changedButtons.remove(cmd.id)
                 }
 
@@ -2452,6 +2663,10 @@ class NativelyAndroidHost(
                     if (!validatePropertyType(type, cmd.name, cmd.value)) {
                         return NativelyWireError.INVALID_PROPERTY_TYPE
                     }
+                    shadowSearch[cmd.id]?.let { properties ->
+                        if (cmd.value is NativelyValue.NullValue) properties.remove(cmd.name)
+                        else properties[cmd.name] = cmd.value
+                    }
                     shadowButtonProperties[cmd.id]?.let { properties ->
                         if (cmd.value is NativelyValue.NullValue) properties.remove(cmd.name)
                         else properties[cmd.name] = cmd.value
@@ -2514,6 +2729,9 @@ class NativelyAndroidHost(
                     if (!cmd.delta.isFinite()) return NativelyWireError.INVALID_GEOMETRY
                 }
 
+                is NativelyCommand.SearchActive -> {
+                    if (shadowTypes[cmd.id] != "AppBarSearch") return NativelyWireError.INVALID_PROPERTY_TYPE
+                }
                 is NativelyCommand.EnsureVisible -> {
                     if (!shadowNodes.contains(cmd.id)) return NativelyWireError.UNKNOWN_NODE_ID
                     val type = shadowTypes[cmd.id]
@@ -2545,7 +2763,30 @@ class NativelyAndroidHost(
                 return NativelyWireError.INVALID_PARENT
             }
             if (shadowTypes[id] == "AppBar" && shadowChildren[id].orEmpty().any {
-                    shadowTypes[it] != "AppBarIconButton" }) return NativelyWireError.INVALID_PARENT
+                    shadowTypes[it] !in setOf("AppBarIconButton", "AppBarSearch") }) return NativelyWireError.INVALID_PARENT
+        }
+
+        for ((id, properties) in shadowSearch) {
+            val parent = shadowParents[id]
+            val result = (properties["resultsRoot"] as? NativelyValue.IntValue)?.value
+            val ownerProperties = shadowButtonProperties[parent].orEmpty()
+            val retainedSearch = registry[id] as? NativelyAppBarSearch
+            if (retainedSearch != null && retainedSearch.properties["searchEntry"] != properties["searchEntry"])
+                return NativelyWireError.INVALID_PROPERTY_TYPE
+            if (properties["searchEntry"] !in listOf(NativelyValue.StringValue("icon"), NativelyValue.StringValue("none")) &&
+                properties["searchPlacement"] == NativelyValue.StringValue("appBar") &&
+                (ownerProperties["appBarTitleSize"] as? NativelyValue.IntValue)?.value in listOf(1L, 2L) &&
+                (ownerProperties["appBarTitle.text"] as? NativelyValue.StringValue)?.value.isNullOrEmpty() &&
+                !(ownerProperties["appBarSubtitle.text"] as? NativelyValue.StringValue)?.value.isNullOrEmpty())
+                return NativelyWireError.INVALID_PROPERTY_TYPE
+            if (shadowTypes[parent] != "AppBar" || shadowButtonProperties[parent]?.get("searchNode") != NativelyValue.IntValue(id) ||
+                result == null || shadowTypes[result] != "UIView" || shadowParents[result] != null ||
+                !shadowChildren[id].isNullOrEmpty() ||
+                !NativelyAppBarSearch.validEditing(properties)) return NativelyWireError.INVALID_PROPERTY_TYPE
+        }
+        for ((id, properties) in shadowButtonProperties) if (shadowTypes[id] == "AppBar") {
+            val search = (properties["searchNode"] as? NativelyValue.IntValue)?.value
+            if (search != null && shadowParents[search] != id) return NativelyWireError.INVALID_PARENT
         }
 
         val leadingItems = HashMap<Long, Long>()
@@ -2609,7 +2850,7 @@ class NativelyAndroidHost(
                 if (leading != null && leading !in preparedItems) {
                     prepareItem(leading, shadowButtonProperties.getValue(leading))
                 }
-                val orders = planItemOrders(id, shadowChildren[id].orEmpty().filter { it != leading })
+                val orders = planItemOrders(id, shadowChildren[id].orEmpty().filter { it != leading && shadowTypes[it] != "AppBarSearch" })
                 itemOrders[id] = orders
                 for ((itemId, order) in orders) {
                     val entry = platformNodes[itemId] as? PlatformNode.NativeItem
@@ -2694,6 +2935,10 @@ class NativelyAndroidHost(
                     } else {
                         lastMutationBatchCreatedViewCount++
                         when (cmd.type) {
+                            "AppBarSearch" -> NativelyAppBarSearch(context).apply {
+                                emit = { event, payload -> dispatch(cmd.id, event, payload) }
+                                environment = { root -> sampleEnvironment(root).encodeRoot() }
+                            }
                             "AppBar" -> makeAppBar(context, cmd.id)
                             "AppBarEnvelope" -> makeAppBarEnvelope(context, cmd.id)
                             else -> createPlatformView(context, cmd.type, currentDensity)
@@ -2736,7 +2981,7 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.InsertChild -> {
-                    if (platformNodes[cmd.childId] is PlatformNode.NativeItem) {
+                    if (platformNodes[cmd.childId] is PlatformNode.NativeItem || registry[cmd.childId] is NativelyAppBarSearch) {
                         nodeParents[cmd.childId] = cmd.parentId
                         childrenMap.getOrPut(cmd.parentId) { ArrayList() }.add(cmd.index, cmd.childId)
                         continue
@@ -2744,7 +2989,9 @@ class NativelyAndroidHost(
                     val parent = registry[cmd.parentId] ?: continue
                     val child = registry[cmd.childId] ?: continue
                     (child.parent as? ViewGroup)?.removeView(child)
-                    if (parent is NativelyScrollView) {
+                    if (parent is NativelyAppBarSearch) {
+                        parent.attachResults(child)
+                    } else if (parent is NativelyScrollView) {
                         parent.insertContentChild(child, cmd.index)
                     } else if (parent is ViewGroup) {
                         parent.addView(child, cmd.index)
@@ -2767,7 +3014,7 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.MoveChild -> {
-                    if (platformNodes[cmd.childId] is PlatformNode.NativeItem) {
+                    if (platformNodes[cmd.childId] is PlatformNode.NativeItem || registry[cmd.childId] is NativelyAppBarSearch) {
                         childrenMap[cmd.parentId]?.remove(cmd.childId)
                         childrenMap[cmd.parentId]?.add(cmd.newIndex, cmd.childId)
                         continue
@@ -2796,7 +3043,12 @@ class NativelyAndroidHost(
                     }
                     val parent = view.parent as? NativelyViewGroup
                     val envelope = view.parent as? NativelyAppBarEnvelope
-                    if (envelope != null) {
+                    if (shadowSearch.values.any {
+                            (it["resultsRoot"] as? NativelyValue.IntValue)?.value == cmd.id
+                        }) {
+                        view.layoutParams = android.widget.FrameLayout.LayoutParams(-1, -1)
+                        (view.parent as? ViewGroup)?.requestLayout()
+                    } else if (envelope != null) {
                         // Dart owns the body's size; MDC positions it while collapsing.
                         envelope.setBodySize(view, rect.width, rect.height)
                     } else if (parent != null) {
@@ -2816,7 +3068,7 @@ class NativelyAndroidHost(
                 }
 
                 is NativelyCommand.SetProperty -> {
-                    if (cmd.id in liveConfiguredButtons || cmd.id in changedButtons) continue
+                    if (cmd.id in liveConfiguredButtons || cmd.id in changedButtons || cmd.id in shadowSearch) continue
                     val view = registry[cmd.id] ?: continue
                     if (view is NativelyScrollView &&
                         (cmd.name == "scrollDirection" ||
@@ -2872,6 +3124,7 @@ class NativelyAndroidHost(
                     scrollView.correctOffset(cmd.delta)
                 }
 
+                is NativelyCommand.SearchActive -> Unit // Applied after association and editor configuration.
                 is NativelyCommand.EnsureVisible -> {
                     val scrollView = registry[cmd.id] as? NativelyScrollView ?: continue
                     scrollView.ensureVisible(
@@ -2978,6 +3231,22 @@ class NativelyAndroidHost(
                     (properties["appBarTitleAlignment"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0,
                     (properties["appBarExpandedTitleAlignment"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0)
             }
+        }
+
+        for ((id, properties) in shadowSearch) {
+            val search = registry[id] as NativelyAppBarSearch
+            val owner = registry[shadowParents[id]] as NativelyAppBar
+            var rootId = shadowParents[id]!!
+            val routeRoots = pageNavigators.values.flatMap { it.ownedRoots }.toSet()
+            while (rootId !in routeRoots && nodeParents[rootId] != null) rootId = nodeParents.getValue(rootId)
+            val viewport = registry[rootId]?.parent as? NativelyViewGroup ?: rootView as? NativelyViewGroup
+            if (viewport != null) search.attach(owner, viewport)
+            val resultsId = (properties.getValue("resultsRoot") as NativelyValue.IntValue).value
+            search.attachResults(registry.getValue(resultsId))
+            if (search.properties != properties || shadowParents[id] in changedButtons) search.apply(properties, owner.context)
+        }
+        commands.filterIsInstance<NativelyCommand.SearchActive>().forEach {
+            (registry[it.id] as? NativelyAppBarSearch)?.setActive(it.active)
         }
 
         for ((id, template) in preparedButtons) {
@@ -3135,7 +3404,8 @@ class NativelyAndroidHost(
         }
     }
 
-    private fun emitHostDiagnostic(nodeId: Long, message: String) {
+    /** Developer diagnostics; the message must not contain application text. */
+    internal fun emitHostDiagnostic(nodeId: Long, message: String) {
         val dispatcher = eventDispatcher
         if (dispatcher != null) {
             dispatcher(nodeId, "__natively_diagnostic__", message.toByteArray(Charsets.UTF_8))
@@ -3181,7 +3451,10 @@ class NativelyAndroidHost(
             bar.setNavigationOnClickListener(null)
             if (custom.parent !== bar) {
                 (custom.parent as? ViewGroup)?.removeView(custom)
-                bar.addView(custom)
+                // Toolbar lays START custom views out in child order. A large
+                // bar's CollapsingToolbarLayout title placeholder may already be
+                // a child; appended after it, leading would receive no width.
+                bar.addView(custom, 0)
             }
             return
         }
@@ -3275,8 +3548,10 @@ class NativelyAndroidHost(
         (properties[prefix + "textColor"] as? NativelyValue.ColorValue)?.let { color ->
             label.setSpan(ForegroundColorSpan(color.argb.toInt()), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
+        // An explicit title or subtitle direction applies only to its text,
+        // isolated inside the bar's own layout direction.
         val direction = (properties[prefix + "textDirection"] as? NativelyValue.IntValue)?.value
-        return if (prefix == "appBarSubtitle." && direction != null)
+        return if (direction != null)
             androidx.core.text.BidiFormatter.getInstance(bar.layoutDirection == View.LAYOUT_DIRECTION_RTL)
                 .unicodeWrap(label, if (direction == 0L) androidx.core.text.TextDirectionHeuristicsCompat.RTL
                     else androidx.core.text.TextDirectionHeuristicsCompat.LTR)
@@ -3284,7 +3559,7 @@ class NativelyAndroidHost(
     }
 
     private fun applyAppBarTitle(bar: Toolbar, properties: Map<String, NativelyValue>) {
-        bar.layoutDirection = if ((properties["appBarTitle.textDirection"] as? NativelyValue.IntValue)?.value == 0L)
+        bar.layoutDirection = if ((properties["appBarDirection"] as? NativelyValue.IntValue)?.value == 0L)
             View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         bar.title = appBarLabel(bar, properties, "appBarTitle.")
     }
@@ -3316,9 +3591,10 @@ class NativelyAndroidHost(
 
     private fun isContainerType(type: String): Boolean =
         type == "UIView" || type == "ViewGroup" || type == "FrameLayout" || type == "View" || type == "AppBar" ||
-            type == "AppBarEnvelope" || isScrollType(type)
+            type == "AppBarEnvelope" || type == "AppBarSearch" || isScrollType(type)
 
     private fun isValidEventForType(type: String?, eventType: String): Boolean {
+        if (type == "AppBarSearch" && eventType in setOf("edit", "submit", "focusChange", "searchActivity", "searchEnvironment", "searchResultsRequired")) return true
         if (eventType == "navigation" && type == "UIView") return true
         if (eventType == "onTap") return true
         if (eventType == "onPressed" && type != null && (isButtonType(type) || type == "AppBar")) return true
@@ -3330,6 +3606,7 @@ class NativelyAndroidHost(
     }
 
     private fun validatePropertyType(viewType: String?, name: String, value: NativelyValue): Boolean {
+        if (viewType == "AppBarSearch") return NativelyAppBarSearch.valid(name, value)
         if (viewType in setOf("TextButton", "IconButton")) return NativelyMeasurementHost.validButtonProperty(name, value)
         if (viewType == "AppBarIconButton") return when {
             name == "buttonHostedGeneric" -> value is NativelyValue.NullValue || value == NativelyValue.BoolValue(true)
@@ -3343,7 +3620,8 @@ class NativelyAndroidHost(
                 value is NativelyValue.DoubleValue && value.value.isFinite() && value.value >= 0.0)
         if (viewType == "AppBar") return when (name) {
             "appBarTitleSize" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value in 0L..2L
-            "appBarLeadingId" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value > 0
+            "appBarDirection" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value in 0L..1L
+            "searchNode", "appBarLeadingId" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value > 0
             "appBarImpliedUp" -> value is NativelyValue.NullValue || value is NativelyValue.BoolValue
             "appBarTitleAlignment", "appBarExpandedTitleAlignment" -> value is NativelyValue.NullValue ||
                 value is NativelyValue.IntValue && value.value in 1L..2L
@@ -3434,7 +3712,7 @@ class NativelyAndroidHost(
             "isForeground" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             "scrollDirection" -> (value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue
             "keyboardDismissBehavior" -> (viewType == null || isScrollType(viewType)) &&
-                ((value is NativelyValue.IntValue && (value.value == 0L || value.value == 1L)) || value is NativelyValue.NullValue)
+                ((value is NativelyValue.IntValue && value.value in 0L..2L) || value is NativelyValue.NullValue)
             "reverse" -> value is NativelyValue.BoolValue || value is NativelyValue.NullValue
             "textDirection" ->
                 (viewType == null || isScrollType(viewType) || isAnyTextType(viewType)) &&
@@ -5031,6 +5309,7 @@ class NativelyAndroidHost(
     }
 
     fun cleanupNodeResources(nodeId: Long) {
+        (registry[nodeId] as? NativelyAppBarSearch)?.teardown()
         (platformNodes[nodeId] as? PlatformNode.NativeItem)?.let { entry ->
             entry.item?.setOnMenuItemClickListener(null)
             entry.parentId?.let { (registry[it] as? NativelyAppBar)?.toolbar?.menu?.removeItem(entry.itemId) }
@@ -5327,6 +5606,14 @@ class NativelyAndroidHost(
         stagedNodeOwners.clear()
         publicationHolds.values.forEach { hold ->
             hold.boundary.clearPublishedChildInput()
+            hold.exits.values.forEach { exit ->
+                exit.parent.clearPublishedChildInput(exit.view)
+                exit.view.importantForAccessibility = exit.accessibility
+                exit.view.isFocusable = exit.focusable
+                (exit.view as? ViewGroup)?.let { group ->
+                    exit.descendantFocusability?.let { group.descendantFocusability = it }
+                }
+            }
             hold.oldView?.let { old ->
                 hold.previousAccessibility?.let { old.importantForAccessibility = it }
                 hold.previousFocusable?.let { old.isFocusable = it }

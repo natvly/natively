@@ -3,12 +3,21 @@
 **Audit, not whole-surface acceptance.** Base `0566e9c`,
 `phase/15-android-page-transition`. The Expressive foundation is committed. The initial audit was read-only. The owner subsequently approved subtitle,
 Android alignment, native automatic wrapping/truncation and the scoped v15
-extension (2026-10-27); that first slice is now implemented. Adaptive search remains
-Proposed and unimplemented. The owner example and Xcode edits are preserved.
+extension (2026-10-27); that first slice is now implemented. Adaptive search has scoped owner approval and is being implemented; its
+visual acceptance remains open. The narrow Android construction-theme native-editor identity exception is owner-approved and implemented; its complete acceptance remains open. The owner example and Xcode edits are preserved.
 The owner-approved framework-wide native-alternative policy is recorded separately
 in COMPATIBILITY and ADR-0006; it is effective now. The updated AGENTS Public API
 policy also admits explicit, documented and tested no-op compatibility; absence
 of a preferred API must not automatically become an exception.
+
+## Query composition and retention checkpoint — 29 October 2026
+
+Search now experimentally supports exactly one direct results widget or query builder,
+plus optional hidden results retention with default completed-dismissal disposal.
+Fresh widget/bootstrap/transport and Android/iOS 26.4/27.0 application checks pass.
+This does not close all search visual/motion, VoiceOver, older-runtime or live Dev
+acceptance. No search/publication protocol was changed by this slice. The other five
+areas retain their existing statuses. See the [precise query/retention matrix](../tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/query-retention-implementation.md).
 
 ## Sources and implementation boundaries
 
@@ -41,7 +50,7 @@ of a preferred API must not automatically become an exception.
   (`configure`, `refreshTheme`), `NativelyAppBarEnvelope.kt`, and
   `native/ios/Sources/NativelyIos/NativelyPageNavigation.swift`
   (`configureContentScrollViews` at 174, title configuration at 186, `applyChrome`
-  at 190). Subtitle/alignment now extend these existing owners; search has no production projection.
+  at 190). Subtitle/alignment now extend these existing owners; search projection and containment are in progress under ADR-0044.
 
 ## Single progress matrix — all six agreed areas
 
@@ -53,7 +62,7 @@ passing existing-behavior slice does not complete the joint task.
 | 1. Subtitle | Experimental shared optional plain Text, including admitted component wrappers and partial optional style/direction. | Approved Android Toolbar/CTL; iOS 26+ compact/expanded attributed subtitles. iOS 16–25 deliberately displays neither text nor style. | Implemented; content projection capability 1, Android intrinsic capability 3/v15. | Dart projection/cache/wire suites; independent Android fitting and rendered pairs; full iOS suites and real-input 26.4/27.0 flows, partial styles/clear/removal, same-mounted theme transitions; fresh Android Dart/JNI/v15 mounted theme/style/update acceptance and two failing-before native regressions. | Owner accepts the exact documented iOS 26.4 transition-legibility limitation (2026-10-27), retaining native defaults with no hard-edge workaround. Native reproduction also fails without subtitles; matched 27.0 frames readable; defect not fixed ([evidence and decision](../tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/subtitle-navigation-remedy-followup.md)). No actual iOS 16–25 execution, fresh generated project or comprehensive accessibility/large-text rendered acceptance. Forced availability-branch test is not legacy-runtime execution. |
 | 2. Title alignment | Nullable Android compact/expanded start/center intent. Unspecified/clear restores factory defaults. iOS documented no-op. | Approved fields/enum and optional metric inputs. | Implemented through MaterialToolbar centering and CTL gravity, shared fitting factory. | Emission/clearing/no-op tests, independent fitting across width/direction/text scale, Android five-mode rendered/input comparison; fresh Dart-to-Android alignment/update/clear and RTL flow. | Live large-text rendered acceptance remains limited; do not infer from native fixture alone. |
 | 3. Title wrapping | Native automatic wrapping/truncation retained; no exact line-count or forced-newline API. | Bounded scope approved. | No new wrapping API or restricted runtime setter. Existing explicit unsupported requests still reject. | Public native API/source assessment; native fitting and rendered subtitle checks. | No identical line-count guarantee; additional explicit tuning needs separate approval. |
-| 4. Adaptive search | No AppBar search API/lifecycle. | Separate Proposed ADR-0044: native query/presentation lifecycle and adaptive placement. | Not implemented or approved. | Prior platform/owner assessment retained. No search lifecycle acceptance. | Separate public/containment/lifecycle approval required. |
+| 4. Adaptive search | Scoped AppBar.search/controller/results contract approved; complete capability acceptance open. | ADR-0044 construction-theme exception and ADR-0026 restricted entries/ordinary exits plus ABI8 OPEN manifest approved (2026-10-28). | Existing theme owner, projection/differ and both native validators extended; no new coordinator. | Fresh: wire 15, selected bootstrap 6, final Android manifest 1, iOS nested/exit 2 each; old ABI7 decode rejection before effects. Real async/input API37 + iOS26.4/27.0 pass. UIKit/Natively geometry comparison 4 clean tests: matching top transition/restoration in inspected fixtures. Theme 5 unit + 1 mounted reused. | [Current publication evidence](../tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/retained-exit-publication-followup.md), [AppBar/list comparison](../tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/originating-page-search-geometry.md). Full Android motion comparison, real IME restart, system predictive back, screen-reader focus, legacy runtime and theme-time page/sheet teardown remain open. |
 | 5. Native scroll-under | Existing UIKit content-scroll association and Android collapsing lift; static/standard Android keep native fixed surfaces. | No new appearance API or scroll coordination. | Existing paths unchanged. | New subtitle real-input expanded/collapsed/return and standard iOS checks on 26.4/27.0; same-mounted light/dark/light; Android 15 settled native-reference bar pairs across five modes. | Settled native rendering evidence, not frame-by-frame animation equivalence. Native edge defaults retained; owner rejects the hard-edge workaround for the documented 26.4 limitation. Static Android linked lift is not admitted. |
 | 6. Actions, prominence, grouping, overflow | Accepted shared hosting, UIKit groups/menu representation and Android IF_ROOM unchanged. | Preserve while adding secondary content. | Existing production paths reused. | Action identity/projection regressions and live leading/action callbacks with subtitle, style/removal/theme updates; full affected native suites. | Existing hosting evidence reused; no new exhaustive crowded, open-overflow, accessibility or search-coexistence claim. |
 
@@ -199,8 +208,9 @@ and native search lifecycle inputs. Why existing ownership is insufficient: it i
 sufficient for current scroll-under; new content/query semantics are absent, not an
 excuse to transfer ownership or add synchronization machinery.
 
-Next decision: adaptive search remains separately Proposed. Subtitle/alignment/v15
-approval is recorded in ADR-0042; its implementation does not complete overall
+Next decision: the search-specific scope and Android theme exception are approved;
+ADR-0026 restricted nested entries/ordinary exits and the separately approved ABI8 OPEN manifest are implemented with existing guards preserved. Subtitle/alignment/v15
+approval is recorded in ADR-0042; neither implementation completes overall
 AppBar or Phase 15 acceptance. Current evidence and remaining coverage gates are
 recorded in the single matrix above and the linked slice report.
 
@@ -214,3 +224,14 @@ and two real-Dart/JNI/v15 application tests pass, including static/collapsing
 light → dark → light, style clearing, alignment, current callbacks and retained
 controls. This closes the focused Android application-path gap, not the remaining
 large-text/accessibility/older-runtime/generated-project or whole-task gates.
+
+## Search-entry implementation follow-up — 31 October 2026
+
+The explicit adaptive/icon/field/none entry extension is implemented under accepted
+ADR-0044, independent capability 1 and intrinsic v18. Existing adaptive placement
+remains the default. See [focused entry implementation and acceptance matrix](../tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/implementation/README.md).
+This updates the search area only; the six-area audit and Phase 15 are not closed.
+The report separates fresh entry-specific input, native comparisons, Android
+TalkBack and standalone Back checks from deferred older-runtime execution,
+new-entry VoiceOver and broader feature acceptance. An additional iOS 27
+matched-toolbar software-keyboard attempt remains failed and explicitly recorded.

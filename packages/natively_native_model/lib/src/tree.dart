@@ -50,7 +50,7 @@ class NativeTreeSnapshot {
   /// Detached content roots reserved for native presentation containers.
   ///
   /// These share the application registry and diff pipeline. Their parent edge
-  /// is owned by navigation commands, never ordinary child mutations. Declaring
+  /// is owned by native presentation associations, never ordinary child mutations. Declaring
   /// a root does not itself prepare a presentation or prove native release.
   final Set<NativeNodeId> presentationRootIds;
 
@@ -460,7 +460,9 @@ void _validateNodeRelationships(NativeNode node, NativeTreeSnapshot snapshot) {
 }
 
 void _validateGeometryAuthority(NativeNode node, NativeTreeSnapshot snapshot) {
-  final isItemType = node.viewType.value == 'AppBarIconButton';
+  final isItemType =
+      node.viewType.value == 'AppBarIconButton' ||
+      node.viewType.value == 'AppBarSearch';
   if (node.viewType.value != 'AppBar' &&
       isItemType != node.hasNativeOwnedGeometry) {
     throw StateError(
@@ -477,9 +479,20 @@ void _validateGeometryAuthority(NativeNode node, NativeTreeSnapshot snapshot) {
   }
   if (node.viewType.value == 'AppBar') {
     for (final childId in node.children) {
-      if (snapshot[childId]?.viewType.value != 'AppBarIconButton') {
-        throw StateError('AppBar ${node.id} accepts only native icon items.');
+      final type = snapshot[childId]?.viewType.value;
+      if (type != 'AppBarIconButton' && type != 'AppBarSearch') {
+        throw StateError(
+          'AppBar ${node.id} accepts only hosted items and search.',
+        );
       }
+    }
+    if (node.children
+            .where((id) => snapshot[id]?.viewType.value == 'AppBarSearch')
+            .length >
+        1) {
+      throw StateError(
+        'AppBar ${node.id} accepts at most one search association.',
+      );
     }
   } else {
     for (final childId in node.children) {

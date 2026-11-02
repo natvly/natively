@@ -1,0 +1,107 @@
+=== instrumentation.txt ===
+INSTRUMENTATION_STATUS: class=com.natively.android.IntegratedSearchFollowupTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.IntegratedSearchFollowupTest:
+INSTRUMENTATION_STATUS: test=documentedContainerAndNativeTitles
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.IntegratedSearchFollowupTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=documentedContainerAndNativeTitles
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 48.703
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+
+=== collapse-final-instrumentation.txt ===
+INSTRUMENTATION_STATUS: class=com.natively.android.IntegratedSearchFollowupTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.IntegratedSearchFollowupTest:
+INSTRUMENTATION_STATUS: test=documentedContainerAndNativeTitles
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.IntegratedSearchFollowupTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=documentedContainerAndNativeTitles
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 15.741
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+
+=== boundary-instrumentation.txt ===
+INSTRUMENTATION_STATUS: class=com.natively.android.IntegratedSearchFollowupTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.IntegratedSearchFollowupTest:
+INSTRUMENTATION_STATUS: test=documentedContainerAndNativeTitles
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.IntegratedSearchFollowupTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=documentedContainerAndNativeTitles
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 17.445
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+
+=== EXCLUDED setup run: collapse-instrumentation.txt ===
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Native state/layout condition not reached
+Error in documentedContainerAndNativeTitles(com.natively.android.IntegratedSearchFollowupTest):
+java.lang.AssertionError: Native state/layout condition not reached
+Time: 44.881
+java.lang.AssertionError: Native state/layout condition not reached
+FAILURES!!!
+Tests run: 1,  Failures: 1
+INSTRUMENTATION_CODE: -1
+
+=== EXCLUDED setup run: collapse-isolated-instrumentation.txt ===
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Native state/layout condition not reached
+Error in documentedContainerAndNativeTitles(com.natively.android.IntegratedSearchFollowupTest):
+java.lang.AssertionError: Native state/layout condition not reached
+Time: 63.682
+java.lang.AssertionError: Native state/layout condition not reached
+FAILURES!!!
+Tests run: 1,  Failures: 1
+INSTRUMENTATION_CODE: -1
+
+=== EXCLUDED setup run: collapse-open-display-instrumentation.txt ===
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError
+Error in documentedContainerAndNativeTitles(com.natively.android.IntegratedSearchFollowupTest):
+java.lang.AssertionError
+Time: 18.336
+java.lang.AssertionError
+FAILURES!!!
+Tests run: 1,  Failures: 1
+INSTRUMENTATION_CODE: -1

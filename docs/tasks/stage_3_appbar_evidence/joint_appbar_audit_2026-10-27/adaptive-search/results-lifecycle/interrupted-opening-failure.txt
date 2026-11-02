@@ -1,0 +1,19 @@
+iOS 27.0
+RESULTS_TRACE willPresent active=false coordinator=false
+RESULTS_UIKIT_CALLBACK searchResultsRequired [1] active=false presenter=false
+RESULTS_TRACE reverse presenter=true
+RESULTS_TRACE willDismiss active=false coordinator=true presenter=true
+native/ios/Tests/NativelyIosTests/NativelyAppBarSearchTests.swift:122: error: -[NativelyIosTests.NativelyAppBarSearchTests testActualUIKitOpeningReversedBeforePublicActiveCompletesReleasesResults] : Asynchronous wait failed: Exceeded timeout of 5 seconds, with unfulfilled expectations: "UIKit relinquished interrupted search".
+native/ios/Tests/NativelyIosTests/NativelyAppBarSearchTests.swift:123: error: -[NativelyIosTests.NativelyAppBarSearchTests testActualUIKitOpeningReversedBeforePublicActiveCompletesReleasesResults] : XCTAssertEqual failed: ("[1]") is not equal to ("[1, 0]")
+native/ios/Tests/NativelyIosTests/NativelyAppBarSearchTests.swift:125: error: -[NativelyIosTests.NativelyAppBarSearchTests testActualUIKitOpeningReversedBeforePublicActiveCompletesReleasesResults] : XCTAssertNil failed: "<_TtC16NativelyIosTestsP33_4BD80CA448B8FCFCE3F1C129900CB04320ResultsLifecyclePage: 0x105330000>"
+
+iOS 26.4
+RESULTS_TRACE willPresent active=false coordinator=false
+RESULTS_UIKIT_CALLBACK searchResultsRequired [1] active=false presenter=false
+RESULTS_TRACE reverse presenter=true
+RESULTS_TRACE willDismiss active=false coordinator=true presenter=true
+native/ios/Tests/NativelyIosTests/NativelyAppBarSearchTests.swift:122: error: -[NativelyIosTests.NativelyAppBarSearchTests testActualUIKitOpeningReversedBeforePublicActiveCompletesReleasesResults] : Asynchronous wait failed: Exceeded timeout of 5 seconds, with unfulfilled expectations: "UIKit relinquished interrupted search".
+native/ios/Tests/NativelyIosTests/NativelyAppBarSearchTests.swift:123: error: -[NativelyIosTests.NativelyAppBarSearchTests testActualUIKitOpeningReversedBeforePublicActiveCompletesReleasesResults] : XCTAssertEqual failed: ("[1]") is not equal to ("[1, 0]")
+native/ios/Tests/NativelyIosTests/NativelyAppBarSearchTests.swift:125: error: -[NativelyIosTests.NativelyAppBarSearchTests testActualUIKitOpeningReversedBeforePublicActiveCompletesReleasesResults] : XCTAssertNil failed: "<_TtC16NativelyIosTestsP33_4BD80CA448B8FCFCE3F1C129900CB04320ResultsLifecyclePage: 0x10475c000>"
+RESULTS_TRACE willDismiss active=false coordinator=true presenter=true
+

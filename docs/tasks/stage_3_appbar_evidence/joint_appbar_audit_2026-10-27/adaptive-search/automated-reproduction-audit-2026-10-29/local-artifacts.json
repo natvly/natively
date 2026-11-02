@@ -1,0 +1,31 @@
+{
+  "notice": "Local raw artifacts are not included in Git. Temporary macOS paths can expire. Nominal recording fps is not display timing.",
+  "owner_recordings": [
+    "/var/folders/x4/4pgtj8zd6_595_nccwcd4h_00000gn/T/TemporaryItems/NSIRD_screencaptureui_hzIzez/Screen Recording 2026-10-29 at 10.26.58.mov",
+    "/var/folders/x4/4pgtj8zd6_595_nccwcd4h_00000gn/T/TemporaryItems/NSIRD_screencaptureui_m2y0OJ/Screen Recording 2026-10-29 at 10.33.45.mov"
+  ],
+  "original_failed_run": "/tmp/search-acceptance-20261029/ios26-owner.xcresult",
+  "original_recording": "/tmp/search-acceptance-20261029/ios26-owner.mp4",
+  "fresh_runs": [
+    "/tmp/search-run-audit-20261029/bulk-dark.mp4",
+    "/tmp/search-run-audit-20261029/bulk-dark.xcresult",
+    "/tmp/search-run-audit-20261029/bulk-dark.log",
+    "/tmp/search-run-audit-20261029/bulk-dark-runtime.log",
+    "/tmp/search-run-audit-20261029/keys-dark.mp4",
+    "/tmp/search-run-audit-20261029/keys-dark.xcresult",
+    "/tmp/search-run-audit-20261029/keys-dark.log",
+    "/tmp/search-run-audit-20261029/keys-dark-runtime.log"
+  ],
+  "owner_recording_identity": [
+    {
+      "path": "/var/folders/x4/4pgtj8zd6_595_nccwcd4h_00000gn/T/TemporaryItems/NSIRD_screencaptureui_hzIzez/Screen Recording 2026-10-29 at 10.26.58.mov",
+      "bytes": 6842870,
+      "sha256": "035673a90c5adf52eed9f7c8472bb9a2f6f443968c46e0a6c3ca06944afe42de"
+    },
+    {
+      "path": "/var/folders/x4/4pgtj8zd6_595_nccwcd4h_00000gn/T/TemporaryItems/NSIRD_screencaptureui_m2y0OJ/Screen Recording 2026-10-29 at 10.33.45.mov",
+      "bytes": 9614220,
+      "sha256": "ee41053f6e29901022674ce45259ea99974a42dadc461099f5d47fb3bcc98922"
+    }
+  ]
+}

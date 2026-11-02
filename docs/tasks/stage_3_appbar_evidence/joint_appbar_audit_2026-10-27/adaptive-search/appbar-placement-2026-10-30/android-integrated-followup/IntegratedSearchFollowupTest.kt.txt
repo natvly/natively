@@ -1,0 +1,222 @@
+package com.natively.android
+
+import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.os.SystemClock
+import android.view.*
+import android.widget.*
+import androidx.appcompat.widget.Toolbar
+import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.view.ViewCompat
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.appbar.*
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.search.SearchBar
+import com.google.android.material.search.SearchView
+import com.natively.acceptance.searchacceptance.NativeSearchProbeActivity
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Disposable independent MDC reference; not Natively's construction/fitting implementation. */
+class IntegratedSearchFollowupTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+
+    private data class Case(val width: Int, val content: Int, val size: Int = 0,
+        val dark: Boolean = false, val rtl: Boolean = false, val scale: Float = 1f) {
+        val key get() = "w$width-c$content-s$size-d$dark-r$rtl-f$scale"
+    }
+
+    @Test fun documentedContainerAndNativeTitles() {
+        val cases = listOf(360, 840).flatMap { width -> (0..3).map { Case(width, it) } } +
+            listOf(360, 840).flatMap { width -> (1..2).map { Case(width, 3, it) } } +
+            listOf(Case(360, 0, dark = true), Case(840, 3, size = 2, dark = true, rtl = true, scale = 1.3f))
+
+        val selected = when {
+            InstrumentationRegistry.getArguments().getString("boundaryOnly") == "true" ->
+                listOf(Case(360, 1, 1), Case(360, 2, 1), Case(360, 1, 2), Case(360, 2, 2),
+                    Case(840, 3, 2, dark = true, rtl = true, scale = 1.3f))
+            InstrumentationRegistry.getArguments().getString("collapseOnly") == "true" -> cases.filter { it.size != 0 }
+            else -> cases
+        }
+        val activity = instrumentation.startActivitySync(Intent(instrumentation.targetContext,
+            NativeSearchProbeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        for (case in selected) {
+            lateinit var root: CoordinatorLayout
+            lateinit var appBar: AppBarLayout
+            lateinit var toolbar: MaterialToolbar
+            lateinit var entry: SearchBar
+            lateinit var search: SearchView
+            var collapsing: CollapsingToolbarLayout? = null
+            var leading = 0
+            var action = 0
+            var result = 0
+            lateinit var resultButton: Button
+            instrumentation.runOnMainSync {
+                val configuration = Configuration(activity.resources.configuration).apply {
+                    fontScale = case.scale
+                    uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                        if (case.dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+                }
+                val base = ContextThemeWrapper(activity.createConfigurationContext(configuration), if (case.dark)
+                    com.google.android.material.R.style.Theme_Material3Expressive_Dark_NoActionBar else
+                    com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar)
+                val c = ContextThemeWrapper(base, activity.resources.getIdentifier(
+                    "NativelyAppBarSearchTheme", "style", activity.packageName))
+                root = CoordinatorLayout(c).apply {
+                    layoutDirection = if (case.rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+                    setBackgroundColor(MaterialColors.getColor(c, com.google.android.material.R.attr.colorSurface, "reference"))
+                }
+                val scroll = androidx.core.widget.NestedScrollView(c).apply {
+                    addView(TextView(c).apply { text = (1..80).joinToString("\n") { "Document $it" } })
+                }
+                root.addView(scroll, CoordinatorLayout.LayoutParams(-1, -1).apply {
+                    behavior = AppBarLayout.ScrollingViewBehavior()
+                })
+                appBar = AppBarLayout(c).apply { fitsSystemWindows = true }
+                root.addView(appBar, CoordinatorLayout.LayoutParams(-1, -2))
+                toolbar = MaterialToolbar(c).apply {
+                    id = View.generateViewId()
+                    if (case.content and 1 != 0) title = "Documents"
+                    if (case.content and 2 != 0) subtitle = "Personal workspace"
+                    setNavigationIcon(android.R.drawable.ic_menu_view)
+                    navigationContentDescription = "Menu"
+                    setNavigationOnClickListener { leading++ }
+                    menu.add(0, 1, 0, "New").setIcon(android.R.drawable.ic_menu_add)
+                        .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+                    setOnMenuItemClickListener { action++; true }
+                }
+                entry = SearchBar(c).apply { hint = "Search documents" }
+                val style = android.util.TypedValue()
+                check(c.theme.resolveAttribute(com.google.android.material.R.attr.materialSearchBarStyle, style, true))
+                val a = c.obtainStyledAttributes(style.resourceId, intArrayOf(android.R.attr.layout_gravity,
+                    android.R.attr.layout_marginStart, android.R.attr.layout_marginEnd))
+                val placement = Toolbar.LayoutParams(-1, -2).apply {
+                    gravity = a.getInt(0, gravity)
+                    marginStart = a.getDimensionPixelSize(1, 0)
+                    marginEnd = a.getDimensionPixelSize(2, 0)
+                }
+                a.recycle()
+                toolbar.addView(entry, placement)
+                if (case.size == 0) appBar.addView(toolbar, AppBarLayout.LayoutParams(-1, -2))
+                else {
+                    val ctl = CollapsingToolbarLayout(c, null, if (case.size == 1)
+                        com.google.android.material.R.attr.collapsingToolbarLayoutMediumStyle else
+                        com.google.android.material.R.attr.collapsingToolbarLayoutLargeStyle)
+                    ctl.title = toolbar.title
+                    ctl.subtitle = toolbar.subtitle
+                    // Same public native compact-row design constraint as MDC flexible AppBars.
+                    val compact = c.resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_appbar_size_compact)
+                    ctl.addView(toolbar, CollapsingToolbarLayout.LayoutParams(-1, compact).apply {
+                        collapseMode = CollapsingToolbarLayout.LayoutParams.COLLAPSE_MODE_PIN
+                    })
+                    val flexible = c.resources.getDimensionPixelSize(if (case.size == 1)
+                        com.google.android.material.R.dimen.m3_comp_app_bar_medium_flexible_container_height else
+                        com.google.android.material.R.dimen.m3_comp_app_bar_large_flexible_container_height)
+                    appBar.addView(ctl, AppBarLayout.LayoutParams(-1, flexible).apply {
+                        scrollFlags = AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL or
+                            AppBarLayout.LayoutParams.SCROLL_FLAG_EXIT_UNTIL_COLLAPSED
+                    })
+                    collapsing = ctl
+                }
+                search = SearchView(c)
+                root.addView(search, CoordinatorLayout.LayoutParams(-1, -1))
+                search.setupWithSearchBar(entry)
+                resultButton = Button(c).apply { text = "Annual report result"; setOnClickListener { result++ } }
+                search.addView(resultButton, ViewGroup.LayoutParams(-1, -2))
+                val viewport = FrameLayout(c).apply {
+                    addView(root, FrameLayout.LayoutParams((case.width * c.resources.displayMetrics.density).toInt(), -1))
+                }
+                activity.setContentView(viewport)
+                ViewCompat.requestApplyInsets(root)
+            }
+            waitFor { entry.width > 0 && appBar.isLaidOut && root.isAttachedToWindow && root.hasWindowFocus() }
+            instrumentation.runOnMainSync {
+                val visible = android.graphics.Rect()
+                assertTrue("Probe viewport must fit the physical display", root.getGlobalVisibleRect(visible) && visible.width() >= root.width)
+            }
+            capture(case.key, "idle", root, toolbar, entry, collapsing)
+            tap(entry)
+            waitFor { search.currentTransitionState == SearchView.TransitionState.SHOWN && resultButton.width > 0 }
+            capture(case.key, "active", root, toolbar, entry, collapsing)
+            tap(resultButton)
+            assertEquals("result ${case.key}", 1, result)
+            assertEquals(0, leading); assertEquals(0, action)
+            instrumentation.runOnMainSync { search.hide() }
+            waitFor { search.currentTransitionState == SearchView.TransitionState.HIDDEN }
+            capture(case.key, "closed", root, toolbar, entry, collapsing)
+            lateinit var nav: View
+            lateinit var menu: View
+            instrumentation.runOnMainSync {
+                nav = descendants(toolbar).first { it.contentDescription == "Menu" }
+                menu = descendants(toolbar).first { it.contentDescription == "New" }
+            }
+            tap(nav); tap(menu)
+            assertEquals(1, leading); assertEquals(1, action)
+            if (collapsing != null) {
+                instrumentation.runOnMainSync { appBar.setExpanded(false, false) }
+                waitFor { collapsing!!.height > 0 && appBar.totalScrollRange > 0 && appBar.top == -appBar.totalScrollRange }
+                waitFor { collapsing!!.contentScrim?.alpha == 255 }
+                capture(case.key, "collapsed", root, toolbar, entry, collapsing)
+                tap(nav); tap(menu)
+                assertEquals(2, leading); assertEquals(2, action)
+            }
+            android.util.Log.i("IntegratedFollowup", "PASS ${case.key} entry/result/nav/action=1 nativeSHOWN-HIDDEN=true")
+        }
+        instrumentation.runOnMainSync { activity.finish() }
+    }
+
+    private fun descendants(view: View): List<View> = listOf(view) +
+        if (view is ViewGroup) (0 until view.childCount).flatMap { descendants(view.getChildAt(it)) } else emptyList()
+
+    private fun waitFor(condition: () -> Boolean) {
+        val deadline = SystemClock.uptimeMillis() + 10000
+        while (SystemClock.uptimeMillis() < deadline) {
+            var done = false
+            instrumentation.runOnMainSync { done = condition() }
+            if (done) return
+            SystemClock.sleep(10)
+        }
+        throw AssertionError("Native state/layout condition not reached")
+    }
+
+    private fun tap(view: View) {
+        val point = IntArray(2)
+        instrumentation.runOnMainSync {
+            assertTrue(view.isShown && view.width > 0 && view.height > 0)
+            view.getLocationOnScreen(point); point[0] += view.width / 2; point[1] += view.height / 2
+            val visible = android.graphics.Rect()
+            assertTrue("Tap must be inside visible target", view.getGlobalVisibleRect(visible) && visible.contains(point[0], point[1]))
+        }
+        val down = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, point[0].toFloat(), point[1].toFloat(), 0).let {
+                it.source = InputDevice.SOURCE_TOUCHSCREEN
+                assertTrue(instrumentation.uiAutomation.injectInputEvent(it, true)); it.recycle()
+            }
+        }
+        instrumentation.waitForIdleSync()
+    }
+
+    private fun capture(key: String, phase: String, root: View, toolbar: View, entry: View, ctl: View?) {
+        val committed = java.util.concurrent.CountDownLatch(1)
+        instrumentation.runOnMainSync {
+            root.viewTreeObserver.registerFrameCommitCallback { committed.countDown() }; root.invalidate()
+        }
+        assertTrue(committed.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        instrumentation.uiAutomation.takeScreenshot().let { bitmap ->
+            java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "followup-$key-$phase.png")
+                .outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }; bitmap.recycle()
+        }
+        instrumentation.runOnMainSync {
+            val density = root.resources.displayMetrics.density
+            if (ctl is CollapsingToolbarLayout) android.util.Log.i("IntegratedFollowup",
+                "$key $phase publicMode=${ctl.titleCollapseMode} contentScrimAlpha=${ctl.contentScrim?.alpha} appbarRange=${(ctl.parent as AppBarLayout).totalScrollRange/density}")
+            val views = descendants(toolbar).filter { it is TextView || it === entry || it === toolbar } + listOfNotNull(ctl)
+            for (view in views) {
+                val xy = IntArray(2); view.getLocationOnScreen(xy)
+                android.util.Log.i("IntegratedFollowup", "$key $phase ${view.javaClass.simpleName} text=${(view as? TextView)?.text} xy=${xy[0]/density},${xy[1]/density} wh=${view.width/density},${view.height/density} alpha=${view.alpha} visible=${view.isShown}")
+            }
+        }
+    }
+}

@@ -1,0 +1,15 @@
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalCancellationDismissesOnceAndTeardownRetiresOldCompletion]' started.
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalCancellationDismissesOnceAndTeardownRetiresOldCompletion]' passed (0.153 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalRejectsRetiredOrForeignAssociation]' started.
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalRejectsRetiredOrForeignAssociation]' passed (0.010 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalSettledCompletionIsOnceAndDoesNotReplaceResultsOrEditor]' started.
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalSettledCompletionIsOnceAndDoesNotReplaceResultsOrEditor]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalUnavailableCompletionFailsInsteadOfRemainingPending]' started.
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testOwnerRemovalUnavailableCompletionFailsInsteadOfRemainingPending]' passed (0.002 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.186 (0.190) seconds
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalDuringOwnedSearchOpeningWaitsForDismissalAndSettlesOnce]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalDuringOwnedSearchOpeningWaitsForDismissalAndSettlesOnce]' passed (1.574 seconds).
+	 Executed 23 tests, with 0 failures (0 unexpected) in 13.438 (13.448) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 13.625 (13.638) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 13.625 (13.639) seconds
+** TEST SUCCEEDED **

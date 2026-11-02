@@ -1,0 +1,8 @@
+
+com.natively.android.SearchDartAccessibilityAcceptanceTest:.
+
+Time: 21.858
+
+OK (1 test)
+
+

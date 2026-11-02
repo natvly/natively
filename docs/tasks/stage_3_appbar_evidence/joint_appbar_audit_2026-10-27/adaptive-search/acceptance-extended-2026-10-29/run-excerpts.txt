@@ -1,0 +1,329 @@
+
+### legacy-back-before.log
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.SearchLegacyBackAcceptanceTest:
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=legacyBackDismissesSearchBeforeTheRouteAndRetiresWithItsOwner
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchLegacyBackAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+Error in legacyBackDismissesSearchBeforeTheRouteAndRetiresWithItsOwner(com.natively.android.SearchLegacyBackAcceptanceTest):
+java.lang.AssertionError: System Back must dismiss search without reaching the route
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.natively.android.SearchLegacyBackAcceptanceTest.legacyBackDismissesSearchBeforeTheRouteAndRetiresWithItsOwner$await(SearchLegacyBackAcceptanceTest.kt:37)
+	at com.natively.android.SearchLegacyBackAcceptanceTest.legacyBackDismissesSearchBeforeTheRouteAndRetiresWithItsOwner(SearchLegacyBackAcceptanceTest.kt:50)
+
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=legacyBackDismissesSearchBeforeTheRouteAndRetiresWithItsOwner
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchLegacyBackAcceptanceTest
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: System Back must dismiss search without reaching the route
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.natively.android.SearchLegacyBackAcceptanceTest.legacyBackDismissesSearchBeforeTheRouteAndRetiresWithItsOwner$await(SearchLegacyBackAcceptanceTest.kt:37)
+	at com.natively.android.SearchLegacyBackAcceptanceTest.legacyBackDismissesSearchBeforeTheRouteAndRetiresWithItsOwner(SearchLegacyBackAcceptanceTest.kt:50)
+
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 10.513
+There was 1 failure:
+1) legacyBackDismissesSearchBeforeTheRouteAndRetiresWithItsOwner(com.natively.android.SearchLegacyBackAcceptanceTest)
+java.lang.AssertionError: System Back must dismiss search without reaching the route
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.natively.android.SearchLegacyBackAcceptanceTest.legacyBackDismissesSearchBeforeTheRouteAndRetiresWithItsOwner$await(SearchLegacyBackAcceptanceTest.kt:37)
+	at com.natively.android.SearchLegacyBackAcceptanceTest.legacyBackDismissesSearchBeforeTheRouteAndRetiresWithItsOwner(SearchLegacyBackAcceptanceTest.kt:50)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
+
+
+### api24-final-keyboard.log
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.SearchLegacyBackAcceptanceTest:
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=legacyBackDismissesSearchBeforeTheRouteAndRetiresWithItsOwner
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchLegacyBackAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=legacyBackDismissesSearchBeforeTheRouteAndRetiresWithItsOwner
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchLegacyBackAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.SearchFullDartKeyboardAcceptanceTest:
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=realKeyboardSubmissionAsyncResultsDisposalAndRetention
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchFullDartKeyboardAcceptanceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=realKeyboardSubmissionAsyncResultsDisposalAndRetention
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchFullDartKeyboardAcceptanceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 10.539
+
+OK (2 tests)
+
+
+INSTRUMENTATION_CODE: -1
+
+
+### api37-full-dart-final.log
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchFullDartKeyboardAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.SearchFullDartKeyboardAcceptanceTest:
+INSTRUMENTATION_STATUS: test=realKeyboardSubmissionAsyncResultsDisposalAndRetention
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchFullDartKeyboardAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=realKeyboardSubmissionAsyncResultsDisposalAndRetention
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 11.18
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+
+### api24-lifecycle-public-theme-final.log
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.SearchDartLifecycleAcceptanceTest:
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=pageAndSheetRemovalThroughDart
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchDartLifecycleAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=pageAndSheetRemovalThroughDart
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchDartLifecycleAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 7.189
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+
+### android-motion-owner-dark-large-en.log
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchMotionAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.SearchMotionAcceptanceTest:
+INSTRUMENTATION_STATUS: test=matchedNativeMotionAndEssentialInput
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchMotionAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=matchedNativeMotionAndEssentialInput
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 12.221
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+
+### android-motion-reference-dark-large.log
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchMotionAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.SearchMotionAcceptanceTest:
+INSTRUMENTATION_STATUS: test=matchedNativeMotionAndEssentialInput
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchMotionAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=matchedNativeMotionAndEssentialInput
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 12.305
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+
+### ios18-download.log
+Finding content...
+iOS 18.0 is not available for download.
+
+
+### ios18-universal-download.log
+Finding content...
+iOS 18.5 is not available for download.
+
+
+### ios17-download.log
+Finding content...
+iOS 17.5 (universal) is not available for download.
+
+
+### api24-passing-flutter.log
+--------- beginning of main
+10-29 17:26:07.337  6145  6145 I flutter : Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+--------- beginning of system
+10-29 17:26:08.043  6227  6227 I flutter : Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+10-29 17:26:09.604  6227  6227 I flutter : Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+10-29 17:26:10.079  6227  6227 I flutter : DART_A11Y results-init mounts=1 disposals=0
+10-29 17:26:10.461  6227  6227 I flutter : DART_A11Y active=true
+10-29 17:26:12.443  6227  6227 I flutter : DART_A11Y submitted=1 query=report
+10-29 17:26:12.729  6227  6227 I flutter : DART_A11Y obsolete-activated=1
+10-29 17:26:12.980  6227  6227 I flutter : DART_A11Y async-published clicks=1
+10-29 17:26:13.395  6227  6227 I flutter : DART_A11Y active=false
+10-29 17:26:13.400  6227  6227 I flutter : DART_A11Y results-dispose mounts=1 disposals=1
+10-29 17:26:13.914  6227  6227 I flutter : DART_A11Y results-init mounts=2 disposals=1
+10-29 17:26:14.277  6227  6227 I flutter : DART_A11Y active=true
+10-29 17:26:14.793  6227  6227 I flutter : DART_A11Y obsolete-activated=1
+10-29 17:26:15.045  6227  6227 I flutter : DART_A11Y async-published clicks=1
+10-29 17:26:15.445  6227  6227 I flutter : DART_A11Y active=false
+10-29 17:26:16.226  6227  6227 I flutter : DART_A11Y active=true
+10-29 17:26:16.745  6227  6227 I flutter : DART_A11Y retained-activated
+10-29 17:26:17.111  6227  6227 I flutter : DART_A11Y active=false
+
+### api37-passing-flutter.log
+--------- beginning of main
+10-29 17:26:30.290  4454  4454 I flutter : Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+10-29 17:26:31.342  4454  4454 I flutter : DART_A11Y results-init mounts=1 disposals=0
+10-29 17:26:31.782  4454  4454 I flutter : DART_A11Y active=true
+10-29 17:26:34.427  4454  4454 I flutter : DART_A11Y submitted=1 query=report
+10-29 17:26:34.856  4454  4454 I flutter : DART_A11Y obsolete-activated=1
+10-29 17:26:35.108  4454  4454 I flutter : DART_A11Y async-published clicks=1
+10-29 17:26:35.536  4454  4454 I flutter : DART_A11Y active=false
+10-29 17:26:35.543  4454  4454 I flutter : DART_A11Y results-dispose mounts=1 disposals=1
+10-29 17:26:36.091  4454  4454 I flutter : DART_A11Y results-init mounts=2 disposals=1
+10-29 17:26:36.466  4454  4454 I flutter : DART_A11Y active=true
+10-29 17:26:37.138  4454  4454 I flutter : DART_A11Y obsolete-activated=1
+10-29 17:26:37.390  4454  4454 I flutter : DART_A11Y async-published clicks=1
+10-29 17:26:37.815  4454  4454 I flutter : DART_A11Y active=false
+10-29 17:26:38.615  4454  4454 I flutter : DART_A11Y active=true
+10-29 17:26:39.383  4454  4454 I flutter : DART_A11Y retained-activated
+10-29 17:26:39.768  4454  4454 I flutter : DART_A11Y active=false
+
+### api24-lifecycle-public-theme-events.txt
+10-29 17:32:48.979 I/flutter ( 6777): Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+10-29 17:32:49.270 I/System.out( 6777): DART_SEARCH_TAP Open page bounds=Rect(409, 950 - 672, 1076)
+10-29 17:32:50.687 I/System.out( 6777): DART_SEARCH_TAP Open search bounds=Rect(394, 908 - 687, 1034)
+10-29 17:32:50.797 I/flutter ( 6777): LIFECYCLE results-init=1
+10-29 17:32:51.197 I/flutter ( 6777): LIFECYCLE active=true
+10-29 17:32:51.654 I/System.out( 6777): DART_SEARCH_TAP Change theme bounds=Rect(0, 518 - 1080, 644)
+10-29 17:32:52.785 I/System.out( 6777): DART_SEARCH_TAP Annual report clicks 0 bounds=Rect(0, 266 - 1080, 392)
+10-29 17:32:53.117 I/System.out( 6777): DART_SEARCH_TAP Remove owner bounds=Rect(0, 770 - 1080, 896)
+10-29 17:32:53.196 I/flutter ( 6777): LIFECYCLE remove mounted=true canPop=true
+10-29 17:32:53.197 I/flutter ( 6777): LIFECYCLE pop requested
+10-29 17:32:53.564 I/flutter ( 6777): LIFECYCLE results-dispose=1 total=1
+10-29 17:32:54.286 I/System.out( 6777): DART_SEARCH_LIFECYCLE passed route=Open page mode=Remove owner registry=0
+10-29 17:32:54.291 I/System.out( 6777): DART_SEARCH_LIFECYCLE 1 cases passed
+
+### Ordinary Column failure: correlated Flutter/native log
+10-29 17:10:54.614  4568  4568 I flutter : DART_A11Y submitted=1 query=report
+10-29 17:10:54.913  4568  4568 I flutter : DART_A11Y obsolete-activated=1
+10-29 17:10:55.165  4568  4568 I flutter : DART_A11Y async-published clicks=1
+10-29 17:10:55.174  4568  4568 I flutter : ACCEPTANCE_SLOT old=NativeNodeId(17):NativeViewType("UILabel") boundary=NativeNodeId(10):NativeViewType("UIView") candidate=NativeNodeId(13):NativeViewType("UIScrollView") oldSlot=2 branch=Expanded candidateWasRetained=true
+10-29 17:10:55.174  4568  4568 E flutter : [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: Bad state: Unopened replacement must refill the original ordinary slot only.
+10-29 17:10:55.175  4568  4568 I flutter : ACCEPTANCE_SLOT old=NativeNodeId(17):NativeViewType("UILabel") boundary=NativeNodeId(10):NativeViewType("UIView") candidate=NativeNodeId(13):NativeViewType("UIScrollView") oldSlot=2 branch=Expanded candidateWasRetained=true
+10-29 17:10:55.176  4568  4568 E flutter : [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: Bad state: Unopened replacement must refill the original ordinary slot only.
+
+### Five affected Android unit checks
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.AppBarSearchTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-29T16:21:49.339Z" hostname="Bins-MBP" time="5.714">
+  <properties/>
+  <testcase name="nativeAdaptiveSearchEntryMatchesIndependentMaterialToolbarPlacement" classname="com.natively.android.AppBarSearchTest" time="4.713"/>
+  <testcase name="resultsAndToolbarRemainRetainedAcrossThemeAndActivityTransitions" classname="com.natively.android.AppBarSearchTest" time="0.279"/>
+  <testcase name="themeReplacementTransfersNativeCompositionAndRetiresEditorCallbacks" classname="com.natively.android.AppBarSearchTest" time="0.185"/>
+  <testcase name="editorDefaultsAndPartialTypographyRestoreWithOnlyConstructionThemeReplacement" classname="com.natively.android.AppBarSearchTest" time="0.23"/>
+  <testcase name="resultsLifecycleIsOrderedDeduplicatedAndIndependentOfEnvironmentAndRetiredViews" classname="com.natively.android.AppBarSearchTest" time="0.306"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
+
+
+=== API24 qualified native Back-arrow input, fresh ===
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.natively.android.SearchFullDartKeyboardAcceptanceTest:
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=realKeyboardSubmissionAsyncResultsDisposalAndRetention
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchFullDartKeyboardAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=realKeyboardSubmissionAsyncResultsDisposalAndRetention
+INSTRUMENTATION_STATUS: class=com.natively.android.SearchFullDartKeyboardAcceptanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 9.539
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+
+I/System.out( 6931): FULL_DART_INPUT key=r delivered=r time=2382531
+I/System.out( 6931): FULL_DART_INPUT key=e delivered=re time=2382717
+I/System.out( 6931): FULL_DART_INPUT key=p delivered=rep time=2382856
+I/System.out( 6931): FULL_DART_INPUT key=o delivered=repo time=2383008
+I/System.out( 6931): FULL_DART_INPUT key=r delivered=repor time=2383120
+I/System.out( 6931): FULL_DART_INPUT key=t delivered=report time=2383225
+I/System.out( 6931): CLOSE_BEFORE ime=false views=[SHOWN]
+I/System.out( 6931): ARROW_CANDIDATE package=com.android.systemui class=android.widget.ImageView id=com.android.systemui:id/back window=165 bounds=Rect(131, 1794 - 341, 1920)
+I/System.out( 6931): ARROW_CANDIDATE package=com.natively.acceptance.searchacceptance class=android.widget.ImageButton id=null window=163 bounds=Rect(43, 74 - 169, 221)
+I/System.out( 6931): CLOSE_AFTER ime=false views=[HIDDEN]
+I/System.out( 6931): CLOSE_BEFORE ime=false views=[SHOWN]
+I/System.out( 6931): ARROW_CANDIDATE package=com.android.systemui class=android.widget.ImageView id=com.android.systemui:id/back window=165 bounds=Rect(131, 1794 - 341, 1920)
+I/System.out( 6931): ARROW_CANDIDATE package=com.natively.acceptance.searchacceptance class=android.widget.ImageButton id=null window=163 bounds=Rect(43, 74 - 169, 221)
+I/System.out( 6931): CLOSE_AFTER ime=false views=[HIDDEN]
+I/System.out( 6931): CLOSE_BEFORE ime=false views=[SHOWN]
+I/System.out( 6931): ARROW_CANDIDATE package=com.android.systemui class=android.widget.ImageView id=com.android.systemui:id/back window=165 bounds=Rect(131, 1794 - 341, 1920)
+I/System.out( 6931): ARROW_CANDIDATE package=com.natively.acceptance.searchacceptance class=android.widget.ImageButton id=null window=163 bounds=Rect(43, 74 - 169, 221)
+I/System.out( 6931): CLOSE_AFTER ime=false views=[HIDDEN]
+I/System.out( 6931): FULL_DART_SEARCH PASS sdk=24 actualKeyboardSubmit=1 asyncRemoval=true defaultFresh=true hiddenRetention=true
+I/System.out( 6931): FULL_DART_CAPTURE /storage/emulated/0/Android/data/com.natively.acceptance.searchacceptance/files/full-dart-final.png

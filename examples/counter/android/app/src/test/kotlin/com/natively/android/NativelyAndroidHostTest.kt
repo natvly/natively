@@ -27,6 +27,7 @@ import android.text.method.PasswordTransformationMethod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -58,14 +59,15 @@ class NativelyAndroidHostTest {
         oldRootId: Long = 2L,
         candidateRootId: Long = 20L,
         boundaryId: Long = 1L,
-    ): ByteBuffer = ByteBuffer.allocate(71).order(ByteOrder.LITTLE_ENDIAN).apply {
+        additionalExitRootIds: List<Long> = emptyList(),
+    ): ByteBuffer = ByteBuffer.allocate(73 + 8 * additionalExitRootIds.size).order(ByteOrder.LITTLE_ENDIAN).apply {
         putInt(NativelyWireDecoder.MAGIC)
         putInt(NativelyWireDecoder.ABI_VERSION)
         putInt(1)
-        putInt(55)
+        putInt(57 + 8 * additionalExitRootIds.size)
         put(0x0d)
         put(1)
-        putInt(49)
+        putInt(51 + 8 * additionalExitRootIds.size)
         putLong(epoch)
         putLong(boundaryId)
         putLong(publicationId)
@@ -73,6 +75,8 @@ class NativelyAndroidHostTest {
         putLong(candidateRootId)
         putLong(oldRootId)
         put(0)
+        putShort(additionalExitRootIds.size.toShort())
+        additionalExitRootIds.forEach(::putLong)
         flip()
     }
 
@@ -345,6 +349,240 @@ class NativelyAndroidHostTest {
         assertFalse(old.hasOnClickListeners())
         assertTrue(sibling.hasOnClickListeners())
         assertEquals(1, stageHost.registeredEvents.size)
+    }
+
+    @Test
+    fun nestedScrollEntriesPublishAtomicallyAndRejectForeignStructure() {
+        runNestedScrollEntries(overlap = false)
+        runNestedScrollEntries(overlap = true)
+    }
+
+    @Test
+    fun declaredRetainedExitsRetireBeforeAtomicPublication() {
+        runNestedScrollEntries(overlap = false, retainedExit = true)
+    }
+
+    private fun runNestedScrollEntries(overlap: Boolean, retainedExit: Boolean = false) {
+        val activity = Robolectric.buildActivity(androidx.fragment.app.FragmentActivity::class.java)
+            .setup().visible().get()
+        val owner = NativelyAndroidHost(contextProvider = { activity }, mainThreadChecker = { true })
+        val root = NativelyViewGroup(activity)
+        owner.rootView = root
+        activity.setContentView(root)
+        assertEquals(NativelyWireError.OK, owner.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(1L, "UIView"),
+            NativelyCommand.CreateNode(2L, "UIButton"),
+            NativelyCommand.CreateNode(3L, "ScrollView"),
+            NativelyCommand.CreateNode(6L, "UIButton"),
+            NativelyCommand.CreateNode(7L, "UIButton"),
+            NativelyCommand.CreateNode(99L, "UIView"),
+            NativelyCommand.SetFrame(1L, 0.0, 0.0, 200.0, 200.0),
+            NativelyCommand.SetFrame(2L, 0.0, 0.0, 200.0, 40.0),
+            NativelyCommand.SetFrame(3L, 0.0, 40.0, 200.0, 160.0),
+            NativelyCommand.SetFrame(6L, 0.0, 0.0, 200.0, 40.0),
+            NativelyCommand.SetFrame(7L, 0.0, 40.0, 200.0, 40.0),
+            NativelyCommand.SetProperty(3L, "contentHeight", NativelyValue.DoubleValue(400.0)),
+            NativelyCommand.InsertChild(1L, 2L, 0),
+            NativelyCommand.InsertChild(1L, 3L, 1),
+            NativelyCommand.InsertChild(3L, 6L, 0),
+            NativelyCommand.InsertChild(3L, 7L, 1),
+            NativelyCommand.RegisterEvent(2L, "onPressed"),
+            NativelyCommand.RegisterEvent(6L, "onPressed"),
+        ))))
+        assertEquals(NativelyWireError.OK, owner.mountContentRoot(1L))
+        val boundary = owner.registry[1L] as android.view.ViewGroup
+        val loading = owner.registry[2L]!!
+        val scroll = owner.registry[3L] as NativelyScrollView
+        val content = scroll.contentContainer
+        val first = owner.registry[6L]!!
+        val last = owner.registry[7L]!!
+        first.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        first.isFocusable = true
+        val epoch = owner.navigationEpoch
+        if (retainedExit) {
+            // An exit manifest is not permission to absorb arbitrary owners.
+            for (invalid in listOf(999L, 99L, 1L, 2L, 3L)) {
+                assertTrue("Invalid exit $invalid must reject before retirement",
+                    owner.applyMutations(publicationOpenBatch(epoch = epoch,
+                        candidateRootId = 0L, additionalExitRootIds = listOf(invalid))) != NativelyWireError.OK)
+                assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_YES, first.importantForAccessibility)
+                assertSame(boundary, loading.parent)
+                assertSame(first, content.getChildAt(0))
+                assertSame(last, content.getChildAt(1))
+            }
+            first.isPressed = true
+            assertTrue(owner.applyMutations(publicationOpenBatch(epoch = epoch,
+                candidateRootId = 0L, additionalExitRootIds = listOf(6L))) != NativelyWireError.OK)
+            first.isPressed = false
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_YES, first.importantForAccessibility)
+        }
+        assertEquals(NativelyWireError.OK, owner.applyMutations(publicationOpenBatch(
+            epoch = epoch, candidateRootId = 0L,
+            additionalExitRootIds = if (retainedExit) listOf(6L) else emptyList())))
+        assertEquals(NativelyWireError.OK, owner.applyMutations(publicationStageBatch(
+            1L, emptyList(), candidateRootId = 0L, epoch = epoch)))
+        if (retainedExit) {
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS,
+                first.importantForAccessibility)
+            val calls = mutableListOf<Long>()
+            owner.eventDispatcher = { id, event, _ -> if (event == "onPressed") calls += id }
+            first.performClick()
+            assertTrue(calls.isEmpty())
+            val removal = listOf(
+                NativelyCommand.UnregisterEvent(2L, "onPressed"),
+                NativelyCommand.UnregisterEvent(6L, "onPressed"),
+                NativelyCommand.RemoveChild(1L, 2L),
+                NativelyCommand.RemoveChild(3L, 6L),
+                NativelyCommand.DeleteNode(2L),
+                NativelyCommand.DeleteNode(6L),
+                NativelyCommand.SetFrame(3L, 0.0, 0.0, 200.0, 200.0),
+                NativelyCommand.SetFrame(7L, 0.0, 0.0, 200.0, 40.0),
+                NativelyCommand.CreateNode(4L, "UIButton"),
+                NativelyCommand.SetFrame(4L, 0.0, 40.0, 200.0, 40.0),
+                NativelyCommand.RegisterEvent(4L, "onPressed"),
+                NativelyCommand.InsertChild(3L, 4L, 1),
+            )
+            // Entire validation precedes effects, including entry construction.
+            assertTrue(owner.applyMutations(publicationPublishBatch(removal +
+                NativelyCommand.MoveChild(3L, 7L, 1), 0L, epoch)) != NativelyWireError.OK)
+            assertSame(first, content.getChildAt(0))
+            assertSame(last, content.getChildAt(1))
+            assertNull(owner.registry[4L])
+            assertSame(loading, owner.registry[2L])
+            assertEquals(NativelyWireError.OK, owner.applyMutations(publicationRecoveryBatch(
+                action = 4, reason = 1, epoch = epoch, candidateRootId = 0L)))
+            first.performClick()
+            assertTrue(calls.isEmpty())
+            assertEquals(NativelyWireError.INVALID_PUBLICATION,
+                owner.applyMutations(publicationPublishBatch(removal, 0L, epoch)))
+            assertEquals(NativelyWireError.OK, owner.applyMutations(publicationOpenBatch(
+                epoch = epoch, publicationId = 2L, candidateRootId = 0L,
+                additionalExitRootIds = listOf(6L))))
+            assertEquals(NativelyWireError.OK, owner.applyMutations(publicationStageBatch(
+                1L, emptyList(), publicationId = 2L, candidateRootId = 0L, epoch = epoch)))
+            assertEquals(NativelyWireError.OK,
+                owner.applyMutations(publicationPublishBatch(removal, 0L, epoch, publicationId = 2L)))
+            assertSame(scroll, owner.registry[3L])
+            assertSame(last, content.getChildAt(0))
+            assertSame(owner.registry[4L], content.getChildAt(1))
+            assertNull(owner.registry[6L])
+            assertNull(owner.registry[2L])
+            owner.registry[4L]!!.performClick()
+            assertEquals(listOf(4L), calls)
+            return
+        }
+        // ABI 7 names only loading (2) at OPEN. Result (6) is necessarily
+        // still a live sibling: declaring it an exit later cannot retire it now.
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS,
+            loading.importantForAccessibility)
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_YES, first.importantForAccessibility)
+        assertTrue(first.isFocusable)
+        assertTrue(first.hasOnClickListeners())
+        val eventsBeforePublish = owner.registeredEvents.toSet()
+        val removal = listOf(
+            NativelyCommand.UnregisterEvent(2L, "onPressed"),
+            NativelyCommand.SetFrame(3L, 0.0, 0.0, 200.0, 200.0),
+            NativelyCommand.RemoveChild(1L, 2L),
+            NativelyCommand.DeleteNode(2L),
+        )
+        val entry = listOf(
+            NativelyCommand.CreateNode(4L, "UIButton"),
+            NativelyCommand.SetFrame(4L, 0.0, 40.0, 200.0, 40.0),
+            NativelyCommand.RegisterEvent(4L, "onPressed"),
+        )
+        var publicationId = 1L
+        fun publish(commands: List<NativelyCommand>) = owner.applyMutations(
+            publicationPublishBatch(commands, 0L, epoch, publicationId = publicationId))
+        fun unchanged() {
+            assertSame(loading, owner.registry[2L])
+            assertSame(boundary, loading.parent)
+            assertSame(boundary, scroll.parent)
+            assertSame(content, first.parent)
+            assertSame(first, content.getChildAt(0))
+            assertSame(last, content.getChildAt(1))
+            assertEquals(40f * activity.resources.displayMetrics.density, scroll.y, 0.01f)
+            assertEquals(40f * activity.resources.displayMetrics.density, last.y, 0.01f)
+            assertEquals(eventsBeforePublish, owner.registeredEvents)
+            assertTrue(first.hasOnClickListeners())
+            assertNull(owner.registry[4L])
+        }
+        val removeResult = listOf(
+            NativelyCommand.UnregisterEvent(6L, "onPressed"),
+            NativelyCommand.RemoveChild(3L, 6L),
+            NativelyCommand.DeleteNode(6L),
+            NativelyCommand.SetFrame(7L, 0.0, 0.0, 200.0, 40.0),
+        )
+        // Independent pre-extension compatibility proof for exits, not the
+        // earlier proof for newly created entries. Rejection must be pre-effect.
+        for ((name, commands) in listOf(
+            "retained exit only" to (removal + removeResult),
+            "retained exit with fresh entry" to (removal + removeResult + entry +
+                NativelyCommand.InsertChild(3L, 4L, 0)),
+        )) {
+            assertEquals(name, NativelyWireError.PUBLICATION_SCOPE_MISMATCH, publish(commands))
+            unchanged()
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_YES, first.importantForAccessibility)
+            println("RETAINED_EXIT_PRECEDING_VALIDATOR: $name rejected before effects; overlap=$overlap")
+        }
+        val negatives = listOf(
+            "foreign parent" to (removal + entry + NativelyCommand.InsertChild(99L, 4L, 0)),
+            "ordinary parent" to (removal + entry + NativelyCommand.InsertChild(1L, 4L, 1)),
+            "presentation owner" to (removal + listOf(
+                NativelyCommand.CreateNode(4L, "AppBarSearch"),
+                NativelyCommand.InsertChild(3L, 4L, 1))),
+            "stale ID" to (removal + NativelyCommand.CreateNode(6L, "UIButton")),
+            "retained reorder" to (removal + entry + NativelyCommand.InsertChild(3L, 4L, 1) +
+                NativelyCommand.MoveChild(3L, 7L, 0)),
+            "retained reparent" to (removal + entry + NativelyCommand.InsertChild(3L, 4L, 1) +
+                NativelyCommand.InsertChild(99L, 6L, 0)),
+            "boundary escape" to (removal + entry + NativelyCommand.SetFrame(99L, 0.0, 0.0, 100.0, 100.0)),
+            "navigation entry" to (removal + entry + NativelyCommand.RegisterEvent(4L, "navigation") +
+                NativelyCommand.InsertChild(3L, 4L, 1)),
+            "failed shadow validation" to (removal + entry + NativelyCommand.InsertChild(3L, 4L, 8)),
+        )
+        for ((name, commands) in negatives) {
+            assertTrue(name, publish(commands) != NativelyWireError.OK)
+            unchanged()
+        }
+        if (overlap) {
+            // A separately open descendant is not absorbed into the outer handoff.
+            assertEquals(NativelyWireError.OK, owner.applyMutations(publicationOpenBatch(
+                epoch = epoch, boundaryId = 3L, oldRootId = 6L, candidateRootId = 0L)))
+            assertEquals(NativelyWireError.PUBLICATION_SCOPE_MISMATCH,
+                publish(removal + entry + NativelyCommand.InsertChild(3L, 4L, 1)))
+            assertEquals(NativelyWireError.OK, owner.applyMutations(publicationRecoveryBatch(
+                action = 4, reason = 1, epoch = epoch, boundaryId = 3L, candidateRootId = 0L)))
+            unchanged()
+            return
+        }
+
+        assertEquals(NativelyWireError.OK, owner.applyMutations(publicationRecoveryBatch(
+            action = 4, reason = 1, epoch = epoch, candidateRootId = 0L)))
+        assertEquals(NativelyWireError.INVALID_PUBLICATION,
+            publish(removal + entry + NativelyCommand.InsertChild(3L, 4L, 1)))
+        unchanged()
+        publicationId = 2L
+        assertEquals(NativelyWireError.OK, owner.applyMutations(publicationOpenBatch(
+            epoch = epoch, publicationId = publicationId, candidateRootId = 0L)))
+        assertEquals(NativelyWireError.OK, owner.applyMutations(publicationStageBatch(
+            1L, emptyList(), publicationId = publicationId, candidateRootId = 0L, epoch = epoch)))
+        // All rejected attempts precede the successful handoff on the same hold.
+        // This is also the incompatible older validator's before-effect oracle.
+        assertEquals(NativelyWireError.OK, publish(removal + entry + listOf(
+            NativelyCommand.SetProperty(3L, "contentHeight", NativelyValue.DoubleValue(440.0)),
+            NativelyCommand.SetFrame(7L, 0.0, 80.0, 200.0, 40.0),
+            NativelyCommand.InsertChild(3L, 4L, 1),
+        )))
+        assertSame(scroll, owner.registry[3L])
+        assertSame(content, scroll.contentContainer)
+        assertSame(boundary, scroll.parent)
+        assertSame(first, content.getChildAt(0))
+        assertSame(owner.registry[4L], content.getChildAt(1))
+        assertSame(last, content.getChildAt(2))
+        assertNull(owner.registry[2L])
+        assertEquals(0f, scroll.y, 0.01f)
+        assertTrue(first.hasOnClickListeners())
+        assertTrue(owner.registry[4L]!!.hasOnClickListeners())
     }
 
     // ADR-0026 lazy-viewport entry amendment (accepted 2026-10-18).
@@ -1881,6 +2119,306 @@ class NativelyAndroidHostTest {
         assertSame(item, host.nativeItem(981L))
     }
 
+    @Test fun retainedSearchEntryChangeRejectsTheWholeBatchBeforeEffects() {
+        val activity = Robolectric.buildActivity(androidx.fragment.app.FragmentActivity::class.java).setup().get()
+        activity.setTheme(com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar)
+        val owner = NativelyAndroidHost(contextProvider = { activity }, mainThreadChecker = { true })
+        val viewport = NativelyViewGroup(activity)
+        activity.setContentView(viewport)
+        owner.rootView = viewport
+        assertEquals(NativelyWireError.OK, owner.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(90L, "AppBar"),
+            NativelyCommand.CreateNode(91L, "AppBarSearch"),
+            NativelyCommand.CreateNode(1L, "UIView"),
+            NativelyCommand.SetProperty(91L, "resultsRoot", NativelyValue.IntValue(1L)),
+            NativelyCommand.SetProperty(90L, "searchNode", NativelyValue.IntValue(91L)),
+            NativelyCommand.InsertChild(90L, 91L, 0),
+        ))))
+        val search = owner.registry[91L] as NativelyAppBarSearch
+        val editor = search.searchView.editText
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, owner.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(99L, "UIView"),
+            NativelyCommand.SetProperty(91L, "hintText", NativelyValue.StringValue("Rejected")),
+            NativelyCommand.SetProperty(91L, "searchEntry", NativelyValue.StringValue("none")),
+        ))))
+        assertNull(owner.registry[99L])
+        assertNull(search.properties["hintText"])
+        assertNull(search.properties["searchEntry"])
+        assertSame(editor, search.searchView.editText)
+        assertEquals(NativelyWireError.OK, owner.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(91L, "hintText", NativelyValue.StringValue("Accepted")),
+        ))))
+        assertEquals(NativelyValue.StringValue("Accepted"), search.properties["hintText"])
+        owner.reset()
+    }
+
+    @Test fun hiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening() {
+        for (ordering in listOf("noDismissal", "candidate", "beforeStage", "afterStage", "abort", "association", "teardown", "laterDismissal", "retirementLease")) {
+            val activity = Robolectric.buildActivity(androidx.fragment.app.FragmentActivity::class.java).setup().get()
+            activity.setTheme(com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar)
+            val owner = NativelyAndroidHost(contextProvider = { activity }, mainThreadChecker = { true })
+            val viewport = NativelyViewGroup(activity)
+            activity.setContentView(viewport)
+            owner.rootView = viewport
+            val initial = listOf(
+                NativelyCommand.CreateNode(90L, "AppBar"),
+                NativelyCommand.CreateNode(91L, "AppBarSearch"),
+                NativelyCommand.CreateNode(1L, "UIView"),
+                NativelyCommand.CreateNode(2L, "UIView"),
+                NativelyCommand.CreateNode(3L, "UIButton"),
+                NativelyCommand.SetFrame(1L, 0.0, 0.0, 300.0, 600.0),
+                NativelyCommand.SetFrame(2L, 0.0, 0.0, 300.0, 600.0),
+                NativelyCommand.SetFrame(3L, 0.0, 0.0, 100.0, 40.0),
+                NativelyCommand.InsertChild(1L, 2L, 0),
+                NativelyCommand.InsertChild(2L, 3L, 0),
+                NativelyCommand.SetProperty(91L, "resultsRoot", NativelyValue.IntValue(1L)),
+                NativelyCommand.SetProperty(90L, "searchNode", NativelyValue.IntValue(91L)),
+                NativelyCommand.InsertChild(90L, 91L, 0),
+                NativelyCommand.RegisterEvent(3L, "onPressed"),
+            )
+            assertEquals(NativelyWireError.OK, owner.applyMutations(buildBatch(initial)))
+            val search = owner.registry[91L] as NativelyAppBarSearch
+            val root = owner.registry[1L] as NativelyViewGroup
+            val old = owner.registry[2L]!!
+            search.attach(owner.registry[90L] as NativelyAppBar, viewport)
+            search.attachResults(root)
+            val epoch = owner.navigationEpoch
+            var nextPublication = 1L
+            fun open(id: Long = nextPublication) = owner.applyMutations(publicationOpenBatch(
+                epoch = epoch, publicationId = id, candidateRootId = 0L))
+            fun stage(commands: List<NativelyCommand> = emptyList(), id: Long = nextPublication) =
+                owner.applyMutations(publicationStageBatch(1L, commands, epoch = epoch,
+                    publicationId = id, candidateRootId = 0L))
+            fun publish(commands: List<NativelyCommand>, id: Long = 1L) = owner.applyMutations(
+                publicationPublishBatch(commands, 0L, epoch, publicationId = id))
+            search.searchView.setVisible(true)
+            assertNull("Initial active state is not completed dismissal", search.releaseFor(root, old))
+            if (ordering == "noDismissal") {
+                (root.parent as? android.view.ViewGroup)?.removeView(root)
+                root.layout(0, 0, 300, 600)
+                // Ordinary Android OPEN may hold a detached branch, but that is
+                // not release authority and cannot make its empty STAGE ready.
+                val result = open()
+                if (result == NativelyWireError.OK) {
+                    assertTrue(stage() != NativelyWireError.OK)
+                }
+                assertSame(old, owner.registry[2L])
+                assertSame(root, old.parent)
+                assertNull(owner.registry[50L])
+                owner.reset()
+                continue
+            }
+            search.searchView.setVisible(false)
+            val release = search.releaseFor(root, old)!!
+            (root.parent as? android.view.ViewGroup)?.removeView(root)
+            root.layout(0, 0, 300, 600)
+            if (ordering == "candidate") {
+                val result = owner.applyMutations(publicationOpenBatch(
+                    epoch = epoch, candidateRootId = 50L))
+                if (result == NativelyWireError.OK) {
+                    assertTrue(owner.applyMutations(publicationStageBatch(1L, emptyList(),
+                        epoch = epoch, candidateRootId = 50L)) != NativelyWireError.OK)
+                }
+                assertSame(old, owner.registry[2L])
+                assertNull(owner.registry[50L])
+                owner.reset()
+                continue
+            }
+            assertTrue(owner.applyMutations(publicationOpenBatch(epoch = epoch,
+                candidateRootId = 0L, additionalExitRootIds = listOf(3L))) != NativelyWireError.OK)
+            assertEquals(NativelyWireError.OK, open())
+            assertTrue(open(3L) != NativelyWireError.OK)
+            assertTrue(owner.applyMutations(publicationOpenBatch(epoch = epoch,
+                publicationId = 2L, candidateRootId = 0L, boundaryId = 2L,
+                oldRootId = 3L)) != NativelyWireError.OK)
+            assertEquals(NativelyWireError.INVALID_PUBLICATION, stage(listOf(
+                NativelyCommand.CreateNode(50L, "UIView"))))
+            assertNull(owner.registry[50L])
+            if (ordering == "beforeStage") search.searchView.setVisible(true)
+            assertEquals(NativelyWireError.OK, stage())
+            var publication = nextPublication
+            if (ordering == "abort") {
+                assertEquals(NativelyWireError.OK, owner.applyMutations(publicationRecoveryBatch(
+                    action = 4, publicationId = 1L, generation = 0L, candidateRootId = 0L,
+                    epoch = epoch, reason = 0, boundaryId = 1L)))
+                assertSame(old, owner.registry[2L])
+                assertNull(owner.registry[50L])
+                assertFalse(release.consumed)
+                publication = 2L
+                assertEquals(NativelyWireError.OK, open(publication))
+                assertEquals(NativelyWireError.OK, stage(id = publication))
+            }
+            // Reopening cannot turn the retired lifetime's release into drawable authority.
+            search.searchView.setVisible(true)
+            val removal = listOf(
+                NativelyCommand.UnregisterEvent(3L, "onPressed"),
+                NativelyCommand.RemoveChild(2L, 3L), NativelyCommand.DeleteNode(3L),
+                NativelyCommand.RemoveChild(1L, 2L), NativelyCommand.DeleteNode(2L))
+            if (ordering == "association" || ordering == "teardown") {
+                if (ordering == "association") search.attachResults(NativelyViewGroup(activity))
+                else search.teardown()
+                assertTrue(publish(removal, publication) != NativelyWireError.OK)
+                assertSame(old, owner.registry[2L])
+                assertNull(owner.registry[50L])
+                owner.reset()
+                continue
+            }
+            val laterRelease = if (ordering == "laterDismissal") {
+                search.searchView.setVisible(false)
+                search.releaseFor(root, old)!!.also { assertNotSame(release, it) }
+            } else null
+            for (extra in listOf(
+                NativelyCommand.CreateNode(50L, "UIView"),
+                NativelyCommand.SetFrame(1L, 0.0, 0.0, 200.0, 300.0),
+                NativelyCommand.DeleteNode(91L))) {
+                assertTrue(publish(removal + extra, publication) != NativelyWireError.OK)
+                assertSame(old, owner.registry[2L])
+                assertSame(root, old.parent)
+                assertNull(owner.registry[50L])
+                assertFalse(release.consumed)
+            }
+            if (ordering == "retirementLease") {
+                // Acquire the scoped native retirement owner after release-only
+                // admission; PUBLISH must revalidate before any destructive effect.
+                old.id = android.view.View.generateViewId()
+                (root.parent as? android.view.ViewGroup)?.removeView(root)
+                viewport.addView(root)
+                NativelyPageNavigation(owner, old.id, epoch, 2L)
+                viewport.removeView(root)
+                val registrations = owner.registeredEvents.toSet()
+                assertEquals(NativelyWireError.PUBLICATION_SCOPE_MISMATCH, publish(removal, publication))
+                assertSame(old, owner.registry[2L])
+                assertSame(root, old.parent)
+                assertSame(old, owner.registry[3L]!!.parent)
+                assertEquals(registrations, owner.registeredEvents)
+                assertSame(release, search.releaseFor(root, old))
+                assertFalse(release.consumed)
+                assertTrue(owner.pageNavigators[2L]!!.retire(NativelyNavigationCommand(
+                    6, NativelyNavigationIdentity(epoch, 2L, 1L, 0L))))
+                assertNull(owner.pageNavigators[2L])
+                // The same publication/baseline remains valid after legitimate release.
+            }
+            val control = owner.registry[3L]!!
+            control.isPressed = true
+            assertEquals(NativelyWireError.PUBLICATION_PLATFORM_UNAVAILABLE, publish(removal, publication))
+            assertSame(old, owner.registry[2L])
+            assertFalse(release.consumed)
+            control.isPressed = false
+            assertEquals(NativelyWireError.OK, publish(removal, publication))
+            assertTrue(release.consumed)
+            assertTrue("Consumed release proof must not retain retired descendants", release.children.isEmpty())
+            assertEquals(NativelyWireError.OK, publish(removal, publication))
+            laterRelease?.let { assertFalse(it.consumed) }
+            assertNull(owner.registry[2L])
+            assertNull(owner.registry[3L])
+            assertSame(root, owner.registry[1L])
+            assertSame(search, owner.registry[91L])
+            assertEquals(0, root.childCount)
+            if (ordering == "retirementLease") {
+                assertEquals(NativelyWireError.OK, owner.applyMutations(buildBatch(listOf(
+                    NativelyCommand.CreateNode(4L, "UIButton"),
+                    NativelyCommand.InsertChild(1L, 4L, 0),
+                    NativelyCommand.RegisterEvent(4L, "onPressed")))))
+                val fresh = owner.registry[4L]
+                assertEquals(NativelyWireError.OK, publish(removal, publication))
+                assertSame(fresh, owner.registry[4L])
+                assertSame(root, fresh!!.parent)
+                assertTrue(owner.registeredEvents.any { it.nodeId == 4L && it.eventType == "onPressed" })
+            }
+            search.teardown()
+            owner.reset()
+        }
+    }
+
+    @Test
+    fun barFollowsAppBarDirectionWhileTitleDirectionStaysTextOnly() {
+        val toolbar = mountAppBar()
+        fun update(vararg commands: NativelyCommand) =
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands.toList())))
+        update(NativelyCommand.SetProperty(980L, "appBarDirection", NativelyValue.IntValue(0)),
+            NativelyCommand.SetProperty(980L, "appBarTitle.text", NativelyValue.StringValue("Chats")))
+        assertEquals(View.LAYOUT_DIRECTION_RTL, toolbar.layoutDirection)
+        assertEquals("Chats", toolbar.title.toString())
+
+        // Explicit LTR title under an RTL bar: an LTR embedding (U+202A..U+202C)
+        // around the text only; the toolbar keeps the bar direction.
+        update(NativelyCommand.SetProperty(980L, "appBarTitle.textDirection", NativelyValue.IntValue(1)))
+        assertEquals(View.LAYOUT_DIRECTION_RTL, toolbar.layoutDirection)
+        val wrapped = toolbar.title.toString()
+        assertTrue(wrapped, wrapped.contains("\u202AChats\u202C"))
+
+        update(NativelyCommand.SetProperty(980L, "appBarTitle.textDirection", NativelyValue.NullValue))
+        assertEquals("Chats", toolbar.title.toString())
+        update(NativelyCommand.SetProperty(980L, "appBarDirection", NativelyValue.IntValue(1)))
+        assertEquals(View.LAYOUT_DIRECTION_LTR, toolbar.layoutDirection)
+        assertEquals(NativelyWireError.INVALID_PROPERTY_TYPE, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(980L, "appBarDirection", NativelyValue.IntValue(2))))))
+    }
+
+    @Test
+    fun hostedLeadingReturnsBeforeCollapsingTitlePlaceholderAfterNavigationSlot() {
+        // A large bar's CollapsingToolbarLayout adds a full-width title
+        // placeholder to the toolbar. MDC lays START custom views out in child
+        // order, so a hosted leading control appended after that placeholder
+        // receives no width.
+        fun hostedProperties() = configuredButtonProperties().toMutableMap().apply {
+            this["title"] = NativelyValue.StringValue("More")
+            this["buttonMappingVersion"] = NativelyValue.IntValue(3)
+            this["buttonPaddingMode"] = NativelyValue.IntValue(0)
+            for (edge in listOf("Left", "Top", "Right", "Bottom")) this["buttonPadding$edge"] = NativelyValue.DoubleValue(0.0)
+            this["buttonHostedControl"] = NativelyValue.IntValue(1)
+            this["buttonHostedMinWidth"] = NativelyValue.DoubleValue(48.0)
+            this["buttonHostedMinHeight"] = NativelyValue.DoubleValue(48.0)
+        }
+        fun hosted(id: Long) = listOf(NativelyCommand.CreateNode(id, "AppBarIconButton")) +
+            hostedProperties().map { NativelyCommand.SetProperty(id, it.key, it.value) }
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(
+            listOf(NativelyCommand.CreateNode(980, "AppBar"),
+                NativelyCommand.SetProperty(980, "appBarTitleSize", NativelyValue.IntValue(1)),
+                NativelyCommand.SetProperty(980, "appBarTitle.text", NativelyValue.StringValue("Chats")),
+                NativelyCommand.SetFrame(980, 0.0, 0.0, 320.0, 112.0)) +
+                hosted(981) + hosted(982) +
+                listOf(NativelyCommand.InsertChild(980, 981, 0), NativelyCommand.InsertChild(980, 982, 1),
+                    NativelyCommand.SetProperty(980, "appBarLeadingId", NativelyValue.IntValue(981))))))
+        val appBar = host.registry.getValue(980) as NativelyAppBar
+        val bar = appBar.toolbar
+        assertTrue(bar.parent is com.google.android.material.appbar.CollapsingToolbarLayout)
+
+        fun assertHostedLeading(stage: String) {
+            for (direction in listOf(View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL)) {
+                bar.layoutDirection = direction
+                appBar.measure(View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(224, View.MeasureSpec.EXACTLY))
+                appBar.layout(0, 0, 640, 224)
+                val leading = (0 until bar.childCount).map(bar::getChildAt)
+                    .filterIsInstance<Button>().single()
+                assertTrue("$stage direction=$direction: hosted leading keeps its 48 dp width (${leading.width})",
+                    leading.width >= 96)
+                val action = bar.menu.getItem(0).actionView!!
+                val actionBounds = android.graphics.Rect(0, 0, action.width, action.height)
+                bar.offsetDescendantRectToMyCoords(action, actionBounds)
+                assertFalse("$stage direction=$direction: leading and action do not overlap",
+                    android.graphics.Rect.intersects(
+                        android.graphics.Rect(leading.left, leading.top, leading.right, leading.bottom),
+                        actionBounds))
+            }
+        }
+        assertHostedLeading("initial")
+
+        // Hosted -> navigation slot -> a new hosted leading control.
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(appBarItem(983, "More") + listOf(
+            NativelyCommand.RemoveChild(980, 981), NativelyCommand.DeleteNode(981),
+            NativelyCommand.InsertChild(980, 983, 0),
+            NativelyCommand.SetProperty(980, "appBarLeadingId", NativelyValue.IntValue(983))))))
+        assertTrue((0 until bar.childCount).map(bar::getChildAt).none { it is Button })
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(hosted(984) + listOf(
+            NativelyCommand.UnregisterEvent(983, "onPressed"),
+            NativelyCommand.RemoveChild(980, 983), NativelyCommand.DeleteNode(983),
+            NativelyCommand.InsertChild(980, 984, 0),
+            NativelyCommand.SetProperty(980, "appBarLeadingId", NativelyValue.IntValue(984))))))
+        assertHostedLeading("after navigation slot")
+    }
+
     @Before
     fun setUp() {
         context = RuntimeEnvironment.getApplication()
@@ -2685,6 +3223,11 @@ class NativelyAndroidHostTest {
         val payload = ByteBuffer.allocate(32768).order(ByteOrder.LITTLE_ENDIAN)
         for (cmd in commands) {
             when (cmd) {
+                is NativelyCommand.SearchActive -> {
+                    payload.put(0x0f)
+                    payload.putLong(cmd.id)
+                    payload.put(if (cmd.active) 1.toByte() else 0.toByte())
+                }
                 is NativelyCommand.Navigation -> error("Use literal navigation ABI fixtures")
                 is NativelyCommand.PublicationOpen -> error("Use literal publication ABI fixtures")
                 is NativelyCommand.PublicationStage -> error("Use literal publication ABI fixtures")
@@ -3730,37 +4273,39 @@ class NativelyAndroidHostTest {
     }
 
     @Test
-    fun testOnDragDismissesImeOnlyAfterTouchSlop() {
-        host.reset()
-        val scrollView = NativelyScrollView(context).apply {
-            density = 1.0f
-            contentWidth = 100.0
-            contentHeight = 400.0
-            keyboardDismissBehavior = 1
-        }
-        scrollView.measure(
-            View.MeasureSpec.makeMeasureSpec(100, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY)
-        )
-        scrollView.layout(0, 0, 100, 200)
-        var dismissals = 0
-        scrollView.imeDismissHandler = { dismissals++ }
+    fun testManualOnDragAndInteractiveFallbackAfterTouchSlop() {
+        for (policy in 0..2) {
+            host.reset()
+            val scrollView = NativelyScrollView(context).apply {
+                density = 1.0f
+                contentWidth = 100.0
+                contentHeight = 400.0
+                keyboardDismissBehavior = policy
+            }
+            scrollView.measure(
+                View.MeasureSpec.makeMeasureSpec(100, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY)
+            )
+            scrollView.layout(0, 0, 100, 200)
+            var dismissals = 0
+            scrollView.imeDismissHandler = { dismissals++ }
 
-        val downTime = SystemClock.uptimeMillis()
-        val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, 50f, 100f, 0)
-        val smallMove = MotionEvent.obtain(downTime, downTime + 10, MotionEvent.ACTION_MOVE, 50f, 99f, 0)
-        val dragMove = MotionEvent.obtain(downTime, downTime + 20, MotionEvent.ACTION_MOVE, 50f, 0f, 0)
-        try {
-            assertTrue(scrollView.onTouchEvent(down))
-            assertTrue(scrollView.onTouchEvent(smallMove))
-            assertEquals(0, dismissals)
-            assertTrue(scrollView.onTouchEvent(dragMove))
-            assertEquals(1, dismissals)
-            assertEquals(1, scrollView.imeDismissRequestCount)
-        } finally {
-            down.recycle()
-            smallMove.recycle()
-            dragMove.recycle()
+            val downTime = SystemClock.uptimeMillis()
+            val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, 50f, 100f, 0)
+            val smallMove = MotionEvent.obtain(downTime, downTime + 10, MotionEvent.ACTION_MOVE, 50f, 99f, 0)
+            val dragMove = MotionEvent.obtain(downTime, downTime + 20, MotionEvent.ACTION_MOVE, 50f, 0f, 0)
+            try {
+                assertTrue(scrollView.onTouchEvent(down))
+                assertTrue(scrollView.onTouchEvent(smallMove))
+                assertEquals(0, dismissals)
+                assertTrue(scrollView.onTouchEvent(dragMove))
+                assertEquals(if (policy == 0) 0 else 1, dismissals)
+                assertEquals(if (policy == 0) 0 else 1, scrollView.imeDismissRequestCount)
+            } finally {
+                down.recycle()
+                smallMove.recycle()
+                dragMove.recycle()
+            }
         }
     }
 

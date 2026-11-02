@@ -1,0 +1,28 @@
+{
+  "date": "2026-10-28",
+  "source_head": "773cd7c91fa65eb6a8d41a43684c5dec1389f297",
+  "branch": "phase/15-android-page-transition",
+  "raw_recordings": [
+    {
+      "path": "/tmp/search-handoff-verified27.mp4",
+      "runtime": "iOS 27.0",
+      "bytes": 28276265,
+      "sha256": "0a390974e3b53eadc7d10054778c78f519f611413a97de47aeceec6bf1c9856d",
+      "duration_seconds": 129.18,
+      "included_in_git": false
+    },
+    {
+      "path": "/tmp/search-handoff-verified26.mp4",
+      "runtime": "iOS 26.4",
+      "bytes": 28592148,
+      "sha256": "f0cb4b0942feaa63317b194623aff7e096774ed68b545315e558b9d1b481eef0",
+      "duration_seconds": 133.501667,
+      "included_in_git": false
+    }
+  ],
+  "limits": "Local temporary paths, not Git artifacts. Variable-frame-rate screen captures; no display pacing, hitch or finger-latency measurement. Recordings may end before the final test case finishes.",
+  "protected_files": {
+    "examples/counter/lib/icon_button.dart": "9c934aa910d59fbc1b11decad731c81b0a1f91a16952cd285325441a415d54a5",
+    "examples/counter/ios/Runner.xcodeproj/project.pbxproj": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7"
+  }
+}

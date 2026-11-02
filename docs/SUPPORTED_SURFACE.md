@@ -66,9 +66,9 @@ Public API documentation and marketing must not claim more support than this fil
 | PositionedDirectional | experimental | Pure Dart virtual ParentDataWidget<StackParentData>; resolves start/end against ambient Directionality into left/right, 0 LayoutNodes, 0 native wrapper views (Phase 10) |
 | SafeArea | experimental | Pure Dart virtual composition over computed Padding, resolves MediaQueryData insets, 0 NativeNodes (Phase 10) |
 | Container | experimental | Pure Dart composition over existing layout and decoration primitives (LimitedBox -> Align -> Padding -> decoration-derived clip -> DecoratedBox -> ConstrainedBox -> Padding margin -> Transform); 0 NativeNodes when unadorned; Phase 9 Container oracle fixtures |
-| ScrollView / BoxScrollView | experimental | Flutter-like public type hierarchy shared by ListView and GridView. Public constructors expose native-backed axis, reverse, explicit controller, padding, pixel cache extent, and `ScrollViewKeyboardDismissBehavior.manual/onDrag`. Null dismissal behaviour resolves to manual because ambient ScrollBehavior is not admitted. When padding is null, BoxScrollView consumes ambient MediaQuery padding on the scroll main axis and preserves cross-axis padding for descendants; explicit padding overrides this behaviour (Phase 11/13) |
+| ScrollView / BoxScrollView | experimental | Flutter-like public type hierarchy shared by ListView and GridView. Public constructors expose native-backed axis, reverse, explicit controller, padding, pixel cache extent, and `ScrollViewKeyboardDismissBehavior.manual/onDrag/interactive`. Null dismissal behaviour resolves to manual because ambient ScrollBehavior is not admitted. When padding is null, BoxScrollView consumes ambient MediaQuery padding on the scroll main axis and preserves cross-axis padding for descendants; explicit padding overrides this behaviour (Phase 11/13) |
 | SingleChildScrollView | experimental | Pure Dart SingleChildScrollLayoutNode (ADR-0017); exposes native-backed axis, reverse, padding, controller, child, and keyboard-dismiss options; vertical/horizontal axes, contentExtent, viewport clipping, dynamic event subscription, Directionality (LTR/RTL normalization with dynamic EdgeInsetsDirectional resolution) (Phase 11/13) |
-| ListView / GridView | experimental | Public classes extend BoxScrollView while retaining Natively's LazyScrollView implementation internally; current lazy virtualisation supports finite child counts, pixel cache extents, fixed ListView item extents, existing child/grid delegates, and native manual/on-drag keyboard dismissal (ADR-0018, Phase 11B/13). Variable-extent rows are measured as soon as they are laid out, including rows above the viewport; the visible rows stay still through a relative, momentum-preserving offset correction (ADR-0018 leading-measurement amendment, Phase 15, verified in Dart and on iOS 27.0/26.4 and Pixel_9_Pro_Fold host tests) |
+| ListView / GridView | experimental | Public classes extend BoxScrollView while retaining Natively's LazyScrollView implementation internally; current lazy virtualisation supports finite child counts, pixel cache extents, fixed ListView item extents, existing child/grid delegates, and native manual/on-drag keyboard dismissal and the experimental interactive option (UIKit reversible dismissal; Android immediate-on-drag fallback) (ADR-0018, Phase 11B/13). Variable-extent rows are measured as soon as they are laid out, including rows above the viewport; the visible rows stay still through a relative, momentum-preserving offset correction (ADR-0018 leading-measurement amendment, Phase 15, verified in Dart and on iOS 27.0/26.4 and Pixel_9_Pro_Fold host tests) |
 | ScrollController | experimental | Programmatic jumpTo and native-backed animateTo with transactional rollback, duration and curve mapping (linear, ease, easeIn, easeOut, easeInOut), initialScrollOffset native sync, offset observation, attachment lifecycle, zero-mutation physical scrolling; keepScrollOffset deferred (Phase 11) |
 | Scrollbar | experimental | Native platform scroll indicator opt-in with optional explicit `ScrollController` validation. Styling, persistent-thumb, track, notification-filtering, interaction, and orientation controls are intentionally not exposed until native semantics exist (Phase 11) |
 
@@ -526,8 +526,8 @@ already-visible editors untouched, animates minimum movement over 250 ms with
 ease-out, and owns a temporary keyboard-only end range for the final editor.
 That range is removed only after keyboard-hidden state and is safely clamped.
 The former one-shot scroll-offset query ABI does not exist. Scrollables also
-admit `ScrollViewKeyboardDismissBehavior.manual/onDrag`; iOS uses interactive
-dismissal and Android requests IME hide only after touch slop.
+admit `ScrollViewKeyboardDismissBehavior.manual/onDrag/interactive`; iOS uses native immediate drag
+dismissal (`.onDrag`) and Android requests IME hide only after touch slop.
 
 Selection, caret, handles, context menus, composition, autocorrect, keyboard and
 IME remain owned by `UITextField`/`UITextView` and `EditText`. `onEditingComplete`
@@ -959,8 +959,12 @@ The admitted fields are:
 Null symbol size/weight/base-color values retain shared Icon values, then native
 defaults. Explicit iOS foreground state colors override the base color even when
 Icon.color is supplied; UIKit owns state resolution. Other null fields preserve
-factory defaults. Explicit glass appearances require iOS 26+; earlier systems reject
-them. Omitted appearance retains the existing adaptive constructor profile.
+factory defaults. Explicit glass appearances use native glass on iOS 26+. Earlier
+systems apply the constructor-default fallback instead of rejecting the build:
+glass and clearGlass resolve to plain, prominentGlass and prominentClearGlass to
+filled. A host that reports no numeric iOS version is still rejected with a host
+update instruction. Omitted appearance retains the existing adaptive constructor
+profile.
 Expanded styles require rebuilding with measurement v9/mapping 7. Android's
 Material style, measurements and properties remain unchanged.
 
@@ -1091,10 +1095,17 @@ System prominent icon items remain unchanged.
 Android ignores ios rendering configuration, preserving Material
 system-menu properties and shared glyph tint. Configured hosting separately admits the existing Material button profiles as action views.
 
-Explicit groups, standalone(), prominent(), and standalone glass appearances
-require iOS 26. The numeric ABI v10 OS fields gate these before transport, naming
-the setting and device version. Missing fields require a host update; localized
-strings are never parsed. shared() alone requests no new availability feature.
+Before iOS 26 UIKit bar items have no shared or prominent backgrounds, so the bar
+styles fall back instead of rejecting the build: standalone() has no effect (the
+item matches an unstyled one), and prominent(fill:) keeps the fill as the system
+item's glyph tint, while a hosted text-bearing control keeps its own appearance.
+Explicit glass appearances use the fallback above. Explicit groups
+(`IOSAppBarStyle.actionGroups`) still require iOS 26 and are rejected earlier,
+naming the setting and device version. The numeric ABI v10 OS fields select these
+before transport; missing fields require a host update, and localized strings are
+never parsed. shared() alone requests no new availability feature. Execution on
+an iOS 18 device after these fallbacks is pending; see the
+[search follow-up evidence](tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-followup-2026-11-01/README.md).
 
 ```dart
 AppBar(
@@ -1451,7 +1462,122 @@ for exact tests and limits. Phase 15 remains open.
   five-mode rendered/input checks; iOS 26.4/27.0 actual subtitle/style/removal/RTL,
   compact/expanded/standard scroll and same-mounted light/dark/light input flows.
   Live large-text, generated-project and comprehensive accessibility coverage are
-  not inferred from these results. Search stays Proposed; Phase 15 remains open.
+  not inferred from these results. Adaptive search is implemented experimentally;
+  its complete acceptance and Phase 15 remain open.
 
 See [the six-area matrix](reports/joint_appbar_capability_audit_2026-10-27.md) and
 [subtitle evidence](tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/subtitle-alignment.md).
+
+
+### Experimental adaptive-search results composition and lifetime — 29 October 2026
+
+Exactly one of `AppBarSearch.results` or `resultsBuilder(context, query)` is required
+and validated in all build modes before feature effects. Existing direct calls remain
+valid; the public `results` field is now nullable. The builder receives text-only
+query updates in presentation-local MediaQuery/Directionality. Compatible type/key
+updates preserve State; selection/composition-only changes do not deliver new query
+configuration. Programmatic query changes do not synthesize onChanged.
+
+By default, results remain mounted through native dismissal and unmount after
+confirmed completion through normal framework reconciliation. State.dispose runs once;
+results-owned listeners can be removed there. Reopening mounts fresh results
+State/native descendants, retaining the native search control and measured root.
+Cancelled dismissal preserves results. `retainResultsOnClose: true` keeps results
+State hidden and pauses framework query delivery; reopening delivers the latest
+query, even at unchanged bounds. Other rebuilds use the last delivered query.
+Application streams, timers and asynchronous work are not automatically paused.
+Enabling retention while hidden does not mount/revive results; disabling it releases
+retained results. Authorized cleanup is irreversible. Owner removal disposes results
+under either policy. onActiveChanged is not disposal completion.
+Application controllers, external caches/data and arbitrary asynchronous work are
+not automatically disposed or cleared. Existing platform query-clearing behavior
+is unchanged. A lazy list's itemCount does not imply that many mounted native rows.
+
+Search, results-lifecycle and hidden release-publication capabilities must each be
+1; incompatible transport is distinct from OS availability. Fresh Android and iOS
+26.4/27.0 targeted application checks pass. Subsequent bounded owner-assisted
+VoiceOver checks pass on iPhone 14 Pro Max / iOS 27.2 for disposal and retention;
+targeted matched native theme/motion comparisons also pass. Legacy-iOS execution
+remains blocked by runtime/toolchain setup, and live Dev requires the absent
+production transport implementation. Complete acceptance remains open. The confirmed
+ordinary-Column defect is corrected and verified; the historical unexplained rejection
+remains a separate observation. See the
+[current evidence and exact prerequisites](tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/acceptance-extended-2026-10-29/acceptance-completion-2026-10-30/README.md).
+
+Fresh query/retention validation and remaining limitations: [implementation matrix](tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/query-retention-implementation.md). No new capability or wire version was added for these Dart-only composition policies.
+
+### AppBar search placement — experimental, 30 October 2026
+
+`AppBarSearch.placement` defaults to `AppBarSearchPlacement.automatic`, preserving
+UIKit automatic placement and Android's separately measured search-entry row.
+Explicit `AppBarSearchPlacement.appBar` is an experimental Natively extension:
+
+- Android MDC 1.14.0 uses its Expressive AppBarWithSearch assembly overlay, a direct
+  Toolbar SearchBar, native leading/IF_ROOM actions and contained SearchView.
+  Native compact title/subtitle space may be zero; use automatic for the existing
+  separate row. Integrated medium/large subtitle-only bars are not admitted;
+  standard subtitle-only and medium/large title-only or combined headings remain
+  admitted. Content is forwarded without replacement by a search hint.
+- iOS 26+ requests UIKit integrated search placement and disables bottom-toolbar
+  integration for that explicit choice. UIKit chooses inline field versus search
+  button. iOS 16–25 requests the native stacked fallback; execution on those older
+  runtimes remains owner-deferred. Clearing restores automatic placement and
+  toolbar integration. No fixed entry position/width is promised.
+
+Explicit appBar intent requires independent `appBarSearchPlacement: 1`; protocol
+incompatibility fails before effects and is distinct from OS API availability.
+Android intrinsic fitting uses NATM/NATR v17 kind 3 for nondefault placement, with
+existing v14 nested buttons; automatic-only requests keep their older format.
+Placement is part of measurement/cache identity. Retained active updates reuse
+search controls/results and do not force close/reopen. Query styling/clearing,
+resultsBuilder, optional retention, default disposal, callbacks, ABI 8 and
+navigation ownership retain their accepted contracts.
+
+See [accepted mapping and API examples](adr/0044-adaptive-native-appbar-search.md#accepted-amendment--explicit-app-bar-search-placement-2026-10-30)
+and [implementation, fresh checks and native comparison evidence](tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/appbar-placement-2026-10-30/implementation/README.md).
+This experimental surface does not close broader search or Phase 15 acceptance.
+
+### AppBar search entry — experimental, 31 October 2026
+
+`AppBarSearch.entry` defaults to `AppBarSearchEntry.adaptive`, preserving the
+existing placement behavior. This is a Natively extension, not a Flutter API.
+`icon` supplies a native search affordance; `field` selects a separate native row
+with automatic placement and Android's integrated toolbar field with appBar
+placement; `none` supplies
+no built-in entry and permits an application trigger calling `controller.open()`.
+Entry is construction-only: a retained unequal value rejects before any partial
+search update. Deliberate owner teardown/remount permits another entry. Placement,
+controller, callbacks and supported styling keep their existing update contracts.
+
+Android uses the MDC 1.14.0 Expressive connected SearchBar/contained SearchView for
+adaptive/field, and a native IF_ROOM search item or application trigger with the
+same standalone contained SearchView for icon/none. UIKit icon uses managed
+integratedButton on 26+, with an ordinary item/direct presentation below 26.
+UIKit field is a pinned managed row for both placements: the former appBar+field
+title-view entry was retired on 2026-11-01 (ADR-0044 amendment), so appBar+field
+does not guarantee inline placement on iOS and admits titles and subtitles.
+None directly presents the retained UISearchController without installing a
+managed search entry. Active editor placement remains UIKit-owned. Other heading
+rules and the existing Android flexible subtitle-only exclusion remain unchanged.
+
+Nondefault entry requires independent host `appBarSearchEntry: 1` and the existing
+search/results/cleanup prerequisites; explicit appBar also requires placement 1.
+Android intrinsic requests use NATM/NATR v18 with unchanged v14 nested-button
+requirements. Adaptive retains earlier version selection. Host incompatibility is
+separate from OS fallback. Older-runtime execution remains explicitly deferred.
+
+Focused validation on 2026-10-31 covered all eight entry/placement pairs on each
+platform (its iOS appBar+field results describe the retired mapping),
+iOS 26.4/27.0 and targeted iPad 27 input, including a visible software keyboard and
+mandatory native Search submission. Direct associations preserve exact cleanup and
+navigation handoff authority. Matched larger-text checks additionally correct
+query-font resolution to each native editor's local traits, preserving UIKit's
+category bounds and explicit overrides. Fresh matched native-owner TalkBack
+checks cover icon, custom-trigger and inline-field traversal, disabled discovery,
+activation, focused-result removal and usable focus return/reopening. Standalone
+icon/none also passed platform Back/edge cancellation. These do not replace
+full-Dart accessibility acceptance or new-entry physical VoiceOver execution.
+The additional iOS 27 matched-toolbar keyboard attempt remains failed and
+classified separately from the passing all-entry software-keyboard executions.
+
+Broader search/Phase 15 acceptance remains open. See [implementation evidence](tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/implementation/README.md).

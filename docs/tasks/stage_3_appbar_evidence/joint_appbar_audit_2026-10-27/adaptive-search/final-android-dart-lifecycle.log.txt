@@ -1,0 +1,33 @@
+I/flutter (26752): LIFECYCLE results-init=1
+I/flutter (26752): LIFECYCLE results-dispose=1 total=1
+I/System.out(26752): DART_SEARCH_LIFECYCLE passed route=Open page mode=Remove owner registry=0
+I/flutter (26752): LIFECYCLE results-init=2
+I/flutter (26752): LIFECYCLE results-dispose=2 total=2
+I/System.out(26752): DART_SEARCH_LIFECYCLE passed route=Open page mode=Theme and remove registry=0
+I/flutter (26752): LIFECYCLE results-init=3
+I/flutter (26752): LIFECYCLE results-dispose=3 total=3
+I/System.out(26752): DART_SEARCH_LIFECYCLE passed route=Open page mode=Open theme remove registry=0
+I/flutter (26752): LIFECYCLE results-init=4
+I/flutter (26752): LIFECYCLE results-dispose=4 total=4
+I/System.out(26752): DART_SEARCH_LIFECYCLE passed route=Open page mode=Close theme remove registry=0
+I/flutter (26752): LIFECYCLE results-init=5
+I/flutter (26752): LIFECYCLE results-dispose=5 total=5
+I/System.out(26752): DART_SEARCH_LIFECYCLE passed route=Open sheet mode=Remove owner registry=0
+I/flutter (26752): LIFECYCLE results-init=6
+I/flutter (26752): LIFECYCLE results-dispose=6 total=6
+I/System.out(26752): DART_SEARCH_LIFECYCLE passed route=Open sheet mode=Theme and remove registry=0
+I/flutter (26752): LIFECYCLE results-init=7
+I/flutter (26752): LIFECYCLE results-dispose=7 total=7
+I/System.out(26752): DART_SEARCH_LIFECYCLE passed route=Open sheet mode=Open theme remove registry=0
+I/flutter (26752): LIFECYCLE results-init=8
+I/flutter (26752): LIFECYCLE results-dispose=8 total=8
+I/System.out(26752): DART_SEARCH_LIFECYCLE passed route=Open sheet mode=Close theme remove registry=0
+I/System.out(26752): DART_SEARCH_LIFECYCLE 8 cases passed
+
+com.natively.android.SearchDartLifecycleAcceptanceTest:.
+
+Time: 43.263
+
+OK (1 test)
+
+

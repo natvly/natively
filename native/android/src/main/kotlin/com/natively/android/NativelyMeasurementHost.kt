@@ -933,7 +933,8 @@ object NativelyMeasurementHost {
         val compactAlignment: Int = 0, val expandedAlignment: Int = 0,
         val subtitle: String? = null, val subtitleDirection: Int = 0,
         val subtitleFamily: String = "", val subtitleSize: Double = 0.0,
-        val subtitleWeight: Int = 0, val subtitleStyle: Int = 255
+        val subtitleWeight: Int = 0, val subtitleStyle: Int = 255,
+        val search: Map<String, NativelyValue>? = null, val searchPlacement: Int = 0, val searchEntry: Int = 0
     )
 
     private fun boundedRecord(parent: ByteBuffer): ByteBuffer {
@@ -980,7 +981,7 @@ object NativelyMeasurementHost {
             val child = boundedRecord(record)
             if (child.short.toInt() != 1) throw ButtonWireFailure(-103)
             val flags = child.short.toInt() and 65535
-            val fit = readButtonFit(child, flags, if (version == 15) 14 else if (version >= 13) version else 5)
+            val fit = readButtonFit(child, flags, if (version >= 15) 14 else if (version >= 13) version else 5)
             if (child.hasRemaining()) throw ButtonWireFailure(-15)
             if (fit.status != 0) throw ButtonWireFailure(fit.status.toLong())
             if (fit.serial != serial || fit.density != density || fit.resource != resource || fit.locale != locale)
@@ -1004,9 +1005,9 @@ object NativelyMeasurementHost {
         var compactAlignment = 0; var expandedAlignment = 0; var subtitle: String? = null
         var subtitleDirection = 0; var subtitleFamily = ""; var subtitleSize = 0.0
         var subtitleWeight = 0; var subtitleStyle = 255
-        if (version == 15) {
+        if (version >= 15) {
             val extensionLength = record.int
-            if (extensionLength < 20 || extensionLength != record.remaining()) throw ButtonWireFailure(-5)
+            if (extensionLength < 20 || extensionLength > record.remaining() || (version == 15 && extensionLength != record.remaining())) throw ButtonWireFailure(-5)
             compactAlignment = byte(); expandedAlignment = byte()
             val present = byte(); subtitleDirection = byte()
             val textLength = record.short.toInt() and 65535
@@ -1024,11 +1025,36 @@ object NativelyMeasurementHost {
                     subtitleSize != 0.0 || subtitleWeight != 0 || subtitleStyle != 255))) throw ButtonWireFailure(-103)
             if (present == 1) subtitle = text
         }
+        var search: Map<String, NativelyValue>? = null
+        if (version >= 16) {
+            val length = record.int
+            if (length < 0 || length > record.remaining()) throw ButtonWireFailure(-5)
+            val end = record.position() + length
+            if (length > 0) {
+                if (record.short.toInt() != 1) throw ButtonWireFailure(-103)
+                val values = mutableMapOf<String, NativelyValue>()
+                values["hintText"] = NativelyValue.StringValue(field(record.int.also { if (it < 0 || it > 65535) throw ButtonWireFailure(-5) }))
+                val mask = byte()
+                if (mask and 31 != mask) throw ButtonWireFailure(-103)
+                if (mask and 1 != 0) values["queryColor"] = NativelyValue.ColorValue(record.int.toLong() and 0xffffffffL)
+                if (mask and 2 != 0) values["queryFontFamily"] = NativelyValue.StringValue(field(record.int.also { if (it < 0 || it > 65535) throw ButtonWireFailure(-5) }))
+                if (mask and 4 != 0) values["queryFontSize"] = NativelyValue.DoubleValue(record.double)
+                if (mask and 8 != 0) values["queryFontWeight"] = NativelyValue.IntValue((record.short.toInt() and 65535).toLong())
+                if (mask and 16 != 0) values["queryFontStyle"] = NativelyValue.IntValue(byte().toLong())
+                if (record.position() != end || values.any { !NativelyAppBarSearch.valid(it.key, it.value) }) throw ButtonWireFailure(-103)
+                search = values
+            }
+        }
+        val searchPlacement = if (version >= 17) byte() else 0
+        val searchEntry = if (version >= 18) byte() else 0
+        if (searchEntry !in 0..3 || searchPlacement !in 0..1 || (search == null && (searchPlacement != 0 || searchEntry != 0)) ||
+            (searchEntry in listOf(0, 2) && searchPlacement == 1 && presentation in 1..2 && title.isEmpty() && !subtitle.isNullOrEmpty()))
+            throw ButtonWireFailure(-103)
         if (record.hasRemaining()) throw ButtonWireFailure(-15)
         return AppBarFit(serial, density, resource, locale, width, presentation, direction, brightness,
             scale, title, family, fontSize, weight, fontStyle, leadingMode, leading, actions,
             compactAlignment, expandedAlignment, subtitle, subtitleDirection, subtitleFamily,
-            subtitleSize, subtitleWeight, subtitleStyle)
+            subtitleSize, subtitleWeight, subtitleStyle, search, searchPlacement, searchEntry)
     }
 
     private fun fitAppBar(context: Context, input: AppBarFit): Pair<Double, Double> {
@@ -1089,7 +1115,23 @@ object NativelyMeasurementHost {
         bar.configure(if (input.presentation == 3) 0 else input.presentation, title,
             if (input.direction == 0) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR,
             subtitle, input.compactAlignment, input.expandedAlignment)
+        input.search?.let { properties ->
+            val entry = com.google.android.material.search.SearchBar(android.view.ContextThemeWrapper(bar.context,
+                com.google.android.material.R.style.ThemeOverlay_Material3Expressive_AppBarWithSearch)).apply {
+                hint = (properties["hintText"] as? NativelyValue.StringValue)?.value
+            }
+            if (input.searchEntry in listOf(0, 2)) bar.setSearchBar(entry, input.searchPlacement == 1)
+            else if (input.searchEntry == 1) bar.toolbar.menu.add(0, Int.MAX_VALUE, 0,
+                entry.navigationContentDescription?.takeIf { it.isNotBlank() } ?: bar.context.getString(
+                    androidx.appcompat.R.string.abc_searchview_description_search)).apply {
+                icon = androidx.appcompat.content.res.AppCompatResources.getDrawable(
+                    entry.context, com.google.android.material.R.drawable.ic_search_black_24)
+                setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_IF_ROOM)
+            }
+        }
         val width = ceil(input.width * density).toInt()
+        bar.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         val heightSpec = if (input.presentation == 3)
             View.MeasureSpec.makeMeasureSpec(bar.collapsedHeight, View.MeasureSpec.EXACTLY)
         else View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
@@ -1161,7 +1203,7 @@ object NativelyMeasurementHost {
         }
 
         val version = requestBuffer.int
-        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 && version != 12 && version != 13 && version != 14 && version != 15) {
+        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 && version != 12 && version != 13 && version != 14 && version != 15 && version != 16 && version != 17 && version != 18) {
             return -4L // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
 
@@ -1175,7 +1217,7 @@ object NativelyMeasurementHost {
         if (version >= 13) {
             if (count == 0 || requestBuffer.remaining() != payloadLen || payloadLen < 8) return -15
             return when (requestBuffer.getShort(requestBuffer.position() + 4).toInt()) {
-                1 -> if (version == 15) -103 else measureButtons(requestBuffer, responseBuffer, count, version, context)
+                1 -> if (version >= 15) -103 else measureButtons(requestBuffer, responseBuffer, count, version, context)
                 3 -> measureAppBars(requestBuffer, responseBuffer, count, context, version)
                 else -> -103
             }

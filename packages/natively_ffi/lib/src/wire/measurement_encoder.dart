@@ -123,6 +123,15 @@ class NativeStaticAppBarRequest {
     this.subtitleFontSize = 0,
     this.subtitleFontWeight = 0,
     this.subtitleFontStyle = 255,
+    this.searchPresent = false,
+    this.searchPlacement = 0,
+    this.searchEntry = 0,
+    this.searchHint = '',
+    this.searchColor,
+    this.searchFamily,
+    this.searchSize,
+    this.searchWeight,
+    this.searchStyle,
     this.automaticLeading = false,
     this.leading,
     this.leadingPresentation = 1,
@@ -146,6 +155,14 @@ class NativeStaticAppBarRequest {
 
   bool get requiresContentExtension =>
       subtitlePresent || compactAlignment != 0 || expandedAlignment != 0;
+
+  final bool searchPresent;
+  final int searchPlacement;
+  final int searchEntry;
+  final String searchHint;
+  final int? searchColor, searchWeight, searchStyle;
+  final String? searchFamily;
+  final double? searchSize;
 
   final bool automaticLeading;
   final NativeConfiguredButtonRequest? leading;
@@ -355,7 +372,13 @@ class NativelyMeasurementEncoder {
     if (requests.isEmpty || requests.length > 4096) {
       throw ArgumentError('AppBar batch count must be 1...4096.');
     }
-    final version = requests.any((r) => r.requiresContentExtension)
+    final version = requests.any((r) => r.searchEntry != 0)
+        ? 18
+        : requests.any((r) => r.searchPlacement == 1)
+        ? 17
+        : requests.any((r) => r.searchPresent)
+        ? 16
+        : requests.any((r) => r.requiresContentExtension)
         ? 15
         : requests.any(
             (r) =>
@@ -407,7 +430,7 @@ class NativelyMeasurementEncoder {
           request.actionPresentations.any((v) => ![0, 1, 2].contains(v))) {
         throw ArgumentError('Invalid static AppBar measurement request.');
       }
-      if (version == 15 && context.staticAppBarMeasurementVersion < 3) {
+      if (version >= 15 && context.staticAppBarMeasurementVersion < 3) {
         throw UnsupportedError('v15 requires AppBar intrinsic capability 3.');
       }
       if (![0, 1, 2].contains(request.compactAlignment) ||
@@ -435,6 +458,61 @@ class NativelyMeasurementEncoder {
                   request.subtitleFontWeight != 0 ||
                   request.subtitleFontStyle != 255))) {
         throw ArgumentError('Invalid AppBar subtitle/alignment metrics.');
+      }
+      if (version >= 16 && context.appBarSearchVersion != 1) {
+        throw UnsupportedError('v16 requires AppBar search capability 1.');
+      }
+      if (!request.searchPresent &&
+          (request.searchHint.isNotEmpty ||
+              request.searchColor != null ||
+              request.searchFamily != null ||
+              request.searchSize != null ||
+              request.searchWeight != null ||
+              request.searchStyle != null)) {
+        throw ArgumentError('Absent search cannot carry search metrics.');
+      }
+      if (request.searchPresent &&
+          ((request.searchSize != null &&
+                  (!request.searchSize!.isFinite ||
+                      request.searchSize! <= 0 ||
+                      request.searchSize! > 4096)) ||
+              (request.searchWeight != null &&
+                  (request.searchWeight! < 100 ||
+                      request.searchWeight! > 900 ||
+                      request.searchWeight! % 100 != 0)) ||
+              (request.searchStyle != null &&
+                  ![0, 1].contains(request.searchStyle)))) {
+        throw ArgumentError('Invalid search metrics.');
+      }
+      if (request.searchEntry < 0 ||
+          request.searchEntry > 3 ||
+          !request.searchPresent && request.searchEntry != 0) {
+        throw ArgumentError('Invalid search entry.');
+      }
+      if (version == 18 && context.appBarSearchEntryVersion != 1) {
+        throw UnsupportedError(
+          'v18 requires AppBar search entry capability 1.',
+        );
+      }
+      if (![0, 1].contains(request.searchPlacement) ||
+          !request.searchPresent && request.searchPlacement != 0) {
+        throw ArgumentError('Invalid search placement.');
+      }
+      if (request.searchPlacement != 0 &&
+          context.appBarSearchPlacementVersion != 1) {
+        throw UnsupportedError(
+          'v17 requires AppBar search placement capability 1.',
+        );
+      }
+      if (request.searchPlacement == 1 &&
+          request.searchEntry != 1 &&
+          request.searchEntry != 3 &&
+          [1, 2].contains(request.presentation) &&
+          request.subtitle.isNotEmpty &&
+          request.title.isEmpty) {
+        throw UnsupportedError(
+          'Integrated medium/large subtitle-only search is not admitted.',
+        );
       }
       final body = BytesBuilder(copy: false);
       void number(int length, void Function(ByteData) write) {
@@ -471,7 +549,7 @@ class NativelyMeasurementEncoder {
             button.iosCornerStyle != 0) {
           throw ArgumentError('Nested AppBar button context differs.');
         }
-        if (version == 15 &&
+        if (version >= 15 &&
             (context.nativeButtonTypographyVersion != 1 ||
                 context.nativeButtonIconMetricsVersion != 1)) {
           throw UnsupportedError(
@@ -480,7 +558,7 @@ class NativelyMeasurementEncoder {
         }
         return encodeButtons(
           [button],
-          version: version == 15
+          version: version >= 15
               ? 14
               : version >= 13
               ? version
@@ -529,7 +607,7 @@ class NativelyMeasurementEncoder {
         body.add([request.actionPresentations[i], 0, 0, 0]);
         body.add(nested(request.actions[i]));
       }
-      if (version == 15) {
+      if (version >= 15) {
         final subtitle = string(request.subtitle),
             family = string(request.subtitleFontFamily);
         u32(20 + subtitle.length + family.length);
@@ -547,6 +625,68 @@ class NativelyMeasurementEncoder {
         u16(request.subtitleFontWeight);
         body.add([request.subtitleFontStyle, 0]);
       }
+      if (version >= 16) {
+        if (context.appBarSearchVersion != 1 ||
+            context.staticAppBarMeasurementVersion < 3) {
+          throw UnsupportedError(
+            'Search measurement capability 1 is unavailable.',
+          );
+        }
+        if (!request.searchPresent) {
+          u32(0);
+        } else {
+          final search = BytesBuilder(copy: false);
+          void n(int length, void Function(ByteData) write) {
+            final data = ByteData(length);
+            write(data);
+            search.add(data.buffer.asUint8List());
+          }
+
+          void text(String value) {
+            final bytes = utf8.encode(value);
+            if (bytes.length > 65535)
+              throw ArgumentError('Search UTF-8 field exceeds 65535 bytes.');
+            n(4, (d) => d.setUint32(0, bytes.length, Endian.little));
+            search.add(bytes);
+          }
+
+          n(2, (d) => d.setUint16(0, 1, Endian.little));
+          text(request.searchHint);
+          final mask =
+              (request.searchColor == null ? 0 : 1) |
+              (request.searchFamily == null ? 0 : 2) |
+              (request.searchSize == null ? 0 : 4) |
+              (request.searchWeight == null ? 0 : 8) |
+              (request.searchStyle == null ? 0 : 16);
+          search.add([mask]);
+          if (request.searchColor != null)
+            n(4, (d) => d.setUint32(0, request.searchColor!, Endian.little));
+          if (request.searchFamily != null) text(request.searchFamily!);
+          if (request.searchSize != null) {
+            if (!request.searchSize!.isFinite ||
+                request.searchSize! <= 0 ||
+                request.searchSize! > 4096)
+              throw ArgumentError('Invalid search size.');
+            n(8, (d) => d.setFloat64(0, request.searchSize!, Endian.little));
+          }
+          if (request.searchWeight != null) {
+            if (request.searchWeight! < 100 ||
+                request.searchWeight! > 900 ||
+                request.searchWeight! % 100 != 0)
+              throw ArgumentError('Invalid search weight.');
+            n(2, (d) => d.setUint16(0, request.searchWeight!, Endian.little));
+          }
+          if (request.searchStyle != null) {
+            if (![0, 1].contains(request.searchStyle))
+              throw ArgumentError('Invalid search style.');
+            search.add([request.searchStyle!]);
+          }
+          u32(search.length);
+          body.add(search.takeBytes());
+        }
+      }
+      if (version >= 17) body.add([request.searchPlacement]);
+      if (version >= 18) body.add([request.searchEntry]);
       final length = body.length + 4;
       if (length > 1024 * 1024) {
         throw ArgumentError('AppBar record exceeds 1 MiB.');

@@ -1,0 +1,24 @@
+00:00 +0: loading packages/natively_widgets/test/app_bar_search_test.dart
+00:00 +0: retained results resize without traversing native-owned search geometry
+00:00 +0 -1: retained results resize without traversing native-owned search geometry [E]
+  Bad state: Native item NativeNodeId(3) has no Dart layout node.
+  package:natively_widgets/src/native_control.dart 161:7          NativeControlElement.layoutNode
+  package:natively_widgets/src/layout_element.dart 95:32          LayoutElement._geometryInvalidationBoundary
+  package:natively_widgets/src/layout_element.dart 73:30          LayoutElement.markNativeGeometryChanged
+  package:natively_widgets/src/native_control.dart 276:35         NativeControlElement.update
+  package:natively_framework/src/element.dart 357:15              Element.updateChild
+  package:natively_widgets/src/app_bar_search.dart 176:16         _AppBarSearchElement.performRebuild
+  package:natively_framework/src/element.dart 153:7               Element.rebuild
+  package:natively_engine/src/dirty_queue.dart 267:17             ProductionDirtyQueue._drain
+  package:natively_engine/src/dirty_queue.dart 214:7              ProductionDirtyQueue.flush
+  package:natively_engine/src/engine.dart 336:20                  NativelyEngine._flush
+  package:natively_engine/src/engine.dart 304:7                   NativelyEngine.flush
+  packages/natively_widgets/test/app_bar_search_test.dart 390:22  main.<fn>
+  
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  packages/natively_widgets/test/app_bar_search_test.dart: retained results resize without traversing native-owned search geometry
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

@@ -286,6 +286,46 @@ class NativelyFfiBindings {
               '${prefix}_native_button_typography_abi_version',
             )
           : null,
+      searchResultsReleasePublication =
+          library.providesSymbol(
+            'natively_search_results_release_publication_capability',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              'natively_search_results_release_publication_capability',
+            )
+          : null,
+      appBarSearchResultsLifecycleVersion =
+          library.providesSymbol(
+            '${prefix}_app_bar_search_results_lifecycle_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_search_results_lifecycle_version',
+            )
+          : null,
+      scrollKeyboardDismissalVersion =
+          library.providesSymbol('${prefix}_scroll_keyboard_dismissal_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_scroll_keyboard_dismissal_version',
+            )
+          : null,
+      appBarSearchEntryVersion =
+          library.providesSymbol('${prefix}_app_bar_search_entry_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_search_entry_version',
+            )
+          : null,
+      appBarSearchPlacementVersion =
+          library.providesSymbol('${prefix}_app_bar_search_placement_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_search_placement_version',
+            )
+          : null,
+      appBarSearchAbiVersion =
+          library.providesSymbol('${prefix}_app_bar_search_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_search_abi_version',
+            )
+          : null,
       appBarContentAbiVersion =
           library.providesSymbol('${prefix}_app_bar_content_abi_version')
           ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
@@ -413,6 +453,12 @@ class NativelyFfiBindings {
   final NativeAbiVersionFn? appBarButtonHostingAbiVersion;
   final NativeAbiVersionFn? staticAppBarMeasurementAbiVersion;
   final NativeAbiVersionFn? appBarContentAbiVersion;
+  final NativeAbiVersionFn? appBarSearchAbiVersion;
+  final NativeAbiVersionFn? appBarSearchPlacementVersion;
+  final NativeAbiVersionFn? appBarSearchEntryVersion;
+  final NativeAbiVersionFn? scrollKeyboardDismissalVersion;
+  final NativeAbiVersionFn? appBarSearchResultsLifecycleVersion;
+  final NativeAbiVersionFn? searchResultsReleasePublication;
   final NativeAbiVersionFn? nativeButtonTypographyAbiVersion;
   final NativeAbiVersionFn? nativeButtonIconMetricsAbiVersion;
 

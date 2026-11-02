@@ -1,0 +1,19 @@
+{
+  "suite": {
+    "name": "com.natively.android.NativelyAndroidHostTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-28T10:28:16.136Z",
+    "hostname": "MacBookPro",
+    "time": "8.626"
+  },
+  "cases": [
+    {
+      "name": "declaredRetainedExitsRetireBeforeAtomicPublication",
+      "classname": "com.natively.android.NativelyAndroidHostTest",
+      "time": "8.624"
+    }
+  ]
+}

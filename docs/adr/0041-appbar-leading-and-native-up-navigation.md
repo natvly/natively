@@ -257,3 +257,94 @@ listed in the [evidence record](../tasks/stage_3_appbar_evidence/leading_swipes_
 Runtime claims are limited to iOS 27.0/26.4 and the tested Fold. Drawer, fullscreen
 CloseButton, arbitrary leading widgets and configurable leading width remain
 outside this admission. No phase completion or commit is implied.
+
+## Proposed amendment — Android hosted leading placement (2026-11-01)
+
+- Status: **Open — no option approved.** No implementation has been made. Option
+  A was declined on 2026-11-01: dropping container styling or visible text, or
+  rejecting text-only leading that is admitted today, is not accepted. The
+  placement defect stays open.
+- Scope: Android `AppBar.leading` when the leading control is hosted as a
+  configured native button (for example `IconButton.filled`, tonal, outlined or a
+  text-bearing button). iOS, actions and the plain navigation-slot path are
+  unchanged.
+
+### Observable defect and platform evidence
+
+This ADR's contract binds Android leading to `Toolbar.setNavigationIcon`. Later
+hosting work places configured leading controls in the Toolbar as a START
+custom view instead. MDC/AppCompat `Toolbar` lays out its navigation button, then
+its title, then START custom views. It measures custom views in child order and
+lays them out in reverse child order in RTL. A `CollapsingToolbarLayout` title is a
+full-width START placeholder custom view. Independent MDC 1.14.0 evidence
+(`AppBarDirectionReferenceTest.mdcStartCustomViewCannotPrecedeTitleExceptCollapsingLtr`,
+8 cases) shows:
+
+- standard bars: the custom view follows the title in LTR and RTL, whatever the
+  child order;
+- collapsing bars, LTR: the first child precedes the title placeholder;
+- collapsing bars, RTL: the child measured before the placeholder lays out after
+  it, and a child added after the placeholder receives zero width.
+
+So no child order, offset-free, puts a hosted control before the title in
+standard bars or RTL collapsing bars. Only the navigation slot precedes the title
+in every configuration (`mdcStartSlotTitleAndMenuOrderInBothDirections`).
+
+### Ownership
+
+Toolbar owns leading placement, insets, touch target and RTL. Natively owns which
+native representation it selects. The defect comes from selecting a custom view
+for a slot Toolbar reserves for its navigation button.
+
+### Options
+
+- **A (declined 2026-11-01): Android leading always uses the navigation slot.** A hosted
+  leading configuration that has an icon is projected as the navigation icon,
+  keeping its callback, enabled and selected state, semantics label and explicit
+  icon colour. Fill, outline and container appearance are not represented on
+  Android's leading slot; this is documented as the Android mapping (Material's
+  top app bar navigation icon is a plain icon button). A leading control with no
+  icon (text only) is rejected on Android with guidance, instead of being placed
+  after the title. Intrinsic measurement uses the existing navigation-icon mode,
+  so it matches mounted construction. No ABI change; Dart projection and both
+  Android hosts change.
+- **B: keep the hosted control and move the title into a custom view after it.**
+  Rejected: it replaces MDC title ownership (styles, centring, subtitle,
+  measurement) and still cannot precede the collapsing title in RTL.
+- **C: keep the current mapping as a documented deviation.** Rejected: it breaks
+  this ADR's leading contract.
+- Styling the navigation button through `toolbarNavigationButtonStyle` is not an
+  option: AppCompat reads it once when it creates the button, so plain↔filled
+  updates would need a new Toolbar and would lose native identity.
+
+### Supported-mapping assessment (2026-11-01)
+
+The public API of AppCompat 1.7.1 `Toolbar`, MDC 1.14.0 `MaterialToolbar` and
+`CollapsingToolbarLayout` has no leading slot that hosts a view. Before the title it
+offers only the navigation button (an `ImageButton` taking a drawable, a content
+description and a click listener) and the logo (a non-interactive `ImageView`).
+Custom views, including the collapsing title placeholder, follow the title as
+recorded above. No supported mapping preserves the admitted contract for all
+variants. Exact limitation by variant:
+
+- default plain icon: already the navigation slot (no defect);
+- filled, tonal or outlined icon-only: the slot can hold the icon, callback,
+  enabled state and label, but not a MaterialButton container; drawing one onto
+  the navigation button's background would emulate MaterialButton;
+- text-bearing (text or icon+text): no slot before the title can show text.
+
+Remaining choices, none approved:
+
+1. keep the admitted hosted controls with their current placement and record it
+   as an Android placement deviation per variant;
+2. a new hosting model placing the hosted control as a native sibling outside
+   `Toolbar` (needs its own probe of insets, centred and collapsing titles, RTL,
+   measurement and an ADR, because Natively would own bar-chrome layout);
+3. per-variant changes, each approved separately.
+
+### Acceptance if approved
+
+LTR and RTL; automatic and explicit leading; standard, medium and large bars
+including collapse; plain↔filled updates; title and subtitle updates; search
+coexistence; constrained widths; callbacks, enabled state and TalkBack name;
+measured height equal to mounted construction; Pixel_9_Pro_Fold emulator checks.

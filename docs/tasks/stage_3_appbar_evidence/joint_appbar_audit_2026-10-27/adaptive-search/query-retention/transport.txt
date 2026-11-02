@@ -1,0 +1,3 @@
+00:00 +0: loading test/search_results_event_bridge_test.dart
+00:00 +0: results lifecycle bytes retain order and outlive native payload memory
+00:00 +1: All tests passed!

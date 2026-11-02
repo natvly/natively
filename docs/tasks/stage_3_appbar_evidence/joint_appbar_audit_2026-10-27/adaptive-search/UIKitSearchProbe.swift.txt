@@ -1,0 +1,147 @@
+import UIKit
+
+func record(_ text: String) {
+    let line = String(format: "%.6f %@\n", CACurrentMediaTime(), text)
+    print("SEARCH_PROBE " + line)
+    let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("search-probe.log")
+    if !FileManager.default.fileExists(atPath: url.path) { FileManager.default.createFile(atPath: url.path, contents: nil) }
+    if let file = try? FileHandle(forWritingTo: url) { file.seekToEndOfFile(); file.write(Data(line.utf8)); try? file.close() }
+}
+
+@main final class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: "Search", sessionRole: session.role)
+        config.delegateClass = SceneDelegate.self
+        return config
+    }
+}
+
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        let root = SearchPage(root: true)
+        window.rootViewController = UINavigationController(rootViewController: root)
+        self.window = window
+        window.makeKeyAndVisible()
+        record("OS=\(ProcessInfo.processInfo.operatingSystemVersion) idiom=\(scene.traitCollection.userInterfaceIdiom.rawValue)")
+    }
+}
+
+final class ResultsPage: UIViewController {
+    let result = UIButton(type: .system)
+    var count = 0
+    var remove: (() -> Void)?
+    var close: (() -> Void)?
+    var theme: (() -> Void)?
+    var style: (() -> Void)?
+    var clearStyle: (() -> Void)?
+    var dismissSearch: (() -> Void)?
+    var controls: [UIButton] = []
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        result.setTitle("Result 0", for: .normal)
+        result.accessibilityIdentifier = "result"
+        result.addAction(UIAction { [weak self] _ in
+            guard let self else { return }; self.count += 1
+            self.result.setTitle("Result \(self.count)", for: .normal)
+            record("result callback=\(self.count) window=\(self.result.window != nil)")
+        }, for: .touchUpInside)
+        view.addSubview(result)
+        for (index, title) in ["Remove active", "Close owner", "Theme active", "Style active", "Clear style active", "Dismiss search"].enumerated() {
+            let button = UIButton(type: .system)
+            button.setTitle(title, for: .normal)
+            button.frame = CGRect(x: 24, y: 240 + index * 60, width: 250, height: 50)
+            button.addAction(UIAction { [weak self] _ in
+                switch index { case 0: self?.remove?(); case 1: self?.close?(); case 2: self?.theme?(); case 3: self?.style?(); case 4: self?.clearStyle?(); default: self?.dismissSearch?() }
+            }, for: .touchUpInside)
+            view.addSubview(button)
+            controls.append(button)
+        }
+    }
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        result.frame = CGRect(x: 24, y: view.safeAreaInsets.top + 8, width: min(280, view.bounds.width - 48), height: 44)
+        for (index, control) in controls.enumerated() { control.frame = CGRect(x: 24, y: view.safeAreaInsets.top + 60 + CGFloat(index) * 46, width: min(280, view.bounds.width - 48), height: 44) }
+        record("results bounds=\(view.bounds) safe=\(view.safeAreaInsets) window=\(view.window != nil)")
+    }
+}
+
+final class SearchPage: UIViewController, UISearchControllerDelegate, UISearchResultsUpdating, UISearchBarDelegate {
+    let root: Bool
+    let results = ResultsPage()
+    lazy var search = UISearchController(searchResultsController: results)
+    let status = UILabel()
+    var mountedSearch: ObjectIdentifier?
+    init(root: Bool) { self.root = root; super.init(nibName: nil, bundle: nil) }
+    required init?(coder: NSCoder) { fatalError() }
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        title = root ? "Search root" : "Documents"
+        definesPresentationContext = true
+        navigationController?.navigationBar.prefersLargeTitles = true
+        if #available(iOS 26, *) { navigationItem.subtitle = "3 documents" }
+        navigationItem.rightBarButtonItems = [
+            UIBarButtonItem(title: "Remove", primaryAction: UIAction { [weak self] _ in self?.removeSearch() }),
+            UIBarButtonItem(systemItem: .add, primaryAction: UIAction { _ in record("add") })
+        ]
+        let actions: [(String, () -> Void)] = [
+            ("Push", { [weak self] in self?.navigationController?.pushViewController(SearchPage(root: false), animated: true) }),
+            ("Sheet", { [weak self] in self?.present(UINavigationController(rootViewController: SearchPage(root: false)), animated: true) }),
+            ("Activate", { [weak self] in self?.search.isActive = true }),
+            ("Detach active", { [weak self] in self?.removeSearch() }),
+            ("Programmatic", { [weak self] in self?.search.searchBar.text = "replacement"; self?.snapshot("programmatic") }),
+            ("Style", { [weak self] in self?.search.searchBar.searchTextField.textColor = .systemPurple; self?.snapshot("styled") }),
+            ("Clear style", { [weak self] in self?.search.searchBar.searchTextField.textColor = nil; self?.snapshot("cleared") }),
+            ("Theme", { [weak self] in guard let self else { return }; self.overrideUserInterfaceStyle = self.overrideUserInterfaceStyle == .dark ? .light : .dark; self.snapshot("theme") }),
+            ("Close", { [weak self] in self?.dismiss(animated: true) }),
+            ("Interrupt", { [weak self] in self?.search.isActive = true; self?.search.isActive = false; self?.snapshot("oppositeRequest") })
+        ]
+        for (index, pair) in actions.enumerated() {
+            let button = UIButton(type: .system)
+            button.setTitle(pair.0, for: .normal)
+            button.frame = CGRect(x: 24 + (index % 2) * 165, y: 220 + (index / 2) * 58, width: 160, height: 50)
+            button.addAction(UIAction { _ in pair.1() }, for: .touchUpInside)
+            view.addSubview(button)
+        }
+        results.theme = { [weak self] in guard let self else { return }; self.view.window?.overrideUserInterfaceStyle = self.view.window?.overrideUserInterfaceStyle == .dark ? .light : .dark; self.snapshot("activeTheme") }
+        results.dismissSearch = { [weak self] in self?.search.isActive = false; self?.snapshot("explicitDismiss") }
+        results.style = { [weak self] in self?.search.searchBar.searchTextField.textColor = .systemPurple; self?.snapshot("activeStyle") }
+        results.clearStyle = { [weak self] in self?.search.searchBar.searchTextField.textColor = nil; self?.snapshot("activeClear") }
+        results.remove = { [weak self] in self?.removeSearch() }
+        results.close = { [weak self] in
+            guard let self else { return }
+            self.search.isActive = false
+            self.dismiss(animated: true)
+            self.snapshot("closeOwner")
+        }
+        search.delegate = self
+        search.searchResultsUpdater = self
+        search.searchBar.delegate = self
+        search.searchBar.placeholder = "Find documents"
+        search.searchBar.text = "initial"
+        search.showsSearchResultsController = true
+        navigationItem.searchController = search
+        mountedSearch = ObjectIdentifier(search)
+        snapshot("mount")
+    }
+    func removeSearch() {
+        search.isActive = false
+        navigationItem.searchController = nil
+        snapshot("removed")
+    }
+    func snapshot(_ phase: String) {
+        record("\(phase) active=\(search.isActive) placement=\(navigationItem.searchBarPlacement.rawValue) query=\(search.searchBar.text ?? "") identity=\(ObjectIdentifier(search) == mountedSearch) fieldColor=\(String(describing: search.searchBar.searchTextField.textColor)) fieldStyle=\(search.searchBar.searchTextField.traitCollection.userInterfaceStyle.rawValue) resultsWindow=\(results.viewIfLoaded?.window != nil) firstResponder=\(search.searchBar.searchTextField.isFirstResponder) presented=\(presentedViewController != nil)")
+    }
+    func updateSearchResults(for searchController: UISearchController) { snapshot("update") }
+    func willPresentSearchController(_ searchController: UISearchController) { snapshot("willPresent") }
+    func didPresentSearchController(_ searchController: UISearchController) { snapshot("didPresent") }
+    func willDismissSearchController(_ searchController: UISearchController) { snapshot("willDismiss") }
+    func didDismissSearchController(_ searchController: UISearchController) { snapshot("didDismiss") }
+    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) { snapshot("submit") }
+    func searchBarCancelButtonClicked(_ searchBar: UISearchBar) { snapshot("cancel") }
+    override func viewDidDisappear(_ animated: Bool) { super.viewDidDisappear(animated); snapshot("pageDidDisappear") }
+}

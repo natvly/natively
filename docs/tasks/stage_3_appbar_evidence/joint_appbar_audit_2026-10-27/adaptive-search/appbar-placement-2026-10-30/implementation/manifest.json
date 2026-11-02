@@ -1,0 +1,270 @@
+{
+  "schema": 1,
+  "scope": "Owner-approved explicit search placement implementation and bounded acceptance; inventory identifies placement-related files, not ownership of every hunk in mixed files. No staging, commit or push.",
+  "recorded_at": "2026-10-30T20:34:44.953185+00:00",
+  "runtime": {
+    "android": "API 37 Android 17, MDC 1.14.0, arm64 Fold cover/inner, host GPU Metal, debug application/instrumentation",
+    "ios": "iPhone 17 Pro Max iOS 26.4 and 27.0; iPad iOS 27.0; simulator debug"
+  },
+  "production_test_document_inventory": [
+    {
+      "path": "packages/natively/lib/natively.dart",
+      "bytes": 5527,
+      "sha256": "60c7a9de7f2bbc37418588caeb478e7b447f54363bb348bee50f0aae626153a5"
+    },
+    {
+      "path": "packages/natively/lib/src/ffi_measurement_service.dart",
+      "bytes": 13335,
+      "sha256": "128557c858af855106876b860f6b9d75b6ca0abc2a036fad79ad81f9458ee1d1"
+    },
+    {
+      "path": "packages/natively/test/ffi_measurement_service_test.dart",
+      "bytes": 13928,
+      "sha256": "d16ed19b55fca4136af365c1e6fd4015fd6158ea7b3d92a6a0f0cfbed123bf0a"
+    },
+    {
+      "path": "packages/natively/test/bootstrap_test.dart",
+      "bytes": 199768,
+      "sha256": "955d8d18f26c1b38513c54a6cc7303ac55d2fa2d18e065ba277965f6c810dd8a"
+    },
+    {
+      "path": "packages/natively_layout/lib/src/intrinsic_measurement.dart",
+      "bytes": 47253,
+      "sha256": "95f655cee4f4821b757dde739f281831b58cc5a482e18a9161ae77ec0d696005"
+    },
+    {
+      "path": "packages/natively_layout/test/static_app_bar_cache_test.dart",
+      "bytes": 9133,
+      "sha256": "6e22c6abb607068b32d11410d8c1dc810a3cb58a72d60e6d0bdfde02c4e7c73f"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/transport/bindings.dart",
+      "bytes": 19502,
+      "sha256": "7d5c03c0eb8edf576b0edb637bd37aca991650b5d9bc0b2cdd6341a419b7d1f1"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart",
+      "bytes": 11235,
+      "sha256": "f554a27fd367f9b3e1f1cb92883f385ef4825d730e04a1988d86c76bd99d9ec4"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/wire/measurement_encoder.dart",
+      "bytes": 43965,
+      "sha256": "8f1c0f266888c7c50e612a2eee201cc10c419162d956ffff303e3add12c2ff8a"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/wire/measurement_decoder.dart",
+      "bytes": 14866,
+      "sha256": "c4493cb320dec6ba86d806d028dd6f9ccf6832a7b803310d4dd36c5c14e15ad6"
+    },
+    {
+      "path": "packages/natively_ffi/test/static_app_bar_measurement_test.dart",
+      "bytes": 17649,
+      "sha256": "dd358f0490b2190bf6e7a64b72810b2850c93b99b71a5233bfe934f483862365"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/app_bar_search.dart",
+      "bytes": 15300,
+      "sha256": "9238600269a51e2e59688461937c502f3e1a09c229874e49e23756a8be6f541f"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/app_bar.dart",
+      "bytes": 26727,
+      "sha256": "928edcdb883ef2b4a34c02bfc71ac176f80046c34d30fa422f5d7f256ed2d19c"
+    },
+    {
+      "path": "packages/natively_widgets/test/app_bar_search_test.dart",
+      "bytes": 34212,
+      "sha256": "285f24296913b264aaf82560928e3f4cbc214f3e12b9d97230a74bc0df5911d8"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAppBar.kt",
+      "bytes": 19974,
+      "sha256": "06ede7da712a36298863a8a4723a927f99459a65d907562ac8d9eb6cd02febd2"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAppBarSearch.kt",
+      "bytes": 21106,
+      "sha256": "bb62122329736c506d8be8e84b72f94486a65b2239bb2507dc2da717a1917999"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+      "bytes": 279323,
+      "sha256": "2409ea94ec6828ce5b0165ded83d5ba8f46983f4b93f950efb411529f1ae504d"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt",
+      "bytes": 82488,
+      "sha256": "60c01d76022378b77acca50c8d61435a60234b355dbc158d700ca5bf34b9e9a9"
+    },
+    {
+      "path": "native/android/src/main/cpp/natively_android_jni.cpp",
+      "bytes": 23682,
+      "sha256": "5cf7d1fa162c4e57be51f5e9e01364901880fb4aca86ca3e396f3f8df8ee9834"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyAppBarSearch.swift",
+      "bytes": 19179,
+      "sha256": "79f029940575b980e4c56574278590cdc95e116d27e86a8ee87b495c246eb747"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "bytes": 413132,
+      "sha256": "fe87fb374a674c1bf9cedaedb8490fb9bbb0aac14b85220b9407ca9c6b8dd5c1"
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/NativelyAppBarSearchTests.swift",
+      "bytes": 14631,
+      "sha256": "b23647a74f80960bcb0c0e418945f91f71f185522c674262109145eeaf695d7a"
+    },
+    {
+      "path": "examples/counter/android/app/src/test/kotlin/com/natively/android/AppBarSearchTest.kt",
+      "bytes": 14096,
+      "sha256": "b6a195014df4fbdc60e9e47d581b60ea4cf08a6a0f2beb6f7b8284bf5310949d"
+    },
+    {
+      "path": "examples/counter/android/app/src/test/kotlin/com/natively/android/StaticAppBarMeasurementTest.kt",
+      "bytes": 28774,
+      "sha256": "6b7e2348f32f86ed3fbe4485ddcb0bedce773ff0c47d19eaf3992bcd6122f064"
+    },
+    {
+      "path": "examples/counter/lib/search_placement_acceptance.dart",
+      "bytes": 7934,
+      "sha256": "a82c909ded7dfd37cdc3de9cec9c2368bb62ba604421a637500ebe49b0e8e623"
+    },
+    {
+      "path": "docs/FFI_ABI.md",
+      "bytes": 87896,
+      "sha256": "063d0d43bf49d5c756c98a1bcce5446cfb7f47ccd64ceaf62ff99f5038f8fbcb"
+    },
+    {
+      "path": "docs/adr/0044-adaptive-native-appbar-search.md",
+      "bytes": 134279,
+      "sha256": "7b2a77e3088f10cd3f3d0e8ced57eb488191e6fd93192209ad0f4ba6c69ccf95"
+    },
+    {
+      "path": "docs/SUPPORTED_SURFACE.md",
+      "bytes": 134802,
+      "sha256": "31f992d18789fcee78878c45b256f621015401f4008f622c786d2b198a8e2e43"
+    },
+    {
+      "path": "docs/tasks/stage_2_native_app_bar_api_preimplementation.md",
+      "bytes": 278548,
+      "sha256": "1e625f8d5e1aa4d456bf94104c9f1b8c8ced5c552fe939cf1bb40c0dbbe8ac64"
+    }
+  ],
+  "retained_files": [
+    {
+      "path": "ControlTests.swift.txt",
+      "bytes": 7876,
+      "sha256": "9ab874ba8f2df7a72765220f72ebd7997c6ed8f203a2f78e258de812502ec66d"
+    },
+    {
+      "path": "README.md",
+      "bytes": 17240,
+      "sha256": "2bc28739555327752a49961087aac8bc020a502cb058be08d7f6bcab13d0ff6e"
+    },
+    {
+      "path": "SearchPlacementAcceptanceTest.kt.txt",
+      "bytes": 16946,
+      "sha256": "0e47919bff6bdae72a18037d171c1b75aafe287c5ce5e86b4af7e4d30fa684d4"
+    },
+    {
+      "path": "android-motion.jpg",
+      "bytes": 106361,
+      "sha256": "1f078fe2cb7a98ef331edb49391f811f022290eca4df40fbc664d6930c3225f7"
+    },
+    {
+      "path": "android-overflow-rtl.jpg",
+      "bytes": 75178,
+      "sha256": "4f326a51b985d8bfe1aba15fa6d7c50d0fcfd7682053f94568d46c2212f78ae0"
+    },
+    {
+      "path": "android-placement.jpg",
+      "bytes": 71062,
+      "sha256": "f5458e272630eb014ab4abb2c27f8561fa2d1faa04d74122a6b8262752c628af"
+    },
+    {
+      "path": "android-theme-static.jpg",
+      "bytes": 66977,
+      "sha256": "c02cafcbb9fd3c9dbaa7600774fad7a4afd6ff266225c1ef5610bad9a2da60f6"
+    },
+    {
+      "path": "appearance_host.py.txt",
+      "bytes": 501,
+      "sha256": "fba093a2a8d2ee958f2243007653013347242781d58f8bd7012fa11a0ae6e696"
+    },
+    {
+      "path": "capture-index.json",
+      "bytes": 10829,
+      "sha256": "5aaa2258736646e2a59ff011e380af1ba140cd60a782cb88eb0fe30937942fa5"
+    },
+    {
+      "path": "crowded-fixture.patch",
+      "bytes": 695,
+      "sha256": "d3514477e45c485897b571b76427dd8e3c840ea60e439853f7bb862871290ad7"
+    },
+    {
+      "path": "ios-phone-ipad.jpg",
+      "bytes": 77014,
+      "sha256": "0359035276aead0caab219f9fd81cc9cd69323aa4d3b36ac48428ddb71928e66"
+    },
+    {
+      "path": "ios26-closing.jpg",
+      "bytes": 162146,
+      "sha256": "87aacb52c8c7a28eb84aa6a25622199b54a712e4862cf0cdcec7c37670c64800"
+    },
+    {
+      "path": "ios26-opening.jpg",
+      "bytes": 107422,
+      "sha256": "9e66ec4ed00cf7c4f9a729c8fee8784f538b9f415e889e407f016c6308229618"
+    },
+    {
+      "path": "ios26-theme.jpg",
+      "bytes": 55658,
+      "sha256": "e62810bd9a83a34f0adbeb1845058588831c6ff2da0fd695b6e263c18ab18e6d"
+    },
+    {
+      "path": "ios27-theme.jpg",
+      "bytes": 61587,
+      "sha256": "8ea7db69aee0b917b2c002180b7d2efd38f56746cf686864784bd60fbe45f4ad"
+    },
+    {
+      "path": "validation-excerpts.txt",
+      "bytes": 8551,
+      "sha256": "81c802029cd3b6b08ed346a222bf6702b534168cbeee1045c1b636cbabb1708b"
+    }
+  ],
+  "protected_files": [
+    {
+      "path": "examples/counter/lib/icon_button.dart",
+      "bytes": 19912,
+      "sha256": "80315122abf31347fb9486f10aa207b9b83ad618626fecf098b5b421a8382b39",
+      "initial_sha256": "a5bda5ee0ac4adf1d2b1a7c32259735ae794228f44a8619972d3ab983987315f",
+      "changed_externally": true
+    },
+    {
+      "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+      "bytes": 32238,
+      "sha256": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7",
+      "initial_sha256": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7",
+      "changed_externally": false
+    }
+  ],
+  "local_raw_artifacts": {
+    "directory": "/tmp/natively-placement-implementation-20261030/",
+    "included_in_git": false,
+    "movies": [
+      "android-final-motion.mp4",
+      "ios26-placement-theme.mov"
+    ],
+    "contents": "Full logs, xcresults, original captures, recordings and failed/superseded evidence remain local; compact excerpts and montages only retained here."
+  },
+  "limitations": [
+    "Experimental bounded acceptance, not complete adaptive search or Phase 15 completion.",
+    "Native references reused; fresh application widths differ from reference widths, not pixel-identical matching.",
+    "No fresh larger-text iOS placement movie or placement-specific physical assistive-technology session.",
+    "Older-runtime execution owner-deferred; Live Dev excluded.",
+    "Accepted iOS 26.4 native navigation legibility limitation remains unfixed."
+  ]
+}

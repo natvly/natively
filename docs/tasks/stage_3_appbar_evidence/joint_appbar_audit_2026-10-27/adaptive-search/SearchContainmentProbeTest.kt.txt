@@ -1,0 +1,130 @@
+package com.natively.android
+
+import android.content.Intent
+import android.os.SystemClock
+import android.view.ContextThemeWrapper
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.FrameLayout
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.search.SearchBar
+import com.google.android.material.search.SearchView
+import com.natively.counter.MainActivity
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Disposable proposal probe: real route, independent MDC search components. */
+class SearchContainmentProbeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val records = mutableListOf<String>()
+    private fun log(text: String) { synchronized(records) { records.add("${SystemClock.elapsedRealtimeNanos()} $text") }; android.util.Log.i("SEARCH_PROBE", text) }
+    private fun <T> main(block: () -> T): T {
+        var result: T? = null
+        instrumentation.runOnMainSync { result = block() }
+        @Suppress("UNCHECKED_CAST") return result as T
+    }
+    private fun await(label: String, condition: () -> Boolean) {
+        val end = SystemClock.uptimeMillis() + 10000
+        while (!main(condition) && SystemClock.uptimeMillis() < end) SystemClock.sleep(50)
+        assertTrue(label, main(condition))
+    }
+    private fun tap(view: View) {
+        val p = main { val a = IntArray(2); view.getLocationOnScreen(a); assertTrue(view.isShown); floatArrayOf(a[0]+view.width/2f,a[1]+view.height/2f) }
+        val time = SystemClock.uptimeMillis()
+        for (action in intArrayOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val e = MotionEvent.obtain(time,SystemClock.uptimeMillis(),action,p[0],p[1],0)
+            instrumentation.uiAutomation.injectInputEvent(e, true); e.recycle(); SystemClock.sleep(50)
+        }
+    }
+    @Test fun routeSiblingAndNativeLifecycle() {
+        val intent = Intent(instrumentation.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val activity = instrumentation.startActivitySync(intent) as MainActivity
+        lateinit var route: NativelyRouteFragment
+        await("published route") {
+            val routes = activity.supportFragmentManager.fragments.flatMap { it.childFragmentManager.fragments }.filterIsInstance<NativelyRouteFragment>()
+            routes.firstOrNull { it.observedPresentation != null }?.also { route = it } != null
+        }
+        val before = main { route.observedPresentation!! }
+        val viewport = main { route.requireView() as NativelyViewGroup }
+        val root = main { NativelyAndroidHost.shared.registry[before.root]!! }
+        val originalA11y = main { root.importantForAccessibility }
+        lateinit var bar: SearchBar
+        lateinit var search: SearchView
+        lateinit var result: Button
+        lateinit var appBar: com.google.android.material.appbar.AppBarLayout
+        lateinit var toolbar: com.google.android.material.appbar.MaterialToolbar
+        var calls = 0
+        main {
+            val context = ContextThemeWrapper(activity, com.natively.counter.R.style.SearchProbeTheme)
+            bar = SearchBar(context)
+            bar.hint = "Find documents"
+            val top = androidx.core.view.ViewCompat.getRootWindowInsets(viewport)?.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars())?.top ?: 0
+            val appBarContext = ContextThemeWrapper(context, com.google.android.material.R.style.ThemeOverlay_Material3Expressive_AppBarWithSearch)
+            appBar = com.google.android.material.appbar.AppBarLayout(appBarContext)
+            val titleToolbar = com.google.android.material.appbar.MaterialToolbar(context).apply { title="Documents"; subtitle="3 documents" }
+            appBar.addView(titleToolbar, com.google.android.material.appbar.AppBarLayout.LayoutParams(-1,-2))
+            toolbar = com.google.android.material.appbar.MaterialToolbar(appBarContext)
+            toolbar.navigationIcon = context.getDrawable(android.R.drawable.ic_media_previous)
+            toolbar.navigationContentDescription = "Probe leading"
+            toolbar.setNavigationOnClickListener { log("leading callback") }
+            toolbar.menu.add("Add").apply { setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_IF_ROOM); setOnMenuItemClickListener { log("action callback"); true } }
+            toolbar.addView(bar, androidx.appcompat.widget.Toolbar.LayoutParams(-1,-2))
+            appBar.addView(toolbar, com.google.android.material.appbar.AppBarLayout.LayoutParams(-1,-2))
+            appBar.measure(View.MeasureSpec.makeMeasureSpec(viewport.width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED))
+            viewport.addView(appBar, NativelyViewGroup.LayoutParams(0,top,viewport.width,appBar.measuredHeight))
+            log("native AppBar title/subtitle + search toolbar height=${appBar.measuredHeight} bar=${bar.measuredWidth}x${bar.measuredHeight} toolbar=${toolbar.measuredWidth}x${toolbar.measuredHeight}")
+            search = SearchView(context, null, com.google.android.material.R.attr.materialSearchViewStyle)
+            search.setupWithSearchBar(bar)
+            search.addTransitionListener { _, old, new -> log("state $old->$new focus=${search.editText.hasFocus()} attached=${search.isAttachedToWindow} rootParent=${root.parent===viewport} observed=${route.observedPresentation==before} rootA11y=${root.importantForAccessibility}") }
+            val results = FrameLayout(context)
+            result = Button(context).apply { text = "Result 0"; setOnClickListener { calls++; text="Result $calls"; log("result=$calls") } }
+            results.addView(result, FrameLayout.LayoutParams(600,160).apply { topMargin=180; leftMargin=30 })
+            search.addView(results, ViewGroup.LayoutParams(-1,-1))
+            viewport.addView(search, NativelyViewGroup.LayoutParams().apply { fillsPresentationBounds=true })
+            search.editText.addTextChangedListener(object: android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?,start:Int,count:Int,after:Int) {}
+                override fun onTextChanged(s: CharSequence?,start:Int,before:Int,count:Int) { log("edit=$s selection=${search.editText.selectionStart} composition=${android.view.inputmethod.BaseInputConnection.getComposingSpanStart(search.editText.text)}") }
+                override fun afterTextChanged(s: android.text.Editable?) {}
+            })
+            search.editText.setOnEditorActionListener { _, action, _ -> log("submit=$action text=${search.text}"); true }
+        }
+        try {
+            await("activity focus") { activity.hasWindowFocus() && bar.width > 0 }
+            tap(bar)
+            await("shown") { search.currentTransitionState == SearchView.TransitionState.SHOWN }
+            tap(search.editText)
+            instrumentation.sendStringSync("hello")
+            await("actual typing") { search.text.toString()=="hello" }
+            tap(result)
+            assertEquals(1, main { calls })
+            main { search.editText.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) }
+            main { assertSame(viewport,root.parent); assertEquals(before,route.observedPresentation); log("results bounds=${result.width}x${result.height} visible=${result.isShown} nativeSearch=${search.width}x${search.height}") }
+            val screenshot = instrumentation.uiAutomation.takeScreenshot()
+            java.io.File(instrumentation.targetContext.getExternalFilesDir(null),"search-active.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) }; screenshot.recycle()
+            instrumentation.uiAutomation.executeShellCommand("input keyevent KEYCODE_BACK").close()
+            SystemClock.sleep(900)
+            log("back1 state=${main { search.currentTransitionState }}")
+            if(main { search.currentTransitionState != SearchView.TransitionState.HIDDEN }) instrumentation.uiAutomation.executeShellCommand("input keyevent KEYCODE_BACK").close()
+            await("native back hides search") { search.currentTransitionState==SearchView.TransitionState.HIDDEN }
+            main { assertSame(viewport,root.parent); assertEquals(before,route.observedPresentation); assertEquals(originalA11y,root.importantForAccessibility); bar.setText("replacement"); search.setText("replacement") }
+            tap(bar)
+            await("reopen") { search.currentTransitionState==SearchView.TransitionState.SHOWN }
+            main { assertEquals("replacement",search.text.toString()) }
+            if(android.os.Build.VERSION.SDK_INT >= 34) {
+                main {
+                    search.startBackProgress(androidx.activity.BackEventCompat(0f,300f,0f,0))
+                    search.updateBackProgress(androidx.activity.BackEventCompat(100f,300f,0.4f,0))
+                    search.cancelBackProgress()
+                }
+                SystemClock.sleep(700)
+                main { assertEquals(SearchView.TransitionState.SHOWN, search.currentTransitionState); assertEquals("replacement",search.text.toString()); log("publicPredictiveCancel state=${search.currentTransitionState} query=${search.text} rootDirect=${root.parent===viewport}") }
+            }
+            main { viewport.removeView(search); viewport.removeView(appBar); assertSame(viewport,root.parent); assertEquals(before,route.observedPresentation); assertEquals(originalA11y,root.importantForAccessibility); log("detachOpen a11yRestored=true rootDirect=true observedUnchanged=true focus=${root.hasFocus()}") }
+        } finally {
+            main { if(search.parent===viewport) viewport.removeView(search); if(appBar.parent===viewport)viewport.removeView(appBar) }
+            java.io.File(instrumentation.targetContext.getExternalFilesDir(null),"search-probe.log").writeText(synchronized(records) { records.joinToString("\n")+"\n" })
+        }
+    }
+}

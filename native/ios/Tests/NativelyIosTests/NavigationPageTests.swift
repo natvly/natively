@@ -566,15 +566,31 @@ final class NavigationPageTests: XCTestCase {
             XCTAssertEqual(bar.largeTitleDisplayMode, size == 0 ? .never : .always)
             if size != 0 { XCTAssertTrue(owner.controller.navigationBar.prefersLargeTitles) }
             if #available(iOS 17.0, *) {
-                XCTAssertEqual(apply(batch([barProperty(11, "appBarTitle.textDirection", .intValue(0))]), host), .ok)
+                XCTAssertEqual(apply(batch([barProperty(11, "appBarDirection", .intValue(0))]), host), .ok)
                 if size != 0 {
                     XCTAssertEqual(owner.controller.traitCollection.layoutDirection, .rightToLeft)
                 } else {
                     XCTAssertFalse(owner.controller.traitOverrides.contains(UITraitLayoutDirection.self))
                 }
-                XCTAssertEqual(apply(batch([barProperty(11, "appBarTitle.textDirection", .intValue(1))]), host), .ok)
+                XCTAssertEqual(apply(batch([barProperty(11, "appBarDirection", .intValue(1))]), host), .ok)
             }
         }
+        // An explicit title direction is text-only: it isolates the title inside
+        // the bar's direction without changing the navigation container.
+        XCTAssertEqual(apply(batch([
+            barProperty(11, "appBarDirection", .intValue(0)),
+            barProperty(11, "appBarTitle.text", .stringValue("Chats")),
+            barProperty(11, "appBarTitle.textDirection", .intValue(1))
+        ]), host), .ok)
+        XCTAssertEqual(bar.title, "\u{2066}Chats\u{2069}")
+        XCTAssertEqual(owner.controller.navigationBar.semanticContentAttribute, .forceRightToLeft)
+        XCTAssertEqual(apply(batch([barProperty(11, "appBarTitle.textDirection", .nullValue)]), host), .ok)
+        XCTAssertEqual(bar.title, "Chats")
+        XCTAssertEqual(owner.controller.navigationBar.semanticContentAttribute, .forceRightToLeft)
+        XCTAssertEqual(apply(batch([
+            barProperty(11, "appBarDirection", .intValue(1)),
+            barProperty(11, "appBarTitle.text", .nullValue)
+        ]), host), .ok)
         XCTAssertEqual(apply(batch([barProperty(11, "appBarTitleSize", .intValue(3))]), host), .invalidPropertyType)
         XCTAssertEqual(bar.largeTitleDisplayMode, .never)
         XCTAssertEqual(apply(batch([
@@ -665,7 +681,7 @@ final class NavigationPageTests: XCTestCase {
                 referenceItems[0].sharesBackground = prominent
                 XCTAssertEqual(original[3].style, prominent ? .prominent : .plain)
                 for direction: Int64 in [0, 1] {
-                    XCTAssertEqual(apply(batch([barProperty(11, "appBarTitle.textDirection", .intValue(direction))]), host), .ok)
+                    XCTAssertEqual(apply(batch([barProperty(11, "appBarDirection", .intValue(direction))]), host), .ok)
                     if #available(iOS 17.0, *) {
                         if titleSize == 2 {
                             reference.traitOverrides.layoutDirection = direction == 0 ? .rightToLeft : .leftToRight
@@ -840,6 +856,17 @@ final class NavigationPageTests: XCTestCase {
         owner.configureAppBars([10: 11], directions: [10: 1])
         XCTAssertEqual(owner.controller.navigationBar.semanticContentAttribute, .forceLeftToRight)
         XCTAssertTrue(host.nativeAppBar(11) === originalItem)
+
+        // UIKit search temporarily hides route chrome. An unchanged AppBar
+        // projection must not replay route visibility over that interaction.
+        owner.controller.setNavigationBarHidden(true, animated: false)
+        owner.configureAppBars([10: 11], directions: [10: 1])
+        XCTAssertTrue(owner.controller.isNavigationBarHidden,
+                      "Unrelated publication must preserve UIKit-owned search visibility")
+        owner.configureAppBars([:], directions: [:])
+        owner.configureAppBars([10: 11], directions: [10: 1])
+        XCTAssertFalse(owner.controller.isNavigationBarHidden,
+                       "A genuine AppBar attachment still establishes route chrome")
     }
 
     func testRouteContentScrollAssociationSurvivesPopAcknowledgement() throws {
@@ -1527,6 +1554,221 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertEqual(tags.filter { $0 == 5 }.count, 1)
     }
 
+    func testRemovalDuringOwnedSearchOpeningWaitsForDismissalAndSettlesOnce() throws {
+        try assertSearchRemovalHandoff(ordering: .alreadyOpening)
+    }
+
+    func testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion() throws {
+        try assertSearchRemovalHandoff(ordering: .opensBeforeBegin)
+    }
+
+    func testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion() throws {
+        try assertSearchRemovalHandoff(ordering: .reopensBeforeBegin)
+    }
+
+    func testLateSearchRemovalAssociationLossRollsBackAndRetiredCompletionCannotStartNextTransaction() throws {
+        try assertSearchRemovalHandoff(ordering: .opensBeforeBegin, ending: .associationLoss)
+    }
+
+    func testLateSearchRemovalTeardownTerminatesPendingHandoff() throws {
+        try assertSearchRemovalHandoff(ordering: .opensBeforeBegin, ending: .searchTeardown)
+    }
+
+    func testLateSearchRemovalOwnerCloseRetiresPendingCompletion() throws {
+        try assertSearchRemovalHandoff(ordering: .opensBeforeBegin, ending: .ownerClose)
+    }
+
+    func testLateSearchRemovalRefusedCompletionRollsBackInsteadOfWaitingForever() throws {
+        try assertSearchRemovalHandoff(ordering: .opensBeforeBegin, ending: .refusedCompletion)
+    }
+
+    private enum SearchRemovalOrdering { case alreadyOpening, opensBeforeBegin, reopensBeforeBegin }
+    private enum SearchRemovalEnding { case success, associationLoss, searchTeardown, ownerClose, refusedCompletion }
+
+    private func assertSearchRemovalHandoff(ordering: SearchRemovalOrdering,
+                                            ending: SearchRemovalEnding = .success) throws {
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent; window.makeKeyAndVisible()
+        parent.loadViewIfNeeded(); host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer { navigationReceiver = nil; host.reset(); window.isHidden = true }
+        var tags: [UInt8] = []
+        var generation: UInt64?
+        var presentation: UInt64 = 1
+        var id = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, bytes in
+            if name == "navigation" {
+                tags.append(bytes[2])
+                if bytes[2] == 2 {
+                    generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) }
+                }
+            } else if name == "__natively_runtime_frame__", let measured = generation {
+                guard measured > 1 else { return }
+                generation = nil
+                XCTAssertEqual(self.apply(self.batch([
+                    self.command(NativelyNavigationCommand(action: 2, identity: id, presentation: presentation, generation: measured)),
+                    self.command(NativelyNavigationCommand(action: 3, identity: id))
+                ]), host), .ok)
+            }
+        }
+        for index in 0..<3 {
+            presentation = UInt64(index + 1)
+            id = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: UInt64(index * 2 + 1), revision: UInt64(index))
+            tags.removeAll()
+            let route = NativelyNavigationPresentation(lifetime: presentation, presentation: presentation,
+                root: presentation * 10, presenter: 0, kind: 0)
+            XCTAssertEqual(apply(batch([node(route.root), command(NativelyNavigationCommand(action: 1, identity: id,
+                edits: [NativelyNavigationEdit(kind: 1, index: UInt32(index), incoming: route)]))]), host), .ok)
+            wait { tags.contains(4) || tags.contains(6) }
+            XCTAssertFalse(tags.contains(6))
+            XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 4, identity: id,
+                outcome: 0, actualRevision: UInt64(index + 1)))]), host), .ok)
+        }
+        let destination = owner.controller.viewControllers.first
+        let intermediate = owner.controller.viewControllers[1]
+        let content = host.registry[10]
+        tags.removeAll(); generation = nil
+        id = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 7, revision: 3)
+        XCTAssertEqual(apply(batch([
+            node(31, type: "AppBar"), insert(parent: 30, child: 31),
+            node(32, type: "AppBarSearch"), insert(parent: 31, child: 32), node(33),
+            barProperty(31, "searchNode", .intValue(32)),
+            barProperty(32, "resultsRoot", .intValue(33))
+        ]), host), .ok)
+        let search = try XCTUnwrap(host.nativeView(32) as? NativelyAppBarSearch)
+        let departing = try XCTUnwrap(owner.controller.topViewController)
+        XCTAssertTrue(search.page === departing)
+        // Package tests have no UIApplication scene. Model only the public
+        // completion boundary; the scene-backed Dart XCUITest covers UIKit.
+        let nativeSearch = SearchRemovalController(searchResultsController: search.results)
+        nativeSearch.delegate = search
+        search.controller = nativeSearch
+        departing.navigationItem.searchController = nativeSearch
+        nativeSearch.isActive = ordering != .opensBeforeBegin
+        var transition = SearchRemovalTransition(from: departing, to: nativeSearch)
+        if nativeSearch.isActive { nativeSearch.pendingTransition = transition }
+        let searchResults = search.results
+        let prepare = NativelyNavigationCommand(action: 1, identity: id, edits: [
+            NativelyNavigationEdit(kind: 0, index: 2, lifetime: 3, oldPresentation: 3),
+            NativelyNavigationEdit(kind: 0, index: 1, lifetime: 2, oldPresentation: 2)
+        ])
+        XCTAssertEqual(apply(batch([command(prepare)]), host), .ok)
+        XCTAssertEqual(owner.controller.viewControllers.count, 3, "Preparation must not remove pages")
+        XCTAssertTrue(transition.completions.isEmpty, "Dismissal must not start inside the PREPARE commit")
+
+        var preparedTransition: SearchRemovalTransition?
+        if ordering == .reopensBeforeBegin {
+            wait { transition.completions.count == 1 }
+            nativeSearch.pendingTransition = nil
+            transition.finish(cancelled: false)
+            XCTAssertFalse(nativeSearch.isActive)
+            XCTAssertFalse(tags.contains(3), "Finishing preparation dismissal cannot substitute for BEGIN")
+            preparedTransition = transition
+            transition = SearchRemovalTransition(from: departing, to: nativeSearch)
+        }
+        nativeSearch.isActive = true
+        nativeSearch.pendingTransition = transition
+        transition.acceptsCompletion = ending != .refusedCompletion
+        XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 3, identity: id))]), host), .ok)
+        XCTAssertFalse(tags.contains(3), "BEGIN is accepted but not started inside the search transition")
+
+        if ending == .refusedCompletion {
+            wait { tags.contains(4) || tags.contains(6) }
+        } else {
+            wait { transition.completions.count == 1 }
+            XCTAssertFalse(tags.contains(3), "Only UIKit completion can release removal")
+            XCTAssertFalse(applying, "Completion registration must occur outside the originating commit")
+            preparedTransition?.finish(cancelled: false)
+            XCTAssertFalse(tags.contains(3), "Retired preparation completion cannot release the new opening")
+            switch ending {
+            case .associationLoss: departing.navigationItem.searchController = nil
+            case .searchTeardown: search.teardown()
+            case .ownerClose:
+                owner.close()
+                nativeSearch.pendingTransition = nil
+                transition.finish(cancelled: true)
+                transition.finish(cancelled: false)
+                XCTAssertFalse(tags.contains(3))
+                XCTAssertFalse(tags.contains(4))
+                XCTAssertNil(host.pageNavigators[9])
+                return
+            default: break
+            }
+            nativeSearch.pendingTransition = nil
+            transition.finish(cancelled: true)
+        }
+
+        if ending != .success {
+            wait { tags.contains(4) || tags.contains(6) }
+            XCTAssertFalse(tags.contains(6), "An attributable handoff failure uses existing rollback")
+            XCTAssertFalse(tags.contains(3), "Failure must not begin removal")
+            XCTAssertEqual(tags.filter { $0 == 4 }.count, 1)
+            XCTAssertTrue(owner.controller.topViewController === departing)
+            XCTAssertEqual(Set(owner.ownedRoots), Set([10, 20, 30]))
+            let failedAck = NativelyNavigationCommand(action: 4, identity: id, outcome: 2, actualRevision: 3)
+            XCTAssertEqual(apply(batch([command(failedAck)]), host), .ok)
+            transition.finish(cancelled: false)
+            XCTAssertEqual(tags.filter { $0 == 4 }.count, 1)
+            guard ending == .associationLoss else { return }
+
+            // A subsequent accepted transaction on the same route cannot be
+            // released by the retired native completion.
+            search.attach(to: departing)
+            departing.navigationItem.searchController = nativeSearch
+            nativeSearch.isActive = true
+            let replacement = SearchRemovalTransition(from: departing, to: nativeSearch)
+            nativeSearch.pendingTransition = replacement
+            id = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 9, revision: 3)
+            tags.removeAll()
+            let retry = NativelyNavigationCommand(action: 1, identity: id, edits: prepare.edits)
+            XCTAssertEqual(apply(batch([command(retry)]), host), .ok)
+            XCTAssertEqual(apply(batch([command(NativelyNavigationCommand(action: 3, identity: id))]), host), .ok)
+            wait { replacement.completions.count == 1 }
+            transition.finish(cancelled: false)
+            XCTAssertFalse(tags.contains(3))
+            XCTAssertFalse(tags.contains(4))
+            nativeSearch.pendingTransition = nil
+            replacement.finish(cancelled: false)
+        }
+        wait { tags.contains(4) || tags.contains(6) }
+        transition.finish(cancelled: false)
+        preparedTransition?.finish(cancelled: false)
+        XCTAssertFalse(tags.contains(6))
+        XCTAssertNil(search.controller.presentingViewController)
+        XCTAssertFalse(search.controller.isActive)
+        XCTAssertTrue(search.results === searchResults)
+        XCTAssertEqual(tags.filter { $0 == 3 }.count, 1)
+        XCTAssertEqual(tags.filter { $0 == 4 }.count, 1)
+        XCTAssertTrue(owner.controller.topViewController === destination)
+        XCTAssertTrue(host.registry[10] === content)
+        XCTAssertEqual(Set(owner.ownedRoots), Set([10, 20, 30]), "Exits remain reserved until acknowledgement")
+        wait {
+            departing.parent == nil && departing.viewIfLoaded?.window == nil &&
+                intermediate.parent == nil && intermediate.viewIfLoaded?.window == nil
+        }
+        // Dart unmounts departing controls before acknowledging their route.
+        // Their registry entries must not request reattachment after release.
+        func detach(_ parent: UInt64, _ child: UInt64) -> Data {
+            var bytes = Data([5]); put(parent, &bytes); put(child, &bytes); return bytes
+        }
+        func delete(_ id: UInt64) -> Data {
+            var bytes = Data([2]); put(id, &bytes); return bytes
+        }
+        let ack = NativelyNavigationCommand(action: 4, identity: id, outcome: 0, actualRevision: 4)
+        XCTAssertEqual(apply(batch([
+            detach(31, 32), delete(32), detach(30, 31), delete(31), delete(33), command(ack)
+        ]), host), .ok)
+        XCTAssertEqual(owner.ownedRoots, [10])
+        XCTAssertNil(host.registry[20]?.superview)
+        XCTAssertNil(host.registry[30]?.superview)
+        XCTAssertEqual(apply(batch([command(ack)]), host), .ok)
+        XCTAssertEqual(tags.filter { $0 == 5 }.count, 1)
+    }
+
     func testNavigationEventRegistrationDoesNotInstallGestureHandler() throws {
         let host = NativelyIosHost()
         func registration(_ opcode: UInt8) -> Data {
@@ -1906,7 +2148,7 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertNotNil(retainedContent.window)
         XCTAssertEqual(owner.controller.isNavigationBarHidden, !committedHasBar)
         XCTAssertNil(host.registry[30]?.superview)
-        XCTAssertEqual(owner.ownedRoots, [10, 20, 30])
+        XCTAssertEqual(Set(owner.ownedRoots), Set([10, 20, 30]))
         XCTAssertFalse(owner.edgePopGestureRecognizer?.isEnabled ?? false)
         XCTAssertFalse(owner.controller.interactivePopGestureRecognizer?.isEnabled ?? false)
         if #available(iOS 26.0, *) {
@@ -1957,9 +2199,11 @@ final class NavigationPageTests: XCTestCase {
         let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
         defer { navigationReceiver = nil; host.reset(); window.isHidden = true }
         var tags: [UInt8] = []
+        var diagnostics: [String] = []
         host.eventDispatcher = receiveNavigation
         navigationReceiver = { name, payload in
             if name == "navigation" { tags.append(payload[2]) }
+            if name == "__natively_diagnostic__" { diagnostics.append(String(decoding: payload, as: UTF8.self)) }
             // Deliberately withhold content-ready at the actual UIKit boundary.
         }
         let id = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
@@ -1971,6 +2215,16 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertFalse(tags.contains(6))
         XCTAssertEqual(tags.filter { $0 == 4 }.count, 1)
         XCTAssertFalse(tags.contains(3)); XCTAssertFalse(tags.contains(5))
+        // The first cause names the stage, identities and readiness state once.
+        let failures = diagnostics.filter { $0.contains("preparation failed") }
+        XCTAssertEqual(failures.count, 1, "\(diagnostics)")
+        let message = try XCTUnwrap(failures.first)
+        for part in ["navigator 9", "transaction 1", "presentation 1",
+                     "content was not ready when UIKit made the route appear",
+                     "metrics generation 2", "content ready for generation 0",
+                     "Restoring the previous navigation state"] {
+            XCTAssertTrue(message.contains(part), "\(part) missing from: \(message)")
+        }
         XCTAssertTrue(owner.controller.viewControllers.isEmpty)
         XCTAssertEqual(owner.ownedRoots, [10])
         XCTAssertNotNil(host.registry[10])

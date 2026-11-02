@@ -1,0 +1,15 @@
+Test Case '-[ControlTests.ControlTests testBulkFirstDivergence]' started.
+AUDIT wall=1793267400.5276132 uptime=595354.9058287083 open search frame=(32.99999999999999, 864.3333333333334, 374.0, 79.0)
+AUDIT wall=1793267403.497171 uptime=595357.8753645417 bulk query begin
+AUDIT wall=1793267403.970834 uptime=595358.3490245834 bulk query returned
+AUDIT wall=1793267405.396452 uptime=595359.7746326667 query observed=report
+AUDIT wall=1793267406.632434 uptime=595361.0106069167 result observed=Annual report frame=(16.0, 231.0, 321.0, 80.0)
+AUDIT wall=1793267407.831256 uptime=595362.20942125 submit query=report frame=(329.33333333333326, 830.0, 108.33333333333331, 56.0)
+AUDIT wall=1793267409.84323 uptime=595364.2213825 activate=Annual report frame=(16.0, 231.0, 321.0, 80.0)
+Test Case '-[ControlTests.ControlTests testBulkFirstDivergence]' passed (18.533 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.533 (18.534) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.533 (18.535) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.533 (18.536) seconds
+** TEST SUCCEEDED **
+
+Runner debug-log scan: 0 matching publication/Bad state error lines.

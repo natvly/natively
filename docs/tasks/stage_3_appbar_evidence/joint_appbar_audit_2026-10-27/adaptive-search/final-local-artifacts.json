@@ -1,0 +1,28 @@
+{
+  "sourceHead": "773cd7c91fa65eb6a8d41a43684c5dec1389f297",
+  "mode": "Debug simulator/emulator; no physical device operations",
+  "rawLocalOnly": [
+    "/tmp/search-lifecycle-acquired-run.log",
+    "/tmp/search-lifecycle-acquired-events.log",
+    "/tmp/search-lifecycle-settled-ios27.log",
+    "/tmp/search-lifecycle-settled-ios26.log",
+    "/tmp/search-native-pop-app.log",
+    "/tmp/search-nav-project-fixture-test.log",
+    "/tmp/search-control-final/Logs/Test",
+    "/tmp/search-final-visuals",
+    "/tmp/search-native-dismiss-before-pop.log",
+    "/tmp/search-native-dismiss-before-pop-events.log",
+    "/tmp/search-final-control-build.log"
+  ],
+  "protectedExampleInitial": "807b3283ee21caab20771264fb60f3d0459aee59597e4e549edb5edf2ec46990",
+  "protectedExampleExternalChangesObserved": [
+    "cd711df8de1420374b9e173a2cefc84702befe33b2b2fd51e1bafbc62d482c79",
+    "56a057f35aea4d36b908bd478fa77cbe89ce521059c7d7d5661b3ac462c9e281",
+    "1fafa36eec258d1f525baddb999fa6e791f1e63792c24092809257152b733174",
+    "d92508ec4afbedce90a65474b4f2bb5ead68ad592b61869416199e8c67011ff7"
+  ],
+  "protectedXcodeInitial": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7",
+  "note": "Local raw artifacts are not included in Git. Example changed externally and was never restored over owner edits.",
+  "protectedExampleLastObserved": "d92508ec4afbedce90a65474b4f2bb5ead68ad592b61869416199e8c67011ff7",
+  "protectedXcodeLastObserved": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7"
+}

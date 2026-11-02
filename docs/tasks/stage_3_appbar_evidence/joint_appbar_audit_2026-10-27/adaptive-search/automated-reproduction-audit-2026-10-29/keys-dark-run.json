@@ -1,0 +1,24 @@
+{
+  "start_unix": 1793267482.493213,
+  "end_unix": 1793267569.85073,
+  "exit": 0,
+  "command": [
+    "xcodebuild",
+    "test",
+    "-project",
+    "/tmp/natively-search-ui/Control.xcodeproj",
+    "-scheme",
+    "Control",
+    "-destination",
+    "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403",
+    "-derivedDataPath",
+    "/tmp/search-visual-final-dd",
+    "-resultBundlePath",
+    "/tmp/search-run-audit-20261029/keys-dark.xcresult",
+    "-parallel-testing-enabled",
+    "NO",
+    "-collect-test-diagnostics",
+    "never",
+    "-only-testing:ControlTests/ControlTests/testKeyboardSequence"
+  ]
+}

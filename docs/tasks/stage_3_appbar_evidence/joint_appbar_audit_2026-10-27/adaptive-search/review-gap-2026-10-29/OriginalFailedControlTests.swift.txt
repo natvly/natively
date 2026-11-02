@@ -1,0 +1,45 @@
+import XCTest
+
+final class ControlTests: XCTestCase {
+    func testMatchedSearchVisuals() throws {
+        let reference = ProcessInfo.processInfo.environment["SEARCH_REFERENCE"] == "1"
+        let app = XCUIApplication(bundleIdentifier: reference ? "com.natively.uikitcontrol" : "com.natively.example.counter")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Documents"].firstMatch.waitForExistence(timeout: 20))
+        capture("idle")
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        capture("opening")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        field.typeText("report")
+        let result = reference ? app.cells.containing(.staticText, identifier: "Annual report").firstMatch : app.buttons["Annual report"].firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 10))
+        capture("editing")
+        let submit = app.keyboards.buttons["Search"]
+        if submit.exists { submit.tap() }
+        capture("submitted")
+        result.tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Opened Annual report")).firstMatch.waitForExistence(timeout: 10))
+        capture("closed")
+        app.searchFields.firstMatch.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        let clear = app.buttons["Clear text"].firstMatch
+        if clear.exists { clear.tap() }
+        app.searchFields.firstMatch.typeText("zzzz")
+        if !reference { XCTAssertTrue(app.staticTexts["No documents found"].waitForExistence(timeout: 10)) }
+        capture("empty")
+        let cancel = app.buttons["Cancel"].firstMatch
+        XCTAssertTrue(cancel.exists)
+        cancel.tap()
+        XCTAssertTrue(app.staticTexts["Documents"].firstMatch.waitForExistence(timeout: 10))
+        capture("cancelled")
+        print("SEARCH_VISUAL PASS reference=\(reference) query/result/callback/reopen/empty/cancel")
+    }
+    private func capture(_ name: String) {
+        let item = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        item.name = "search-" + name
+        item.lifetime = .keepAlways
+        add(item)
+    }
+}

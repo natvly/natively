@@ -36,6 +36,9 @@ import 'package:natively_widgets/src/navigation/navigator.dart'
 import 'package:natively_widgets/src/navigation/transaction.dart';
 import 'package:test/test.dart';
 
+import '../../../examples/counter/lib/search_query_retention_acceptance.dart'
+    show AsyncDocumentResults, ResultsAudit;
+
 final DynamicLibrary _processLib = DynamicLibrary.process();
 final Pointer<Uint8> Function(int) _posixMalloc = _processLib
     .lookupFunction<
@@ -459,6 +462,12 @@ class _ThrowingLifecycleAdapter extends DefaultRuntimeAdapter {
 
 class _MockBindings implements NativelyFfiBindings {
   @override
+  int Function()? get searchResultsReleasePublication => null;
+
+  @override
+  int Function()? get appBarSearchResultsLifecycleVersion => null;
+
+  @override
   int Function()? get lazyRangePreparationAbiVersion => null;
 
   @override
@@ -484,6 +493,17 @@ class _MockBindings implements NativelyFfiBindings {
 
   @override
   int Function()? get appBarContentAbiVersion => null;
+
+  @override
+  int Function()? get appBarSearchAbiVersion => null;
+
+  @override
+  int Function()? get appBarSearchPlacementVersion => null;
+  @override
+  int Function()? get appBarSearchEntryVersion => null;
+
+  @override
+  int Function()? get scrollKeyboardDismissalVersion => null;
 
   @override
   int Function()? get staticAppBarMeasurementAbiVersion => null;
@@ -1011,6 +1031,52 @@ Uint8List _publicationEvent(
   return data.buffer.asUint8List();
 }
 
+void _publishPendingOrdinaryEntries(
+  _MockBindings bindings,
+  _FakeAdapter adapter,
+) {
+  final session = activeSessionForTesting!;
+  final held = session.engine.committedSnapshot;
+  final open = bindings.batches
+      .expand((batch) => batch.mutations)
+      .whereType<PublicationOpenMutation>()
+      .last;
+  final stage = bindings.batches
+      .expand((batch) => batch.mutations)
+      .whereType<PublicationStageMutation>()
+      .last;
+  expect(open.identity.candidateRootId.value, 0);
+  expect(stage.mutations, isEmpty);
+  expect(
+    held.nodes.values.map((node) => node.properties['text']),
+    contains(const NativeValue.string('Searching documents…')),
+  );
+
+  bindings.dispatchNativeEvent(
+    open.identity.boundaryNodeId.value,
+    'publication',
+    _publicationEvent(open.identity, stage.stageRevision, 1, 2),
+  );
+  adapter.drain();
+  final publish = bindings.batches
+      .expand((batch) => batch.mutations)
+      .whereType<PublicationPublishMutation>()
+      .last;
+  expect(publish.mutations.whereType<RemoveChildMutation>(), isNotEmpty);
+  expect(session.engine.committedSnapshot, same(held));
+  bindings.dispatchNativeEvent(
+    open.identity.boundaryNodeId.value,
+    'publication',
+    _publicationEvent(open.identity, stage.stageRevision + 1, 2, 4),
+  );
+  expect(session.engine.committedSnapshot, same(held));
+  bindings.dispatchNativeEvent(
+    open.identity.boundaryNodeId.value,
+    'publication',
+    _publicationEvent(open.identity, stage.stageRevision, 2, 4),
+  );
+}
+
 var _dynamicTitle = 'First';
 
 class _ReloadableWidget extends StatefulWidget {
@@ -1086,8 +1152,56 @@ class _FailingState extends State<_FailingWidget> {
   }
 }
 
+class _AsyncSearchResults extends StatefulWidget {
+  const _AsyncSearchResults(this.ready);
+
+  final void Function(_AsyncSearchResultsState) ready;
+
+  @override
+  State<_AsyncSearchResults> createState() => _AsyncSearchResultsState();
+}
+
+class _AsyncSearchResultsState extends State<_AsyncSearchResults> {
+  bool loading = true;
+  final completion = Completer<List<String>>();
+  List<String> rows = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    widget.ready(this);
+    completion.future.then((value) {
+      if (!mounted) return;
+      setState(() {
+        loading = false;
+        rows = value;
+      });
+    });
+  }
+
+  void beginReload() => setState(() => loading = true);
+
+  void finishReload(List<String> value) => setState(() {
+    rows = value;
+    loading = false;
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      if (loading) const Text('Searching documents…'),
+      Expanded(
+        child: ListView(
+          children: [for (final row in rows) Text(row, key: ValueKey(row))],
+        ),
+      ),
+    ],
+  );
+}
+
 class _ButtonContextMeasurement extends IntrinsicMeasurementService {
   int platform = 1;
+  int searchVersion = 0;
   int serial = 1;
   int contextQueries = 0;
   int fits = 0;
@@ -1101,13 +1215,18 @@ class _ButtonContextMeasurement extends IntrinsicMeasurementService {
     return ConfiguredButtonMeasurementContext(
       nativeButtonTypographyVersion: 1,
       nativeButtonIconMetricsVersion: 1,
+      appBarSearchVersion: searchVersion,
+      appBarSearchResultsLifecycleVersion: searchVersion,
+      searchResultsReleasePublication: searchVersion,
       platform: platform,
       mappingVersion: platform == 2 ? 3 : 1,
       metricContextSerial: serial,
       density: 2,
       locale: locale,
       resourceIdentity: 'native fixture',
-      staticAppBarMeasurementVersion: platform == 2 ? 2 : 0,
+      staticAppBarMeasurementVersion: platform == 2
+          ? (searchVersion == 0 ? 2 : 3)
+          : 0,
     );
   }
 
@@ -1134,7 +1253,1021 @@ class _ButtonContextMeasurement extends IntrinsicMeasurementService {
       requests.map(measure).toList();
 }
 
+class _ResultsLifetimeProbe extends StatefulWidget {
+  const _ResultsLifetimeProbe({
+    required this.controller,
+    required this.ready,
+    super.key,
+  });
+
+  final AppBarSearchController controller;
+  final void Function(_ResultsLifetimeProbeState) ready;
+
+  @override
+  State<_ResultsLifetimeProbe> createState() => _ResultsLifetimeProbeState();
+}
+
+class _ResultsLifetimeProbeState extends State<_ResultsLifetimeProbe> {
+  bool disposed = false;
+  int edits = 0;
+
+  void _changed() {
+    edits++;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_changed);
+    widget.ready(this);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_changed);
+    disposed = true;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      TextButton(onPressed: () {}, child: const Text('Result lifetime'));
+}
+
+class _QueryCompositionOwner extends StatefulWidget {
+  const _QueryCompositionOwner({
+    required this.controller,
+    required this.builder,
+    required this.ready,
+  });
+
+  final AppBarSearchController controller;
+  final Widget Function(BuildContext, String) builder;
+  final void Function(_QueryCompositionOwnerState) ready;
+
+  @override
+  State<_QueryCompositionOwner> createState() => _QueryCompositionOwnerState();
+}
+
+class _QueryCompositionOwnerState extends State<_QueryCompositionOwner> {
+  bool retain = true;
+  AppBarSearchController? replacement;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.ready(this);
+  }
+
+  void retention(bool value) => setState(() => retain = value);
+  void refresh() => setState(() {});
+  void replace(AppBarSearchController value) =>
+      setState(() => replacement = value);
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      search: AppBarSearch(
+        controller: replacement ?? widget.controller,
+        retainResultsOnClose: retain,
+        resultsBuilder: widget.builder,
+      ),
+    ),
+    body: const Text('Origin'),
+  );
+}
+
 void main() {
+  for (final platform in [1, 2]) {
+    test(
+      'query builder ADR async example publishes loading and current results on platform $platform',
+      () async {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()
+            ..platform = platform
+            ..searchVersion = 1,
+        );
+        final controller = AppBarSearchController(text: 'Report');
+        final audit = ResultsAudit();
+        final requests = <String, Completer<List<String>>>{};
+        Future<List<String>> load(String query) =>
+            (requests[query] = Completer<List<String>>()).future;
+        late _QueryCompositionOwnerState composition;
+        runApp(
+          _QueryCompositionOwner(
+            controller: controller,
+            ready: (state) => composition = state,
+            builder: (context, query) => AsyncDocumentResults(
+              key: const ValueKey('documents'),
+              query: query,
+              load: load,
+              audit: audit,
+            ),
+          ),
+        );
+        adapter.drain();
+        final session = activeSessionForTesting!;
+        final search = session.engine.committedSnapshot.nodes.values
+            .singleWhere((n) => n.viewType.value == 'AppBarSearch');
+        void required(bool value) => bindings.dispatchNativeEvent(
+          search.id.value,
+          'searchResultsRequired',
+          Uint8List.fromList([value ? 1 : 0]),
+        );
+        bindings.dispatchNativeEvent(
+          search.id.value,
+          'searchEnvironment',
+          NativeEnvironmentCodec.encodeRoot(bindings.testEnvironment!),
+        );
+        required(true);
+        adapter.drain();
+        final root = session
+            .engine
+            .committedSnapshot[search.id]!
+            .properties['resultsRoot'];
+        final settled = <String>{};
+        void publish() {
+          while (true) {
+            adapter.drain();
+            final stages = bindings.batches
+                .expand((b) => b.mutations)
+                .whereType<PublicationStageMutation>()
+                .where(
+                  (stage) => !settled.contains(
+                    '${stage.identity}:${stage.stageRevision}',
+                  ),
+                )
+                .toList();
+            if (stages.isEmpty) return;
+            for (final stage in stages) {
+              settled.add('${stage.identity}:${stage.stageRevision}');
+              bindings.dispatchNativeEvent(
+                stage.identity.boundaryNodeId.value,
+                'publication',
+                _publicationEvent(stage.identity, stage.stageRevision, 1, 2),
+              );
+              adapter.drain();
+              bindings.dispatchNativeEvent(
+                stage.identity.boundaryNodeId.value,
+                'publication',
+                _publicationEvent(stage.identity, stage.stageRevision, 2, 4),
+              );
+            }
+          }
+        }
+
+        bool hasText(String text) => session
+            .engine
+            .committedSnapshot
+            .nodes
+            .values
+            .any((n) => n.properties.values.contains(NativeValue.string(text)));
+        expect(hasText('Loading documents'), isTrue);
+        requests['Report']!.complete([
+          'Report document 1',
+          'Report document 2',
+        ]);
+        await Future<void>.delayed(Duration.zero);
+        publish();
+        expect(hasText('Report document 1'), isTrue);
+        expect(audit.mounts, 1);
+        controller.text = 'Team';
+        publish();
+        expect(hasText('Loading documents'), isTrue);
+        requests['Team']!.complete(['Team document 1']);
+        await Future<void>.delayed(Duration.zero);
+        publish();
+        expect(hasText('Team document 1'), isTrue);
+        expect(hasText('Report document 1'), isFalse);
+        expect(audit.mounts, 1);
+        expect(
+          session
+              .engine
+              .committedSnapshot[search.id]!
+              .properties['resultsRoot'],
+          root,
+        );
+        required(false);
+        publish();
+        controller.text = 'hidden';
+        publish();
+        expect(audit.queries, ['Report', 'Team']);
+        required(true);
+        publish();
+        expect(audit.queries, ['Report', 'Team', 'hidden']);
+        requests['hidden']!.complete([]);
+        await Future<void>.delayed(Duration.zero);
+        publish();
+        expect(hasText('No documents'), isTrue);
+        expect(audit.disposals, 0);
+
+        // Application futures may finish out of order. Neither stale successes
+        // nor stale failures may replace the current query's rendered branch.
+        controller.text = 'old success';
+        publish();
+        controller.text = 'old failure';
+        publish();
+        controller.text = 'current';
+        publish();
+        requests['current']!.complete(['Current document']);
+        await Future<void>.delayed(Duration.zero);
+        publish();
+        requests['old success']!.complete(['Stale document']);
+        requests['old failure']!.completeError(StateError('Stale failure'));
+        await Future<void>.delayed(Duration.zero);
+        publish();
+        expect(hasText('Current document'), isTrue);
+        expect(hasText('Stale document'), isFalse);
+        expect(hasText('Unable to load documents'), isFalse);
+        final requestCount = audit.queries.length;
+        composition.refresh();
+        publish();
+        expect(audit.queries, hasLength(requestCount));
+
+        controller.text = 'hidden completion';
+        publish();
+        required(false);
+        publish();
+        controller.text = 'latest hidden';
+        composition.refresh();
+        publish();
+        expect(requests.containsKey('latest hidden'), isFalse);
+        requests['hidden completion']!.complete(['Hidden document']);
+        await Future<void>.delayed(Duration.zero);
+        publish();
+        expect(hasText('Hidden document'), isTrue);
+        required(true);
+        publish();
+        expect(audit.queries.last, 'latest hidden');
+        requests['latest hidden']!.completeError(StateError('Current failure'));
+        await Future<void>.delayed(Duration.zero);
+        publish();
+        expect(hasText('Unable to load documents'), isTrue);
+
+        required(false);
+        publish();
+        composition.retention(false);
+        publish();
+        expect(audit.disposals, 1);
+        composition.retention(true);
+        publish();
+        expect(audit.mounts, 1, reason: 'Hidden enable cannot revive State');
+        final replacement = AppBarSearchController(text: 'Replacement');
+        composition.replace(replacement);
+        publish();
+        required(true);
+        publish();
+        expect(audit.mounts, 2);
+        expect(audit.queries.last, 'Replacement');
+        controller.text = 'retired controller';
+        publish();
+        expect(audit.queries.last, 'Replacement');
+        composition.retention(false);
+        publish();
+        required(false);
+        publish();
+        expect(audit.disposals, 2);
+        requests['Replacement']!.complete(['Too late']);
+        await Future<void>.delayed(Duration.zero);
+        publish();
+        expect(hasText('Too late'), isFalse);
+        required(true);
+        publish();
+        expect(audit.mounts, 3);
+        session.close();
+        expect(audit.disposals, 3);
+        expect(replacement.isAttached, isFalse);
+      },
+    );
+  }
+
+  for (final platform in [1, 2]) {
+    test(
+      'bootstrap results completed-close boundary survives coalesced reopening on platform $platform',
+      () {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()
+            ..platform = platform
+            ..searchVersion = 1,
+        );
+        final controller = AppBarSearchController();
+        final states = <_ResultsLifetimeProbeState>[];
+        late _QueryCompositionOwnerState composition;
+        runApp(
+          _QueryCompositionOwner(
+            controller: controller,
+            ready: (state) => composition = state,
+            builder: (context, query) => _ResultsLifetimeProbe(
+              key: const ValueKey('same'),
+              controller: controller,
+              ready: states.add,
+            ),
+          ),
+        );
+        adapter.drain();
+        final session = activeSessionForTesting!;
+        final search = session.engine.committedSnapshot.nodes.values
+            .singleWhere((n) => n.viewType.value == 'AppBarSearch');
+        void required(bool value) => bindings.dispatchNativeEvent(
+          search.id.value,
+          'searchResultsRequired',
+          Uint8List.fromList([value ? 1 : 0]),
+        );
+        bindings.dispatchNativeEvent(
+          search.id.value,
+          'searchEnvironment',
+          NativeEnvironmentCodec.encodeRoot(bindings.testEnvironment!),
+        );
+        adapter.drain();
+        expect(states, isEmpty, reason: 'Geometry does not authorize mounting');
+        required(true);
+        adapter.drain();
+        expect(states, hasLength(1));
+        final first = states.single;
+        composition.retention(false);
+        adapter.drain();
+        final before = session.engine.committedSnapshot;
+        final rootId = before[search.id]!.properties['resultsRoot'];
+        final buttonId = before.nodes.values
+            .singleWhere((n) => n.viewType.value == 'TextButton')
+            .id;
+        required(false);
+        required(true);
+        adapter.drain();
+        expect(first.disposed, isTrue);
+        expect(states, hasLength(2));
+        expect(states.last, isNot(same(first)));
+        final open = bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<PublicationOpenMutation>()
+            .last;
+        final stage = bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<PublicationStageMutation>()
+            .last;
+        expect(open.oldRootId.value, isNot(0));
+        expect(open.identity.candidateRootId.value, isNot(0));
+        expect(open.additionalExitRootIds, isEmpty);
+        expect(
+          stage.mutations.whereType<CreateNodeMutation>().first.viewType.value,
+          'UIView',
+        );
+        expect(
+          session.engine.committedSnapshot,
+          same(before),
+          reason: 'Mounting is not publication',
+        );
+        bindings.dispatchNativeEvent(
+          open.identity.boundaryNodeId.value,
+          'publication',
+          _publicationEvent(open.identity, stage.stageRevision, 1, 2),
+        );
+        adapter.drain();
+        bindings.dispatchNativeEvent(
+          open.identity.boundaryNodeId.value,
+          'publication',
+          _publicationEvent(open.identity, stage.stageRevision + 1, 2, 4),
+        );
+        expect(
+          session.engine.committedSnapshot,
+          same(before),
+          reason: 'Wrong revision cannot promote',
+        );
+        bindings.dispatchNativeEvent(
+          open.identity.boundaryNodeId.value,
+          'publication',
+          _publicationEvent(open.identity, stage.stageRevision, 2, 4),
+        );
+        final after = session.engine.committedSnapshot;
+        expect(after[search.id]!.properties['resultsRoot'], rootId);
+        expect(after.contains(buttonId), isFalse);
+        controller.text = 'new query';
+        expect(first.edits, 0);
+        expect(states.last.edits, 1);
+        required(false);
+        adapter.drain();
+        expect(states.last.disposed, isTrue);
+        bindings.dispatchNativeEvent(
+          search.id.value,
+          'searchEnvironment',
+          NativeEnvironmentCodec.encodeRoot(bindings.testEnvironment!),
+        );
+        adapter.drain();
+        expect(states, hasLength(2));
+      },
+    );
+  }
+  for (final platform in [1, 2]) {
+    test(
+      'bootstrap retained results cleanup rejects until native retirement release on platform $platform',
+      () {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()
+            ..platform = platform
+            ..searchVersion = 1,
+        );
+        final controller = AppBarSearchController();
+        final states = <_ResultsLifetimeProbeState>[];
+        late _QueryCompositionOwnerState composition;
+        runApp(
+          _QueryCompositionOwner(
+            controller: controller,
+            ready: (state) => composition = state,
+            builder: (context, query) => _ResultsLifetimeProbe(
+              controller: controller,
+              ready: states.add,
+            ),
+          ),
+        );
+        adapter.drain();
+        final session = activeSessionForTesting!;
+        final search = session.engine.committedSnapshot.nodes.values
+            .singleWhere((node) => node.viewType.value == 'AppBarSearch');
+        bindings.dispatchNativeEvent(
+          search.id.value,
+          'searchEnvironment',
+          NativeEnvironmentCodec.encodeRoot(bindings.testEnvironment!),
+        );
+        void required(bool value) => bindings.dispatchNativeEvent(
+          search.id.value,
+          'searchResultsRequired',
+          Uint8List.fromList([value ? 1 : 0]),
+        );
+        required(true);
+        adapter.drain();
+        final before = session.engine.committedSnapshot;
+        final button = before.nodes.values.singleWhere(
+          (node) => node.viewType.value == 'TextButton',
+        );
+        final envelope = before[button.parentId!]!;
+        NativeHostElement? branch;
+        void visit(Element element) {
+          if (element.widget is TextButton &&
+              element is NativeHostElement &&
+              element.nativeId == button.id) {
+            branch = element;
+          }
+          element.visitChildren(visit);
+        }
+
+        visit(session.rootElement);
+        expect(branch, isNotNull);
+        session.rootElement.retainNativeBranch(
+          branch!,
+          navigatorId: envelope.id,
+          hasUnreleasedTransaction: () => true,
+        );
+        adapter.drain();
+        required(false);
+        adapter.drain();
+        expect(states.single.disposed, isFalse);
+        final protectedBaseline = session.engine.committedSnapshot;
+        composition.retention(false);
+        expect(adapter.drain, throwsStateError);
+        expect(
+          bindings.batches
+              .expand((batch) => batch.mutations)
+              .whereType<PublicationOpenMutation>(),
+          isEmpty,
+        );
+        expect(session.engine.committedSnapshot.nodes, protectedBaseline.nodes);
+        expect(session.rootElement.nativeControl(button.id), same(branch));
+        session.rootElement.releaseNativeBranch(branch!);
+        adapter.drain();
+        final stage = bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<PublicationStageMutation>()
+            .last;
+        bindings.dispatchNativeEvent(
+          stage.identity.boundaryNodeId.value,
+          'publication',
+          _publicationEvent(stage.identity, stage.stageRevision, 1, 2),
+        );
+        adapter.drain();
+        final publish = bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<PublicationPublishMutation>()
+            .single;
+        bindings.dispatchNativeEvent(
+          publish.identity.boundaryNodeId.value,
+          'publication',
+          _publicationEvent(publish.identity, publish.stageRevision, 2, 4),
+        );
+        adapter.drain();
+        expect(states.single.disposed, isTrue);
+        expect(session.engine.committedSnapshot.contains(button.id), isFalse);
+        expect(session.rootElement.nativeControl(button.id), isNull);
+        required(true);
+        adapter.drain();
+        expect(states, hasLength(2));
+        expect(states.last.disposed, isFalse);
+      },
+    );
+  }
+
+  for (final platform in [1, 2]) {
+    for (final phase in ['OPEN', 'STAGE']) {
+      for (final repeated in [false, true]) {
+        test(
+          'bootstrap results completed-close boundary survives reopening after cleanup $phase on platform $platform repeated=$repeated',
+          () {
+            final bindings = _MockBindings()..buttonAbi = 3;
+            final adapter = _FakeAdapter();
+            setBootstrapTestOverrides(
+              bindings: bindings,
+              adapter: adapter,
+              measurementService: _ButtonContextMeasurement()
+                ..platform = platform
+                ..searchVersion = 1,
+            );
+            final controller = AppBarSearchController();
+            final states = <_ResultsLifetimeProbeState>[];
+            late _QueryCompositionOwnerState composition;
+            runApp(
+              _QueryCompositionOwner(
+                controller: controller,
+                ready: (state) => composition = state,
+                builder: (context, query) => _ResultsLifetimeProbe(
+                  key: const ValueKey('same'),
+                  controller: controller,
+                  ready: states.add,
+                ),
+              ),
+            );
+            adapter.drain();
+            final session = activeSessionForTesting!;
+            final search = session.engine.committedSnapshot.nodes.values
+                .singleWhere((n) => n.viewType.value == 'AppBarSearch');
+            void required(bool value) => bindings.dispatchNativeEvent(
+              search.id.value,
+              'searchResultsRequired',
+              Uint8List.fromList([value ? 1 : 0]),
+            );
+            bindings.dispatchNativeEvent(
+              search.id.value,
+              'searchEnvironment',
+              NativeEnvironmentCodec.encodeRoot(bindings.testEnvironment!),
+            );
+            adapter.drain();
+            expect(
+              states,
+              isEmpty,
+              reason: 'Geometry does not authorize mounting',
+            );
+            required(true);
+            adapter.drain();
+            expect(states, hasLength(1));
+            final first = states.single;
+            final before = session.engine.committedSnapshot;
+            final rootId = before[search.id]!.properties['resultsRoot'];
+            final buttonId = before.nodes.values
+                .singleWhere((n) => n.viewType.value == 'TextButton')
+                .id;
+            required(false);
+            adapter.drain();
+            expect(
+              first.disposed,
+              isFalse,
+              reason: 'Hidden retention is not release',
+            );
+            composition.retention(false);
+            if (phase == 'OPEN') {
+              final previousOpens = bindings.batches
+                  .expand((batch) => batch.mutations)
+                  .whereType<PublicationOpenMutation>()
+                  .length;
+              // Execute ordinary scheduled frames only until OPEN has crossed the
+              // host boundary. Deliver reopening before the next STAGE frame.
+              while (bindings.batches
+                      .expand((batch) => batch.mutations)
+                      .whereType<PublicationOpenMutation>()
+                      .length ==
+                  previousOpens) {
+                expect(adapter.scheduled, isNotEmpty);
+                adapter.scheduled.removeAt(0)();
+              }
+              expect(
+                bindings.batches.last.mutations
+                    .whereType<PublicationStageMutation>(),
+                isEmpty,
+              );
+            } else {
+              adapter.drain();
+            }
+            // Changing policy cannot cancel cleanup already accepted by the
+            // publication owner, even if reopening shares this scheduled build.
+            composition.retention(true);
+            required(true);
+            adapter.drain();
+            expect(first.disposed, isTrue);
+            expect(states, hasLength(2));
+            expect(states.last, isNot(same(first)));
+            if (repeated) {
+              final unpublishedLifetime = states.last;
+              composition.retention(false);
+              adapter.drain();
+              required(false);
+              adapter.drain();
+              expect(unpublishedLifetime.disposed, isTrue);
+              required(true);
+              adapter.drain();
+              expect(states, hasLength(3));
+              expect(states.last, isNot(same(unpublishedLifetime)));
+            }
+            final open = bindings.batches
+                .expand((batch) => batch.mutations)
+                .whereType<PublicationOpenMutation>()
+                .last;
+            final stage = bindings.batches
+                .expand((batch) => batch.mutations)
+                .whereType<PublicationStageMutation>()
+                .last;
+            expect(open.oldRootId.value, isNot(0));
+            expect(open.identity.candidateRootId.value, 0);
+            expect(open.additionalExitRootIds, isEmpty);
+            expect(stage.mutations, isEmpty);
+            expect(
+              session.engine.committedSnapshot.nodes,
+              before.nodes,
+              reason: 'Mounting is not publication',
+            );
+            bindings.dispatchNativeEvent(
+              open.identity.boundaryNodeId.value,
+              'publication',
+              _publicationEvent(open.identity, stage.stageRevision, 1, 2),
+            );
+            bindings.failCommit = true;
+            expect(adapter.drain, throwsStateError);
+            expect(session.engine.committedSnapshot.nodes, before.nodes);
+            bindings.failCommit = false;
+            session.engine.flush();
+            adapter.drain();
+            bindings.dispatchNativeEvent(
+              open.identity.boundaryNodeId.value,
+              'publication',
+              _publicationEvent(open.identity, stage.stageRevision + 1, 2, 4),
+            );
+            expect(
+              session.engine.committedSnapshot.nodes,
+              before.nodes,
+              reason: 'Wrong revision cannot promote',
+            );
+            bindings.dispatchNativeEvent(
+              open.identity.boundaryNodeId.value,
+              'publication',
+              _publicationEvent(open.identity, stage.stageRevision, 2, 4),
+            );
+            adapter.drain();
+            final after = session.engine.committedSnapshot;
+            expect(after[search.id]!.properties['resultsRoot'], rootId);
+            expect(after.contains(buttonId), isFalse);
+            controller.text = 'new query';
+            expect(first.edits, 0);
+            expect(states.last.edits, 1);
+            composition.retention(false);
+            adapter.drain();
+            required(false);
+            adapter.drain();
+            expect(states.last.disposed, isTrue);
+            bindings.dispatchNativeEvent(
+              search.id.value,
+              'searchEnvironment',
+              NativeEnvironmentCodec.encodeRoot(bindings.testEnvironment!),
+            );
+            adapter.drain();
+            expect(states, hasLength(repeated ? 3 : 2));
+          },
+        );
+      }
+    }
+  }
+
+  for (final platform in [1, 2]) {
+    test(
+      'bootstrap retains the published projection when loading restarts before removal publishes on platform $platform',
+      () async {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()
+            ..platform = platform
+            ..searchVersion = 1,
+        );
+        final controller = AppBarSearchController();
+        late _AsyncSearchResultsState state;
+        runApp(
+          Scaffold(
+            appBar: AppBar(
+              search: AppBarSearch(
+                controller: controller,
+                results: _AsyncSearchResults((ready) => state = ready),
+              ),
+            ),
+            body: const Text('Unchanged page'),
+          ),
+        );
+        adapter.drain();
+        final session = activeSessionForTesting!;
+        final search = session.engine.committedSnapshot.nodes.values
+            .singleWhere((node) => node.viewType.value == 'AppBarSearch');
+        bindings.dispatchNativeEvent(
+          search.id.value,
+          'searchResultsRequired',
+          Uint8List.fromList([1]),
+        );
+        bindings.dispatchNativeEvent(
+          search.id.value,
+          'searchEnvironment',
+          NativeEnvironmentCodec.encodeRoot(bindings.testEnvironment!),
+        );
+        adapter.drain();
+        final published = session.engine.committedSnapshot;
+
+        state.completion.complete(['Annual report']);
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+        final opens = bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<PublicationOpenMutation>()
+            .toList();
+        expect(opens, hasLength(1));
+        expect(opens.single.identity.candidateRootId.value, 0);
+        expect(session.engine.committedSnapshot, same(published));
+        final batchesBeforeRestart = bindings.batches.length;
+
+        // A second query inserts a fresh loading label before the first
+        // removal receives DRAWABLE/PUBLISHED. This is outside ADR-0026's
+        // fresh-entry admission under retained scroll descendants. Preserve
+        // that guard until ordinary same-slot supersession is reviewed.
+        state.beginReload();
+        expect(
+          adapter.drain,
+          throwsA(
+            isA<StateError>().having(
+              (error) => error.message,
+              'reason',
+              'Coupled removal changed retained native structure.',
+            ),
+          ),
+        );
+        expect(session.engine.committedSnapshot, same(published));
+        expect(bindings.batches, hasLength(batchesBeforeRestart));
+        expect(state.mounted, isTrue);
+      },
+    );
+  }
+
+  for (final platform in [1, 2]) {
+    test(
+      'bootstrap publishes asynchronous search loading removal and result insertion on platform $platform',
+      () async {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()
+            ..platform = platform
+            ..searchVersion = 1,
+        );
+        final controller = AppBarSearchController();
+        late _AsyncSearchResultsState state;
+        runApp(
+          Scaffold(
+            appBar: AppBar(
+              search: AppBarSearch(
+                controller: controller,
+                results: _AsyncSearchResults((ready) => state = ready),
+              ),
+            ),
+            body: const Text('Unchanged page'),
+          ),
+        );
+        adapter.drain();
+        final session = activeSessionForTesting!;
+        final search = session.engine.committedSnapshot.nodes.values
+            .singleWhere((node) => node.viewType.value == 'AppBarSearch');
+        bindings.dispatchNativeEvent(
+          search.id.value,
+          'searchResultsRequired',
+          Uint8List.fromList([1]),
+        );
+        bindings.dispatchNativeEvent(
+          search.id.value,
+          'searchEnvironment',
+          NativeEnvironmentCodec.encodeRoot(bindings.testEnvironment!),
+        );
+        adapter.drain();
+        state.completion.complete(['Annual report', 'Research notes']);
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+        _publishPendingOrdinaryEntries(bindings, adapter);
+        final text = session.engine.committedSnapshot.nodes.values
+            .map((node) => node.properties['text'])
+            .toList();
+        expect(text, contains(const NativeValue.string('Annual report')));
+        expect(text, contains(const NativeValue.string('Research notes')));
+        expect(
+          text,
+          isNot(contains(const NativeValue.string('Searching documents…'))),
+        );
+      },
+    );
+  }
+
+  for (final platform in [1, 2]) {
+    test(
+      'bootstrap publishes retained result exits during coupled loading removal on platform $platform',
+      () async {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement()
+            ..platform = platform
+            ..searchVersion = 1,
+        );
+        final controller = AppBarSearchController();
+        late _AsyncSearchResultsState state;
+        runApp(
+          Scaffold(
+            appBar: AppBar(
+              search: AppBarSearch(
+                controller: controller,
+                results: _AsyncSearchResults((ready) => state = ready),
+              ),
+            ),
+            body: const Text('Unchanged page'),
+          ),
+        );
+        adapter.drain();
+        final session = activeSessionForTesting!;
+        final search = session.engine.committedSnapshot.nodes.values
+            .singleWhere((node) => node.viewType.value == 'AppBarSearch');
+        bindings.dispatchNativeEvent(
+          search.id.value,
+          'searchResultsRequired',
+          Uint8List.fromList([1]),
+        );
+        bindings.dispatchNativeEvent(
+          search.id.value,
+          'searchEnvironment',
+          NativeEnvironmentCodec.encodeRoot(bindings.testEnvironment!),
+        );
+        adapter.drain();
+        state.completion.complete([
+          'Annual report',
+          'Product roadmap',
+          'Team handbook',
+        ]);
+        await Future<void>.delayed(Duration.zero);
+        adapter.drain();
+        _publishPendingOrdinaryEntries(bindings, adapter);
+        adapter.drain();
+        state.beginReload();
+        adapter.drain();
+        final prior = session.engine.committedSnapshot;
+        final scroll = prior.nodes.values.singleWhere(
+          (node) => node.viewType.value == 'UIScrollView',
+        );
+        expect(scroll.children, hasLength(3));
+        final survivor = scroll.children[1];
+        state.finishReload(['Product roadmap']);
+        adapter.drain();
+        _publishPendingOrdinaryEntries(bindings, adapter);
+        adapter.drain();
+        final next = session.engine.committedSnapshot;
+        expect(next[scroll.id]!.children, [survivor]);
+        expect(next[survivor]!.id, survivor);
+        for (final removed in scroll.children.where((id) => id != survivor)) {
+          expect(next.contains(removed), isFalse);
+        }
+        expect(state.mounted, isTrue);
+
+        // Expected order comes from the application input, not the admission
+        // resolver. A surviving key must retain its ID through mixed updates.
+        state.beginReload();
+        adapter.drain();
+        state.finishReload(['Product roadmap', 'Research notes']);
+        adapter.drain();
+        _publishPendingOrdinaryEntries(bindings, adapter);
+        adapter.drain();
+        final mixed = session.engine.committedSnapshot;
+        expect(mixed[scroll.id]!.children.first, survivor);
+        expect(mixed[scroll.id]!.children, hasLength(2));
+        expect(
+          mixed[mixed[scroll.id]!.children.last]!.properties['text'],
+          const NativeValue.string('Research notes'),
+        );
+
+        state.beginReload();
+        adapter.drain();
+        state.finishReload([]);
+        adapter.drain();
+        _publishPendingOrdinaryEntries(bindings, adapter);
+        adapter.drain();
+        expect(session.engine.committedSnapshot[scroll.id]!.children, isEmpty);
+
+        state.beginReload();
+        adapter.drain();
+        state.finishReload(['Annual report', 'Product roadmap']);
+        adapter.drain();
+        _publishPendingOrdinaryEntries(bindings, adapter);
+        adapter.drain();
+        final restored = session.engine.committedSnapshot;
+        expect(
+          restored[scroll.id]!.children.map(
+            (id) => restored[id]!.properties['text'],
+          ),
+          [
+            const NativeValue.string('Annual report'),
+            const NativeValue.string('Product roadmap'),
+          ],
+        );
+        expect(state.mounted, isTrue);
+      },
+    );
+  }
+
+  test(
+    'bootstrap publishes ordinary asynchronous loading removal and result insertion',
+    () async {
+      final bindings = _MockBindings()..buttonAbi = 3;
+      final adapter = _FakeAdapter();
+      setBootstrapTestOverrides(
+        bindings: bindings,
+        adapter: adapter,
+        measurementService: _ButtonContextMeasurement(),
+      );
+      late _AsyncSearchResultsState state;
+      runApp(
+        Container(
+          color: const Color(0xffffffff),
+          child: _AsyncSearchResults((ready) => state = ready),
+        ),
+      );
+      adapter.drain();
+      state.completion.complete(['Annual report', 'Research notes']);
+      await Future<void>.delayed(Duration.zero);
+      adapter.drain();
+      _publishPendingOrdinaryEntries(bindings, adapter);
+      final text = activeSessionForTesting!
+          .engine
+          .committedSnapshot
+          .nodes
+          .values
+          .map((node) => node.properties['text'])
+          .toList();
+      expect(text, contains(const NativeValue.string('Annual report')));
+      expect(
+        text,
+        isNot(contains(const NativeValue.string('Searching documents…'))),
+      );
+      final session = activeSessionForTesting!;
+      final scroll = session.engine.committedSnapshot.nodes.values.singleWhere(
+        (node) => node.viewType.value == 'UIScrollView',
+      );
+      final survivor = scroll.children.last;
+      for (final rows in <List<String>>[
+        ['Research notes'],
+        ['Research notes', 'Team handbook'],
+        [],
+        ['Annual report'],
+      ]) {
+        state.beginReload();
+        adapter.drain();
+        state.finishReload(rows);
+        adapter.drain();
+        _publishPendingOrdinaryEntries(bindings, adapter);
+        adapter.drain();
+        final next = session.engine.committedSnapshot;
+        expect(
+          next[scroll.id]!.children.map((id) => next[id]!.properties['text']),
+          rows.map(NativeValue.string),
+        );
+        if (rows.contains('Research notes')) {
+          expect(next[scroll.id]!.children.first, survivor);
+        }
+        expect(state.mounted, isTrue);
+      }
+    },
+  );
+
   group('configured button context bootstrap', () {
     test(
       'seed before fit, native equal-packet context refresh and no polling',

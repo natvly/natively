@@ -1,0 +1,44 @@
+{
+  "source": {
+    "head": "773cd7c91fa65eb6a8d41a43684c5dec1389f297",
+    "branch": "phase/15-android-page-transition",
+    "dirty_search_checkout": true
+  },
+  "sha256": {
+    "native/android/src/main/kotlin/com/natively/android/NativelyAppBarSearch.kt": "258a7b3fa6ccfa0146d17ef0d360f0bd609c26b16cf8bfd3f1f76fa3af1a5cdf",
+    "examples/counter/android/app/src/androidTest/kotlin/com/natively/android/SearchLegacyBackAcceptanceTest.kt": "62bf121348726408f40bc43001bceaee61caa8c2847b0677b99c4f53d2745b50",
+    "packages/natively_widgets/lib/src/native_control.dart": "b1b027d7532bdc16332c8553cf8a745877d150e7178e7d1d005dd890a15fd604",
+    "examples/counter/lib/icon_button.dart": "a9ef451393ea3db98f92ef1e8507e77cdb2518c15da965e99a661c071824aa1b",
+    "examples/counter/ios/Runner.xcodeproj/project.pbxproj": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7"
+  },
+  "local_raw_artifacts_not_in_git": [
+    "/tmp/natively-search-final/search-owner-dark-large.mp4",
+    "/tmp/natively-search-final/search-reference-dark-large.mp4",
+    "/tmp/natively-search-final/search-publication-reproduction-v2.mp4",
+    "/tmp/natively-search-final/phone-console.log",
+    "/tmp/natively-search-final/android-api24-diagnostic-logcat.txt",
+    "/tmp/natively-search-final/api24-final-arrow.log",
+    "/tmp/natively-search-final/api24-lifecycle-ime-final.log",
+    "/tmp/natively-search-final/api24-lifecycle-final-quoted.log",
+    "/tmp/natively-search-final/api24-arrow-qualified.log",
+    "/tmp/natively-search-final/api24-lifecycle-public-theme-final.log",
+    "/tmp/natively-search-final/ios17-download.log",
+    "/tmp/natively-search-final/ios18-download.log",
+    "/tmp/natively-search-final/ios18-universal-download.log"
+  ],
+  "note": "Copied excerpts omit Dart VM service authentication URLs. Local raw artifacts are not packaged in Git. No private device identifier is required to reproduce.",
+  "evidence_sha256": {
+    "ColumnSearchAcceptance.dart.txt": "9e2bc4b997c8d0de9bde8493485404109192c141e7ee5c56f95e74c4035c9622",
+    "DirectListSearchAcceptance.dart.txt": "aeecaf9da2056b5fb7c495ef627e5248e0b387d0739fbff8870ab18f647b72ee",
+    "SearchDartLifecycleAcceptanceTest.kt.txt": "ecbbeb5ae320dd8d3c9baf13da2efe7c6d415d4ce572054b8b4ad2b7d17bfb81",
+    "SearchFullDartKeyboardAcceptanceTest.kt.txt": "f0ebf0031f1dc667fd658f0a39514a1164792875574fa4fe624ba6c5e18e1194",
+    "android-dark-large-comparison.jpg": "d0f99c4da3de0cb457fde100ce14d259a8f116647305dd1438e762ceef106607",
+    "api24-diagnostic-in-app.png": "fdb91d900eabc6ecc6925e2e097f0a2dfe375f9c7c92b928722fd26591f46f3d",
+    "api24-passing-final.png": "4b895e5daeef7729e3c257c8d6820e11548f14366ba6d21646942675193debb8",
+    "api37-passing-final.png": "fcbd80a035bef1d71a033f56458bed4aab5c3ce40b9a4902d582e53ebfc785fc",
+    "owner-motion-final.jpg": "8200ba733ecf3a17246735c6221bef1972a39f604d22c68e5763a6d1e933255e",
+    "phone-after-owner.png": "6d4808be9bef7c17c7910acdf85a1728476855070e3e94d096c77e64751b9f5b",
+    "reference-motion-samples.jpg": "a001e5244dfddbab081ecc14de65c3ac825fdfc6676ea8643f6aaff93c44c13a",
+    "run-excerpts.txt": "569aa7f53a32129c8d1f422500c19f0831cb24d358db582dd1dd7ed8b127f94a"
+  }
+}

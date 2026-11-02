@@ -1,0 +1,3 @@
+# Excerpt: retained test outcomes/assertions; build chatter omitted.
+00:00 +0: packages/natively_ffi/test/publication_open_wire_test.dart: OPEN snapshots caller-owned exit roots before equality and encoding
+00:00 +45: All tests passed!

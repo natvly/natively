@@ -144,9 +144,18 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         return route.navigationItem
     }
 
+    func viewController(forRoot root: UInt64) -> UIViewController? {
+        guard navigationItem(forRoot: root) != nil else { return nil }
+        return routes.values.first { $0.presentation.root == root }
+    }
+
     func configureAppBars(_ bars: [UInt64: UInt64], directions: [UInt64: Int64]) {
+        var visibilityChanges = Set<UInt64>()
         for route in routes.values {
             let id = bars[route.presentation.root]
+            if (route.appBarNode == nil) != (id == nil) {
+                visibilityChanges.insert(route.presentation.root)
+            }
             route.appBarNode = id
             route.appBarDirection = directions[route.presentation.root]
             if id == nil {
@@ -162,11 +171,13 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             }
         }
         if let route = controller.topViewController as? NativelyRouteViewController {
-            applyChrome(for: route, animated: false)
+            applyChrome(for: route, animated: false,
+                        updateVisibility: visibilityChanges.contains(route.presentation.root))
         }
         for sheet in sheetControllers.values {
             if let route = sheet.topViewController as? NativelyRouteViewController {
-                applyChrome(for: route, animated: false)
+                applyChrome(for: route, animated: false,
+                        updateVisibility: visibilityChanges.contains(route.presentation.root))
             }
         }
     }
@@ -187,7 +198,8 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         routes.values.first(where: { $0.presentation.root == root })?.appBarTitleAttributes = attributes
     }
 
-    private func applyChrome(for route: NativelyRouteViewController, animated: Bool) {
+    private func applyChrome(for route: NativelyRouteViewController, animated: Bool,
+                             updateVisibility: Bool = true) {
         // Title-only styling must not replace UIKit's standard/scroll-edge
         // appearance, which also carries platform-owned background behaviour.
         let controller = sheetControllers[route.presentation.presentation] ?? self.controller
@@ -224,7 +236,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         if controller === self.controller && controller.delegate !== delegate {
             controller.delegate = delegate
         }
-        if controller.isNavigationBarHidden != hidden {
+        // Publication of unchanged chrome must not override visibility owned
+        // by UIKit search. Route transitions and attachment changes still set it.
+        if updateVisibility && controller.isNavigationBarHidden != hidden {
             controller.setNavigationBarHidden(hidden, animated: animated)
         }
         // Changing destination chrome must not disable UIKit's active pop.
@@ -484,8 +498,7 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         // A newly contained controller may inherit an unrelated ancestor's
         // sheet-dismissal coordinator before its first route is prepared.
         // Only an already published stack can own a conflicting transition.
-        guard active == nil,
-              (committed.isEmpty || controller.transitionCoordinator == nil) else {
+        guard active == nil else {
             throw NativelyWireError.invalidNavigation
         }
         let desired = try command.project(committed: committed, revision: revision, rootAvailable: rootAvailable)
@@ -503,7 +516,21 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
               // presenter is the preceding incoming page in this transaction.
               incoming.dropLast().allSatisfy({ $0.kind == 0 }),
               incoming.allSatisfy({ rootUnowned($0.root) }) else { throw NativelyWireError.invalidNavigation }
+        if !committed.isEmpty, let transition = controller.transitionCoordinator {
+            guard let search = removalSearch(before: committed, desired: desired),
+                  search.ownsTransition(transition) else { throw NativelyWireError.invalidNavigation }
+        }
         return desired
+    }
+
+    private func removalSearch(before: [NativelyNavigationPresentation],
+                               desired: [NativelyNavigationPresentation]) -> NativelyAppBarSearch? {
+        guard !desired.isEmpty, desired.count < before.count,
+              Array(before.prefix(desired.count)) == desired,
+              let departing = before.last, let route = routes[departing.presentation],
+              let search = route.navigationItem.searchController?.delegate as? NativelyAppBarSearch,
+              search.page === route else { return nil }
+        return search
     }
 
     func prepare(_ command: NativelyNavigationCommand) throws {
@@ -542,7 +569,9 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                     self.settlePageShow(route)
                 }
             }
-            route.failed = { [weak self] in self?.rollbackPreparation() }
+            route.failed = { [weak self, weak route] reason in
+                self?.rollbackPreparation("presentation \(route?.presentation.presentation ?? 0): \(reason)")
+            }
             route.disappeared = { [weak self] in self?.observePreparationRollback() }
             routes[route.presentation.presentation] = route
             preparationPages.append(route)
@@ -554,6 +583,10 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 sheet.sheetPresentationController?.detents = [.medium(), .large()]
                 sheetControllers[presentation.presentation] = sheet
             }
+        }
+        if let search = removalSearch(before: tx.before, desired: tx.desired),
+           search.needsOwnerRemovalDismissal {
+            dismissSearchBeforeRemoval(search, transaction: tx)
         }
         if let route = preparationPages.first {
             // Preparation is admitted during a mutation commit. Consume the
@@ -657,7 +690,15 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         }
         guard let tx = active, tx.identity == command.identity else { return false }
         switch command.action {
-        case 2: return routes[command.presentation]?.acceptsReady(command.identity, generation: command.generation) == true
+        case 2:
+            guard let route = routes[command.presentation] else { return false }
+            if let refusal = route.readinessRefusal(command.identity, generation: command.generation) {
+                host.emitDiagnostic("Natively navigation: content readiness refused for navigator \(navigator) " +
+                    "transaction \(command.identity.transaction) presentation \(command.presentation): \(refusal).",
+                    nodeId: navigator)
+                return false
+            }
+            return true
         case 3:
             return !host.isStagedPublicationNode(navigator) &&
                 tx.acceptsBegin(command.identity) && tx.desired.filter { next in !tx.before.contains { $0.presentation == next.presentation } }
@@ -768,15 +809,11 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
                 !tx.before.contains { $0.presentation == desired.presentation }
             }
             if !hasIncoming && tx.desired.count < tx.before.count {
-                if let event = try tx.begin(command.identity) { emit(event) }
-                if tx.before.last?.kind == 0 {
-                    guard let destination = routes[tx.desired.last!.presentation] else { return false }
-                    controller.popToViewController(destination, animated: true)
+                if let search = removalSearch(before: tx.before, desired: tx.desired),
+                   search.needsOwnerRemovalDismissal {
+                    dismissSearchBeforeRemoval(search, transaction: tx)
                 } else {
-                    guard let departing = presentedController(for: tx.before.last!.presentation) else { return false }
-                    departing.dismiss(animated: true) { [weak self] in
-                        self?.settleOverlay(tx, outcome: 0)
-                    }
+                    beginRemoval(tx)
                 }
             }
             return true
@@ -798,6 +835,57 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
             return true
         default: return false
         }
+    }
+
+    private func dismissSearchBeforeRemoval(_ search: NativelyAppBarSearch,
+                                            transaction tx: NativelyNavigationTransaction) {
+        // Both PREPARE and BEGIN may discover owned search presentation. Leave
+        // the mutation commit before asking UIKit to relinquish it, and reuse
+        // the completion already owned by this transaction when one is pending.
+        DispatchQueue.main.async { [weak self, weak search] in
+            guard let self, !self.closed, !self.faulted, !self.preparationRollback,
+                  self.active === tx, tx.phase == 0 else { return }
+            guard let search,
+                  self.removalSearch(before: tx.before, desired: tx.desired) === search else {
+                self.rollbackPreparation("search owner changed before its removal dismissal"); return
+            }
+            guard !search.hasPendingOwnerRemovalDismissal else { return }
+
+            search.dismissBeforeOwnerRemoval { [weak self, weak search] succeeded in
+                guard let self, !self.closed, !self.faulted, self.active === tx, tx.phase == 0 else { return }
+                guard succeeded, let search,
+                      self.removalSearch(before: tx.before, desired: tx.desired) === search else {
+                    self.rollbackPreparation(succeeded
+                        ? "search owner changed during its removal dismissal"
+                        : "search dismissal before route removal did not complete"); return
+                }
+                if tx.hasRequestedBegin { self.beginRemoval(tx) }
+            }
+        }
+    }
+
+    private func beginRemoval(_ tx: NativelyNavigationTransaction) {
+        guard !closed, !faulted, active === tx, tx.phase == 0, tx.hasRequestedBegin else { return }
+        guard controller.transitionCoordinator == nil,
+              removalSearch(before: tx.before, desired: tx.desired)?.needsOwnerRemovalDismissal != true else {
+            rollbackPreparation(controller.transitionCoordinator != nil
+                ? "removal begin found a UIKit transition in progress"
+                : "removal begin found search still presented"); return
+        }
+        do {
+            guard let event = try tx.begin(tx.identity) else { fault(); return }
+            emit(event)
+            if tx.before.last?.kind == 0 {
+                guard let destination = tx.desired.last.flatMap({ routes[$0.presentation] }) else { fault(); return }
+                controller.popToViewController(destination, animated: true)
+            } else {
+                guard let departing = tx.before.last.flatMap({ presentedController(for: $0.presentation) }) else { fault(); return }
+                departing.dismiss(animated: true) { [weak self] in
+                    guard let self, !self.closed, self.active === tx, tx.phase == 1 else { return }
+                    self.settleOverlay(tx, outcome: 0)
+                }
+            }
+        } catch { fault() }
     }
 
     private func retire(_ command: NativelyNavigationCommand) -> Bool {
@@ -940,11 +1028,16 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI
         } catch { fault() }
     }
 
-    private func rollbackPreparation() {
+    private func rollbackPreparation(_ reason: String) {
         guard !closed, !faulted, let tx = active, tx.phase == 0,
               tx.identity.transaction % 2 == 1 else { fault(); return }
         guard !preparationRollback else { return }
         preparationRollback = true
+        // The first cause is the actionable one; restoration that follows is
+        // reported by the settlement itself.
+        host.emitDiagnostic("Natively navigation: preparation failed for navigator \(navigator) " +
+            "transaction \(tx.identity.transaction) at revision \(tx.identity.revision): \(reason). " +
+            "Restoring the previous navigation state.", nodeId: navigator)
         preparationPages = []
         preparedPages = []
         shownPages = []
@@ -1243,7 +1336,8 @@ private final class NativelyRouteViewController: UIViewController {
     private(set) var appearedDuringPublicationStaging = false
     private var closed = false
     var emit: ((Data) -> Void)?
-    var failed: (() -> Void)?
+    /// Reports the preparation stage that failed and why.
+    var failed: ((String) -> Void)?
     var disappeared: (() -> Void)?
     var onAccessibilityEscape: (() -> Bool)?
     var waitsForNextPresentation = false
@@ -1272,7 +1366,8 @@ private final class NativelyRouteViewController: UIViewController {
     func preparePageChrome(in viewport: UIView) -> Bool {
         guard !closed, transaction.phase == 0, generation == 0,
               viewport.bounds.width > 0, viewport.bounds.height > 0 else {
-            failed?()
+            failed?("page chrome preparation requires an unmeasured route and a positive viewport " +
+                "(phase \(transaction.phase), generation \(generation), viewport \(viewport.bounds.size))")
             return false
         }
 
@@ -1314,16 +1409,23 @@ private final class NativelyRouteViewController: UIViewController {
             appearedDuringPublicationStaging = true
             return
         }
-        guard readyGeneration == generation, generation > 0 else { failed?(); return }
+        guard readyGeneration == generation, generation > 0 else {
+            failed?("content was not ready when UIKit made the route appear " +
+                "(metrics generation \(generation), content ready for generation \(readyGeneration))")
+            return
+        }
         transaction.contentLaidOut(presentation.presentation, generation: generation)
         if waitsForNextPresentation {
             prepared?()
             return
         }
         do {
-            guard let event = try transaction.begin(transaction.identity) else { failed?(); return }
+            guard let event = try transaction.begin(transaction.identity) else {
+                failed?("transaction refused begin after appearance")
+                return
+            }
             emit?(event)
-        } catch { failed?() }
+        } catch { failed?("begin after appearance failed: \(error)") }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -1357,7 +1459,7 @@ private final class NativelyRouteViewController: UIViewController {
             if transaction.phase == 0 { try transaction.measured(presentation.presentation, generation: generation) }
             emit?(try NativelyNavigationEvents.metrics(transaction.identity, presentation: presentation.presentation,
                 generation: generation, environment: next))
-        } catch { failed?() }
+        } catch { failed?("metrics generation \(generation) could not be published: \(error)") }
     }
 
     func refreshEnvironment() {
@@ -1370,8 +1472,30 @@ private final class NativelyRouteViewController: UIViewController {
     }
 
     func acceptsReady(_ id: NativelyNavigationIdentity, generation: UInt64) -> Bool {
-        !closed && id == transaction.identity && transaction.phase == 0 && authoritativeGeometry && generation > 1 &&
-            generation == self.generation && measured == host.sampleEnvironment(in: view)
+        readinessRefusal(id, generation: generation) == nil
+    }
+
+    /// Why content readiness for `generation` cannot be accepted, or nil.
+    func readinessRefusal(_ id: NativelyNavigationIdentity, generation: UInt64) -> String? {
+        if closed { return "route is closed" }
+        if id != transaction.identity { return "readiness names transaction \(id.transaction), route belongs to \(transaction.identity.transaction)" }
+        if transaction.phase != 0 { return "transaction already left preparation (phase \(transaction.phase))" }
+        if !authoritativeGeometry { return "route has no authoritative geometry yet" }
+        if generation <= 1 || generation != self.generation {
+            return "readiness is for metrics generation \(generation), route expects \(self.generation)"
+        }
+        let current = host.sampleEnvironment(in: view)
+        if measured != current {
+            func describe(_ e: NativelyEnvironmentSnapshot?) -> String {
+                guard let e else { return "none" }
+                return "\(e.logicalWidth)x\(e.logicalHeight) padding \(e.paddingTop)/\(e.paddingBottom) " +
+                    "viewPadding \(e.viewPaddingTop)/\(e.viewPaddingBottom) insets \(e.viewInsetsBottom) " +
+                    "direction \(e.textDirection)"
+            }
+            return "route environment changed after generation \(generation) was published " +
+                "(published \(describe(measured)), current \(describe(current)))"
+        }
+        return nil
     }
     func isStagedContentDrawable(_ expectedGeneration: UInt64) -> Bool {
         !closed && authoritativeGeometry && transaction.phase == 0 && generation == expectedGeneration &&

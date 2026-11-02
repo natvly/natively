@@ -1,0 +1,263 @@
+
+### bootstrap-loading-restart.log
+00:00 +0: loading test/bootstrap_test.dart
+00:00 +0: bootstrap retains the published projection when loading restarts before removal publishes on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +1: bootstrap retains the published projection when loading restarts before removal publishes on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +2: All tests passed!
+
+
+### bootstrap-affected.log
+00:00 +0: loading test/bootstrap_test.dart
+00:00 +0: bootstrap retains the published projection when loading restarts before removal publishes on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +1: bootstrap retains the published projection when loading restarts before removal publishes on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +2: bootstrap publishes asynchronous search loading removal and result insertion on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +3: bootstrap publishes asynchronous search loading removal and result insertion on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +4: bootstrap publishes ordinary asynchronous loading removal and result insertion
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +5: Natively canonical bootstrap (runApp) asynchronous policy failure cold URI reports once without preparing Home
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +6: Natively canonical bootstrap (runApp) newer warm URI supersedes an asynchronous guarded URI
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +7: All tests passed!
+
+
+### search-widget-regressions.log
+00:00 +0: loading test/app_bar_search_test.dart
+00:00 +0: controller commands require attachment and activity follows completed native state
+00:00 +1: user edits update value before current callback, programmatic updates do not echo
+00:00 +2: results wait for real bounds and retain State/native identity across close/reopen
+00:00 +3: controller replacement keeps node and transfers completed activity without callback
+00:00 +4: results can mount a real scrollable subtree after its environment arrives
+00:00 +5: retained results resize without traversing native-owned search geometry
+00:00 +6: missing search capability fails explicitly before transport
+00:00 +7: submission uses only the current callback and removal does not echo
+00:00 +8: queued activity from a replaced controller is retired
+00:00 +9: malformed events cannot change editing or completed activity
+00:00 +10: All tests passed!
+
+
+### fixture-analysis.log
+Analyzing app_bar_search_acceptance.dart...
+No issues found!
+
+
+### android-owner-light-final.log
+
+com.natively.android.SearchMotionAcceptanceTest:.
+
+Time: 11.882
+
+OK (1 test)
+
+
+
+
+### android-reference-light-final.log
+
+com.natively.android.SearchMotionAcceptanceTest:.
+
+Time: 11.322
+
+OK (1 test)
+
+
+
+
+### android-owner-dark-final.log
+
+com.natively.android.SearchMotionAcceptanceTest:.
+
+Time: 11.447
+
+OK (1 test)
+
+
+
+
+### android-reference-dark-final.log
+
+com.natively.android.SearchMotionAcceptanceTest:.
+
+Time: 14
+
+OK (1 test)
+
+
+
+
+### android36-owner.log
+
+com.natively.android.SearchMotionAcceptanceTest:.
+
+Time: 14.611
+
+OK (1 test)
+
+
+
+
+### ios26-owner-submit.log
+Test Suite 'Selected tests' started at 2026-10-29 09:41:30.933.
+Test Suite 'ControlTests.xctest' started at 2026-10-29 09:41:30.933.
+Test Suite 'ControlTests' started at 2026-10-29 09:41:30.934.
+Test Suite 'ControlTests' passed at 2026-10-29 09:41:53.226.
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.291 (22.293) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-29 09:41:53.227.
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.291 (22.293) seconds
+Test Suite 'Selected tests' passed at 2026-10-29 09:41:53.227.
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.291 (22.294) seconds
+** TEST SUCCEEDED **
+
+### ios27-owner-submit.log
+Test Suite 'Selected tests' started at 2026-10-29 09:42:02.045.
+Test Suite 'ControlTests.xctest' started at 2026-10-29 09:42:02.045.
+Test Suite 'ControlTests' started at 2026-10-29 09:42:02.046.
+Test Suite 'ControlTests' passed at 2026-10-29 09:42:26.567.
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.512 (24.522) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-29 09:42:26.571.
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.512 (24.526) seconds
+Test Suite 'Selected tests' passed at 2026-10-29 09:42:26.572.
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.512 (24.527) seconds
+** TEST SUCCEEDED **
+
+### ios26-reference-submit.log
+Test Suite 'Selected tests' started at 2026-10-29 09:43:54.559.
+Test Suite 'ControlTests.xctest' started at 2026-10-29 09:43:54.559.
+Test Suite 'ControlTests' started at 2026-10-29 09:43:54.559.
+2026-10-29 09:43:54.890 xcodebuild[52095:31810321] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Test Suite 'ControlTests' passed at 2026-10-29 09:44:21.015.
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.455 (26.456) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-29 09:44:21.016.
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.455 (26.457) seconds
+Test Suite 'Selected tests' passed at 2026-10-29 09:44:21.017.
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.455 (26.458) seconds
+** TEST SUCCEEDED **
+
+### ios27-reference-submit.log
+Test Suite 'Selected tests' started at 2026-10-29 09:44:27.195.
+Test Suite 'ControlTests.xctest' started at 2026-10-29 09:44:27.195.
+Test Suite 'ControlTests' started at 2026-10-29 09:44:27.195.
+2026-10-29 09:44:27.291 xcodebuild[52752:31813494] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Test Suite 'ControlTests' passed at 2026-10-29 09:44:52.057.
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.859 (24.862) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-29 09:44:52.059.
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.859 (24.863) seconds
+Test Suite 'Selected tests' passed at 2026-10-29 09:44:52.059.
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.859 (24.865) seconds
+** TEST SUCCEEDED **
+
+### ios26-owner-light-submit.log
+Test Suite 'Selected tests' started at 2026-10-29 09:45:26.260.
+Test Suite 'ControlTests.xctest' started at 2026-10-29 09:45:26.260.
+Test Suite 'ControlTests' started at 2026-10-29 09:45:26.261.
+Test Suite 'ControlTests' passed at 2026-10-29 09:45:48.957.
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.695 (22.696) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-29 09:45:48.957.
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.695 (22.697) seconds
+Test Suite 'Selected tests' passed at 2026-10-29 09:45:48.958.
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.695 (22.698) seconds
+** TEST SUCCEEDED **
+
+### ios27-owner-light-submit.log
+Test Suite 'Selected tests' started at 2026-10-29 09:46:31.484.
+Test Suite 'ControlTests.xctest' started at 2026-10-29 09:46:31.485.
+Test Suite 'ControlTests' started at 2026-10-29 09:46:31.485.
+/tmp/natively-search-ui/ControlTests.swift:22: error: -[ControlTests.ControlTests testMatchedSearchVisuals] : XCTAssertTrue failed
+/tmp/natively-search-ui/ControlTests.swift:27: error: -[ControlTests.ControlTests testMatchedSearchVisuals] : XCTAssertTrue failed
+/tmp/natively-search-ui/ControlTests.swift:34: error: -[ControlTests.ControlTests testMatchedSearchVisuals] : XCTAssertTrue failed
+Test Case '-[ControlTests.ControlTests testMatchedSearchVisuals]' failed (52.822 seconds).
+Test Suite 'ControlTests' failed at 2026-10-29 09:47:24.309.
+	 Executed 1 test, with 3 failures (0 unexpected) in 52.822 (52.824) seconds
+Test Suite 'ControlTests.xctest' failed at 2026-10-29 09:47:24.309.
+	 Executed 1 test, with 3 failures (0 unexpected) in 52.822 (52.825) seconds
+Test Suite 'Selected tests' failed at 2026-10-29 09:47:24.310.
+	 Executed 1 test, with 3 failures (0 unexpected) in 52.822 (52.826) seconds
+** TEST FAILED **
+
+### ios26-reference-light-submit.log
+Test Suite 'Selected tests' started at 2026-10-29 09:45:55.678.
+Test Suite 'ControlTests.xctest' started at 2026-10-29 09:45:55.678.
+Test Suite 'ControlTests' started at 2026-10-29 09:45:55.679.
+2026-10-29 09:45:55.771 xcodebuild[53671:31819428] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Test Suite 'ControlTests' passed at 2026-10-29 09:46:21.892.
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.213 (26.214) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-29 09:46:21.893.
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.213 (26.214) seconds
+Test Suite 'Selected tests' passed at 2026-10-29 09:46:21.893.
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.213 (26.215) seconds
+** TEST SUCCEEDED **
+
+### ios27-reference-light-submit.log
+Test Suite 'Selected tests' started at 2026-10-29 09:47:30.889.
+Test Suite 'ControlTests.xctest' started at 2026-10-29 09:47:30.890.
+Test Suite 'ControlTests' started at 2026-10-29 09:47:30.890.
+2026-10-29 09:47:30.996 xcodebuild[54529:31836004] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Test Suite 'ControlTests' passed at 2026-10-29 09:47:55.959.
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.065 (25.069) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-29 09:47:55.960.
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.065 (25.070) seconds
+Test Suite 'Selected tests' passed at 2026-10-29 09:47:55.961.
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.065 (25.072) seconds
+** TEST SUCCEEDED **
+
+### ios27-detail.log
+Test Suite 'Selected tests' started at 2026-10-29 09:50:31.460.
+Test Suite 'ControlTests.xctest' started at 2026-10-29 09:50:31.461.
+Test Suite 'ControlTests' started at 2026-10-29 09:50:31.461.
+/tmp/natively-search-ui/ControlTests.swift:22: error: -[ControlTests.ControlTests testMatchedSearchVisuals] : XCTAssertTrue failed
+/tmp/natively-search-ui/ControlTests.swift:27: error: -[ControlTests.ControlTests testMatchedSearchVisuals] : XCTAssertTrue failed
+/tmp/natively-search-ui/ControlTests.swift:34: error: -[ControlTests.ControlTests testMatchedSearchVisuals] : XCTAssertTrue failed
+Test Case '-[ControlTests.ControlTests testMatchedSearchVisuals]' failed (52.315 seconds).
+Test Suite 'ControlTests' failed at 2026-10-29 09:51:23.779.
+	 Executed 1 test, with 3 failures (0 unexpected) in 52.315 (52.318) seconds
+Test Suite 'ControlTests.xctest' failed at 2026-10-29 09:51:23.779.
+	 Executed 1 test, with 3 failures (0 unexpected) in 52.315 (52.318) seconds
+Test Suite 'Selected tests' failed at 2026-10-29 09:51:23.780.
+	 Executed 1 test, with 3 failures (0 unexpected) in 52.315 (52.319) seconds
+** TEST FAILED **
+
+### ios27-detail2.log
+Test Suite 'Selected tests' started at 2026-10-29 09:51:46.638.
+Test Suite 'ControlTests.xctest' started at 2026-10-29 09:51:46.639.
+Test Suite 'ControlTests' started at 2026-10-29 09:51:46.639.
+/tmp/natively-search-ui/ControlTests.swift:22: error: -[ControlTests.ControlTests testMatchedSearchVisuals] : XCTAssertTrue failed
+/tmp/natively-search-ui/ControlTests.swift:27: error: -[ControlTests.ControlTests testMatchedSearchVisuals] : XCTAssertTrue failed
+/tmp/natively-search-ui/ControlTests.swift:34: error: -[ControlTests.ControlTests testMatchedSearchVisuals] : XCTAssertTrue failed
+Test Case '-[ControlTests.ControlTests testMatchedSearchVisuals]' failed (52.284 seconds).
+Test Suite 'ControlTests' failed at 2026-10-29 09:52:38.927.
+	 Executed 1 test, with 3 failures (0 unexpected) in 52.284 (52.288) seconds
+Test Suite 'ControlTests.xctest' failed at 2026-10-29 09:52:38.928.
+	 Executed 1 test, with 3 failures (0 unexpected) in 52.284 (52.289) seconds
+Test Suite 'Selected tests' failed at 2026-10-29 09:52:38.929.
+	 Executed 1 test, with 3 failures (0 unexpected) in 52.284 (52.291) seconds
+** TEST FAILED **
+
+### Original iOS26 runtime BEFORE result activation
+2026-10-29 08:52:49.247 Df Runner[16234:1e24c3b] (Flutter) [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: Bad state: Coupled removal changed retained native structure.
+#0      NativeControlRootElement._captureLazyEntries.visitRetained (package:natively_widgets/src/native_control.dart:1390:13)
+#1      NativeControlRootElement._captureLazyEntries (package:natively_widgets/src/native_control.dart:1414:5)
+#2      NativeControlRootElement._captureCoupledRemovalGeometry (package:natively_widgets/src/native_control.dart:1163:24)
+#3      NativeControlRootElement._resolvePublicationBoundary (package:natively_widgets/src/native_control.dart:991:7)
+#4      NativeControlRootElement.resolvePublicationBoundaries (package:natively_widgets/src/native_control.dart:889:24)
+#5      _runApp.<anonymous closure> (package:natively/src/bootstrap.dart:730:34)
+#6      DelegateNativeTreeMaterializer.materialiseIncremental (package:natively_engine/src/materializer.dart:138:25)
+#7      NativelyEngine._flush (package:natively_engine/src/engine.dart:417:40)
+#8    <…>
+2026-10-29 08:52:49.250 Df Runner[16234:1e24c3b] (Flutter) [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: Bad state: Publication exit manifest changed after OPEN.
+#0      NativeControlRootElement._captureRetainedExits (package:natively_widgets/src/native_control.dart:1358:7)
+#1      NativeControlRootElement._captureCoupledRemovalGeometry (package:natively_widgets/src/native_control.dart:1157:23)
+#2      NativeControlRootElement._resolvePublicationBoundary (package:natively_widgets/src/native_control.dart:991:7)
+#3      NativeControlRootElement.resolvePublicationBoundaries (package:natively_widgets/src/native_control.dart:889:24)
+#4      _runApp.<anonymous closure> (package:natively/src/bootstrap.dart:730:34)
+#5      DelegateNativeTreeMaterializer.materialiseIncremental (package:natively_engine/src/materializer.dart:138:25)
+#6      NativelyEngine._flush (package:natively_engine/src/engine.dart:417:40)
+#7      NativelyEngine.flush (package:natively_engine/src/engine.dart:304:7)
+
+### Temporary error-only diagnostic, restored afterward
+2026-10-29 09:51:56.963 Df Runner[57632:1e61d33] (Flutter) [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: Bad state: Coupled removal changed retained native structure. boundary=NativeNodeId(6) type=NativeViewType("UIView") widget=NativePresentationRoot oldRoot=NativeNodeId(43) before=[NativeNodeId(27), NativeNodeId(28), NativeNodeId(43), NativeNodeId(30)] after=[NativeNodeId(27), NativeNodeId(28), NativeNodeId(44), NativeNodeId(30)] fresh=NativeNodeId(44):NativeViewType("UILabel"):{textDirection: NativeIntValue(1), text: NativeStringValue("Searching documents…"), fontSize: NativeDoubleValue(18.333333333333332), fontWeight: NativeIntValue(400), fontStyle: NativeIntValue(0)}

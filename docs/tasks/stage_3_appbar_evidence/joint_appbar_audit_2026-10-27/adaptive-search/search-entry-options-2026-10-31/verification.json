@@ -1,0 +1,33 @@
+{
+  "date": "2026-10-31",
+  "protected_files": [
+    {
+      "path": "examples/counter/lib/icon_button.dart",
+      "before_sha256": "80315122abf31347fb9486f10aa207b9b83ad618626fecf098b5b421a8382b39",
+      "after_sha256": "80315122abf31347fb9486f10aa207b9b83ad618626fecf098b5b421a8382b39",
+      "unchanged": true
+    },
+    {
+      "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+      "before_sha256": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7",
+      "after_sha256": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7",
+      "unchanged": true
+    }
+  ],
+  "staged_paths": [],
+  "git_diff_check": "passed",
+  "status_entries_added": [],
+  "status_entries_removed": [],
+  "simulator_hardware_keyboard_preference": "initially absent; restored absent",
+  "android_night_mode": "yes restored",
+  "android_font_scale": "1.0 restored",
+  "graphics": "Android emulator host Metal; no CPU software graphics",
+  "work_scope": [
+    "proposed ADR-0044 section",
+    "this independent native evidence directory"
+  ],
+  "production_changes": false,
+  "physical_device_operations": false,
+  "new_api_implemented": false,
+  "acceptance": "proposal evidence only; report distinguishes native test bodies, interrupted finalization, keyboard gaps and reused evidence"
+}

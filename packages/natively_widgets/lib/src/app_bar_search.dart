@@ -1,0 +1,460 @@
+part of 'text_button.dart';
+
+/// Native search-entry placement intent. Active presentation remains native-owned.
+enum AppBarSearchPlacement { automatic, appBar }
+
+/// The native idle affordance. Active editing and presentation remain native-owned.
+/// Construction-only: remount the search owner to select a different entry.
+enum AppBarSearchEntry { adaptive, icon, field, none }
+
+/// Application intent for an adaptive native search editor and its results.
+/// Results dispose after completed dismissal by default. Optional retention keeps
+/// their State while hidden. Native search owns presentation, editing, keyboard
+/// and internal layout.
+class AppBarSearch {
+  const AppBarSearch({
+    required this.controller,
+    this.results,
+    this.resultsBuilder,
+    this.retainResultsOnClose = false,
+    this.placement = AppBarSearchPlacement.automatic,
+    this.entry = AppBarSearchEntry.adaptive,
+    this.hintText,
+    this.queryTextStyle,
+    this.onChanged,
+    this.onSubmitted,
+    this.onActiveChanged,
+  }) : assert((results == null) != (resultsBuilder == null));
+
+  /// The application-owned controller. Its owner must dispose it after it has
+  /// detached from search. Results widgets borrowing it should remove their own
+  /// listeners when disposed, but must not dispose this controller.
+  final AppBarSearchController controller;
+
+  /// Application content displayed inside the native search results container.
+  ///
+  /// Results remain mounted during dismissal. After native dismissal completes,
+  /// normal framework reconciliation unmounts them and invokes State.dispose.
+  /// By default reopening mounts fresh State, even with unchanged keys and bounds.
+  /// With retainResultsOnClose, the mounted subtree is kept instead. Cancelled
+  /// dismissal leaving search presented retains the current results.
+  ///
+  /// Application-owned controllers, caches and data are not cleared or disposed.
+  /// Results State must remove its own listeners and cancel/ignore late async
+  /// work normally. Disposal cannot release data still referenced elsewhere.
+  final Widget? results;
+
+  /// Builds query-driven application content in the measured presentation's
+  /// MediaQuery and Directionality. Exactly one content source is required.
+  /// Compatible returned type/key preserves State across query changes.
+  ///
+  /// The callback can run repeatedly; start asynchronous work in the returned
+  /// widget's lifecycle, not in this builder. Selection-only edits do not cause
+  /// query delivery. Programmatic text changes do not synthesize onChanged.
+  final Widget Function(BuildContext context, String query)? resultsBuilder;
+
+  /// Keeps mounted results after completed dismissal instead of disposing them.
+  /// Framework-managed query delivery pauses while hidden and resumes with the
+  /// latest query when native presentation needs results again. Other rebuilds
+  /// use the last delivered query. Application streams and work are not paused.
+  ///
+  /// Enabling while hidden never mounts or revives results. Disabling while
+  /// hidden releases retained results; an authorized release cannot be undone.
+  /// Removing the owner disposes results under either policy.
+  final bool retainResultsOnClose;
+
+  /// Automatic preserves the existing native entry (a separate row on Android).
+  /// With adaptive entry, appBar integrates the entry into the primary toolbar.
+  /// UIKit may adapt it to a field or button; iOS 16–25 uses stacked placement.
+  /// Explicit field selects a separate row (automatic) or Android's integrated
+  /// toolbar field (appBar). iOS has no admitted inline field: an explicit field
+  /// uses its separate-row search bar for both placements, so appBar does not
+  /// guarantee inline placement there. Icon and none may also use one native
+  /// mapping for both placements, as documented in ADR-0044.
+  /// Android compact headings can receive zero width. Use automatic when heading
+  /// visibility requires a separate row. Placement does not change results lifetime.
+  final AppBarSearchPlacement placement;
+
+  /// Adaptive preserves existing placement. Icon supplies a native search item;
+  /// field requests a native search field (see [placement] for where each
+  /// platform hosts it); none leaves activation to an application trigger
+  /// calling controller.open().
+  final AppBarSearchEntry entry;
+
+  void _validateRetainedEntry(AppBarSearch next) {
+    if (entry != next.entry) {
+      throw UnsupportedError(
+        'AppBarSearch.entry is construction-only. Remove and remount the search owner to change it.',
+      );
+    }
+  }
+
+  final String? hintText;
+  final TextStyle? queryTextStyle;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+
+  /// Reports changes to the completed native search activity state.
+  ///
+  /// A false notification means search finished closing, not that [results]
+  /// was disposed. Keyboard visibility is independent of search activity.
+  /// Equal states are deduplicated. Opening immediately followed by closing
+  /// before an active state completes may emit neither true nor false. Teardown
+  /// detaches silently rather than invoking callbacks on a retired widget, so
+  /// resource cleanup must also remain in the owning State's dispose method.
+  final ValueChanged<bool>? onActiveChanged;
+
+  void _validateContent() {
+    if ((results == null) == (resultsBuilder == null)) {
+      throw ArgumentError(
+        'AppBarSearch requires exactly one of results or resultsBuilder.',
+      );
+    }
+  }
+}
+
+/// Controls query intent; activity is the completed native presentation state,
+/// independently of whether the software keyboard is visible.
+class AppBarSearchController extends TextEditingController {
+  AppBarSearchController({super.text});
+  AppBarSearchController.fromValue(super.value) : super.fromValue();
+
+  _AppBarSearchElement? _owner;
+  bool _active = false;
+
+  bool get isAttached => _owner != null;
+  bool get isActive => _active;
+
+  void open() => _setActive(true);
+  void close() => _setActive(false);
+
+  void _setActive(bool active) {
+    final owner = _owner;
+    if (owner == null) throw StateError('Search controller is not attached.');
+    owner.root.queueMutation(
+      SearchActiveMutation(id: owner.nativeId, active: active),
+      isCurrent: () =>
+          owner.mounted && identical(owner.search.controller, this),
+    );
+  }
+
+  @override
+  void dispose() {
+    if (isAttached) {
+      throw StateError('Detach AppBarSearchController before disposing it.');
+    }
+    super.dispose();
+  }
+}
+
+class _AppBarSearchControl extends NativeControl {
+  const _AppBarSearchControl(this.search);
+
+  final AppBarSearch search;
+
+  @override
+  NativeViewType get viewType => const NativeViewType('AppBarSearch');
+
+  @override
+  Map<String, NativeValue> get properties =>
+      throw StateError('Search configuration requires a mounted owner.');
+
+  @override
+  Map<String, NativeValue> computeProperties(BuildContext? context) =>
+      (context! as _AppBarSearchElement)._properties;
+
+  @override
+  NativeControlElement createElement() => _AppBarSearchElement(this);
+}
+
+class _AppBarSearchElement extends NativeControlElement {
+  _AppBarSearchElement(super.widget);
+
+  AppBarSearch get search => (widget as _AppBarSearchControl).search;
+  AppBarSearchController? _controller;
+  NativeEnvironmentSnapshot? _environment;
+  Element? _results;
+  bool _handlingEdit = false;
+  bool _resultsRequired = false;
+  bool _pendingResultsRelease = false;
+  bool _hasResults = false;
+  String? _observedQuery;
+  String? _deliveredQuery;
+
+  @override
+  bool get hasNativeOwnedGeometry => true;
+
+  // Result reconciliation must not invalidate the enclosing AppBar projection.
+  // The association and entry metrics are configured by the search widget.
+  @override
+  void scopedChildReconciled() {}
+
+  // Results form a detached presentation root, not an AppBar label projection.
+  @override
+  Element? scopedChildElement(Widget candidate) => candidate.createElement();
+
+  @override
+  void attachLayoutChild(LayoutElement child, Element branch) {
+    root.attachPresentationLayout(child as NativeHostElement);
+  }
+
+  @override
+  void markNativeGeometryChanged([LayoutElement? source]) {
+    root.markNativeGeometryChanged(source ?? this);
+  }
+
+  @override
+  void update(NativeControl newWidget) {
+    final previous = search;
+    final next = (newWidget as _AppBarSearchControl).search;
+    previous._validateRetainedEntry(next);
+    next._validateContent();
+    if (previous.retainResultsOnClose &&
+        !next.retainResultsOnClose &&
+        !_resultsRequired &&
+        _hasResults) {
+      _pendingResultsRelease = true;
+    }
+    super.update(newWidget);
+    markNeedsBuild();
+  }
+
+  Map<String, NativeValue> get _properties {
+    final value = search.controller.value;
+    final style = search.queryTextStyle;
+    return {
+      'text': NativeValue.string(value.text),
+      if (search.entry != AppBarSearchEntry.adaptive)
+        'searchEntry': NativeValue.string(search.entry.name),
+      if (search.placement == AppBarSearchPlacement.appBar)
+        'searchPlacement': NativeValue.string('appBar'),
+      'selectionBase': NativeValue.int(value.selection.baseOffset),
+      'selectionExtent': NativeValue.int(value.selection.extentOffset),
+      'composingStart': NativeValue.int(value.composing.start),
+      'composingEnd': NativeValue.int(value.composing.end),
+      if (search.hintText != null)
+        'hintText': NativeValue.string(search.hintText!),
+      if (_results case final NativeHostElement results)
+        'resultsRoot': NativeValue.int(results.nativeId.value),
+      if (style?.color != null)
+        'queryColor': NativeValue.color(style!.color!.value),
+      if (style?.fontFamily != null)
+        'queryFontFamily': NativeValue.string(style!.fontFamily!),
+      if (style?.fontSize != null)
+        'queryFontSize': NativeValue.double(style!.fontSize!),
+      if (style?.fontWeight != null)
+        'queryFontWeight': NativeValue.int(style!.fontWeight!.value),
+      if (style?.fontStyle != null)
+        'queryFontStyle': NativeValue.int(style!.fontStyle!.index),
+    };
+  }
+
+  void _bindController() {
+    final next = search.controller;
+    if (identical(next, _controller)) return;
+    if (next._owner != null && !identical(next._owner, this)) {
+      throw StateError(
+        'An AppBarSearchController can attach to only one search.',
+      );
+    }
+    final active = _controller?._active ?? false;
+    _unbindController();
+    _controller = next;
+    next._owner = this;
+    next._active = active;
+    _observedQuery = next.text;
+    next.addListener(_controllerChanged);
+  }
+
+  void _unbindController() {
+    final previous = _controller;
+    if (previous == null) return;
+    previous.removeListener(_controllerChanged);
+    previous._owner = null;
+    previous._active = false;
+    _controller = null;
+  }
+
+  void _controllerChanged() {
+    if (!_handlingEdit) root.markPropertyChanged(nativeId);
+    final query = search.controller.text;
+    if (query == _observedQuery) return;
+    _observedQuery = query;
+    if (_resultsRequired && search.resultsBuilder != null) markNeedsBuild();
+  }
+
+  @override
+  void performRebuild() {
+    search._validateContent();
+    _bindController();
+    final environment = _environment;
+    final empty = NativePresentationRoot(
+      key: const ValueKey('search-results'),
+      environment: environment == null
+          ? null
+          : mediaQueryDataFromNativeSnapshot(environment),
+      textDirection: environment?.textDirection == 0
+          ? TextDirection.rtl
+          : TextDirection.ltr,
+      content: null,
+    );
+
+    // A completed close remains a release boundary even when reopening arrives
+    // before this build. Ordinary child reconciliation performs disposal before
+    // the same retained root can mount a fresh application branch.
+    if (_pendingResultsRelease) {
+      _results = updateChild(_results, empty, 'results');
+      _pendingResultsRelease = false;
+      _hasResults = false;
+      _deliveredQuery = null;
+    }
+    final includeResults =
+        environment != null &&
+        (_resultsRequired || (_hasResults && search.retainResultsOnClose));
+    if (includeResults && _resultsRequired) {
+      _deliveredQuery = search.controller.text;
+    }
+    _results = updateChild(
+      _results,
+      NativePresentationRoot(
+        key: empty.key!,
+        environment: empty.environment,
+        textDirection: environment?.textDirection == 0
+            ? TextDirection.rtl
+            : TextDirection.ltr,
+        content: includeResults
+            ? DecoratedBox(
+                decoration: const BoxDecoration(),
+                child: _AppBarSearchResults(
+                  results: search.results,
+                  builder: search.resultsBuilder,
+                  query: _deliveredQuery!,
+                ),
+              )
+            : null,
+      ),
+      'results',
+    );
+    _hasResults = includeResults;
+    super.performRebuild();
+  }
+
+  @override
+  void visitChildren(ElementVisitor visitor) {
+    if (_results != null) visitor(_results!);
+  }
+
+  @override
+  void unmount() {
+    _unbindController();
+    super.unmount();
+  }
+
+  @override
+  Map<String, Function> get callbacks => {
+    'edit': _edited,
+    'submit': _submitted,
+    'searchActivity': _activity,
+    'searchResultsRequired': _resultsRequirement,
+    'searchEnvironment': _environmentChanged,
+  };
+
+  void _edited(Object? payload) {
+    if (payload is! Uint8List) {
+      throw const FormatException('Search edit must be binary.');
+    }
+    final edit = NativeTextEditingPayload.decode(payload);
+    final value = TextEditingValue(
+      text: edit.text,
+      selection: TextSelection(
+        baseOffset: edit.selectionBase,
+        extentOffset: edit.selectionExtent,
+      ),
+      composing: TextRange(start: edit.composingStart, end: edit.composingEnd),
+    );
+    final previous = search.controller.text;
+    _handlingEdit = true;
+    try {
+      root.adoptNativeProperties(
+        nativeId,
+        {
+          'text': NativeValue.string(value.text),
+          if (search.entry != AppBarSearchEntry.adaptive)
+            'searchEntry': NativeValue.string(search.entry.name),
+          'selectionBase': NativeValue.int(value.selection.baseOffset),
+          'selectionExtent': NativeValue.int(value.selection.extentOffset),
+          'composingStart': NativeValue.int(value.composing.start),
+          'composingEnd': NativeValue.int(value.composing.end),
+        },
+        () {
+          search.controller.value = value;
+          if (previous != value.text) search.onChanged?.call(value.text);
+        },
+      );
+    } finally {
+      _handlingEdit = false;
+    }
+  }
+
+  void _submitted(Object? payload) {
+    if (payload is! Uint8List) {
+      throw const FormatException('Search submit must be binary.');
+    }
+    search.onSubmitted?.call(NativeTextSubmitPayload.decode(payload).text);
+  }
+
+  void _activity(Object? payload) {
+    if (payload is! Uint8List || payload.length != 1 || payload[0] > 1) {
+      throw const FormatException('Invalid search activity.');
+    }
+    final active = payload[0] == 1;
+    if (search.controller._active == active) return;
+    search.controller._active = active;
+    search.onActiveChanged?.call(active);
+  }
+
+  void _resultsRequirement(Object? payload) {
+    if (payload is! Uint8List || payload.length != 1 || payload[0] > 1) {
+      throw const FormatException('Invalid search results requirement.');
+    }
+    final required = payload[0] == 1;
+    if (!required && !search.retainResultsOnClose) {
+      _pendingResultsRelease = true;
+    }
+    if (_resultsRequired == required && !_pendingResultsRelease) return;
+    _resultsRequired = required;
+    markNeedsBuild();
+  }
+
+  void _environmentChanged(Object? payload) {
+    if (payload is! NativeEnvironmentSnapshot ||
+        !payload.logicalWidth.isFinite ||
+        !payload.logicalHeight.isFinite ||
+        payload.logicalWidth <= 0 ||
+        payload.logicalHeight <= 0) {
+      throw const FormatException(
+        'Search results require positive native bounds.',
+      );
+    }
+    if (_environment == payload) return;
+    _environment = payload;
+    markNeedsBuild();
+  }
+}
+
+// This adapter builds below the presentation-local inherited environment. It
+// adds no native view and keeps the content reconciliation slot stable.
+class _AppBarSearchResults extends StatelessWidget {
+  const _AppBarSearchResults({
+    required this.results,
+    required this.builder,
+    required this.query,
+  });
+
+  final Widget? results;
+  final Widget Function(BuildContext context, String query)? builder;
+  final String query;
+
+  @override
+  Widget build(BuildContext context) => results ?? builder!(context, query);
+}

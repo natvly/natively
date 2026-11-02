@@ -1,0 +1,11 @@
+Test Case '-[ControlTests.ControlTests testSearchDartPageAndSheetLifecycle]' started.
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:3188: error: -[ControlTests.ControlTests testSearchDartPageAndSheetLifecycle] : XCTAssertTrue failed
+Test Case '-[ControlTests.ControlTests testSearchDartPageAndSheetLifecycle]' failed (21.259 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 21.259 (21.264) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 21.259 (21.270) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 21.259 (21.273) seconds
+** TEST FAILED **
+
+Temporary diagnostic at the rejecting existing guard (restored after acquisition):
+2026-10-28 15:15:34.613 Df Runner[77969:1cc5589] (Foundation) SEARCH_NAV_PROJECT active=false committed=2 controller=UINavigationController from=Optional(<_TtC6RunnerP33_3210D2047F252E58694C75E484C320BD27NativelyRouteViewController: 0x1044a1800>) to=Optional(<UISearchController: 0x1044a1e00>) animated=Optional(true) interactive=Optional(false)
+2026-10-28 15:15:34.615 Df Runner[77969:1cc5589] (Foundation) SEARCH_NAV_PROJECT active=false committed=2 controller=UINavigationController from=Optional(<_TtC6RunnerP33_3210D2047F252E58694C75E484C320BD27NativelyRouteViewController: 0x1044a1800>) to=Optional(<UISearchController: 0x1044a1e00>) animated=Optional(true) interactive=Optional(false)

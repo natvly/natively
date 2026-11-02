@@ -1,0 +1,33 @@
+Excerpt: selected test outcomes/assertions and named diagnostics; build chatter omitted.
+
+Source local log: /tmp/search-geometry-reference26-test.log
+Test Case '-[ControlTests.ControlTests testSearchGeometry]' started.
+Test Case '-[ControlTests.ControlTests testSearchGeometry]' passed (46.596 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.596 (46.597) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.596 (46.598) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.596 (46.599) seconds
+** TEST SUCCEEDED **
+
+Source local log: /tmp/search-geometry-reference27-clean-test.log
+Test Case '-[ControlTests.ControlTests testSearchGeometry]' started.
+Test Case '-[ControlTests.ControlTests testSearchGeometry]' passed (47.487 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 47.487 (47.519) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 47.487 (47.520) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 47.487 (47.521) seconds
+** TEST SUCCEEDED **
+
+Source local log: /tmp/search-geometry-natively26-clean-test.log
+Test Case '-[ControlTests.ControlTests testNativelySearchGeometry]' started.
+Test Case '-[ControlTests.ControlTests testNativelySearchGeometry]' passed (32.414 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 32.414 (32.415) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 32.414 (32.415) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 32.414 (32.416) seconds
+** TEST SUCCEEDED **
+
+Source local log: /tmp/search-geometry-natively27-clean-test.log
+Test Case '-[ControlTests.ControlTests testNativelySearchGeometry]' started.
+Test Case '-[ControlTests.ControlTests testNativelySearchGeometry]' passed (30.799 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 30.799 (30.802) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 30.799 (30.804) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 30.799 (30.807) seconds
+** TEST SUCCEEDED **

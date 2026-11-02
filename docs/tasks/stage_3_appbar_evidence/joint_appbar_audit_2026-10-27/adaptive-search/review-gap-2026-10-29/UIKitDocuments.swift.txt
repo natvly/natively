@@ -1,0 +1,103 @@
+import UIKit
+
+@main
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool { true }
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
+        configuration.delegateClass = ControlSceneDelegate.self
+        return configuration
+    }
+}
+
+final class ControlSceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        let navigation = UINavigationController(rootViewController: DocumentsController())
+        navigation.navigationBar.prefersLargeTitles = true
+        window.rootViewController = navigation
+        self.window = window
+        window.makeKeyAndVisible()
+    }
+}
+
+private let documents = [("Annual report", "Finance · Updated today"), ("Product roadmap", "Planning · Updated yesterday"), ("Travel itinerary", "Personal · Updated Monday"), ("Team handbook", "People · Updated last week"), ("Research notes", "Research · Updated last week"), ("Meeting summary", "Planning · Updated last month")]
+
+final class DocumentsController: UITableViewController, UISearchResultsUpdating, UISearchBarDelegate {
+    let results = ResultsController()
+    lazy var search = UISearchController(searchResultsController: results)
+    var status = "Your workspace"
+    var submissions = 0
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "Documents"
+        if #available(iOS 26.0, *) { navigationItem.subtitle = "Personal workspace" }
+        navigationItem.largeTitleDisplayMode = .always
+        navigationItem.leftBarButtonItem = UIBarButtonItem(image: UIImage(systemName: "house"), primaryAction: UIAction { [weak self] _ in self?.status = "Home selected"; self?.tableView.reloadData() })
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "New", primaryAction: UIAction { _ in })
+        definesPresentationContext = true
+        search.searchResultsUpdater = self
+        search.searchBar.delegate = self
+        search.searchBar.placeholder = "Search documents"
+        search.showsSearchResultsController = true
+        search.obscuresBackgroundDuringPresentation = false
+        navigationItem.searchController = search
+        results.selected = { [weak self] title in
+            self?.status = "Opened \(title)"
+            self?.tableView.reloadData()
+            self?.search.isActive = false
+        }
+    }
+    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+        submissions += 1
+        results.submission = "Submission \(submissions): \(searchBar.text ?? "")"
+        results.tableView.reloadData()
+    }
+    func updateSearchResults(for searchController: UISearchController) {
+        results.query = searchController.searchBar.text ?? ""
+        results.tableView.reloadData()
+    }
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { documents.count + 1 }
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
+        if indexPath.row == 0 { cell.textLabel?.text = status }
+        else { let document = documents[indexPath.row - 1]; cell.textLabel?.text = document.0; cell.detailTextLabel?.text = document.1 }
+        return cell
+    }
+}
+
+final class ResultsController: UITableViewController {
+    var query = ""
+    var submission = "Submission 0: "
+    var selected: ((String) -> Void)?
+    var filtered: [(String, String)] { documents.filter { query.isEmpty || $0.0.localizedCaseInsensitiveContains(query) } }
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        tableView.keyboardDismissMode = .onDrag
+        view.backgroundColor = .systemBackground
+    }
+    override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        let label = UILabel()
+        label.text = submission
+        label.numberOfLines = 0
+        return label
+    }
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        tableView.backgroundView = filtered.isEmpty ? { let label = UILabel(); label.text = "No documents found"; return label }() : nil
+        return filtered.count
+    }
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let document = filtered[indexPath.row]
+        let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
+        cell.textLabel?.text = document.0
+        cell.detailTextLabel?.text = document.1
+        cell.accessibilityLabel = document.0
+        cell.accessibilityTraits = .button
+        return cell
+    }
+    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) { selected?(filtered[indexPath.row].0) }
+}

@@ -31,12 +31,12 @@ void main() {
     ],
   );
 
-  test('PUBLISH matches the literal Android ABI-v6 fixture', () {
+  test('PUBLISH matches the literal Android ABI-v8 fixture', () {
     final fixture =
-        File('test/fixtures/publication_publish_v6.hex').existsSync()
-        ? File('test/fixtures/publication_publish_v6.hex')
+        File('test/fixtures/publication_publish_v8.hex').existsSync()
+        ? File('test/fixtures/publication_publish_v8.hex')
         : File(
-            'packages/natively_ffi/test/fixtures/publication_publish_v6.hex',
+            'packages/natively_ffi/test/fixtures/publication_publish_v8.hex',
           );
     final literal = fixture
         .readAsStringSync()
@@ -84,13 +84,13 @@ void main() {
       expect(
         () => const BinaryMutationBatchEncoder().encode(
           MutationBatch([
-            const PublicationPublishMutation(
+            PublicationPublishMutation(
               identity: identity,
               stageRevision: 1,
               mutations: [
                 PublicationOpenMutation(
                   identity: identity,
-                  oldRootId: NativeNodeId(5),
+                  oldRootId: const NativeNodeId(5),
                   scopeKind: 0,
                 ),
               ],

@@ -1,0 +1,50 @@
+import 'package:natively/natively.dart';
+
+// Disposable matched-origin geometry fixture; the owner's example is untouched.
+class SearchGeometryPage extends StatefulWidget {
+  const SearchGeometryPage({super.key});
+
+  @override
+  State<SearchGeometryPage> createState() => _SearchGeometryPageState();
+}
+
+class _SearchGeometryPageState extends State<SearchGeometryPage> {
+  final _search = AppBarSearchController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('Documents'),
+      subtitle: const Text('Personal workspace'),
+      titleSize: AppBarTitleSize.large,
+      leading: IconButton(
+        tooltip: 'Open search',
+        onPressed: _search.open,
+        icon: const Icon.adaptive(sfSymbol: SFSymbols.house, material: Icons.home),
+      ),
+      actions: [TextButton(onPressed: () {}, child: const Text('New'))],
+      search: AppBarSearch(
+        controller: _search,
+        hintText: 'Search documents',
+        results: ListView(
+          children: [
+            for (var i = 0; i < 10; i++)
+              Padding(padding: const EdgeInsets.all(16), child: Text('Result $i')),
+          ],
+        ),
+      ),
+    ),
+    body: ListView(
+      children: [
+        for (var i = 0; i < 100; i++)
+          SizedBox(height: 72, child: Text('Document $i')),
+      ],
+    ),
+  );
+}

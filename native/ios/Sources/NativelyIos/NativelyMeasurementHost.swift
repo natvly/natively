@@ -1830,3 +1830,20 @@ public func natively_ios_app_bar_button_abi_version() -> UInt32 {
 // Protocol compatibility is available even where the OS subtitle is a no-op.
 @_cdecl("natively_ios_app_bar_content_abi_version")
 public func natively_ios_app_bar_content_abi_version() -> UInt32 { 1 }
+
+@_cdecl("natively_ios_app_bar_search_entry_version")
+public func natively_ios_app_bar_search_entry_version() -> UInt32 { 1 }
+
+@_cdecl("natively_ios_app_bar_search_placement_version")
+public func natively_ios_app_bar_search_placement_version() -> UInt32 { 1 }
+@_cdecl("natively_ios_app_bar_search_abi_version")
+public func natively_ios_app_bar_search_abi_version() -> UInt32 { 1 }
+@_cdecl("natively_ios_app_bar_search_results_lifecycle_version")
+public func natively_ios_app_bar_search_results_lifecycle_version() -> UInt32 { 1 }
+
+@_cdecl("natively_search_results_release_publication_capability")
+public func nativelySearchResultsReleasePublicationCapability() -> UInt32 { 1 }
+
+// Independent property capability; measurement envelope versions are unchanged.
+@_cdecl("natively_ios_scroll_keyboard_dismissal_version")
+public func natively_ios_scroll_keyboard_dismissal_version() -> UInt32 { 1 }

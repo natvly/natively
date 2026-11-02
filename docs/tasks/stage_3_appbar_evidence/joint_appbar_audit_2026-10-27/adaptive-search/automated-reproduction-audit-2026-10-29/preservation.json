@@ -1,0 +1,14 @@
+{
+  "examples/counter/lib/icon_button.dart": {
+    "before": "d21d537912f85dbe355df0ad976a927759108ef9330164a96f015b8b99c12dc7",
+    "after": "d21d537912f85dbe355df0ad976a927759108ef9330164a96f015b8b99c12dc7"
+  },
+  "examples/counter/ios/Runner.xcodeproj/project.pbxproj": {
+    "before": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7",
+    "after": "cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7"
+  },
+  "packages/natively_widgets/lib/src/native_control.dart": {
+    "before": "c2c43deff3db01ee0b3274114b27f2ce972b817326cee14f124c8d049cab92d4",
+    "after": "c2c43deff3db01ee0b3274114b27f2ce972b817326cee14f124c8d049cab92d4"
+  }
+}

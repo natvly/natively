@@ -1169,3 +1169,50 @@ accessibility/large-text acceptance remain open, as do the broader six-area task
 and Phase 15. Adaptive search remains separately Proposed. See the
 [bounded native reproduction and transition evidence](../tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/subtitle-navigation-remedy-followup.md)
 and [scoped commit review](../tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/subtitle-alignment-commit-review.md).
+
+## Accepted amendment — bar direction and title text direction (owner decision, 2026-11-01)
+
+**Decision:** an explicit `Text.textDirection` on `AppBar.title` (or subtitle)
+applies to that text only. Leading, title and actions always lay out in the
+ambient direction, with or without a title, matching Flutter's AppBar and this
+ADR's rule that bar direction follows the route direction.
+
+**Projection:** the AppBar publishes `appBarDirection` (0 RTL, 1 LTR) from the
+ambient `Directionality` on every configuration. `appBarTitle.textDirection`,
+like `appBarSubtitle.textDirection`, is published only when the Text sets it.
+Static measurement uses `appBarDirection`. Removing a title or clearing its
+direction leaves no title direction key behind.
+
+**Hosts:** Android sets `Toolbar.layoutDirection` from `appBarDirection` and
+wraps an explicitly directed title with `BidiFormatter`, as the subtitle path
+already did. iOS derives the route's semantic attribute and large-title trait
+override from `appBarDirection`, and wraps an explicitly directed title in a
+Unicode directional isolate (LRI/RLI … PDI), which applies on every supported
+iOS version and to compact and large titles. Both hosts validate
+`appBarDirection` as 0 or 1.
+
+**Replaces:** the previous implementation, in which both hosts read bar
+direction from `appBarTitle.textDirection`, so an explicit title direction
+flipped the whole Android bar while iOS kept ambient layout.
+
+**Evidence:** Dart, Android host and iOS host regressions plus emulator and
+simulator checks recorded in
+`docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-followup-2026-11-01/README.md`.
+The separate iOS standard-route boundary question (inline search field under
+Dart-only RTL) was resolved separately by retiring that mapping (ADR-0044
+amendment, 2026-11-01).
+
+**Measurement (closed 2026-11-01):** the Android intrinsic record carries no
+title direction, so static measurement lays out the plain title while the
+mounted bar holds the BidiFormatter-wrapped one. No field is added. Through the
+production `measureBatch` path, the plain title fits to the same height as
+independent MDC bars holding the wrapped title (64 cases:
+`StaticAppBarMeasurementTest.explicitTitleDirectionNeedsNoMeasurementField`, all
+four sizes, both bar and title directions, font scale 1 and 2, mixed-script text,
+explicit typography, subtitle and hosted controls). A wider 108-case independent
+MDC comparison (`AppBarTitleDirectionMeasurementTest`) agrees. Directional
+isolates change only bidi ordering, never which glyphs appear, and titles are
+single-line, so line breaking cannot differ. This proof is bounded to single-line
+titles: admitting multi-line titles would need the title direction in the record
+(an ABI change requiring approval). iOS chrome is UIKit-measured and has no Dart
+title measurement. The subtitle record already carries `subtitleDirection`.

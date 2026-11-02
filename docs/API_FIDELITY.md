@@ -620,9 +620,12 @@ Intentional deviations:
   indicator rather than Flutter's `RawScrollbar` painting stack.
 - Flutter permits a nullable `keyboardDismissBehavior` so a `ScrollBehavior`
   can supply the default. Natively has no admitted ambient `ScrollBehavior`;
-  null therefore resolves to `manual`. `onDrag` uses UIKit's interactive mode
+  null therefore resolves to `manual`. `onDrag` uses UIKit's native on-drag mode
   and Android's native IME hide request after touch slop, rather than emulating
-  Flutter's gesture arena.
+  Flutter's gesture arena. The experimental `interactive` enum value is a
+  Natively extension absent from pinned Flutter 3.47.2: UIKit owns reversible
+  dismissal; Android uses the documented immediate-on-drag fallback. Independent
+  host capability 1 is required; omitted/null remains manual.
 
 Conformance coverage:
 

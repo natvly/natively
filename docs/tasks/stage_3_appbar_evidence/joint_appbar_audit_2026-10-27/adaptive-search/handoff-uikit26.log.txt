@@ -1,0 +1,24 @@
+2026-10-28 16:18:20.217 Df Control[10789:1cf0dd0] (Foundation) SEARCH_HANDOFF request mode=direct-completion active=true presented=true coordinator=true
+2026-10-28 16:18:20.217 Df Control[10789:1cf0dd0] (Foundation) SEARCH_HANDOFF explicit-dismiss mode=direct-completion active=true presented=true coordinator=true
+2026-10-28 16:18:20.586 Df Control[10789:1cf0dd0] (Foundation) SEARCH_HANDOFF didPresent mode=direct-completion active=true presented=true coordinator=true
+2026-10-28 16:18:21.006 Df Control[10789:1cf0dd0] (Foundation) SEARCH_HANDOFF dismiss-completion mode=direct-completion active=false presented=false coordinator=false
+2026-10-28 16:18:21.007 Df Control[10789:1cf0dd0] (Foundation) SEARCH_HANDOFF pop mode=direct-completion active=false presented=false coordinator=false
+2026-10-28 16:18:27.542 Df Control[10813:1cf0f27] (Foundation) SEARCH_HANDOFF request mode=completion active=true presented=true coordinator=true
+2026-10-28 16:18:27.543 Df Control[10813:1cf0f27] (Foundation) SEARCH_HANDOFF completion-registered=true
+2026-10-28 16:18:27.902 Df Control[10813:1cf0f27] (Foundation) SEARCH_HANDOFF didPresent mode=completion active=true presented=true coordinator=true
+2026-10-28 16:18:27.906 Df Control[10813:1cf0f27] (Foundation) SEARCH_HANDOFF transition-completed mode=completion active=true presented=true coordinator=false
+2026-10-28 16:18:27.906 Df Control[10813:1cf0f27] (Foundation) SEARCH_HANDOFF explicit-dismiss mode=completion active=true presented=true coordinator=false
+2026-10-28 16:18:28.344 Df Control[10813:1cf0f27] (Foundation) SEARCH_HANDOFF dismiss-completion mode=completion active=false presented=false coordinator=false
+2026-10-28 16:18:28.344 Df Control[10813:1cf0f27] (Foundation) SEARCH_HANDOFF pop mode=completion active=false presented=false coordinator=false
+2026-10-28 16:18:34.824 Df Control[10835:1cf0fff] (Foundation) SEARCH_HANDOFF request mode=deactivate-delegate active=true presented=true coordinator=true
+2026-10-28 16:18:35.185 Df Control[10835:1cf0fff] (Foundation) SEARCH_HANDOFF didPresent mode=deactivate-delegate active=false presented=true coordinator=true
+2026-10-28 16:18:35.626 Df Control[10835:1cf0fff] (Foundation) SEARCH_HANDOFF didDismiss mode=deactivate-delegate active=false presented=false coordinator=false
+2026-10-28 16:18:35.626 Df Control[10835:1cf0fff] (Foundation) SEARCH_HANDOFF pop mode=deactivate-delegate active=false presented=false coordinator=false
+2026-10-28 16:18:42.403 Df Control[10858:1cf1108] (Foundation) SEARCH_HANDOFF didPresent mode=closing active=true presented=true coordinator=true
+2026-10-28 16:18:42.404 Df Control[10858:1cf1108] (Foundation) SEARCH_HANDOFF request mode=closing active=false presented=true coordinator=true
+2026-10-28 16:18:42.404 Df Control[10858:1cf1108] (Foundation) SEARCH_HANDOFF completion-registered=true
+2026-10-28 16:18:42.408 Df Control[10858:1cf1108] (Foundation) SEARCH_HANDOFF transition-completed mode=closing active=false presented=true coordinator=true
+2026-10-28 16:18:42.409 Df Control[10858:1cf1108] (Foundation) SEARCH_HANDOFF explicit-dismiss mode=closing active=false presented=true coordinator=true
+2026-10-28 16:18:42.843 Df Control[10858:1cf1108] (Foundation) SEARCH_HANDOFF didDismiss mode=closing active=false presented=false coordinator=false
+2026-10-28 16:18:42.843 Df Control[10858:1cf1108] (Foundation) SEARCH_HANDOFF dismiss-completion mode=closing active=false presented=false coordinator=false
+2026-10-28 16:18:42.843 Df Control[10858:1cf1108] (Foundation) SEARCH_HANDOFF pop mode=closing active=false presented=false coordinator=false

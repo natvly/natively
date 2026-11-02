@@ -66,7 +66,7 @@ The host interaction requires explicit version negotiation:
 uint32_t natively_ios_abi_version(void);
 ```
 
-The current mutation protocol is ABI `6` in Dart, Android, and iOS. ABI `6`
+The current mutation protocol is ABI `8` in Dart, Android, and iOS. ABI `7` added the independently gated search activation record; ABI `8` adds the owner-approved publication exit-root manifest described below. ABI `6`
 adds `CORRECT_SCROLL_OFFSET` (`0x0E`, ADR-0018) to ABI `5`; nothing else
 changed, and shared publication fixtures differ only in the header version. Phase 14B
 ADR-0027 publication uses ABI `5`. It
@@ -88,7 +88,7 @@ its boundary into the one canonical published snapshot. A request with
 `oldRootId=0` inserts a candidate without a fake old view. Both native hosts
 accept these zero-root paths. A no-slot PUBLISH on a scroll boundary may also carry
 unstaged ordinary records for trailing lazy entry roots (accepted ADR-0026
-amendment, 2026-10-18); this changes no opcode, field or binary layout. The iOS external decoder accepts the five
+amendment, 2026-10-18); this changes no opcode, field or binary layout. The accepted 2026-10-28 ADR-0026 amendment additionally admits fresh ordinary entry subtrees under retained scroll descendants of an existing no-slot-removal boundary, subject to its unchanged retained-order/parent and complete pre-effect validation rules. That fresh-entry amendment did not admit retained exits or overlapping publications. Its ABI 7 framing was unchanged: the incompatible pre-extension Android/iOS validators were verified to reject the newly admitted batch before effects. See [the bounded proof and compatibility limits](tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/nested-publication-followup.md). The iOS external decoder accepts the five
 PUBLICATION actions and routes them to the production host. Matched
 Dart-v5/iOS-v5 Gate E acceptance passed on the exercised iOS 26.0 Simulator,
 including lost-PUBLISHED QUERY_STATUS recovery and duplicate-terminal control.
@@ -533,6 +533,8 @@ Any off-thread mutation attempt immediately returns `NATIVELY_ERROR_THREAD_VIOLA
 6. After `apply_mutations` returns successfully, the committed snapshot advances and pending mutation callbacks are acknowledged. The engine then returns to `IDLE` and drains the queued commit-generated events in order. If the native commit fails, commit-generated queued events are discarded with that failed transaction.
 7. Any resulting application state changes schedule later framework work; the native event/commit stack is never recursively used for another framework commit.
 8. A subsequent framework flush generates and applies the next incremental `MutationBatch` when required.
+9. `NativeCallable.isolateLocal` discards an exception that escapes the Dart callback. `FfiEventBridge` therefore forwards any exception raised while dispatching an event (for example a rejected build during a navigation readiness callback) to `Zone.current.handleUncaughtError`, so the first cause is reported before any later navigation failure.
+10. `__natively_diagnostic__` carries a UTF-8 developer message without application text. Both hosts emit it for navigation preparation and reconciliation faults, naming the navigator, transaction, revision, stage and readiness generations; Dart prints it. Dart's `NavigationFailure` then states whether the operation was cancelled by the platform or rolled back, with the native error code and the restored revision.
 
 ## Packing and fixed-width C parameters
 
@@ -1198,3 +1200,178 @@ may reject nonfinite numbers first. Both transports carry identical names, tags,
 null-removal semantics and validation. Alignment properties are emitted only for
 Android. iOS accepts protocol-valid subtitle intent below 26 but invokes no
 unavailable API and displays no subtitle; no content fallback is installed.
+
+## ADR-0026 retained-exit OPEN manifest (mutation ABI 8)
+
+Owner-approved 2026-10-28. Existing PUBLICATION opcode/action framing remains
+`0x0D:u8, action:u8, bodyLength:u32, body`. ABI 8 OPEN action 1 has exactly:
+
+| Order | Field | Bytes / bounds |
+| --- | --- | --- |
+| 1–5 | sessionEpoch, boundaryNodeId, publicationId, expectedPublishedGeneration, candidateRootId | five little-endian u64; existing signed-63-bit identity bounds |
+| 6 | oldRootId | u64; existing zero-root rules |
+| 7 | scopeKind | u8: 0 native ancestor, 1 external root |
+| 8 | additionalExitRootCount | u16, 0..65535 |
+| 9 | additionalExitRootIds | count u64 IDs, positive signed-63-bit, strictly ascending and unique |
+
+Body length is exactly `51 + 8 * count`, without padding or a nested header.
+Count zero is mandatory outside native-ancestor no-candidate removal
+(`scopeKind=0, candidateRootId=0`). Root IDs must be disjoint ordinary published
+subtrees rooted directly under retained nested scroll owners inside the existing
+boundary, and must not overlap oldRootId, surviving content or another
+publication/presentation/interaction owner. Both hosts validate the complete
+manifest before installing any hold; stale/foreign/reparented/reordered structure
+remains rejected. The existing hold makes exactly the removed roots native-inert
+while preserving surviving siblings' interaction and the published geometry.
+
+The manifest is immutable and part of OPEN idempotence. STAGE cannot change it.
+PUBLISH removes exactly the declared exits with the original removal, eligible
+entries and coupled geometry through the existing full pre-effect validator.
+Failure/abort retains the old projection and inertness; a successor must cover
+previously retired roots. Only exact PUBLISHED promotes the Dart baseline.
+[ADR-0026](adr/0026-coherent-native-replacement-publication.md) defines the
+remaining admission/release restrictions; this is not a general subtree edit API.
+
+Mutation negotiation requires the **exact matching ABI 8**, independently of
+search or measurement capabilities. ABI 7 OPEN has exactly 49 body bytes; hosts
+must not guess version from length. Immediately preceding Android/iOS ABI 7
+decoders reject the ABI 8 header before decoding or applying any commands. No
+older host receives an ABI 8 extension under an unchanged-version assumption.
+Dev and FFI share the same model, framing, bounds and validation. Other
+PUBLICATION action/event layouts are unchanged; measurement versions do not
+change.
+
+## ADR-0044 adaptive AppBar search (approved 2026-10-27; experimental implementation, acceptance open)
+
+Mutation ABI 7 adds SEARCH_ACTIVE (0x0F): node ID u64 then active u8 (0 or 1),
+little-endian, exactly nine body bytes. Existing records retain their framing.
+Independent search capability 1 is advertised as
+`natively_<platform>_app_bar_search_abi_version`; absence means unsupported host
+protocol, independently of OS availability and other measurement capabilities.
+Native view type `AppBarSearch` uses AppBar `searchNode` and required `resultsRoot`
+associations. Search editor properties/events reuse the existing editor contract.
+`searchActivity` is exactly one bool byte. `searchEnvironment` is exactly the
+192-byte NATE v3 packet, with real container-local geometry and once-only insets.
+Both transports normalize that packet to NativeEnvironmentSnapshot before delivery.
+These notifications are not navigation or publication acknowledgements; results
+cleanup settles through the existing publication acknowledgement contract.
+
+NATM/NATR v16 kind 3 retains the complete v15 AppBar prefix/tail, followed by
+searchRecordLength:u32. Zero is absent. A present record is exactly:
+format:u16=1, hintByteLength:u32, hint UTF-8, queryStyleMask:u8 (bits 0..4), then
+present fields in order: color:u32 ARGB; familyByteLength:u32 and UTF-8; size:f64;
+weight:u16; style:u8. Size is finite positive, weight uses the editor-supported
+range, style is 0 or 1; unknown bits/formats, malformed UTF-8, length overrun,
+trailing bytes and invalid values reject the request. Existing 1 MiB record and
+16 MiB batch bounds apply with checked arithmetic. Empty hint canonicalizes to
+absent for metrics. Optional-field presence remains in cache identity.
+Nested button records remain the exact v14 format (no individual version header),
+requiring the existing independent typography/icon capabilities only when present.
+The existing kind-3 response is unchanged except for echoed outer version 16.
+Search capability never upgrades button mapping or enables v16 on other kinds.
+
+
+### Search results lifetime and hidden release capabilities (approved 2026-10-29)
+
+The independent results-lifecycle capability is exactly 1, advertised by
+`natively_<platform>_app_bar_search_results_lifecycle_version` and Dev metadata
+`appBarSearchResultsLifecycleVersion`. Missing is 0. The internal registered event
+`searchResultsRequired` contains exactly one byte, 00 or 01. Reject other lengths,
+values and registration on a non-AppBarSearch node. Existing copied, ordered
+registered-event ingress and failed-commit event rollback apply on both transports.
+01 follows actual native presentation; 00 requires completed native dismissal,
+including interrupted opening that actually finishes hidden. This event is
+independent of deduplicated public searchActivity. Geometry, keyboard visibility
+and close requests are not release authority.
+
+Hidden release publication has its own capability, exactly 1, exported by
+`natively_search_results_release_publication_capability` and Dev metadata
+`searchResultsReleasePublication`. Missing is 0. New search admission requires
+search 1, lifecycle 1 and release-publication 1 before projecting any search
+subtree. Unknown versions fail admission; neither OS availability nor a measurement
+version implies any of these capabilities. Non-search clients remain unaffected.
+Dev implementations must advertise the same metadata and implement the same
+semantics; shared model/byte tests do not establish live Dev integration acceptance.
+
+Mutation/publication ABI 8 bytes, measurement v16 and existing event envelopes
+remain unchanged. The release capability admits only the exact completed results
+lifetime under the currently associated retained measured search root: candidate
+zero, scope zero, no additional exits, empty STAGE mutations/requirements and exact
+retired-subtree unregister/remove/delete effects at PUBLISH. Existing baseline,
+phase, association, identity, overlap and active-interaction checks are revalidated
+before effects. Release authority never establishes drawability for a candidate.
+Detached ordinary roots gain no permission. Abort/failure cannot consume authority
+or promote the baseline; only exact matching PUBLISHED promotes it. Reopening does
+not turn cleanup into replacement: fresh native projection remains outside the
+opened release until its exact settlement, then uses ordinary reconciliation.
+See ADR-0026 for the complete bounded proofs.
+
+
+### AppBar search placement — NATM/NATR v17 (ADR-0044, approved 2026-10-30)
+
+Independent optional export `<platform>_app_bar_search_placement_version()` returns
+1. Absent/other versions do not admit nondefault placement. It does not upgrade
+search, button mapping, typography, icon metrics or OS availability capabilities.
+Mounted AppBarSearch property `searchPlacement` accepts only string `appBar`;
+omission/null clears to automatic. Both transports use existing NativeValue framing.
+
+NATM v17 admits kind 3 only. Each length-prefixed record contains the complete
+v16 AppBar record followed by exactly one u8: 0 automatic, 1 appBar. This byte is
+outside the nested search record but inside the outer record length. Absent search
+requires 0. Nested buttons remain v14 without individual version headers, with the
+existing independently negotiated prerequisites; zero nested buttons requires no
+button capability upgrade. Existing count (4096), UTF-8 (65535 bytes), record
+(1 MiB) and batch (16 MiB) bounds apply. Unknown placement, short/trailing data,
+absent-search/nonzero placement, malformed nested records and incompatible context
+reject before effects. Nondefault intent requires placement 1, search 1 and static
+AppBar fitting 3; nested buttons additionally require typography/icon metrics 1.
+Default-only batches keep their prior selected version. A mixed v17 batch encodes
+automatic records with byte 0. NATR echoes 17 and retains the existing 52-byte
+metric record and complete serial/status/finite-result validation. Version mismatch
+rejects the complete response. Placement and capability join existing cache/context
+identity. No mutation ABI 8, publication, event or lifecycle framing changes.
+
+
+### AppBar search entry — NATM/NATR v18 (ADR-0044, approved 2026-10-31)
+
+Independent optional export `<platform>_app_bar_search_entry_version()` returns 1.
+Missing/other versions reject nondefault entry before effects. This capability does
+not imply placement, button mapping, typography, icon metrics or OS availability.
+Mounted `searchEntry` is absent/null for adaptive, or string `icon`, `field`, `none`.
+Unknown/type-invalid values reject. A retained owner cannot change its effective
+entry, including clearing to adaptive; both hosts prevalidate the whole batch.
+The Dart projection validates before widget/callback/results changes.
+
+NATM v18 admits kind 3 only. The existing u32 length-prefixed AppBar record is the
+complete v17 record, followed by exactly one u8 **inside that record length**:
+0 adaptive, 1 icon, 2 field, 3 none. This follows the v17 placement byte, outside
+its nested search record. No search requires both placement and entry bytes zero.
+Nested buttons retain the established v14 framing without individual headers;
+their independent capability prerequisites are unchanged. No hosted buttons implies
+no button-capability upgrade. Existing count 4096, UTF-8 65535-byte, 1 MiB record
+and 16 MiB batch bounds remain. Unknown entry, missing/trailing bytes, nonzero entry
+without search, malformed nested records, incompatible capabilities and stale
+context reject the complete exchange. Nondefault entry requires entry 1, search 1
+and static fitting 3; nondefault placement additionally requires placement 1.
+
+Default-only batches keep prior version selection. A mixed v18 batch writes entry
+0 for adaptive records. NATR echoes 18 with the unchanged 52-byte complete metric
+record and serial/status/finite-result validation. Wrong version/context or failed
+batch cannot populate the cache. Entry and independent capabilities participate in
+request/context equality, cache identity and batch deduplication. Dev and FFI carry
+the same mounted NativeValue and intrinsic intent. No activity/results event,
+publication ABI 8 byte, navigation or scheduling contract changes.
+
+### Scroll keyboard dismissal capability (ADR-0017, 31 October 2026)
+
+Optional native exports `natively_ios_scroll_keyboard_dismissal_version` and
+`natively_android_scroll_keyboard_dismissal_version` return capability 1.
+The platform-neutral capability/context field is `scrollKeyboardDismissal`.
+Missing export means zero; an unknown version does not authorize new semantics.
+This capability does not select a NATM/NATR version or upgrade button/search
+mapping. Generic integer property `keyboardDismissBehavior` retains 0=manual,
+1=onDrag and admits 2=interactive only with capability 1. Both transports use the
+same mutation and whole-batch validation. Native hosts reject invalid values
+before effects; clearing restores manual. ABI 8 framing and measurement records
+are unchanged. UIKit owns interactive progress/cancellation; Android's value 2
+uses the documented immediate-on-drag fallback.

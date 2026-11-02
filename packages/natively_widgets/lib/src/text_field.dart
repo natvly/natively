@@ -1,9 +1,9 @@
+import 'dart:convert';
 // Native editable text field widget for Natively.
 //
 // Conforms to docs/API_FIDELITY.md, docs/TEXT_INPUT.md, and the Flutter 3.47.2 baseline.
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:natively_foundation/natively_foundation.dart';
@@ -15,6 +15,7 @@ import 'autofill.dart';
 import 'borders.dart';
 import 'directionality.dart';
 import 'focus_node.dart';
+import 'editor_payload.dart';
 import 'input_decoration.dart';
 import 'layout_element.dart';
 import 'media_query.dart';
@@ -25,133 +26,6 @@ import 'text_editing_controller.dart';
 import 'text_input_configuration.dart';
 import 'text_input_formatter.dart';
 import 'text_style.dart';
-
-/// Decoded payload for the 'edit' event emitted by the native text input control.
-class _TextEditingPayload {
-  const _TextEditingPayload({
-    required this.text,
-    required this.selectionBase,
-    required this.selectionExtent,
-    required this.composingStart,
-    required this.composingEnd,
-  });
-
-  final String text;
-  final int selectionBase;
-  final int selectionExtent;
-  final int composingStart;
-  final int composingEnd;
-
-  /// Decodes a binary wire buffer into a [TextEditingPayload].
-  ///
-  /// Wire layout:
-  /// - `textLength`: uint32 (Little-Endian)
-  /// - `textUtf8`: bytes
-  /// - `selectionBase`: int32 (Little-Endian)
-  /// - `selectionExtent`: int32 (Little-Endian)
-  /// - `composingStart`: int32 (Little-Endian)
-  /// - `composingEnd`: int32 (Little-Endian)
-  static _TextEditingPayload decode(Uint8List bytes) {
-    if (bytes.length < 20) {
-      throw FormatException(
-        'TextEditingPayload buffer truncated: length ${bytes.length}',
-      );
-    }
-    final data = ByteData.sublistView(bytes);
-    final textLen = data.getUint32(0, Endian.little);
-    if (bytes.length != 20 + textLen) {
-      throw const FormatException('TextEditingPayload text truncated');
-    }
-    final text = utf8.decode(
-      bytes.sublist(4, 4 + textLen),
-      allowMalformed: false,
-    );
-    final offset = 4 + textLen;
-    final selectionBase = data.getInt32(offset, Endian.little);
-    final selectionExtent = data.getInt32(offset + 4, Endian.little);
-    final composingStart = data.getInt32(offset + 8, Endian.little);
-    final composingEnd = data.getInt32(offset + 12, Endian.little);
-
-    final payload = _TextEditingPayload(
-      text: text,
-      selectionBase: selectionBase,
-      selectionExtent: selectionExtent,
-      composingStart: composingStart,
-      composingEnd: composingEnd,
-    );
-    payload._validate();
-    return payload;
-  }
-
-  void _validate() {
-    final textLength = text.length;
-    final selectionUnset = selectionBase == -1 && selectionExtent == -1;
-    final selectionValid =
-        selectionBase >= 0 &&
-        selectionExtent >= 0 &&
-        selectionBase <= textLength &&
-        selectionExtent <= textLength;
-    if (!selectionUnset && !selectionValid) {
-      throw const FormatException('Invalid text selection range');
-    }
-    final composingUnset = composingStart == -1 && composingEnd == -1;
-    final composingValid =
-        composingStart >= 0 &&
-        composingEnd >= composingStart &&
-        composingEnd <= textLength;
-    if (!composingUnset && !composingValid) {
-      throw const FormatException('Invalid composing range');
-    }
-  }
-
-  /// Encodes this payload into binary bytes.
-  Uint8List encode() {
-    _validate();
-    final textBytes = utf8.encode(text);
-    final totalLen = 4 + textBytes.length + 16;
-    final bytes = Uint8List(totalLen);
-    final data = ByteData.sublistView(bytes);
-
-    data.setUint32(0, textBytes.length, Endian.little);
-    bytes.setRange(4, 4 + textBytes.length, textBytes);
-    final offset = 4 + textBytes.length;
-    data.setInt32(offset, selectionBase, Endian.little);
-    data.setInt32(offset + 4, selectionExtent, Endian.little);
-    data.setInt32(offset + 8, composingStart, Endian.little);
-    data.setInt32(offset + 12, composingEnd, Endian.little);
-
-    return bytes;
-  }
-}
-
-/// Binary payload for the native `submit` event.
-class _TextSubmitPayload {
-  const _TextSubmitPayload(this.text);
-
-  final String text;
-
-  Uint8List encode() {
-    final textBytes = utf8.encode(text);
-    final bytes = Uint8List(4 + textBytes.length);
-    final data = ByteData.sublistView(bytes);
-    data.setUint32(0, textBytes.length, Endian.little);
-    bytes.setRange(4, bytes.length, textBytes);
-    return bytes;
-  }
-
-  static _TextSubmitPayload decode(Uint8List bytes) {
-    if (bytes.length < 4) {
-      throw const FormatException('TextSubmitPayload buffer truncated');
-    }
-    final length = ByteData.sublistView(bytes).getUint32(0, Endian.little);
-    if (bytes.length != 4 + length) {
-      throw const FormatException('TextSubmitPayload length mismatch');
-    }
-    return _TextSubmitPayload(
-      utf8.decode(bytes.sublist(4), allowMalformed: false),
-    );
-  }
-}
 
 /// A Material Design text field backed by genuine platform native controls:
 /// - iOS: [UITextField] (or [UITextView] when multiline).
@@ -1276,7 +1150,7 @@ class _TextFieldElement extends NativeControlElement
     if (payload is! Uint8List) {
       throw const FormatException('edit payload must be binary bytes');
     }
-    final editPayload = _TextEditingPayload.decode(payload);
+    final editPayload = NativeTextEditingPayload.decode(payload);
 
     _isHandlingHostEdit = true;
     try {
@@ -1341,7 +1215,7 @@ class _TextFieldElement extends NativeControlElement
     if (payload is! Uint8List) {
       throw const FormatException('submit payload must be binary bytes');
     }
-    final text = _TextSubmitPayload.decode(payload).text;
+    final text = NativeTextSubmitPayload.decode(payload).text;
 
     final action =
         textField.textInputAction ??

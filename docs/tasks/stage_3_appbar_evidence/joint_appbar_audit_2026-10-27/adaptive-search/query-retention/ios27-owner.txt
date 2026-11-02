@@ -1,0 +1,12 @@
+Test Suite 'Selected tests' started at 2026-10-29 15:52:44.329.
+Test Suite 'ControlTests.xctest' started at 2026-10-29 15:52:44.332.
+Test Suite 'ControlTests' started at 2026-10-29 15:52:44.332.
+Test Case '-[ControlTests.ControlTests testSearchQueryRetainedOwnerRemoval]' started.
+Test Case '-[ControlTests.ControlTests testSearchQueryRetainedOwnerRemoval]' passed (21.916 seconds).
+Test Suite 'ControlTests' passed at 2026-10-29 15:53:06.263.
+	 Executed 1 test, with 0 failures (0 unexpected) in 21.916 (21.931) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-10-29 15:53:06.267.
+	 Executed 1 test, with 0 failures (0 unexpected) in 21.916 (21.935) seconds
+Test Suite 'Selected tests' passed at 2026-10-29 15:53:06.267.
+	 Executed 1 test, with 0 failures (0 unexpected) in 21.916 (21.938) seconds
+** TEST SUCCEEDED **

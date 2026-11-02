@@ -1,0 +1,13 @@
+import Foundation
+var payload = Data([1])
+func u64(_ value: UInt64) -> Data { var v = value.littleEndian; return withUnsafeBytes(of: &v) { Data($0) } }
+func u32(_ value: UInt32) -> Data { var v = value.littleEndian; return withUnsafeBytes(of: &v) { Data($0) } }
+payload.append(u64(91)); payload.append(contentsOf: [6,0]); payload.append(Data("UIView".utf8))
+var open = Data([13,1]); open.append(u32(59)); for v: UInt64 in [1,2,1,0,0,3] { open.append(u64(v)) }; open.append(contentsOf: [0,1,0]); open.append(u64(7)); payload.append(open)
+var packet = u32(0x5654414e); packet.append(u32(8)); packet.append(u32(2)); packet.append(u32(UInt32(payload.count))); packet.append(payload)
+var applied: [NativelyCommand] = []
+do { applied = try packet.withUnsafeBytes { try NativelyWireDecoder().decode(buffer: $0) }; fatalError("accepted ABI8") }
+catch let error as NativelyWireError { precondition(error == .unsupportedVersion) }
+catch { fatalError("wrong error \(error)") }
+precondition(applied.isEmpty)
+print("PRIOR_IOS_ABI7 rejects ABI8 CREATE+OPEN before command application; effects=0")

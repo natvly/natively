@@ -20,7 +20,7 @@ native-owned (250 ms, ease-out), is suppressed during drag/deceleration, and
 stale reveal intent is not replayed after a user-owned scroll. It does not
 enable the ordinary scroll event stream. Phase 13 also admits
 `ScrollViewKeyboardDismissBehavior.manual/onDrag`: iOS maps `onDrag` to
-interactive UIKit dismissal; Android requests IME hide only after native touch
+native immediate drag dismissal (`.onDrag`); Android requests IME hide only after native touch
 slop establishes a drag.
 
 ## Context
@@ -182,3 +182,60 @@ This primitive establishes the single-child native scrolling contract. Phase 11B
 - Offscreen children in `SingleChildScrollView` are laid out and instantiated up front; lazy virtualisation is not provided by this primitive.
 - Android platform `EdgeEffect` / stretch bounce is deferred to avoid synthetic physics; pure clamped scrolling with `OverScroller` fling momentum is provided.
 - `keepScrollOffset` is deferred to future phases.
+
+
+## Accepted amendment — explicit interactive keyboard dismissal (31 October 2026)
+
+**Owner approved, 31 October 2026:** the explicit interactive option, Android
+immediate-on-drag fallback and independent property capability. Implement through
+the existing scroll, capability and transport owners; no new gesture owner.
+
+Extend `ScrollViewKeyboardDismissBehavior` with `interactive`. Flutter 3.47.2
+contains only `manual` and `onDrag`; this third value is a Natively extension,
+not a Flutter compatibility claim. Apply the same choice to ListView, GridView,
+ScrollView and SingleChildScrollView through their existing native scroll owner.
+Omission/null remains manual. Existing onDrag remains immediate native dismissal
+once dragging starts; changing it back to interactive would remove that choice.
+
+Mappings:
+
+- iOS: manual → UIScrollView.KeyboardDismissMode.none; onDrag → .onDrag;
+  interactive → .interactive. UIKit owns gesture progress, reversal, cancellation
+  and keyboard animation. Do not move the keyboard or replay inset/scroll state.
+- Android: manual and onDrag retain their existing mappings. Interactive
+  uses the **documented immediate-on-drag fallback**, not an equivalence claim.
+  The current native ViewGroup scroll host and InputMethodManager hide request do
+  not supply UIKit's reversible scroll-coupled mode. WindowInsetsController's
+  application-controlled animation API would require Natively to own gesture/
+  progress coordination; that is outside this proposal. No such mechanism is
+  added. The owner explicitly approved this platform difference.
+
+Wire contract: preserve ABI 8 framing and existing generic integer property
+`keyboardDismissBehavior`; retain 0=manual and 1=onDrag, add 2=interactive. This is
+an explicitly negotiated property semantic extension, not an unannounced ABI
+reinterpretation. Independently advertise `scrollKeyboardDismissal: 1` through
+existing Dev capability/context owners and optional FFI native capability
+exports `natively_ios_scroll_keyboard_dismissal_version` and
+`natively_android_scroll_keyboard_dismissal_version`.
+Only value 2 requires it; missing/unknown capability rejects the explicit request
+before effects. Hosts independently validate 0…2 only when implementing this
+capability. Older hosts already reject 2 during whole-batch prevalidation; do not
+infer support from OS, search or transport ABI version. No measurement record,
+new opcode, event or renderer is required. Dev/FFI behavior must agree.
+
+Focused acceptance after approval: native mappings and missing-capability
+preflight, malformed values and failed-batch recovery, retained policy changes,
+ordinary and search ListView/SingleChildScrollView. Real iOS partial downward
+keyboard drag followed by upward reversal must retain the keyboard; a completed
+drag must hide it. Compare immediate and manual under equivalent input on iOS
+26.4/27.0. Verify Android's documented immediate fallback with actual input,
+without claiming interactive cancellation. Preserve callbacks, scroll ownership,
+local keyboard environment updates, retention and default disposal.
+
+Approval recorded above covers the third public enum value, its Android fallback
+and independent capability/property-semantic extension. ABI 8 framing is unchanged.
+
+Primary references: [Flutter pinned enum](https://github.com/flutter/flutter/blob/3.47.2/packages/flutter/lib/src/widgets/scroll_view.dart),
+[UIKit interactive](https://developer.apple.com/documentation/uikit/uiscrollview/keyboarddismissmode-swift.enum/interactive),
+[Android IME hide](https://developer.android.com/reference/android/view/inputmethod/InputMethodManager#hideSoftInputFromWindow(android.os.IBinder,int)),
+[Android controlled insets animation](https://developer.android.com/reference/android/view/WindowInsetsController#controlWindowInsetsAnimation(int,long,android.view.animation.Interpolator,android.os.CancellationSignal,android.view.WindowInsetsAnimationControlListener)).

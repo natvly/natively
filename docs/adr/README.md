@@ -97,3 +97,7 @@ None for Phase 14E.
   exact documented iOS 26.4 transition-legibility limitation while preserving
   native defaults, without a hard-edge workaround (2026-10-27). Older-runtime,
   accessibility and generated integration coverage remain open.
+- ADR-0044: [Adaptive native AppBar search](0044-adaptive-native-appbar-search.md)
+  (**Proposed**, 2026-10-27; focused native probes support required retained results,
+  native containment and terminal activity semantics. Public API, results-local
+  environment and independent capability/wire approval remain required).

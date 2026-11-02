@@ -1,0 +1,35 @@
+
+    // Disposable full Dart page/sheet lifecycle check, separate fixture.
+    func testSearchDartPageAndSheetLifecycle() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.launch()
+        func button(_ label: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+        }
+        for route in ["Open page", "Open sheet"] {
+            for mode in ["Remove owner", "Theme and remove", "Open theme remove", "Close theme remove"] {
+                XCTAssertTrue(button(route).waitForExistence(timeout: 20)); button(route).tap()
+                XCTAssertTrue(button("Open search").waitForExistence(timeout: 10))
+                if mode != "Open theme remove" {
+                    button("Open search").tap()
+                    XCTAssertTrue(button("Change theme").waitForExistence(timeout: 8))
+                    button("Change theme").tap()
+                    XCTAssertTrue(button("Change style").isHittable)
+                    button("Change style").tap(); button("Change style").tap()
+                    let annual = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", "Annual report clicks")).firstMatch
+                    XCTAssertTrue(annual.isHittable)
+                    let count = Int(annual.label.components(separatedBy: " ").last!)!
+                    annual.tap()
+                    XCTAssertTrue(button("Annual report clicks \(count + 1)").waitForExistence(timeout: 5))
+                }
+                XCTAssertTrue(button(mode).waitForExistence(timeout: 5)); button(mode).tap()
+                XCTAssertTrue(button("Open page").waitForExistence(timeout: 10))
+                let noKeyboard = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in !app.keyboards.firstMatch.exists }, object: nil)
+                XCTAssertEqual(XCTWaiter.wait(for: [noKeyboard], timeout: 5), .completed)
+                XCTAssertFalse(app.searchFields.firstMatch.exists, "No orphan native search editor")
+                XCTAssertTrue(button("Open page").isHittable, "Underlying page regains interaction")
+                print("DART_SEARCH_LIFECYCLE route=\(route) mode=\(mode) passed")
+            }
+        }
+    }

@@ -1,0 +1,247 @@
+package com.natively.android
+
+import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Color
+import android.os.SystemClock
+import android.view.ContextThemeWrapper
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import androidx.appcompat.widget.Toolbar
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.search.SearchBar
+import com.google.android.material.search.SearchView
+import com.natively.acceptance.searchacceptance.MainActivity
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Disposable matched-reference evidence; no production mutation or test hook. */
+class SearchThemeMotionComparisonTest {
+    @Test fun matchedThemeInterruptionAndStyleClearing() {
+        val i = InstrumentationRegistry.getInstrumentation()
+        val reference = InstrumentationRegistry.getArguments().getString("reference") == "true"
+        val activity = i.startActivitySync(Intent(i.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val scale = 1.5f
+        fun theme(dark: Boolean): ContextThemeWrapper {
+            val config = Configuration(activity.resources.configuration).apply {
+                fontScale = scale
+                uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                    if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+            }
+            return ContextThemeWrapper(activity.createConfigurationContext(config), if (dark)
+                com.google.android.material.R.style.Theme_Material3Expressive_Dark_NoActionBar else
+                com.google.android.material.R.style.Theme_Material3Expressive_Light_NoActionBar)
+        }
+        fun overlay(dark: Boolean) = ContextThemeWrapper(theme(dark), activity.resources.getIdentifier(
+            "NativelyAppBarSearchTheme", "style", activity.packageName))
+
+        lateinit var viewport: NativelyViewGroup
+        lateinit var bar: NativelyAppBar
+        lateinit var row: MaterialToolbar
+        lateinit var search: SearchView
+        lateinit var entry: SearchBar
+        lateinit var results: LinearLayout
+        var owner: NativelyAppBarSearch? = null
+        var clicks = 0
+        var submissions = 0
+        var style = false
+        var dark = false
+
+        fun waitFor(label: String, condition: () -> Boolean) {
+            val until = SystemClock.uptimeMillis() + 10000
+            while (SystemClock.uptimeMillis() < until) {
+                var ready = false
+                i.runOnMainSync { ready = condition() }
+                if (ready) return
+                SystemClock.sleep(10)
+            }
+            throw AssertionError("Timeout $label")
+        }
+        fun capture(phase: String) {
+            val committed = java.util.concurrent.CountDownLatch(1)
+            i.runOnMainSync {
+                viewport.viewTreeObserver.registerFrameCommitCallback { committed.countDown() }
+                viewport.invalidate()
+            }
+            assertTrue("A rendered frame is required for $phase", committed.await(5, java.util.concurrent.TimeUnit.SECONDS))
+            val bitmap = i.uiAutomation.takeScreenshot()
+            java.io.File(i.targetContext.getExternalFilesDir(null), "theme-motion-$reference-$phase.png")
+                .outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            bitmap.recycle()
+            i.runOnMainSync {
+                val parent = entry.parent as ViewGroup
+                println("GEOMETRY reference=$reference phase=$phase entry=${entry.left},${entry.top},${entry.width},${entry.height} parent=${parent.left},${parent.top},${parent.width},${parent.height} padding=${parent.paddingLeft},${parent.paddingRight} resultsY=${results.y} viewport=${viewport.width},${viewport.height}")
+                android.util.Log.i("SearchThemeProbe", "GEOMETRY reference=$reference phase=$phase entry=${entry.left},${entry.top},${entry.width},${entry.height} parent=${parent.left},${parent.top},${parent.width},${parent.height} padding=${parent.paddingLeft},${parent.paddingRight} resultsY=${results.y} viewport=${viewport.width},${viewport.height}")
+            }
+            println("THEME_MOTION reference=$reference phase=$phase state=${search.currentTransitionState} dark=$dark style=$style")
+        }
+        fun placement(): Toolbar.LayoutParams {
+            val value = android.util.TypedValue()
+            val context = overlay(dark)
+            assertTrue(context.theme.resolveAttribute(com.google.android.material.R.attr.materialSearchBarStyle, value, true))
+            val attributes = context.obtainStyledAttributes(value.resourceId, intArrayOf(
+                android.R.attr.layout_gravity, android.R.attr.layout_marginStart, android.R.attr.layout_marginEnd))
+            return Toolbar.LayoutParams(-1, -2).also {
+                if (attributes.hasValue(0)) it.gravity = attributes.getInt(0, it.gravity)
+                if (attributes.hasValue(1)) it.marginStart = attributes.getDimensionPixelSize(1, 0)
+                if (attributes.hasValue(2)) it.marginEnd = attributes.getDimensionPixelSize(2, 0)
+                attributes.recycle()
+            }
+        }
+        fun configureReference() {
+            val native = SearchView(overlay(dark)).editText
+            search.editText.setTextColor(if (style) android.content.res.ColorStateList.valueOf(Color.MAGENTA) else native.textColors)
+            search.editText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                if (style) android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 22f,
+                    overlay(dark).resources.displayMetrics) else native.textSize)
+        }
+        fun configureOwner() {
+            val next = owner!!.properties.toMutableMap()
+            if (style) {
+                next["queryColor"] = NativelyValue.ColorValue(0xffff00ffL)
+                next["queryFontSize"] = NativelyValue.DoubleValue(22.0)
+            } else {
+                next.remove("queryColor"); next.remove("queryFontSize")
+            }
+            owner!!.apply(next, theme(dark))
+            search = owner!!.searchView; entry = owner!!.searchBar
+        }
+        fun connectReference() {
+            search.editText.setOnEditorActionListener { _, action, _ ->
+                if (action == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) { submissions++; true } else false
+            }
+            search.editText.addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { entry.setText(s) }
+                override fun afterTextChanged(s: android.text.Editable?) {}
+            })
+        }
+        fun replaceTheme(nextDark: Boolean) {
+            val old = search
+            val oldEditor = old.editText
+            val text = oldEditor.text.toString()
+            val selection = listOf(oldEditor.selectionStart, oldEditor.selectionEnd)
+            val active = old.isShowing
+            dark = nextDark
+            if (reference) {
+                // Equivalent application handling of MDC construction-theme resources.
+                oldEditor.setOnEditorActionListener(null)
+                (results.parent as ViewGroup).removeView(results)
+                viewport.removeView(old)
+                row.removeView(entry)
+                entry = SearchBar(overlay(dark)).apply { hint = "Search documents"; setText(text) }
+                row.addView(entry, placement())
+                search = SearchView(overlay(dark)).apply {
+                    hint = "Search documents"; setupWithSearchBar(entry)
+                    addView(results, FrameLayout.LayoutParams(-1, -1))
+                }
+                search.editText.setText(text)
+                search.editText.setSelection(selection[0], selection[1])
+                viewport.addView(search, NativelyViewGroup.LayoutParams().apply { fillsPresentationBounds = true })
+                search.setVisible(active)
+                configureReference(); connectReference()
+            } else {
+                configureOwner()
+            }
+            assertNotSame(old, search)
+            assertEquals(text, search.editText.text.toString())
+            assertEquals(selection, listOf(search.editText.selectionStart, search.editText.selectionEnd))
+            assertEquals(active, search.isShowing)
+            assertTrue("Results remain inside the replacement search", generateSequence(results.parent) { it.parent }.any { it === search })
+            if (!reference) assertSame(results, owner!!.resultsRoot)
+            val before = submissions
+            oldEditor.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH)
+            assertEquals("Retired submission listener", before, submissions)
+        }
+        i.runOnMainSync {
+            viewport = NativelyViewGroup(theme(false))
+            val width = activity.window.decorView.width
+            val top = ViewCompat.getRootWindowInsets(activity.window.decorView)!!
+                .getInsets(WindowInsetsCompat.Type.systemBars()).top
+            results = LinearLayout(theme(false)).apply { orientation = LinearLayout.VERTICAL }
+            results.addView(MaterialButton(theme(false)).apply {
+                text = "Annual report result"; setOnClickListener { clicks++ }
+            })
+            results.addView(MaterialButton(theme(false)).apply { text = "Unavailable report result"; isEnabled = false })
+            if (reference) {
+                val rows = LinearLayout(theme(false)).apply { orientation = LinearLayout.VERTICAL }
+                rows.addView(MaterialToolbar(theme(false)).apply { title = "Documents" }, LinearLayout.LayoutParams(-1, -2))
+                row = MaterialToolbar(overlay(false))
+                entry = SearchBar(overlay(false)).apply { hint = "Search documents" }
+                row.addView(entry, placement()); rows.addView(row)
+                rows.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                viewport.addView(rows, NativelyViewGroup.LayoutParams(0, top, width, rows.measuredHeight))
+                search = SearchView(overlay(false)).apply {
+                    hint = "Search documents"; setupWithSearchBar(entry)
+                    addView(results, FrameLayout.LayoutParams(-1, -1))
+                }
+                viewport.addView(search, NativelyViewGroup.LayoutParams().apply { fillsPresentationBounds = true })
+                connectReference()
+            } else {
+                bar = NativelyAppBar.create(theme(false))
+                bar.configure(0, "Documents", View.LAYOUT_DIRECTION_LTR)
+                owner = NativelyAppBarSearch(theme(false)).also {
+                    it.apply(mapOf("hintText" to NativelyValue.StringValue("Search documents")))
+                    it.attach(bar, viewport); it.attachResults(results)
+                    it.emit = { name, _ -> if (name == "submit") submissions++ }
+                }
+                search = owner!!.searchView; entry = owner!!.searchBar
+                bar.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                viewport.addView(bar, 0, NativelyViewGroup.LayoutParams(0, top, width, bar.measuredHeight))
+            }
+            activity.setContentView(viewport)
+        }
+        try {
+            waitFor("attached") { viewport.isLaidOut }
+            i.runOnMainSync { search.editText.setText("report"); search.show() }
+            waitFor("opening") { search.currentTransitionState == SearchView.TransitionState.SHOWING }
+            capture("opening-light")
+            i.runOnMainSync { replaceTheme(true) }
+            waitFor("opening destination") { search.currentTransitionState == SearchView.TransitionState.SHOWN && search.isLaidOut }
+            capture("opening-settled-dark")
+            i.runOnMainSync { style = true; if (reference) configureReference() else configureOwner() }
+            capture("explicit-dark")
+            i.runOnMainSync { replaceTheme(false) }
+            waitFor("styled light layout") { search.isLaidOut }
+            capture("explicit-light")
+            i.runOnMainSync {
+                style = false; if (reference) configureReference() else configureOwner()
+                val native = SearchView(overlay(false)).editText
+                assertEquals(native.textColors, search.editText.textColors)
+                assertEquals(native.textSize, search.editText.textSize, .01f)
+            }
+            capture("cleared-light")
+            i.runOnMainSync { search.hide() }
+            waitFor("closing") { search.currentTransitionState == SearchView.TransitionState.HIDING }
+            capture("closing-light")
+            i.runOnMainSync { replaceTheme(true) }
+            waitFor("closing destination") { search.currentTransitionState == SearchView.TransitionState.HIDDEN }
+            i.runOnMainSync { assertEquals("report", entry.text.toString()) }
+            capture("closing-settled-dark")
+            i.runOnMainSync { search.show() }
+            waitFor("reopen") { search.currentTransitionState == SearchView.TransitionState.SHOWN }
+            waitFor("reopened layout") { search.isLaidOut }
+            capture("reopened-dark")
+            i.runOnMainSync {
+                val native = SearchView(overlay(true)).editText
+                assertEquals(native.textColors, search.editText.textColors)
+                assertEquals(native.textSize, search.editText.textSize, .01f)
+                search.hide()
+            }
+            waitFor("final hidden") { search.currentTransitionState == SearchView.TransitionState.HIDDEN }
+            println("THEME_MOTION PASS reference=$reference sdk=${android.os.Build.VERSION.SDK_INT} scale=$scale query=report")
+        } finally {
+            i.runOnMainSync { owner?.teardown(); search.setModalForAccessibility(false); (viewport.parent as? ViewGroup)?.removeView(viewport) }
+            activity.finish()
+        }
+    }
+}

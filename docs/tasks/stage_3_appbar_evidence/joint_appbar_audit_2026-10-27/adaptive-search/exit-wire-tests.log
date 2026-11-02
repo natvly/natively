@@ -1,0 +1,20 @@
+Excerpt: selected test outcomes/assertions and named diagnostics; build chatter omitted.
+
+Source local log: /tmp/retained-exit-wire8.log
+00:00 +0: loading test/publication_open_wire_test.dart
+00:00 +0: test/publication_open_wire_test.dart: PUBLICATION OPEN matches the literal ABI-v8 cross-language fixture
+00:00 +1: test/publication_stage_wire_test.dart: STAGE body carries canonical nested records without a packet header
+00:00 +2: test/publication_stage_wire_test.dart: STAGE body carries canonical nested records without a packet header
+00:00 +3: test/publication_stage_wire_test.dart: STAGE body carries canonical nested records without a packet header
+00:00 +4: test/publication_publish_wire_test.dart: PUBLISH matches the literal Android ABI-v8 fixture
+00:00 +5: test/publication_publish_wire_test.dart: PUBLISH matches the literal Android ABI-v8 fixture
+00:00 +6: test/publication_publish_wire_test.dart: PUBLISH matches the literal Android ABI-v8 fixture
+00:00 +7: test/publication_publish_wire_test.dart: PUBLISH matches the literal Android ABI-v8 fixture
+00:00 +8: test/publication_publish_wire_test.dart: PUBLISH matches the literal Android ABI-v8 fixture
+00:00 +9: test/publication_publish_wire_test.dart: PUBLISH matches the literal Android ABI-v8 fixture
+00:00 +10: test/publication_recovery_wire_test.dart: ABORT and QUERY_STATUS use the accepted action lengths
+00:00 +11: test/publication_recovery_wire_test.dart: ABORT and QUERY_STATUS use the accepted action lengths
+00:00 +12: test/publication_recovery_wire_test.dart: recovery actions match the cross-language ABI-v8 fixtures
+00:00 +13: test/publication_recovery_wire_test.dart: ABORT rejects invalid reason and mismatched body length
+00:00 +14: test/publication_recovery_wire_test.dart: publication events require exact tag, phase, error and identity
+00:00 +15: All tests passed!

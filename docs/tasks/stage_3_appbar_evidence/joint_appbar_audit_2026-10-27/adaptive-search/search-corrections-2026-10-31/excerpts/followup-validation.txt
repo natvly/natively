@@ -1,0 +1,126 @@
+
+### dart-keyboard-2.log (selected lines; full log local only)
+00:00 +15: All tests passed!
+
+### ffi-capability-3.log (selected lines; full log local only)
+00:00 +19: All tests passed!
+
+### export-service-tests-2.log (selected lines; full log local only)
+00:00 +7: All tests passed!
+
+### native26.log (selected lines; full log local only)
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testInlineEntryUsesAttachedNativeBarPositionOnlyForItsOwnBar]' started.
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testInlineEntryUsesAttachedNativeBarPositionOnlyForItsOwnBar]' passed (0.115 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.115 (0.116) seconds
+Test Case '-[NativelyIosTests.NativelyIosTests testInteractiveKeyboardDismissalUpdatesAndRejectsInvalidBatchAtomically]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testInteractiveKeyboardDismissalUpdatesAndRejectsInvalidBatchAtomically]' passed (0.004 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.119 (0.122) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.119 (0.122) seconds
+** TEST SUCCEEDED **
+
+### native27-final.log (selected lines; full log local only)
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testInlineEntryUsesAttachedNativeBarPositionOnlyForItsOwnBar]' started.
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testInlineEntryUsesAttachedNativeBarPositionOnlyForItsOwnBar]' passed (0.721 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.721 (0.723) seconds
+Test Case '-[NativelyIosTests.NativelyIosTests testInteractiveKeyboardDismissalUpdatesAndRejectsInvalidBatchAtomically]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testInteractiveKeyboardDismissalUpdatesAndRejectsInvalidBatchAtomically]' passed (0.011 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.732 (0.736) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.732 (0.739) seconds
+** TEST SUCCEEDED **
+
+### android-unit-3.log (selected lines; full log local only)
+BUILD SUCCESSFUL in 14s
+
+### search-lifecycle-regression.log (selected lines; full log local only)
+00:06 +28: All tests passed!
+
+### alignment-failing.log (selected lines; full log local only)
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testInlineEntryUsesAttachedNativeBarPositionOnlyForItsOwnBar]' started.
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyAppBarSearchTests.swift:11: error: -[NativelyIosTests.NativelyAppBarSearchTests testInlineEntryUsesAttachedNativeBarPositionOnlyForItsOwnBar] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(__C.UIBarPosition)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyAppBarSearchTests.swift:12: error: -[NativelyIosTests.NativelyAppBarSearchTests testInlineEntryUsesAttachedNativeBarPositionOnlyForItsOwnBar] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(__C.UIBarPosition)") - The presented editor must keep UIKit's automatic position
+Test Case '-[NativelyIosTests.NativelyAppBarSearchTests testInlineEntryUsesAttachedNativeBarPositionOnlyForItsOwnBar]' failed (0.628 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.628 (0.630) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.628 (0.630) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.628 (0.631) seconds
+
+### partial26-confirmed.log (selected lines; full log local only)
+Test Case '-[ControlTests.ControlTests testInteractivePartialDart]' started.
+INTERACTIVE_PARTIAL reference=false keyboardTop=655.0 start=535.0 end=670.0
+Test Case '-[ControlTests.ControlTests testInteractivePartialDart]' passed (25.022 seconds).
+Test Case '-[ControlTests.ControlTests testInteractivePartialReference]' started.
+INTERACTIVE_PARTIAL reference=true keyboardTop=655.0 start=535.0 end=670.0
+Test Case '-[ControlTests.ControlTests testInteractivePartialReference]' passed (24.890 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 49.912 (49.914) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 49.912 (49.916) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 49.912 (49.917) seconds
+** TEST EXECUTE SUCCEEDED **
+
+### partial27-confirmed.log (selected lines; full log local only)
+Test Case '-[ControlTests.ControlTests testInteractivePartialDart]' started.
+Test Case '-[ControlTests.ControlTests testInteractivePartialDart]' failed (17.497 seconds).
+Test Case '-[ControlTests.ControlTests testInteractivePartialReference]' started.
+INTERACTIVE_PARTIAL reference=true keyboardTop=653.0 start=533.0 end=668.0
+Test Case '-[ControlTests.ControlTests testInteractivePartialReference]' passed (26.847 seconds).
+	 Executed 2 tests, with 1 failure (0 unexpected) in 44.344 (44.351) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 44.344 (44.357) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 44.344 (44.363) seconds
+
+### partial27-visible-keyboard.log (selected lines; full log local only)
+Test Case '-[ControlTests.ControlTests testInteractivePartialDart]' started.
+INTERACTIVE_PARTIAL reference=false keyboardTop=653.0 start=533.0 end=668.0
+Test Case '-[ControlTests.ControlTests testInteractivePartialDart]' passed (29.222 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 29.222 (29.228) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 29.222 (29.232) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 29.222 (29.236) seconds
+** TEST EXECUTE SUCCEEDED **
+
+### system-dark-dart26.log (selected lines; full log local only)
+Test Case '-[ControlTests.ControlTests testDartInlineRTLAndLargerText]' started.
+Test Case '-[ControlTests.ControlTests testDartInlineRTLAndLargerText]' passed (24.033 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.033 (24.035) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.033 (24.036) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.033 (24.037) seconds
+** TEST EXECUTE SUCCEEDED **
+
+### system-dark-dart27.log (selected lines; full log local only)
+Test Case '-[ControlTests.ControlTests testDartInlineRTLAndLargerText]' started.
+Test Case '-[ControlTests.ControlTests testDartInlineRTLAndLargerText]' passed (26.222 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.222 (26.227) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.222 (26.227) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.222 (26.228) seconds
+** TEST EXECUTE SUCCEEDED **
+
+### system-dark-native26.log (selected lines; full log local only)
+Test Case '-[ControlTests.ControlTests testNativeOptions]' started.
+Test Case '-[ControlTests.ControlTests testNativeOptions]' passed (21.531 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 21.531 (21.532) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 21.531 (21.533) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 21.531 (21.534) seconds
+** TEST EXECUTE SUCCEEDED **
+
+### system-dark-native27.log (selected lines; full log local only)
+Test Case '-[ControlTests.ControlTests testNativeOptions]' started.
+Test Case '-[ControlTests.ControlTests testNativeOptions]' passed (22.873 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.873 (22.881) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.873 (22.883) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 22.873 (22.886) seconds
+** TEST EXECUTE SUCCEEDED **
+
+### direct-native-offset26.log (selected lines; full log local only)
+Test Case '-[ControlTests.ControlTests testDirectNativeRetainedOffset]' started.
+Test Case '-[ControlTests.ControlTests testDirectNativeRetainedOffset]' passed (44.374 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 44.374 (44.375) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 44.374 (44.375) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 44.374 (44.376) seconds
+** TEST EXECUTE SUCCEEDED **
+
+### analyze-final.log (selected lines; full log local only)
+warning - lib/src/native_control.dart:1017:12 - The '!' will have no effect because the receiver can't be null. Try removing the '!' operator. - unnecessary_non_null_assertion
+warning - lib/src/native_control.dart:1018:17 - The '!' will have no effect because the receiver can't be null. Try removing the '!' operator. - unnecessary_non_null_assertion
+warning - lib/src/native_control.dart:1041:41 - The '!' will have no effect because the receiver can't be null. Try removing the '!' operator. - unnecessary_non_null_assertion
+   info - lib/src/native_control.dart:952:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - lib/src/native_control.dart:1024:9 - Unnecessary use of 'indexOf' to test for containment. Try using 'contains'. - prefer_contains
+   info - lib/src/native_control.dart:1080:9 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+6 issues found.

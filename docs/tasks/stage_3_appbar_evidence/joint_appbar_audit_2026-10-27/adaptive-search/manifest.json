@@ -1,0 +1,90 @@
+{
+  "description": "Compact proposal evidence only; raw build logs and xcresults are not included.",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 123,
+      "sha256": "b97ee2342b43d654efdb9a3da90f70714d3a7d198a6d149a4981ea2c21d54d25"
+    },
+    {
+      "path": "README.md",
+      "bytes": 12255,
+      "sha256": "6b5f2ff4045ccce1a58512b97c7e6c8544292f721c8af15b31c6e0d2737c21fc"
+    },
+    {
+      "path": "SearchContainmentProbeTest.kt.txt",
+      "bytes": 10007,
+      "sha256": "735b1641e417a37d6f5bf54f9985a48e336483d87ae2b1f9dcdf6e0e2388ed66"
+    },
+    {
+      "path": "UIKitSearchProbe.swift.txt",
+      "bytes": 9199,
+      "sha256": "90f5a407e91ea3505a99e845b9c0e260d8b02282b7d182f5947722f9179904c1"
+    },
+    {
+      "path": "UIKitSearchProbeTests.swift.txt",
+      "bytes": 2772,
+      "sha256": "b726e542173393bd2256585fe16f2971b8395c045dbaec7172d789a49ced1bc3"
+    },
+    {
+      "path": "android-active.png",
+      "bytes": 94503,
+      "sha256": "701cd1caf4c3b6ec4fb54ef977d8d99d8152345115cbb03dd72bf9ec0543ec87"
+    },
+    {
+      "path": "android-observations.log",
+      "bytes": 1559,
+      "sha256": "0587fb1646f3bafccbd3f4ec0d00e1abb410ada196e11cb184478e485bb4e817"
+    },
+    {
+      "path": "ios26-active.png",
+      "bytes": 105517,
+      "sha256": "88f99592ae58f3c0223f72535517d029d1eddc31ae6ddb7caba1a5c5379c8a2d"
+    },
+    {
+      "path": "ios26-observations.log",
+      "bytes": 12660,
+      "sha256": "bb32444e1e112d9f936a0e0729c1369013a13b49bcd9c566b2bb399551ae5c5b"
+    },
+    {
+      "path": "ios27-active.png",
+      "bytes": 126177,
+      "sha256": "25150cc5ccaa8639602f362fa4c2320fdc6f1dd827367fe18588397165686547"
+    },
+    {
+      "path": "ios27-cleared.png",
+      "bytes": 127041,
+      "sha256": "87926d7be203a90e010ada8c6332d95e458bceb579e6bc558c8330c940446b0d"
+    },
+    {
+      "path": "ios27-observations.log",
+      "bytes": 14709,
+      "sha256": "ed783803ab7c8bdca4023b34e47c6ccfd5721fe0528b2d81a264d3e901ab8127"
+    },
+    {
+      "path": "ipad27-active.png",
+      "bytes": 144666,
+      "sha256": "43e96ea05efa726f0a05cfee0f4140cd38470d944ee8d9ff43b0f49eecb7ffc5"
+    },
+    {
+      "path": "ipad27-observations.log",
+      "bytes": 13706,
+      "sha256": "d1997662afbc58d5bafe03fa47307416bf664b6b22deaaec683494b1ba2a1fc2"
+    },
+    {
+      "path": "restoration.json",
+      "bytes": 1205,
+      "sha256": "6f82fb52df025ffd96d1eba5314379bf74ffb35733e14bb0e5e475d2990f8157"
+    },
+    {
+      "path": "search_probe.xml.txt",
+      "bytes": 304,
+      "sha256": "92432618cd777a5cd2b1e666e5264004a3983140afbaf5b8c0d32a78bca73182"
+    },
+    {
+      "path": "test-results.log",
+      "bytes": 626,
+      "sha256": "899e1acadb56ad86b559c6dede8dd26390256505c184ac39ee11a8e3a692c46d"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+--- before
++++ diagnostic
+@@ -1388,12 +1388,20 @@
+           if (_controls[id]?.widget is! LazyScrollView ||
+               after.children.skip(first).any(previous.contains)) {
+             throw StateError(
+-              'Coupled removal changed retained native structure.',
++              'Coupled removal changed retained native structure. '
++              'boundary=$id type=${before.viewType} widget=${_controls[id]?.widget.runtimeType} '
++              'oldRoot=${admission.oldRootId} '
++              'before=${before.children} after=${after.children} '
++              'fresh=${fresh.map((child) => '$child:${desired[child]?.viewType}:${desired[child]?.properties}').join(';')}',
+             );
+           }
+         } else if (before.viewType != const NativeViewType('UIScrollView')) {
+           throw StateError(
+-            'Coupled removal changed retained native structure.',
++            'Coupled removal changed retained native structure. '
++            'parent=$id type=${before.viewType} boundary=$boundaryId '
++            'oldRoot=${admission.oldRootId} '
++            'before=${before.children} after=${after.children} '
++            'fresh=${fresh.map((child) => '$child:${desired[child]?.viewType}:${desired[child]?.properties}').join(';')}',
+           );
+         }
+         if (before.eventTypes.contains('navigation') ||

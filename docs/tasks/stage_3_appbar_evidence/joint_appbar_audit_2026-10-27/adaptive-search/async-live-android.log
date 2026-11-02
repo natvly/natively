@@ -1,0 +1,20 @@
+# Excerpt: selected test outcomes or final-process async diagnostics; build chatter omitted.
+I/flutter (28990): ASYNC_RESULTS init
+I/flutter (28990): ASYNC_RESULTS committed query= count=6
+I/System.out(28990): ASYNC_SEARCH actual bar touch bounds=Rect(150, 534 - 911, 671) state=SHOWN
+I/System.out(28990): ASYNC_SEARCH initial results interactive, close/reopen retained actual results root
+I/flutter (28990): ASYNC_RESULTS committed query=product count=1
+E/flutter (28990): [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: Bad state: Coupled removal changed retained native structure.
+E/flutter (28990): #0      NativeControlRootElement._captureCoupledRemovalGeometry.visit (package:natively_widgets/src/native_control.dart:1169:9)
+E/flutter (28990): #1      NativeControlRootElement._captureCoupledRemovalGeometry.visit (package:natively_widgets/src/native_control.dart:1252:9)
+E/flutter (28990): #2      NativeControlRootElement._captureCoupledRemovalGeometry (package:natively_widgets/src/native_control.dart:1256:5)
+E/flutter (28990): [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: Bad state: Coupled removal changed retained native structure.
+E/flutter (28990): #0      NativeControlRootElement._captureCoupledRemovalGeometry.visit (package:natively_widgets/src/native_control.dart:1169:9)
+E/flutter (28990): #1      NativeControlRootElement._captureCoupledRemovalGeometry.visit (package:natively_widgets/src/native_control.dart:1252:9)
+E/flutter (28990): #2      NativeControlRootElement._captureCoupledRemovalGeometry (package:natively_widgets/src/native_control.dart:1256:5)
+I/flutter (28990): ASYNC_RESULTS stale query=annual mounted=true
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Stale annual completion cannot replace product expected null, but was:<com.natively.android.NativelyConfiguredButton{1304007 VFED..C.. ........ 39,39-415,171}>
+java.lang.AssertionError: Stale annual completion cannot replace product expected null, but was:<com.natively.android.NativelyConfiguredButton{1304007 VFED..C.. ........ 39,39-415,171}>
+Time: 7.156
+java.lang.AssertionError: Stale annual completion cannot replace product expected null, but was:<com.natively.android.NativelyConfiguredButton{1304007 VFED..C.. ........ 39,39-415,171}>
+Tests run: 1,  Failures: 1

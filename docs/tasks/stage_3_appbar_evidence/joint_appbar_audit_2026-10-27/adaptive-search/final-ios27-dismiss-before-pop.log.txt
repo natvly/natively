@@ -1,0 +1,18 @@
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project tool/ios_navigation_control/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=394B2939-328F-412D-9199-74C45E9164E6" -derivedDataPath /tmp/search-control-final "-only-testing:ControlTests/ControlTests/testUIKitSearchDismissBeforePopReference" test
+Test Case '-[ControlTests.ControlTests testUIKitSearchDismissBeforePopReference]' started.
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:3210: error: -[ControlTests.ControlTests testUIKitSearchDismissBeforePopReference] : XCTAssertTrue failed - deactivate
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:3211: error: -[ControlTests.ControlTests testUIKitSearchDismissBeforePopReference] : XCTAssertFalse failed - deactivate
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:3210: error: -[ControlTests.ControlTests testUIKitSearchDismissBeforePopReference] : XCTAssertTrue failed - dismiss
+/Users/binemmanuel/Projects/natively (antigravity)/tool/ios_navigation_control/ControlTests.swift:3211: error: -[ControlTests.ControlTests testUIKitSearchDismissBeforePopReference] : XCTAssertFalse failed - dismiss
+Test Case '-[ControlTests.ControlTests testUIKitSearchDismissBeforePopReference]' failed (35.489 seconds).
+	 Executed 1 test, with 4 failures (0 unexpected) in 35.489 (35.492) seconds
+	 Executed 1 test, with 4 failures (0 unexpected) in 35.489 (35.493) seconds
+	 Executed 1 test, with 4 failures (0 unexpected) in 35.489 (35.494) seconds
+	ControlTests.testUIKitSearchDismissBeforePopReference()
+** TEST FAILED **
+2026-10-28 15:50:24.122 Df Control[1896:1ce1ea6] (Foundation) SEARCH_POP_DISMISS mode=deactivate coordinatorAfter=true
+2026-10-28 15:50:24.122 Df Control[1896:1ce1ea6] (Foundation) SEARCH_POP_REFERENCE acquired=true returnedPage=true searchActive=false
+2026-10-28 15:50:24.508 Df Control[1896:1ce1ea6] (Foundation) SEARCH_POP_REFERENCE didPresent top=Optional(<_TtC7ControlP33_E2357812168DD2745916CFCB278A921522SearchPopReferencePage: 0x10626c000>)
+2026-10-28 15:50:41.771 Df Control[1977:1ce217b] (Foundation) SEARCH_POP_DISMISS mode=dismiss coordinatorAfter=true
+2026-10-28 15:50:41.771 Df Control[1977:1ce217b] (Foundation) SEARCH_POP_REFERENCE acquired=true returnedPage=true searchActive=true
+2026-10-28 15:50:42.158 Df Control[1977:1ce217b] (Foundation) SEARCH_POP_REFERENCE didPresent top=Optional(<_TtC7ControlP33_E2357812168DD2745916CFCB278A921522SearchPopReferencePage: 0x106a64000>)

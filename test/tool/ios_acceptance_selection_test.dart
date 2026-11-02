@@ -126,6 +126,46 @@ void main() {
       }
     });
 
+    test('publication entry and exit tests use their isolated native host', () {
+      const publicationTests = [
+        'testPublicationDeclaredRetainedExitsRetireBeforeHandoff',
+        'testPublicationNestedScrollEntriesPublishAtomically',
+      ];
+      final groups = selectIosGroups(source);
+      final native = groups.singleWhere(
+        (group) => group.name == nativeSelection,
+      );
+
+      for (final method in publicationTests) {
+        expect(native.tests, contains(method));
+        expect(
+          groups
+              .where((group) => group.name != nativeSelection)
+              .expand((group) => group.tests),
+          isNot(contains(method)),
+        );
+        expect(iosDeferredTests, isNot(contains(method)));
+      }
+    });
+
+    test('search reversal uses the scene-backed native Runner harness', () {
+      const method =
+          'testSearchResultsInterruptedOpeningCompletesCleanupInScene';
+      final groups = selectIosGroups(source);
+      final native = groups.singleWhere(
+        (group) => group.name == nativeSelection,
+      );
+
+      expect(native.tests, contains(method));
+      expect(iosDeferredTests, isNot(contains(method)));
+      expect(
+        groups
+            .where((group) => group.name != nativeSelection)
+            .expand((group) => group.tests),
+        isNot(contains(method)),
+      );
+    });
+
     test('paired drivers exist in ControlTests', () {
       final control = File(
         'tool/ios_navigation_control/ControlTests.swift',

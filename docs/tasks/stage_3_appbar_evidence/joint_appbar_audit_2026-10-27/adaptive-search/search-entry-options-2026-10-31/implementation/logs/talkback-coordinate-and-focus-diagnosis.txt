@@ -1,0 +1,17 @@
+The failed independent native icon comparison first explored the wrong place.
+The fixture's decor-root toolbar also needed actual system-bar insets.
+After correcting that, raw emulator input established a separate driver mismatch:
+active cover screen 1080 x 2424; AVD base panel 2076 x 2152.
+Console contact (540, 800) arrived as ABS_MT_POSITION_X=0x214b,
+ABS_MT_POSITION_Y=0x2f95; the console used base-panel normalization.
+The retained driver converts active-screen contacts to the public base-panel space.
+No direct accessibility focus action substitutes for exploration/swipe/double-tap.
+
+After that input correction the independent native icon test reached all results,
+activated once and removed the focused result; its old connected-only assertion
+then failed: "Dismissal restores native search entry focus".
+Recorded native focus was Documents/null/true; entry=false.
+The corrected standalone expectation requires page focus outside hidden results,
+actual swipe traversal back to the entry and successful double-tap reopening.
+Connected SearchBar still requires immediate return to its native anchor.
+This is a harness expectation correction, not a production focus workaround.

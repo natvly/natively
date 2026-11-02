@@ -1,0 +1,14 @@
+10-31 08:11:41.536 26424 26424 I SEARCH_OPTIONS: field results toolbar=1080x156 search=SHOWN query=report activations=0 submissions=2
+10-31 08:11:42.100 26424 26424 I SEARCH_OPTIONS: field dismissed toolbar=1080x156 search=HIDDEN query=report activations=1 submissions=2
+10-31 08:14:50.526 27659 27659 I SEARCH_OPTIONS: field idle toolbar=1080x156 search=HIDDEN query= activations=0 submissions=0
+10-31 08:14:53.913 27659 27659 I SEARCH_OPTIONS: field editing toolbar=1080x156 search=SHOWN query=report activations=0 submissions=0
+10-31 08:14:54.130 27659 27659 I SEARCH_OPTIONS: field results toolbar=1080x156 search=SHOWN query=report activations=0 submissions=1
+10-31 08:14:54.748 27659 27659 I SEARCH_OPTIONS: field dismissed toolbar=1080x156 search=HIDDEN query=report activations=1 submissions=1
+10-31 08:14:55.542 27659 27659 I SEARCH_OPTIONS: icon idle toolbar=1080x156 search=HIDDEN query= activations=0 submissions=0
+10-31 08:14:56.328 27659 27659 I SEARCH_OPTIONS: icon editing toolbar=1080x156 search=SHOWN query=report activations=0 submissions=0
+10-31 08:14:56.461 27659 27659 I SEARCH_OPTIONS: icon results toolbar=1080x156 search=SHOWN query=report activations=0 submissions=1
+10-31 08:14:56.953 27659 27659 I SEARCH_OPTIONS: icon dismissed toolbar=1080x156 search=HIDDEN query=report activations=1 submissions=1
+10-31 08:14:57.896 27659 27659 I SEARCH_OPTIONS: custom idle toolbar=1080x156 search=HIDDEN query= activations=0 submissions=0
+10-31 08:14:58.672 27659 27659 I SEARCH_OPTIONS: custom editing toolbar=1080x156 search=SHOWN query=report activations=0 submissions=0
+10-31 08:14:58.787 27659 27659 I SEARCH_OPTIONS: custom results toolbar=1080x156 search=SHOWN query=report activations=0 submissions=1
+10-31 08:14:59.377 27659 27659 I SEARCH_OPTIONS: custom dismissed toolbar=1080x156 search=HIDDEN query=report activations=1 submissions=1

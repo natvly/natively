@@ -31,6 +31,13 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
       appBarButtonHostingVersion: context.appBarButtonHostingVersion,
       staticAppBarMeasurementVersion: context.staticAppBarMeasurementVersion,
       appBarContentVersion: context.appBarContentVersion,
+      appBarSearchVersion: context.appBarSearchVersion,
+      appBarSearchPlacementVersion: context.appBarSearchPlacementVersion,
+      appBarSearchEntryVersion: context.appBarSearchEntryVersion,
+      scrollKeyboardDismissalVersion: context.scrollKeyboardDismissalVersion,
+      appBarSearchResultsLifecycleVersion:
+          context.appBarSearchResultsLifecycleVersion,
+      searchResultsReleasePublication: context.searchResultsReleasePublication,
       nativeButtonTypographyVersion: context.nativeButtonTypographyVersion,
       nativeButtonIconMetricsVersion: context.nativeButtonIconMetricsVersion,
       platform: context.platform,
@@ -195,6 +202,16 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
               staticAppBarMeasurementVersion:
                   r.context.staticAppBarMeasurementVersion,
               appBarContentVersion: r.context.appBarContentVersion,
+              appBarSearchVersion: r.context.appBarSearchVersion,
+              appBarSearchPlacementVersion:
+                  r.context.appBarSearchPlacementVersion,
+              appBarSearchEntryVersion: r.context.appBarSearchEntryVersion,
+              scrollKeyboardDismissalVersion:
+                  r.context.scrollKeyboardDismissalVersion,
+              appBarSearchResultsLifecycleVersion:
+                  r.context.appBarSearchResultsLifecycleVersion,
+              searchResultsReleasePublication:
+                  r.context.searchResultsReleasePublication,
             ),
             width: r.width,
             presentation: r.presentation,
@@ -208,6 +225,15 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
             fontStyle: r.fontStyle,
             compactAlignment: r.compactAlignment,
             expandedAlignment: r.expandedAlignment,
+            searchPresent: r.searchPresent,
+            searchPlacement: r.searchPlacement,
+            searchEntry: r.searchEntry,
+            searchHint: r.searchHint,
+            searchColor: r.searchColor,
+            searchFamily: r.searchFamily,
+            searchSize: r.searchSize,
+            searchWeight: r.searchWeight,
+            searchStyle: r.searchStyle,
             subtitlePresent: r.subtitlePresent,
             subtitle: r.subtitle,
             subtitleDirection: r.subtitleDirection,

@@ -1,0 +1,630 @@
+{
+  "note": "LOCAL ONLY; raw recordings/full logs are not included in Git. Temporary paths may expire. Compact derivatives are retained beside this manifest.",
+  "artifacts": [
+    {
+      "local_path": "/tmp/search-review-20261029/ios26-owner-light-submit.mp4",
+      "bytes": 17724781,
+      "sha256": "338492f42dbd51bd88ac122863d1681394e91e0245f67328be3e02ff8df3eea5"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/android-reference-light.mp4",
+      "bytes": 3201194,
+      "sha256": "ab4a7d58b7742f654a278e160a21cb43df2a99b427efbf80b58160ada50c2649"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/android36-owner.log",
+      "bytes": 80,
+      "sha256": "ca95e14482c752690f26f638138e337ba17747cc3eb75b937842817aebf7192d"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios27-reference-submit.mp4",
+      "bytes": 9249692,
+      "sha256": "fe5812f43ff75a33793a72290a4635abba584a41de097c62a9920d2624f9b433"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios26-owner-record.log",
+      "bytes": 131,
+      "sha256": "62eefb11c2decb36897a6912e2ee5ae68338608190b2cfb5fc71195fe183ede0"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios27-reference-submit.log",
+      "bytes": 15175,
+      "sha256": "8aab4d5acbb339ed5e4d5ef34ea02fbff100bce68f9105ad7821b6dee339069d"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios26-owner-light-submit.log",
+      "bytes": 39411,
+      "sha256": "971534a171be6f75d448bf7dac3a8431b602d2f871592fb7606e4de464fe71dc"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/submission-build.log",
+      "bytes": 239,
+      "sha256": "d1b2df944f583457ede947e9ab08770ae4e7ae91e34fdee67693fb727f800e83"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios27-detail-runtime.log",
+      "bytes": 2346,
+      "sha256": "cb9b48bdde788f99385e6b0e3b26bb7cc86f4e727cfd290650763bef073b7bc3"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios26-diagnostic-runtime.log",
+      "bytes": 137,
+      "sha256": "72acb3ef35f81719faf02da1a89606e48ec94b144a9456d17f2ce55d86e0e9e2"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/reference-dark-record.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/diagnostic-build.log",
+      "bytes": 239,
+      "sha256": "6bcbf02902d8b647e2ab27910fcf25852238602a7ca6c7e3196b880c37e41330"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/android36-install.log",
+      "bytes": 36,
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios27-reference-light-submit.log",
+      "bytes": 37715,
+      "sha256": "abeec96c4bed7137dfeaf9efe3a7be7a16f36808e635726750c32a8da271e894"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/owner-light-record.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios27-detail.log",
+      "bytes": 48238,
+      "sha256": "a500bf78c7de3558952e36fb01507fa3396cfade96b15319897dc2391476392f"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios27-runtime-errors.log",
+      "bytes": 33524,
+      "sha256": "01722e78ef1913af3322c7007a6000da347ac7447a428a79df57ef5b7dc1783b"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/detail-build.log",
+      "bytes": 239,
+      "sha256": "15f40633bc2d2d1afef347174dd2486445965caa0221d047cb9a0c609e4b6f45"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios27-reference-light-submit.mp4",
+      "bytes": 10154025,
+      "sha256": "e35763df7b779aa741a6e81cc4b585619db79c2b33a113bf96958c07d4aeab83"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios27-owner-record.log",
+      "bytes": 131,
+      "sha256": "1b45a6d00cae89f3aa89314c09c08e00ab571c2607b89c8926f7dbfc26e748b7"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios26-reference-submit.log",
+      "bytes": 39710,
+      "sha256": "56b6737e8420c72b38190691499c975d70920f59a3860a7a699d5e5c998fc516"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/fixture-analysis.log",
+      "bytes": 61,
+      "sha256": "c61654acdb3661824aa989aa422c9434f0d3345d0884eab348ada960c057209b"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/owner-dark-record.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios26-reference-light-submit.log",
+      "bytes": 37293,
+      "sha256": "d747b2c6f73b756064ffe2bb011105efc1f023a0593be1b6e3bbc93a881940c5"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/android-reference-dark-final.log",
+      "bytes": 76,
+      "sha256": "f1a2c4b5df9e445597536a759fdbd0862c4e87735151b824afbae0da05b35467"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios26-reference-submit.mp4",
+      "bytes": 12955777,
+      "sha256": "562918332b75fa3e47c146cba03d023da7100953298b28207fe25538b1e3fa85"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios26-reference-light-submit.mp4",
+      "bytes": 13514454,
+      "sha256": "4d0cdc9352800465532e81033c9eeecf1c3a72a70d694a0c978dc76bdb940396"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios27-owner-light-submit.log",
+      "bytes": 46841,
+      "sha256": "a70224b6a1d1a4a087292d35c3eac19f9ad50b2d1760746bdba6bebd5aa037c8"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/reference-light-record.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/android-owner-dark.mp4",
+      "bytes": 3712383,
+      "sha256": "f4080b2afc515c64be39cd1f077da8967bbcb6d18711f4b9e0a06948f0f9bcca"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios27-owner-light-submit.mp4",
+      "bytes": 13809694,
+      "sha256": "06820c6e18e9810d0e40bd517d658f178b62a3849e59a5d4e3afc72c51054492"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/android-owner-dark-final.log",
+      "bytes": 80,
+      "sha256": "f3dbad250bdbc5799a430d03876a825f93e1f3044d1482e9a059b0b81a7181be"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/android-reference-dark.mp4",
+      "bytes": 2841567,
+      "sha256": "3500f05827bf97472b874634c499d7d438ec9c8ce949ac8e57627a6cb97d4000"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios26-owner-submit.log",
+      "bytes": 39322,
+      "sha256": "4666affb95ce9b7f7a4b11305762bfa2812a23e8e43d1a4dd023ccb44ad22c67"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/search-widget-regressions.log",
+      "bytes": 897,
+      "sha256": "601db59d8776236e18de7bc9d1807fe56f4ec3e04b4f143cda1dd940218c695e"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios26-original-diagnostic.log",
+      "bytes": 37160,
+      "sha256": "02b063ee90108657b5f951f06b6fb8f3567c44bad6e043809b484c96574e295c"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/android-build.log",
+      "bytes": 7735,
+      "sha256": "ecc3293a922086d3e61be517cf04fc489204199d1e4215546b94ad7c2baa4169"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/android-reference-light-final.log",
+      "bytes": 80,
+      "sha256": "4ce7160ace1be4e05f69a085422fb00daae8297cc82d48f741c929cd166be3c2"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/detail2-build.log",
+      "bytes": 239,
+      "sha256": "5ac42df1eb66a4db71bffbf4c436287ebc1add36cc09d5283ae105c06af6f4ef"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/android-owner-light-final.log",
+      "bytes": 80,
+      "sha256": "6e76bd2f8fdad2d68fd6254aa55db148d5f7b11266621dbcfcfc99535bee5a96"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios26-owner-submit.mp4",
+      "bytes": 16128953,
+      "sha256": "32bb564cdd8644aa0ab0bf35bd254fd4d310eca12e4b9094205d35913759290c"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/bootstrap-affected.log",
+      "bytes": 1464,
+      "sha256": "66af50a691080cc397c6d9af1872ab1ae2bff6563c0d431c39fd4e70b641031d"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/android-owner-light2.log",
+      "bytes": 80,
+      "sha256": "10a12a3d11a4b0b684d6ccbf03f3c5fe21acab5f1d6c3e5c463cf037b36c628d"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios27-owner-submit.log",
+      "bytes": 17500,
+      "sha256": "6bae1c7c3a7765d15e1a4b9a36268b76e5123daa72f9a7110b9853c77fc9b07e"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios27-owner-submit.mp4",
+      "bytes": 12524599,
+      "sha256": "b6d8b9ca43ffc05c30a41908e0f4641da84c4f3c7f09d4e76051d412cde40885"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/bootstrap-loading-restart.log",
+      "bytes": 485,
+      "sha256": "8db04198dcb2cb6592e9e7087af2904b7f65c63a6589ca6f703bb1c907145d2b"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/android-owner-light.mp4",
+      "bytes": 2972961,
+      "sha256": "db1178fd5b5d6b55558757911aecaf267d650f82848fe377e19c2ec45f4d0e3f"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios26-original-matched-diagnostic.log",
+      "bytes": 58886,
+      "sha256": "4c5fb3c5a9995e48fd1c99999e3dce20ce210f0908b04611cf8f1781f94b246f"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/ios27-detail2.log",
+      "bytes": 22731,
+      "sha256": "2e81b1c2380c128fceb779ec6c3509243b20926d7dc94f87437bd995ad92dc72"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/android-owner-light.log",
+      "bytes": 2800,
+      "sha256": "90af3fff91bb03b9300dfd82e183c007401460ffc2dc0166644d92b29c3dbb15"
+    },
+    {
+      "local_path": "/tmp/search-review-20261029/required-submission-driver.swift",
+      "bytes": 2769,
+      "sha256": "585722e8e428644d3894b326291ed206626e1927144f2656e09c22c58b09e612"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android36-owner.log",
+      "bytes": 780,
+      "sha256": "cfee04cdb2d0638660d6de77762071efbe62bdef3e0c0d2828f6dbb4bcca25b1"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-diagnosis.log",
+      "bytes": 38874,
+      "sha256": "194d7daed8cc8df0f67fdecff99257a80affaf36c59a2df02f864dfb1a487cb7"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios27-native-dark-final.log",
+      "bytes": 17352,
+      "sha256": "4f324fa79ee064131ad16bf9425f5a94ca6c47d663a00d00140e4e44f01fb459"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android36-emulator.log",
+      "bytes": 9381,
+      "sha256": "d969f1feb8f1d1398b9616fc2677fef0f963755218c1fa57bf5a1de631e12c60"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-owner-dark-final-export.log",
+      "bytes": 1066,
+      "sha256": "02c4c53457ca39170536691d1f8acc1e85b102de92ad46b29a7b3b179fc41bc0"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-driver-build.log",
+      "bytes": 7745,
+      "sha256": "421564c72184ce7c97f18e6208958dd6ff68ea8bd389a5e1a3cf5e0980f1badb"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-export.log",
+      "bytes": 1054,
+      "sha256": "4fbe8d62bd5cd4fd58f528b55c7881e8d07bc64a659c6d3e13acda5a9a6df8cb"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios27-owner-dark-final-record.log",
+      "bytes": 131,
+      "sha256": "1b45a6d00cae89f3aa89314c09c08e00ab571c2607b89c8926f7dbfc26e748b7"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios27-native-dark-final.mp4",
+      "bytes": 8382779,
+      "sha256": "f3c0c2c91b22460e9c79908b8e98c58698b9f623bc37031c784efe131390a5f2"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-false-false.log",
+      "bytes": 1982,
+      "sha256": "88ba9f0c3ab82399c2f7d8132251c7d9c96c9ec9140d19a93852613416713322"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-install.log",
+      "bytes": 36,
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/VisualControlTests.swift",
+      "bytes": 2241,
+      "sha256": "a96a932987b30fe69c2f89173ecc77d97eb340e9eb2c3ab852b795800f6b0128"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-settled-true-false.mp4",
+      "bytes": 1771330,
+      "sha256": "b65ae8df38092b6e2b8a07d549b32c4f65cd6600d2a92933fe0d88dd7632ec18"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android36-install.log",
+      "bytes": 72,
+      "sha256": "50daa2ba76a5c9784728abf9461823bc72d3c4835986fc7ba7cdd96abebea397"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-false-false.mp4",
+      "bytes": 855352,
+      "sha256": "4f785c1807566d45d748eb514b857dfa7c97d99ed68a03a655c0dd3f50d00f16"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-native-pass-export.log",
+      "bytes": 1061,
+      "sha256": "ff0283581c6e16bd5119d51f2f2f35dd27ef40746047be5eec99534e1fff3264"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-settled-true-false.log",
+      "bytes": 780,
+      "sha256": "2dbef92049319e242fa7386caeb9dfe12302bf813feb87d621517ddbc254cccf"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios27-owner-dark-final-export.log",
+      "bytes": 1066,
+      "sha256": "120676b72d7b60e19accb635c6cc6e5c0db171dddeefc276e0dd3f04b0651550"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-native-dark-diagnostic.log",
+      "bytes": 780,
+      "sha256": "52ad6b1bcc83719c0ff5923765e512e1bce259c196f738ae588631064b7547c4"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-final-false-true.log",
+      "bytes": 780,
+      "sha256": "63f40a973fc2849859a315f3e87f0eef6f0c5b0e0f60cd7624541349188ce916"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios27-native-pass-export.log",
+      "bytes": 1061,
+      "sha256": "d879ec52b9179a58ddb7182661ce1dfe7d47a0adbeebe29b50fb8c461600a603"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-owner-dark-final-record.log",
+      "bytes": 131,
+      "sha256": "62eefb11c2decb36897a6912e2ee5ae68338608190b2cfb5fc71195fe183ede0"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-final-false-true.mp4",
+      "bytes": 2456707,
+      "sha256": "13da1f5d3def74ea61e2931c312fd3f05ac27a1ad4915bd5d9a634a87e6c1ed4"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-test-build-settled.log",
+      "bytes": 7734,
+      "sha256": "c6e04c0e9fc2a78d1abc3fc4891f3a0db373680b321469bb1c994ba5dac32b00"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-settled-false-true.log",
+      "bytes": 780,
+      "sha256": "b116d95804803265530b7b2f51e194111707a0b1c052a9508b043304f176fc87"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-reference-dark.log",
+      "bytes": 36281,
+      "sha256": "c6418355769f28eb9050f557010a2f773a73c2cc4d8514e704e1513a15809245"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-settled-true-true.mp4",
+      "bytes": 2874997,
+      "sha256": "a7e1414ae141b3f58c600c875702cedfcc2ce4fb6c0db55a962cd9697e3ede64"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-settled-false-true.mp4",
+      "bytes": 2782031,
+      "sha256": "c572ac9f2a07561b615eb06aec0776f1b9964486e209c9bf07dc6ffe10823de2"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-settled-true-true.log",
+      "bytes": 780,
+      "sha256": "8bac72e024a8da61af0cba15ca823a11e389cc20a80de8bcff8773b31070b152"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-final-true-true.mp4",
+      "bytes": 619523,
+      "sha256": "d00712e3832b9cb16b9e6f4640a9f468bd2794c104005b5b840383d214494616"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-native-record.log",
+      "bytes": 246,
+      "sha256": "08c3e071b93dd573d963819280d40097f665e717ec1ad89c7e88443daab3ba56"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-native-dark-final.mp4",
+      "bytes": 17783402,
+      "sha256": "eb2e5259f10969c812080769319b729db1e55be5197e36b9ef27362bc7b91b0f"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios27-reference-dark.log",
+      "bytes": 16466,
+      "sha256": "43ac5b184ebe67cb1031aa045cbb910d816d994a4c764fcc02b70ebc5a1a3d15"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-pull-final.log",
+      "bytes": 114,
+      "sha256": "3e58728393a42c06371ef60129a5aabce942133a41af85f4d2801e6f1d489dcb"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-final-true-true.log",
+      "bytes": 1969,
+      "sha256": "77db1699d3150031e061b1ca32beb15181604013c39b064acff9eb22c1a21f0a"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-test-build-final.log",
+      "bytes": 7745,
+      "sha256": "421564c72184ce7c97f18e6208958dd6ff68ea8bd389a5e1a3cf5e0980f1badb"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-settled-true-false-record.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-test-build.log",
+      "bytes": 7269,
+      "sha256": "600b1014fea3c6622e413c6962367b66cc35e3175ed0edad043b2d3ad15eec4e"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-native-dark-final.log",
+      "bytes": 39958,
+      "sha256": "b8d2802e4bd98eef1e32b540378730e6a2d9463097303a2e77db6fe7954cde35"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-final-false-false.log",
+      "bytes": 780,
+      "sha256": "4b65d836d28d4d275d6459ee2d53b179705d80a798fbe7c1b3352fcd36396205"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios27-native-record.log",
+      "bytes": 246,
+      "sha256": "e64df0e3414783bc6cfb475ef5b61b36a6aea97a44779fe80210559ded11ea52"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-true-false.log",
+      "bytes": 1983,
+      "sha256": "1f1b99819c3561c3cf65f746dcb9a70853115d1a2c6aca8eab07d17d010dca75"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-true-true.mp4",
+      "bytes": 511330,
+      "sha256": "8b2c159c0fe0d3a4988b796ce975696cd306735e8c34d11a41fcebed9d00810e"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-driver-build2.log",
+      "bytes": 7745,
+      "sha256": "25dbfe8c86e7c13a40166acd928c5629b67f736b53b0311a5b0667ba322e7bdc"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios27-owner.log",
+      "bytes": 16439,
+      "sha256": "5c8c04e8c8fd88e4629b147f2353c31fcc1dba16a52b08d082ce904097416bd7"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios27-owner-dark-final.mp4",
+      "bytes": 12799116,
+      "sha256": "d9cb5c5ca154b0cdbc5d09487bae8865a309bf8a798ec5cc838de61d7b9802a1"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-install-final.log",
+      "bytes": 36,
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-reference-ready.log",
+      "bytes": 4659,
+      "sha256": "fecb309b71b4d4206ac5e7dd3de1d9aea197ff55adb6c03e5b68911ba8fa6077"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-install2.log",
+      "bytes": 36,
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-true-true.log",
+      "bytes": 4776,
+      "sha256": "aa9f385a3af92a33e79c694505754dbc26bb9607d91f0e449b09b605487abcbd"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-true-false.mp4",
+      "bytes": 689525,
+      "sha256": "72c5431af6267286d48269e0426a2797159598e0976969792a64a95b728011b0"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-final-false-false.mp4",
+      "bytes": 1386414,
+      "sha256": "5360e42d74e848921ff70d36413d09706bf7527d07cac56649b96a1b70ba82d1"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-native-dark.log",
+      "bytes": 37503,
+      "sha256": "498af0498a30c81d4b033310a31f0b57343b18bb1ed0a208c4537e28006bf2ca"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-reference-retry.log",
+      "bytes": 4776,
+      "sha256": "7e6bfbe5d53494bc42a4b0374cab7317441102be6103e4c9c7a52f13d12cc6b7"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios27-export.log",
+      "bytes": 1054,
+      "sha256": "b4bbb398c379ab177498a969fe940b77c4b4c77a2fafff761f73863a2d58dbc7"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios-fixture-build.log",
+      "bytes": 239,
+      "sha256": "097f0a4693ed128747cc913cc746c431b7bd92325468e008a920560632062aa2"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios27-owner-dark-final.log",
+      "bytes": 16597,
+      "sha256": "df0841e07646ba53a06bcc1740dd57a6b745077693fce95b3a8c1d6a339248ac"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-settled-false-false.mp4",
+      "bytes": 2103111,
+      "sha256": "2c1072227418ccaa56dc391d96f0f04a925a92ac96da5f0abbe5a489fedaa10e"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-settled-true-true-record.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-settled-false-true-record.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-settled-false-false.log",
+      "bytes": 780,
+      "sha256": "a7cf04e557e67208fd69488101f28cd43674e0cee9fe3265217de4fd5a440ddc"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-native-export.log",
+      "bytes": 1374,
+      "sha256": "8dbdef4e1c73fe68810fb7263ecd021abc491183cb16cf544943596c94e92047"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-runtime-errors.log",
+      "bytes": 2497221,
+      "sha256": "8933a0e183ffe3c362273009906ddd8988518a64c01986b71bab3d4c8d21d75d"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-owner-light.mp4",
+      "bytes": 1959087,
+      "sha256": "cbb94f93edfafdbaeebb3706b859d5c8d5809a3cfa831bce70743edb89551436"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-false-true.mp4",
+      "bytes": 1412369,
+      "sha256": "5112a2fc01988a37071fd06123c8384d65b892afcfd55bcacaaea447221052b0"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-owner-dark-final.log",
+      "bytes": 38419,
+      "sha256": "638ea31fb50f875241fb8931bba37a315f3b0ab354356b4a82dcaff7b1c59006"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-owner.log",
+      "bytes": 104626,
+      "sha256": "5d25b398735a524637006801930c78b7f7347249891713bb7c7603a6d88e6b57"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-owner-light.log",
+      "bytes": 1969,
+      "sha256": "f859b6cdbf73f4476f0f2f18d86f5313190751deee6e4e8f2820a4f5d1f26035"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-console.log",
+      "bytes": 747,
+      "sha256": "7c6ff3914a7bb59c156d811161f1a3bd51924f277f734c2f1b339b0bc7bdb706"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-reference-english.log",
+      "bytes": 780,
+      "sha256": "0fa3858b4773f8a85f021204ab146370cea1738e56f632e63706733bbf79ab91"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-settled-false-false-record.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-owner.mp4",
+      "bytes": 12816345,
+      "sha256": "ceec7aab5efdd5fb9ebecad353caf2917275a32c2382b2edf5d71f496e7741e5"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/ios26-owner-dark-final.mp4",
+      "bytes": 19967114,
+      "sha256": "22eec0e160cca8c07e7afcf835badb8ee6353dafda4e777be92a1949313639a5"
+    },
+    {
+      "local_path": "/tmp/search-acceptance-20261029/android-false-true.log",
+      "bytes": 1983,
+      "sha256": "a201aa5a1da56c9fdd265bd5915c2bbe8f9138837d269d54b179cde86b14ec2e"
+    }
+  ]
+}

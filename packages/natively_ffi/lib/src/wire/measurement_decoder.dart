@@ -20,6 +20,12 @@ class NativeConfiguredButtonContext {
     this.appBarButtonHostingVersion = 0,
     this.staticAppBarMeasurementVersion = 0,
     this.appBarContentVersion = 0,
+    this.appBarSearchVersion = 0,
+    this.appBarSearchPlacementVersion = 0,
+    this.appBarSearchEntryVersion = 0,
+    this.scrollKeyboardDismissalVersion = 0,
+    this.appBarSearchResultsLifecycleVersion = 0,
+    this.searchResultsReleasePublication = 0,
     this.nativeButtonTypographyVersion = 0,
     this.nativeButtonIconMetricsVersion = 0,
     this.osMajorVersion,
@@ -35,6 +41,18 @@ class NativeConfiguredButtonContext {
 
   /// Independent subtitle/alignment projection; not OS feature availability.
   final int appBarContentVersion;
+  final int appBarSearchVersion;
+  final int appBarSearchPlacementVersion;
+  final int appBarSearchEntryVersion;
+
+  /// Independent reversible keyboard-dismissal property capability.
+  final int scrollKeyboardDismissalVersion;
+
+  /// Independent results lifetime protocol; not an OS availability flag.
+  final int appBarSearchResultsLifecycleVersion;
+
+  /// Independent release-only publication admission; not OS availability.
+  final int searchResultsReleasePublication;
 
   /// Independent Android native-default button typography capability.
   final int nativeButtonTypographyVersion;
@@ -129,6 +147,12 @@ class NativelyMeasurementDecoder {
     int appBarButtonHostingVersion = 0,
     int staticAppBarMeasurementVersion = 0,
     int appBarContentVersion = 0,
+    int appBarSearchVersion = 0,
+    int appBarSearchPlacementVersion = 0,
+    int appBarSearchEntryVersion = 0,
+    int scrollKeyboardDismissalVersion = 0,
+    int appBarSearchResultsLifecycleVersion = 0,
+    int searchResultsReleasePublication = 0,
     int nativeButtonTypographyVersion = 0,
     int nativeButtonIconMetricsVersion = 0,
   }) {
@@ -140,6 +164,12 @@ class NativelyMeasurementDecoder {
       appBarButtonHostingVersion: appBarButtonHostingVersion,
       staticAppBarMeasurementVersion: staticAppBarMeasurementVersion,
       appBarContentVersion: appBarContentVersion,
+      appBarSearchVersion: appBarSearchVersion,
+      appBarSearchPlacementVersion: appBarSearchPlacementVersion,
+      appBarSearchEntryVersion: appBarSearchEntryVersion,
+      scrollKeyboardDismissalVersion: scrollKeyboardDismissalVersion,
+      appBarSearchResultsLifecycleVersion: appBarSearchResultsLifecycleVersion,
+      searchResultsReleasePublication: searchResultsReleasePublication,
       nativeButtonTypographyVersion: nativeButtonTypographyVersion,
       nativeButtonIconMetricsVersion: nativeButtonIconMetricsVersion,
       platform: record.u32(),
@@ -256,7 +286,13 @@ class NativelyMeasurementDecoder {
     if (record.u32() != NativelyMeasurementProtocol.responseMagic ||
         record.u32() != version ||
         (appBar
-            ? version != 12 && version != 13 && version != 14 && version != 15
+            ? version != 12 &&
+                  version != 13 &&
+                  version != 14 &&
+                  version != 15 &&
+                  version != 16 &&
+                  version != 17 &&
+                  version != 18
             : (version < 3 ||
                   version > 11 && version != 13 && version != 14))) {
       record.fail('Invalid button response magic/version.');

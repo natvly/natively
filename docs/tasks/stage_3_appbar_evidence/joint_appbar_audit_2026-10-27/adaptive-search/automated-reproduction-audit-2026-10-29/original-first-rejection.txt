@@ -1,0 +1,29 @@
+)} (error: (null))
+2026-10-29 08:52:49.176 Df Runner[16234:1e24c52] [com.apple.dt.xctest:Default] Replying to query ↪︎ Descendants matching predicate identifier == "NotificationShortLookView" OR elementType == 7 with results: <XCTElementQueryResults: 0x11139c480> (error: (null))
+2026-10-29 08:52:49.247 Df Runner[16234:1e24c3b] (Flutter) [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: Bad state: Coupled removal changed retained native structure.
+#0      NativeControlRootElement._captureLazyEntries.visitRetained (package:natively_widgets/src/native_control.dart:1390:13)
+#1      NativeControlRootElement._captureLazyEntries (package:natively_widgets/src/native_control.dart:1414:5)
+#2      NativeControlRootElement._captureCoupledRemovalGeometry (package:natively_widgets/src/native_control.dart:1163:24)
+#3      NativeControlRootElement._resolvePublicationBoundary (package:natively_widgets/src/native_control.dart:991:7)
+#4      NativeControlRootElement.resolvePublicationBoundaries (package:natively_widgets/src/native_control.dart:889:24)
+#5      _runApp.<anonymous closure> (package:natively/src/bootstrap.dart:730:34)
+#6      DelegateNativeTreeMaterializer.materialiseIncremental (package:natively_engine/src/materializer.dart:138:25)
+#7      NativelyEngine._flush (package:natively_engine/src/engine.dart:417:40)
+#8    <…>
+2026-10-29 08:52:49.250 Df Runner[16234:1e24c3b] (Flutter) [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: Bad state: Publication exit manifest changed after OPEN.
+#0      NativeControlRootElement._captureRetainedExits (package:natively_widgets/src/native_control.dart:1358:7)
+#1      NativeControlRootElement._captureCoupledRemovalGeometry (package:natively_widgets/src/native_control.dart:1157:23)
+#2      NativeControlRootElement._resolvePublicationBoundary (package:natively_widgets/src/native_control.dart:991:7)
+#3      NativeControlRootElement.resolvePublicationBoundaries (package:natively_widgets/src/native_control.dart:889:24)
+#4      _runApp.<anonymous closure> (package:natively/src/bootstrap.dart:730:34)
+#5      DelegateNativeTreeMaterializer.materialiseIncremental (package:natively_engine/src/materializer.dart:138:25)
+#6      NativelyEngine._flush (package:natively_engine/src/engine.dart:417:40)
+#7      NativelyEngine.flush (package:natively_engine/src/engine.dart:304:7)
+#8      RuntimeSession._flushEngine (package:natively_runt<…>
+2026-10-29 08:52:49.251 Df Runner[16234:1e24c3b] (Flutter) [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: Bad state: Publication exit manifest changed after OPEN.
+#0      NativeControlRootElement._captureRetainedExits (package:natively_widgets/src/native_control.dart:1358:7)
+#1      NativeControlRootElement._captureCoupledRemovalGeometry (package:natively_widgets/src/native_control.dart:1157:23)
+#2      NativeControlRootElement._resolvePublicationBoundary (package:natively_widgets/src/native_control.dart:991:7)
+#3      NativeControlRootElement.resolvePublicationBoundaries (package:natively_widgets/src/native_control.dart:889:24)
+#4      _runApp.<anonymous closure> (package:natively/src/bootstrap.dart:730:34)
+#5      DelegateNativeTreeMaterializer.materialiseIncremental (package:natively_engine/src/materializer.dart:138:25)

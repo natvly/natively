@@ -36,8 +36,7 @@ import 'package:natively_widgets/src/navigation/navigator.dart'
 import 'package:natively_widgets/src/navigation/transaction.dart';
 import 'package:test/test.dart';
 
-import '../../../examples/counter/lib/search_query_retention_acceptance.dart'
-    show AsyncDocumentResults, ResultsAudit;
+import 'fixtures/async_document_results.dart';
 
 final DynamicLibrary _processLib = DynamicLibrary.process();
 final Pointer<Uint8> Function(int) _posixMalloc = _processLib
@@ -499,6 +498,16 @@ class _MockBindings implements NativelyFfiBindings {
 
   @override
   int Function()? get appBarSubtreeAbiVersion => null;
+
+  // Keep the mock compatible with bindings before and after the separately
+  // introduced optional capabilities, without requiring their production diff.
+  @override
+  // ignore: override_on_non_overriding_member
+  int Function()? get circularProgressAbiVersion => null;
+
+  @override
+  // ignore: override_on_non_overriding_member
+  int Function()? get passiveAppBarActionsAbiVersion => null;
 
   @override
   int Function()? get appBarSearchPlacementVersion => null;
@@ -1343,7 +1352,7 @@ class _QueryCompositionOwnerState extends State<_QueryCompositionOwner> {
 void main() {
   for (final platform in [1, 2]) {
     test(
-      'query builder ADR async example publishes loading and current results on platform $platform',
+      'query builder async fixture publishes loading and current results on platform $platform',
       () async {
         final bindings = _MockBindings()..buttonAbi = 3;
         final adapter = _FakeAdapter();
@@ -1971,6 +1980,7 @@ void main() {
             ..searchVersion = 1,
         );
         final controller = AppBarSearchController();
+        var taps = 0;
         late _AsyncSearchResultsState state;
         runApp(
           Scaffold(
@@ -1980,7 +1990,10 @@ void main() {
                 results: _AsyncSearchResults((ready) => state = ready),
               ),
             ),
-            body: const Text('Unchanged page'),
+            body: TextButton(
+              onPressed: () => taps++,
+              child: const Text('Unchanged page'),
+            ),
           ),
         );
         adapter.drain();
@@ -1999,6 +2012,24 @@ void main() {
         );
         adapter.drain();
         final published = session.engine.committedSnapshot;
+        final retainedState = state;
+        final loading = published.nodes.values.singleWhere(
+          (node) =>
+              node.properties['text'] ==
+              const NativeValue.string('Searching documents…'),
+        );
+        final scroll = published.nodes.values.singleWhere(
+          (node) => node.viewType.value == 'UIScrollView',
+        );
+        final button = published.nodes.values.singleWhere(
+          (node) => node.viewType.value == 'TextButton',
+        );
+        final scrollElement = session.rootElement.nativeControl(scroll.id);
+        final buttonElement = session.rootElement.nativeControl(button.id);
+        expect(scrollElement, isNotNull);
+        expect(buttonElement, isNotNull);
+        bindings.dispatchNativeEvent(button.id.value, 'onPressed', null);
+        expect(taps, 1);
 
         state.completion.complete(['Annual report']);
         await Future<void>.delayed(Duration.zero);
@@ -2010,12 +2041,41 @@ void main() {
         expect(opens, hasLength(1));
         expect(opens.single.identity.candidateRootId.value, 0);
         expect(session.engine.committedSnapshot, same(published));
+        final open = opens.single;
+        final stage = bindings.batches
+            .expand((batch) => batch.mutations)
+            .whereType<PublicationStageMutation>()
+            .single;
+        expect(open.oldRootId, loading.id);
+        expect(stage.identity, open.identity);
+        expect(stage.mutations, isEmpty);
+        expect(session.rootElement.openPublicationIdentity, open.identity);
+        expect(
+          session.rootElement.hasPublicationStageFor(open.identity),
+          isTrue,
+        );
+        final staged = session.rootElement.stagedPublicationSnapshotFor(
+          open.identity,
+        );
+        expect(session.rootElement.nativeControl(loading.id), isNull);
+        expect(
+          published.presentationRootIds,
+          isNot(contains(open.identity.boundaryNodeId)),
+        );
+        expect(
+          search.properties['resultsRoot'],
+          isNot(NativeValue.int(open.identity.boundaryNodeId.value)),
+        );
         final batchesBeforeRestart = bindings.batches.length;
+        final appliesBeforeRestart = bindings.applyCount;
+        final mountsBeforeRestart = bindings.mountCount;
+        final resetsBeforeRestart = bindings.resetCount;
 
-        // A second query inserts a fresh loading label before the first
-        // removal receives DRAWABLE/PUBLISHED. This is outside ADR-0026's
-        // fresh-entry admission under retained scroll descendants. Preserve
-        // that guard until ordinary same-slot supersession is reviewed.
+        // ADR-0026 permits ordinary same-slot normalization only before OPEN.
+        // This loading refill follows OPEN and STAGE, with DRAWABLE/PUBLISHED
+        // deliberately withheld. Its boundary is inside the results lifetime,
+        // not the presentation root eligible for hidden-results cleanup.
+        // The normalizer must reject before coupled-removal validation.
         state.beginReload();
         expect(
           adapter.drain,
@@ -2023,13 +2083,73 @@ void main() {
             isA<StateError>().having(
               (error) => error.message,
               'reason',
-              'Coupled removal changed retained native structure.',
+              'Unopened replacement must refill the original ordinary slot only.',
             ),
           ),
         );
         expect(session.engine.committedSnapshot, same(published));
         expect(bindings.batches, hasLength(batchesBeforeRestart));
+        expect(bindings.applyCount, appliesBeforeRestart);
+        expect(bindings.mountCount, mountsBeforeRestart);
+        expect(bindings.resetCount, resetsBeforeRestart);
+        expect(session.rootElement.openPublicationIdentity, open.identity);
+        expect(
+          session.rootElement.stagedPublicationSnapshotFor(open.identity),
+          same(staged),
+        );
+        expect(
+          session.rootElement.nextPublicationStageRevisionFor(open.identity),
+          stage.stageRevision + 1,
+        );
+        expect(session.rootElement.nativeControl(loading.id), isNull);
+        expect(
+          session.rootElement.nativeControl(scroll.id),
+          same(scrollElement),
+        );
+        expect(
+          session.rootElement.nativeControl(button.id),
+          same(buttonElement),
+        );
+        expect(state, same(retainedState));
         expect(state.mounted, isTrue);
+        bindings.dispatchNativeEvent(button.id.value, 'onPressed', null);
+        expect(taps, 2);
+        expect(session.engine.committedSnapshot, same(published));
+        expect(bindings.applyCount, appliesBeforeRestart);
+
+        // Withdraw only the unadmitted refill. The original removal can still
+        // finish through its existing identity and exact acknowledgement path.
+        state.finishReload(['Annual report']);
+        adapter.drain();
+        expect(session.engine.committedSnapshot.nodes, published.nodes);
+        expect(
+          session.engine.committedSnapshot.presentationRootIds,
+          published.presentationRootIds,
+        );
+        expect(bindings.batches, hasLength(batchesBeforeRestart));
+        _publishPendingOrdinaryEntries(bindings, adapter);
+        adapter.drain();
+        final completed = session.engine.committedSnapshot;
+        expect(completed.contains(loading.id), isFalse);
+        expect(session.rootElement.openPublicationIdentity, isNull);
+        expect(completed[scroll.id], isNotNull);
+        expect(completed[button.id], published[button.id]);
+        expect(
+          completed.nodes.values.map((node) => node.properties['text']),
+          contains(const NativeValue.string('Annual report')),
+        );
+        expect(
+          session.rootElement.nativeControl(scroll.id),
+          same(scrollElement),
+        );
+        expect(
+          session.rootElement.nativeControl(button.id),
+          same(buttonElement),
+        );
+        expect(state, same(retainedState));
+        expect(state.mounted, isTrue);
+        bindings.dispatchNativeEvent(button.id.value, 'onPressed', null);
+        expect(taps, 3);
       },
     );
   }

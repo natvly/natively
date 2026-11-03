@@ -1,0 +1,91 @@
+[
+  {
+    "artifact": "/Users/binemmanuel/.codex/visualizations/2026/11/03/01a1a2a3-af63-7252-9e2c-c238d431c845/material-icons-packaging/sample/build/app/outputs/flutter-apk/app-release.apk",
+    "kind": "apk",
+    "materialFonts": [
+      "assets/natively_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf"
+    ],
+    "nativeMaterialSelectors": [
+      {
+        "package": "natively_widgets",
+        "family": "MaterialIcons",
+        "asset": "packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+        "weight": 400,
+        "style": "normal",
+        "sha256": "d9865b671a09d683d13a863089d8825e0f61a37696ce5d7d448bc8023aa62453"
+      }
+    ],
+    "packagedNotices": [
+      "assets/natively_assets/packages/natively_widgets/assets/FLUTTER_LICENSE",
+      "assets/natively_assets/packages/natively_widgets/assets/MaterialIcons_LICENSE.txt",
+      "assets/natively_assets/packages/natively_widgets/assets/MaterialIcons_NOTICE.md",
+      "assets/natively_assets/packages/natively_widgets/assets/NOTICE.md"
+    ],
+    "flutterMaterialSelectorAbsent": true,
+    "checks": "PASS"
+  },
+  {
+    "artifact": "/Users/binemmanuel/.codex/visualizations/2026/11/03/01a1a2a3-af63-7252-9e2c-c238d431c845/material-icons-packaging/sample/build/app/outputs/bundle/release/app-release.aab",
+    "kind": "aab",
+    "materialFonts": [
+      "base/assets/natively_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf"
+    ],
+    "nativeMaterialSelectors": [
+      {
+        "package": "natively_widgets",
+        "family": "MaterialIcons",
+        "asset": "packages/natively_widgets/assets/MaterialIcons-Regular.otf",
+        "weight": 400,
+        "style": "normal",
+        "sha256": "d9865b671a09d683d13a863089d8825e0f61a37696ce5d7d448bc8023aa62453"
+      }
+    ],
+    "packagedNotices": [
+      "base/assets/natively_assets/packages/natively_widgets/assets/FLUTTER_LICENSE",
+      "base/assets/natively_assets/packages/natively_widgets/assets/MaterialIcons_LICENSE.txt",
+      "base/assets/natively_assets/packages/natively_widgets/assets/MaterialIcons_NOTICE.md",
+      "base/assets/natively_assets/packages/natively_widgets/assets/NOTICE.md"
+    ],
+    "flutterMaterialSelectorAbsent": true,
+    "checks": "PASS"
+  },
+  {
+    "artifact": "/Users/binemmanuel/.codex/visualizations/2026/11/03/01a1a2a3-af63-7252-9e2c-c238d431c845/material-icons-packaging/sample/build/ios/iphoneos/Runner.app",
+    "kind": "app",
+    "materialFonts": [],
+    "nativeMaterialSelectors": [],
+    "packagedNotices": [
+      "NativelyAssets/packages/natively_widgets/assets/FLUTTER_LICENSE",
+      "NativelyAssets/packages/natively_widgets/assets/NOTICE.md"
+    ],
+    "flutterMaterialSelectorAbsent": true,
+    "obsoleteFontNoticeAbsentFromCompressedNotices": true,
+    "checks": "PASS"
+  },
+  {
+    "artifact": "/Users/binemmanuel/.codex/visualizations/2026/11/03/01a1a2a3-af63-7252-9e2c-c238d431c845/material-icons-packaging/sample/build/ios/ipa/sample.ipa",
+    "kind": "ipa",
+    "materialFonts": [],
+    "nativeMaterialSelectors": [],
+    "packagedNotices": [
+      "Payload/Runner.app/NativelyAssets/packages/natively_widgets/assets/FLUTTER_LICENSE",
+      "Payload/Runner.app/NativelyAssets/packages/natively_widgets/assets/NOTICE.md"
+    ],
+    "flutterMaterialSelectorAbsent": true,
+    "obsoleteFontNoticeAbsentFromCompressedNotices": true,
+    "checks": "PASS"
+  },
+  {
+    "artifact": "/Users/binemmanuel/.codex/visualizations/2026/11/03/01a1a2a3-af63-7252-9e2c-c238d431c845/material-icons-packaging/sample/build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app",
+    "kind": "app",
+    "materialFonts": [],
+    "nativeMaterialSelectors": [],
+    "packagedNotices": [
+      "NativelyAssets/packages/natively_widgets/assets/FLUTTER_LICENSE",
+      "NativelyAssets/packages/natively_widgets/assets/NOTICE.md"
+    ],
+    "flutterMaterialSelectorAbsent": true,
+    "obsoleteFontNoticeAbsentFromCompressedNotices": true,
+    "checks": "PASS"
+  }
+]

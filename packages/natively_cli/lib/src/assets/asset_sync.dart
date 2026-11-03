@@ -48,7 +48,8 @@ NativelyAssetSyncResult syncNativelyAssets(Directory projectDirectory) {
       'font_manifest.json is reserved for bundled font identity.',
     );
   }
-  final fonts = _resolveFonts(project, assets);
+  final nativeOnlyAssets = <String>{};
+  final fonts = _resolveFonts(project, assets, nativeOnlyAssets);
   final fontManifest = jsonEncode({'version': 1, 'fonts': fonts});
   if (fonts.length > 256 || utf8.encode(fontManifest).length > 1024 * 1024) {
     throw const FormatException('Bundled font manifest exceeds native limits.');
@@ -84,9 +85,9 @@ NativelyAssetSyncResult syncNativelyAssets(Directory projectDirectory) {
       excluded.add(
         'packages/natively_widgets/assets/MaterialIcons_LICENSE.txt',
       );
+      excluded.add('packages/natively_widgets/assets/MaterialIcons_NOTICE.md');
     }
-    // Keep natively_widgets' mixed NOTICE.md: it also attributes the generated
-    // Dart icon identities under FLUTTER_LICENSE, independently of the font.
+    // Code attribution and its Flutter BSD license remain on both platforms.
     _replaceManagedDirectory(
       root,
       {
@@ -99,11 +100,89 @@ NativelyAssetSyncResult syncNativelyAssets(Directory projectDirectory) {
     platforms.add('ios');
   }
 
+  if (nativeOnlyAssets.contains(
+    'packages/natively_widgets/assets/MaterialIcons-Regular.otf',
+  )) {
+    _invalidateLegacyMaterialFontOutputs(project);
+  }
+
   return NativelyAssetSyncResult(
     assetCount: assets.length,
     configured: manifest.configured,
     platforms: List.unmodifiable(platforms),
   );
+}
+
+void _invalidateLegacyMaterialFontOutputs(Directory project) {
+  final cache = Directory('${project.path}/.dart_tool/flutter_build');
+  if (!cache.existsSync()) return;
+  final projectRoot = '${project.resolveSymbolicLinksSync()}/';
+  const fontKey = 'packages/natively_widgets/assets/MaterialIcons-Regular.otf';
+  const assetStamps = {
+    'copy_assets.stamp',
+    'android_asset_bundle.stamp',
+    'aot_android_asset_bundle.stamp',
+    'debug_ios_bundle_flutter_assets.stamp',
+    'profile_ios_bundle_flutter_assets.stamp',
+    'release_ios_bundle_flutter_assets.stamp',
+  };
+  for (final generation in cache.listSync(followLinks: false)) {
+    if (generation is! Directory) continue;
+    for (final name in assetStamps) {
+      final stamp = File('${generation.path}/$name');
+      if (!stamp.existsSync()) continue;
+      // These are disposable toolchain caches; malformed stamps are left to
+      // Flutter to rebuild. Never inspect or mutate an app, archive or IPA.
+      Object? decoded;
+      try {
+        decoded = jsonDecode(stamp.readAsStringSync());
+      } on FormatException {
+        continue;
+      }
+      if (decoded is! Map || decoded['outputs'] is! List) continue;
+      for (final output in decoded['outputs'] as List) {
+        if (output is! String ||
+            !output.endsWith('/flutter_assets/$fontKey') ||
+            output.contains('.app/') ||
+            output.contains('.xcarchive/')) {
+          continue;
+        }
+        final font = File(output);
+        if (FileSystemEntity.typeSync(output, followLinks: false) !=
+                FileSystemEntityType.file ||
+            !font.resolveSymbolicLinksSync().startsWith(projectRoot)) {
+          continue;
+        }
+        final manifest = File(
+          '${output.substring(0, output.length - fontKey.length)}FontManifest.json',
+        );
+        if (!manifest.existsSync()) continue;
+        Object? faces;
+        try {
+          faces = jsonDecode(manifest.readAsStringSync());
+        } on FormatException {
+          continue;
+        }
+        if (faces is! List ||
+            !faces.any(
+              (face) =>
+                  face is Map &&
+                  face['family'] == 'packages/natively_widgets/MaterialIcons' &&
+                  face['fonts'] is List &&
+                  (face['fonts'] as List).any(
+                    (entry) => entry is Map && entry['asset'] == fontKey,
+                  ),
+            )) {
+          continue;
+        }
+        // Dependency pubspecs are absent from this runtime's asset depfile.
+        // A missing recorded output forces its existing asset target to rerun,
+        // regenerate manifests and clean obsolete outputs. Application requests
+        // are read again by Flutter and restored from their declarations.
+        font.deleteSync();
+      }
+    }
+  }
 }
 
 Map<String, File> _resolveAssets(Directory project, List<String> entries) {
@@ -198,7 +277,10 @@ String _normaliseAssetPath(String raw) {
 
 /// Natively's Material icon font, rendered only by the Android icon path.
 bool _isAndroidOnlyIconFont(Map<String, Object?> face) =>
-    face['package'] == 'natively_widgets' && face['family'] == 'MaterialIcons';
+    face['package'] == 'natively_widgets' &&
+    face['family'] == 'MaterialIcons' &&
+    face['asset'] ==
+        'packages/natively_widgets/assets/MaterialIcons-Regular.otf';
 
 void _replaceManagedDirectory(
   Directory root,
@@ -457,6 +539,7 @@ class _NativelyAssetManifest {
 List<Map<String, Object?>> _resolveFonts(
   Directory project,
   Map<String, File> assets,
+  Set<String> nativeOnlyAssets,
 ) {
   final sources = <(String?, Directory)>[(null, project)];
   final packageConfig = File('${project.path}/.dart_tool/package_config.json');
@@ -497,7 +580,8 @@ List<Map<String, Object?>> _resolveFonts(
       }
     }
     final lines = const LineSplitter().convert(source);
-    bool inFlutter = false, inFonts = false;
+    String? fontOwner;
+    var inFonts = false;
     String? family, asset;
     var weight = 400, style = 'normal';
     var fontsIndent = -1;
@@ -543,6 +627,7 @@ List<Map<String, Object?>> _resolveFonts(
         throw FormatException('Font asset collision: $key');
       }
       assets[key] = file;
+      if (fontOwner == 'natively') nativeOnlyAssets.add(key);
       faces.add({
         'package': package,
         'family': family,
@@ -563,15 +648,22 @@ List<Map<String, Object?>> _resolveFonts(
       final content = raw.trim();
       if (indent == 0) {
         if (inFonts) finishFace();
-        inFlutter = content == 'flutter:';
+        // Flutter declarations remain supported for application/package text
+        // fonts. Native-only declarations avoid a second Flutter asset copy.
+        fontOwner = switch (content) {
+          'flutter:' => 'flutter',
+          'natively:' => 'natively',
+          _ => null,
+        };
+        family = null;
         inFonts = false;
         continue;
       }
-      if (!inFlutter) continue;
+      if (fontOwner == null) continue;
       if (content.startsWith('fonts:') && !inFonts) {
         if (content != 'fonts:') {
           throw FormatException(
-            'flutter.fonts must use a block list: ${spec.path}',
+            '$fontOwner.fonts must use a block list: ${spec.path}',
           );
         }
         inFonts = true;
@@ -605,7 +697,7 @@ List<Map<String, Object?>> _resolveFonts(
         style = field.substring(6).trim();
       } else {
         throw FormatException(
-          'Unsupported flutter.fonts syntax: ${spec.path}:${index + 1}',
+          'Unsupported $fontOwner.fonts syntax: ${spec.path}:${index + 1}',
         );
       }
     }

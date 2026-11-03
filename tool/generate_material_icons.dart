@@ -6,6 +6,8 @@ import 'dart:io';
 const revision = 'd3b14c876900e553bc736ca19295fc09e3853e8e';
 const snapshotPath = 'tool/icon_catalogues/material.json';
 const outputPath = 'packages/natively_widgets/lib/src/icons.g.dart';
+const licensePath = 'packages/natively_widgets/FLUTTER_LICENSE';
+const packagedLicensePath = 'packages/natively_widgets/assets/FLUTTER_LICENSE';
 
 void main(List<String> args) {
   if (args.length == 2 && args.first == '--import') {
@@ -42,9 +44,9 @@ void main(List<String> args) {
       '$revision:LICENSE',
     ]);
     if (license.exitCode != 0) throw StateError('${license.stderr}');
-    File(
-      'packages/natively_widgets/FLUTTER_LICENSE',
-    ).writeAsStringSync(license.stdout as String);
+    for (final path in [licensePath, packagedLicensePath]) {
+      File(path).writeAsStringSync(license.stdout as String);
+    }
   } else if (args.isNotEmpty && args.single != '--check') {
     throw ArgumentError('Use --check or --import /path/to/flutter.');
   }
@@ -82,6 +84,10 @@ abstract final class Icons {
   final expected = output.toString();
   final file = File(outputPath);
   if (args.contains('--check')) {
+    if (File(packagedLicensePath).readAsStringSync() !=
+        File(licensePath).readAsStringSync()) {
+      throw StateError('$packagedLicensePath differs from $licensePath.');
+    }
     if (!file.existsSync() || file.readAsStringSync() != expected) {
       throw StateError(
         '$outputPath is stale. Run dart run tool/generate_material_icons.dart.',

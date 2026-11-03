@@ -19,13 +19,14 @@ dev_dependencies:
   natively_engine:
   test:
 
-flutter:
+natively:
   fonts:
     - family: MaterialIcons
       fonts:
         - asset: assets/MaterialIcons-Regular.otf
 
-natively:
   assets:
     - assets/MaterialIcons_LICENSE.txt
+    - assets/MaterialIcons_NOTICE.md
     - assets/NOTICE.md
+    - assets/FLUTTER_LICENSE

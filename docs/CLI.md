@@ -52,6 +52,32 @@ incomplete values. `build` accepts only `apk` and `ios`; remaining arguments are
 platform build options. An iOS simulator build produces an app, not an archive.
 Release signing and App Store distribution are not established by debug acceptance.
 
+### Native font assets
+
+Asset synchronization reads application and dependency `flutter.fonts`
+declarations without changing them. Fonts needed only by native hosts may use
+the same block-list face syntax under `natively.fonts`; these enter Natively's
+`font_manifest.json` without asking Flutter to package another copy.
+
+Natively's built-in Material Icons use `natively.fonts`. Android loads the single
+copy at `natively_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf`
+through the native manifest. Its CC BY 4.0 license and font notice are alongside
+it. iOS uses SF Symbols and excludes this specific built-in font, font license
+and font notice. Both platforms retain the separate generated Dart identities
+notice and Flutter BSD license. Application and other-package fonts and notices
+are preserved, including fonts with the same family or filename.
+
+Managed directories and manifests are replaced on every synchronization. This
+runtime does not track dependency pubspecs as Flutter asset inputs. To migrate
+an incremental build, synchronization removes the exact old Material font output
+recorded by a Flutter asset stamp when its old package-family manifest entry is
+present. The missing output makes the managed asset target regenerate manifests
+and clean obsolete outputs; Gradle/Xcode then stage the updated bundle. Only
+outputs inside the project are eligible. There is no post-build archive editing. A generated
+application keeps its own SDK snapshot: it must receive the updated package
+pubspec and assets to adopt this packaging change; running a newer CLI alone
+does not update its snapshot.
+
 ## Runtime cache
 
 Precedence, highest first:

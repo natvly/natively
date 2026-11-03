@@ -125,15 +125,17 @@ natively:
 name: natively_widgets
 flutter:
   fonts:
-    - family: MaterialIcons
-      fonts:
-        - asset: assets/MaterialIcons-Regular.otf
     - family: WidgetText
       fonts:
         - asset: assets/text.otf
 natively:
+  fonts:
+    - family: MaterialIcons
+      fonts:
+        - asset: assets/MaterialIcons-Regular.otf
   assets:
     - assets/MaterialIcons_LICENSE.txt
+    - assets/MaterialIcons_NOTICE.md
     - assets/NOTICE.md
     - assets/text_LICENSE.txt
 """);
@@ -144,6 +146,7 @@ natively:
     }
     for (final entry in {
       'MaterialIcons_LICENSE.txt': 'Material font license',
+      'MaterialIcons_NOTICE.md': 'Material font credit only',
       'NOTICE.md':
           'Material font, generated Dart identities and WidgetText credit',
       'text_LICENSE.txt': 'WidgetText license',
@@ -243,7 +246,11 @@ natively:
     final androidManifest = File(
       '$androidRoot/font_manifest.json',
     ).readAsStringSync();
-    for (final key in [icons, license]) {
+    const fontNotice =
+        'packages/natively_widgets/assets/MaterialIcons_NOTICE.md';
+    expect(File('$androidRoot/$fontNotice').existsSync(), isTrue);
+    expect(File('$iosRoot/$fontNotice').existsSync(), isFalse);
+    for (final key in [icons, license, fontNotice]) {
       File('$iosRoot/$key')
         ..createSync(recursive: true)
         ..writeAsStringSync('stale generated copy');
@@ -252,6 +259,7 @@ natively:
     syncNativelyAssets(project);
     expect(File('$iosRoot/$icons').existsSync(), isFalse);
     expect(File('$iosRoot/$license').existsSync(), isFalse);
+    expect(File('$iosRoot/$fontNotice').existsSync(), isFalse);
     expect(families(iosRoot), ['MaterialIcons', 'WidgetText', 'MaterialIcons']);
     expect(
       File(
@@ -266,7 +274,7 @@ natively:
   });
 
   test(
-    'real Material assets retain the mixed notice on both platforms',
+    'real Material assets have native-only font ownership and separate notices',
     () async {
       final widgetsUri = await Isolate.resolvePackageUri(
         Uri.parse('package:natively_widgets/natively_widgets.dart'),
@@ -291,7 +299,9 @@ natively:
       for (final name in [
         'MaterialIcons-Regular.otf',
         'MaterialIcons_LICENSE.txt',
+        'MaterialIcons_NOTICE.md',
         'NOTICE.md',
+        'FLUTTER_LICENSE',
       ]) {
         final key = 'packages/natively_widgets/assets/$name';
         expect(
@@ -300,7 +310,7 @@ natively:
         );
         expect(
           File('$iosRoot/$key').existsSync(),
-          name == 'NOTICE.md',
+          name == 'NOTICE.md' || name == 'FLUTTER_LICENSE',
           reason: key,
         );
       }
@@ -312,11 +322,100 @@ natively:
         File('${widgets.path}/assets/NOTICE.md').readAsStringSync(),
       );
       expect(notice, contains('generated Dart Material icon identities'));
-      expect(notice, contains('../FLUTTER_LICENSE'));
+      expect(notice, contains('See FLUTTER_LICENSE'));
+      expect(notice, isNot(contains('font by Google')));
+      expect(notice, isNot(contains('MaterialIcons_LICENSE')));
+      expect(
+        File('${widgets.path}/assets/FLUTTER_LICENSE').readAsBytesSync(),
+        File('${widgets.path}/FLUTTER_LICENSE').readAsBytesSync(),
+      );
+      final pubspec = File('${widgets.path}/pubspec.yaml').readAsStringSync();
+      expect(
+        pubspec,
+        isNot(contains('flutter:')),
+        reason: 'Flutter must not produce a second font asset',
+      );
+      final androidFonts =
+          (jsonDecode(
+                    File('$androidRoot/font_manifest.json').readAsStringSync(),
+                  )
+                  as Map)['fonts']
+              as List;
+      expect(androidFonts, hasLength(1));
+      expect(
+        (androidFonts.single as Map)['asset'],
+        'packages/natively_widgets/assets/MaterialIcons-Regular.otf',
+      );
       expect(
         jsonDecode(File('$iosRoot/font_manifest.json').readAsStringSync()),
         {'version': 1, 'fonts': <Object?>[]},
       );
+
+      // Reproduce the managed runtime's old output graph, not a clean build.
+      const key = 'packages/natively_widgets/assets/MaterialIcons-Regular.otf';
+      final outputs = [
+        '${project.path}/build/app/intermediates/flutter/release/flutter_assets/$key',
+        '${project.path}/build/ios/Release-iphoneos/App.framework/flutter_assets/$key',
+      ];
+      final protected = [
+        '${project.path}/build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app/Frameworks/App.framework/flutter_assets/$key',
+        '${project.path}/build/ios/iphoneos/Runner.app/Frameworks/App.framework/flutter_assets/$key',
+        '${tempDir.path}/outside/flutter_assets/$key',
+      ];
+      final manifest = jsonEncode([
+        {
+          'family': 'packages/natively_widgets/MaterialIcons',
+          'fonts': [
+            {'asset': key},
+          ],
+        },
+      ]);
+      for (final path in [...outputs, ...protected]) {
+        File(path)
+          ..createSync(recursive: true)
+          ..writeAsStringSync('old font');
+        File(
+          '${path.substring(0, path.length - key.length)}FontManifest.json',
+        ).writeAsStringSync(manifest);
+      }
+      final stamp = File(
+        '${project.path}/.dart_tool/flutter_build/old/aot_android_asset_bundle.stamp',
+      )..createSync(recursive: true);
+      stamp.writeAsStringSync(
+        jsonEncode({
+          'outputs': [...outputs, ...protected],
+        }),
+      );
+      syncNativelyAssets(project);
+      for (final path in outputs) {
+        expect(File(path).existsSync(), isFalse, reason: path);
+      }
+      for (final path in protected) {
+        expect(File(path).readAsStringSync(), 'old font', reason: path);
+      }
+      expect(
+        stamp.existsSync(),
+        isTrue,
+        reason: 'Flutter needs the old graph to clean obsolete outputs',
+      );
+      // Once regenerated, an application-requested font with the same asset
+      // path is not mistaken for the old dependency declaration.
+      final applicationFont = File(outputs.first)
+        ..writeAsStringSync('app font');
+      File(
+        '${outputs.first.substring(0, outputs.first.length - key.length)}FontManifest.json',
+      ).writeAsStringSync(
+        jsonEncode([
+          {
+            'family': 'ApplicationMaterial',
+            'fonts': [
+              {'asset': key},
+            ],
+          },
+        ]),
+      );
+      syncNativelyAssets(project);
+      expect(applicationFont.readAsStringSync(), 'app font');
     },
   );
 
@@ -382,6 +481,68 @@ flutter:
       ..writeAsStringSync('preserved');
     expect(() => syncNativelyAssets(project), throwsFormatException);
     expect(sentinel.readAsStringSync(), 'preserved');
+  });
+
+  test('native-only fonts share validation with conventional fonts', () {
+    final project = createProject('''
+name: native_fonts
+natively:
+  fonts:
+    - family: NativeText
+      fonts:
+        - asset: fonts/text.otf
+          weight: 700
+          style: italic
+flutter:
+  fonts:
+    - family: FlutterText
+      fonts:
+        - asset: fonts/text.otf
+''');
+    File('${project.path}/fonts/text.otf')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([0x4f, 0x54, 0x54, 0x4f, 0, 0, 0, 0, 0, 0, 0, 0]);
+    final original = File('${project.path}/pubspec.yaml').readAsStringSync();
+    syncNativelyAssets(project);
+    for (final root in [
+      'ios/Runner/NativelyAssets',
+      'android/app/src/main/assets/natively_assets',
+    ]) {
+      final manifest =
+          jsonDecode(
+                File(
+                  '${project.path}/$root/font_manifest.json',
+                ).readAsStringSync(),
+              )
+              as Map;
+      final faces = (manifest['fonts'] as List).cast<Map<String, Object?>>();
+      expect(faces.map((face) => face['family']), [
+        'FlutterText',
+        'NativeText',
+      ]);
+      expect(faces.last['weight'], 700);
+      expect(faces.last['style'], 'italic');
+      expect(File('${project.path}/$root/fonts/text.otf').existsSync(), isTrue);
+    }
+    expect(File('${project.path}/pubspec.yaml').readAsStringSync(), original);
+
+    File(
+      '${project.path}/pubspec.yaml',
+    ).writeAsStringSync(original.replaceAll('FlutterText', 'NativeText'));
+    // Distinct weights are allowed; identical selectors across both sections
+    // must fail before managed bundles are replaced.
+    syncNativelyAssets(project);
+    File('${project.path}/pubspec.yaml').writeAsStringSync(
+      original
+          .replaceAll('FlutterText', 'NativeText')
+          .replaceAll('weight: 700', 'weight: 400')
+          .replaceAll('style: italic', 'style: normal'),
+    );
+    expect(() => syncNativelyAssets(project), throwsFormatException);
+    File(
+      '${project.path}/pubspec.yaml',
+    ).writeAsStringSync('name: invalid\nnatively:\n  fonts: []\n');
+    expect(() => syncNativelyAssets(project), throwsFormatException);
   });
 
   test('fonts reject traversal and symbolic source files', () {

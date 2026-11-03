@@ -1449,6 +1449,24 @@ for exact tests and limits. Phase 15 remains open.
 
 ### Experimental AppBar subtitle/alignment — 27 October 2026
 
+- `AppBar.centerTitle` is **experimental** (owner-approved 3 November 2026).
+  Nullable `bool?`, default null: preserve native compact defaults. On Android,
+  `android.titleAlignment` wins; otherwise true requests native center and false
+  logical start. Clearing the shared value reveals a remaining Android override;
+  clearing both restores native defaults on the retained bar and title root.
+  Compact native subtitles follow the resolved value. Composed standard titles
+  use existing native root placement, without changing descendant layout.
+  Expanded alignment remains independent. Android centers within the retained
+  Toolbar, excluding configured leading siblings; fitting can shift/narrow
+  composed content, and integrated search can leave no visible heading space.
+  No Flutter theme/action-count heuristic or compensating offset is applied.
+  On iOS both true and false are documented, tested **no-ops** preserving UIKit
+  title/titleView, large-title, search and transition ownership. False does not
+  force leading placement; true does not center large titles or change text
+  alignment inside a title view. This remains the contract on later runtimes
+  until another native mapping is admitted; the newer alignment API is not used.
+  Existing capabilities, measurement/cache and protocol selection are unchanged.
+  See the [complete API audit and scoped validation](tasks/app_bar_center_title_2026-11-03/implementation.md).
 - `AppBar.subtitle`: optional plain Text, including the existing admitted component
   wrappers. Supported partial style: font family, size, weight, style and color;
   direction is retained. Ordinary Text defaults are not injected. Rich/interactive

@@ -1,0 +1,44 @@
+00:00 +0: loading /private/tmp/natively-center-title.J9gumG/flutter/test/center_title_test.dart
+00:00 +0: AppBar resolves explicit, theme and platform intent
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <true>
+  Actual: <false>
+TargetPlatform.android actions=0 theme=true explicit=null
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///private/tmp/natively-center-title.J9gumG/flutter/test/center_title_test.dart:25:13)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///private/tmp/natively-center-title.J9gumG/flutter/test/center_title_test.dart line 25
+The test description was:
+  AppBar resolves explicit, theme and platform intent
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -1: AppBar resolves explicit, theme and platform intent [E]
+  Test failed. See exception logs above.
+  The test description was: AppBar resolves explicit, theme and platform intent
+
+00:00 +0 -1: whole middle placement is centered then constrained, or logical start
+FLUTTER placement rtl=false center=false leading=40.0 trailing=120.0 x=56.0 width=100
+FLUTTER placement rtl=false center=false leading=200.0 trailing=40.0 x=216.0 width=100
+FLUTTER placement rtl=false center=false leading=40.0 trailing=200.0 x=56.0 width=100
+FLUTTER placement rtl=false center=true leading=40.0 trailing=120.0 x=150.0 width=100
+FLUTTER placement rtl=false center=true leading=200.0 trailing=40.0 x=216.0 width=100
+FLUTTER placement rtl=false center=true leading=40.0 trailing=200.0 x=84.0 width=100
+FLUTTER placement rtl=true center=false leading=40.0 trailing=120.0 x=244.0 width=100
+FLUTTER placement rtl=true center=false leading=200.0 trailing=40.0 x=84.0 width=100
+FLUTTER placement rtl=true center=false leading=40.0 trailing=200.0 x=244.0 width=100
+FLUTTER placement rtl=true center=true leading=40.0 trailing=120.0 x=150.0 width=100
+FLUTTER placement rtl=true center=true leading=200.0 trailing=40.0 x=84.0 width=100
+FLUTTER placement rtl=true center=true leading=40.0 trailing=200.0 x=216.0 width=100
+00:00 +1 -1: Some tests failed.
+
+Failing tests:
+  /private/tmp/natively-center-title.J9gumG/flutter/test/center_title_test.dart: AppBar resolves explicit, theme and platform intent

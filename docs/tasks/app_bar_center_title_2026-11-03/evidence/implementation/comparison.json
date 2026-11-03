@@ -1,0 +1,550 @@
+{
+  "android": [
+    {
+      "prefix": "plain",
+      "states": [
+        {
+          "value": "null",
+          "labels": [
+            {
+              "text": "Workspace",
+              "frame": [
+                180,
+                183,
+                328,
+                88
+              ],
+              "identity": 120596117
+            },
+            {
+              "text": "Native subtitle",
+              "frame": [
+                180,
+                271,
+                253,
+                49
+              ],
+              "identity": 125830058
+            }
+          ]
+        },
+        {
+          "value": "true",
+          "labels": [
+            {
+              "text": "Workspace",
+              "frame": [
+                476,
+                183,
+                328,
+                88
+              ],
+              "identity": 120596117
+            },
+            {
+              "text": "Native subtitle",
+              "frame": [
+                514,
+                271,
+                253,
+                49
+              ],
+              "identity": 125830058
+            }
+          ]
+        },
+        {
+          "value": "false",
+          "labels": [
+            {
+              "text": "Workspace",
+              "frame": [
+                180,
+                183,
+                328,
+                88
+              ],
+              "identity": 120596117
+            },
+            {
+              "text": "Native subtitle",
+              "frame": [
+                180,
+                271,
+                253,
+                49
+              ],
+              "identity": 125830058
+            }
+          ]
+        },
+        {
+          "value": "cleared",
+          "labels": [
+            {
+              "text": "Workspace",
+              "frame": [
+                180,
+                183,
+                328,
+                88
+              ],
+              "identity": 120596117
+            },
+            {
+              "text": "Native subtitle",
+              "frame": [
+                180,
+                271,
+                253,
+                49
+              ],
+              "identity": 125830058
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "prefix": "composed",
+      "states": [
+        {
+          "value": "null",
+          "labels": [
+            {
+              "text": "Team",
+              "frame": [
+                266,
+                198,
+                105,
+                51
+              ],
+              "identity": 199897619
+            },
+            {
+              "text": "Available",
+              "frame": [
+                234,
+                249,
+                168,
+                51
+              ],
+              "identity": 195775568
+            }
+          ]
+        },
+        {
+          "value": "true",
+          "labels": [
+            {
+              "text": "Team",
+              "frame": [
+                588,
+                198,
+                105,
+                51
+              ],
+              "identity": 199897619
+            },
+            {
+              "text": "Available",
+              "frame": [
+                556,
+                249,
+                168,
+                51
+              ],
+              "identity": 195775568
+            }
+          ]
+        },
+        {
+          "value": "false",
+          "labels": [
+            {
+              "text": "Team",
+              "frame": [
+                266,
+                198,
+                105,
+                51
+              ],
+              "identity": 199897619
+            },
+            {
+              "text": "Available",
+              "frame": [
+                234,
+                249,
+                168,
+                51
+              ],
+              "identity": 195775568
+            }
+          ]
+        },
+        {
+          "value": "cleared",
+          "labels": [
+            {
+              "text": "Team",
+              "frame": [
+                266,
+                198,
+                105,
+                51
+              ],
+              "identity": 199897619
+            },
+            {
+              "text": "Available",
+              "frame": [
+                234,
+                249,
+                168,
+                51
+              ],
+              "identity": 195775568
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "prefix": "composed-rich-rtl",
+      "states": [
+        {
+          "value": "null",
+          "labels": [
+            {
+              "text": "Team",
+              "frame": [
+                699,
+                198,
+                105,
+                51
+              ],
+              "identity": 199897619
+            },
+            {
+              "text": "Available",
+              "frame": [
+                667,
+                249,
+                168,
+                51
+              ],
+              "identity": 195775568
+            }
+          ]
+        },
+        {
+          "value": "true",
+          "labels": [
+            {
+              "text": "Team",
+              "frame": [
+                425,
+                198,
+                105,
+                51
+              ],
+              "identity": 199897619
+            },
+            {
+              "text": "Available",
+              "frame": [
+                393,
+                249,
+                168,
+                51
+              ],
+              "identity": 195775568
+            }
+          ]
+        },
+        {
+          "value": "false",
+          "labels": [
+            {
+              "text": "Team",
+              "frame": [
+                699,
+                198,
+                105,
+                51
+              ],
+              "identity": 199897619
+            },
+            {
+              "text": "Available",
+              "frame": [
+                667,
+                249,
+                168,
+                51
+              ],
+              "identity": 195775568
+            }
+          ]
+        },
+        {
+          "value": "cleared",
+          "labels": [
+            {
+              "text": "Team",
+              "frame": [
+                699,
+                198,
+                105,
+                51
+              ],
+              "identity": 199897619
+            },
+            {
+              "text": "Available",
+              "frame": [
+                667,
+                249,
+                168,
+                51
+              ],
+              "identity": 195775568
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "collapse": {
+    "collapsed": {
+      "type": "CollapsingToolbarLayout",
+      "identity": 234031263,
+      "x": 0,
+      "y": -266,
+      "width": 1280,
+      "height": 614,
+      "left": 0,
+      "top": 0,
+      "shown": true,
+      "clickable": false,
+      "text": "",
+      "description": "Workspace",
+      "compactGravity": 8388627,
+      "expandedGravity": 8388691
+    },
+    "updated": {
+      "type": "CollapsingToolbarLayout",
+      "identity": 234031263,
+      "x": 0,
+      "y": -266,
+      "width": 1280,
+      "height": 614,
+      "left": 0,
+      "top": 0,
+      "shown": true,
+      "clickable": false,
+      "text": "",
+      "description": "Workspace",
+      "compactGravity": 17,
+      "expandedGravity": 8388691
+    }
+  },
+  "ios": [
+    {
+      "bar": "{{0, 62}, {440, 54}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "plain|54.0|false|2|none|0|false",
+      "labels": [
+        "Native subtitle:{{182, 24}, {76, 14}}",
+        "Workspace:{{180, 6}, {79.666666666666686, 18}}"
+      ],
+      "searchActive": false,
+      "state": "Shared: null · calls: 0",
+      "titleView": "none"
+    },
+    {
+      "bar": "{{0, 62}, {440, 54}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "plain|54.0|false|2|none|0|false",
+      "labels": [
+        "Native subtitle:{{182, 24}, {76, 14}}",
+        "Workspace:{{180, 6}, {79.666666666666686, 18}}"
+      ],
+      "searchActive": false,
+      "state": "Shared: true · calls: 0",
+      "titleView": "none"
+    },
+    {
+      "bar": "{{0, 62}, {440, 54}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "plain|54.0|false|2|none|0|false",
+      "labels": [
+        "Native subtitle:{{182, 24}, {76, 14}}",
+        "Workspace:{{180, 6}, {79.666666666666686, 18}}"
+      ],
+      "searchActive": false,
+      "state": "Shared: false · calls: 0",
+      "titleView": "none"
+    },
+    {
+      "bar": "{{0, 62}, {440, 54}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "0x000000011c982a00|54.0|false|2|none|0|false",
+      "labels": [
+        "Available:{{191, 21}, {58, 17}}",
+        "Team:{{202.5, 4}, {35, 17}}"
+      ],
+      "searchActive": false,
+      "state": "Shared: null · calls: 0",
+      "titleView": "{{0, 0}, {100, 36}}"
+    },
+    {
+      "bar": "{{0, 62}, {440, 54}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "0x000000011c982a00|54.0|false|2|none|0|false",
+      "labels": [
+        "Available:{{191, 21}, {58, 17}}",
+        "Team:{{202.5, 4}, {35, 17}}"
+      ],
+      "searchActive": false,
+      "state": "Shared: true · calls: 0",
+      "titleView": "{{0, 0}, {100, 36}}"
+    },
+    {
+      "bar": "{{0, 62}, {440, 54}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "0x000000011c982a00|54.0|false|2|none|0|false",
+      "labels": [
+        "Available:{{191, 21}, {58, 17}}",
+        "Team:{{202.5, 4}, {35, 17}}"
+      ],
+      "searchActive": false,
+      "state": "Shared: false · calls: 0",
+      "titleView": "{{0, 0}, {100, 36}}"
+    },
+    {
+      "bar": "{{0, 62}, {440, 54}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "0x000000011c982a00|54.0|false|2|none|1|false",
+      "labels": [
+        "Available:{{191, 21}, {58, 17}}",
+        "Team:{{202.5, 4}, {35, 17}}"
+      ],
+      "searchActive": false,
+      "state": "Shared: null · calls: 15",
+      "titleView": "{{0, 0}, {100, 36}}"
+    },
+    {
+      "bar": "{{0, 62}, {440, 54}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "0x000000011c982a00|54.0|false|2|none|1|false",
+      "labels": [
+        "Available:{{191, 21}, {58, 17}}",
+        "Team:{{202.5, 4}, {35, 17}}"
+      ],
+      "searchActive": false,
+      "state": "Shared: true · calls: 15",
+      "titleView": "{{0, 0}, {100, 36}}"
+    },
+    {
+      "bar": "{{0, 62}, {440, 54}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "0x000000011c982a00|54.0|false|2|none|1|false",
+      "labels": [
+        "Available:{{191, 21}, {58, 17}}",
+        "Team:{{202.5, 4}, {35, 17}}"
+      ],
+      "searchActive": false,
+      "state": "Shared: false · calls: 15",
+      "titleView": "{{0, 0}, {100, 36}}"
+    },
+    {
+      "bar": "{{0, 62.000000000000007}, {440, 125.33333333333333}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "plain|125.33333333333333|true|1|none|0|false",
+      "labels": [
+        "Native subtitle:{{182, 39}, {76, 14}}",
+        "Workspace:{{180, 21}, {79.666666666666686, 18}}"
+      ],
+      "searchActive": false,
+      "state": "Shared: null · calls: 15",
+      "titleView": "none"
+    },
+    {
+      "bar": "{{0, 62}, {440, 54}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "plain|54.0|true|1|none|0|false",
+      "labels": [
+        "Native subtitle:{{182, 24}, {76, 14}}",
+        "Workspace:{{180, 6}, {79.666666666666686, 18}}"
+      ],
+      "searchActive": false,
+      "state": "Shared: null · calls: 15",
+      "titleView": "none"
+    },
+    {
+      "bar": "{{0, 62}, {440, 54}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "plain|54.0|true|1|none|0|false",
+      "labels": [
+        "Native subtitle:{{182, 24}, {76, 14}}",
+        "Workspace:{{180, 6}, {79.666666666666686, 18}}"
+      ],
+      "searchActive": false,
+      "state": "Shared: true · calls: 28",
+      "titleView": "none"
+    },
+    {
+      "bar": "{{0, 62.000000000000007}, {440, 125.33333333333333}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "plain|125.33333333333333|true|1|none|0|false",
+      "labels": [
+        "Native subtitle:{{182, 39}, {76, 14}}",
+        "Workspace:{{180, 21}, {79.666666666666686, 18}}"
+      ],
+      "searchActive": false,
+      "state": "Shared: true · calls: 28",
+      "titleView": "none"
+    },
+    {
+      "bar": "{{0, 62.000000000000007}, {440, 125.33333333333333}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "plain|125.33333333333333|true|1|none|0|false",
+      "labels": [
+        "Native subtitle:{{182, 39}, {76, 14}}",
+        "Workspace:{{180, 21}, {79.666666666666686, 18}}"
+      ],
+      "searchActive": false,
+      "state": "Shared: false · calls: 28",
+      "titleView": "none"
+    },
+    {
+      "bar": "{{0, 62.000000000000007}, {440, 0}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "plain|0.0|true|1|none|0|true",
+      "labels": [],
+      "searchActive": true,
+      "state": "Shared: null · calls: 28",
+      "titleView": "none"
+    },
+    {
+      "bar": "{{0, 62.000000000000007}, {440, 0}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "plain|0.0|true|1|none|0|true",
+      "labels": [],
+      "searchActive": true,
+      "state": "Shared: true · calls: 28",
+      "titleView": "none"
+    },
+    {
+      "bar": "{{0, 62.000000000000007}, {440, 0}}",
+      "barIdentity": "0x000000010a9a4000",
+      "key": "plain|0.0|true|1|none|0|true",
+      "labels": [],
+      "searchActive": true,
+      "state": "Shared: false · calls: 28",
+      "titleView": "none"
+    }
+  ]
+}

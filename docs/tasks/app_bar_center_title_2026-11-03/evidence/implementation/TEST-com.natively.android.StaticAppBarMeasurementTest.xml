@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.StaticAppBarMeasurementTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-11-03T22:21:07.657Z" hostname="MacBookPro" time="8.237">
+  <properties/>
+  <testcase name="partialTitleTypographyRetainsTheCurrentNativeTypeface" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.056"/>
+  <testcase name="v19SubtreeExtensionUsesExactFramingAndRejectsInvalidGeometryAtomically" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.071"/>
+  <testcase name="explicitTypographyMatchesIndependentNativeTitleSpans" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.739"/>
+  <testcase name="v18EntryHasExactOuterFramingAndPreservesNestedButtons" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.556"/>
+  <testcase name="v16SearchUsesExactRevisionFramingWithAndWithoutHostedButtons" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.141"/>
+  <testcase name="coldDarkOverflowUsesTheNativeExpressiveMenuStyle" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.057"/>
+  <testcase name="v15FramingAndNestedVersionAreExplicitAndAtomic" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.082"/>
+  <testcase name="explicitTitleDirectionNeedsNoMeasurementField" classname="com.natively.android.StaticAppBarMeasurementTest" time="1.974"/>
+  <testcase name="collapsingAnimationUsesTheCurrentNativeThemeWithoutReplacingToolbarControls" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.043"/>
+  <testcase name="subtitleAndAlignmentClearToNativeDefaultsOnRetainedToolbar" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.048"/>
+  <testcase name="retainedSubtitleUsesCurrentNativeThemeAndPreservesExplicitSpans" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.144"/>
+  <testcase name="v17PlacementIsOneOuterByteAndMalformedInputHasNoPartialResults" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.271"/>
+  <testcase name="collapsingEnvelopeLetsMdcMeasureItsNaturalExpandedHeight" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.155"/>
+  <testcase name="staticHeightsMatchIndependentNativeComponentsWithoutSystemInsets" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.429"/>
+  <testcase name="mixedConstrainedControlsMatchIndependentMdc" classname="com.natively.android.StaticAppBarMeasurementTest" time="1.469"/>
+  <testcase name="subtitleFittingMatchesIndependentNativeComponents" classname="com.natively.android.StaticAppBarMeasurementTest" time="1.711"/>
+  <testcase name="malformedAndStaleRequestsNeverPublishPartialResults" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.007"/>
+  <testcase name="retainedOverflowResolvesCurrentNativeMenuDefaults" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.215"/>
+  <testcase name="expandedSubtitleReplacesAndClearsStylingWithoutChangingTextOrIdentity" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.063"/>
+  <testcase name="malformedSecondRecordAndNestedBoundsAreAtomic" classname="com.natively.android.StaticAppBarMeasurementTest" time="0.006"/>
+  <system-out><![CDATA[TITLEDIR production-measurement cases=64
+INTRINSIC width=260.0 size=0 scale=1.0 rtl=false height=64.0
+INTRINSIC width=260.0 size=0 scale=1.0 rtl=true height=64.0
+INTRINSIC width=260.0 size=0 scale=2.0 rtl=false height=64.0
+INTRINSIC width=260.0 size=0 scale=2.0 rtl=true height=64.0
+INTRINSIC width=260.0 size=1 scale=1.0 rtl=false height=116.0
+INTRINSIC width=260.0 size=1 scale=1.0 rtl=true height=116.0
+INTRINSIC width=260.0 size=1 scale=2.0 rtl=false height=127.0
+INTRINSIC width=260.0 size=1 scale=2.0 rtl=true height=127.0
+INTRINSIC width=260.0 size=2 scale=1.0 rtl=false height=126.0
+INTRINSIC width=260.0 size=2 scale=1.0 rtl=true height=126.0
+INTRINSIC width=260.0 size=2 scale=2.0 rtl=false height=134.0
+INTRINSIC width=260.0 size=2 scale=2.0 rtl=true height=134.0
+INTRINSIC width=260.0 size=3 scale=1.0 rtl=false height=64.0
+INTRINSIC width=260.0 size=3 scale=1.0 rtl=true height=64.0
+INTRINSIC width=260.0 size=3 scale=2.0 rtl=false height=64.0
+INTRINSIC width=260.0 size=3 scale=2.0 rtl=true height=64.0
+INTRINSIC width=600.0 size=0 scale=1.0 rtl=false height=64.0
+INTRINSIC width=600.0 size=0 scale=1.0 rtl=true height=64.0
+INTRINSIC width=600.0 size=0 scale=2.0 rtl=false height=64.0
+INTRINSIC width=600.0 size=0 scale=2.0 rtl=true height=64.0
+INTRINSIC width=600.0 size=1 scale=1.0 rtl=false height=116.0
+INTRINSIC width=600.0 size=1 scale=1.0 rtl=true height=116.0
+INTRINSIC width=600.0 size=1 scale=2.0 rtl=false height=127.0
+INTRINSIC width=600.0 size=1 scale=2.0 rtl=true height=127.0
+INTRINSIC width=600.0 size=2 scale=1.0 rtl=false height=126.0
+INTRINSIC width=600.0 size=2 scale=1.0 rtl=true height=126.0
+INTRINSIC width=600.0 size=2 scale=2.0 rtl=false height=134.0
+INTRINSIC width=600.0 size=2 scale=2.0 rtl=true height=134.0
+INTRINSIC width=600.0 size=3 scale=1.0 rtl=false height=64.0
+INTRINSIC width=600.0 size=3 scale=1.0 rtl=true height=64.0
+INTRINSIC width=600.0 size=3 scale=2.0 rtl=false height=64.0
+INTRINSIC width=600.0 size=3 scale=2.0 rtl=true height=64.0
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,476 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 "-only-testing:ControlTests/ControlTests/testCenterTitleRetainedInput" -resultBundlePath /tmp/center-title-ios-input3.xcresult
+
+Writing result bundle at path:
+	/tmp/center-title-ios-input3.xcresult
+
+2026-11-03 23:37:42.863 xcodebuild[86876:11963077] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-03 23:37:48.039911+0100 ControlTests-Runner[86982:11963478] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-03 23:37:48.909.
+Test Suite 'ControlTests.xctest' started at 2026-11-03 23:37:48.910.
+Test Suite 'ControlTests' started at 2026-11-03 23:37:48.910.
+Test Case '-[ControlTests.ControlTests testCenterTitleRetainedInput]' started.
+    t =     0.00s Start Test at 2026-11-03 23:37:48.911
+    t =     0.07s Set Up
+    t =     0.07s Open dev.natively.centertitleacceptance
+    t =     0.07s     Activate dev.natively.centertitleacceptance
+    t =     0.08s         Wait for dev.natively.centertitleacceptance to idle
+    t =     0.13s Waiting 30.0s for "Next alignment" Button to exist
+objc[86982]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106028310) and /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1069d0398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment" Button`
+    t =     1.13s         Checking existence of `"Next alignment" Button`
+    t =     2.34s Find the Application 'dev.natively.centertitleacceptance'
+    t =     2.53s Added attachment named 'plain-null'
+    t =     2.53s Waiting 5.0s for "Next alignment" Button to exist
+    t =     3.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment" Button`
+    t =     3.58s         Checking existence of `"Next alignment" Button`
+    t =     3.61s Find the "Next alignment" Button
+    t =     3.66s Find the "Next alignment" Button
+    t =     3.70s Tap "Next alignment" Button
+    t =     3.70s     Wait for dev.natively.centertitleacceptance to idle
+    t =     3.71s     Find the "Next alignment" Button
+    t =     3.74s     Check for interrupting elements affecting "Next alignment" Button
+    t =     3.79s     Synthesize event
+    t =     4.09s     Wait for dev.natively.centertitleacceptance to idle
+    t =     5.48s Find the Application 'dev.natively.centertitleacceptance'
+    t =     5.63s Added attachment named 'plain-true'
+    t =     5.63s Waiting 5.0s for "Next alignment" Button to exist
+    t =     6.67s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment" Button`
+    t =     6.67s         Checking existence of `"Next alignment" Button`
+    t =     6.71s Find the "Next alignment" Button
+    t =     6.75s Find the "Next alignment" Button
+    t =     6.80s Tap "Next alignment" Button
+    t =     6.80s     Wait for dev.natively.centertitleacceptance to idle
+    t =     6.80s     Find the "Next alignment" Button
+    t =     6.83s     Check for interrupting elements affecting "Next alignment" Button
+    t =     6.87s     Synthesize event
+    t =     7.17s     Wait for dev.natively.centertitleacceptance to idle
+    t =     8.56s Find the Application 'dev.natively.centertitleacceptance'
+    t =     8.72s Added attachment named 'plain-false'
+    t =     8.72s Waiting 5.0s for "Next alignment" Button to exist
+    t =     9.78s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment" Button`
+    t =     9.78s         Checking existence of `"Next alignment" Button`
+    t =     9.82s Find the "Next alignment" Button
+    t =     9.86s Find the "Next alignment" Button
+    t =     9.90s Tap "Next alignment" Button
+    t =     9.90s     Wait for dev.natively.centertitleacceptance to idle
+    t =     9.90s     Find the "Next alignment" Button
+    t =     9.94s     Check for interrupting elements affecting "Next alignment" Button
+    t =     9.98s     Synthesize event
+    t =    10.29s     Wait for dev.natively.centertitleacceptance to idle
+    t =    11.65s Find the Application 'dev.natively.centertitleacceptance'
+    t =    11.82s Added attachment named 'plain-cleared'
+    t =    11.82s Waiting 5.0s for "Toggle composed" Button to exist
+    t =    12.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Toggle composed" Button`
+    t =    12.86s         Checking existence of `"Toggle composed" Button`
+    t =    12.89s Find the "Toggle composed" Button
+    t =    12.94s Find the "Toggle composed" Button
+    t =    12.98s Tap "Toggle composed" Button
+    t =    12.98s     Wait for dev.natively.centertitleacceptance to idle
+    t =    12.98s     Find the "Toggle composed" Button
+    t =    13.02s     Check for interrupting elements affecting "Toggle composed" Button
+    t =    13.05s     Synthesize event
+    t =    13.35s     Wait for dev.natively.centertitleacceptance to idle
+    t =    14.73s Find the Application 'dev.natively.centertitleacceptance'
+    t =    14.89s Added attachment named 'composed-null'
+    t =    14.89s Waiting 5.0s for "Next alignment" Button to exist
+    t =    15.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment" Button`
+    t =    15.95s         Checking existence of `"Next alignment" Button`
+    t =    16.00s Find the "Next alignment" Button
+    t =    16.06s Find the "Next alignment" Button
+    t =    16.14s Tap "Next alignment" Button
+    t =    16.14s     Wait for dev.natively.centertitleacceptance to idle
+    t =    16.16s     Find the "Next alignment" Button
+    t =    16.19s     Check for interrupting elements affecting "Next alignment" Button
+    t =    16.24s     Synthesize event
+    t =    16.55s     Wait for dev.natively.centertitleacceptance to idle
+    t =    17.94s Find the Application 'dev.natively.centertitleacceptance'
+    t =    18.10s Added attachment named 'composed-true'
+    t =    18.10s Waiting 5.0s for "Next alignment" Button to exist
+    t =    19.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment" Button`
+    t =    19.16s         Checking existence of `"Next alignment" Button`
+    t =    19.19s Find the "Next alignment" Button
+    t =    19.24s Find the "Next alignment" Button
+    t =    19.29s Tap "Next alignment" Button
+    t =    19.29s     Wait for dev.natively.centertitleacceptance to idle
+    t =    19.29s     Find the "Next alignment" Button
+    t =    19.32s     Check for interrupting elements affecting "Next alignment" Button
+    t =    19.36s     Synthesize event
+    t =    19.68s     Wait for dev.natively.centertitleacceptance to idle
+    t =    21.06s Find the Application 'dev.natively.centertitleacceptance'
+    t =    21.26s Added attachment named 'composed-false'
+    t =    21.26s Waiting 5.0s for "Next alignment" Button to exist
+    t =    22.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment" Button`
+    t =    22.32s         Checking existence of `"Next alignment" Button`
+    t =    22.36s Find the "Next alignment" Button
+    t =    22.40s Find the "Next alignment" Button
+    t =    22.46s Tap "Next alignment" Button
+    t =    22.46s     Wait for dev.natively.centertitleacceptance to idle
+    t =    22.46s     Find the "Next alignment" Button
+    t =    22.50s     Check for interrupting elements affecting "Next alignment" Button
+    t =    22.55s     Synthesize event
+    t =    22.85s     Wait for dev.natively.centertitleacceptance to idle
+    t =    24.25s Find the Application 'dev.natively.centertitleacceptance'
+    t =    24.42s Added attachment named 'composed-cleared'
+    t =    24.42s Waiting 5.0s for "Action input" Button to exist
+    t =    25.47s     Checking `Expect predicate `existsNoRetry == 1` for object "Action input" Button`
+    t =    25.47s         Checking existence of `"Action input" Button`
+    t =    25.49s Find the "Action input" Button
+    t =    25.54s Find the "Action input" Button
+    t =    25.57s Tap "Action input" Button
+    t =    25.57s     Wait for dev.natively.centertitleacceptance to idle
+    t =    25.58s     Find the "Action input" Button
+    t =    25.60s     Check for interrupting elements affecting "Action input" Button
+    t =    25.63s     Synthesize event
+    t =    25.95s     Wait for dev.natively.centertitleacceptance to idle
+    t =    26.99s Waiting 5.0s for "Leading input" Button to exist
+    t =    28.04s     Checking `Expect predicate `existsNoRetry == 1` for object "Leading input" Button`
+    t =    28.04s         Checking existence of `"Leading input" Button`
+    t =    28.07s Find the "Leading input" Button
+    t =    28.12s Find the "Leading input" Button
+    t =    28.16s Tap "Leading input" Button
+    t =    28.16s     Wait for dev.natively.centertitleacceptance to idle
+    t =    28.17s     Find the "Leading input" Button
+    t =    28.19s     Check for interrupting elements affecting "Leading input" Button
+    t =    28.23s     Synthesize event
+    t =    28.54s     Wait for dev.natively.centertitleacceptance to idle
+    t =    30.47s Find the Application 'dev.natively.centertitleacceptance'
+    t =    30.63s Added attachment named 'composed-current-callbacks'
+    t =    30.63s Waiting 5.0s for "Next alignment" Button to exist
+    t =    31.68s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment" Button`
+    t =    31.68s         Checking existence of `"Next alignment" Button`
+    t =    31.72s Find the "Next alignment" Button
+    t =    31.76s Find the "Next alignment" Button
+    t =    31.81s Tap "Next alignment" Button
+    t =    31.81s     Wait for dev.natively.centertitleacceptance to idle
+    t =    31.81s     Find the "Next alignment" Button
+    t =    31.84s     Check for interrupting elements affecting "Next alignment" Button
+    t =    31.87s     Synthesize event
+    t =    32.18s     Wait for dev.natively.centertitleacceptance to idle
+    t =    32.46s Waiting 5.0s for "Next alignment" Button to exist
+    t =    33.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment" Button`
+    t =    33.51s         Checking existence of `"Next alignment" Button`
+    t =    33.55s Find the "Next alignment" Button
+    t =    33.60s Find the "Next alignment" Button
+    t =    33.65s Tap "Next alignment" Button
+    t =    33.65s     Wait for dev.natively.centertitleacceptance to idle
+    t =    33.65s     Find the "Next alignment" Button
+    t =    33.68s     Check for interrupting elements affecting "Next alignment" Button
+    t =    33.73s     Synthesize event
+    t =    34.03s     Wait for dev.natively.centertitleacceptance to idle
+    t =    34.30s Waiting 5.0s for "Toggle leading" Button to exist
+    t =    35.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Toggle leading" Button`
+    t =    35.33s         Checking existence of `"Toggle leading" Button`
+    t =    35.38s Find the "Toggle leading" Button
+    t =    35.45s Find the "Toggle leading" Button
+    t =    35.53s Tap "Toggle leading" Button
+    t =    35.53s     Wait for dev.natively.centertitleacceptance to idle
+    t =    35.53s     Find the "Toggle leading" Button
+    t =    35.62s     Check for interrupting elements affecting "Toggle leading" Button
+    t =    35.71s     Synthesize event
+    t =    36.03s     Wait for dev.natively.centertitleacceptance to idle
+    t =    36.32s Waiting 5.0s for "Toggle RTL" Button to exist
+    t =    37.36s     Checking `Expect predicate `existsNoRetry == 1` for object "Toggle RTL" Button`
+    t =    37.36s         Checking existence of `"Toggle RTL" Button`
+    t =    37.41s Find the "Toggle RTL" Button
+    t =    37.46s Find the "Toggle RTL" Button
+    t =    37.51s Tap "Toggle RTL" Button
+    t =    37.51s     Wait for dev.natively.centertitleacceptance to idle
+    t =    37.52s     Find the "Toggle RTL" Button
+    t =    37.55s     Check for interrupting elements affecting "Toggle RTL" Button
+    t =    37.60s     Synthesize event
+    t =    37.92s     Wait for dev.natively.centertitleacceptance to idle
+    t =    39.30s Find the Application 'dev.natively.centertitleacceptance'
+    t =    39.52s Added attachment named 'composed-rich-rtl-null'
+    t =    39.52s Waiting 5.0s for "Next alignment" Button to exist
+    t =    40.55s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment" Button`
+    t =    40.55s         Checking existence of `"Next alignment" Button`
+    t =    40.59s Find the "Next alignment" Button
+    t =    40.64s Find the "Next alignment" Button
+    t =    40.69s Tap "Next alignment" Button
+    t =    40.69s     Wait for dev.natively.centertitleacceptance to idle
+    t =    40.69s     Find the "Next alignment" Button
+    t =    40.73s     Check for interrupting elements affecting "Next alignment" Button
+    t =    40.77s     Synthesize event
+    t =    41.07s     Wait for dev.natively.centertitleacceptance to idle
+    t =    42.45s Find the Application 'dev.natively.centertitleacceptance'
+    t =    42.61s Added attachment named 'composed-rich-rtl-true'
+    t =    42.61s Waiting 5.0s for "Next alignment" Button to exist
+    t =    43.64s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment" Button`
+    t =    43.65s         Checking existence of `"Next alignment" Button`
+    t =    43.68s Find the "Next alignment" Button
+    t =    43.73s Find the "Next alignment" Button
+    t =    43.77s Tap "Next alignment" Button
+    t =    43.78s     Wait for dev.natively.centertitleacceptance to idle
+    t =    43.78s     Find the "Next alignment" Button
+    t =    43.81s     Check for interrupting elements affecting "Next alignment" Button
+    t =    43.85s     Synthesize event
+    t =    44.15s     Wait for dev.natively.centertitleacceptance to idle
+    t =    45.54s Find the Application 'dev.natively.centertitleacceptance'
+    t =    45.70s Added attachment named 'composed-rich-rtl-false'
+    t =    45.70s Waiting 5.0s for "Next alignment" Button to exist
+    t =    46.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment" Button`
+    t =    46.73s         Checking existence of `"Next alignment" Button`
+    t =    46.77s Find the "Next alignment" Button
+    t =    46.81s Find the "Next alignment" Button
+    t =    46.86s Tap "Next alignment" Button
+    t =    46.86s     Wait for dev.natively.centertitleacceptance to idle
+    t =    46.86s     Find the "Next alignment" Button
+    t =    46.90s     Check for interrupting elements affecting "Next alignment" Button
+    t =    46.94s     Synthesize event
+    t =    47.25s     Wait for dev.natively.centertitleacceptance to idle
+    t =    48.64s Find the Application 'dev.natively.centertitleacceptance'
+    t =    48.82s Added attachment named 'composed-rich-rtl-cleared'
+    t =    48.82s Waiting 5.0s for "Toggle RTL" Button to exist
+    t =    49.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Toggle RTL" Button`
+    t =    49.86s         Checking existence of `"Toggle RTL" Button`
+    t =    49.91s Find the "Toggle RTL" Button
+    t =    49.99s Find the "Toggle RTL" Button
+    t =    50.06s Tap "Toggle RTL" Button
+    t =    50.06s     Wait for dev.natively.centertitleacceptance to idle
+    t =    50.07s     Find the "Toggle RTL" Button
+    t =    50.11s     Check for interrupting elements affecting "Toggle RTL" Button
+    t =    50.16s     Synthesize event
+    t =    50.49s     Wait for dev.natively.centertitleacceptance to idle
+    t =    50.77s Waiting 5.0s for "Toggle leading" Button to exist
+    t =    51.83s     Checking `Expect predicate `existsNoRetry == 1` for object "Toggle leading" Button`
+    t =    51.83s         Checking existence of `"Toggle leading" Button`
+    t =    51.87s Find the "Toggle leading" Button
+    t =    51.92s Find the "Toggle leading" Button
+    t =    51.97s Tap "Toggle leading" Button
+    t =    51.97s     Wait for dev.natively.centertitleacceptance to idle
+    t =    51.97s     Find the "Toggle leading" Button
+    t =    52.01s     Check for interrupting elements affecting "Toggle leading" Button
+    t =    52.05s     Synthesize event
+    t =    52.35s     Wait for dev.natively.centertitleacceptance to idle
+    t =    52.63s Waiting 5.0s for "Toggle composed" Button to exist
+    t =    53.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Toggle composed" Button`
+    t =    53.66s         Checking existence of `"Toggle composed" Button`
+    t =    53.70s Find the "Toggle composed" Button
+    t =    53.74s Find the "Toggle composed" Button
+    t =    53.79s Tap "Toggle composed" Button
+    t =    53.79s     Wait for dev.natively.centertitleacceptance to idle
+    t =    53.79s     Find the "Toggle composed" Button
+    t =    53.83s     Check for interrupting elements affecting "Toggle composed" Button
+    t =    53.87s     Synthesize event
+    t =    54.17s     Wait for dev.natively.centertitleacceptance to idle
+    t =    54.44s Waiting 5.0s for "Toggle large" Button to exist
+    t =    55.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Toggle large" Button`
+    t =    55.50s         Checking existence of `"Toggle large" Button`
+    t =    55.54s Find the "Toggle large" Button
+    t =    55.59s Find the "Toggle large" Button
+    t =    55.64s Tap "Toggle large" Button
+    t =    55.64s     Wait for dev.natively.centertitleacceptance to idle
+    t =    55.65s     Find the "Toggle large" Button
+    t =    55.69s     Check for interrupting elements affecting "Toggle large" Button
+    t =    55.72s     Synthesize event
+    t =    56.03s     Wait for dev.natively.centertitleacceptance to idle
+    t =    56.29s Swipe down Application 'dev.natively.centertitleacceptance'
+    t =    56.30s     Wait for dev.natively.centertitleacceptance to idle
+    t =    56.30s     Find the Application 'dev.natively.centertitleacceptance'
+    t =    56.34s     Check for interrupting elements affecting "Center Title Acceptance" Application
+    t =    56.38s     Synthesize event
+    t =    56.80s     Wait for dev.natively.centertitleacceptance to idle
+    t =    58.51s Find the Application 'dev.natively.centertitleacceptance'
+    t =    58.71s Added attachment named 'large-expanded'
+    t =    58.71s Swipe up Application 'dev.natively.centertitleacceptance'
+    t =    58.71s     Wait for dev.natively.centertitleacceptance to idle
+    t =    58.72s     Find the Application 'dev.natively.centertitleacceptance'
+    t =    58.76s     Check for interrupting elements affecting "Center Title Acceptance" Application
+    t =    58.79s     Synthesize event
+    t =    59.23s     Wait for dev.natively.centertitleacceptance to idle
+    t =    61.06s Find the Application 'dev.natively.centertitleacceptance'
+    t =    61.22s Added attachment named 'large-collapsed'
+    t =    61.22s Waiting 5.0s for "Action input" Button to exist
+    t =    62.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Action input" Button`
+    t =    62.26s         Checking existence of `"Action input" Button`
+    t =    62.28s Find the "Action input" Button
+    t =    62.32s Find the "Action input" Button
+    t =    62.36s Tap "Action input" Button
+    t =    62.36s     Wait for dev.natively.centertitleacceptance to idle
+    t =    62.36s     Find the "Action input" Button
+    t =    62.38s     Check for interrupting elements affecting "Action input" Button
+    t =    62.42s     Synthesize event
+    t =    62.72s     Wait for dev.natively.centertitleacceptance to idle
+    t =    64.54s Find the Application 'dev.natively.centertitleacceptance'
+    t =    64.71s Added attachment named 'large-collapsed-retained-update'
+    t =    64.71s Swipe down Application 'dev.natively.centertitleacceptance'
+    t =    64.71s     Wait for dev.natively.centertitleacceptance to idle
+    t =    64.72s     Find the Application 'dev.natively.centertitleacceptance'
+    t =    64.75s     Check for interrupting elements affecting "Center Title Acceptance" Application
+    t =    64.79s     Synthesize event
+    t =    65.22s     Wait for dev.natively.centertitleacceptance to idle
+    t =    66.33s Find the Application 'dev.natively.centertitleacceptance'
+    t =    66.49s Added attachment named 'large-expanded-after-update'
+    t =    66.49s Waiting 5.0s for "Next alignment" Button to exist
+    t =    67.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment" Button`
+    t =    67.53s         Checking existence of `"Next alignment" Button`
+    t =    67.57s Find the "Next alignment" Button
+    t =    67.61s Find the "Next alignment" Button
+    t =    67.66s Tap "Next alignment" Button
+    t =    67.66s     Wait for dev.natively.centertitleacceptance to idle
+    t =    67.67s     Find the "Next alignment" Button
+    t =    67.70s     Check for interrupting elements affecting "Next alignment" Button
+    t =    67.74s     Synthesize event
+    t =    68.04s     Wait for dev.natively.centertitleacceptance to idle
+    t =    68.32s Waiting 5.0s for "Next alignment" Button to exist
+    t =    69.36s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment" Button`
+    t =    69.36s         Checking existence of `"Next alignment" Button`
+    t =    69.39s Find the "Next alignment" Button
+    t =    69.43s Find the "Next alignment" Button
+    t =    69.48s Tap "Next alignment" Button
+    t =    69.48s     Wait for dev.natively.centertitleacceptance to idle
+    t =    69.49s     Find the "Next alignment" Button
+    t =    69.52s     Check for interrupting elements affecting "Next alignment" Button
+    t =    69.56s     Synthesize event
+    t =    69.87s     Wait for dev.natively.centertitleacceptance to idle
+    t =    70.13s Waiting 5.0s for "Open search" Button to exist
+    t =    71.16s     Checking `Expect predicate `existsNoRetry == 1` for object "Open search" Button`
+    t =    71.16s         Checking existence of `"Open search" Button`
+    t =    71.20s Find the "Open search" Button
+    t =    71.26s Find the "Open search" Button
+    t =    71.31s Tap "Open search" Button
+    t =    71.31s     Wait for dev.natively.centertitleacceptance to idle
+    t =    71.32s     Find the "Open search" Button
+    t =    71.36s     Check for interrupting elements affecting "Open search" Button
+    t =    71.39s     Synthesize event
+    t =    71.69s     Wait for dev.natively.centertitleacceptance to idle
+    t =    72.26s Waiting 5.0s for SearchField (First Match) to exist
+    t =    73.30s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    73.30s         Checking existence of `SearchField (First Match)`
+    t =    73.36s Tap SearchField (First Match)
+    t =    73.36s     Wait for dev.natively.centertitleacceptance to idle
+    t =    73.37s     Find the SearchField (First Match)
+    t =    73.43s     Check for interrupting elements affecting "Find workspace" SearchField
+    t =    73.46s     Synthesize event
+    t =    73.75s     Wait for dev.natively.centertitleacceptance to idle
+    t =    74.96s Type 'needle' into "Find workspace" SearchField
+    t =    74.96s     Wait for dev.natively.centertitleacceptance to idle
+    t =    74.96s     Find the "Find workspace" SearchField
+    t =    75.07s     Check for interrupting elements affecting "Find workspace" SearchField
+    t =    75.10s     Synthesize event
+    t =    75.40s     Wait for dev.natively.centertitleacceptance to idle
+    t =    76.51s Find the Application 'dev.natively.centertitleacceptance'
+    t =    76.67s Added attachment named 'search-open'
+    t =    76.67s Waiting 5.0s for "Next alignment in search" Button to exist
+    t =    77.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment in search" Button`
+    t =    77.70s         Checking existence of `"Next alignment in search" Button`
+    t =    77.79s Find the "Next alignment in search" Button
+    t =    77.89s Find the "Next alignment in search" Button
+    t =    77.99s Tap "Next alignment in search" Button
+    t =    77.99s     Wait for dev.natively.centertitleacceptance to idle
+    t =    77.99s     Find the "Next alignment in search" Button
+    t =    78.08s     Check for interrupting elements affecting "Next alignment in search" Button
+    t =    78.12s     Synthesize event
+    t =    78.42s     Wait for dev.natively.centertitleacceptance to idle
+    t =    78.70s Find the "Find workspace" SearchField
+    t =    79.88s Find the Application 'dev.natively.centertitleacceptance'
+    t =    80.03s Added attachment named 'search-retained-0'
+    t =    80.03s Waiting 5.0s for "Next alignment in search" Button to exist
+    t =    81.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment in search" Button`
+    t =    81.06s         Checking existence of `"Next alignment in search" Button`
+    t =    81.25s Find the "Next alignment in search" Button
+    t =    81.36s Find the "Next alignment in search" Button
+    t =    81.46s Tap "Next alignment in search" Button
+    t =    81.46s     Wait for dev.natively.centertitleacceptance to idle
+    t =    81.46s     Find the "Next alignment in search" Button
+    t =    81.56s     Check for interrupting elements affecting "Next alignment in search" Button
+    t =    81.60s     Synthesize event
+    t =    81.97s     Wait for dev.natively.centertitleacceptance to idle
+    t =    82.25s Find the "Find workspace" SearchField
+    t =    83.44s Find the Application 'dev.natively.centertitleacceptance'
+    t =    83.60s Added attachment named 'search-retained-1'
+    t =    83.60s Waiting 5.0s for "Next alignment in search" Button to exist
+    t =    84.63s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment in search" Button`
+    t =    84.63s         Checking existence of `"Next alignment in search" Button`
+    t =    84.73s Find the "Next alignment in search" Button
+    t =    84.83s Find the "Next alignment in search" Button
+    t =    84.92s Tap "Next alignment in search" Button
+    t =    84.92s     Wait for dev.natively.centertitleacceptance to idle
+    t =    85.03s     Find the "Next alignment in search" Button
+    t =    85.12s     Check for interrupting elements affecting "Next alignment in search" Button
+    t =    85.16s     Synthesize event
+    t =    85.46s     Wait for dev.natively.centertitleacceptance to idle
+    t =    85.73s Find the "Find workspace" SearchField
+    t =    86.93s Find the Application 'dev.natively.centertitleacceptance'
+    t =    87.08s Added attachment named 'search-retained-2'
+    t =    87.08s Get all elements bound by index for: Descendants matching type Button
+    t =    87.12s Find the Button (Element at index 0)
+    t =    87.15s Find the "Emoji" Button
+    t =    87.18s Find the Button (Element at index 1)
+    t =    87.21s Find the "dictation" Button
+    t =    87.24s Find the Button (Element at index 2)
+    t =    87.27s Find the "shift" Button
+    t =    87.31s Find the Button (Element at index 3)
+    t =    87.34s Find the "Search" Button
+    t =    87.37s Find the Button (Element at index 4)
+    t =    87.40s Find the "Next alignment" Button
+    t =    87.43s Find the Button (Element at index 5)
+    t =    87.46s Find the "Toggle override" Button
+    t =    87.49s Find the Button (Element at index 6)
+    t =    87.53s Find the "Toggle composed" Button
+    t =    87.56s Find the Button (Element at index 7)
+    t =    87.59s Find the "Toggle large" Button
+    t =    87.62s Find the Button (Element at index 8)
+    t =    87.65s Find the "Toggle leading" Button
+    t =    87.68s Find the Button (Element at index 9)
+    t =    87.72s Find the "Toggle RTL" Button
+    t =    87.75s Find the Button (Element at index 10)
+    t =    87.78s Find the "Toggle integrated" Button
+    t =    87.81s Find the Button (Element at index 11)
+    t =    87.85s Find the "Open search" Button
+    t =    87.88s Find the Button (Element at index 12)
+    t =    87.91s Find the "Finish assessment" Button
+    t =    87.94s Find the Button (Element at index 13)
+    t =    87.98s Find the "Next alignment in search" Button
+    t =    88.01s Find the Button (Element at index 14)
+    t =    88.05s Find the "Clear text" Button
+    t =    88.09s Find the Button (Element at index 15)
+    t =    88.12s Find the "close" Button
+SEARCH_CONTROLS [("Emoji", (2.4525937651487624, 887.6989567998571, 80.1346396795296, 68.73516393505099)), ("Dictate", (357.41276655532164, 887.3656234665237, 80.13463967952958, 68.7351639350511)), ("shift", (4.666666666666657, 774.0, 56.0, 56.0)), ("search", (329.33333333333326, 830.0, 108.33333333333331, 56.0)), ("Next alignment", (171.0, 79.0, 98.0, 29.0)), ("Toggle override", (169.5, 108.0, 101.0, 29.0)), ("Toggle composed", (162.0, 137.0, 116.0, 29.0)), ("Toggle large", (180.0, 166.0, 80.0, 29.0)), ("Toggle leading", (172.5, 195.0, 95.0, 29.0)), ("Toggle RTL", (183.5, 224.0, 73.0, 29.0)), ("Toggle integrated", (163.0, 253.0, 114.0, 29.0)), ("Open search", (178.5, 282.0, 83.0, 29.0)), ("Finish assessment", (160.5, 311.0, 119.0, 29.0)), ("Next alignment in search", (140.0, 79.0, 160.0, 29.0)), ("Clear text", (328.6666666666667, 564.6666666666666, 20.0, 20.0)), ("close", (385.0, 556.0, 38.0, 38.0))]
+    t =    88.18s Tap "Find workspace" SearchField[1.00, 0.50] -> (36.0, 0.0)
+    t =    88.18s     Wait for dev.natively.centertitleacceptance to idle
+    t =    88.18s     Find the "Find workspace" SearchField
+    t =    88.26s     Check for interrupting elements affecting "Find workspace" SearchField
+    t =    88.30s     Synthesize event
+    t =    88.30s         Find the "Find workspace" SearchField
+    t =    88.38s         Find the "Find workspace" SearchField
+    t =    88.47s         Find the "Find workspace" SearchField
+    t =    88.84s     Wait for dev.natively.centertitleacceptance to idle
+    t =    89.80s Waiting 5.0s for "Next alignment" Button to exist
+    t =    90.84s     Checking `Expect predicate `existsNoRetry == 1` for object "Next alignment" Button`
+    t =    90.84s         Checking existence of `"Next alignment" Button`
+    t =    91.98s Find the Application 'dev.natively.centertitleacceptance'
+    t =    92.14s Added attachment named 'search-native-cancel'
+    t =    92.14s Waiting 5.0s for "Finish assessment" Button to exist
+    t =    93.17s     Checking `Expect predicate `existsNoRetry == 1` for object "Finish assessment" Button`
+    t =    93.17s         Checking existence of `"Finish assessment" Button`
+    t =    93.21s Find the "Finish assessment" Button
+    t =    93.26s Find the "Finish assessment" Button
+    t =    93.31s Tap "Finish assessment" Button
+    t =    93.31s     Wait for dev.natively.centertitleacceptance to idle
+    t =    93.31s     Find the "Finish assessment" Button
+    t =    93.35s     Check for interrupting elements affecting "Finish assessment" Button
+    t =    93.39s     Synthesize event
+    t =    93.68s     Wait for dev.natively.centertitleacceptance to idle
+    t =    93.69s Tear Down
+Test Case '-[ControlTests.ControlTests testCenterTitleRetainedInput]' passed (93.949 seconds).
+Test Suite 'ControlTests' passed at 2026-11-03 23:39:22.860.
+	 Executed 1 test, with 0 failures (0 unexpected) in 93.949 (93.950) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-03 23:39:22.861.
+	 Executed 1 test, with 0 failures (0 unexpected) in 93.949 (93.951) seconds
+Test Suite 'Selected tests' passed at 2026-11-03 23:39:22.861.
+	 Executed 1 test, with 0 failures (0 unexpected) in 93.949 (93.952) seconds
+2026-11-03 23:39:22.892 xcodebuild[86876:11963077] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-03 23:39:22.892 xcodebuild[86876:11963077] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-03 23:39:23.154 xcodebuild[86876:11963077] [MT] IDETestOperationsObserverDebug: 100.392 elapsed -- Testing started completed.
+2026-11-03 23:39:23.154 xcodebuild[86876:11963077] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-03 23:39:23.154 xcodebuild[86876:11963077] [MT] IDETestOperationsObserverDebug: 100.392 sec, +100.392 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/center-title-ios-input3.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

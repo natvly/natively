@@ -192,6 +192,12 @@ capability is separate from the admitted older-OS no-op.
 
 Android nullable compact/expanded start/center placement uses native centering and
 gravity, with native defaults restored on clear; it is a documented iOS no-op.
+Experimental `AppBar.centerTitle` resolves into that existing compact request:
+Android-specific `titleAlignment` wins, otherwise true→center / false→start /
+null→omission. An effective explicit Android request requires existing
+`appBarContentVersion == 1`; no new capability is introduced. On iOS all three
+shared values emit no alignment property and require no alignment capability.
+Subtitle and composed-content prerequisites remain independently applicable.
 Automatic native wrapping/truncation remains authoritative. No exact line count,
 forced newline, search lifecycle, new scheduling or native structural-layout
 ownership is admitted. Android intrinsic capability 3/v15 carries identical

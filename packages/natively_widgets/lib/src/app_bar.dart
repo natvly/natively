@@ -77,6 +77,7 @@ class AppBar extends NativeControl {
     super.key,
     this.title,
     this.subtitle,
+    this.centerTitle,
     this.search,
     this.leading,
     this.automaticallyImplyLeading = true,
@@ -94,6 +95,31 @@ class AppBar extends NativeControl {
   /// nor styling. Query the measurement context's supportsAppBarSubtitle when
   /// supplying alternative content; no prompt or custom titleView is installed.
   final Widget? subtitle;
+
+  /// Compact native title placement; null preserves the native default.
+  /// No Flutter AppBarTheme or action-count alignment heuristic is applied.
+  ///
+  /// On Android, [AndroidAppBarStyle.titleAlignment] takes precedence. Otherwise
+  /// true requests native center and false requests logical start. Returning to
+  /// null clears the shared request, revealing any Android override or restoring
+  /// the native default without replacing the bar or its hosted content.
+  /// Expanded titles remain controlled by
+  /// [AndroidAppBarStyle.expandedTitleAlignment]. Compact native subtitles follow
+  /// compact alignment. Composed compact titles use native root placement;
+  /// descendant layout and text alignment are unchanged.
+  ///
+  /// Android centers within the retained Toolbar, which excludes a configured
+  /// leading sibling. Native fitting may narrow, truncate or shift composed
+  /// content to fit leading/actions. Integrated search can leave no visible
+  /// compact title space. No compensating offsets are applied.
+  ///
+  /// On iOS, both true and false are documented compatibility no-ops: UIKit
+  /// retains title/titleView placement, large titles, search and transitions.
+  /// False does not force a leading title; true does not center a large title.
+  /// Neither value changes text alignment within a title view. This no-op also
+  /// applies on later iOS versions until another native mapping is admitted.
+  final bool? centerTitle;
+
   final AppBarSearch? search;
   final Widget? leading;
   final bool automaticallyImplyLeading;
@@ -366,9 +392,16 @@ class _AppBarElement extends NativeControlElement {
     }
     final projected = label(contents?.title, 'title');
     final subtitle = label(contents?.subtitle, 'subtitle');
+    final compactAlignment =
+        bar.android?.titleAlignment ??
+        switch (bar.centerTitle) {
+          true => AndroidAppBarTitleAlignment.center,
+          false => AndroidAppBarTitleAlignment.start,
+          null => null,
+        };
     if ((subtitle != null ||
             (!_iosManaged &&
-                (bar.android?.titleAlignment != null ||
+                (compactAlignment != null ||
                     bar.android?.expandedTitleAlignment != null))) &&
         root.measurementContext?.appBarContentVersion != 1) {
       throw UnsupportedError(
@@ -485,10 +518,8 @@ class _AppBarElement extends NativeControlElement {
         'appBarIOSActionGroups': NativeValue.string(
           groups.map((group) => group.keys.length).join(','),
         ),
-      if (!_iosManaged && bar.android?.titleAlignment != null)
-        'appBarTitleAlignment': NativeValue.int(
-          bar.android!.titleAlignment!.index + 1,
-        ),
+      if (!_iosManaged && compactAlignment != null)
+        'appBarTitleAlignment': NativeValue.int(compactAlignment.index + 1),
       if (!_iosManaged && bar.android?.expandedTitleAlignment != null)
         'appBarExpandedTitleAlignment': NativeValue.int(
           bar.android!.expandedTitleAlignment!.index + 1,

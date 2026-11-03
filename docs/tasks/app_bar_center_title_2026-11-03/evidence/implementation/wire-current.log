@@ -1,0 +1,17 @@
+00:00 +0: loading test/static_app_bar_measurement_test.dart
+00:00 +0: test/static_app_bar_measurement_test.dart: v18 independent entry byte preserves complete v17 framing
+00:00 +1: test/app_bar_subtree_measurement_test.dart: v19 retains the v18 prefix and appends the independent sizing table
+00:00 +2: test/app_bar_subtree_measurement_test.dart: v19 retains the v18 prefix and appends the independent sizing table
+00:00 +3: test/app_bar_subtree_measurement_test.dart: v19 retains the v18 prefix and appends the independent sizing table
+00:00 +4: test/app_bar_subtree_measurement_test.dart: v19 retains the v18 prefix and appends the independent sizing table
+00:00 +5: test/static_app_bar_measurement_test.dart: v15 nested framing is exactly v14 even for concrete legacy button metrics
+00:00 +6: test/passive_app_bar_wire_test.dart: independent v21 passive action has zero nested button, format two
+00:00 +7: test/passive_app_bar_wire_test.dart: independent v21 passive action has zero nested button, format two
+00:00 +8: test/passive_app_bar_wire_test.dart: independent v21 passive action has zero nested button, format two
+00:00 +9: test/passive_app_bar_wire_test.dart: independent v21 passive action has zero nested button, format two
+00:00 +10: test/passive_app_bar_wire_test.dart: independent v21 passive action has zero nested button, format two
+00:00 +11: test/passive_app_bar_wire_test.dart: independent v21 passive action has zero nested button, format two
+00:00 +12: test/passive_app_bar_wire_test.dart: independent v21 passive action has zero nested button, format two
+00:00 +13: test/passive_app_bar_wire_test.dart: passive capability is independent and requires intrinsic five
+00:00 +14: test/passive_app_bar_wire_test.dart: passive descriptor and no-button action must be bijective
+00:00 +15: All tests passed!

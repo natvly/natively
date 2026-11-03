@@ -1,0 +1,17 @@
+plain-null Shared: null · calls: 0
+plain-true Shared: true · calls: 0
+plain-false Shared: false · calls: 0
+plain-cleared Shared: null · calls: 0
+composed-null Shared: null · calls: 0
+composed-true Shared: true · calls: 0
+composed-false Shared: false · calls: 0
+composed-cleared Shared: null · calls: 0
+composed-current-callbacks Shared: true · calls: 15
+composed-rich-rtl-null Shared: null · calls: 15
+composed-rich-rtl-true Shared: true · calls: 15
+composed-rich-rtl-false Shared: false · calls: 15
+composed-rich-rtl-cleared Shared: null · calls: 15
+large-expanded Shared: null · calls: 15
+large-collapsed Shared: null · calls: 15
+large-collapsed-retained-update Shared: true · calls: 28
+large-expanded-after-update Shared: true · calls: 28

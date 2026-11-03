@@ -1,0 +1,14 @@
+separate-null Shared: null · calls: 0
+separate-search-open Shared: null · calls: 0
+separate-search-update-0 Shared: true · calls: 0
+separate-search-update-1 Shared: false · calls: 0
+separate-search-update-2 Shared: null · calls: 0
+separate-native-back Shared: null · calls: 0
+integrated-null Shared: null · calls: 0
+integrated-true Shared: true · calls: 0
+integrated-false Shared: false · calls: 0
+integrated-cleared Shared: null · calls: 0
+integrated-search-open Shared: null · calls: 0
+integrated-search-update-0 Shared: true · calls: 0
+integrated-search-update-1 Shared: false · calls: 0
+integrated-search-update-2 Shared: null · calls: 0

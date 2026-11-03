@@ -1,0 +1,67 @@
+00:00 +0: loading packages/natively_widgets/test/app_bar_center_title_test.dart
+00:00 +0 -1: loading packages/natively_widgets/test/app_bar_center_title_test.dart [E]
+  Failed to load "packages/natively_widgets/test/app_bar_center_title_test.dart":
+  packages/natively_widgets/test/app_bar_center_title_test.dart:170:99: Error: No named parameter with the name 'centerTitle'.
+            final f = _Fixture(AppBar(title: const Text('Title'), subtitle: const Text('Subtitle'), centerTitle: shared, android: AndroidAppBarStyle(titleAlignment: override, expandedTitleAlignment: expanded)));
+                                                                                                    ^^^^^^^^^^^
+  packages/natively_widgets/lib/src/app_bar.dart:76:9: Context: Found this candidate, but the arguments don't match.
+    const AppBar({
+          ^^^^^^
+  packages/natively_widgets/test/app_bar_center_title_test.dart:187:64: Error: No named parameter with the name 'centerTitle'.
+        expect(() => _Fixture(AppBar(title: const Text('Title'), centerTitle: value), context: old), throwsUnsupportedError);
+                                                                 ^^^^^^^^^^^
+  packages/natively_widgets/lib/src/app_bar.dart:76:9: Context: Found this candidate, but the arguments don't match.
+    const AppBar({
+          ^^^^^^
+  packages/natively_widgets/test/app_bar_center_title_test.dart:196:111: Error: Member not found: 'chevronLeft'.
+      final f = _Fixture(AppBar(title: const _Title(), leading: IconButton(key: leadingKey, sfSymbol: SFSymbols.chevronLeft, onPressed: () => calls++), actions: [IconButton(key: actionKey, sfSymbol: SFSymbols.plus, onPressed: () => calls++)]));
+                                                                                                                ^^^^^^^^^^^
+  packages/natively_widgets/test/app_bar_center_title_test.dart:196:91: Error: No named parameter with the name 'sfSymbol'.
+      final f = _Fixture(AppBar(title: const _Title(), leading: IconButton(key: leadingKey, sfSymbol: SFSymbols.chevronLeft, onPressed: () => calls++), actions: [IconButton(key: actionKey, sfSymbol: SFSymbols.plus, onPressed: () => calls++)]));
+                                                                                            ^^^^^^^^
+  packages/natively_widgets/lib/src/icon_button.dart:199:9: Context: Found this candidate, but the arguments don't match.
+    const IconButton({
+          ^^^^^^^^^^
+  packages/natively_widgets/test/app_bar_center_title_test.dart:196:188: Error: No named parameter with the name 'sfSymbol'.
+      final f = _Fixture(AppBar(title: const _Title(), leading: IconButton(key: leadingKey, sfSymbol: SFSymbols.chevronLeft, onPressed: () => calls++), actions: [IconButton(key: actionKey, sfSymbol: SFSymbols.plus, onPressed: () => calls++)]));
+                                                                                                                                                                                             ^^^^^^^^
+  packages/natively_widgets/lib/src/icon_button.dart:199:9: Context: Found this candidate, but the arguments don't match.
+    const IconButton({
+          ^^^^^^^^^^
+  packages/natively_widgets/test/app_bar_center_title_test.dart:203:179: Error: Member not found: 'chevronLeft'.
+        f.update(AppBar(title: const _Title(), centerTitle: step.$1, android: AndroidAppBarStyle(titleAlignment: step.$2), leading: IconButton(key: leadingKey, sfSymbol: SFSymbols.chevronLeft, onPressed: () => calls += 10), actions: [IconButton(key: actionKey, sfSymbol: SFSymbols.plus, onPressed: () => calls += 10)]));
+                                                                                                                                                                                    ^^^^^^^^^^^
+  packages/natively_widgets/test/app_bar_center_title_test.dart:203:159: Error: No named parameter with the name 'sfSymbol'.
+        f.update(AppBar(title: const _Title(), centerTitle: step.$1, android: AndroidAppBarStyle(titleAlignment: step.$2), leading: IconButton(key: leadingKey, sfSymbol: SFSymbols.chevronLeft, onPressed: () => calls += 10), actions: [IconButton(key: actionKey, sfSymbol: SFSymbols.plus, onPressed: () => calls += 10)]));
+                                                                                                                                                                ^^^^^^^^
+  packages/natively_widgets/lib/src/icon_button.dart:199:9: Context: Found this candidate, but the arguments don't match.
+    const IconButton({
+          ^^^^^^^^^^
+  packages/natively_widgets/test/app_bar_center_title_test.dart:203:260: Error: No named parameter with the name 'sfSymbol'.
+        f.update(AppBar(title: const _Title(), centerTitle: step.$1, android: AndroidAppBarStyle(titleAlignment: step.$2), leading: IconButton(key: leadingKey, sfSymbol: SFSymbols.chevronLeft, onPressed: () => calls += 10), actions: [IconButton(key: actionKey, sfSymbol: SFSymbols.plus, onPressed: () => calls += 10)]));
+                                                                                                                                                                                                                                                                     ^^^^^^^^
+  packages/natively_widgets/lib/src/icon_button.dart:199:9: Context: Found this candidate, but the arguments don't match.
+    const IconButton({
+          ^^^^^^^^^^
+  packages/natively_widgets/test/app_bar_center_title_test.dart:203:46: Error: No named parameter with the name 'centerTitle'.
+        f.update(AppBar(title: const _Title(), centerTitle: step.$1, android: AndroidAppBarStyle(titleAlignment: step.$2), leading: IconButton(key: leadingKey, sfSymbol: SFSymbols.chevronLeft, onPressed: () => calls += 10), actions: [IconButton(key: actionKey, sfSymbol: SFSymbols.plus, onPressed: () => calls += 10)]));
+                                               ^^^^^^^^^^^
+  packages/natively_widgets/lib/src/app_bar.dart:76:9: Context: Found this candidate, but the arguments don't match.
+    const AppBar({
+          ^^^^^^
+  packages/natively_widgets/test/app_bar_center_title_test.dart:217:74: Error: No named parameter with the name 'centerTitle'.
+      f.update(const AppBar(key: ValueKey('replacement'), title: _Title(), centerTitle: true));
+                                                                           ^^^^^^^^^^^
+  packages/natively_widgets/lib/src/app_bar.dart:76:9: Context: Found this candidate, but the arguments don't match.
+    const AppBar({
+          ^^^^^^
+  packages/natively_widgets/test/app_bar_center_title_test.dart:229:67: Error: No named parameter with the name 'centerTitle'.
+          final batch = f.update(AppBar(title: const Text('Title'), centerTitle: value, android: const AndroidAppBarStyle(titleAlignment: AndroidAppBarTitleAlignment.center, expandedTitleAlignment: AndroidAppBarTitleAlignment.start)));
+                                                                    ^^^^^^^^^^^
+  packages/natively_widgets/lib/src/app_bar.dart:76:9: Context: Found this candidate, but the arguments don't match.
+    const AppBar({
+          ^^^^^^
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  packages/natively_widgets/test/app_bar_center_title_test.dart: loading packages/natively_widgets/test/app_bar_center_title_test.dart

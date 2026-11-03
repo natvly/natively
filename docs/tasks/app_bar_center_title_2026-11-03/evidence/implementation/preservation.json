@@ -1,0 +1,161 @@
+{
+  "checkedAt": "2026-11-03T22:52:20.677Z",
+  "baselineHead": "180ecfdb1b93c4b8e4f9482cf88cb81a053ea240",
+  "unchangedFiles": 4010,
+  "changesOutsideIntentionalFiles": [
+    {
+      "path": "docs/adr/0047-appbar-application-native-menus.md",
+      "before": "7bc31d5e68720bea9c1f47c83a71182a934b83283617d76f584da012d31ae1a9",
+      "after": "bbccbd8c5b86da16ae916137ba5b9a45d5a0eac1573c199c9bb73dbeefb24960"
+    },
+    {
+      "path": "docs/reports/appbar-widget-composition-scope-2026-11-03.md",
+      "before": "6fe6f2df9f38e65267803d3c655f865db98182706c5e011948dc87a4d3f3aea2",
+      "after": "bfd959738f3407400cd43a89c79dffe06f84d8356ce6a2cbed98f5231922eab7"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/probe/app/src/baseline/java/org/natively/assessment/menu/MenuPresenter.kt",
+      "before": "05afccaee5e25515248d669e164d3542fb649e24c9999c8b8303ed20073bc76a",
+      "after": "8fd0b3092519b437f745c77ffc92bbb91ca7ca47794f8df3ccfe3ebc0c82f5c1"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/probe/app/src/expressive/java/org/natively/assessment/menu/MenuPresenter.kt",
+      "before": "869e5470d731499d84cce0ddf499dd042677ca2ddb6a14b7f3af48841cf9e40a",
+      "after": "9efe6329c918458b1bb585b086c7ad98e99f891bd3301a2f1dd6d4d076b8b85e"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/probe/app/src/main/java/org/natively/assessment/menu/ProbeActivity.kt",
+      "before": "f7fda815b28ab7014018daeb1dddacc0d6f92130fea70f3524334a3c8a849be0",
+      "after": "2100940a034edc193b9aa7344ef128ee947dd1205fd8f184801440a9608f8ebf"
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "before": "73bfb6356af54e741656af2603aa795a4258fd44ca8ce4f10a269ede67f48592",
+      "after": "15245a62ce2975371dc8cd25a9ad71993d6944bcb8f491d9f9ce3abd78d88ff8"
+    },
+    {
+      "path": "docs/adr/0044-adaptive-native-appbar-search.md",
+      "before": "fc90438061d324c47920a729d195cad943ed3f6289328929513780437da314e2",
+      "after": "aca1488bc4e66fcb5e0335e595c58047306a8a8bf06bc5f264b97effdabfcb4b"
+    },
+    {
+      "path": "examples/counter/android/app/build.gradle.kts",
+      "before": "ab04ade4f80858246957922d34eff56072756b53b56093d715f404b472ca3430",
+      "after": "c6b7c83a2a354b72eb0d63610f8225965aa4bee0e25aa8cabf1bc5eed467efa7"
+    },
+    {
+      "path": "examples/counter/android/settings.gradle.kts",
+      "before": "494f9bfc3c1c88519e20f1d9f0a4727e26777bf8c43ae0036cde0e8490803691",
+      "after": "aa8c6ccfebb5b767be71249059dd7c16f7250cfbff75fe8780bc59a07f4e0b8a"
+    },
+    {
+      "path": "native/android/src/main/cpp/natively_android_jni.cpp",
+      "before": "74ab810f63a52a798249159e905418fa0fbd5606e83ee70d7bb6db9a71a5a0b5",
+      "after": "eac2afa6ad8471ad65edb9879042df1852780c14a4fc70091b6c387eb3663c0f"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+      "before": "a160687ec70f064e2306356fe9900e7f704af612301f0c6b9105b63f2aa8a3a3",
+      "after": "310e2f6865440ba41fc84ad569924e7a141aabca3bf67261121c03e7b700cb04"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAppBar.kt",
+      "before": "67580d9f3671700a9e9f3f4cd37d97c8187a675ac6e64ee9cf00af2ba01d3bb8",
+      "after": "f7e9feb95eda1308d409d5cbc55e3399299acafca4c8092d73ec5b2103402653"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyHostValidation.kt",
+      "before": "606c44757c1fa2280aaedcd41c07f1c14804a1650567bb4d818a704216c62c56",
+      "after": "2a2919582df6815b03d38646a5843ec36d79b65af254bd049d7d87f5c9a491b9"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift",
+      "before": "88b6b927ad5ef8d7199f8fafdd75681b8a2b4b4e438aa7debdf1367b89ab8691",
+      "after": "379e3411ce5b81184ad398bdc61ecabd64db4f44da6c0135a8a5438010bf8ccc"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "before": "293d54c664092ba7f0b0891f62940913f0140f4dda61b3ae3ec0209805219ef0",
+      "after": "1438144236600403070a10a2add9e670f9a947b671eecc9f7ddca990ce4b8a64"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "before": "0f8c18a50d8384f13b46eb9abc01d78533c08e98d3384cf2d24b316652390c67",
+      "after": "34b6b4cc24f33cc22984315bf7dae5f383b8d232a0776691af56e5a60dbf477f"
+    },
+    {
+      "path": "packages/natively/lib/src/ffi_measurement_service.dart",
+      "before": "14ba8eeaee1a4de46187dd3fddba60fe6738449b3ad9adb78ea320edfdbfbef0",
+      "after": "965c34e6d3bda63ae8d13f6ec38ad7f88c101285d94cadfcb717ac0b56cd93c7"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/transport/bindings.dart",
+      "before": "9d86ceec6312788043c842666b458d3601d4c22f36f9a517c15b431091ffce5c",
+      "after": "b762a3746bd424cdb5efa468246c47df9a25a2056b5a49f0f0b29982ca51d2b8"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart",
+      "before": "b8195c3732583ae71fd769298d8a947b0fc4846a4991dbafb84550632a63d772",
+      "after": "b7304085ef14760a5f49aebd28ffee0056b3929b3acb806cdcee01fa7813c35a"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/wire/measurement_decoder.dart",
+      "before": "9669098eaa0cc778288503a7f1018e2f8c9321832c1697168fdedceb624fdf0a",
+      "after": "b3b70d7025a4faaebbfefb589617a208458488552df21ad75212df636c4a1e4a"
+    },
+    {
+      "path": "packages/natively_layout/lib/src/intrinsic_measurement.dart",
+      "before": "273696ddc890dff2f813b8a60477a22628f6c5d6169c87c5459c4401c68a02af",
+      "after": "38e4dac124436f9a9c977059e07010c903f1014883024188777cab5d3d204437"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/button.dart",
+      "before": "4eac614dd78350dfc5944cd37cb415d1fc5be08c8763b3fcea0542737377084b",
+      "after": "4151c7eecce7db4db649730058ad79f1882bec537ca0420c39ba2a1374b521aa"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/icon_button.dart",
+      "before": "054eb6dbe9c856b91a7b4c291c24fdf38ca27e3828da94d67af621529fc36867",
+      "after": "bb0675dab1cbeef3d9940a2fb0f5eee754d1b889af887ad286076a1b7504dfc3"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/native_control.dart",
+      "before": "7b08325091793ebb3f49163ae1a148afd149b772a08c163f0fa15cefe5486092",
+      "after": "9ddd318b121d7a666061139217043b5eac15ce22c32528d921e07af44f2f138d"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/text_button.dart",
+      "before": "149ae3100386231b7c378b327fd2f80f5400617fbe6a0f4ec1c7c4ee97bdc79b",
+      "after": "068457d0202c5139347f29a8ba8cc089d03695b10f69b93b66ffc12212aab6b9"
+    }
+  ],
+  "theseConcurrentChangesWereNotEditedOrRevertedByThisTask": true,
+  "indexUnchanged": true,
+  "protected": [
+    {
+      "path": "examples/counter/lib/icon_button.dart",
+      "matchesInitialSnapshot": true,
+      "editedByThisTask": false
+    },
+    {
+      "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+      "matchesInitialSnapshot": true,
+      "editedByThisTask": false
+    },
+    {
+      "path": "examples/counter/ios/RunnerTests/RunnerTests.swift",
+      "matchesInitialSnapshot": true,
+      "editedByThisTask": false
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/native_control.dart",
+      "matchesInitialSnapshot": false,
+      "editedByThisTask": false
+    },
+    {
+      "path": "docs/adr/0047-appbar-application-native-menus.md",
+      "matchesInitialSnapshot": false,
+      "editedByThisTask": false
+    }
+  ]
+}

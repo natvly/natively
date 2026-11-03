@@ -1,0 +1,42 @@
+{
+  "capturedAt": "2026-11-03T22:52:20.669Z",
+  "currentOwningSource": {
+    "packages/natively_widgets/lib/src/app_bar.dart": "020cd10b0fb596c4a08047ee7fbcf639c51a0affc01d3399d3fe27cf475456ff",
+    "packages/natively_widgets/test/app_bar_center_title_test.dart": "82ad6ba821e68a48c8cf51afe1d36a25c60e6f970da9d871d9907645b208b8b2",
+    "packages/natively_layout/lib/src/intrinsic_measurement.dart": "38e4dac124436f9a9c977059e07010c903f1014883024188777cab5d3d204437",
+    "packages/natively_ffi/lib/src/wire/measurement_encoder.dart": "e83d22d84a640c0763bfe4cebfe718c6852bd8d6816b04777027f274e9377443",
+    "native/android/src/main/kotlin/com/natively/android/NativelyAppBar.kt": "f7e9feb95eda1308d409d5cbc55e3399299acafca4c8092d73ec5b2103402653",
+    "native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt": "040de70cce75f6c9d9ce473cb17680ac0bf89e9e46bfca1586c4feaabf2537b8",
+    "native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift": "f9df9022af00b8f1c9225be96d34e3339d2d93fbdffb6a6120db246c518bc7a8",
+    "native/ios/Sources/NativelyIos/NativelyAppBarSearch.swift": "28a13e156242161519a7eb1368364e174ed196a174a59099537af54d3ad5b66f"
+  },
+  "executedGeneratedApplicationSDK": {
+    "packages/natively_widgets/lib/src/app_bar.dart": "05e0bba6d52f055b5081b31f19c439b209236e6d66b119eeba732a00ee75dafe",
+    "packages/natively_layout/lib/src/intrinsic_measurement.dart": "273696ddc890dff2f813b8a60477a22628f6c5d6169c87c5459c4401c68a02af",
+    "packages/natively_ffi/lib/src/wire/measurement_encoder.dart": "e83d22d84a640c0763bfe4cebfe718c6852bd8d6816b04777027f274e9377443",
+    "native/android/src/main/kotlin/com/natively/android/NativelyAppBar.kt": "67580d9f3671700a9e9f3f4cd37d97c8187a675ac6e64ee9cf00af2ba01d3bb8",
+    "native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt": "040de70cce75f6c9d9ce473cb17680ac0bf89e9e46bfca1586c4feaabf2537b8",
+    "native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift": "f9df9022af00b8f1c9225be96d34e3339d2d93fbdffb6a6120db246c518bc7a8",
+    "native/ios/Sources/NativelyIos/NativelyAppBarSearch.swift": "28a13e156242161519a7eb1368364e174ed196a174a59099537af54d3ad5b66f"
+  },
+  "fixtures": {
+    "docs/tasks/app_bar_center_title_2026-11-03/application/CenterSnapshotReceiver.kt": "fe9e56474f79c5dbeb56ea897accf88f22b59fdbf4656582ae091066e949dd75",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/CenterTitleInputTests.swift": "de46d0f046a1d369a9e34b3dad8147409f1749e4d499db2570e0ab41e8846b97",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/CenterTitleObserver.swift": "871c9671f701b63549a124943645851c8ad8f4a523ad8aeff52a8b0960afd9bb",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/MakeEvidence.swift": "fea7ed139f9df25172abf10682d7b5c60ab3df811794f54bd9ef1521d199752d",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/README.md": "9b4e340536855b0175773803c23db4b4bd4ea8f09cff46e1c5619801dbbc32e7",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/android-input.mjs": "db5c885f79b29040f8d8ba5782170ab2c0de9677950fdca69d46e384bed11f1f",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/android-search-input.mjs": "7ee1f57498e04c026349cc739086a7fc478524b192e062dbc942808e0b6ecb01",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/main.dart.txt": "f3b1e8ae9cec23383a7c6599a483a5680d6848c7874fb746d08212b77fd692c4",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/validate-records.mjs": "7b83b9366b00620fc3accb7b1882a58fd7b00a82bde8388ef8e3c3c65d039233",
+    "docs/tasks/app_bar_center_title_2026-11-03/reference/android/app/build.gradle.kts": "2d73703ae70ac6eda5cf3bc7b3a475ce01448d49621300ff4b238875c0b3dde5",
+    "docs/tasks/app_bar_center_title_2026-11-03/reference/android/app/src/main/AndroidManifest.xml": "c9c197244a6c6e349a437c4b57b7d561ea1e72362a1a23f73d2a4b47e5ff9d55",
+    "docs/tasks/app_bar_center_title_2026-11-03/reference/android/app/src/test/java/dev/natively/centertitlereference/CenterTitleReferenceTest.java": "ecfb54c8e3125af8c4a4119d8308d2c48011f0ab9524ed8d069e0881efafa4cf",
+    "docs/tasks/app_bar_center_title_2026-11-03/reference/android/build.gradle.kts": "62c55c6b701bf45c63988cfb83d176674897c2e7396023a88c8b5b6b3211e44e",
+    "docs/tasks/app_bar_center_title_2026-11-03/reference/android/gradle.properties": "8b60c3ad6f99f448bda8afb0e7e3b2f9f967624262f2ca123e5e5dcf159f5b46",
+    "docs/tasks/app_bar_center_title_2026-11-03/reference/android/settings.gradle.kts": "15f3c3f64ea460cce19defe8ed4441b92e3a5b253ff629489316830208f86ae8",
+    "docs/tasks/app_bar_center_title_2026-11-03/reference/flutter_center_title_test.dart.txt": "4725d8d8fbda60cf89dd094807fa1a0b23d300e72d7ee01f553790ef97085b03",
+    "docs/tasks/app_bar_center_title_2026-11-03/tests/CenterTitleNativeTest.kt": "8754519e372e046f566bcce99079e4fd66bc118f408a8d8236ec727334c5a584"
+  },
+  "note": "Generated application hashes identify its isolated execution snapshot. Current source may include separate concurrent menu changes. This manifest does not assert acceptance of those changes."
+}

@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-04",
+  "scope": "Local commit preparation; no new native execution",
+  "parent": "180ecfdb1b93c4b8e4f9482cf88cb81a053ea240",
+  "testedStagedSourceConfigurationSha256": "42ee6b7718e2856efb0706ef039a0aa49cf3c116a962141bdbc3411e072f997c",
+  "sourceConfigurationDefinition": "SHA256 of newline-terminated git ls-files -s rows for all packages/** plus root pubspec.yaml, pubspec.lock and analysis_options.yaml in the staged export",
+  "testedInitialIndexTree": "5fbecb94813c7c349e1c580cf7439adaebd6231a",
+  "dartSDK": "3.13.5",
+  "fresh": {
+    "widgets": 229,
+    "layoutCache": 7,
+    "wire": 15,
+    "format": "4 files unchanged",
+    "analysis": "Production, focused regression, application fixture: No issues",
+    "applicationKernel": "Compiled; no binary staged",
+    "savedNativeRecordAssertions": "PASS",
+    "nativeExecution": false
+  },
+  "reused": {
+    "date": "2026-11-03",
+    "flutterBaseline": "3.47.2 / Dart 3.13.2",
+    "androidHostTests": 36,
+    "iosNativeTests": 26,
+    "independentAndroidTests": 2,
+    "flutterOracleTests": 2,
+    "applicationInputAndVisuals": "Reviewed Android/iOS snapshot recorded in evidence/implementation; predates later concurrent menu changes"
+  },
+  "fixtureHashes": {
+    "docs/tasks/app_bar_center_title_2026-11-03/application/CenterSnapshotReceiver.kt": "fe9e56474f79c5dbeb56ea897accf88f22b59fdbf4656582ae091066e949dd75",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/CenterTitleInputTests.swift": "de46d0f046a1d369a9e34b3dad8147409f1749e4d499db2570e0ab41e8846b97",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/CenterTitleObserver.swift": "871c9671f701b63549a124943645851c8ad8f4a523ad8aeff52a8b0960afd9bb",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/MakeEvidence.swift": "fea7ed139f9df25172abf10682d7b5c60ab3df811794f54bd9ef1521d199752d",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/README.md": "9b4e340536855b0175773803c23db4b4bd4ea8f09cff46e1c5619801dbbc32e7",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/android-input.mjs": "db5c885f79b29040f8d8ba5782170ab2c0de9677950fdca69d46e384bed11f1f",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/android-search-input.mjs": "7ee1f57498e04c026349cc739086a7fc478524b192e062dbc942808e0b6ecb01",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/main.dart.txt": "f3b1e8ae9cec23383a7c6599a483a5680d6848c7874fb746d08212b77fd692c4",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/validate-records.mjs": "7b83b9366b00620fc3accb7b1882a58fd7b00a82bde8388ef8e3c3c65d039233",
+    "docs/tasks/app_bar_center_title_2026-11-03/reference/android/app/build.gradle.kts": "2d73703ae70ac6eda5cf3bc7b3a475ce01448d49621300ff4b238875c0b3dde5",
+    "docs/tasks/app_bar_center_title_2026-11-03/reference/android/app/src/main/AndroidManifest.xml": "c9c197244a6c6e349a437c4b57b7d561ea1e72362a1a23f73d2a4b47e5ff9d55",
+    "docs/tasks/app_bar_center_title_2026-11-03/reference/android/app/src/test/java/dev/natively/centertitlereference/CenterTitleReferenceTest.java": "ecfb54c8e3125af8c4a4119d8308d2c48011f0ab9524ed8d069e0881efafa4cf",
+    "docs/tasks/app_bar_center_title_2026-11-03/reference/android/build.gradle.kts": "62c55c6b701bf45c63988cfb83d176674897c2e7396023a88c8b5b6b3211e44e",
+    "docs/tasks/app_bar_center_title_2026-11-03/reference/android/gradle.properties": "8b60c3ad6f99f448bda8afb0e7e3b2f9f967624262f2ca123e5e5dcf159f5b46",
+    "docs/tasks/app_bar_center_title_2026-11-03/reference/android/settings.gradle.kts": "15f3c3f64ea460cce19defe8ed4441b92e3a5b253ff629489316830208f86ae8",
+    "docs/tasks/app_bar_center_title_2026-11-03/reference/flutter_center_title_test.dart.txt": "4725d8d8fbda60cf89dd094807fa1a0b23d300e72d7ee01f553790ef97085b03",
+    "docs/tasks/app_bar_center_title_2026-11-03/tests/CenterTitleNativeTest.kt": "8754519e372e046f566bcce99079e4fd66bc118f408a8d8236ec727334c5a584",
+    "docs/tasks/app_bar_center_title_2026-11-03/application/verify-evidence.mjs": "0ce16a1c3ca5a49910542fb4974fb2e57fa22b3720428c3cda922a83470edf27"
+  },
+  "verdict": "Bounded experimental centerTitle slice; no broader AppBar/menu/Phase15 completion",
+  "freshArtifacts": {
+    "docs/tasks/app_bar_center_title_2026-11-03/evidence/commit/analysis.log": "e80d58401634e15ac86119e7d3d8f40c7230f00e1591bf172ddb5b2d0b7d7e8b",
+    "docs/tasks/app_bar_center_title_2026-11-03/evidence/commit/fixture-analysis.log": "e4259eacc5598d78d9a04de25b8f0e9aa17084b1e34fb5630876fc97ae5e727e",
+    "docs/tasks/app_bar_center_title_2026-11-03/evidence/commit/fixture-compile.log": "acc6a9e4dc7eb4bcf10364ef08b15af684e091a7d7051f780bb4fd85640bba2e",
+    "docs/tasks/app_bar_center_title_2026-11-03/evidence/commit/format.log": "c0d096b6943cd9b59b0d727672d819283909401bdd7e582377619ea6e041072a",
+    "docs/tasks/app_bar_center_title_2026-11-03/evidence/commit/layout.log": "4e1164792e51c75bf27b0223bd1a51845368a80e4bf034c3d9291298b18852a8",
+    "docs/tasks/app_bar_center_title_2026-11-03/evidence/commit/normalized-logs.json": "1e14d09db7bea1432fa1e3f817b44a9e964fa717718c09060523f4da828ed980",
+    "docs/tasks/app_bar_center_title_2026-11-03/evidence/commit/preservation.json": "df4b7384da4cf94ccc8b37592fd8308b617a008039a31912b0f6b8330aa82b58",
+    "docs/tasks/app_bar_center_title_2026-11-03/evidence/commit/widgets.log": "4a665ba0dbec6d46a35f3720b6a5bab1cf1aca3b7ac49d6482cf9e3a3a5744c6",
+    "docs/tasks/app_bar_center_title_2026-11-03/evidence/commit/wire.log": "3219a705b4c2052107503f73b8bb54822274775a2fb2a70d62b436e415417d74"
+  }
+}

@@ -1216,3 +1216,38 @@ single-line, so line breaking cannot differ. This proof is bounded to single-lin
 titles: admitting multi-line titles would need the title direction in the record
 (an ABI change requiring approval). iOS chrome is UIKit-measured and has no Dart
 title measurement. The subtitle record already carries `subtitleDirection`.
+
+## Accepted amendment — shared compact centerTitle (2026-11-03)
+
+**Status: accepted by the owner on 2026-11-03**, approving the four scoped
+decisions and this corresponding amendment. Implementation and runtime acceptance
+remain separately evidenced in [the scoped task](../tasks/app_bar_center_title_2026-11-03/).
+
+Admit experimental nullable `AppBar.centerTitle` with a null default, controlling
+only the compact title representation. On Android resolve
+`android.titleAlignment` first, then shared true→center / false→logical start;
+otherwise omit the request and retain the native default. Keep
+`android.expandedTitleAlignment` independent. Compact native subtitles follow the
+same effective compact alignment. Existing composed standard titles receive that
+alignment as native Toolbar custom-child gravity; descendant layout is unchanged.
+
+On iOS all three shared values preserve the existing UIKit title/titleView,
+subtitle, large-title, search and navigation-transition mapping. Both explicit
+values are documented compatibility no-ops. In particular false does not force
+leading compact placement, and true does not force centered large placement.
+Do not change UINavigationItem style or introduce a renderer/offset to enforce
+these requests. The newly documented iOS 27.2 titleAlignment preference remains
+deferred pending independent native verification/admission; this initial host
+does not opt into it on newer runtimes.
+
+Clearing reveals any remaining Android override and eventually restores the
+selected native representation's default. Alignment updates preserve compatible
+Element, native bar/control/root and descendant State identity. Use the existing
+projection capability, mounted property/removal, measurement fields/cache and
+transport framing. No new protocol, capability or interaction state is required.
+
+Native fitting may narrow/shift/truncate titles or leave zero visible space.
+Configured leading centers compact content within the remaining Toolbar, not the
+whole bar; expanded CTL bounds stay independent. Existing invalid composition
+combinations and search/menu rules remain unchanged. This is native compatibility,
+not Flutter appearance parity or an admission of shared theme/expanded placement.

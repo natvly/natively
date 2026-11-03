@@ -1,0 +1,203 @@
+[
+  {
+    "bar" : "{{0, 62}, {440, 54}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "plain|54.0|false|2|none|0|false",
+    "labels" : [
+      "Native subtitle:{{182, 24}, {76, 14}}",
+      "Workspace:{{180, 6}, {79.666666666666686, 18}}"
+    ],
+    "searchActive" : false,
+    "state" : "Shared: null · calls: 0",
+    "titleView" : "none"
+  },
+  {
+    "bar" : "{{0, 62}, {440, 54}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "plain|54.0|false|2|none|0|false",
+    "labels" : [
+      "Native subtitle:{{182, 24}, {76, 14}}",
+      "Workspace:{{180, 6}, {79.666666666666686, 18}}"
+    ],
+    "searchActive" : false,
+    "state" : "Shared: true · calls: 0",
+    "titleView" : "none"
+  },
+  {
+    "bar" : "{{0, 62}, {440, 54}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "plain|54.0|false|2|none|0|false",
+    "labels" : [
+      "Native subtitle:{{182, 24}, {76, 14}}",
+      "Workspace:{{180, 6}, {79.666666666666686, 18}}"
+    ],
+    "searchActive" : false,
+    "state" : "Shared: false · calls: 0",
+    "titleView" : "none"
+  },
+  {
+    "bar" : "{{0, 62}, {440, 54}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "0x000000011c982a00|54.0|false|2|none|0|false",
+    "labels" : [
+      "Available:{{191, 21}, {58, 17}}",
+      "Team:{{202.5, 4}, {35, 17}}"
+    ],
+    "searchActive" : false,
+    "state" : "Shared: null · calls: 0",
+    "titleView" : "{{0, 0}, {100, 36}}"
+  },
+  {
+    "bar" : "{{0, 62}, {440, 54}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "0x000000011c982a00|54.0|false|2|none|0|false",
+    "labels" : [
+      "Available:{{191, 21}, {58, 17}}",
+      "Team:{{202.5, 4}, {35, 17}}"
+    ],
+    "searchActive" : false,
+    "state" : "Shared: true · calls: 0",
+    "titleView" : "{{0, 0}, {100, 36}}"
+  },
+  {
+    "bar" : "{{0, 62}, {440, 54}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "0x000000011c982a00|54.0|false|2|none|0|false",
+    "labels" : [
+      "Available:{{191, 21}, {58, 17}}",
+      "Team:{{202.5, 4}, {35, 17}}"
+    ],
+    "searchActive" : false,
+    "state" : "Shared: false · calls: 0",
+    "titleView" : "{{0, 0}, {100, 36}}"
+  },
+  {
+    "bar" : "{{0, 62}, {440, 54}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "0x000000011c982a00|54.0|false|2|none|1|false",
+    "labels" : [
+      "Available:{{191, 21}, {58, 17}}",
+      "Team:{{202.5, 4}, {35, 17}}"
+    ],
+    "searchActive" : false,
+    "state" : "Shared: null · calls: 15",
+    "titleView" : "{{0, 0}, {100, 36}}"
+  },
+  {
+    "bar" : "{{0, 62}, {440, 54}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "0x000000011c982a00|54.0|false|2|none|1|false",
+    "labels" : [
+      "Available:{{191, 21}, {58, 17}}",
+      "Team:{{202.5, 4}, {35, 17}}"
+    ],
+    "searchActive" : false,
+    "state" : "Shared: true · calls: 15",
+    "titleView" : "{{0, 0}, {100, 36}}"
+  },
+  {
+    "bar" : "{{0, 62}, {440, 54}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "0x000000011c982a00|54.0|false|2|none|1|false",
+    "labels" : [
+      "Available:{{191, 21}, {58, 17}}",
+      "Team:{{202.5, 4}, {35, 17}}"
+    ],
+    "searchActive" : false,
+    "state" : "Shared: false · calls: 15",
+    "titleView" : "{{0, 0}, {100, 36}}"
+  },
+  {
+    "bar" : "{{0, 62.000000000000007}, {440, 125.33333333333333}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "plain|125.33333333333333|true|1|none|0|false",
+    "labels" : [
+      "Native subtitle:{{182, 39}, {76, 14}}",
+      "Workspace:{{180, 21}, {79.666666666666686, 18}}"
+    ],
+    "searchActive" : false,
+    "state" : "Shared: null · calls: 15",
+    "titleView" : "none"
+  },
+  {
+    "bar" : "{{0, 62}, {440, 54}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "plain|54.0|true|1|none|0|false",
+    "labels" : [
+      "Native subtitle:{{182, 24}, {76, 14}}",
+      "Workspace:{{180, 6}, {79.666666666666686, 18}}"
+    ],
+    "searchActive" : false,
+    "state" : "Shared: null · calls: 15",
+    "titleView" : "none"
+  },
+  {
+    "bar" : "{{0, 62}, {440, 54}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "plain|54.0|true|1|none|0|false",
+    "labels" : [
+      "Native subtitle:{{182, 24}, {76, 14}}",
+      "Workspace:{{180, 6}, {79.666666666666686, 18}}"
+    ],
+    "searchActive" : false,
+    "state" : "Shared: true · calls: 28",
+    "titleView" : "none"
+  },
+  {
+    "bar" : "{{0, 62.000000000000007}, {440, 125.33333333333333}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "plain|125.33333333333333|true|1|none|0|false",
+    "labels" : [
+      "Native subtitle:{{182, 39}, {76, 14}}",
+      "Workspace:{{180, 21}, {79.666666666666686, 18}}"
+    ],
+    "searchActive" : false,
+    "state" : "Shared: true · calls: 28",
+    "titleView" : "none"
+  },
+  {
+    "bar" : "{{0, 62.000000000000007}, {440, 125.33333333333333}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "plain|125.33333333333333|true|1|none|0|false",
+    "labels" : [
+      "Native subtitle:{{182, 39}, {76, 14}}",
+      "Workspace:{{180, 21}, {79.666666666666686, 18}}"
+    ],
+    "searchActive" : false,
+    "state" : "Shared: false · calls: 28",
+    "titleView" : "none"
+  },
+  {
+    "bar" : "{{0, 62.000000000000007}, {440, 0}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "plain|0.0|true|1|none|0|true",
+    "labels" : [
+
+    ],
+    "searchActive" : true,
+    "state" : "Shared: null · calls: 28",
+    "titleView" : "none"
+  },
+  {
+    "bar" : "{{0, 62.000000000000007}, {440, 0}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "plain|0.0|true|1|none|0|true",
+    "labels" : [
+
+    ],
+    "searchActive" : true,
+    "state" : "Shared: true · calls: 28",
+    "titleView" : "none"
+  },
+  {
+    "bar" : "{{0, 62.000000000000007}, {440, 0}}",
+    "barIdentity" : "0x000000010a9a4000",
+    "key" : "plain|0.0|true|1|none|0|true",
+    "labels" : [
+
+    ],
+    "searchActive" : true,
+    "state" : "Shared: false · calls: 28",
+    "titleView" : "none"
+  }
+]

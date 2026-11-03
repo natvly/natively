@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-03",
+  "verdict": "PASS: bounded experimental compact centerTitle slice",
+  "flutterBaseline": {
+    "framework": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "engine": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "flutter": "3.47.2",
+    "dart": "3.13.2"
+  },
+  "tests": {
+    "widget": 225,
+    "layoutCache": 7,
+    "wire": 15,
+    "androidHost": 36,
+    "independentAndroidReference": 2,
+    "flutterOracle": 2,
+    "iosNative": 26,
+    "iosInput": 1,
+    "iosObserver": 1,
+    "recordValidation": "PASS"
+  },
+  "currentTreeDartRepeat": {
+    "widget": 225,
+    "layoutCache": 7,
+    "wire": 15,
+    "focusedAnalysis": "No issues"
+  },
+  "newCapability": false,
+  "newWireVersion": false,
+  "newSynchronization": false,
+  "limitations": [
+    "UIKit true and false remain no-ops on all admitted runtimes",
+    "Compact only; expanded alignment independent",
+    "Remaining native Toolbar region; composed fitting may shift",
+    "Integrated search can leave zero visible heading space",
+    "Native application evidence uses recorded SDK snapshot before later concurrent menu edits",
+    "No broad AppBar, menu or Phase15 completion",
+    "Older iOS runtime execution and broad accessibility/navigation appearance acceptance not newly established"
+  ]
+}

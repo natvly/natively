@@ -1,0 +1,46 @@
+{
+  "retrieved": "2026-11-03",
+  "kind": "Paraphrased official documentation and local public SDK facts; not native execution",
+  "installedSDK": "iPhoneSimulator27.1.sdk",
+  "facts": [
+    {
+      "api": "UINavigationItem.titleAlignment",
+      "introduced": {
+        "iOS": "27.2",
+        "iPadOS": "27.2",
+        "MacCatalyst": "27.2"
+      },
+      "options": [
+        "automatic",
+        "center",
+        "leading"
+      ],
+      "meaning": "A requested alignment preference; UIKit resolves effective placement in context. Default follows the system.",
+      "sdk27_1Declaration": false,
+      "scopeNotVerified": [
+        "large title",
+        "subtitle",
+        "custom titleView",
+        "search",
+        "transitions"
+      ],
+      "sources": [
+        "https://developer.apple.com/documentation/uikit/uinavigationitem/titlealignment-swift.property",
+        "https://developer.apple.com/tutorials/data/documentation/uikit/uinavigationitem/titlealignment-swift.property.json",
+        "https://developer.apple.com/tutorials/data/documentation/uikit/uinavigationitem/titlealignment-swift.enum.json"
+      ]
+    },
+    {
+      "api": "UINavigationItem.titleView",
+      "meaning": "Public custom-title slot, sized and placed by the navigation bar. Inner text alignment is not navigation-bar title placement.",
+      "source": "https://developer.apple.com/documentation/uikit/uinavigationitem/titleview"
+    },
+    {
+      "api": "UINavigationItem.style",
+      "introducedIOS": "16.0",
+      "meaning": "Navigator preserves traditional navigation behavior. Browser/editor offer leading titles while changing center-item presentation; editor also changes the back-button presentation.",
+      "publicSDKHeader": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/System/Library/Frameworks/UIKit.framework/Headers/UINavigationItem.h",
+      "source": "https://developer.apple.com/documentation/uikit/uinavigationitem/style"
+    }
+  ]
+}

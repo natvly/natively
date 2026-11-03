@@ -1,0 +1,33 @@
+{
+  "repositoryHead": "180ecfdb1b93c4b8e4f9482cf88cb81a053ea240",
+  "pinnedFlutterRevision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+  "mdcVersion": "1.14.0",
+  "mdcMaterialToolbarSource": "https://raw.githubusercontent.com/material-components/material-components-android/1.14.0/lib/java/com/google/android/material/appbar/MaterialToolbar.java",
+  "mdcMaterialToolbarSha256": "7019da646cc8529426124f0b40edb0c6b375fcda6f392a94570dd2aa413758dd",
+  "files": {
+    "AGENTS.md": "d5dc2be06cb98e38e6507c1c83b7ac8f5ce404a8f581585e31fdbebd2669a375",
+    "docs/API_FIDELITY.md": "83e8326f5423c5f6c0ebb18536ee7eed3ad9acd18723290ab7ad3f7dd7c1cec7",
+    "docs/COMPATIBILITY_BASELINE.md": "5cc89027b8836d52a5648294d56e7b9961343bf5c7761f76ee46c7ea8cd6e7d9",
+    "docs/COMPATIBILITY.md": "b20bbe410faaa3c30245d83799971c2221116e63f492cc449e8c9fd7890979b7",
+    "docs/PLATFORM_CAPABILITIES.md": "5032d96c51dcdd4e200cae45d98df865020f2b4ecea43f8271d5efcc95cdcf38",
+    "docs/FFI_ABI.md": "d39d313237dd30aa0be8bdac6ddaa094d2fc7330cde088e4ea7756c55c5821c8",
+    "docs/SUPPORTED_SURFACE.md": "cada770a5560871e39a7289f94f1a7a26454527285f9bf849c058189e03b1858",
+    "docs/adr/0006-native-first-capability-model.md": "1435485930c35e56599c604e7618fba3c4ddb67b1b4b8e91763388f34015e290",
+    "docs/adr/0041-appbar-leading-and-native-up-navigation.md": "ae1b04c129ac391b8928ec83814044866ac13fd6e4cad27b918c9ab912be6d20",
+    "docs/adr/0042-native-appbar-large-titles.md": "fdf802e682370dcbbae846c508948a94a2c9a445f188b20958cb7f5f0b39f5d8",
+    "docs/adr/0044-adaptive-native-appbar-search.md": "fc90438061d324c47920a729d195cad943ed3f6289328929513780437da314e2",
+    "docs/adr/0045-native-subtree-hosting-for-appbar-composition.md": "2e5c23ace515f6a0055788b73e8b4600167e739f7369e8759510098c19204e79",
+    "packages/natively_widgets/lib/src/app_bar.dart": "9e8523d7639fd52d2353150e024e3d1631d7e68a8fdf6215dade829d56f72c2d",
+    "packages/natively_layout/lib/src/intrinsic_measurement.dart": "273696ddc890dff2f813b8a60477a22628f6c5d6169c87c5459c4401c68a02af",
+    "native/android/src/main/kotlin/com/natively/android/NativelyAppBar.kt": "67580d9f3671700a9e9f3f4cd37d97c8187a675ac6e64ee9cf00af2ba01d3bb8",
+    "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt": "a160687ec70f064e2306356fe9900e7f704af612301f0c6b9105b63f2aa8a3a3",
+    "native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt": "040de70cce75f6c9d9ce473cb17680ac0bf89e9e46bfca1586c4feaabf2537b8",
+    "native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift": "f9df9022af00b8f1c9225be96d34e3339d2d93fbdffb6a6120db246c518bc7a8",
+    "/Users/binemmanuel/Projects/flutter-3.47.2-oracle/packages/flutter/lib/src/material/app_bar.dart": "b28a756dad2508a2ebb847da71b71384ed92929607fdc42799b7c13c9c9106f3",
+    "/Users/binemmanuel/Projects/flutter-3.47.2-oracle/packages/flutter/lib/src/widgets/navigation_toolbar.dart": "9a9ee689585ea8b9ae263b630fe4b16f826ce903de652a3e99fb675fb50b2c6e",
+    "/Users/binemmanuel/Projects/flutter-3.47.2-oracle/packages/flutter/lib/src/material/flexible_space_bar.dart": "45051ac78d4d9ff498c72d58a6194bd747bee325b555957bfdca7d88e69dee90",
+    "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/System/Library/Frameworks/UIKit.framework/Headers/UINavigationItem.h": "032069b348428cf5e84bc1d2f89557eb23a6901ed5246019bb40a58e7ab8cfe6"
+  },
+  "initialAgentsSha256": "62dcdd6aa3432ed9c3844cfdaea90d33f3da02d8d1e317fd097085882a8898a2",
+  "agentsNote": "AGENTS.md changed concurrently to add the cross-chat communication rule. The current file was reread; no cross-chat messages were sent."
+}

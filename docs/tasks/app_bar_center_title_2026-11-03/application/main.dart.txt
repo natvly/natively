@@ -1,0 +1,190 @@
+// ignore_for_file: avoid_print
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: _CenterTitleScreen()));
+
+class _CenterTitleScreen extends StatefulWidget {
+  const _CenterTitleScreen();
+
+  @override
+  State<_CenterTitleScreen> createState() => _CenterTitleScreenState();
+}
+
+class _CenterTitleScreenState extends State<_CenterTitleScreen> {
+  final _search = AppBarSearchController();
+
+  int _step = 0;
+  int _leading = 0;
+  int _calls = 0;
+  bool _composed = false;
+  bool _large = false;
+  bool _rtl = false;
+  bool _integrated = false;
+  bool _override = false;
+
+  void _change(void Function() change) => setState(() {
+    change();
+    print(
+      'CENTERAPP step=$_step composed=$_composed large=$_large rtl=$_rtl integrated=$_integrated override=$_override calls=$_calls',
+    );
+  });
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final value = <bool?>[null, true, false][_step % 3];
+    final generation = _step;
+    return Directionality(
+      textDirection: _rtl ? TextDirection.rtl : TextDirection.ltr,
+      child: Scaffold(
+        appBar: AppBar(
+          centerTitle: value,
+          android: AndroidAppBarStyle(
+            titleAlignment: _override
+                ? AndroidAppBarTitleAlignment.start
+                : null,
+          ),
+          title: _composed ? const _ComposedTitle() : const Text('Workspace'),
+          subtitle: _composed ? null : const Text('Native subtitle'),
+          titleSize: _large && !_composed
+              ? AppBarTitleSize.large
+              : AppBarTitleSize.standard,
+          leading: _leading == 0
+              ? IconButton(
+                  key: const ValueKey('leading'),
+                  tooltip: 'Leading input',
+                  icon: const Icon.adaptive(
+                    material: Icons.arrow_back,
+                    sfSymbol: SFSymbols.squareAndArrowDown,
+                  ),
+                  onPressed: () => _change(() => _calls += generation + 1),
+                )
+              : TextButton(
+                  key: const ValueKey('rich-leading'),
+                  onPressed: () => _change(() => _calls += generation + 1),
+                  child: const Text('Rich leading'),
+                ),
+          actions: [
+            TextButton(
+              key: const ValueKey('action'),
+              onPressed: () => _change(() {
+                _calls += generation + 1;
+                _step++;
+              }),
+              child: const Text('Action input'),
+            ),
+          ],
+          search: AppBarSearch(
+            controller: _search,
+            hintText: 'Find workspace',
+            placement: _integrated
+                ? AppBarSearchPlacement.appBar
+                : AppBarSearchPlacement.automatic,
+            results: _SearchResults(onNext: () => _change(() => _step++)),
+          ),
+        ),
+        body: SingleChildScrollView(
+          child: SafeArea(
+            child: Column(
+              children: [
+                Text('Shared: $value · calls: $_calls'),
+                TextButton(
+                  onPressed: () => _change(() => _step++),
+                  child: const Text('Next alignment'),
+                ),
+                TextButton(
+                  onPressed: () => _change(() => _override = !_override),
+                  child: const Text('Toggle override'),
+                ),
+                TextButton(
+                  onPressed: () => _change(() => _composed = !_composed),
+                  child: const Text('Toggle composed'),
+                ),
+                TextButton(
+                  onPressed: () => _change(() => _large = !_large),
+                  child: const Text('Toggle large'),
+                ),
+                TextButton(
+                  onPressed: () => _change(() => _leading = 1 - _leading),
+                  child: const Text('Toggle leading'),
+                ),
+                TextButton(
+                  onPressed: () => _change(() => _rtl = !_rtl),
+                  child: const Text('Toggle RTL'),
+                ),
+                TextButton(
+                  onPressed: () => _change(() => _integrated = !_integrated),
+                  child: const Text('Toggle integrated'),
+                ),
+                TextButton(
+                  onPressed: _search.open,
+                  child: const Text('Open search'),
+                ),
+                TextButton(
+                  onPressed: () => _change(() => _calls = 999),
+                  child: const Text('Finish assessment'),
+                ),
+                for (var i = 0; i < 50; i++) Text('Scroll row $i'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ComposedTitle extends StatefulWidget {
+  const _ComposedTitle();
+
+  @override
+  State<_ComposedTitle> createState() => _ComposedTitleState();
+}
+
+class _ComposedTitleState extends State<_ComposedTitle> {
+  @override
+  void initState() {
+    super.initState();
+    print('CENTERAPP title mounted');
+  }
+
+  @override
+  void dispose() {
+    print('CENTERAPP title disposed');
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(
+    width: 100,
+    height: 36,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [Text('Team'), Text('Available')],
+    ),
+  );
+}
+
+class _SearchResults extends StatelessWidget {
+  const _SearchResults({required this.onNext});
+
+  final void Function() onNext;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Column(
+      children: [
+        const Text('Search results'),
+        TextButton(
+          onPressed: onNext,
+          child: const Text('Next alignment in search'),
+        ),
+      ],
+    ),
+  );
+}

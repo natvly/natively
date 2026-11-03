@@ -1,0 +1,53 @@
+{
+  "checkedAt": "2026-11-03T21:58:41.035Z",
+  "baselineHead": "180ecfdb1b93c4b8e4f9482cf88cb81a053ea240",
+  "currentHead": "180ecfdb1b93c4b8e4f9482cf88cb81a053ea240",
+  "baselineFilesCompared": 4031,
+  "changedBaselineFiles": [
+    "AGENTS.md"
+  ],
+  "criticalProtectedFiles": [
+    {
+      "path": "packages/natively_widgets/lib/src/app_bar.dart",
+      "baselineSha256": "9e8523d7639fd52d2353150e024e3d1631d7e68a8fdf6215dade829d56f72c2d",
+      "currentSha256": "9e8523d7639fd52d2353150e024e3d1631d7e68a8fdf6215dade829d56f72c2d"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/native_control.dart",
+      "baselineSha256": "7b08325091793ebb3f49163ae1a148afd149b772a08c163f0fa15cefe5486092",
+      "currentSha256": "7b08325091793ebb3f49163ae1a148afd149b772a08c163f0fa15cefe5486092"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAppBar.kt",
+      "baselineSha256": "67580d9f3671700a9e9f3f4cd37d97c8187a675ac6e64ee9cf00af2ba01d3bb8",
+      "currentSha256": "67580d9f3671700a9e9f3f4cd37d97c8187a675ac6e64ee9cf00af2ba01d3bb8"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift",
+      "baselineSha256": "f9df9022af00b8f1c9225be96d34e3339d2d93fbdffb6a6120db246c518bc7a8",
+      "currentSha256": "f9df9022af00b8f1c9225be96d34e3339d2d93fbdffb6a6120db246c518bc7a8"
+    },
+    {
+      "path": "examples/counter/lib/icon_button.dart",
+      "baselineSha256": "8e844f802deaa9b1ae0173608e1885a47a51d9f4dbb9648f20d9cbf61e73304f",
+      "currentSha256": "8e844f802deaa9b1ae0173608e1885a47a51d9f4dbb9648f20d9cbf61e73304f"
+    },
+    {
+      "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+      "baselineSha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+      "currentSha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea"
+    },
+    {
+      "path": "examples/counter/ios/RunnerTests/RunnerTests.swift",
+      "baselineSha256": "c204bbec0aa262b86bfd4eb53b998c6c011579f9f265bc6ed39b22af23f809d7",
+      "currentSha256": "c204bbec0aa262b86bfd4eb53b998c6c011579f9f265bc6ed39b22af23f809d7"
+    },
+    {
+      "path": "docs/adr/0047-appbar-application-native-menus.md",
+      "baselineSha256": "7bc31d5e68720bea9c1f47c83a71182a934b83283617d76f584da012d31ae1a9",
+      "currentSha256": "7bc31d5e68720bea9c1f47c83a71182a934b83283617d76f584da012d31ae1a9"
+    }
+  ],
+  "scope": "Only this assessment directory was written in the repository. Temporary probe projects were outside the repository. New files from concurrent work are not included in the starting baseline.",
+  "concurrentDriftNote": "Only AGENTS.md differs from the starting 4031-file snapshot. It was changed outside this assessment; the new cross-chat communication rule was reread. No other starting file changed, including production, Counter, Xcode and existing menu files."
+}

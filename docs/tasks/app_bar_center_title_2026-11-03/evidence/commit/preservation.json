@@ -1,0 +1,62 @@
+{
+  "checkedAt": "2026-11-03T23:08:55.808Z",
+  "parent": "180ecfdb1b93c4b8e4f9482cf88cb81a053ea240",
+  "protected": [
+    {
+      "path": "examples/counter/lib/icon_button.dart",
+      "before": "8e844f802deaa9b1ae0173608e1885a47a51d9f4dbb9648f20d9cbf61e73304f",
+      "after": "8e844f802deaa9b1ae0173608e1885a47a51d9f4dbb9648f20d9cbf61e73304f",
+      "matchesTaskStart": true
+    },
+    {
+      "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+      "before": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+      "after": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+      "matchesTaskStart": true
+    },
+    {
+      "path": "examples/counter/ios/RunnerTests/RunnerTests.swift",
+      "before": "c204bbec0aa262b86bfd4eb53b998c6c011579f9f265bc6ed39b22af23f809d7",
+      "after": "c204bbec0aa262b86bfd4eb53b998c6c011579f9f265bc6ed39b22af23f809d7",
+      "matchesTaskStart": true
+    }
+  ],
+  "concurrentOutsideChanges": [
+    {
+      "path": "docs/adr/0047-appbar-application-native-menus.md",
+      "before": "bbccbd8c5b86da16ae916137ba5b9a45d5a0eac1573c199c9bb73dbeefb24960",
+      "after": "73c4d6b123db5feeb22ea87655a164ab07b14e6da6365fd325fa686c4ad28822",
+      "editedByThisTask": false
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+      "before": "9f680b3f1d193df81a18e015f1feed83703d58fe812455791acaf51b16dda908",
+      "after": "9be436046cd1b1ff532ef2c0e22602ae21dc94db9135982e6151faf427b8573a",
+      "editedByThisTask": false
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "before": "8b921f93c3a3f0cd01e8ee73c19144b83e4486132649aca149a8ae4156ae4079",
+      "after": "fc70894da8fab017daca388e87792edac7a680fb5e6ee7db3917b633f3648136",
+      "editedByThisTask": false
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/NativelyIosTests.swift",
+      "before": "c7d36a44354f2d59ee972ae978cbb873e8ecc8dc40067ab8b1e503e110c211da",
+      "after": "c3f4606124191f881f103dc0bed40cd49a01bdb507a3423db02c3f78569a292b",
+      "editedByThisTask": false
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/text_button.dart",
+      "before": "068457d0202c5139347f29a8ba8cc089d03695b10f69b93b66ffc12212aab6b9",
+      "after": "064aaafe5c54eddfab1a685f28f927f066be4cbe9047a6629fa17a32e2328df7",
+      "editedByThisTask": false
+    }
+  ],
+  "scope": "No outside-owned file was modified or reverted by this commit task; concurrent changes are preserved.",
+  "testedStagedSourcesMatchFinalIndex": true,
+  "protectedPathsStaged": false,
+  "unrelatedPathsStaged": false,
+  "indexWasEmptyAtStart": true,
+  "stagedFilesBeforeValidationMetadata": 136
+}

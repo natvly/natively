@@ -1,0 +1,227 @@
+00:00 +0: loading test/app_bar_center_title_test.dart
+00:00 +0: test/app_bar_center_title_test.dart: compact precedence matrix, expanded independence and measured intent
+00:00 +1: test/app_bar_center_title_test.dart: false is an explicit request; old host accepts only omitted intent
+00:00 +2: test/app_bar_center_title_test.dart: retained transitions, overrides, equivalent values and clearing keep identity
+00:00 +3: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +4: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +5: test/app_bar_envelope_test.dart: standard defaults query native height; explicit height and clearing retain identity
+00:00 +6: test/app_bar_envelope_test.dart: standard defaults query native height; explicit height and clearing retain identity
+00:00 +7: test/app_bar_envelope_test.dart: standard defaults query native height; explicit height and clearing retain identity
+00:00 +8: test/app_bar_envelope_test.dart: standard defaults query native height; explicit height and clearing retain identity
+00:00 +9: test/app_bar_envelope_test.dart: standard defaults query native height; explicit height and clearing retain identity
+00:00 +10: test/app_bar_envelope_test.dart: standard defaults query native height; explicit height and clearing retain identity
+00:00 +11: test/app_bar_envelope_test.dart: standard defaults query native height; explicit height and clearing retain identity
+00:00 +12: test/app_bar_envelope_test.dart: standard defaults query native height; explicit height and clearing retain identity
+00:00 +13: test/app_bar_envelope_test.dart: standard defaults query native height; explicit height and clearing retain identity
+00:00 +14: test/app_bar_envelope_test.dart: standard defaults query native height; explicit height and clearing retain identity
+00:00 +15: test/app_bar_envelope_test.dart: standard defaults query native height; explicit height and clearing retain identity
+00:00 +16: test/app_bar_envelope_test.dart: standard defaults query native height; explicit height and clearing retain identity
+00:00 +17: test/app_bar_envelope_test.dart: standard defaults query native height; explicit height and clearing retain identity
+00:00 +18: test/app_bar_envelope_test.dart: standard defaults query native height; explicit height and clearing retain identity
+00:00 +19: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +20: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +21: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +22: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +23: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +24: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +25: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +26: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +27: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +28: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +29: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +30: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +31: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +32: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +33: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +34: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +35: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +36: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +37: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +38: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +39: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +40: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +41: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +42: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +43: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +44: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +45: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +46: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +47: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +48: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +49: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +50: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +51: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +52: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +53: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +54: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +55: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +56: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +57: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +58: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +59: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +60: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +61: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +62: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +63: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +64: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +65: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +66: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +67: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +68: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +69: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +70: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +71: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +72: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +73: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +74: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +75: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +76: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +77: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +78: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +79: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +80: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +81: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +82: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +83: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +84: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +85: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +86: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +87: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +88: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +89: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +90: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +91: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +92: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +93: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +94: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +95: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +96: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +97: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +98: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +99: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +100: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +101: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +102: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +103: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +104: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +105: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +106: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +107: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +108: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +109: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +110: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +111: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +112: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +113: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +114: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +115: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +116: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +117: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +118: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +119: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +120: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +121: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +122: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +123: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +124: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +125: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +126: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +127: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +128: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +129: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +130: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +131: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +132: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +133: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +134: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +135: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +136: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +137: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +138: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +139: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +140: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +141: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +142: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +143: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +144: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:00 +145: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +146: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +147: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +148: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +149: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +150: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +151: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +152: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +153: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +154: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +155: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +156: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +157: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +158: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +159: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +160: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +161: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +162: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +163: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +164: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +165: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +166: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +167: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +168: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +169: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +170: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +171: test/app_bar_center_title_test.dart: standard/collapsing, LTR/RTL, leading and search preserve resolved intent
+00:01 +172: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +173: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +174: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +175: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +176: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +177: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +178: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +179: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +180: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +181: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +182: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +183: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +184: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +185: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +186: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +187: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +188: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +189: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +190: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +191: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +192: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +193: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +194: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +195: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +196: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +197: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +198: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +199: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:03 +200: test/app_bar_search_test.dart: builder observes text only in local context and preserves identity
+00:03 +201: test/app_bar_search_test.dart: retention freezes delivered query, resumes and cannot cancel release
+00:03 +202: test/app_bar_search_test.dart: content sources are exclusive and validated before mounting
+00:03 +203: test/app_bar_search_test.dart: retained close coalescing and controller replacement keep current State
+00:03 +204: test/app_bar_search_test.dart: direct results receive no query-only invalidation
+00:03 +205: test/app_bar_search_test.dart: completed release survives close and reopen coalesced before one rebuild
+00:03 +206: test/app_bar_search_test.dart: cancelled dismissal preserves results and reversed opening releases without public activity
+00:03 +207: test/app_bar_search_test.dart: controller replacement and hidden configuration updates do not remount results
+00:03 +208: test/app_bar_search_test.dart: results lifecycle accepts only the exact binary event contract
+00:03 +209: test/app_bar_search_test.dart: search rejects incompatible hidden release hosts before feature effects
+00:03 +210: test/app_bar_search_test.dart: search requires its independent results lifecycle capability
+00:03 +211: test/app_bar_search_test.dart: controller commands require attachment and activity follows completed native state
+00:03 +212: test/app_bar_search_test.dart: user edits update value before current callback, programmatic updates do not echo
+00:03 +213: test/app_bar_search_test.dart: results require native presentation and dispose before fresh identical-bounds reopen
+00:03 +214: test/app_bar_search_test.dart: controller replacement keeps node and transfers completed activity without callback
+00:03 +215: test/app_bar_search_test.dart: results can mount a real scrollable subtree after its environment arrives
+00:03 +216: test/app_bar_search_test.dart: retained results resize without traversing native-owned search geometry
+00:03 +217: test/app_bar_search_test.dart: missing search capability fails explicitly before transport
+00:03 +218: test/app_bar_search_test.dart: submission uses only the current callback and removal does not echo
+00:03 +219: test/app_bar_search_test.dart: queued activity from a replaced controller is retired
+00:03 +220: test/app_bar_search_test.dart: malformed events cannot change editing or completed activity
+00:03 +221: test/app_bar_search_test.dart: retained results reopen with UIKit-cleared query and the same State
+00:03 +222: test/app_bar_search_test.dart: default disposal releases on UIKit close and remounts with its query
+00:03 +223: test/app_bar_search_test.dart: titleless search bars track ambient direction with one search owner
+00:03 +224: test/app_bar_search_test.dart: search bars follow ambient direction across title transitions
+00:03 +225: All tests passed!

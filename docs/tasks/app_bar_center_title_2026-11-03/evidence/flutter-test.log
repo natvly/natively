@@ -1,0 +1,17 @@
+00:00 +0: loading /private/tmp/natively-center-title.J9gumG/flutter/test/center_title_test.dart
+00:00 +0: AppBar resolves explicit, theme and platform intent
+FLUTTER resolution cases=54
+00:01 +1: whole middle placement is centered then constrained, or logical start
+FLUTTER placement rtl=false center=false leading=40.0 trailing=120.0 x=56.0 width=100
+FLUTTER placement rtl=false center=false leading=200.0 trailing=40.0 x=216.0 width=100
+FLUTTER placement rtl=false center=false leading=40.0 trailing=200.0 x=56.0 width=100
+FLUTTER placement rtl=false center=true leading=40.0 trailing=120.0 x=150.0 width=100
+FLUTTER placement rtl=false center=true leading=200.0 trailing=40.0 x=216.0 width=100
+FLUTTER placement rtl=false center=true leading=40.0 trailing=200.0 x=84.0 width=100
+FLUTTER placement rtl=true center=false leading=40.0 trailing=120.0 x=244.0 width=100
+FLUTTER placement rtl=true center=false leading=200.0 trailing=40.0 x=84.0 width=100
+FLUTTER placement rtl=true center=false leading=40.0 trailing=200.0 x=244.0 width=100
+FLUTTER placement rtl=true center=true leading=40.0 trailing=120.0 x=150.0 width=100
+FLUTTER placement rtl=true center=true leading=200.0 trailing=40.0 x=84.0 width=100
+FLUTTER placement rtl=true center=true leading=40.0 trailing=200.0 x=216.0 width=100
+00:01 +2: All tests passed!

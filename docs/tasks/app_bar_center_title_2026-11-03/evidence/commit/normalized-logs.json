@@ -1,0 +1,20 @@
+[
+  {
+    "path": "docs/tasks/app_bar_center_title_2026-11-03/evidence/flutter-initial-unsettled.log",
+    "originalSha256": "10e2d6315b4258f754e1c8e8475e07794f0eef309bf261f1d76ff0a216616de5",
+    "retainedSha256": "365b16085053efe9a685913b23dfe1d4dd944f42040edf4e4a69a65ddb7570bb",
+    "change": "Trailing horizontal whitespace only; native result and text unchanged"
+  },
+  {
+    "path": "docs/tasks/app_bar_center_title_2026-11-03/evidence/implementation/ios-native.log",
+    "originalSha256": "a182767950cea510eae650a76d0a53528c30af950a56473e9bf2860661b67041",
+    "retainedSha256": "0613ec76c58e0999f887551ac5619ea471b8b16fa2d085f657caf7c443aee46c",
+    "change": "Trailing horizontal whitespace only; native result and text unchanged"
+  },
+  {
+    "path": "docs/tasks/app_bar_center_title_2026-11-03/evidence/implementation/native-host.log",
+    "originalSha256": "c61a76a7770e7c489b8725e165a4fe9ce531cd74540e9282ea4732864ab8524e",
+    "retainedSha256": "64f46538c3d2036f7da66bed2263327d780d88a5e325fa7e05b46848df9d78fb",
+    "change": "Trailing horizontal whitespace only; native result and text unchanged"
+  }
+]

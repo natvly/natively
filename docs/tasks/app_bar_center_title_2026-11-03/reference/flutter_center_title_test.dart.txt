@@ -1,0 +1,109 @@
+// Disposable pinned-Flutter oracle; no Natively imports.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('AppBar resolves explicit, theme and platform intent', (
+    tester,
+  ) async {
+    var cases = 0;
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      for (final count in [0, 1, 2]) {
+        for (final themeValue in <bool?>[null, true, false]) {
+          for (final explicit in <bool?>[null, true, false]) {
+            await tester.pumpWidget(
+              MaterialApp(
+                theme: ThemeData(
+                  platform: platform,
+                  appBarTheme: AppBarThemeData(centerTitle: themeValue),
+                ),
+                home: Scaffold(
+                  appBar: AppBar(
+                    centerTitle: explicit,
+                    title: const Text('Title'),
+                    actions: List.generate(
+                      count,
+                      (_) => const SizedBox(width: 48),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+            final toolbar = tester.widget<NavigationToolbar>(
+              find.byType(NavigationToolbar),
+            );
+            final platformDefault = platform == TargetPlatform.iOS && count < 2;
+            expect(
+              toolbar.centerMiddle,
+              explicit ?? themeValue ?? platformDefault,
+              reason:
+                  '$platform actions=$count theme=$themeValue explicit=$explicit',
+            );
+            cases++;
+          }
+        }
+      }
+    }
+    // ignore: avoid_print
+    print('FLUTTER resolution cases=$cases');
+  });
+
+  testWidgets(
+    'whole middle placement is centered then constrained, or logical start',
+    (tester) async {
+      const middleKey = ValueKey('middle');
+      var cases = 0;
+      for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
+        for (final center in [false, true]) {
+          for (final widths in [(40.0, 120.0), (200.0, 40.0), (40.0, 200.0)]) {
+            await tester.pumpWidget(
+              Directionality(
+                textDirection: direction,
+                child: Center(
+                  child: SizedBox(
+                    width: 400,
+                    height: 56,
+                    child: NavigationToolbar(
+                      centerMiddle: center,
+                      leading: SizedBox(width: widths.$1),
+                      trailing: SizedBox(width: widths.$2),
+                      middle: const SizedBox(
+                        key: middleKey,
+                        width: 100,
+                        height: 20,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            final toolbarRect = tester.getRect(find.byType(NavigationToolbar));
+            final middle = tester.getRect(find.byKey(middleKey));
+            // Hand-calculated for these three arrangements, independently of
+            // Flutter's delegate: 16 spacing; 100-wide middle; 400-wide toolbar.
+            final start = !center
+                ? widths.$1 + 16
+                : switch (widths) {
+                    (200.0, 40.0) => 216.0,
+                    (40.0, 200.0) => 84.0,
+                    _ => 150.0,
+                  };
+            final expected = direction == TextDirection.ltr
+                ? start
+                : 300 - start;
+            expect(middle.left - toolbarRect.left, expected);
+            expect(middle.width, 100);
+            // ignore: avoid_print
+            print(
+              'FLUTTER placement rtl=${direction == TextDirection.rtl} '
+              'center=$center leading=${widths.$1} trailing=${widths.$2} x=$expected width=100',
+            );
+            cases++;
+          }
+        }
+      }
+      expect(cases, 12);
+    },
+  );
+}

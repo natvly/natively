@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.AppBarSubtreeTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T22:21:07.207Z" hostname="MacBookPro" time="0.073">
+  <properties/>
+  <testcase name="nativeButtonInsetsAndControlAreRetained" classname="com.natively.android.AppBarSubtreeTest" time="0.02"/>
+  <testcase name="emptyReservationGrowsWithoutChangingPreferredUnderCompression" classname="com.natively.android.AppBarSubtreeTest" time="0.009"/>
+  <testcase name="recycledRootIsReattachedEvenWhenViewIdentityIsReused" classname="com.natively.android.AppBarSubtreeTest" time="0.009"/>
+  <testcase name="compactRowPublishesOfferWhenOuterBarDoesNotLayout" classname="com.natively.android.AppBarSubtreeTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

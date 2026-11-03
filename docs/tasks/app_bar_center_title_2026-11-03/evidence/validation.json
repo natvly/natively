@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-11-03T21:59:26.810Z",
+  "android": {
+    "suite": "<testsuite name=\"dev.natively.centertitlereference.CenterTitleReferenceTest\" tests=\"2\" skipped=\"0\" failures=\"0\" errors=\"0\" timestamp=\"2026-11-03T21:58:12.363Z\" hostname=\"MacBookPro\" time=\"15.524\">",
+    "compactConfigurations": 192,
+    "gravityConfigurations": 4,
+    "deviceOperations": 0,
+    "productionImports": false
+  },
+  "flutter": {
+    "testCount": 2,
+    "resolutionCases": 54,
+    "placementCases": 12,
+    "revision": "d3b14c876900e553bc736ca19295fc09e3853e8e"
+  },
+  "references": {
+    "reference/android/app/build.gradle.kts": "2d73703ae70ac6eda5cf3bc7b3a475ce01448d49621300ff4b238875c0b3dde5",
+    "reference/android/app/src/main/AndroidManifest.xml": "c9c197244a6c6e349a437c4b57b7d561ea1e72362a1a23f73d2a4b47e5ff9d55",
+    "reference/android/app/src/test/java/dev/natively/centertitlereference/CenterTitleReferenceTest.java": "1e394a06779b3d40673e554747e2ca5ce2311e2bb0053d52c00d21930c18d05a",
+    "reference/android/build.gradle.kts": "62c55c6b701bf45c63988cfb83d176674897c2e7396023a88c8b5b6b3211e44e",
+    "reference/android/gradle.properties": "8b60c3ad6f99f448bda8afb0e7e3b2f9f967624262f2ca123e5e5dcf159f5b46",
+    "reference/android/settings.gradle.kts": "15f3c3f64ea460cce19defe8ed4441b92e3a5b253ff629489316830208f86ae8",
+    "reference/flutter_center_title_test.dart.txt": "4725d8d8fbda60cf89dd094807fa1a0b23d300e72d7ee01f553790ef97085b03"
+  },
+  "constraints": {
+    "productionChanges": false,
+    "wireReservations": false,
+    "staging": false,
+    "commits": false,
+    "pushes": false,
+    "crossChatMessagesSent": false
+  }
+}

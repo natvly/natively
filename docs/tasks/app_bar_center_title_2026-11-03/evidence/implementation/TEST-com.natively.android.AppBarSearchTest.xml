@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.AppBarSearchTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-03T22:20:57.396Z" hostname="MacBookPro" time="9.806">
+  <properties/>
+  <testcase name="integratedNativeAssemblyMatchesIndependentDocumentedContainerAndClearsDefaults" classname="com.natively.android.AppBarSearchTest" time="5.152"/>
+  <testcase name="integratedAssemblyRefreshesNativeSurfacesWithoutReplacingToolbar" classname="com.natively.android.AppBarSearchTest" time="0.142"/>
+  <testcase name="everyEntryUsesOnlyItsNativeAffordanceAndRetainsEditorAcrossConfiguration" classname="com.natively.android.AppBarSearchTest" time="0.89"/>
+  <testcase name="nativeAdaptiveSearchEntryMatchesIndependentMaterialToolbarPlacement" classname="com.natively.android.AppBarSearchTest" time="0.092"/>
+  <testcase name="iconEntryUsesCurrentNativeActionTintAcrossThemesAndQueryStyleClearing" classname="com.natively.android.AppBarSearchTest" time="0.866"/>
+  <testcase name="resultsAndToolbarRemainRetainedAcrossThemeAndActivityTransitions" classname="com.natively.android.AppBarSearchTest" time="0.675"/>
+  <testcase name="themeReplacementTransfersNativeCompositionAndRetiresEditorCallbacks" classname="com.natively.android.AppBarSearchTest" time="0.765"/>
+  <testcase name="placementAndClearingRetainTheEditorResultsAndPrimaryToolbar" classname="com.natively.android.AppBarSearchTest" time="0.19"/>
+  <testcase name="integratedFieldRemainsUsableWhenAttachedAfterExpandedTitleMeasurement" classname="com.natively.android.AppBarSearchTest" time="0.654"/>
+  <testcase name="editorDefaultsAndPartialTypographyRestoreWithOnlyConstructionThemeReplacement" classname="com.natively.android.AppBarSearchTest" time="0.293"/>
+  <testcase name="resultsLifecycleIsOrderedDeduplicatedAndIndependentOfEnvironmentAndRetiredViews" classname="com.natively.android.AppBarSearchTest" time="0.085"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

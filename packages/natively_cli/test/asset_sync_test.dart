@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:natively_cli/src/assets/asset_sync.dart';
 import 'package:test/test.dart';
@@ -99,19 +100,26 @@ flutter:
     expect(ios.readAsStringSync(), original);
   });
 
-  test('iOS omits only Natively\'s Material icon font (ADR-0038)', () {
+  test('iOS omits only Natively\'s Material font and its license', () {
     final project = createProject("""
 name: font_app
 flutter:
   fonts:
-    - family: AppIcons
+    - family: MaterialIcons
       fonts:
         - asset: fonts/app.otf
+natively:
+  assets:
+    - fonts/NOTICE.md
+    - fonts/MaterialIcons_LICENSE.txt
 """);
     final fontBytes = [0x4f, 0x54, 0x54, 0x4f, 0, 0, 0, 0, 0, 0, 0, 0];
     File('${project.path}/fonts/app.otf')
       ..createSync(recursive: true)
       ..writeAsBytesSync(fontBytes);
+    for (final name in ['NOTICE.md', 'MaterialIcons_LICENSE.txt']) {
+      File('${project.path}/fonts/$name').writeAsStringSync('App font credit');
+    }
     final widgets = Directory('${tempDir.path}/natively_widgets')..createSync();
     File('${widgets.path}/pubspec.yaml').writeAsStringSync("""
 name: natively_widgets
@@ -123,11 +131,50 @@ flutter:
     - family: WidgetText
       fonts:
         - asset: assets/text.otf
+natively:
+  assets:
+    - assets/MaterialIcons_LICENSE.txt
+    - assets/NOTICE.md
+    - assets/text_LICENSE.txt
 """);
     for (final name in ['MaterialIcons-Regular.otf', 'text.otf']) {
       File('${widgets.path}/assets/$name')
         ..createSync(recursive: true)
         ..writeAsBytesSync(fontBytes);
+    }
+    for (final entry in {
+      'MaterialIcons_LICENSE.txt': 'Material font license',
+      'NOTICE.md':
+          'Material font, generated Dart identities and WidgetText credit',
+      'text_LICENSE.txt': 'WidgetText license',
+    }.entries) {
+      File(
+        '${widgets.path}/assets/${entry.key}',
+      ).writeAsStringSync(entry.value);
+    }
+    final other = Directory('${tempDir.path}/other')..createSync();
+    File('${other.path}/pubspec.yaml').writeAsStringSync('''
+name: other
+flutter:
+  fonts:
+    - family: MaterialIcons
+      fonts:
+        - asset: assets/MaterialIcons-Regular.otf
+natively:
+  assets:
+    - assets/MaterialIcons_LICENSE.txt
+    - assets/NOTICE.md
+''');
+    for (final name in [
+      'MaterialIcons-Regular.otf',
+      'MaterialIcons_LICENSE.txt',
+      'NOTICE.md',
+    ]) {
+      File('${other.path}/assets/$name')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(
+          name.endsWith('.otf') ? fontBytes : utf8.encode('Other font credit'),
+        );
     }
     File('${project.path}/.dart_tool/package_config.json')
       ..createSync(recursive: true)
@@ -136,6 +183,7 @@ flutter:
           'configVersion': 2,
           'packages': [
             {'name': 'natively_widgets', 'rootUri': widgets.uri.toString()},
+            {'name': 'other', 'rootUri': other.uri.toString()},
           ],
         }),
       );
@@ -151,8 +199,13 @@ flutter:
               as List)
         (face as Map)['family'] as String,
     ];
-    expect(families(androidRoot), ['AppIcons', 'MaterialIcons', 'WidgetText']);
-    expect(families(iosRoot), ['AppIcons', 'WidgetText']);
+    expect(families(androidRoot), [
+      'MaterialIcons',
+      'MaterialIcons',
+      'WidgetText',
+      'MaterialIcons',
+    ]);
+    expect(families(iosRoot), ['MaterialIcons', 'WidgetText', 'MaterialIcons']);
     const icons = 'packages/natively_widgets/assets/MaterialIcons-Regular.otf';
     expect(File('$androidRoot/$icons').existsSync(), isTrue);
     expect(File('$iosRoot/$icons').existsSync(), isFalse);
@@ -161,6 +214,152 @@ flutter:
       isTrue,
     );
     expect(File('$iosRoot/fonts/app.otf').existsSync(), isTrue);
+    const license =
+        'packages/natively_widgets/assets/MaterialIcons_LICENSE.txt';
+    expect(File('$iosRoot/$license').existsSync(), isFalse);
+    expect(
+      File('$androidRoot/$license').readAsBytesSync(),
+      File(
+        '${widgets.path}/assets/MaterialIcons_LICENSE.txt',
+      ).readAsBytesSync(),
+    );
+
+    for (final key in [
+      'fonts/NOTICE.md',
+      'fonts/MaterialIcons_LICENSE.txt',
+      'packages/natively_widgets/assets/NOTICE.md',
+      'packages/natively_widgets/assets/text_LICENSE.txt',
+      'packages/other/assets/MaterialIcons-Regular.otf',
+      'packages/other/assets/MaterialIcons_LICENSE.txt',
+      'packages/other/assets/NOTICE.md',
+    ]) {
+      expect(
+        File('$iosRoot/$key').readAsBytesSync(),
+        File('$androidRoot/$key').readAsBytesSync(),
+        reason: key,
+      );
+    }
+
+    final androidManifest = File(
+      '$androidRoot/font_manifest.json',
+    ).readAsStringSync();
+    for (final key in [icons, license]) {
+      File('$iosRoot/$key')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('stale generated copy');
+    }
+    File('$iosRoot/font_manifest.json').writeAsStringSync(androidManifest);
+    syncNativelyAssets(project);
+    expect(File('$iosRoot/$icons').existsSync(), isFalse);
+    expect(File('$iosRoot/$license').existsSync(), isFalse);
+    expect(families(iosRoot), ['MaterialIcons', 'WidgetText', 'MaterialIcons']);
+    expect(
+      File(
+        '$iosRoot/packages/natively_widgets/assets/NOTICE.md',
+      ).readAsStringSync(),
+      contains('generated Dart identities'),
+    );
+    expect(
+      File('$androidRoot/font_manifest.json').readAsStringSync(),
+      androidManifest,
+    );
+  });
+
+  test(
+    'real Material assets retain the mixed notice on both platforms',
+    () async {
+      final widgetsUri = await Isolate.resolvePackageUri(
+        Uri.parse('package:natively_widgets/natively_widgets.dart'),
+      );
+      final widgets = Directory.fromUri(widgetsUri!.resolve('../'));
+      final project = createProject('name: material_attribution\n');
+      File('${project.path}/.dart_tool/package_config.json')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(
+          jsonEncode({
+            'configVersion': 2,
+            'packages': [
+              {'name': 'natively_widgets', 'rootUri': widgets.uri.toString()},
+            ],
+          }),
+        );
+
+      syncNativelyAssets(project);
+      final iosRoot = '${project.path}/ios/Runner/NativelyAssets';
+      final androidRoot =
+          '${project.path}/android/app/src/main/assets/natively_assets';
+      for (final name in [
+        'MaterialIcons-Regular.otf',
+        'MaterialIcons_LICENSE.txt',
+        'NOTICE.md',
+      ]) {
+        final key = 'packages/natively_widgets/assets/$name';
+        expect(
+          File('$androidRoot/$key').readAsBytesSync(),
+          File('${widgets.path}/assets/$name').readAsBytesSync(),
+        );
+        expect(
+          File('$iosRoot/$key').existsSync(),
+          name == 'NOTICE.md',
+          reason: key,
+        );
+      }
+      final notice = File(
+        '$iosRoot/packages/natively_widgets/assets/NOTICE.md',
+      ).readAsStringSync();
+      expect(
+        notice,
+        File('${widgets.path}/assets/NOTICE.md').readAsStringSync(),
+      );
+      expect(notice, contains('generated Dart Material icon identities'));
+      expect(notice, contains('../FLUTTER_LICENSE'));
+      expect(
+        jsonDecode(File('$iosRoot/font_manifest.json').readAsStringSync()),
+        {'version': 1, 'fonts': <Object?>[]},
+      );
+    },
+  );
+
+  test('keeps the Material license when no corresponding font is excluded', () {
+    final project = createProject('name: attribution_only\n');
+    final widgets = Directory('${tempDir.path}/natively_widgets')..createSync();
+    File('${widgets.path}/pubspec.yaml').writeAsStringSync('''
+name: natively_widgets
+natively:
+  assets:
+    - assets/MaterialIcons_LICENSE.txt
+    - assets/NOTICE.md
+''');
+    for (final name in ['MaterialIcons_LICENSE.txt', 'NOTICE.md']) {
+      File('${widgets.path}/assets/$name')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('Retain attribution');
+    }
+    File('${project.path}/.dart_tool/package_config.json')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(
+        jsonEncode({
+          'configVersion': 2,
+          'packages': [
+            {'name': 'natively_widgets', 'rootUri': widgets.uri.toString()},
+          ],
+        }),
+      );
+
+    syncNativelyAssets(project);
+    for (final root in [
+      'ios/Runner/NativelyAssets',
+      'android/app/src/main/assets/natively_assets',
+    ]) {
+      for (final name in ['MaterialIcons_LICENSE.txt', 'NOTICE.md']) {
+        expect(
+          File(
+            '${project.path}/$root/packages/natively_widgets/assets/$name',
+          ).readAsStringSync(),
+          'Retain attribution',
+        );
+      }
+    }
   });
 
   test('duplicate font selectors fail before replacing managed evidence', () {

@@ -78,6 +78,15 @@ NativelyAssetSyncResult syncNativelyAssets(Directory projectDirectory) {
       for (final face in fonts)
         if (_isAndroidOnlyIconFont(face)) face['asset'],
     };
+    if (excluded.contains(
+      'packages/natively_widgets/assets/MaterialIcons-Regular.otf',
+    )) {
+      excluded.add(
+        'packages/natively_widgets/assets/MaterialIcons_LICENSE.txt',
+      );
+    }
+    // Keep natively_widgets' mixed NOTICE.md: it also attributes the generated
+    // Dart icon identities under FLUTTER_LICENSE, independently of the font.
     _replaceManagedDirectory(
       root,
       {

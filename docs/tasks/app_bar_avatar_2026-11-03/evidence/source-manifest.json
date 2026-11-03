@@ -63,5 +63,17 @@
   "excludedProtectedFiles": {
     "examples/counter/ios/Runner.xcodeproj/project.pbxproj": "ec158194ac936667a8f530208672ab2ef6f6c0fcfbeea32ce6d81ee9ceb9bad1",
     "examples/counter/lib/icon_button.dart": "8e844f802deaa9b1ae0173608e1885a47a51d9f4dbb9648f20d9cbf61e73304f"
+  },
+  "pythonScriptRemoval": {
+    "date": "2026-11-03",
+    "note": "Python scripts removed by owner request. Existing entries and hashes are historical capture provenance, not a current inventory of available scripts.",
+    "removedScripts": [
+      "docs/tasks/app_bar_avatar_2026-11-03/reference/android/talkback-driver.py"
+    ]
+  },
+  "replacementTooling": {
+    "inventory": "tool/evidence/migration.json",
+    "instructions": "tool/evidence/README.md",
+    "deviceRunsRepeated": false
   }
 }

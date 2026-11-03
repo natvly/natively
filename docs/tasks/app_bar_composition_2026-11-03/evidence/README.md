@@ -1,4 +1,4 @@
-> Scoped packaging: these review recipes use the retained task-local Swift helper. The separate repository tooling migration is excluded. Historical measurements remain unchanged.
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
 
 # Composition evidence — 3 November 2026
 

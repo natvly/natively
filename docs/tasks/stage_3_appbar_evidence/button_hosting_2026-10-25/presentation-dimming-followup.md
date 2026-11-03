@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Hosted button presentation dimming — 2026-10-26
 
 ## Finding and correction
@@ -46,7 +48,7 @@ The native checks cover state palettes, clearing retained foreground/font, held 
 - [Two XCUITest methods](presentation-dimming-driver.swift.txt); insert in the existing ControlTests class rather than duplicating the class.
 - [Independent white UIKit reference patch](presentation-dimming-reference-white.patch).
 - [Independent explicit/system UIKit reference patch](presentation-dimming-reference-explicit.patch). Apply the reference patches separately against the original Control AppDelegate; they are alternative fixtures.
-- [Capture helper](presentation-dimming-capture.py.txt): accepts simulator UDID, output tag and test method; responds to test markers with simulator appearance changes and screenshots. It expects the existing repository location and `/tmp/natively-presentation-dimming` output directory.
+- Generate the capture configuration with `dart run tool/evidence/recipes.dart foreground PARAMETERS.json CAPTURE.json`, then execute `dart run tool/evidence/capture.dart CAPTURE.json`. Parameters explicitly name the simulator, project, test selector and new output directory; test markers trigger appearance changes and screenshots. See the tooling README for the JSON schema.
 
 Build the separate fixture with the pinned Flutter Zero runtime and `build ios --simulator --debug -t lib/presentation_dimming_probe.dart` from examples/counter, then install its Runner.app on the selected simulator. Run `testNativelyPresentationDimming` using the existing Control project. For UIKit references use `testPresentationDimmingReference` with each disposable reference patch. The helper records held states 1.2 seconds into each 1.5-second press. Capture timing is approximate and used for visual inspection only.
 

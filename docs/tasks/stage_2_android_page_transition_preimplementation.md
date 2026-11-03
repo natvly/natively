@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Android page transition with predictive back — pre-implementation record
 
 ## Status (keep current; history below)
@@ -218,7 +220,7 @@ Code (disposable, outside production):
 - `tool/native_navigation_probe/android/src/main/res/animator/probe_*.xml` (slot markers)
 - `tool/native_navigation_probe/run_page_transition_probe.sh SERIAL OUT [variants]`
   records the screen and pulls logs/screenshots;
-  `summarize_page_transition_probe.py DIR` prints the sampled-motion tables.
+  `dart run tool/native_navigation_probe/summarize_page_transition_probe.dart LOG_DIR` prints the sampled-motion tables.
 
 Each variant pushes page 1 over page 0, then injects real touchscreen edge swipes
 (12 steps to 54% width) through UiAutomation: a cancelled swipe, a committed

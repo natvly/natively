@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Adaptive search review gaps — 29 October 2026
 
 **Audit correction:** the [automated reproduction audit](automated-reproduction-audit.md)
@@ -182,7 +184,7 @@ before the populated surface at **16.800 s**. This is retained rather than
 cropped out; sparse samples do not establish its full duration or whether the
 reference had equivalent application readiness. It is not evidence of complete
 matched content-publication acceptance. No timing, opacity or geometry
-compensation was added. [Frame-extraction source](review-gap-2026-10-29/remaining-strips.py.txt)
+compensation was added. Frame-extraction source (`dart run tool/evidence/media.dart MEDIA.json`)
 retains the local movie timestamps and sampling method; raw inputs remain local.
 
 ## Updated acceptance matrix

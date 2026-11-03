@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Bounded native-remedy follow-up — 2026-10-27
 
 **Outcome: no correction preserving the unspecified native appearance was established. No production change.** The independent UIKit reproduction remains illegible in inspected iOS 26.4 transition frames. On 2026-10-27 the owner accepted this exact documented limitation and directed Natively to preserve native defaults, **without a hard-edge workaround**. The tested hard-edge comparison changes scroll-under appearance and is not the selected policy. The native defect remains unfixed.
@@ -90,7 +92,7 @@ Record each runtime with `xcrun simctl io <simulator-id> recordVideo <local-movi
 
 **Local artifacts, not included in Git:** `/tmp/subtitle-remedy-20261027/remedies264.mov`, `remedies270.mov`, `result264.xcresult`, `result270.xcresult`, full `run264.log`, `run270.log`, `build.log`. Video Unix start anchors are in `video264-start.txt` / `video270-start.txt`. REMEDY Unix input markers locate screen samples relative to those starts. Scheduling/encoder start uncertainty prevents interpreting these differences as exact interaction or display timings.
 
-[Extraction script](SubtitleNativeRemedyContactSheets.py.txt) accepts the local artifact directory as its argument, uses ffmpeg/Pillow, and produces the retained six JPEG contact sheets. Crops preserve the bar and neighboring content; there is no color/opacity manipulation. Raw movies and full build logs remain local. [Manifest](native-remedy-manifest.txt) records checksums and sizes of the compact sources, logs and images. Only the two named new log excerpts are added to the evidence whitelist.
+Extraction script (`dart run tool/evidence/media.dart MEDIA.json`) accepts a JSON recipe with explicit source paths, frame times and crop rectangles, using ffmpeg and native AppKit. Historical sampling settings are recorded in tool/evidence/historical-sampling.md; retained images are historical outputs, not regenerated migration results. Crops preserve the bar and neighboring content; there is no color/opacity manipulation. Raw movies and full build logs remain local. [Manifest](native-remedy-manifest.txt) records checksums and sizes of the compact sources, logs and images. Only the two named new log excerpts are added to the evidence whitelist.
 
 ## Ownership and minimum mechanism
 

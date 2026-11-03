@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Repeated managed asset image / scrolling — 2026-10-26
 
 ## Finding and correction
@@ -94,7 +96,7 @@ claiming every native batch became faster.
 ## Prepared-window holds
 
 [Measurements](metrics.json), [all completed hold durations](hold-durations.json),
-[representative trace excerpt](runs.excerpt.log), [reducer](summarize.py).
+[representative trace excerpt](runs.excerpt.log), reducer (`dart run tool/evidence/measurements.dart image-timings LOG_DIRECTORY OUTPUT.json`).
 
 | Runtime / loader / mode | completed holds | median | nearest-rank p95 | worst |
 | --- | ---: | ---: | ---: | ---: |
@@ -141,7 +143,7 @@ progress prevent an absolute memory comparison or a leak/budget conclusion.
 Sharing avoids one independent image backing per live row; UIKit can retain
 cached resources after row disposal and evict them under pressure.
 
-[Video scanner](scan_video.py) sampled at 10 fps, scaled to 264 × 574, using the
+Video scanner (`dart run tool/evidence/video.dart spine VIDEO OUTPUT.json`) sampled at 10 fps, scaled to 264 × 574, using the
 left colored row spine at x≈5 pt, y=142–923 pt. It tests white coverage (RGB>235),
 not arbitrary image contents. Results: **zero complete blank-body candidates
 detected** in 789 original, 803 fixed-27 and 744 fixed-26 samples; no >10% partial
@@ -182,7 +184,7 @@ Reproduction sources are retained, not installed framework code:
   the retained production patch**. dart-probe.patch records the unsuccessful
   attempted Dart timing instrumentation; it produced no independent Dart timings.
 - Run the driver per runtime while `simctl io <device> recordVideo` records, retain
-  the app console, then use `python3 summarize.py <raw-folder>` and scan_video.py.
+  the app console, then use `dart run tool/evidence/measurements.dart image-timings LOG_DIRECTORY OUTPUT.json` and `dart run tool/evidence/video.dart spine VIDEO OUTPUT.json`.
 - Resource probe runs inside the native Release test target with the asset copied
   into its temporary fixture bundle. Final checks use `xcodebuild test -scheme
   NativelyIos -configuration Release ENABLE_TESTABILITY=YES` with focused

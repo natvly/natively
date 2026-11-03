@@ -67,5 +67,18 @@
     "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/pinned_flutter/oracle_test.dart.txt": true,
     "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/visibility-tests.log": true
   },
-  "result": "PASS"
+  "result": "PASS",
+  "pythonScriptRemoval": {
+    "date": "2026-11-03",
+    "note": "Python scripts removed by owner request. Existing entries and hashes are historical capture provenance, not a current inventory of available scripts.",
+    "removedScripts": [
+      "docs/tasks/phase_15_ios_keyboard_motion_evidence/analyze.py.txt",
+      "docs/tasks/phase_15_ios_keyboard_motion_evidence/validate.py.txt"
+    ]
+  },
+  "replacementTooling": {
+    "inventory": "tool/evidence/migration.json",
+    "instructions": "tool/evidence/README.md",
+    "deviceRunsRepeated": false
+  }
 }

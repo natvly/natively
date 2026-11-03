@@ -341,7 +341,7 @@ Tests:
 - `packages/natively_widgets` tests (`stack_widget_test.dart`, `stack_lifecycle_test.dart`).
 - `test/mutation/stack_mutation_minimality_test.dart` (7 minimality and native identity tests).
 - `test/native_integration/stack_acceptance_test.dart` (end-to-end Stack layout acceptance).
-- Stack conformance fixtures are regenerated through a staged, validate-before-copy flow in `tool/flutter_stack_oracle/generate.py` from the exact Phase 8 Stack oracle profile: Flutter 3.44.8 / Dart 3.12.2, framework `058e0af2c2b57e369d905a03ac9748b0ebf543c6`, engine `0cd610717bde95fd88343c64f81c11ba4e5c0010`. This does not alter the repository-wide Flutter 3.47.2 / Dart 3.13.2 baseline used by non-Stack fixtures.
+- Stack conformance fixtures are regenerated through a staged, validate-before-copy flow in `tool/evidence/oracle.dart stack` from the exact Phase 8 Stack oracle profile: Flutter 3.44.8 / Dart 3.12.2, framework `058e0af2c2b57e369d905a03ac9748b0ebf543c6`, engine `0cd610717bde95fd88343c64f81c11ba4e5c0010`. This does not alter the repository-wide Flutter 3.47.2 / Dart 3.13.2 baseline used by non-Stack fixtures.
 - 10 performance benchmarks in `benchmark/stack_benchmark.dart`. Local update benchmarks report timings, mutation counts, and native recreation counts; they do not claim uninstrumented per-child visit counts.
 - Native unit and integration tests:
   - Swift package tests: `swift test --package-path native/ios` (21 tests).

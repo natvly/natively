@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Explicit AppBar search placement — implementation and bounded acceptance
 
 30 October 2026. Experimental implementation under the owner-approved ADR-0044
@@ -166,7 +168,7 @@ new placement-specific cancellation matrix.
 - Repository fixture: `examples/counter/lib/search_placement_acceptance.dart`.
 - [Android driver](SearchPlacementAcceptanceTest.kt.txt),
   [UIKit application driver](ControlTests.swift.txt),
-  [simulator appearance helper](appearance_host.py.txt),
+  simulator appearance helper (`dart run tool/evidence/appearance.dart SIMULATOR`),
   [crowded-fixture variation](crowded-fixture.patch).
 - Copy the fixture into the separate generated acceptance project. Run Android
   instrumentation with `-Ptarget=lib/search_placement_acceptance.dart`; omitting

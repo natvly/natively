@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Keyboard policy, owner spacing and inline alignment follow-up — 31 October 2026
 
 > **Superseded in part (2026-11-01):** results here for the iOS appBar+field
@@ -214,7 +216,7 @@ would not establish UIKit cancellation. This exact live check remains open; nati
 [UI driver](sources/FollowupControlTests.swift),
 [inline Dart fixture](sources/followup_search_entry_acceptance.dart),
 [keyboard fixture](sources/followup_keyboard_policy_acceptance.dart), and
-[Android driver](sources/followup-android-policy-check.py) retain the concrete
+Android driver (`dart run tool/evidence/android.dart policy EMULATOR OUTPUT`) retain the concrete
 reproductions. Use the existing separate scene-based Control target and search
 acceptance application. Select `testKeyboardPolicies`,
 `testKeyboardPoliciesReference`, `testInteractivePartialDart`,

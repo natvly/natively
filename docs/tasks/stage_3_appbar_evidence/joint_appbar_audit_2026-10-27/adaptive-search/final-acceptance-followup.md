@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Adaptive search: traversal and application lifecycle follow-up
 
 28 October 2026. **Not ready for an unqualified complete-search commit.**
@@ -84,7 +86,7 @@ result buttons, native entry, keyboard-dismissed state and native configuration.
 
 Permanent matched test:
 `examples/counter/android/app/src/androidTest/kotlin/com/natively/android/SearchAccessibilityAcceptanceTest.kt`.
-The [retained host driver](FinalTalkBackDriver.py.txt) responds to `SEARCH_A11Y`
+The retained host driver (`dart run tool/evidence/talkback.dart EMULATOR OUTPUT search`) responds to `SEARCH_A11Y`
 steps through the emulator's **public console** `event mouse` command. It reads
 the local console authentication token without retaining or printing it; no
 private Android API is used. Configure TalkBack on the emulator, build/install

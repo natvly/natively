@@ -24,8 +24,8 @@
     },
     {
       "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/README.md",
-      "bytes": 15298,
-      "sha256": "97239f76b9e0b9a866ff79a8aba2ca3f14ceb798c64884d9dcc1d9628a98adc6"
+      "bytes": 15427,
+      "sha256": "3ad255b8af508faf60681909dcd2643e04c55cefa9416c69a946b9810cc7ab40"
     },
     {
       "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/android-api36-geometry.json",
@@ -204,8 +204,8 @@
     },
     {
       "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/source-manifest.json",
-      "bytes": 4838,
-      "sha256": "e615f4b8cc2569cc3fe1cefee33727405972294c3ffdf79ccf05810aea1e0df7"
+      "bytes": 6110,
+      "sha256": "7d10c1e236c3a30401ebb286e6d9aad44ba01fe7b3309f5f7c3072f9cfd82634"
     },
     {
       "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/title-viewport-crop-manifest.json",
@@ -282,5 +282,44 @@
       "bytes": 9208,
       "sha256": "39a2037016ab340c09ba9c48ac751ca94b0e4cd9c99c61e993becc25fe71784c"
     }
-  ]
+  ],
+  "pythonScriptRemoval": {
+    "date": "2026-11-03",
+    "note": "Two untracked Python sources were lost before migration. Recorded pre-removal sizes/hashes below are historical provenance, not recovered or independently verified source. The committed composition inventory remains unchanged; exact source parity is unknown.",
+    "removedScripts": [
+      "docs/tasks/app_bar_composition_2026-11-03/evidence/assemble.py",
+      "docs/tasks/app_bar_composition_2026-11-03/evidence/assemble_title_reference.py"
+    ],
+    "historicalEntries": [
+      {
+        "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/assemble.py",
+        "bytes": 3489,
+        "sha256": "313637631aaa2b458032ed16d51f5f724367000c8592c3bf551e5b756cbb12c1"
+      },
+      {
+        "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/assemble_title_reference.py",
+        "bytes": 2146,
+        "sha256": "68bd36983e1c1555d3a6e78ae74d5a4b8179b87a9e27be5716a6888e61fb27e5"
+      }
+    ]
+  },
+  "replacementTooling": {
+    "inventory": "tool/evidence/migration.json",
+    "instructions": "tool/evidence/README.md",
+    "verification": "tool/evidence/verification.md",
+    "compositionCommit": "c72366e433d4833f956a9fcfcbdb4b6b42885e86",
+    "featureDeviceRunsRepeated": false,
+    "historicalArtifactEntries": [
+      {
+        "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/README.md",
+        "bytes": 15298,
+        "sha256": "97239f76b9e0b9a866ff79a8aba2ca3f14ceb798c64884d9dcc1d9628a98adc6"
+      },
+      {
+        "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/source-manifest.json",
+        "bytes": 4838,
+        "sha256": "e615f4b8cc2569cc3fe1cefee33727405972294c3ffdf79ccf05810aea1e0df7"
+      }
+    ]
+  }
 }

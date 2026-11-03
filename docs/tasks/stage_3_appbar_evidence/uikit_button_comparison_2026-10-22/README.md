@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # UIKit button sizing and quick-tap comparison — 22 October 2026
 
 ## Scope and owner direction
@@ -89,7 +91,7 @@ asserted as a cross-version contract.
 - `explicit-sizing2.log`: new independent explicit-size regression, passing.
 - `analysis4.txt`: diagnostic recording measurements.
 - `RunnerTests-probe.patch`, `ControlTests-probe.patch`: disposable probe source.
-- `run.py`, `analyze4.py`: local reproduction and analysis, not CI tooling.
+- Generate `dart run tool/evidence/recipes.dart button PARAMETERS.json CAPTURE.json`, execute `dart run tool/evidence/capture.dart CAPTURE.json`, then analyze with `dart run tool/evidence/button_video.dart VIDEO OUTPUT.json`: local reproduction and analysis, not CI tooling.
 
 The original recordings and result bundles remain in
 `/tmp/natively-button-comparison/`; the final recording is `comparison4.mp4`.

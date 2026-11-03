@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # iOS search-to-owner removal handoff
 
 28 October 2026; timing follow-up 29 October below. **The targeted removal blocker is corrected on iOS 26.4 and
@@ -142,7 +144,7 @@ Fresh full-Dart `SearchDartAccessibilityAcceptanceTest.asynchronousFocusedResult
 passed **1 test / 21.858 s** on the Fold API-37 emulator with MDC 1.14.0 Expressive.
 [Result](handoff-android-dart-accessibility.log.txt),
 [actual touch/focus events](handoff-android-dart-accessibility-events.log.txt),
-[public emulator-console driver](SearchDartAccessibilityDriver.py.txt).
+public emulator-console driver (`dart run tool/evidence/talkback.dart EMULATOR OUTPUT dart`).
 TalkBack reaches editor, enabled/disabled results and retained result using real
 exploration/swipes/double taps. Activating Annual triggers actual asynchronous
 Dart removal plus a fresh entry; the old view detaches, keyed sibling/results-root

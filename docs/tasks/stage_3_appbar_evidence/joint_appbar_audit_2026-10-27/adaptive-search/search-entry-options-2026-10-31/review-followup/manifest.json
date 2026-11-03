@@ -266,5 +266,22 @@
       "bytes": 98413,
       "sha256": "2207126091941bf47754236230e258b9f747a0f5c0eb4029b2650f418e4617bd"
     }
-  ]
+  ],
+  "pythonScriptRemoval": {
+    "date": "2026-11-03",
+    "note": "Python scripts removed by owner request. Existing entries and hashes are historical capture provenance, not a current inventory of available scripts.",
+    "removedScripts": [
+      "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/review-followup/sources/record_dark.py",
+      "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/review-followup/sources/package_evidence.py",
+      "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/review-followup/sources/run_android_capture.py",
+      "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/review-followup/sources/package_motion.py",
+      "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/review-followup/sources/record_inline.py",
+      "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/review-followup/sources/record_other.py"
+    ]
+  },
+  "replacementTooling": {
+    "inventory": "tool/evidence/migration.json",
+    "instructions": "tool/evidence/README.md",
+    "deviceRunsRepeated": false
+  }
 }

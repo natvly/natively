@@ -1,0 +1,14 @@
+00:00 +0: loading test/tool/android_acceptance_selection_test.dart
+00:00 +0: fixture selection AppBar methods select the demo and nothing else selects them
+00:00 +1: fixture selection an unclassified method fails instead of running against main.dart
+00:00 +2: fixture selection duplicate or missing methods fail
+00:00 +3: fixture selection selections and deferrals partition the whole inventory
+00:00 +4: outcome classification passed selection
+00:00 +5: outcome classification all skipped
+00:00 +6: outcome classification test failure
+00:00 +7: outcome classification Gradle failure with clean reports
+00:00 +8: outcome classification inventory mismatch
+00:00 +9: outcome classification zero selected
+00:00 +10: outcome classification no reports
+00:00 +11: outcome classification JUnit report counts are summed across reports
+00:00 +12: All tests passed!

@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Search-entry implementation — 2026-10-31
 
 > **Superseded in part (2026-11-01):** results here for the iOS appBar+field
@@ -186,7 +188,7 @@ then swipes reach Search; custom leading returns to that trigger. Each can reope
 The tests retain the connected-anchor assertion and use the independently observed
 standalone contract. [Visual support](captures/android-talkback.jpg),
 [coordinate/focus diagnosis](logs/talkback-coordinate-and-focus-diagnosis.txt),
-[driver](sources/android/talkback-driver.py.txt). Full gesture logs are named
+driver (`dart run tool/evidence/talkback.dart EMULATOR OUTPUT entry REFERENCE ENTRY PLACEMENT`). Full gesture logs are named
 `logs/talkback-{reference}-{entry}-{placement}.txt`.
 
 Two harness defects were corrected, with failed evidence retained: the test's bar

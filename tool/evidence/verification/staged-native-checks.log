@@ -1,0 +1,5 @@
+Exported staged tree edfda36d44f219023f55286779f69310d7646c10
+PASS exit 0: swiftc -typecheck tool/evidence/images.swift
+PASS exit 0: swiftc -typecheck tool/evidence/trace.swift
+PASS exit 0: bash -n tool/test_generated_android.sh
+Native helpers were typechecked only; no device or application build.

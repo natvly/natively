@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Bottom-navigation keyboard policy correction — changed-file manifest
 
 Acceptance completion snapshot, 2026-10-11; `phase/15-theme-adaptive-design`; HEAD
@@ -109,8 +111,8 @@ the live recovery emulator log; its frozen snapshot is included.
 - [android/test-build.log](android/test-build.log)
 - [checks/analysis.log](checks/analysis.log)
 - [checks/architecture.log](checks/architecture.log)
-- [checks/compare_public_measurements.py.txt](checks/compare_public_measurements.py.txt)
-- [checks/completion-checker.py.txt](checks/completion-checker.py.txt)
+- `dart run tool/evidence/measurements.dart scaffold EVIDENCE_DIR OUTPUT.json`
+- `dart run tool/evidence/audit.dart AUDIT.json OUTPUT.json`
 - [checks/completion-documentation.json](checks/completion-documentation.json)
 - [checks/completion-preservation.json](checks/completion-preservation.json)
 - [checks/documentation.log](checks/documentation.log)
@@ -157,7 +159,7 @@ the live recovery emulator log; its frozen snapshot is included.
 - [pinned_flutter/public_runtime/bare-resize-hidden.xml](pinned_flutter/public_runtime/bare-resize-hidden.xml)
 - [pinned_flutter/public_runtime/bare-resize-keyboard.xml](pinned_flutter/public_runtime/bare-resize-keyboard.xml)
 - [pinned_flutter/public_runtime/comparison-driver.log](pinned_flutter/public_runtime/comparison-driver.log)
-- [pinned_flutter/public_runtime/comparison_driver.py.txt](pinned_flutter/public_runtime/comparison_driver.py.txt)
+- `dart run tool/evidence/android.dart scaffold EMULATOR OUTPUT`
 - [pinned_flutter/public_runtime/comparison_main.dart.txt](pinned_flutter/public_runtime/comparison_main.dart.txt)
 - [pinned_flutter/public_runtime/interactions.json](pinned_flutter/public_runtime/interactions.json)
 - [pinned_flutter/public_runtime/measurements.json](pinned_flutter/public_runtime/measurements.json)

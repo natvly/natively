@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # iOS subtitle navigation transition follow-up — 2026-10-27
 
 **Bounded remedy follow-up:** [new public-configuration comparisons, primary-source check and owner decision](subtitle-navigation-remedy-followup.md). No production correction retained. The new no-subtitle reference has no navigation delegate/appearance writes; the tested hard-edge candidate changes default appearance.
@@ -154,7 +156,7 @@ change or automated pixel oracle purporting to resolve it.
 - [Retained-update fixture](SubtitleNavigationRetainedFixture.dart.txt), used by
   the cycle-enabled version of the retained patch. For the full-example version
   of that test, use action `camera`, one pass/mode and omit the Count/Cycle steps.
-- [Contact-sheet extraction source](SubtitleNavigationContactSheet.py.txt).
+- Contact-sheet extraction source (`dart run tool/evidence/media.dart MEDIA.json`).
 - Named `*.subtitle-navigation.excerpt.log` files retain only transition markers,
   test-case outcomes and summaries. Exact names are whitelisted in `.gitignore`.
 

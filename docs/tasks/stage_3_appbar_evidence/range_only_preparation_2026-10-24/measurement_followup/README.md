@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Measurement follow-up — 2026-10-24
 
 **Partial evidence, not rollout acceptance. ADR-0043 production implementation remains unapproved.** All twelve simulator selections passed. After the owner unlocked the phone, the range-only release probe completed all three USB workloads. It recorded hitches and an app-update span above the frame budget. Production comparator validation is recorded separately below; missing measurements are not zero.
@@ -14,7 +16,7 @@ The table and Counter top selections settled at physical -168 (logical zero for 
 
 ## Recorded-frame screening
 
-`xcrun simctl io <udid> recordVideo --codec=h264` ran from before gesture delivery through settlement. [Analysis script](analyze_video.py), [raw counts](screening.csv). Screening downsamples to 220 pixels wide and examines the scroll bounds from 62 pt downward, **including the region behind the collapsed AppBar**, excluding lateral edges and the bottom 20 pt. A near-white band covering 95% of the inspected width for at least 16 pt is a candidate missing-row region; intended 10-point separators do not qualify. Top inset movement is accounted for using telemetry. This is a white-background missing-band detector, not a proof that every row identity is correct or that isolated missing text is absent.
+`xcrun simctl io <udid> recordVideo --codec=h264` ran from before gesture delivery through settlement. Analysis script (`dart run tool/evidence/range_video.dart CAPTURE_DIR OUTPUT.json`), [raw counts](screening.csv). Screening downsamples to 220 pixels wide and examines the scroll bounds from 62 pt downward, **including the region behind the collapsed AppBar**, excluding lateral edges and the bottom 20 pt. A near-white band covering 95% of the inspected width for at least 16 pt is a candidate missing-row region; intended 10-point separators do not qualify. Top inset movement is accounted for using telemetry. This is a white-background missing-band detector, not a proof that every row identity is correct or that isolated missing text is absent.
 
 | iOS | Fixture | Workload | Encoded frames screened | Blank-band candidates | Repeated-image candidates during motion |
 |---|---|---|---:|---:|---:|
@@ -51,7 +53,7 @@ The overlap 8.345 ms hitch and the top hitch carry Instruments' “Potentially e
 
 The table filters trace timestamps to the driver's gesture-through-settlement interval, app PID, and matching swap IDs for processless render/GPU records. Exported update tables can contain nested duplicate spans; counts are not unique frame counts and phase durations must not be summed. Frame lifetime includes pipeline waiting and is not CPU execution cost. The observed 36.824 ms app-update span independently prevents a successful 8.3 ms budget claim.
 
-[Fast summary](probe-unlocked-device-fast.json), [overlap summary](probe-unlocked-device-overlap.json), [top summary](probe-repeat-device-top.json) retain the hitch rows, narrative and associated phase durations. Matching `.txt` files contain small driver/trace/pan excerpts. [Asset index](device-local-assets.json) records local trace locations and hashes of exported tables; multi-megabyte trace bundles remain outside the repository. [Exporter](export_device.py) and [summary parser](summarize_device.py) document the method.
+[Fast summary](probe-unlocked-device-fast.json), [overlap summary](probe-unlocked-device-overlap.json), [top summary](probe-repeat-device-top.json) retain the hitch rows, narrative and associated phase durations. Matching `.txt` files contain small driver/trace/pan excerpts. [Asset index](device-local-assets.json) records local trace locations and hashes of exported tables; multi-megabyte trace bundles remain outside the repository. Exporter (`dart run tool/evidence/export_trace.dart CAPTURE_DIR`) and summary parser (`swift tool/evidence/trace.swift CAPTURE_DIR OUTPUT.json`) document the method.
 
 The first top attachment failed with “Cannot find process for provided pid” although the app remained alive. That run was excluded and repeated successfully. The earlier locked-phone preflight is historical, not the current blocker.
 

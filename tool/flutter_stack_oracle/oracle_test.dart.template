@@ -267,7 +267,7 @@ void main() {
         'engine_revision': sdk['engineRevision'],
         'fixture_schema_version': 1,
         'generation_date': generatedAt,
-        'generator': 'tool/flutter_stack_oracle/generate.py',
+        'generator': 'tool/evidence/oracle.dart',
       };
       fixture['expected_result'] = result;
       file.writeAsStringSync(

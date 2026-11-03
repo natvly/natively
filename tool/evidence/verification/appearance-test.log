@@ -1,0 +1,1 @@
+PASS: appearance HTTP light/dark applied, invalid path rejected; prior appearance restored

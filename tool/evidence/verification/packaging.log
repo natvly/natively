@@ -1,0 +1,9 @@
+PASS: all 40 inventory entries; 38 recovered originals match recorded hashes; all replacement command syntax parses
+PASS: document links/whitespace {result: PASS, checks: 7, links: 22}
+PASS: both Swift tools typecheck; generated Android shell syntax
+PASS: unchanged protected file examples/counter/lib/icon_button.dart 8e844f802deaa9b1ae0173608e1885a47a51d9f4dbb9648f20d9cbf61e73304f
+PASS: unchanged protected file examples/counter/ios/Runner.xcodeproj/project.pbxproj ec158194ac936667a8f530208672ab2ef6f6c0fcfbeea32ce6d81ee9ceb9bad1
+PASS: empty index; accepted conformance fixtures unchanged
+PASS: no runnable Python commands/script files in nonignored repository tooling/docs scan; historical metadata is provenance
+PASS: tracked diff whitespace excluding untouched owner example
+Formatted 33 files (0 changed) in 0.09 seconds.

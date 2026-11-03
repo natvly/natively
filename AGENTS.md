@@ -697,3 +697,10 @@ workaround for avoiding dedicated widget classes.
 Migrate existing widget-returning helpers only when directly relevant to an
 approved implementation or refactoring task. Do not automatically refactor the
 repository to enforce this convention.
+
+## Repository tooling language policy
+
+Do not add or retain Python scripts in this repository, including probes, evidence
+helpers, and scripts disguised as `.py.txt` files. Use existing Dart tooling or
+appropriate native/shell tooling instead. Retain compact evidence without adding
+Python dependencies or Python-based reproduction requirements.

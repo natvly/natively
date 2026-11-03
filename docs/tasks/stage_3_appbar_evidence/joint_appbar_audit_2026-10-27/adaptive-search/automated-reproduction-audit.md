@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Failed adaptive-search reproduction audit — 29 October 2026
 
 > **Extended acceptance update:** Extended acceptance establishes a separate logged API24 Column/loading-results failure under ordinary input. The original historical pre-tap trigger remains unresolved; the new observation does not establish already-open supersession. [Current matrix](acceptance-extended-2026-10-29/README.md).
@@ -73,7 +75,7 @@ The fresh driver corrects the observability defects, without changing applicatio
 
 Burst input reproduces the original `typeText("report")` method. The second test taps actual software-keyboard keys through Report → Team → Zzzz → Team, submits Team, activates Team, reopens, enters Report and closes. Both pass. Query matching is case-insensitive in the fixture; the software keyboard capitalizes Report/Team while burst typing yields report. That difference is recorded, not asserted as the historical cause. Waiting for each requested result does not explore every overlapping asynchronous completion.
 
-[Fresh driver](automated-reproduction-audit-2026-10-29/AuditControlTests.swift.txt) · [capture commands](automated-reproduction-audit-2026-10-29/capture.py.txt) · [burst trace](automated-reproduction-audit-2026-10-29/bulk-dark-excerpt.txt) · [keyboard trace](automated-reproduction-audit-2026-10-29/keys-dark-excerpt.txt).
+[Fresh driver](automated-reproduction-audit-2026-10-29/AuditControlTests.swift.txt) · capture commands (`dart run tool/evidence/recipes.dart search PARAMETERS.json CAPTURE.json`, followed by `dart run tool/evidence/capture.dart CAPTURE.json`) · [burst trace](automated-reproduction-audit-2026-10-29/bulk-dark-excerpt.txt) · [keyboard trace](automated-reproduction-audit-2026-10-29/keys-dark-excerpt.txt).
 
 ![Fresh query, submission and activation states](automated-reproduction-audit-2026-10-29/fresh-keyboard-sequence.jpg)
 

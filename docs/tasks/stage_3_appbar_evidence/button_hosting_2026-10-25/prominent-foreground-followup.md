@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Prominent image-and-text foreground — 2026-10-26
 
 ## Confirmed cause and correction
@@ -68,12 +70,12 @@ controls, and checks their current callbacks. A callback replacement halfway
 through produces counts 18/18/12, with exactly one current activation per gesture.
 Every phase includes theme changes after earlier presses.
 
-The [capture orchestrator](prominent-foreground-capture.py.txt) changes simulator
+Generate the capture configuration with `dart run tool/evidence/recipes.dart foreground PARAMETERS.json CAPTURE.json`, then run `dart run tool/evidence/capture.dart CAPTURE.json`. The orchestrator changes simulator
 appearance from driver markers and captures while actual 1.5-second presses are
 in progress. Its screenshot delay is evidence tooling, not production timing.
 Build the fixture with the pinned Flutter Zero runtime, install it on the chosen
 simulator, temporarily insert the driver in ControlTests, then run the retained
-orchestrator with the simulator ID and a scratch-directory label. The driver uses
+orchestrator with explicit simulator/project/test/output JSON parameters. The driver uses
 the existing acceptance bundle identifier. Tests use iOS 27.0 iPhone 18 Pro Max
 and iOS 26.4 iPhone 17 Pro Max simulators; no physical device was used.
 

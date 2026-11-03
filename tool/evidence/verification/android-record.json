@@ -1,0 +1,11 @@
+{
+  "start_unix": 1793727510.243,
+  "end_unix": 1793727514.467,
+  "exit": 0,
+  "command": [
+    "/bin/sleep",
+    "4"
+  ],
+  "triggered": [],
+  "failures": []
+}

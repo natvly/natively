@@ -1,0 +1,1 @@
+PASS: 6 generated-Android idle/readiness/report checks; actual 120-second timeout killed its fake process; no target operated

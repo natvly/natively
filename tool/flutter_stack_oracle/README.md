@@ -18,18 +18,14 @@ The generator accepts only that exact SDK and revision pair. This is a Stack-ora
 ## Usage
 
 ```bash
-python3 tool/flutter_stack_oracle/generate.py \
-  --flutter /path/to/flutter_3_44_8/bin/flutter
+dart run tool/evidence/oracle.dart stack \
+  --flutter /path/to/flutter_3_44_8/bin/flutter /tmp/natively-oracle-output
 ```
 
-For the current local installation this can be:
+Verify the selected installation first with `FLUTTER --version --machine`;
+the current default development SDK may have a different version.
 
-```bash
-python3 tool/flutter_stack_oracle/generate.py \
-  --flutter /Users/binemmanuel/development/flutter/bin/flutter
-```
-
-The generator creates a disposable Flutter project, runs the Stack oracle against a temporary copy of `tool/conformance/fixtures/`, validates the recorded SDK provenance, and only then replaces the `category == "stack"` fixture files. A Flutter test or provenance-validation failure therefore leaves the repository fixture set untouched. Non-Stack fixtures are never rewritten.
+The generator creates a disposable Flutter project, runs the Stack oracle against a temporary copy of `tool/conformance/fixtures/`, validates the recorded SDK provenance, and only then writes verified candidates to the required new output directory. Review and copy the candidate Stack files explicitly; this generator never overwrites repository fixtures. A Flutter test or provenance-validation failure therefore leaves the repository fixture set untouched. Non-Stack fixtures are never rewritten.
 
 Review the resulting Stack fixture diff before committing it.
 

@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Bottom-navigation keyboard policy correction — final evidence
 
 2026-10-11; branch `phase/15-theme-adaptive-design`; task-entry HEAD
@@ -188,7 +190,7 @@ uses the same relevant widget configuration; Flutter platform/type adapters and
 native typography/top safe handling remain intentional differences. Its fixed
 generic action is 112×48; this does not test Material FAB animation.
 [Reference/build identity](pinned_flutter/public_runtime/reference.json),
-[genuine input driver](pinned_flutter/public_runtime/comparison_driver.py.txt),
+genuine input driver (`dart run tool/evidence/android.dart scaffold EMULATOR OUTPUT`),
 [interaction bounds](pinned_flutter/public_runtime/interactions.json) and
 [eight actual Flutter rectangles/media](pinned_flutter/public_runtime/measurements.json)
 are retained. Earlier in-progress keyboard sampling/formula corrections were
@@ -201,7 +203,7 @@ It reports **OK (1 test)**, **18.125 s**:
 [native rectangles/root media](android/resumed/comparison-native-measurements.json),
 [actual Dart bar media](android/resumed/comparison-dart-bar-media.log).
 All eight [paired comparisons](checks/public-comparison.json) pass against
-independent literal endpoints; [comparison checker](checks/compare_public_measurements.py.txt).
+independent literal endpoints; comparison checker (`dart run tool/evidence/measurements.dart scaffold EVIDENCE_DIR OUTPUT.json`).
 Root H=952, V.bottom=24, I.bottom=0/336; root P.bottom=24 hidden and 0 with IME.
 Bar P.bottom is 24 when hidden or resize=false, otherwise 0. Bar V/I retain
 their local values. Natively body media is covered by retained deterministic

@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # ADR-0036 — bounded nonproduction evidence
 
 2026-10-11. Supports the [investigation record](../phase_15_ios_keyboard_motion_investigation.md)
@@ -32,7 +34,7 @@ Disposable reproduction sequence:
    ordinary controls/input and final Count: 1 as completion. Time bounded at
    150 seconds; public input must not be replaced with callbacks/native fixtures.
 6. Export the driver's full-keyboard attachments. Analyse the mounted log with
-   [analyze.py.txt](analyze.py.txt) in a separate output directory; it writes
+   `dart run tool/evidence/measurements.dart keyboard LOG OUTPUT.json` in a separate output directory; it writes
    derived files there and does not alter retained originals.
 
 | Retained item | Purpose |
@@ -46,10 +48,10 @@ Disposable reproduction sequence:
 | [file_manifest.md](file_manifest.md) / [SHA256SUMS](SHA256SUMS) | Scope and integrity, including historical spacing snapshot verification. |
 
 Affected documentation checks are reproducible with
-[validate.py.txt](validate.py.txt). It verifies the retained patch against the
-executed disposable archive and rewrites only this new evidence directory's
-checksum/validation records. It does not regenerate historical spacing evidence
-or run native acceptance.
+`dart run tool/evidence/audit.dart AUDIT.json OUTPUT.json`. It verifies the retained patch against the
+executed disposable archive and writes a new result JSON. A new checksum manifest
+is written only when explicitly configured. Missing historical source inputs
+remain a replay blocker; it does not regenerate evidence or run native acceptance.
 
 External result bundles retained in `/tmp`: `adr0036-early-zero-2.xcresult`,
 `adr0036-public-mounted.xcresult`, `adr0036-public-input.xcresult`.

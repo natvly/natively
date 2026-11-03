@@ -1,0 +1,11 @@
+Test Case '-[ControlTests.ControlTests testToolingInput]' started.
+BUTTON_COMPARISON_READY
+FG_THEME dark
+FG_CAPTURE native-input
+FG_PRESS native-input
+PASS native tooling input
+Test Case '-[ControlTests.ControlTests testToolingInput]' passed (14.209 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.209 (14.210) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.209 (14.211) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.209 (14.212) seconds
+** TEST SUCCEEDED **

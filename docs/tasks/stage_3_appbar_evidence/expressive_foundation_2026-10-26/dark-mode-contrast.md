@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Expressive default-color follow-up — 27 October 2026
 
 ## Finding and correction
@@ -87,7 +89,7 @@ motion evidence from [the earlier fitting slice](static-fitting.md) and
 
 The two static images are unchanged-pixel crops of emulator screenshots. The hosted
 image is a labeled contact sheet, not a single simultaneous toolbar. Reproduce the
-sRGB relative-luminance calculation with [measure_contrast.py](measure_contrast.py).
+sRGB relative-luminance calculation with `swift tool/evidence/images.swift contrast CONTRAST.json OUTPUT.json`.
 For each static label, the script counts pixels in its documented region, takes the
 solid adjacent surface and full-opacity ink, linearises sRGB and computes
 `(Llighter + .05)/(Ldarker + .05)`. Anti-aliased edge pixels are excluded; this does

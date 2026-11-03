@@ -1,9 +1,0 @@
-from http.server import HTTPServer, BaseHTTPRequestHandler
-import subprocess
-class Handler(BaseHTTPRequestHandler):
- def do_GET(self):
-  value=self.path[1:]
-  if value not in ('light','dark'): self.send_error(400); return
-  result=subprocess.run(['xcrun','simctl','ui','booted','appearance',value],capture_output=True)
-  self.send_response(200 if result.returncode==0 else 500); self.end_headers(); self.wfile.write(result.stdout+result.stderr)
-HTTPServer(('127.0.0.1',8769), Handler).serve_forever()

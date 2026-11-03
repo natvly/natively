@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Status-bar return: lazy viewport relayout boundary — 2026-10-26
 
 ## Result and source scope
@@ -125,7 +127,7 @@ Video screening decodes original variable-rate frames without duplication and
 uses frame PTS. After initial colored content, an interior crop (x100, y650,
 1100 × 1800, scaled to 110 × 180) is a complete blank-body candidate if >=99.5%
 of pixels have every RGB component >245, the observed white blank state.
-[Method](status-return-video-analysis.py.txt),
+Method (`dart run tool/evidence/video.dart status-return VIDEO OUTPUT.json`),
 [results](status-return-video-candidates.json),
 [27.0 contact sheet](status-return-27-contact.jpg),
 [26.4 contact sheet](status-return-264-contact.jpg).

@@ -1,0 +1,1348 @@
+{
+  "createdUtc": "2026-11-03T18:02:54.239046Z",
+  "reviewStartHead": "c72366e433d4833f956a9fcfcbdb4b6b42885e86",
+  "headAtPackaging": "f02958c46d1b4b97585bb14f69e7ce864794d173",
+  "scope": "scoped local tooling commit; exported-index verification; no push or new device execution",
+  "originalSourceAudit": [
+    {
+      "entry": 1,
+      "sha256": "5c3793b625664468b63345a6d92bd2b2f35f0b1d7bac4371f5cab3e43688195e"
+    },
+    {
+      "entry": 2,
+      "sha256": "ddd1a998b004fd7ab1b25378981fd094a124bde168a0074a358ebcf06c709fd3"
+    },
+    {
+      "entry": 3,
+      "sha256": "4caf6eefba6a68ff1384afbc1d9b6a9c26dd66298421e16de3224dc3a1819c38"
+    },
+    {
+      "entry": 4,
+      "sha256": "ab19cb8e53a3a530e2fac671e323c2745636948668f54dbb77f177374043aafa"
+    },
+    {
+      "entry": 5,
+      "sha256": "5fdc68fd1ba958d433f92d1435c6f61ab487c79aef40b032a4defef0459b97d5"
+    },
+    {
+      "entry": 6,
+      "sha256": "ed8da4b6b5d72826b87ad570745f3640aca206bf6e9111e985f528cc89ff1308"
+    },
+    {
+      "entry": 7,
+      "sha256": "92b62b19d15cd843f0da38f86ccb610aa8981700aa93af2e47be73b530bd48a6"
+    },
+    {
+      "entry": 10,
+      "sha256": "f093907a7530c0b8f551ef439f8f023ef21fd06963c0899ab0bcdb129e681b1a"
+    },
+    {
+      "entry": 11,
+      "sha256": "ea6342480d54b607e53fb5df99c2e5870b9edb8c254b26ac08ba7c42d27845f5"
+    },
+    {
+      "entry": 12,
+      "sha256": "f55d464643143801c6611ab9ffc963f8913eade8ecc015c359c892469f58528c"
+    },
+    {
+      "entry": 13,
+      "sha256": "0416e740b48231048947f4a2ef78f404ff9b94aee96d2831db56128a17a425b9"
+    },
+    {
+      "entry": 14,
+      "sha256": "5f7979421096857c4fd965083ea330fca401ff4842391868eca6bea10ba96a74"
+    },
+    {
+      "entry": 15,
+      "sha256": "600ec47cf183809831f7edb13505865f16d25cd4009e09f51b1ddbccdef2eda8"
+    },
+    {
+      "entry": 16,
+      "sha256": "90ce88d92bad1c7766131c76f20fc21442095068b2b2fae8fe1beeb53f1d0b7a"
+    },
+    {
+      "entry": 17,
+      "sha256": "85a3e9911fa07b9252f74bbd4effb96187f995955decb41d5efabce1e246dae1"
+    },
+    {
+      "entry": 18,
+      "sha256": "a88a077716d3cc0cbcefa2c0b13cf9bb2b5ae1e71eee8ca139825a89adc92e9e"
+    },
+    {
+      "entry": 19,
+      "sha256": "22505d222eacb6f278de8723f97c5b642cd289f6a6852b46d732d71acb36730a"
+    },
+    {
+      "entry": 20,
+      "sha256": "1fa9d18e5e988e40af06c660f4b04f04e53d3233160a25a6785afb52d2004517"
+    },
+    {
+      "entry": 21,
+      "sha256": "03c38181f25c26d5137b16ccb588610be019d1c094f8cbf54f7bad051b62a456"
+    },
+    {
+      "entry": 22,
+      "sha256": "7276daab1eec91ba0df1212a1052672f6b1449c2ac6462e63d23e42edf0721cb"
+    },
+    {
+      "entry": 23,
+      "sha256": "ee5cef97e11912615eda4b1b014245405f5de9bc68231530be3d3c31c8c3672a"
+    },
+    {
+      "entry": 24,
+      "sha256": "69ece554ee7e9df7d2742929cbea1037298308fafaac5efb06067e24510e815b"
+    },
+    {
+      "entry": 25,
+      "sha256": "b06e59a193c21dad2ec5d8e345db98c3cb529c9dbfe9f9170cfcfbd0407e80ab"
+    },
+    {
+      "entry": 26,
+      "sha256": "a49b9e2741cd2dbfcc4c3f81c2697079742771a2515d0c4979d7c4e8acf374f5"
+    },
+    {
+      "entry": 27,
+      "sha256": "f3eec164362a6e1797b85273b37e28723e9c763e8ba1a3d018f423613f62c129"
+    },
+    {
+      "entry": 28,
+      "sha256": "bce3c75d0bac7811e793742ab25f2ccb5b45b38a45a11ebf829b39bfbda69530"
+    },
+    {
+      "entry": 29,
+      "sha256": "e356b741eba9d3ad0b6a399653dd2b614414f1e05ea483985d07c654256a390e"
+    },
+    {
+      "entry": 30,
+      "sha256": "fba093a2a8d2ee958f2243007653013347242781d58f8bd7012fa11a0ae6e696"
+    },
+    {
+      "entry": 31,
+      "sha256": "183cd417454f59d5e704c1e35f0eb4c08724e175e080118180009806abca627c"
+    },
+    {
+      "entry": 32,
+      "sha256": "8322c34cbc7421cf26de6958f785550ce1b9bcb89bc64fb51d96440c3ed04d9d"
+    },
+    {
+      "entry": 33,
+      "sha256": "179ff1a9566a6e5b697bc9a6c46731352a2f19f6cfee67d4fe8e08bdf9e3d9b3"
+    },
+    {
+      "entry": 34,
+      "sha256": "4b14f6bf8e43f7a9f035b25b064c73abaf0aa3b3b0ecb45ac3337d05d4a0fc5f"
+    },
+    {
+      "entry": 35,
+      "sha256": "5e1bb236e24655c46c0c6246e9f5ed55e57e1f68f9f854fe64c46fedbe329c27"
+    },
+    {
+      "entry": 36,
+      "sha256": "28bcec4f67f16c16bd61943cc3555101e05693a27bc4a787b69e23ed8bfc1b1b"
+    },
+    {
+      "entry": 37,
+      "sha256": "0562629d3de6050d75c04427bbdc5944e3a4b2c5468fe0eb25b4a8c31e1478d9"
+    },
+    {
+      "entry": 38,
+      "sha256": "b225b6f35e3863f8a2afa7e66dc2f838bc4be777ce9453a6ebc8dc7300e872b3"
+    },
+    {
+      "entry": 39,
+      "sha256": "cee5caf7cf0805e3decf2a94547a1ecdc0606d1ed174dbed5892b71b3e3a7074"
+    },
+    {
+      "entry": 40,
+      "sha256": "2e01786366bef1f497fb10af11f1bc2196d671171cfda32ce87a2ce3219baaa6"
+    }
+  ],
+  "unrecoverableEntries": [
+    8,
+    9
+  ],
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 24895,
+      "sha256": "c3c5384220d43a0c3ca53d259db9d4ffce041fc3611fcc602227ec1a99fdcf23"
+    },
+    {
+      "path": "docs/SUPPORTED_SURFACE.md",
+      "bytes": 145043,
+      "sha256": "5626414a90907abb1ec82d99c48bea4f9ea18e5f201b913b0c2819c18e674e8d"
+    },
+    {
+      "path": "docs/TESTING.md",
+      "bytes": 15222,
+      "sha256": "cd1f813f1cdc282614560e573466fa77ba562a2447e10f55e550b48a51174577"
+    },
+    {
+      "path": "docs/tasks/app_bar_avatar_2026-11-03/evidence/source-manifest.json",
+      "bytes": 8773,
+      "sha256": "76beba2e41abe799317b31955530e18710b6fcf86edb3705dc0570d3bbe6b0ce"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/README.md",
+      "bytes": 15427,
+      "sha256": "3ad255b8af508faf60681909dcd2643e04c55cefa9416c69a946b9810cc7ab40"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/artifact-manifest.json",
+      "bytes": 13758,
+      "sha256": "20c5e94e7de65d830c5b1f5f40e654478353fac9ae04c7648521d59dfdb3f532"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/source-manifest.json",
+      "bytes": 6110,
+      "sha256": "7d10c1e236c3a30401ebb286e6d9aad44ba01fe7b3309f5f7c3072f9cfd82634"
+    },
+    {
+      "path": "docs/tasks/phase_15_ios_keyboard_motion_evidence/README.md",
+      "bytes": 4704,
+      "sha256": "00e7da4234bd5bab88264f02e18320d513e3bc273411fb0d7261776bc196e99d"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/README.md",
+      "bytes": 18983,
+      "sha256": "708c851e3405292f0f8b3bfb4b5c62f211accb01b8186fdf38914fed1d904311"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/checkpoint-review.json",
+      "bytes": 5117,
+      "sha256": "a768b0032adca3d5bc3eb92ab47ec65fa3c265e3c04787d791f2ca45dadf1047"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/completion-preservation.json",
+      "bytes": 6202,
+      "sha256": "54c77680ac08a2cdad8cfe890a5ff02311e2cf2d289e8fa0de971ff889bebb2b"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/checks/preservation.json",
+      "bytes": 2028,
+      "sha256": "24f41149202c8c589f73b35505bf64e837f40ab1e44bd956dbf843fc5563ec33"
+    },
+    {
+      "path": "docs/tasks/phase_15_scaffold_keyboard_policy_evidence/file_manifest.md",
+      "bytes": 16075,
+      "sha256": "3c874d818e0050edfd1b1b4ad01d7e3117d5302e34a25c0baaf832adf908ceb2"
+    },
+    {
+      "path": "docs/tasks/stage_2_android_page_transition_preimplementation.md",
+      "bytes": 22730,
+      "sha256": "d625aeeeb85249345be517aef71241165dee7cab3dfefd9ea92424b0464cd9b2"
+    },
+    {
+      "path": "docs/tasks/stage_2_button_label_disabled_evidence/checks/preservation.json",
+      "bytes": 196903,
+      "sha256": "c61ee0a12067c262e9c52bb41e4ef701b031f0c0e5274ccdb39105299ba5e5e1"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/presentation-dimming-followup.md",
+      "bytes": 9656,
+      "sha256": "dd808484c8f7cd1a3783afc9927f5fa5eaddc7122a52ccc883ff110c6d52cf34"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/prominent-foreground-followup.md",
+      "bytes": 9961,
+      "sha256": "2589ca0d6dd38348b241d874e7056ed961fd5690619d0cf35387413aa254084b"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/status-return-layout-boundary.md",
+      "bytes": 16965,
+      "sha256": "5de6e4a6237f7ca198a8753007f7ef74b27a676aaa09140554b39f6ef0b52fd7"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/dark-mode-contrast.md",
+      "bytes": 11251,
+      "sha256": "00ec6fd01316dc45055d32016963cc89dad67923e071b24544ceadd6218d6c90"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/image_scroll_2026-10-26/README.md",
+      "bytes": 14415,
+      "sha256": "0cd07846bb6b8069e037e1e73c0d0be24d1208e00be825c0b4dd6d47b57cfb91"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/appbar-placement-2026-10-30/implementation/README.md",
+      "bytes": 17586,
+      "sha256": "72e1ec7761d313b1de658033d8a33b87383d92e2685cd5846f70966a539bf4c7"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/appbar-placement-2026-10-30/implementation/manifest.json",
+      "bytes": 10770,
+      "sha256": "eef3ae417007a27f93ce72a665d695c9aeb24c92c505e19d5bc18369e5c7fbde"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/automated-reproduction-audit.md",
+      "bytes": 18117,
+      "sha256": "4137d373342c9f416ae04931b36b87007a6f63ce97142f679c437cd3d0c74e30"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/final-acceptance-followup.md",
+      "bytes": 17861,
+      "sha256": "0d4f08e8ba59e45961d07add4489c6bea6b7fca919d48a079eb7c9c3fce86ad1"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/review-gap-followup.md",
+      "bytes": 19855,
+      "sha256": "b47c86ef4c851eb642b60ca679e5bd9f5b6da400c29d7c16a085311ef3b6a663"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/keyboard-spacing-alignment-followup.md",
+      "bytes": 19091,
+      "sha256": "c9eba9f2092ce2be94d7e4eb7bf0a36f3791994c1f7d1a2b017747adc7d61993"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/implementation/README.md",
+      "bytes": 25287,
+      "sha256": "196d6f3549f1a13833a6f35dbe11d9eafc814b6c49a0ce95acb461068075c9a3"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/review-followup/manifest.json",
+      "bytes": 10234,
+      "sha256": "8378bfe3179b9d9dcb6f52586d373665f776fb3a5d96ae89197e23a1f62b7c17"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-removal-handoff.md",
+      "bytes": 24877,
+      "sha256": "71eb34b2f406f3f283810fdb8a0e9507166c7ae2e92472463c1513ea99cc2452"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/subtitle-navigation-followup.md",
+      "bytes": 15435,
+      "sha256": "0e7b215dc013c5158210787004cb31fe0e3f9b2178e30ed760d383cb308cb537"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/subtitle-navigation-remedy-followup.md",
+      "bytes": 15879,
+      "sha256": "9608189e765bb9989ff029b432816eba379db0741f1c75aa5f7415a115c3a9a6"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/range_only_preparation_2026-10-24/measurement_followup/README.md",
+      "bytes": 10251,
+      "sha256": "0e7e2052f2c9861f35e175054fee2583a8dfb28788643e4d7d3ecdb1dba4c51f"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/status_bar_scroll_to_top_2026-10-24/README.md",
+      "bytes": 7700,
+      "sha256": "045dc52275ae3b48a6a50af5e17f6dd315e84d063ba20137efb765094b47f35c"
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/uikit_button_comparison_2026-10-22/README.md",
+      "bytes": 6456,
+      "sha256": "913e7048996fc2733beec52e56abcc5865774cc902439c735b4e27782dc9a149"
+    },
+    {
+      "path": "tool/evidence/MIGRATION.md",
+      "bytes": 3089,
+      "sha256": "8505a6efea26137418f0823d28dd50713011ce33be706f21795ef0134264b8bc"
+    },
+    {
+      "path": "tool/evidence/README.md",
+      "bytes": 16067,
+      "sha256": "855f52c92e3a0eed10c55ded716aa39e8ff14417cee56b03f2119a9d506b5784"
+    },
+    {
+      "path": "tool/evidence/analysis_test.dart",
+      "bytes": 8915,
+      "sha256": "c7c93bd1e734241bd804480b9a77215974f1c2a33d2d27333aa24e4686c00d5d"
+    },
+    {
+      "path": "tool/evidence/android.dart",
+      "bytes": 13898,
+      "sha256": "d858f339ef40a720750e65e5e10c85542827704e7d7636e52f29f2883d08221b"
+    },
+    {
+      "path": "tool/evidence/android_record.dart",
+      "bytes": 1868,
+      "sha256": "d374db3b527da33c33187aadb49f2a34d736d1e95252354128a8f0d792ea49c3"
+    },
+    {
+      "path": "tool/evidence/android_support.dart",
+      "bytes": 2322,
+      "sha256": "b8ca49a5eae78a3363e9a966e85156452bfd871597ab4d9c07be11730cb1918d"
+    },
+    {
+      "path": "tool/evidence/android_support_test.dart",
+      "bytes": 3690,
+      "sha256": "d63c52ae49d4ae46492ee6c477c679df98b1e703f37baf8ba97b5b10fcf60319"
+    },
+    {
+      "path": "tool/evidence/appearance.dart",
+      "bytes": 967,
+      "sha256": "3dcb3a2dfe771b84cadb01885535aba17fad3129b9d847a633991cf634d09991"
+    },
+    {
+      "path": "tool/evidence/appearance_test.dart",
+      "bytes": 2042,
+      "sha256": "abe30ff88916cd788f33c4b93679207481439cc61dc29b1151242c3baad7c5d9"
+    },
+    {
+      "path": "tool/evidence/audit.dart",
+      "bytes": 8521,
+      "sha256": "ea77c7bc58e95d677ea20b389d73b482e098b54a83b0b28b54103512066febec"
+    },
+    {
+      "path": "tool/evidence/button_video.dart",
+      "bytes": 1539,
+      "sha256": "b6bd6981a368b207ef154269b08cea9442f7e48d7daea948aff5f79f6fe7a93f"
+    },
+    {
+      "path": "tool/evidence/capture.dart",
+      "bytes": 7970,
+      "sha256": "88c1bd21b0e24620e792346b5be1f9f89835cf0c1037099253ae91fe5dc343b2"
+    },
+    {
+      "path": "tool/evidence/commit-validation.md",
+      "bytes": 5414,
+      "sha256": "4a54c787aeb9bf894d2044021ee3cc9bd0ec29a38f7fbf915f2084d01af9e99f"
+    },
+    {
+      "path": "tool/evidence/common.dart",
+      "bytes": 2246,
+      "sha256": "3c9b8e139e07734cfe9184c38c7b3282e516321f0307aa6d95a83311fa9f739f"
+    },
+    {
+      "path": "tool/evidence/contrast_test.dart",
+      "bytes": 3585,
+      "sha256": "972b77d0546b166c0b3f1d73cf314b61441c1d76a85b7b2ac692e98270b72311"
+    },
+    {
+      "path": "tool/evidence/device_smoke.dart",
+      "bytes": 4827,
+      "sha256": "dca1276cf1459d505603334efb71aed4d5846788210634761db750721177da1e"
+    },
+    {
+      "path": "tool/evidence/export_trace.dart",
+      "bytes": 1183,
+      "sha256": "6d67061de1a13018ff27c1bc65ce528ed108c5e54d6c8d26b099410f455d0a4f"
+    },
+    {
+      "path": "tool/evidence/fixtures/AppDelegate.swift",
+      "bytes": 1980,
+      "sha256": "bb000051fd6c134178c93e4f17d0ebce133c18b5af9c5a0d9887d6f181910f3e"
+    },
+    {
+      "path": "tool/evidence/fixtures/ControlTests.swift",
+      "bytes": 855,
+      "sha256": "aa10ba91a7dad6accc2ff36c155d5b1fa5c1d74dec83c7dcd74c3762455b7d0e"
+    },
+    {
+      "path": "tool/evidence/historical-sampling.md",
+      "bytes": 3432,
+      "sha256": "eb9052b9892904a4308bf0fc0a60b542f8a241086982f666ad3f5db4ed7fed14"
+    },
+    {
+      "path": "tool/evidence/historical_recipes.dart",
+      "bytes": 8358,
+      "sha256": "8b8c1bb1e8d02e4fe0c266569e4f6dfb1f4577e6aa78d417aa39a5b488093b50"
+    },
+    {
+      "path": "tool/evidence/images.swift",
+      "bytes": 5952,
+      "sha256": "e9b67ee39741ece5fb1e315de60cbe609f428b7e4f05a888b7dcaca618f7508f"
+    },
+    {
+      "path": "tool/evidence/measurements.dart",
+      "bytes": 12082,
+      "sha256": "a986eea1184c7d914f0c8c701f51f11423dae15a7b4ee0ec1f053cf70b86d86f"
+    },
+    {
+      "path": "tool/evidence/media.dart",
+      "bytes": 3670,
+      "sha256": "5ff3735360cd8b6fd6b3b562f2180a771f75ed9d7a3af4b1f88aba6512553cd8"
+    },
+    {
+      "path": "tool/evidence/media_test.dart",
+      "bytes": 4221,
+      "sha256": "5f5d2d30d1c78d90d1204e6bb10fe4f1357bc6c0fa57b4374dca6cc265db946e"
+    },
+    {
+      "path": "tool/evidence/migration.json",
+      "bytes": 21150,
+      "sha256": "ad79865c533fc66cc2481670d290bfe152d29f663153cd9f3bfce8046503a067"
+    },
+    {
+      "path": "tool/evidence/native_capture.dart",
+      "bytes": 3711,
+      "sha256": "5be59968810184562c7e85e72cc05198ddf6a9c5c9b50286da96b9dbcd4c40e4"
+    },
+    {
+      "path": "tool/evidence/native_paths_test.dart",
+      "bytes": 4924,
+      "sha256": "25f8bc6f6c2de00f4492bacea3cfd827cc4e903614d69e12703be95da2691d4c"
+    },
+    {
+      "path": "tool/evidence/oracle.dart",
+      "bytes": 4118,
+      "sha256": "6a18d7d79187b25f5e061ca00c3d6d7f86f10928e7bf3b4b7fb29ae5bbc59533"
+    },
+    {
+      "path": "tool/evidence/oracle_check.dart",
+      "bytes": 2923,
+      "sha256": "a5736d69c67282c9dfe4959a0c6296084bf1812c6c79ae33157f6647d41b5cf7"
+    },
+    {
+      "path": "tool/evidence/package.dart",
+      "bytes": 3687,
+      "sha256": "a5e4b2d448fe912de13649a98ba77b0dc2338f6e614fffa04cc7b54d13ea1d0f"
+    },
+    {
+      "path": "tool/evidence/protocol_test.dart",
+      "bytes": 7612,
+      "sha256": "d02bd4d7680e515e3b27002a25014e93b1724db579706a9dc1d35f7b4fc16d2b"
+    },
+    {
+      "path": "tool/evidence/range_video.dart",
+      "bytes": 5268,
+      "sha256": "4fe9e7e20437b73d23f1c2b0f39d4cb3e4122363d3f5e0a74cebf9f3978b173a"
+    },
+    {
+      "path": "tool/evidence/recipe_test.dart",
+      "bytes": 4351,
+      "sha256": "66692b536a4736c9f3cc6aae121ca4ea46e00be579a07fada1ee3e9d46439b38"
+    },
+    {
+      "path": "tool/evidence/recipes.dart",
+      "bytes": 6764,
+      "sha256": "0c8936cf7b6a3a9bceb9ad7f89a7e261603d940eb5f589372be8daf2945390f0"
+    },
+    {
+      "path": "tool/evidence/self_test.dart",
+      "bytes": 6076,
+      "sha256": "08446103e8cb71c24b321d78876b5dec94d9b7226de9a84bd7f2552907774b29"
+    },
+    {
+      "path": "tool/evidence/simulator_test.dart",
+      "bytes": 2896,
+      "sha256": "eb640c4d0d0d7da3f764f6bcee1704dc9ea683c7dbe6d67d18e8225d4f1675ee"
+    },
+    {
+      "path": "tool/evidence/talkback.dart",
+      "bytes": 6800,
+      "sha256": "82cfa7fa6245b8570ef9e459c42b14c580e7b918421811dad705ff3b91b9a1df"
+    },
+    {
+      "path": "tool/evidence/trace.swift",
+      "bytes": 6226,
+      "sha256": "16e7dd45434333db11c24b96d84c54887d8bafb884fcfb9bebc7bb6f59d2b5e9"
+    },
+    {
+      "path": "tool/evidence/verification.md",
+      "bytes": 18658,
+      "sha256": "b37c9f90bd6fc392504adac3a85f1abd8d7ceffd126a4eb214acc3502dfecd3e"
+    },
+    {
+      "path": "tool/evidence/verification_test.dart",
+      "bytes": 3475,
+      "sha256": "07fbadac8468ab8eb34d637e929cf5a9db156074708e2b760b50fe8d25179278"
+    },
+    {
+      "path": "tool/evidence/video.dart",
+      "bytes": 6120,
+      "sha256": "0998053c8ff4523ee7eb5450a8fee0c65630d5d7ddc296c6fb2b8bae5f228ee0"
+    },
+    {
+      "path": "tool/flutter_flex_oracle/README.md",
+      "bytes": 808,
+      "sha256": "ea68695f0faead493a56dc43a2d4b3b47bce92d74c20e72057e840399e4c6ad6"
+    },
+    {
+      "path": "tool/flutter_flex_oracle/oracle_test.dart.template",
+      "bytes": 5240,
+      "sha256": "d6d163033858736ed2f353711fe57a5493375f933691eea85a5a2b8bdffabfaa"
+    },
+    {
+      "path": "tool/flutter_stack_oracle/README.md",
+      "bytes": 2374,
+      "sha256": "33237f1ab7b219c0769f2424082168aba79a65ec4be1e54910e4be8da07b09ce"
+    },
+    {
+      "path": "tool/flutter_stack_oracle/oracle_test.dart.template",
+      "bytes": 9436,
+      "sha256": "926d1ceb9fec3ca6353d33c129e43811b24d3de0072b2ff2783b84f7944d50fa"
+    },
+    {
+      "path": "tool/native_navigation_probe/summarize_page_transition_probe.dart",
+      "bytes": 1650,
+      "sha256": "bc598e04acdae420164ee7a8efee93717234022c740058e9644a9fdb4b3f7c6a"
+    },
+    {
+      "path": "tool/test_generated_android.sh",
+      "bytes": 2114,
+      "sha256": "a2a0953b88a4051d6a6a70ed33b8fab6e2506f09336744c9dc2bfcca5884fa39"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tool/evidence/verification/README.md",
+      "bytes": 4738,
+      "sha256": "bd1058d32e2fd447da7f82b18b8d28ca1cede087eb6b3c00312b21b6a63c7c80"
+    },
+    {
+      "path": "tool/evidence/verification/analysis-final.log",
+      "bytes": 88,
+      "sha256": "dac12e69d44de31d4f3847cfb76082c252d8cafe711ff302780d123aa61e349f"
+    },
+    {
+      "path": "tool/evidence/verification/analyze-final.log",
+      "bytes": 77,
+      "sha256": "6c58ab7de5e0eba30c1d83f61e739eac174f107a991ae7cca77b404f7b7df87d"
+    },
+    {
+      "path": "tool/evidence/verification/android-input.log",
+      "bytes": 1301,
+      "sha256": "c22fed691cdcd2ce42aaadea2d6223d37e08df0827f2ad76d79f1025a760a1e9"
+    },
+    {
+      "path": "tool/evidence/verification/android-input.png",
+      "bytes": 222882,
+      "sha256": "4bee4c1f0aa19ef827ae1af94dd5a20771b458ab9874cb2b63293c9bd32ab3c0"
+    },
+    {
+      "path": "tool/evidence/verification/android-record.json",
+      "bytes": 161,
+      "sha256": "106b870924468949dc806370c3c06e0331f12379f630bb12ecf2d61fe7e62f8f"
+    },
+    {
+      "path": "tool/evidence/verification/android-selection.log",
+      "bytes": 856,
+      "sha256": "173105df0c800f3dc081da73f73a77fec5724d5a7856024af290938a4f92f772"
+    },
+    {
+      "path": "tool/evidence/verification/android-support.log",
+      "bytes": 126,
+      "sha256": "35810f1a5c9a1fd590257648daa89bf83f0687274c4bb9cdfde0fc2dd6ffd7f6"
+    },
+    {
+      "path": "tool/evidence/verification/android37-own.log",
+      "bytes": 77,
+      "sha256": "98529faa72cac7b00db8bdb93cae2e1716fae0575e7dc01ff6dbd2760d67d357"
+    },
+    {
+      "path": "tool/evidence/verification/api24-recorder-failure.log",
+      "bytes": 65,
+      "sha256": "573ab3c968a63b018283cdda172efc834fc8f3a0b8c5e6c8b9d2b4453735b4fb"
+    },
+    {
+      "path": "tool/evidence/verification/api24-result.json",
+      "bytes": 214,
+      "sha256": "e5260d5a7d3252f95ace614422769c9de43f5e297d17aaeefb31c1fbd795a52e"
+    },
+    {
+      "path": "tool/evidence/verification/appearance-test.log",
+      "bytes": 91,
+      "sha256": "35c483267a9d791cc81b314a7a41651b822ed29fb48be6bc420191905586e828"
+    },
+    {
+      "path": "tool/evidence/verification/composition-sheet.png",
+      "bytes": 335025,
+      "sha256": "cd407e934093b292df4759d11a62afcd614367090e532e30aaedd286af572c36"
+    },
+    {
+      "path": "tool/evidence/verification/console-events.log",
+      "bytes": 122,
+      "sha256": "964b2ef453f37d6406a163793117184e5ca3aa57e43340e7588a2855d3fa9420"
+    },
+    {
+      "path": "tool/evidence/verification/console.log",
+      "bytes": 66,
+      "sha256": "4a22f409602488a7098aa1afd47f96a21800578f0208a485230e614382093c02"
+    },
+    {
+      "path": "tool/evidence/verification/contrast-before.log",
+      "bytes": 44,
+      "sha256": "e5894ec80b31d6d4684d0d1425aa2e3218e5e76beb1ec8cb6194997f2d8cb815"
+    },
+    {
+      "path": "tool/evidence/verification/contrast-test.log",
+      "bytes": 85,
+      "sha256": "2ec123cbf1761509c5ed69f71f687815559c7b690bc6ff0d03d7fb8e5fa4f46f"
+    },
+    {
+      "path": "tool/evidence/verification/flex-final.log",
+      "bytes": 93,
+      "sha256": "b76a4c051f2904e1925424379c703a86ac7e2e24425907966145a304a30094d1"
+    },
+    {
+      "path": "tool/evidence/verification/media-final.log",
+      "bytes": 122,
+      "sha256": "2126a0510eb5a44f8b48744c012ec6eaad227b73728113816b02d1f24787570f"
+    },
+    {
+      "path": "tool/evidence/verification/native-input.log",
+      "bytes": 512,
+      "sha256": "f6523ed98175cde8b6c550ed7d5d75f0e075124c2d5566b4dc9ee3f35ba59044"
+    },
+    {
+      "path": "tool/evidence/verification/native-input.png",
+      "bytes": 69870,
+      "sha256": "739b8a646e034bd15beb0bb161c1e04bb201dfa919b7456ba280a69d206d5946"
+    },
+    {
+      "path": "tool/evidence/verification/native-paths.log",
+      "bytes": 120,
+      "sha256": "416832cb068c9d1b31605e020af7af2b4cc91480dd33abebe851668d7fcb73b9"
+    },
+    {
+      "path": "tool/evidence/verification/oracle-comparison.log",
+      "bytes": 163,
+      "sha256": "acc876543f8bea585e2722939cbc9c178486656cf2715927d85d0778a3a40311"
+    },
+    {
+      "path": "tool/evidence/verification/packaging.log",
+      "bytes": 830,
+      "sha256": "8b8ca9c7f7b5cb3b729e3225f2d52c299511c70f709ad7431cbf6eb87b0a1f43"
+    },
+    {
+      "path": "tool/evidence/verification/protocol-final.log",
+      "bytes": 169,
+      "sha256": "281a783f9272fa1a5c744f6c868488e37655c5e7c855f8db8b1e054c99289d80"
+    },
+    {
+      "path": "tool/evidence/verification/recipe-test.log",
+      "bytes": 78,
+      "sha256": "1631bbcfec945de7545c7e0842aea9c889ef7d789b20f006c2b1af3762abba8b"
+    },
+    {
+      "path": "tool/evidence/verification/self-final.log",
+      "bytes": 107,
+      "sha256": "503c5e246415bcaf4d8ebfba22c01034349181bb2c58bc0ac92013f7c298720d"
+    },
+    {
+      "path": "tool/evidence/verification/simulator-native.log",
+      "bytes": 133,
+      "sha256": "0608d34757ad600e92d15b2650c8f508a014548d4c7f854cbbfcbb1bc2cca4c7"
+    },
+    {
+      "path": "tool/evidence/verification/simulator.log",
+      "bytes": 79,
+      "sha256": "05472c37d0f0c954607b3e37e10df239d6b7528e0f339c6eff58e943550379aa"
+    },
+    {
+      "path": "tool/evidence/verification/stack-final.log",
+      "bytes": 94,
+      "sha256": "5ee58696ce0a1d260ab22d9fae7f0b9fc1673d79c2dbd2bbe73a2c16b1b4c706"
+    },
+    {
+      "path": "tool/evidence/verification/staged-analysis.log",
+      "bytes": 88,
+      "sha256": "dac12e69d44de31d4f3847cfb76082c252d8cafe711ff302780d123aa61e349f"
+    },
+    {
+      "path": "tool/evidence/verification/staged-analyzer.log",
+      "bytes": 77,
+      "sha256": "6c58ab7de5e0eba30c1d83f61e739eac174f107a991ae7cca77b404f7b7df87d"
+    },
+    {
+      "path": "tool/evidence/verification/staged-android-selection.log",
+      "bytes": 856,
+      "sha256": "173105df0c800f3dc081da73f73a77fec5724d5a7856024af290938a4f92f772"
+    },
+    {
+      "path": "tool/evidence/verification/staged-android-support.log",
+      "bytes": 75,
+      "sha256": "7e887eeb65cf6739cf9a64138308ecd092db935d275dbebf635488a245db70ae"
+    },
+    {
+      "path": "tool/evidence/verification/staged-contrast.log",
+      "bytes": 85,
+      "sha256": "2ec123cbf1761509c5ed69f71f687815559c7b690bc6ff0d03d7fb8e5fa4f46f"
+    },
+    {
+      "path": "tool/evidence/verification/staged-format.log",
+      "bytes": 48,
+      "sha256": "dad2d69486903fe6efe11cd70cd39f6e05dcc7139362f61e36331d8b40af574e"
+    },
+    {
+      "path": "tool/evidence/verification/staged-native-checks.log",
+      "bytes": 299,
+      "sha256": "3bd90ef2038fda0cf90d4337fed77fc8d85be9018959c125714ea9a898d0746f"
+    },
+    {
+      "path": "tool/evidence/verification/staged-native-paths.log",
+      "bytes": 120,
+      "sha256": "416832cb068c9d1b31605e020af7af2b4cc91480dd33abebe851668d7fcb73b9"
+    },
+    {
+      "path": "tool/evidence/verification/staged-protocol.log",
+      "bytes": 168,
+      "sha256": "ef303a723c5ef3bc6185a654bd5c090a726173ed09c2df57c5d0ccb79be8caf7"
+    },
+    {
+      "path": "tool/evidence/verification/staged-pub-offline.log",
+      "bytes": 649,
+      "sha256": "ac91c3005ae9120ed07f7ee160405d0fc2a625abdea96bdf80d7ba69fdb3a48e"
+    },
+    {
+      "path": "tool/evidence/verification/staged-recipes.log",
+      "bytes": 78,
+      "sha256": "1631bbcfec945de7545c7e0842aea9c889ef7d789b20f006c2b1af3762abba8b"
+    },
+    {
+      "path": "tool/evidence/verification/staged-self.log",
+      "bytes": 107,
+      "sha256": "503c5e246415bcaf4d8ebfba22c01034349181bb2c58bc0ac92013f7c298720d"
+    },
+    {
+      "path": "tool/evidence/verification/staged-verification.log",
+      "bytes": 54,
+      "sha256": "c8e1b6c6e599a5833e163516983f4d4e7dd18e384fe151ecf52eb644e33e3f43"
+    },
+    {
+      "path": "tool/evidence/verification/verification-final.log",
+      "bytes": 54,
+      "sha256": "c8e1b6c6e599a5833e163516983f4d4e7dd18e384fe151ecf52eb644e33e3f43"
+    }
+  ],
+  "temporaryOracleCandidates": {
+    "flex": [
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_column_basic.json",
+        "bytes": 1933,
+        "sha256": "8d9fe3b3da0110ac3d099d525f97b868265e33ce2088d23bc7503947a267bd3e"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_cross_axis_alignment_end.json",
+        "bytes": 1506,
+        "sha256": "0974318a22080cb33e615a79d0bf835828a575ee200e017723c786da28ff8e36"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_cross_axis_alignment_start.json",
+        "bytes": 1507,
+        "sha256": "c5d472d784907cb98e1924e00b3468fb1140bfcb9dbdc55ba42ad01b017ec0fd"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_cross_axis_alignment_stretch.json",
+        "bytes": 1533,
+        "sha256": "41a28805fa0ef627014e50629e17bfe116b44d163b71cffcd06f4a815564741a"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_column_ltr_down_end.json",
+        "bytes": 1889,
+        "sha256": "10b0e482db8472f2e398aa0b515e1cd67da2ee39c9d3f2319d854ac3eeffaade"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_column_ltr_down_start.json",
+        "bytes": 1892,
+        "sha256": "90646b0bed8b11b6db376291cbfdd0972b1bad1931bf51642451cb4c490a70dc"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_column_ltr_up_end.json",
+        "bytes": 1884,
+        "sha256": "52f4f2faad9390aa428dfa8dc82c2bb5e5d8b9e15ffec3819f48744e1e5f37c3"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_column_ltr_up_start.json",
+        "bytes": 1889,
+        "sha256": "9035e66d8ddabe77f187fe04b4731882c6343c20693e9d47ced8989b69516c6a"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_column_rtl_down_end.json",
+        "bytes": 1887,
+        "sha256": "830ee794574156e9848becdac358f47b52ea6b4bd34abf5b55062574c14e870c"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_column_rtl_down_start.json",
+        "bytes": 1894,
+        "sha256": "4dc43c9ecc1c91ade00952934a784affff04ad7c13b94151183e0cce4c2583c0"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_column_rtl_up_end.json",
+        "bytes": 1882,
+        "sha256": "3e19a0b60c065252d47eb8139b1541879f6c2a0bf8416f59f91596c1ef30e2e0"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_column_rtl_up_start.json",
+        "bytes": 1891,
+        "sha256": "636af82ea1f6930bbad7213555891a0837d09c7016af671d900ac773aba890b6"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_row_ltr_down_end.json",
+        "bytes": 1881,
+        "sha256": "e614488926eba58d674f8ac9eaf84dd219a744ec51cf161fdd133ce46be031d9"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_row_ltr_down_start.json",
+        "bytes": 1884,
+        "sha256": "4609a9fc731e7506f14c911bafadb498fb5134169b15307f58ca99e01add1593"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_row_ltr_up_end.json",
+        "bytes": 1875,
+        "sha256": "003dde472b85f428ec49b57ed785e2fc81250469ef907c67ace4851c786b4dcc"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_row_ltr_up_start.json",
+        "bytes": 1882,
+        "sha256": "062c4789523bc5e47ddc367a283d4c7fae1bfecbd12c911a76d47c768ecfd70a"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_row_rtl_down_end.json",
+        "bytes": 1880,
+        "sha256": "3a784f2f361888aaf65a307f4b95c978a205bc2ad5f530854b6669efc872df9b"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_row_rtl_down_start.json",
+        "bytes": 1885,
+        "sha256": "c97542d84ff745e4ddb3de50a4b8f57e9d10b0580a9394bd145c66e93fb20371"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_row_rtl_up_end.json",
+        "bytes": 1874,
+        "sha256": "6cff221d706a78727f321660baac5c615ece7dcdf2e40f45bc0353e25047dc37"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_direction_row_rtl_up_start.json",
+        "bytes": 1883,
+        "sha256": "3d7285a42f59c5af83f15b2738a4f128de428ecc6f3748b39244763ff37a1da2"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_empty.json",
+        "bytes": 1105,
+        "sha256": "163730a5d24d2e12e97190fdaad585a8e6cffcf98c151452b60f55244295add6"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_loose_flexible.json",
+        "bytes": 1570,
+        "sha256": "38d8fb5c9985ad87945b9cd5d44beb41dd39b1b8174787e70717cd813e2ce57e"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_main_axis_alignment_center.json",
+        "bytes": 1517,
+        "sha256": "646e43d7394ca0209d83b9166af90f5312bfea760590d5f471f549a8dc5176bf"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_main_axis_alignment_end.json",
+        "bytes": 1516,
+        "sha256": "53a5c11383db0a319dde8dfd90a652d106b029f8f1715c2fc337da7fa142a0af"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_main_axis_alignment_space_around.json",
+        "bytes": 1927,
+        "sha256": "fb06f12706e2c45911891f4d7077f72e03f140e1ad1f54f08b2fc11d763be898"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_main_axis_alignment_space_between.json",
+        "bytes": 1926,
+        "sha256": "567aff0e8db1085b5a73fc1f82473ef358dd126d532d1f7e47130cc0853dabd2"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_main_axis_alignment_space_evenly.json",
+        "bytes": 1963,
+        "sha256": "7939d92c8c399c39c7ebdf76eb5d8a6a5c337ccb609a4b82f40c8bd2b16cb2b4"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_main_axis_size_min.json",
+        "bytes": 1537,
+        "sha256": "bbaf7a18f2ce8d24f3491b783d1d3bd200e77bc83b55ff5e230d55969db344c3"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_missing_direction_column_start_center_2.json",
+        "bytes": 1829,
+        "sha256": "b5327a54fb11bf28558308460c9b712221f49d9013484a2d2feb35f531cc6a31"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_missing_direction_column_start_start_1.json",
+        "bytes": 1289,
+        "sha256": "076c2fa98f3b46c09c4aaa7acda05ae0662694db349a4b3e22e6b38850f3ca62"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_missing_direction_row_center_center_1.json",
+        "bytes": 1449,
+        "sha256": "97b556fc024f6451339d255831afda75171d7b6c2cfeb70dd6862e56c419f48d"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_missing_direction_row_center_center_2.json",
+        "bytes": 1373,
+        "sha256": "548f9079bd7d97f778f62767b55e4e88f01b044a020c40b0670082d0c7541882"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_missing_direction_row_start_center_1.json",
+        "bytes": 1286,
+        "sha256": "10e634347a5d5eac3e384a04d9a29626742308a7f778e2b3a1e544d432c13b13"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_mixed_fixed_and_flex.json",
+        "bytes": 1980,
+        "sha256": "9fb26ae3c957741706dd0108bd3cbc1469439ea371c66581478629ed2599c8dc"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_multiple_flex_factors.json",
+        "bytes": 2444,
+        "sha256": "5a20db3dcb05ed2614e22ec21417ff1590ee0f27d938415c22e77e473ff82e7b"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_nested.json",
+        "bytes": 4566,
+        "sha256": "e01bdb993fb470d8e1cfb71bee1cdecd6407372a1f610290562e6fe4a9ada9a6"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_row_basic.json",
+        "bytes": 1920,
+        "sha256": "076f19ce60246f2ce6a38f4dca52a16d1939ce71883aea59545ac904e09e2456"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_single_child.json",
+        "bytes": 1529,
+        "sha256": "885e4fd200bf02b7b77fe8edd245e9c08a453f86aabd22aad5875cf6cd28d25c"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_spacing.json",
+        "bytes": 1899,
+        "sha256": "30d2de6e320f731040782bae57c92ec1935dde8dd5e5c5dc0ae488a3d1b0e0f4"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_tight_expanded.json",
+        "bytes": 2067,
+        "sha256": "64999679cb00b98f77e8510b22576d9de299eeca25aba8e060c49e44a1cbb253"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_unbounded_error.json",
+        "bytes": 3009,
+        "sha256": "979d8903ba2ee7d69246b8f7d29afe06486ec73fbd8351a47fc2b68ff3f9cef5"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_unbounded_min_column_loose.json",
+        "bytes": 1863,
+        "sha256": "b9eff0b42ca3dd9cf08944b3a3ef29259109810a234fd42d1d4e5b3b563ab1ad"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_unbounded_min_column_tight.json",
+        "bytes": 3002,
+        "sha256": "3a96dfdc42a78cea9b3bfbae2008c2fac8710282554d6c10e516382252f3e88f"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_unbounded_min_row_loose.json",
+        "bytes": 1857,
+        "sha256": "5ad1fa7a12ed4a4d2f10610321d09fa5a1749db52826aedc341744bdf9d33310"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_unbounded_min_row_tight.json",
+        "bytes": 2999,
+        "sha256": "5f5c7af2df55f7a6de621f327088473cf3c16270a339a416e74db5577a6dd74d"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/flex-final/flex_zero_size_child.json",
+        "bytes": 1899,
+        "sha256": "b9534ed1d48383cb6725a9c553dd441f45df57c8a1c8643d053113a6102baa51"
+      }
+    ],
+    "stack": [
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/row_column_inside_stack.json",
+        "bytes": 2648,
+        "sha256": "10ee4a549bff7823b3f87230eb1520d1fcaf2a6909a8d19390709141c1f9f11c"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_alignment_bottom_center.json",
+        "bytes": 1447,
+        "sha256": "5f64dd7dc64fe614568aa47f7e51976f7c1217bf4575ed82c781831e428ba17c"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_alignment_bottom_left.json",
+        "bytes": 1430,
+        "sha256": "6b677e0e22242a69ae2138ece9284f1fb2b26bdcccfbb3f8ae64b95e725bca51"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_alignment_bottom_right.json",
+        "bytes": 1436,
+        "sha256": "9d1615663bf84d58a3fddf7f419ccdfbfc30cefcdbe8565af43121629404efa9"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_alignment_center.json",
+        "bytes": 1413,
+        "sha256": "9b68db842c1a237503997b05eb84990b7a0c8625c24403d00a0665b13c7fd379"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_alignment_center_left.json",
+        "bytes": 1435,
+        "sha256": "8828bb02d25fb2cac13c6af70c728ae4cac38e3c4b7a3c24acf43c3e5e76501c"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_alignment_center_right.json",
+        "bytes": 1441,
+        "sha256": "4a02190d10f30df7aa1433fc6553ca9bbc2f1637004db6ea372d1974e2737ed1"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_alignment_top_center.json",
+        "bytes": 1433,
+        "sha256": "834342014539d4857882cd20bc30c29e0330f0c1ed0288ea1054a60edc02b5b6"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_alignment_top_left.json",
+        "bytes": 1416,
+        "sha256": "c6c3e69caaa21ece6d5bf6dbcf343759561f0dfcd7a2377f03b65a0df8eb9459"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_alignment_top_right.json",
+        "bytes": 1422,
+        "sha256": "3b717372199e7ee03407802394709c1e92328c3785c5c644fa620b050a59cd2b"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_empty.json",
+        "bytes": 999,
+        "sha256": "5daf95ccd596f77a43117388373fea4e43ad23c44bfeac7d6c44fed8ef2c8efe"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_fit_expand.json",
+        "bytes": 1441,
+        "sha256": "0d5af9c34e8c35f7f61d65f2f5591e52351dfb14feb8c695d20a47ffae32352f"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_fit_loose.json",
+        "bytes": 1420,
+        "sha256": "a234c774b0bf98fa27b9b1f4b5806ea86ac3962e46a1131c46e47d5acad1139c"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_fit_passthrough.json",
+        "bytes": 1450,
+        "sha256": "e426e94cc09da8cf305b002fddd0db6bc7b06d54219055caa24ff994cff72560"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_inside_row_column.json",
+        "bytes": 2458,
+        "sha256": "cb93ba9cebb30e84565c69dd96a46138cdb669f97ba02dbce68860f0e4139f65"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_loose_constraints.json",
+        "bytes": 1418,
+        "sha256": "5ccb89496bbb6c42b02695de2fc241440536b1d3276301be00b8c0c71b062cda"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_mixed_positioned_non_positioned.json",
+        "bytes": 1931,
+        "sha256": "5dc8c7c9c26619eb925ec52b5655874af3eebbfa9474263d9feb35d2c42fc257"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_multiple_non_positioned.json",
+        "bytes": 1818,
+        "sha256": "82493ce40a2ed0d5862aac9f7658219cd13632d59ebe38ef4121e559ad1cb157"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_nested.json",
+        "bytes": 2235,
+        "sha256": "6eadcc02a6491ce99cf6200497545e2f969c65c08367d9dcbbcacf8c815a75a0"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_only_positioned.json",
+        "bytes": 1535,
+        "sha256": "ea3af336e220284eb88174a93129de5f174ebf3302df36f62abb5c080ec7b061"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_overlapping_children.json",
+        "bytes": 2340,
+        "sha256": "2d26fb640089e5e1645eb9f68de7f5f798bf5fc246bbe07ff46a3463c152d10a"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_positioned_bottom_height.json",
+        "bytes": 1485,
+        "sha256": "75c456a935416e9d47a6ed672ad95056a845e21686267deaff07366c4ebb6629"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_positioned_fully_positioned.json",
+        "bytes": 1510,
+        "sha256": "34d7c3b4b6adac5aaa8a75c0f834c46cf16fb5a3409fe7de2ea614fb61689192"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_positioned_left_right.json",
+        "bytes": 1508,
+        "sha256": "3a26ae45223db3d214ab67a8c8b8507bc8f335c0b8246bd7c0c514bd8d1ff7fa"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_positioned_left_top.json",
+        "bytes": 1506,
+        "sha256": "ac5e8bfdf394174f7f39b5f21f8c5abf6e40342c3167d4ec28393dad82c59710"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_positioned_left_width.json",
+        "bytes": 1481,
+        "sha256": "3586707143f1ba9a053b89643c6137f5eddb1e1476ab7d00d7bcf6520f411dff"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_positioned_partially_positioned.json",
+        "bytes": 1540,
+        "sha256": "0dbd84f1d4344bac4221bc01d02b042cc092d7660e8c3c9fe142c1824d52a101"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_positioned_right_bottom.json",
+        "bytes": 1520,
+        "sha256": "47588f0bf5ecdf385a59ddcf83761885fb7e5edd3c11c21d4193e856301374a4"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_positioned_right_width.json",
+        "bytes": 1480,
+        "sha256": "78dc4b859e87db722449d6c973c8bf1745e04d71994dca4a12145a24c3f52ba9"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_positioned_top_bottom.json",
+        "bytes": 1509,
+        "sha256": "3a411a9e931beea178675b9b90e60f0842396d7ca110126bfe10aa2885894317"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_positioned_top_height.json",
+        "bytes": 1476,
+        "sha256": "95cb1a8bab2c60a322e7af5b6d74f193641b79fcaabde7a775a5f8ab10b4f60f"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_single_non_positioned.json",
+        "bytes": 1435,
+        "sha256": "dcbaff48bbaa1e03b8e2a7f52776805b8c6892694ef06d12057050e421ccef28"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_tight_constraints.json",
+        "bytes": 1419,
+        "sha256": "4db4e76cf48766a32915c9e795ff81fec15ea66695a34654120ea7975d7edb62"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_unbounded_error.json",
+        "bytes": 1645,
+        "sha256": "3c750fe6361923bdbba9eaff73d1a8656e295259a9bb42de2b2c0a804a6c5629"
+      },
+      {
+        "path": "/tmp/natively-tooling-review-20261103/stack-final/stack_zero_size_children.json",
+        "bytes": 1408,
+        "sha256": "5d1d2355f4ab9e459ea93c7f5e1c7700af5ce431694e2bdb9fc2d02a84de5c1e"
+      }
+    ]
+  },
+  "retainedCompositionInputs": [
+    {
+      "path": "/tmp/composition-ios11-attachments/6203ED90-326C-449C-AF0C-515354F18182.png",
+      "bytes": 300617,
+      "sha256": "f549f34526b2d4b92e21e85dca08f1f47fa99e8809552518d0d62a20aa9dfcce"
+    },
+    {
+      "path": "/tmp/composition-reference-viewport-safe-attachments/C4042689-73D2-479E-89AC-72C4EA981C65.png",
+      "bytes": 232197,
+      "sha256": "4514ae8016f10037580c4ad7e4ec00efb015358971b2a9800993d7fbc8ee83e8"
+    },
+    {
+      "path": "/tmp/composition-reference-viewport-under-attachments/494095BF-B3DF-4DD7-A9AE-0C683AAE1974.png",
+      "bytes": 251146,
+      "sha256": "525847dd05bf18d551ad9218575510181ef990c0453ba07c41f29f0e9c8c48aa"
+    },
+    {
+      "path": "/tmp/composition-reference-viewport-under-attachments/6D43FC3C-ACEC-45FB-8532-888DA7388ACD.png",
+      "bytes": 272112,
+      "sha256": "83a31e544287045f1bb9731e8b0687e3adeae89238551255ddb3dc824736f0d9"
+    },
+    {
+      "path": "/tmp/composition-review-android-final/narrow.png",
+      "bytes": 152124,
+      "sha256": "1391a4772f80c2d619533d97cfbb177a3597a48ac414ce8f37d839c1b2db65bc"
+    },
+    {
+      "path": "/tmp/composition-review-android-final/ordinary-collapsed.png",
+      "bytes": 233135,
+      "sha256": "5c5099930456fb732568feda62b529a2f5655ba13dd049b1393b0d2e7246df2f"
+    },
+    {
+      "path": "/tmp/composition-review-android-final/ordinary-expanded.png",
+      "bytes": 156258,
+      "sha256": "cd1e0374b1f60370c8ecde3fd1eec0bf445161de38439251867e26dc29b78b6c"
+    },
+    {
+      "path": "/tmp/composition-review-motion-frames/frame-0051.png",
+      "bytes": 347409,
+      "sha256": "3e840ccaf9faf5dfea6765f4f7729366ce50c468d5a0c033e18c741e77aca9ad"
+    },
+    {
+      "path": "/tmp/composition-review-motion-frames/frame-0053.png",
+      "bytes": 385012,
+      "sha256": "c54e1d39fef278f0c6d525d88521ab6dd531b9f3072bc503dbe3b30ba0f7d58f"
+    },
+    {
+      "path": "/tmp/composition-review-motion-frames/frame-0054.png",
+      "bytes": 342801,
+      "sha256": "a19ffd4b766775b3c09b5428ecaba02be40ea9639e62d15b3fbdbc41d1acfc80"
+    },
+    {
+      "path": "/tmp/composition-review-se-attachments/219DED9A-9AD6-464A-A55B-84E948866200.png",
+      "bytes": 131064,
+      "sha256": "2b0557c572c181e778803cff3a5aa8bbddf7161440dbd7d81e54885ca67b4462"
+    },
+    {
+      "path": "/tmp/composition-review-se-attachments/B7D6B608-540C-420C-8FD7-6290D5EF4B66.png",
+      "bytes": 151555,
+      "sha256": "ba1725f33f65d465bff440fa1cf7bba1606da97261101e9e223f350fa61f75ee"
+    },
+    {
+      "path": "/tmp/composition-review-wide-green-attachments/33B7DA50-8EC4-4FB8-B8DA-83A76C2DE52A.png",
+      "bytes": 300180,
+      "sha256": "752dac23e35bbe309403a8248087851293b64bf6778b49b8851675da5586b201"
+    },
+    {
+      "path": "/tmp/composition-review-wide-green-attachments/8016EAAC-2C7F-40C5-8759-7531FC391BC3.png",
+      "bytes": 351443,
+      "sha256": "18770df01355a46ec95b6299c63eca20a3aeee3ace350884b2156dc29cadce8c"
+    },
+    {
+      "path": "/tmp/composition-review-wide-green-attachments/FA39BA55-95A7-4D61-AE54-7250474D4749.png",
+      "bytes": 333430,
+      "sha256": "74b9b5d44820023dcf6a1bcedfafff9df790d18c503279af15b6916e85085fb6"
+    },
+    {
+      "path": "/tmp/composition-review-wide-green-captures/refit-0-settled.png",
+      "bytes": 5021,
+      "sha256": "ec57ee9008bae804e4937059a433ff15a0747da40ff3afd57cf80c4ca13ab6e3"
+    },
+    {
+      "path": "/tmp/composition-review-wide-green-captures/refit-0-transient.png",
+      "bytes": 4985,
+      "sha256": "45ea0b08ee48c923dd337a72f6256ebba16ee86d88e8bce8e65967b27f00009f"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/review-input-recipe.json",
+      "bytes": 2736,
+      "sha256": "c91e3ef2043afd4ec18baf9778dd361d93d848d583933f5933fc29788f2cc62b"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/title-viewport-recipe.json",
+      "bytes": 1593,
+      "sha256": "1c9e632b02fa70d168ad0cdfd0d6c9e8913ac6df282422d94309a8470b61f975"
+    }
+  ],
+  "temporaryRawMedia": [
+    {
+      "path": "/tmp/composition-review-title-motion.mp4",
+      "bytes": 7309354,
+      "sha256": "bbff8d1dc001a3af17fdd66497fc9db97b8b7c06b6025cf6bade5ed2c00c3e46"
+    },
+    {
+      "path": "/tmp/natively-tooling-review-20261103/simulator-native/capture/screen.mp4",
+      "bytes": 1343892,
+      "sha256": "1cd177b4a5a6942dedb948073904fd84de291fd24b17b76b4793d1b663d567a0"
+    },
+    {
+      "path": "/tmp/natively-tooling-review-20261103/android37-own/screen.mp4",
+      "bytes": 55759,
+      "sha256": "4761d5e488e505fbd71a8d51632c7a540f0cf7ceb8f7acfd732ca8cc9aa05c70"
+    }
+  ],
+  "protected": {
+    "examples/counter/lib/icon_button.dart": "8e844f802deaa9b1ae0173608e1885a47a51d9f4dbb9648f20d9cbf61e73304f",
+    "examples/counter/ios/Runner.xcodeproj/project.pbxproj": "ec158194ac936667a8f530208672ab2ef6f6c0fcfbeea32ce6d81ee9ceb9bad1"
+  },
+  "packaging": {
+    "baselineHead": "f02958c46d1b4b97585bb14f69e7ce864794d173",
+    "firstTestedIndexTree": "edfda36d44f219023f55286779f69310d7646c10",
+    "finalSnapshotVerification": "Repeat focused checks and validate all indexed hashes/links before commit; see commit-validation.md",
+    "workingOverlays": "AGENTS and both composition manifests preserved; only approved index overlays included",
+    "logNormalization": [
+      {
+        "path": "tool/evidence/verification/android-input.log",
+        "originalSha256": "8cc03b60f0424a24ed1638887118d7a4dc43db37fcb8d8c0dfc517370ccadee6",
+        "packagedSha256": "c22fed691cdcd2ce42aaadea2d6223d37e08df0827f2ad76d79f1025a760a1e9",
+        "change": "trailing spaces only; all output lines preserved"
+      },
+      {
+        "path": "tool/evidence/verification/protocol-final.log",
+        "originalSha256": "8a00d9afd4d6249564011b1bddfd3d2762587eb47533591c3760a88689b4689b",
+        "packagedSha256": "281a783f9272fa1a5c744f6c868488e37655c5e7c855f8db8b1e054c99289d80",
+        "change": "trailing spaces only; all output lines preserved"
+      }
+    ],
+    "newExecution": "offline only; oracle/native input evidence reused with original provenance"
+  }
+}

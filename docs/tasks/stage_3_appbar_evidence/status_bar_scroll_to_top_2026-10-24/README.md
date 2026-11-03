@@ -1,3 +1,5 @@
+> Repository tooling update (2026-11-03): executable replacements are in `tool/evidence/`. See [tooling instructions](../../../../tool/evidence/README.md) and the complete old-to-new command inventory. Historical measurements remain unchanged. Capture recipes require explicit targets and fresh output paths.
+
 # Status-bar scroll-to-top — 2026-10-24
 
 Implements the owner-approved ADR-0018 exception. Evidence is simulator-only,
@@ -54,7 +56,7 @@ and settled observations: Natively 27 PTS 53–58.448, 26 PTS 54–58; baseline 
 135–137.2, 26 123–126. The 26 Natively recording continued beyond this window;
 later unrelated interactions are excluded.
 
-[Analysis script](analyse_frames.py) decodes each video at its original frame
+Analysis script (`dart run tool/evidence/video.dart white-rows VIDEO OUTPUT.csv START END`) decodes each video at its original frame
 sequence, scales to 440×956, and examines body x=25–415, y=170–920. A white run
 exceeding 15 points across 98% of the width flags missing coloured rows (ordinary
 separators are 10 points). Flagged frames and final contact sheets were visually

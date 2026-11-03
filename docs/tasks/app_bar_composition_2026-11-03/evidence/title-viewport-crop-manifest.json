@@ -1,0 +1,119 @@
+{
+  "items" : [
+    {
+      "crop" : [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "Natively before: collapsed title absent",
+      "sha256" : "f549f34526b2d4b92e21e85dca08f1f47fa99e8809552518d0d62a20aa9dfcce",
+      "source" : "\/tmp\/composition-ios11-attachments\/6203ED90-326C-449C-AF0C-515354F18182.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "Natively fixed viewport: collapsed title visible",
+      "sha256" : "18770df01355a46ec95b6299c63eca20a3aeee3ace350884b2156dc29cadce8c",
+      "source" : "\/tmp\/composition-review-wide-green-attachments\/8016EAAC-2C7F-40C5-8759-7531FC391BC3.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "UIKit safe viewport: title absent",
+      "sha256" : "4514ae8016f10037580c4ad7e4ec00efb015358971b2a9800993d7fbc8ee83e8",
+      "source" : "\/tmp\/composition-reference-viewport-safe-attachments\/C4042689-73D2-479E-89AC-72C4EA981C65.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "UIKit under-bar viewport: title visible",
+      "sha256" : "83a31e544287045f1bb9731e8b0687e3adeae89238551255ddb3dc824736f0d9",
+      "source" : "\/tmp\/composition-reference-viewport-under-attachments\/6D43FC3C-ACEC-45FB-8532-888DA7388ACD.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "Natively fixed: native expanded Workspace",
+      "sha256" : "752dac23e35bbe309403a8248087851293b64bf6778b49b8851675da5586b201",
+      "source" : "\/tmp\/composition-review-wide-green-attachments\/33B7DA50-8EC4-4FB8-B8DA-83A76C2DE52A.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "UIKit under-bar: native expanded Workspace",
+      "sha256" : "525847dd05bf18d551ad9218575510181ef990c0453ba07c41f29f0e9c8c48aa",
+      "source" : "\/tmp\/composition-reference-viewport-under-attachments\/494095BF-B3DF-4DD7-A9AE-0C683AAE1974.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    }
+  ],
+  "recipe" : "docs\/tasks\/app_bar_composition_2026-11-03\/evidence\/title-viewport-recipe.json"
+}

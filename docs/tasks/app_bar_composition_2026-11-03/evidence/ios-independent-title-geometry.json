@@ -1,0 +1,38 @@
+[
+  {
+    "barHeight" : 106,
+    "labels" : [
+      {
+        "alpha" : 1,
+        "frame" : "{{0, 0}, {89, 21}}",
+        "hidden" : false,
+        "text" : "Workspace"
+      }
+    ],
+    "phase" : "expanded"
+  },
+  {
+    "barHeight" : 54,
+    "labels" : [
+      {
+        "alpha" : 1,
+        "frame" : "{{0, 0}, {89, 21}}",
+        "hidden" : false,
+        "text" : "Workspace"
+      }
+    ],
+    "phase" : "collapsed"
+  },
+  {
+    "barHeight" : 54,
+    "labels" : [
+      {
+        "alpha" : 1,
+        "frame" : "{{0, 0}, {89, 21}}",
+        "hidden" : false,
+        "text" : "Workspace"
+      }
+    ],
+    "phase" : "collapsed-reapplied"
+  }
+]

@@ -143,6 +143,11 @@ class _HostedContentElement extends Element {
       role == 0 && !interactive ? _PassiveLeading(this) : _HostedRoot(this),
       null,
     );
+    // The composed component may live above this adapter. Updating its
+    // structural terminal can dirty only the child's tight allocation boundary;
+    // the host must also remeasure that child against the loose native offer.
+    contentRoot?.layoutNode.markNeedsLayout();
+    contentRoot?.markNativeGeometryChanged();
     super.performRebuild();
   }
 

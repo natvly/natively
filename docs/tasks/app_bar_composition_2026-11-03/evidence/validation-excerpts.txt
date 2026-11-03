@@ -1,0 +1,136 @@
+/tmp/composition-widgets-third.log
+00:00 +0: actual example count 9/10/100/removal/return retains State, image, root and action
+00:00 +0 -1: actual example count 9/10/100/removal/return retains State, image, root and action [E]
+  Expected: [46, 54, 62, 24, 46]
+    Actual: [46.0, 54.0, 62.0, 62.0, 46.0]
+00:00 +0 -2: Some tests failed.
+  packages/natively_widgets/test/app_bar_composition_test.dart: actual example count 9/10/100/removal/return retains State, image, root and action
+
+/tmp/composition-direction-regression2.log
+  Bad state: TextButton configuration is unresolved.
+00:00 +1 -1: Some tests failed.
+
+/tmp/composition-regressions-final4.log
+00:04 +285: All tests passed!
+
+/tmp/composition-selection-final.log
+00:00 +17: All tests passed!
+
+/tmp/composition-oracle-final.log
+FLUTTER_COMPOSITION widths=[50.25, 62.5, 74.75, 24.0, 50.25] calls=128
+00:00 +2: All tests passed!
+
+/tmp/composition-analyze-fixed.log
+   info - lib/src/native_subtree_host.dart:32:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - lib/src/native_subtree_host.dart:193:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - lib/src/text_button.dart:11:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+   info - lib/src/text_button.dart:12:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+   info - lib/src/text_button.dart:13:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+   info - lib/src/text_button.dart:18:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+   info - lib/src/text_button.dart:763:11 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+7 issues found.
+
+/tmp/composition-android-input14.log
+Time: 49.05
+OK (1 test)
+
+/tmp/composition-ios-paired11/observer.log
+COMPOSITION_APPLICATION_COMPLETE samples=161 settled=5973 transient=3 failures=[]
+	 Executed 1 test, with 0 failures (0 unexpected) in 115.700 (115.701) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 115.700 (115.701) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 115.700 (115.702) seconds
+** TEST EXECUTE SUCCEEDED **
+
+/tmp/composition-ios-paired11/driver.log
+	 Executed 1 test, with 0 failures (0 unexpected) in 109.335 (109.336) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 109.335 (109.337) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 109.335 (109.338) seconds
+** TEST EXECUTE SUCCEEDED **
+
+/tmp/composition-ios-narrow-final/observer.log
+COMPOSITION_APPLICATION_COMPLETE samples=157 settled=6009 transient=3 failures=[]
+	 Executed 1 test, with 0 failures (0 unexpected) in 116.331 (116.332) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 116.331 (116.332) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 116.331 (116.333) seconds
+** TEST EXECUTE SUCCEEDED **
+
+/tmp/composition-android-input10.log (strict pre-clarification assertion; not final acceptance)
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: painted action descendants within allocation: [0,12,72,84 / 174,72, 84,21,174,75 / 174,72]
+java.lang.AssertionError: painted action descendants within allocation: [0,12,72,84 / 174,72, 84,21,174,75 / 174,72]
+java.lang.AssertionError: painted action descendants within allocation: [0,12,72,84 / 174,72, 84,21,174,75 / 174,72]
+
+/tmp/composition-baseline-title-input.log (short committed-source probe)
+Test Case '-[ControlTests.ControlTests testNativelyAppBarComposition]' passed (12.448 seconds).
+** TEST EXECUTE SUCCEEDED **
+Manual visual result: FAIL, Workspace pixels missing after collapse; successful AX existence query is insufficient.
+All 215 corresponding SDK source files match aa6ea17; see ios-title-baseline-source-check.json.
+
+REVIEW FOLLOW-UP (fresh, 2026-11-03): original passes above do not prove title pixels.
+
+/tmp/composition-review-viewport-red.log
+  Expected: <0>
+    Actual: <116.0>
+00:00 +0 -1: Some tests failed.
+
+/tmp/composition-review-viewport-green.log
+00:00 +4: All tests passed!
+
+/tmp/composition-review-widgets-final.log
+00:03 +286: All tests passed!
+
+/tmp/composition-review-selection.log
+00:00 +17: All tests passed!
+
+/tmp/composition-review-android-input4.log
+Time: 59.151
+OK (1 test)
+
+/tmp/composition-review-se-final/testAppBarCompositionInspection.log
+COMPOSITION_APPLICATION_COMPLETE samples=271 settled=5991 transient=3 titleHeights=[54.0, 106.0] failures=[]
+Test Case '-[RunnerTests.RunnerTests testAppBarCompositionInspection]' passed (116.704 seconds).
+
+/tmp/composition-review-se-final.log
+PASS: testAppBarCompositionInspection-driver (pass=1, fail=0, skip=0)
+PASS: testAppBarCompositionInspection (pass=1, fail=0, skip=0)
+Acceptance PASS; results: /tmp/composition-review-se-final
+
+/tmp/composition-reference-viewport-safe.log
+Test Case '-[ControlTests.ControlTests testNativelyAppBarComposition]' passed (12.440 seconds).
+** TEST EXECUTE SUCCEEDED **
+
+/tmp/composition-reference-viewport-under.log
+Test Case '-[ControlTests.ControlTests testNativelyAppBarComposition]' passed (14.886 seconds).
+** TEST EXECUTE SUCCEEDED **
+
+Review failure provenance, excluded from final-source acceptance:
+/tmp/composition-review-green: driver PASS; observer FAIL (model UILabel alpha falsely treated as painted visibility).
+/tmp/composition-review-wide-final: driver PASS; observer FAIL (sizeThatFits current expanded height falsely treated as constant compact height).
+Actual corrected expanded/collapsed screenshot pixels visible in both runs. Final observer requires distinct settled native bar heights and records transition pixels.
+/tmp/composition-review-android-input.log: driver injected input behind overlaid system/native chrome.
+/tmp/composition-review-android-input2.log: failed Rect intersection retained old rect; driver corrected to set empty.
+/tmp/composition-review-android-input3.log: target moved during native fling; final driver waits for actual target settlement.
+Independent viewport A/B visual result: safe-area scroll viewport FAILS ordinary collapsed title; under-bar viewport PASSES. AX existence passes both.
+Resolved fixture: SingleChildScrollView(child: SafeArea(...)), using existing native-primary inset mapping. No native appearance/title replay or geometry workaround.
+
+/tmp/composition-review-wide-green/testAppBarCompositionInspection.log
+COMPOSITION_APPLICATION_COMPLETE samples=159 settled=5944 transient=2 titleHeights=[54.0, 106.0] failures=[]
+Test Case '-[RunnerTests.RunnerTests testAppBarCompositionInspection]' passed (117.071 seconds).
+
+/tmp/composition-review-wide-green.log
+PASS: testAppBarCompositionInspection-driver (pass=1, fail=0, skip=0)
+PASS: testAppBarCompositionInspection (pass=1, fail=0, skip=0)
+Acceptance PASS; results: /tmp/composition-review-wide-green
+
+/tmp/composition-review-composition-final.log
+00:00 +4: All tests passed!
+
+/tmp/composition-review-analysis-final.log
+No issues found!
+
+Format: four changed Dart framework/fixture/test files pass. ios_acceptance_selection.dart has the same pre-existing formatter reflow of the avatar driver entry at HEAD; only the two new registration entries are included, existing formatting retained.
+
+/tmp/composition-review-title-motion.log
+Test Case '-[ControlTests.ControlTests testNativelyAppBarComposition]' passed (12.546 seconds).
+** TEST EXECUTE SUCCEEDED **
+Corrected-fixture short real-input recording: 4fps samples at 12.50s expanded Workspace, 13.00s native transition fade, 13.25s compact Workspace appears. Actual successive frames inspected; final paired-run settled title remains visible.
+Recording/crop provenance: review-input-recipe.json and review-input-crop-manifest.json. Raw video remains temporary.

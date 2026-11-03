@@ -2,6 +2,88 @@ import XCTest
 import UIKit
 
 final class ControlTests: XCTestCase {
+    /// Separate logo/status/count fixture; all activation uses application input.
+    func testNativelyAppBarComposition() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.activate()
+        XCTAssertTrue(app.buttons["Next count"].waitForExistence(timeout: 30))
+        defer { XCUIDevice.shared.appearance = .light }
+        func tap(_ label: String) {
+            let button = app.buttons[label]
+            XCTAssertTrue(button.waitForExistence(timeout: 8), label)
+            button.tap()
+        }
+        func capture(_ name: String) {
+            Thread.sleep(forTimeInterval: 0.6)
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "composition-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        func count(_ value: Int, _ generation: Int = 1) {
+            XCTAssertTrue(app.staticTexts["Composition activations \(value) · generation \(generation)"].waitForExistence(timeout: 8))
+        }
+        capture("logo-9")
+        tap("Open inbox, 9 unread"); count(1, 0)
+        tap("Next count"); capture("logo-10")
+        tap("Next count"); capture("logo-100")
+        tap("Next count"); capture("badge-removed")
+        tap("Next count"); capture("badge-restored")
+        tap("Next leading"); capture("decorative-status")
+        tap("Toggle status"); capture("status-removed")
+        tap("Toggle status")
+        tap("Next leading")
+        tap("Open Alex profile, available"); count(2, 0)
+        tap("Replace callback")
+        tap("Open inbox, 9 unread"); count(12)
+        tap("Toggle enabled")
+        XCTAssertFalse(app.buttons["Open inbox, 9 unread"].isEnabled)
+        XCTAssertFalse(app.buttons["Open Alex profile, available"].isEnabled)
+        capture("disabled")
+        tap("Toggle enabled"); tap("Toggle selected")
+        tap("Toggle styling"); capture("styled")
+        tap("Toggle styling"); capture("cleared")
+        tap("Next title")
+        tap("Next count"); tap("Next count"); capture("title-status-100")
+        tap("Next count"); capture("title-count-removed")
+        tap("Next count"); capture("title-count-restored")
+        tap("Next count"); tap("Next count")
+        tap("Toggle status"); capture("title-no-status")
+        tap("Toggle status")
+        tap("Toggle larger text"); capture("larger-text")
+        tap("Toggle larger text")
+        tap("Toggle RTL"); capture("rtl")
+        tap("Toggle RTL")
+        XCUIDevice.shared.appearance = .light; capture("native-light")
+        XCUIDevice.shared.appearance = .dark; capture("native-dark")
+        tap("Open search")
+        XCTAssertTrue(app.staticTexts["Search messages"].waitForExistence(timeout: 8))
+        capture("search")
+        tap("Close search")
+        tap("Open inbox, 100 unread"); count(22)
+        capture("restored")
+        tap("Next title"); tap("Toggle large ordinary bar")
+        app.swipeDown(); app.swipeDown()
+        capture("ordinary-expanded")
+        XCTAssertTrue(app.navigationBars.staticTexts["Workspace"].exists)
+        app.swipeUp()
+        // A screenshot during native deceleration does not establish settled collapse.
+        Thread.sleep(forTimeInterval: 3)
+        capture("ordinary-collapsed")
+        // AX presence/hittability alone does not prove painted title visibility.
+        // The paired observer checks native geometry; inspect retained transition pixels too.
+        XCTAssertTrue(app.navigationBars.staticTexts["Workspace"].exists)
+        tap("Toggle large ordinary bar"); tap("Next title")
+        tap("Toggle overflow")
+        let more = app.navigationBars.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'more'")).firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.tap(); capture("overflow")
+        tap("Inbox 7, 100 unread"); count(32)
+        tap("Toggle overflow")
+        tap("Open inbox, 100 unread"); count(42)
+    }
+
     /// Runs with the separate app_bar_avatar_main.dart acceptance fixture.
     func testNativelyAppBarAvatarComposition() throws {
         continueAfterFailure = false

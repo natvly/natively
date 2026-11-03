@@ -1,0 +1,233 @@
+{
+  "items" : [
+    {
+      "crop" : [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "Native expanded title, 12.50s",
+      "sha256" : "3e840ccaf9faf5dfea6765f4f7729366ce50c468d5a0c033e18c741e77aca9ad",
+      "source" : "\/tmp\/composition-review-motion-frames\/frame-0051.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "Native transition fade, 13.00s",
+      "sha256" : "c54e1d39fef278f0c6d525d88521ab6dd531b9f3072bc503dbe3b30ba0f7d58f",
+      "source" : "\/tmp\/composition-review-motion-frames\/frame-0053.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "Native compact title appears, 13.25s",
+      "sha256" : "a19ffd4b766775b3c09b5428ecaba02be40ea9639e62d15b3fbdbc41d1acfc80",
+      "source" : "\/tmp\/composition-review-motion-frames\/frame-0054.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "Wide iOS: settled compact title",
+      "sha256" : "18770df01355a46ec95b6299c63eca20a3aeee3ace350884b2156dc29cadce8c",
+      "source" : "\/tmp\/composition-review-wide-green-attachments\/8016EAAC-2C7F-40C5-8759-7531FC391BC3.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        750,
+        375
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "Narrow iOS: settled expanded title",
+      "sha256" : "2b0557c572c181e778803cff3a5aa8bbddf7161440dbd7d81e54885ca67b4462",
+      "source" : "\/tmp\/composition-review-se-attachments\/219DED9A-9AD6-464A-A55B-84E948866200.png",
+      "sourcePixels" : [
+        750,
+        1334
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        750,
+        375
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "Narrow iOS: settled compact title",
+      "sha256" : "ba1725f33f65d465bff440fa1cf7bba1606da97261101e9e223f350fa61f75ee",
+      "source" : "\/tmp\/composition-review-se-attachments\/B7D6B608-540C-420C-8FD7-6290D5EF4B66.png",
+      "sourcePixels" : [
+        750,
+        1334
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1280,
+        640
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "Android: native expanded title",
+      "sha256" : "cd1e0374b1f60370c8ecde3fd1eec0bf445161de38439251867e26dc29b78b6c",
+      "source" : "\/tmp\/composition-review-android-final\/ordinary-expanded.png",
+      "sourcePixels" : [
+        1280,
+        2856
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1280,
+        640
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "Android: native compact title",
+      "sha256" : "5c5099930456fb732568feda62b529a2f5655ba13dd049b1393b0d2e7246df2f",
+      "source" : "\/tmp\/composition-review-android-final\/ordinary-collapsed.png",
+      "sourcePixels" : [
+        1280,
+        2856
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        900,
+        450
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "Android: 300dp narrow composition",
+      "sha256" : "1391a4772f80c2d619533d97cfbb177a3597a48ac414ce8f37d839c1b2db65bc",
+      "source" : "\/tmp\/composition-review-android-final\/narrow.png",
+      "sourcePixels" : [
+        900,
+        2000
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        228,
+        114
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "Native allocation changes: transient",
+      "sha256" : "45ea0b08ee48c923dd337a72f6256ebba16ee86d88e8bce8e65967b27f00009f",
+      "source" : "\/tmp\/composition-review-wide-green-captures\/refit-0-transient.png",
+      "sourcePixels" : [
+        228,
+        114
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        228,
+        108
+      ],
+      "displayedPixels" : [
+        440,
+        208.42105263157896
+      ],
+      "label" : "Following settled refit: badge intact",
+      "sha256" : "ec57ee9008bae804e4937059a433ff15a0747da40ff3afd57cf80c4ca13ab6e3",
+      "source" : "\/tmp\/composition-review-wide-green-captures\/refit-0-settled.png",
+      "sourcePixels" : [
+        228,
+        108
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "displayedPixels" : [
+        440,
+        220
+      ],
+      "label" : "iOS: 2× text, finite compact title",
+      "sha256" : "74b9b5d44820023dcf6a1bcedfafff9df790d18c503279af15b6916e85085fb6",
+      "source" : "\/tmp\/composition-review-wide-green-attachments\/FA39BA55-95A7-4D61-AE54-7250474D4749.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    }
+  ],
+  "recipe" : "docs\/tasks\/app_bar_composition_2026-11-03\/evidence\/review-input-recipe.json"
+}

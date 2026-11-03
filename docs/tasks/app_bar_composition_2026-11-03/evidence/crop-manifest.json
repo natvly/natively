@@ -1,0 +1,1142 @@
+[
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "logo-9",
+    "source": "/tmp/composition-ios11-attachments/DD39174E-AAC5-470B-8798-FDC1EE9257CC.png",
+    "sourceSha256": "2b4b123a5be52cf3d9740da17c6ddfe03a0b45b8201f36c9dddad97ac000381c",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "logo-10",
+    "source": "/tmp/composition-ios11-attachments/6AB04B3B-0435-4D4D-A258-E75FFEE7DE48.png",
+    "sourceSha256": "e9c6d943def2fbe31126090008fdbab03fb3ff8a21198adbf52697121564b07d",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "logo-100",
+    "source": "/tmp/composition-ios11-attachments/5CC2F57B-4271-4F2F-A150-AF594D323658.png",
+    "sourceSha256": "62e2bc6b68751842e31c8c6d7bf421c75499640dab5f6a025c524da559065732",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "badge-removed",
+    "source": "/tmp/composition-ios11-attachments/05915A00-2F68-448A-98E9-405D0D94C904.png",
+    "sourceSha256": "f39225f2aa9275b99151a5aa4097ce77d5f7b1ddc0bfd46d54faaae24320ab8a",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "badge-restored",
+    "source": "/tmp/composition-ios11-attachments/EECB4C97-DDCB-4F30-AB53-86A7272787B1.png",
+    "sourceSha256": "7e0b12604d475a729b621080b46af8ec5fa2babc2d10d20631a060fb4b0c18a2",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "decorative-status",
+    "source": "/tmp/composition-ios11-attachments/66734349-6A43-4F13-B1BB-8439B7A92F51.png",
+    "sourceSha256": "bfd7f068d896eaace72c6f1f6d77956d5387e35425042bf85cc29a752a5f578a",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "status-removed",
+    "source": "/tmp/composition-ios11-attachments/84CF8691-4E7F-436E-B784-8598ADDF113E.png",
+    "sourceSha256": "b764cc8da2b79c639e29e854f0562fc6f0aefea5c92302e2f0009b66187d3c58",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "disabled",
+    "source": "/tmp/composition-ios11-attachments/84F722C4-73E5-4482-B1F1-297A638FBFCF.png",
+    "sourceSha256": "5767e2fef289d2a8d8fba22b9c3bd05be781a98b8270cc541e9e10342c3d9c05",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "styled",
+    "source": "/tmp/composition-ios11-attachments/BDD281CE-00E3-4950-8F78-C8B39CE1603F.png",
+    "sourceSha256": "8f7b3fb3f8f571d3ed977d0d17939cf156c01e9950e5295fbc8a8b9dcde526c9",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "cleared",
+    "source": "/tmp/composition-ios11-attachments/F8FD217C-6D61-4EB5-B7E2-662458D09810.png",
+    "sourceSha256": "e284c161fc99c0aaed0dd1fa1365d233ad4ec12466da847cc10539919df53f17",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "title-status-100",
+    "source": "/tmp/composition-ios11-attachments/B15FB479-6EF7-43E3-8500-C806258A6422.png",
+    "sourceSha256": "55fcb60e18f1234207d1154012701a153be0ef85155e4722277551702b1d3dbb",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "title-count-removed",
+    "source": "/tmp/composition-ios11-attachments/2C165A59-BECF-4378-BC7F-3148EA9418AB.png",
+    "sourceSha256": "438e5aa9dd257ddf698cfbfabefc89224612a1fb51f066efe07eda1358fa634b",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "title-count-restored",
+    "source": "/tmp/composition-ios11-attachments/5559D2E5-5A1F-4802-8260-DE8AC5135720.png",
+    "sourceSha256": "dd093d602d4198f0f59e6c924e107293db34f156674e15c3c67e3a2a8fbfabd0",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "title-no-status",
+    "source": "/tmp/composition-ios11-attachments/9C5A1192-FB7C-4066-A270-010EA4F445DD.png",
+    "sourceSha256": "df94b6b617ca25bac4796f8f9503ccde05b4d7e84975ee6955a2c10ce8b995ee",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "larger-text",
+    "source": "/tmp/composition-ios11-attachments/858F6D6E-B443-4B3D-8673-D339F0607C38.png",
+    "sourceSha256": "4ffae9d9a425296875f39cb0b5015399ebab7d475364aeab7c1d1375bc8ed2e7",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "rtl",
+    "source": "/tmp/composition-ios11-attachments/6DF26AC2-FA6B-4F5D-82A7-C9EE023CB3CB.png",
+    "sourceSha256": "c8f3a3da216c58bc06cd8643d129c4cee786fa2e8f63f036302f149d148330cf",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "native-light",
+    "source": "/tmp/composition-ios11-attachments/CFDC9AE7-B9AC-464B-8EBF-3A5CE0636BC1.png",
+    "sourceSha256": "282832d32694679f87a39b8a7fb01689045fa3847de488fb040ce7e8f941b0ab",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "ios-compositions.jpg",
+    "label": "native-dark",
+    "source": "/tmp/composition-ios11-attachments/F327BEAC-E3AA-498D-A23D-34CD9A1DCAE6.png",
+    "sourceSha256": "395c1293ca891082b8bdf38682fe2edaf24899b85b6449f7fc9ef3c9c81a8656",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "logo-9",
+    "source": "/tmp/composition-android-final14/logo-9.png",
+    "sourceSha256": "9a8dbc684916baf970df4e755246ac04af00c872c57d8d559232faf86823dc76",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "logo-10",
+    "source": "/tmp/composition-android-final14/logo-10.png",
+    "sourceSha256": "999f6aae40e26f0b5e8e11c81c83a1905f8562f87c288d45d18c893ec5cd141c",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "logo-100",
+    "source": "/tmp/composition-android-final14/logo-100.png",
+    "sourceSha256": "123a369e8c377115840df85589dbfea9e0140c1d3e10685a6158d3a452a17ee5",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "badge-removed",
+    "source": "/tmp/composition-android-final14/badge-removed.png",
+    "sourceSha256": "f965857596e7776a1985d5de82788fef8ee35479ec351f450b3fbfe0f1f6754b",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "badge-restored",
+    "source": "/tmp/composition-android-final14/badge-restored.png",
+    "sourceSha256": "3a759ad212c5c3b4ad4b95fbb2480a89adddf5353267a9f57935eec4398592ed",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "decorative-status",
+    "source": "/tmp/composition-android-final14/decorative-status.png",
+    "sourceSha256": "2226098453470b1877258e18dd5ca5aa61b592f66287519217424f3e729b4eb4",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "status-removed",
+    "source": "/tmp/composition-android-final14/status-removed.png",
+    "sourceSha256": "4eba85c41c7241660d823e3f76f6987492942f9567c3c1380d6841ad360d599e",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "disabled",
+    "source": "/tmp/composition-android-final14/disabled.png",
+    "sourceSha256": "95a1aea8b429df1adb6f12655fcde74085e074a91994b7921ce3ca2067e34977",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "styled",
+    "source": "/tmp/composition-android-final14/styled.png",
+    "sourceSha256": "ef0f35433caa52252a741e7a70e9f368eb28a8690fbd4828fe3397556279996d",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "cleared",
+    "source": "/tmp/composition-android-final14/cleared.png",
+    "sourceSha256": "7fbb6d62600df325e1b26293bcc5bdeaca8b056c175c7d01db99aa0e699b0ead",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "title-status-100",
+    "source": "/tmp/composition-android-final14/title-status-100.png",
+    "sourceSha256": "357d77d6fc7e67bca497de0e927c430df5c05521d144df36b1a4b2bd12bf112a",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "title-count-removed",
+    "source": "/tmp/composition-android-final14/title-count-removed.png",
+    "sourceSha256": "361385bbe0beda225e82abff0938c22a6394ac6572ea5db5dabba85e14fa87f6",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "title-count-restored",
+    "source": "/tmp/composition-android-final14/title-count-restored.png",
+    "sourceSha256": "45a5d2b52612bef94e4cefa9bff0d3f889029ba559776f7b10f836bdbf58b067",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "title-no-status",
+    "source": "/tmp/composition-android-final14/title-no-status.png",
+    "sourceSha256": "c92323e37a7646b3204a3c95d815ccfcbf3afbe74ac8937c3f9d6746121124fb",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "larger-text",
+    "source": "/tmp/composition-android-final14/larger-text.png",
+    "sourceSha256": "80fefbe4f0b1ce2012ef2effbdd638baf6f8939736dbe42348c23114e28a1e8d",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "rtl",
+    "source": "/tmp/composition-android-final14/rtl.png",
+    "sourceSha256": "1ee37b1602a74f0b59ecbf2e19a8649f3328398920c3c7dfede46a9d53a6fb9b",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "native-light",
+    "source": "/tmp/composition-android-final14/native-light.png",
+    "sourceSha256": "4eeaa91af3d48d917694ea58ab89a65e2216a97b53c18b12918d89ed3835626d",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "android-compositions.jpg",
+    "label": "native-dark",
+    "source": "/tmp/composition-android-final14/native-dark.png",
+    "sourceSha256": "e52ac732c09de327522374e7d605ff1e9f911745daae8cd893741f310e231ced",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      155,
+      1280,
+      490
+    ],
+    "displayPixels": [
+      490,
+      128
+    ]
+  },
+  {
+    "sheet": "narrow-and-collapse.jpg",
+    "label": "iOS375pt logo-100",
+    "source": "/tmp/composition-ios-narrow-attachments/93C8879B-B7AF-47DF-9792-3071C20D775C.png",
+    "sourceSha256": "d333408bdf5910d6fb3dfc1123a2c0bc365a3b9fb285f504aac6c8aa88fd9de2",
+    "sourcePixels": [
+      750,
+      1334
+    ],
+    "crop": [
+      0,
+      30,
+      750,
+      320
+    ],
+    "displayPixels": [
+      490,
+      189
+    ]
+  },
+  {
+    "sheet": "narrow-and-collapse.jpg",
+    "label": "iOS375pt title-status-100",
+    "source": "/tmp/composition-ios-narrow-attachments/5F31AD8C-BF3B-4910-AAC1-BB405C8BB108.png",
+    "sourceSha256": "32f8734d812918fcc3a54f10c4f918be41ca483c55c55236e3ab612973bf6a35",
+    "sourcePixels": [
+      750,
+      1334
+    ],
+    "crop": [
+      0,
+      30,
+      750,
+      320
+    ],
+    "displayPixels": [
+      490,
+      189
+    ]
+  },
+  {
+    "sheet": "narrow-and-collapse.jpg",
+    "label": "iOS375pt larger-text",
+    "source": "/tmp/composition-ios-narrow-attachments/87166B03-4B2A-4E28-95BD-D0C9E0262F89.png",
+    "sourceSha256": "64a79dbc29a1b7110ae3d541c146e314e182b1518c187571a347f800c1e2a921",
+    "sourcePixels": [
+      750,
+      1334
+    ],
+    "crop": [
+      0,
+      30,
+      750,
+      320
+    ],
+    "displayPixels": [
+      490,
+      189
+    ]
+  },
+  {
+    "sheet": "narrow-and-collapse.jpg",
+    "label": "iOS375pt rtl",
+    "source": "/tmp/composition-ios-narrow-attachments/A71E5022-C128-4039-8EBB-B397DEE308D3.png",
+    "sourceSha256": "6546a1cf6c95164b93cf414b1643915ef477005b58d2bd6523faef802ee9e248",
+    "sourcePixels": [
+      750,
+      1334
+    ],
+    "crop": [
+      0,
+      30,
+      750,
+      320
+    ],
+    "displayPixels": [
+      490,
+      189
+    ]
+  },
+  {
+    "sheet": "narrow-and-collapse.jpg",
+    "label": "Android300dp narrow",
+    "source": "/tmp/composition-android-final14/narrow.png",
+    "sourceSha256": "34eb763665b858de84573049556aac9224f74c854485ecc5da9e0d08bc415dce",
+    "sourcePixels": [
+      900,
+      2000
+    ],
+    "crop": [
+      0,
+      145,
+      900,
+      700
+    ],
+    "displayPixels": [
+      332,
+      205
+    ]
+  },
+  {
+    "sheet": "narrow-and-collapse.jpg",
+    "label": "iOS expanded ordinary",
+    "source": "/tmp/composition-ios11-attachments/9C2F10A6-D9E3-4D5C-B722-B51520FE8E18.png",
+    "sourceSha256": "8a500cf5a1f34326b5f665b2ff3d45fe269e096c6ca8f130720459051d06a6b4",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      700
+    ],
+    "displayPixels": [
+      488,
+      205
+    ]
+  },
+  {
+    "sheet": "narrow-and-collapse.jpg",
+    "label": "iOS collapsed ordinary",
+    "source": "/tmp/composition-ios11-attachments/6203ED90-326C-449C-AF0C-515354F18182.png",
+    "sourceSha256": "f549f34526b2d4b92e21e85dca08f1f47fa99e8809552518d0d62a20aa9dfcce",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      700
+    ],
+    "displayPixels": [
+      488,
+      205
+    ]
+  },
+  {
+    "sheet": "narrow-and-collapse.jpg",
+    "label": "Android expanded ordinary",
+    "source": "/tmp/composition-android-final14/ordinary-expanded.png",
+    "sourceSha256": "5c0a0b0b2aeb45a95007e5eb4fda5b1ff8e9015e9e28e7d080114f7c394b4054",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      145,
+      1280,
+      700
+    ],
+    "displayPixels": [
+      473,
+      205
+    ]
+  },
+  {
+    "sheet": "narrow-and-collapse.jpg",
+    "label": "Android collapsed ordinary",
+    "source": "/tmp/composition-android-final14/ordinary-collapsed.png",
+    "sourceSha256": "912b50c3defb0180b20710063742ccb98abd46c4bc8a9a1bb69a1b42dcdeafdf",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      145,
+      1280,
+      700
+    ],
+    "displayPixels": [
+      473,
+      205
+    ]
+  },
+  {
+    "sheet": "search-overflow.jpg",
+    "label": "iOS search",
+    "source": "/tmp/composition-ios11-attachments/DF1CFAB8-154A-4E2A-9518-096F88E1E575.png",
+    "sourceSha256": "011baa15b705dec87ee83612f22dadec0fd3733f7f75caa212f8a378d2f74932",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      0,
+      1320,
+      2868
+    ],
+    "displayPixels": [
+      299,
+      650
+    ]
+  },
+  {
+    "sheet": "search-overflow.jpg",
+    "label": "Android search",
+    "source": "/tmp/composition-android-final14/search.png",
+    "sourceSha256": "1c47c70af1fb986678725e933bb75e284c9270b5104e8e113e65367c6de124ca",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      0,
+      1280,
+      2856
+    ],
+    "displayPixels": [
+      291,
+      650
+    ]
+  },
+  {
+    "sheet": "search-overflow.jpg",
+    "label": "iOS restored",
+    "source": "/tmp/composition-ios11-attachments/3EE8D636-2F01-4567-A905-7F8A449A2D28.png",
+    "sourceSha256": "c102d12576b35c8a2c5de48d4622c7694a22b2a1b251f34cd30539ffb041b64d",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      0,
+      1320,
+      2868
+    ],
+    "displayPixels": [
+      299,
+      650
+    ]
+  },
+  {
+    "sheet": "search-overflow.jpg",
+    "label": "Android restored",
+    "source": "/tmp/composition-android-final14/restored.png",
+    "sourceSha256": "e52ac732c09de327522374e7d605ff1e9f911745daae8cd893741f310e231ced",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      0,
+      1280,
+      2856
+    ],
+    "displayPixels": [
+      291,
+      650
+    ]
+  },
+  {
+    "sheet": "search-overflow.jpg",
+    "label": "iOS More snapshot",
+    "source": "/tmp/composition-ios11-attachments/FAB1F8B0-074C-47CB-B942-4A1EA4ADF7DA.png",
+    "sourceSha256": "b2f600eefb0ac0794ba950f8b917a0be2440986b9e13682bb7a1622e19c443b6",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      0,
+      1320,
+      2868
+    ],
+    "displayPixels": [
+      299,
+      650
+    ]
+  },
+  {
+    "sheet": "search-overflow.jpg",
+    "label": "Android overflow",
+    "source": "/tmp/composition-android-final14/overflow.png",
+    "sourceSha256": "bea6754efb0b716b61b4b2ff694e559d4e9fa23f0c4102608cb8f4b56497dfb0",
+    "sourcePixels": [
+      1280,
+      2856
+    ],
+    "crop": [
+      0,
+      0,
+      1280,
+      2856
+    ],
+    "displayPixels": [
+      291,
+      650
+    ]
+  },
+  {
+    "sheet": "refit-frames.jpg",
+    "label": "refit-0-transient",
+    "source": "/tmp/composition-ios11-frames/refit-0-transient.png",
+    "sourceSha256": "45ea0b08ee48c923dd337a72f6256ebba16ee86d88e8bce8e65967b27f00009f",
+    "sourcePixels": [
+      228,
+      114
+    ],
+    "crop": [
+      0,
+      0,
+      228,
+      114
+    ],
+    "displayPixels": [
+      228,
+      114
+    ]
+  },
+  {
+    "sheet": "refit-frames.jpg",
+    "label": "refit-0-settled",
+    "source": "/tmp/composition-ios11-frames/refit-0-settled.png",
+    "sourceSha256": "ec57ee9008bae804e4937059a433ff15a0747da40ff3afd57cf80c4ca13ab6e3",
+    "sourcePixels": [
+      228,
+      108
+    ],
+    "crop": [
+      0,
+      0,
+      228,
+      108
+    ],
+    "displayPixels": [
+      228,
+      108
+    ]
+  },
+  {
+    "sheet": "refit-frames.jpg",
+    "label": "refit-1-transient",
+    "source": "/tmp/composition-ios11-frames/refit-1-transient.png",
+    "sourceSha256": "5563656138a86f4b055fb3892dc2043436d256a0d1ce31be8388482c85e22a88",
+    "sourcePixels": [
+      210,
+      114
+    ],
+    "crop": [
+      0,
+      0,
+      210,
+      114
+    ],
+    "displayPixels": [
+      210,
+      114
+    ]
+  },
+  {
+    "sheet": "refit-frames.jpg",
+    "label": "refit-1-settled",
+    "source": "/tmp/composition-ios11-frames/refit-1-settled.png",
+    "sourceSha256": "38c926fbcb47b1090a5eaac472513c44756b3da3ec23f6e53d2ab2e71d68a7f2",
+    "sourcePixels": [
+      210,
+      108
+    ],
+    "crop": [
+      0,
+      0,
+      210,
+      108
+    ],
+    "displayPixels": [
+      210,
+      108
+    ]
+  },
+  {
+    "sheet": "refit-frames.jpg",
+    "label": "refit-2-transient",
+    "source": "/tmp/composition-ios11-frames/refit-2-transient.png",
+    "sourceSha256": "7632abbf13d741774f0e761c41dc14aa9712a038a652bfb4c267b5a3658c0798",
+    "sourcePixels": [
+      309,
+      141
+    ],
+    "crop": [
+      0,
+      0,
+      309,
+      141
+    ],
+    "displayPixels": [
+      263,
+      120
+    ]
+  },
+  {
+    "sheet": "refit-frames.jpg",
+    "label": "refit-2-settled",
+    "source": "/tmp/composition-ios11-frames/refit-2-settled.png",
+    "sourceSha256": "1931e9d56e27952502278e6733899c0ca90c24eda5e65520e2c7a4180e0380de",
+    "sourcePixels": [
+      309,
+      108
+    ],
+    "crop": [
+      0,
+      0,
+      309,
+      108
+    ],
+    "displayPixels": [
+      309,
+      108
+    ]
+  }
+]

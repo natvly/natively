@@ -1639,3 +1639,29 @@ restores native text accessibility. Full VoiceOver and iOS16–25 execution rema
 open. No executable Live Dev consumer exists; production FFI/shared protocol are
 verified. The experimental slice is not fully accepted for commit. Broad AppBar
 composition and Phase15 remain open.
+
+The [logo/status/count client](tasks/app_bar_composition_2026-11-03/README.md)
+adds runnable ordinary-widget examples and focused acceptance coverage through
+the same experimental hosting: passive logo leading, logo/name compact title,
+inside-bounds directional status-dot avatars, native-button icon/count actions
+and text/status/count compact titles. No public widget or capability is added.
+Existing hosted preferred-measurement invalidation and button projection readiness
+are corrected for compatible content removal and inherited scale/direction updates.
+Count9/10/100/removal/restoration, retained identity/current callbacks, native
+overflow/search, supported styling/clearing and settled badge containment pass
+fresh iOS26.4 and AndroidAPI36 application checks. Older Android execution, VM
+lifecycle, image races, protocol rejection and native fitting references are
+reused from the avatar evidence, not fresh execution of every new composition.
+
+The owner explicitly confirmed ADR-0045's transient allocation-to-Dart-refit
+clipping boundary; frame pairs disclose that interval. Persistent settled badge
+clipping is a failure. Finite compact title text can still wrap/clip at narrow
+widths or large text; no new ellipsis, font shrinking or automatic status omission
+is admitted. The ordinary UIKit collapsed-title finding was a fixture defect:
+an outer SafeArea constrained the primary scroll viewport. Equivalent direct
+UIKit reproduces it; the corrected fixture keeps that viewport under native
+chrome and places SafeArea inside the scroll, using the existing managed-primary
+mapping. Corrected expanded/collapsed pixels and real input are recorded in the
+[review](tasks/app_bar_composition_2026-11-03/review.md). AX presence/model label
+alpha alone do not establish painted visibility. Broad composition,
+the inherited accessibility/runtime/Dev gaps and Phase15 remain open.

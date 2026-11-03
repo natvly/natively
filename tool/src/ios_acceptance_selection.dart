@@ -87,6 +87,7 @@ const iosNativeTests = <String>[
 /// Each may change routes, dispatchers, editors or retirement state
 /// irreversibly, so each gets its own launch.
 const iosApplicationFixtures = <String, List<String>>{
+  'app_bar_composition_main.dart': ['testAppBarCompositionInspection'],
   'app_bar_avatar_main.dart': [
     'testAppBarAvatarCompositionInspection',
     'testAppBarAvatarLifecycleInspection',
@@ -155,6 +156,7 @@ const iosApplicationFixtures = <String, List<String>>{
 /// Observers that need genuine input from an XCUITest driver in
 /// `tool/ios_navigation_control` (ControlTests), started once the observer runs.
 const iosPairedDrivers = <String, String>{
+  'testAppBarCompositionInspection': 'testNativelyAppBarComposition',
   'testAppBarAvatarCompositionInspection': 'testNativelyAppBarAvatarComposition',
   'testManagedAppBarPublicInspection': 'testNativelyManagedAppBarPublicFlow',
   'testIconButtonAppBarPublicInspection':

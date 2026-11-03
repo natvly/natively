@@ -334,6 +334,184 @@ final class RunnerTests: XCTestCase {
   }
 
   @MainActor
+  func testAppBarCompositionInspection() throws {
+    let host = NativelyIosHost.shared
+    let directory = URL(fileURLWithPath: "/tmp/natively-composition-ios")
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let observer = NativeSequenceFrameObserver()
+    var retained: (NativelySubtreeSlot, UIView, UIButton)?
+    var failures = Set<String>()
+    var trace: [[String: Any]] = []
+    var lastSignature = ""
+    var counter = ""
+    var transientFrames: [[String: Any]] = []
+    var sizingSignature = ""
+    var sizingChangedAt = Date()
+    var settledSamples = 0
+    var capturedTransitions = 0
+    var needsSettledImage = false
+    var titleHeight: CGFloat = -1
+    var titleHeightChangedAt = Date()
+    var settledTitleHeights: [CGFloat] = []
+    var capturedTitleHeight = CGFloat.greatestFiniteMagnitude
+    var titleFrameCount = 0
+    func captureTransition(_ suffix: String, slot: UIView) {
+      let image = UIGraphicsImageRenderer(bounds: slot.bounds).image { context in
+        slot.layer.render(in: context.cgContext)
+      }
+      try? image.pngData()?.write(to: directory.appendingPathComponent(suffix + ".png"))
+    }
+    observer.onFrame = {
+      counter = host.registry.values.compactMap { ($0 as? UILabel)?.text }
+        .first(where: { $0.hasPrefix("Composition activations ") }) ?? counter
+      let slots = host.registry.compactMap { id, view -> (UInt64, UIView, NativelySubtreeSlot)? in
+        guard let slot = view.superview as? NativelySubtreeSlot else { return nil }
+        return (id, view, slot)
+      }
+      if let current = slots.first(where: { $0.2.button?.accessibilityLabel?.hasPrefix("Open inbox") == true }),
+         let control = current.2.button {
+        if let previous = retained {
+          if previous.0 !== current.2 || previous.1 !== current.1 || previous.2 !== control {
+            failures.insert("compatible action/root/control identity")
+          }
+        } else { retained = (current.2, current.1, control) }
+        if current.1.isAccessibilityElement || current.1.accessibilityElementsHidden != true {
+          failures.insert("action descendants must be excluded")
+        }
+      }
+      var frames: [[String: Any]] = []
+      var frameViolations: [String] = []
+      for (id, root, slot) in slots {
+        guard slot.window != nil, root.bounds.width > 0 else { continue }
+        if slot.button?.accessibilityLabel?.hasPrefix("Open inbox") == true && !slot.isHidden {
+          func inspect(_ parent: UIView) {
+            for child in parent.subviews {
+              if !parent.bounds.insetBy(dx: -0.5, dy: -0.5).contains(child.frame) {
+                frameViolations.append("\(child.frame) / \(parent.bounds)")
+              }
+              inspect(child)
+            }
+          }
+          inspect(root)
+        }
+        frames.append(["id": id, "name": slot.button?.accessibilityLabel ?? "passive",
+          "preferred": [slot.preferred.width, slot.preferred.height],
+          "allocation": [root.bounds.width, root.bounds.height],
+          "slot": [slot.bounds.width, slot.bounds.height],
+          "enabled": slot.button?.isEnabled ?? true,
+          "selected": slot.button?.isSelected ?? false,
+          "root": String(describing: Unmanaged.passUnretained(root).toOpaque()),
+          "control": slot.button.map { String(describing: Unmanaged.passUnretained($0).toOpaque()) } ?? "none"])
+      }
+      frames.sort { ($0["id"] as! UInt64) < ($1["id"] as! UInt64) }
+      let sizing = String(describing: frames.map { [$0["id"]!, $0["preferred"]!, $0["allocation"]!] })
+      if sizing != sizingSignature {
+        sizingSignature = sizing
+        sizingChangedAt = Date()
+      }
+      if !frameViolations.isEmpty {
+        if capturedTransitions < 4, !needsSettledImage,
+           let slot = slots.first(where: { $0.2.button?.accessibilityLabel?.hasPrefix("Open inbox") == true })?.2 {
+          captureTransition("refit-\(capturedTransitions)-transient", slot: slot)
+          needsSettledImage = true
+        }
+        transientFrames.append(["time": Date().timeIntervalSince1970,
+          "sinceAllocationChange": Date().timeIntervalSince(sizingChangedAt),
+          "violations": frameViolations, "frames": frames])
+        if Date().timeIntervalSince(sizingChangedAt) > 0.5 {
+          failures.insert("persistent overflow after native allocation settled: \(frameViolations)")
+        }
+      } else if Date().timeIntervalSince(sizingChangedAt) > 0.5 {
+        settledSamples += 1
+        if needsSettledImage,
+           let slot = slots.first(where: { $0.2.button?.accessibilityLabel?.hasPrefix("Open inbox") == true })?.2 {
+          captureTransition("refit-\(capturedTransitions)-settled", slot: slot)
+          capturedTransitions += 1
+          needsSettledImage = false
+        }
+      }
+      let bar = slots.first?.2.containingBar?()
+      // UIKit may draw cached title content while model UILabel ancestors have
+      // zero alpha. Record that tree diagnostically; inspect captured pixels for
+      // title visibility rather than treating model alpha as painted output.
+      var titleLabels: [[String: Any]] = []
+      func inspectTitle(_ view: UIView, visible: Bool) {
+        let visible = visible && !view.isHidden && view.alpha > 0.01
+        if let label = view as? UILabel, label.text == "Workspace" {
+          var painted = label.convert(label.bounds, to: bar)
+          var ancestor: UIView? = label
+          while let current = ancestor, current !== bar {
+            if current.clipsToBounds {
+              painted = painted.intersection(current.convert(current.bounds, to: bar))
+            }
+            ancestor = current.superview
+          }
+          if let bar { painted = painted.intersection(bar.bounds) }
+          let hasPixels = visible && !painted.isNull && painted.width > 1 && painted.height > 1
+          titleLabels.append(["frame": NSCoder.string(for: label.convert(label.bounds, to: bar)),
+            "visible": visible, "insideClip": hasPixels, "color": String(describing: label.textColor)])
+        }
+        for child in view.subviews { inspectTitle(child, visible: visible) }
+      }
+      if let bar { inspectTitle(bar, visible: true) }
+      if let bar, bar.topItem?.title == "Workspace", bar.topItem?.largeTitleDisplayMode == .always {
+        if bar.bounds.height != titleHeight {
+          titleHeight = bar.bounds.height
+          titleHeightChangedAt = Date()
+        }
+        if Date().timeIntervalSince(titleHeightChangedAt) > 0.5,
+           !settledTitleHeights.contains(where: { abs($0 - bar.bounds.height) < 1 }) {
+          settledTitleHeights.append(bar.bounds.height)
+        }
+        if !settledTitleHeights.isEmpty, titleFrameCount < 12,
+           abs(capturedTitleHeight - bar.bounds.height) > 4, let window = bar.window {
+          capturedTitleHeight = bar.bounds.height
+          let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
+          }
+          try? image.pngData()?.write(to: directory.appendingPathComponent("title-transition-\(titleFrameCount).png"))
+          titleFrameCount += 1
+        }
+      }
+      let scrollFrames = host.registry.values.compactMap { $0 as? UIScrollView }.map { scroll in
+        ["frame": NSCoder.string(for: scroll.convert(scroll.bounds, to: scroll.window)),
+          "offset": scroll.contentOffset.y, "inset": scroll.adjustedContentInset.top,
+          "contentSize": NSCoder.string(for: scroll.contentSize)] as [String: Any]
+      }
+      let title: [String: Any] = ["scrolls": scrollFrames, "text": bar?.topItem?.title ?? "nil",
+        "labels": titleLabels,
+        "attributes": String(describing: bar?.titleTextAttributes),
+        "custom": bar?.topItem?.titleView != nil,
+        "largeMode": bar?.topItem?.largeTitleDisplayMode.rawValue ?? -1,
+        "prefersLarge": bar?.prefersLargeTitles ?? false,
+        "barHeight": bar?.bounds.height ?? 0]
+      let signature = counter + String(data: (try? JSONSerialization.data(withJSONObject: title, options: [.sortedKeys])) ?? Data(), encoding: .utf8)! + String(data: (try? JSONSerialization.data(withJSONObject: frames, options: [.sortedKeys])) ?? Data(), encoding: .utf8)!
+      if signature != lastSignature {
+        lastSignature = signature
+        trace.append(["counter": counter, "frames": frames, "title": title])
+        try? JSONSerialization.data(withJSONObject: trace, options: [.sortedKeys])
+          .write(to: directory.appendingPathComponent("geometry.json"), options: .atomic)
+      }
+    }
+    observer.start()
+    defer { observer.stop() }
+    let deadline = Date().addingTimeInterval(240)
+    while Date() < deadline && counter != "Composition activations 42 · generation 1" {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    RunLoop.main.run(until: Date().addingTimeInterval(5))
+    XCTAssertEqual(counter, "Composition activations 42 · generation 1")
+    try JSONSerialization.data(withJSONObject: transientFrames, options: [.sortedKeys])
+      .write(to: directory.appendingPathComponent("transient-frames.json"), options: .atomic)
+    XCTAssertGreaterThan(settledSamples, 0)
+    XCTAssertGreaterThan((settledTitleHeights.max() ?? 0) - (settledTitleHeights.min() ?? 0), 1,
+      "real input must expose distinct settled expanded/collapsed native allocations: \(settledTitleHeights)")
+    XCTAssertNotNil(retained)
+    XCTAssertTrue(failures.isEmpty, String(describing: failures))
+    print("COMPOSITION_APPLICATION_COMPLETE samples=\(trace.count) settled=\(settledSamples) transient=\(transientFrames.count) titleHeights=\(settledTitleHeights) failures=\(failures)")
+  }
+
+  @MainActor
   func testAppBarAvatarCompositionInspection() throws {
     let host = NativelyIosHost.shared
     let directory = URL(fileURLWithPath: "/tmp/natively-avatar-ios")

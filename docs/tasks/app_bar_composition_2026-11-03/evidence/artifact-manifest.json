@@ -1,0 +1,286 @@
+{
+  "baseCommit": "aa6ea17d1743fb1a2903c4aaa689e6703d65b124",
+  "scope": "Exact retained staged task files; excludes this self-referential manifest and generated caches/builds. External capture hashes remain historical provenance in crop manifests.",
+  "files": [
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/README.md",
+      "bytes": 18131,
+      "sha256": "75aa9f45ebc865743bd5585b6e5431333c4983c7aa23f4859ef62fbffb763fa0"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/allocation-boundary-proposal.md",
+      "bytes": 3433,
+      "sha256": "50ba75aaea3718974a9f2819d20c001577361521847cf646fbf770935464b28f"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/api-audit.md",
+      "bytes": 3889,
+      "sha256": "940626279e9a3993ae54992c26c8f75cdd4e79217b87606326114edf6253dab7"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/commit-validation.md",
+      "bytes": 6476,
+      "sha256": "9cb1df18d468b538933c0c8a37defafd7823b2969405768abf4bee70d4676041"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/README.md",
+      "bytes": 15298,
+      "sha256": "97239f76b9e0b9a866ff79a8aba2ca3f14ceb798c64884d9dcc1d9628a98adc6"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/android-api36-geometry.json",
+      "bytes": 10702,
+      "sha256": "d3aab42485a520f9fbbc78923e0cd00918b5c668ce87dc3995f8f415baa123b0"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/android-api36-transient-frames.json",
+      "bytes": 91,
+      "sha256": "42eb107e12fa13ccf76efcd2d90e6f5ef6d71a3cdbe0963579179f119fae8413"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/android-compositions.jpg",
+      "bytes": 238663,
+      "sha256": "1c46a6ec41c34708111ddf251a066d3191f81dfa641a4d928bb4459f8b3dd598"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/assemble_review.swift",
+      "bytes": 3056,
+      "sha256": "beea3b307b266c2e81ae41b299b3db5c1f70c03c6a2605f2b106499a40e8e883"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/crop-manifest.json",
+      "bytes": 23345,
+      "sha256": "dc1351fc215864eef12862059dd0a87c5eb872c9d126fac3847fcf899cbb62f2"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/ios-compositions.jpg",
+      "bytes": 240539,
+      "sha256": "3bd0731b8b466cfd69452c9f7e4e7862c36abded6d036d8ff7f31e0d0f93b0ff"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/ios-independent-title-geometry.json",
+      "bytes": 651,
+      "sha256": "cf41b4dd298069df184b4f9c3e71505d6fe31e60a195b3b42287a536e1e74a92"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/ios-title-baseline-source-check.json",
+      "bytes": 36804,
+      "sha256": "ed856e44e0e4407a194bd148ec4f0b5b42d82dde53e9fd7f4ed8173d1d794814"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/ios-title-before-viewport.json",
+      "bytes": 188033,
+      "sha256": "7b2b92152a6179fd04fcd92e0fbbdffff9bdca7dba2a67a76b3f99339c849113"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/ios-uikit-safe-viewport.json",
+      "bytes": 8316,
+      "sha256": "b8e94bf77f19399e44ba2e935df128a17289c9ed0f256b9dbcd48c90927ae3c6"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/ios-uikit-under-viewport.json",
+      "bytes": 7709,
+      "sha256": "6b7dfbc48ecc9adbca7339d2f3af1e51946b56222ba322b454a2dfee40b53e04"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/ios26-narrow-geometry.json",
+      "bytes": 95655,
+      "sha256": "eb832ce9d8152769581aa91e306c32d987f0edf07532c168466765edc2b71f16"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/ios26-narrow-transient-frames.json",
+      "bytes": 1970,
+      "sha256": "4a65b04f0a7e9dbde408c75ffbfcc8e7e75ceafe02b9d8eeba67e3b0b2a3d09f"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/ios26-wide-geometry.json",
+      "bytes": 133397,
+      "sha256": "a633d01b8087eb7032f82e0dfacd131195d4155246e52ccc81a64a396a0c8ceb"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/ios26-wide-transient-frames.json",
+      "bytes": 2098,
+      "sha256": "e1ac85eba213614a54f581b38f060301ed53c8f31b2d8031cb909a187911ffed"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/narrow-and-collapse.jpg",
+      "bytes": 166627,
+      "sha256": "885dcadf57b9b594b42358c0e81411c636d24f65c7264f491a9e036fe17831ce"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/ordinary-title-comparison.jpg",
+      "bytes": 85761,
+      "sha256": "210c799c5f0e8f52dd69c8127afe44df39d0394a729f6a4f5c005bd43c98b74e"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/ordinary-title-crop-manifest.json",
+      "bytes": 2399,
+      "sha256": "09bbb674f8cb094cb30f97cd7bd81e2c97afed39775ca9f451b5976037cb0b66"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/refit-0-settled.png",
+      "bytes": 5021,
+      "sha256": "ec57ee9008bae804e4937059a433ff15a0747da40ff3afd57cf80c4ca13ab6e3"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/refit-0-transient.png",
+      "bytes": 4985,
+      "sha256": "45ea0b08ee48c923dd337a72f6256ebba16ee86d88e8bce8e65967b27f00009f"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/refit-1-settled.png",
+      "bytes": 4828,
+      "sha256": "38c926fbcb47b1090a5eaac472513c44756b3da3ec23f6e53d2ab2e71d68a7f2"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/refit-1-transient.png",
+      "bytes": 4783,
+      "sha256": "5563656138a86f4b055fb3892dc2043436d256a0d1ce31be8388482c85e22a88"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/refit-2-settled.png",
+      "bytes": 7378,
+      "sha256": "1931e9d56e27952502278e6733899c0ca90c24eda5e65520e2c7a4180e0380de"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/refit-2-transient.png",
+      "bytes": 7169,
+      "sha256": "7632abbf13d741774f0e761c41dc14aa9712a038a652bfb4c267b5a3658c0798"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/refit-frames.jpg",
+      "bytes": 48494,
+      "sha256": "f5f51383214043051ccfe53016a5d8ee1110081c9504a9cef5dfad4da498eef7"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/review-android-geometry.json",
+      "bytes": 10708,
+      "sha256": "1493d4df9b637442d49174b10ace6dc6e7634155ee7fec390c9672bf7f30f3ba"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/review-android-transient-frames.json",
+      "bytes": 91,
+      "sha256": "41f9c99b4aea8160884b76885ea2182a486952514455b6237a8aadf8ae7ee2e2"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/review-input-and-transitions.jpg",
+      "bytes": 269339,
+      "sha256": "e1caf33938ee80a8487c9cbe05a0d73fe3ad332cb4885d48332af2898d55c2e3"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/review-input-crop-manifest.json",
+      "bytes": 5351,
+      "sha256": "115b1631afca81457a52713375e9d0d5824f31c9c77354bbe3397cb51a0b813a"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/review-input-recipe.json",
+      "bytes": 2736,
+      "sha256": "c91e3ef2043afd4ec18baf9778dd361d93d848d583933f5933fc29788f2cc62b"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/review-ios-narrow-geometry.json",
+      "bytes": 225222,
+      "sha256": "e696cd056291d2926513248c10a5d3f0c13f4979342e6df77b8b00e4198719b9"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/review-ios-narrow-transient-frames.json",
+      "bytes": 1971,
+      "sha256": "1e75256cb1f03c7f83fd70391ff8a75cf451d4530ca1498426c76d814ab23c85"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/review-ios-wide-geometry.json",
+      "bytes": 134468,
+      "sha256": "0b68784eebf8b1e7aa24143ab126101ceda8ed3b9d273209aabaf29dcf69a872"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/review-ios-wide-transient-frames.json",
+      "bytes": 1312,
+      "sha256": "c7538f5855387edd86e2cb8e20f854fb2012dc99885af48d45076543ec2e26c7"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/search-overflow.jpg",
+      "bytes": 150451,
+      "sha256": "6401633fb1be9071ef5417c26cf0d47c0b91b449d4de26ceede39b27cb839086"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/source-manifest.json",
+      "bytes": 4838,
+      "sha256": "e615f4b8cc2569cc3fe1cefee33727405972294c3ffdf79ccf05810aea1e0df7"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/title-viewport-crop-manifest.json",
+      "bytes": 2918,
+      "sha256": "a04ccda3da2120b8eded76f385adee472480a92223e63575ee40f13a8ce08c36"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/title-viewport-recipe.json",
+      "bytes": 1593,
+      "sha256": "1c9e632b02fa70d168ad0cdfd0d6c9e8913ac6df282422d94309a8470b61f975"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/title-viewport-review.jpg",
+      "bytes": 131119,
+      "sha256": "748a24f43d03863bae450701c7c61fec857f1e1ab3f8cc141cbc53efb8d7bdeb"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/validation-excerpts.txt",
+      "bytes": 7970,
+      "sha256": "53c3dcb60953193e6cf6aa95be3feb165ad297feef4c31eef17dc2cd40575fbf"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/oracle/metadata.json",
+      "bytes": 402,
+      "sha256": "e1abf2ac62b4ae887793b940023c578f60b485712666619daa5be09744bb17b9"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/oracle/pubspec.lock",
+      "bytes": 5382,
+      "sha256": "154adb3cd7ef34b71e2b90a5a722b2a77cac7f18f5646f7ad16599b71f370870"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/oracle/pubspec.yaml",
+      "bytes": 171,
+      "sha256": "60eed17adbc27f17ba1dae402da197ac8079f26176b3dac71d84b54c6552c137"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/oracle/test/composition_test.dart",
+      "bytes": 3992,
+      "sha256": "df072821141663d5a121ba0043eacb2ab88c47726fc78912201a53e9ef4cee14"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/reference/ios/Info.plist",
+      "bytes": 1200,
+      "sha256": "56d43888df3be4495618a7f321c385664a5317a1935abc3b1c64cefa5aa7fdbb"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/reference/ios/README.md",
+      "bytes": 5049,
+      "sha256": "0aec1317bfebebee39cdbba0195e140905d0f1f0231cd45b543b9320c2ae2727"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/reference/ios/baseline_title_driver.swift",
+      "bytes": 1131,
+      "sha256": "cd70f9fbd6d42419486186af1e4d8ba71c94e473821e56411196b3c0d17ecc99"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/reference/ios/ordinary_title.swift",
+      "bytes": 4933,
+      "sha256": "77751dd307e721d49a7f7ff2e472a86073a98dae059f1d0538668a1b77410f53"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/reference/ios/viewport_title.swift",
+      "bytes": 5843,
+      "sha256": "3b19ae352fb937047c7a83669e3780f77e9c4008be17a717e7fea686610adede"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/reference/ios/viewport_title_driver.swift",
+      "bytes": 1243,
+      "sha256": "b5f68de03a6204ea4eecc8044d6fb6b88d611a75ab7f1583a0e09e5254fe456b"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/review.md",
+      "bytes": 9208,
+      "sha256": "39a2037016ab340c09ba9c48ac751ca94b0e4cd9c99c61e993becc25fe71784c"
+    }
+  ]
+}

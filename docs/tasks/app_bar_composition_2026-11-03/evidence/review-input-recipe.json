@@ -1,0 +1,127 @@
+{
+  "columns": 3,
+  "cellWidth": 440,
+  "cellHeight": 220,
+  "items": [
+    {
+      "source": "/tmp/composition-review-motion-frames/frame-0051.png",
+      "crop": [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "label": "Native expanded title, 12.50s"
+    },
+    {
+      "source": "/tmp/composition-review-motion-frames/frame-0053.png",
+      "crop": [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "label": "Native transition fade, 13.00s"
+    },
+    {
+      "source": "/tmp/composition-review-motion-frames/frame-0054.png",
+      "crop": [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "label": "Native compact title appears, 13.25s"
+    },
+    {
+      "source": "/tmp/composition-review-wide-green-attachments/8016EAAC-2C7F-40C5-8759-7531FC391BC3.png",
+      "label": "Wide iOS: settled compact title",
+      "crop": [
+        0,
+        0,
+        1320,
+        660
+      ]
+    },
+    {
+      "source": "/tmp/composition-review-se-attachments/219DED9A-9AD6-464A-A55B-84E948866200.png",
+      "label": "Narrow iOS: settled expanded title",
+      "crop": [
+        0,
+        0,
+        750,
+        375
+      ]
+    },
+    {
+      "source": "/tmp/composition-review-se-attachments/B7D6B608-540C-420C-8FD7-6290D5EF4B66.png",
+      "label": "Narrow iOS: settled compact title",
+      "crop": [
+        0,
+        0,
+        750,
+        375
+      ]
+    },
+    {
+      "source": "/tmp/composition-review-android-final/ordinary-expanded.png",
+      "label": "Android: native expanded title",
+      "crop": [
+        0,
+        0,
+        1280,
+        640
+      ]
+    },
+    {
+      "source": "/tmp/composition-review-android-final/ordinary-collapsed.png",
+      "label": "Android: native compact title",
+      "crop": [
+        0,
+        0,
+        1280,
+        640
+      ]
+    },
+    {
+      "source": "/tmp/composition-review-android-final/narrow.png",
+      "label": "Android: 300dp narrow composition",
+      "crop": [
+        0,
+        0,
+        900,
+        450
+      ]
+    },
+    {
+      "source": "/tmp/composition-review-wide-green-captures/refit-0-transient.png",
+      "label": "Native allocation changes: transient",
+      "crop": [
+        0,
+        0,
+        228,
+        114
+      ]
+    },
+    {
+      "source": "/tmp/composition-review-wide-green-captures/refit-0-settled.png",
+      "label": "Following settled refit: badge intact",
+      "crop": [
+        0,
+        0,
+        228,
+        108
+      ]
+    },
+    {
+      "source": "/tmp/composition-review-wide-green-attachments/FA39BA55-95A7-4D61-AE54-7250474D4749.png",
+      "label": "iOS: 2× text, finite compact title",
+      "crop": [
+        0,
+        0,
+        1320,
+        660
+      ]
+    }
+  ]
+}

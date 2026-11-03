@@ -1,0 +1,116 @@
+[
+  {
+    "label": "UIKit reference: expanded",
+    "source": "/tmp/composition-title-probe/output/expanded-simulator.png",
+    "sourceSha256": "b810bede80e0af7064d887563cedc63062fec8e7907f1dbf2bc2bd158088d056",
+    "sourcePixels": [
+      750,
+      1334
+    ],
+    "crop": [
+      0,
+      30,
+      750,
+      430
+    ],
+    "displayPixels": [
+      403,
+      215
+    ]
+  },
+  {
+    "label": "UIKit reference: collapsed",
+    "source": "/tmp/composition-title-probe/output/collapsed-simulator.png",
+    "sourceSha256": "740ef2aa093ab01ecf2cdf9c966c9c1c43b159921a71d14cdfaed2a5d6897f2c",
+    "sourcePixels": [
+      750,
+      1334
+    ],
+    "crop": [
+      0,
+      30,
+      750,
+      270
+    ],
+    "displayPixels": [
+      490,
+      157
+    ]
+  },
+  {
+    "label": "aa6ea17 sources: expanded",
+    "source": "/tmp/composition-baseline-title-attachments/84B34CCB-FF55-49A2-BAB3-0370A4B84575.png",
+    "sourceSha256": "1c14e20494ac1891109ae06a51f1e6d1a1e89095432386f6b4d70100b5856041",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      620
+    ],
+    "displayPixels": [
+      490,
+      176
+    ]
+  },
+  {
+    "label": "aa6ea17 sources: collapsed - missing title",
+    "source": "/tmp/composition-baseline-title-attachments/8D228334-DF34-4BF0-BB89-A7F696DEE1E2.png",
+    "sourceSha256": "a2184b5891d10aa574130a38d743b5421375a1e1a1b16fd0c8b985489a01cbd6",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  },
+  {
+    "label": "Current sources: expanded",
+    "source": "/tmp/composition-ios11-attachments/9C2F10A6-D9E3-4D5C-B722-B51520FE8E18.png",
+    "sourceSha256": "8a500cf5a1f34326b5f665b2ff3d45fe269e096c6ca8f130720459051d06a6b4",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      620
+    ],
+    "displayPixels": [
+      490,
+      176
+    ]
+  },
+  {
+    "label": "Current sources: collapsed - missing title",
+    "source": "/tmp/composition-ios11-attachments/6203ED90-326C-449C-AF0C-515354F18182.png",
+    "sourceSha256": "f549f34526b2d4b92e21e85dca08f1f47fa99e8809552518d0d62a20aa9dfcce",
+    "sourcePixels": [
+      1320,
+      2868
+    ],
+    "crop": [
+      0,
+      145,
+      1320,
+      500
+    ],
+    "displayPixels": [
+      490,
+      132
+    ]
+  }
+]

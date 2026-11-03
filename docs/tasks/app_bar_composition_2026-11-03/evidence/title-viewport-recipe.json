@@ -1,0 +1,67 @@
+{
+  "columns": 2,
+  "cellWidth": 440,
+  "cellHeight": 220,
+  "items": [
+    {
+      "source": "/tmp/composition-ios11-attachments/6203ED90-326C-449C-AF0C-515354F18182.png",
+      "crop": [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "label": "Natively before: collapsed title absent"
+    },
+    {
+      "source": "/tmp/composition-review-wide-green-attachments/8016EAAC-2C7F-40C5-8759-7531FC391BC3.png",
+      "crop": [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "label": "Natively fixed viewport: collapsed title visible"
+    },
+    {
+      "source": "/tmp/composition-reference-viewport-safe-attachments/C4042689-73D2-479E-89AC-72C4EA981C65.png",
+      "crop": [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "label": "UIKit safe viewport: title absent"
+    },
+    {
+      "source": "/tmp/composition-reference-viewport-under-attachments/6D43FC3C-ACEC-45FB-8532-888DA7388ACD.png",
+      "crop": [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "label": "UIKit under-bar viewport: title visible"
+    },
+    {
+      "source": "/tmp/composition-review-wide-green-attachments/33B7DA50-8EC4-4FB8-B8DA-83A76C2DE52A.png",
+      "crop": [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "label": "Natively fixed: native expanded Workspace"
+    },
+    {
+      "source": "/tmp/composition-reference-viewport-under-attachments/494095BF-B3DF-4DD7-A9AE-0C683AAE1974.png",
+      "crop": [
+        0,
+        0,
+        1320,
+        660
+      ],
+      "label": "UIKit under-bar: native expanded Workspace"
+    }
+  ]
+}

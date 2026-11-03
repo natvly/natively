@@ -1,0 +1,116 @@
+{
+  "baseCommit": "aa6ea17d1743fb1a2903c4aaa689e6703d65b124",
+  "scope": "Exact staged source inventory for the scoped experimental composition commit; no public API/ABI/native production change.",
+  "files": [
+    {
+      "path": "docs/SUPPORTED_SURFACE.md",
+      "bytes": 145049,
+      "sha256": "e43bc529a88a882d347a29a090764b5aa1c7aa6abac12387230ca4ab76ab8354"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/assemble_review.swift",
+      "bytes": 3056,
+      "sha256": "beea3b307b266c2e81ae41b299b3db5c1f70c03c6a2605f2b106499a40e8e883"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/oracle/metadata.json",
+      "bytes": 402,
+      "sha256": "e1abf2ac62b4ae887793b940023c578f60b485712666619daa5be09744bb17b9"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/oracle/pubspec.lock",
+      "bytes": 5382,
+      "sha256": "154adb3cd7ef34b71e2b90a5a722b2a77cac7f18f5646f7ad16599b71f370870"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/oracle/pubspec.yaml",
+      "bytes": 171,
+      "sha256": "60eed17adbc27f17ba1dae402da197ac8079f26176b3dac71d84b54c6552c137"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/oracle/test/composition_test.dart",
+      "bytes": 3992,
+      "sha256": "df072821141663d5a121ba0043eacb2ab88c47726fc78912201a53e9ef4cee14"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/reference/ios/Info.plist",
+      "bytes": 1200,
+      "sha256": "56d43888df3be4495618a7f321c385664a5317a1935abc3b1c64cefa5aa7fdbb"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/reference/ios/baseline_title_driver.swift",
+      "bytes": 1131,
+      "sha256": "cd70f9fbd6d42419486186af1e4d8ba71c94e473821e56411196b3c0d17ecc99"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/reference/ios/ordinary_title.swift",
+      "bytes": 4933,
+      "sha256": "77751dd307e721d49a7f7ff2e472a86073a98dae059f1d0538668a1b77410f53"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/reference/ios/viewport_title.swift",
+      "bytes": 5843,
+      "sha256": "3b19ae352fb937047c7a83669e3780f77e9c4008be17a717e7fea686610adede"
+    },
+    {
+      "path": "docs/tasks/app_bar_composition_2026-11-03/reference/ios/viewport_title_driver.swift",
+      "bytes": 1243,
+      "sha256": "b5f68de03a6204ea4eecc8044d6fb6b88d611a75ab7f1583a0e09e5254fe456b"
+    },
+    {
+      "path": "examples/counter/android/app/src/androidTest/kotlin/com/natively/android/AppBarCompositionAcceptanceTest.kt",
+      "bytes": 18337,
+      "sha256": "5d2e27a8a322c59d120b1d2855aa89b38b6397d1f92f446ecbb1120945e13e35"
+    },
+    {
+      "path": "examples/counter/assets/composition_inbox.png",
+      "bytes": 245,
+      "sha256": "5c9ffb5842a545e14e09965d1f6e69e33b40ce900c086eff3c7ad832213d38b3"
+    },
+    {
+      "path": "examples/counter/assets/composition_logo.png",
+      "bytes": 280,
+      "sha256": "302ceee87d36c08bedb57cd37de4cb0718bc594409650323ccbd3eb4c5276422"
+    },
+    {
+      "path": "examples/counter/ios/RunnerTests/RunnerTests.swift",
+      "bytes": 563144,
+      "sha256": "22fa598e3b0196d9033d72e735287453f71fddae2b9300a1e91cd1637b3eb5d8"
+    },
+    {
+      "path": "examples/counter/lib/app_bar_composition_main.dart",
+      "bytes": 12945,
+      "sha256": "b2e1b832a578a386bbc9ae39d71795958f7a38a0c1bd3bef2811519bc2bc3d52"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/native_subtree_host.dart",
+      "bytes": 10242,
+      "sha256": "4b668946162dc8005983ec854a30e26779fdc6375521180b4e31115f28b568c8"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/text_button.dart",
+      "bytes": 65982,
+      "sha256": "90ef33be5764db0d3f4ac862e792be5e2c20e6b098bae823fbe77d4081581169"
+    },
+    {
+      "path": "packages/natively_widgets/test/app_bar_composition_test.dart",
+      "bytes": 12318,
+      "sha256": "3b70d6aba31960b63fe3a7950518a22d5f38b648d67264e91e61d69873dbf4ff"
+    },
+    {
+      "path": "tool/ios_navigation_control/ControlTests.swift",
+      "bytes": 202501,
+      "sha256": "b5aa323d48224c3db99009884903551e6a079281c1303af61bd1a78a3146dca6"
+    },
+    {
+      "path": "tool/src/ios_acceptance_selection.dart",
+      "bytes": 16128,
+      "sha256": "18c9ff66bb81a7d56256c8aa32cd0f13cf3d09660ad125f5a0314501cdf79787"
+    }
+  ],
+  "protectedFilesUnchanged": {
+    "examples/counter/lib/icon_button.dart": "8e844f802deaa9b1ae0173608e1885a47a51d9f4dbb9648f20d9cbf61e73304f",
+    "examples/counter/ios/Runner.xcodeproj/project.pbxproj": "ec158194ac936667a8f530208672ab2ef6f6c0fcfbeea32ce6d81ee9ceb9bad1"
+  },
+  "excluded": "Protected example/Xcode edits, shared tooling migration, broad composition planning, personal assets, unrelated examples, heap dump, ignored oracle cache/builds, raw recordings and full xcresults."
+}

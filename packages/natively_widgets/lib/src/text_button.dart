@@ -825,6 +825,9 @@ class _ConfiguredButtonElement extends NativeControlElement
   @override
   bool get childConfigurationPending {
     bool pending(Element current) {
+      // Hosted descendants configure their own native leaves. Only the path
+      // resolving the button's content terminal participates in projection.
+      if (current is _HostedContentElement) return false;
       if (current.dirty && current is ComponentElement) return true;
       var result = false;
       current.visitChildren((child) {

@@ -1,0 +1,4 @@
+Focused JVM tests: CircularProgressTest (5), CircularProgressWireTest (3), AppBarSubtreeTest (4).
+> Task :app:testDebugUnitTest UP-TO-DATE
+BUILD SUCCESSFUL in 2s
+75 actionable tasks: 12 executed, 63 up-to-date

@@ -499,3 +499,38 @@ foreground effects are synthesized. Android keeps native inset/alignment fitting
 Already-open Android overflow updates its visible rows. UIKit More keeps a native
 snapshot until dismissal; reopening refreshes it. Both route through current
 existence/enabled/callback checks, so stale disabled/removed actions cannot fire.
+
+### Circular progress and passive status actions (ADR-0046)
+
+`NativeCircularProgress` maps to MDC1.14 Expressive `CircularProgressIndicator`
+on Android (flat/wavy, including the explicit MDC Wavy style configuration) and
+UIKit `.medium`/`.large` `UIActivityIndicatorView` on iOS16+. The native
+control owns drawing/animation; Dart supplies current declarative mode/style and
+structural constraints. Android accepts clamped finite determinate values and
+native track/thickness/gap. Public numeric input on UIKit displays indeterminate
+activity; valid Android track/thickness/gap/variant options normalize to no-ops.
+UIKit style is an Android no-op. Invalid raw arguments still reject before
+normalization. Canonical native UIKit records contain no numeric progress or
+Android-only properties. Explicit AX task text is preserved; UIKit never infers a
+percentage. Style changes mutate the retained native control and refit its
+style-specific native metrics. Clearing explicit style resolves
+current themed defaults on the retained control, rather than restoring mount-time
+snapshots. Detached intrinsic measurement instances never start animation.
+
+MDC owns attachment/window/View visibility. UIKit consumes attachment, layout,
+existing host geometry refresh and documented UIWindow visible/hidden notifications;
+there is no timer, animation replay or route-specific progress scheduler. Native
+navigation coverage alone is not necessarily a visibility change: an attached,
+natively shown presenter may remain animating under a covering page. A disabled
+native menu row is text, not an animated replacement control.
+
+Existing generic AppBar subtree slots host passive leading, compact title and
+presentation3 action content. Passive slots have no backing button/recognizer;
+menu rows use disabled native items and no callback/target/action. Their required
+summary is derived generically from passive semantic descendants. Android's native
+AX row can still advertise ACTION_CLICK/isClickable despite being disabled; input
+must not invoke application actions. Actual TalkBack traversal is recorded in the
+[acceptance report](tasks/native_circular_progress_2026-11-03/README.md).
+UIKit exposes disabled rows in the simulator AX tree; full physical VoiceOver
+acceptance remains open. If readable disabled status fails there, admission requires
+a bounded owner decision rather than an enabled fake item or custom menu.

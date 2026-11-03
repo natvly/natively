@@ -1,0 +1,16 @@
+Source log: /tmp/progress-ios-vm.log
+Test Suite 'Selected tests' started at 2026-11-03 19:52:41.409.
+Test Suite 'RunnerTests.xctest' started at 2026-11-03 19:52:41.409.
+Test Suite 'RunnerTests' started at 2026-11-03 19:52:41.409.
+Test Case '-[RunnerTests.RunnerTests testCircularProgressLifecycleInspection]' started.
+PROGRESS_VM READY
+PROGRESS_VM RELOAD_RETAINED
+PROGRESS_VM RESTART_RELEASED
+Test Case '-[RunnerTests.RunnerTests testCircularProgressLifecycleInspection]' passed (62.295 seconds).
+Test Suite 'RunnerTests' passed at 2026-11-03 19:53:43.706.
+	 Executed 1 test, with 0 failures (0 unexpected) in 62.295 (62.297) seconds
+Test Suite 'RunnerTests.xctest' passed at 2026-11-03 19:53:43.706.
+	 Executed 1 test, with 0 failures (0 unexpected) in 62.295 (62.297) seconds
+Test Suite 'Selected tests' passed at 2026-11-03 19:53:43.706.
+	 Executed 1 test, with 0 failures (0 unexpected) in 62.295 (62.298) seconds
+** TEST SUCCEEDED **

@@ -1,0 +1,2 @@
+Source log: /tmp/progress-final-ffi2.log
+00:00 +146: All tests passed!

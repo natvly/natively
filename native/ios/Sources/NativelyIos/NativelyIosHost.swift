@@ -1935,6 +1935,12 @@ public final class NativelyIosHost: NSObject {
 
     private func createPlatformView(type: String) -> UIView {
         switch type {
+        case "NativeCircularProgress":
+            #if canImport(UIKit)
+            return NativelyCircularProgress()
+            #else
+            return UIView()
+            #endif
         case "UILabel":
             return NativelyLabel()
         case "UITextField":
@@ -3307,6 +3313,7 @@ public final class NativelyIosHost: NSObject {
             if case .item = node { types[id] = "AppBarIconButton" }
             if case .appBar = node { types[id] = "AppBar" }
             if case .view(let view) = node, view is NativelyAppBarSearch { types[id] = "AppBarSearch" }
+            if case .view(let view) = node, view is NativelyCircularProgress { types[id] = "NativeCircularProgress" }
         }
         #endif
         for (id, properties) in configuredButtonProperties {
@@ -3319,6 +3326,12 @@ public final class NativelyIosHost: NSObject {
         var searchProperties = platformNodes.compactMapValues { node -> [String: NativelyValue]? in
             if case .view(let view) = node { return (view as? NativelyAppBarSearch)?.properties }
             return nil
+        }
+        #endif
+        #if canImport(UIKit)
+        var shadowProgress: [UInt64: [String: NativelyValue]] = [:]
+        for (id, node) in platformNodes {
+            if case .view(let view) = node, let progress = view as? NativelyCircularProgress { shadowProgress[id] = progress.properties }
         }
         #endif
         var shadowButtonProperties = configuredButtonProperties
@@ -3503,7 +3516,10 @@ public final class NativelyIosHost: NSObject {
                 guard !heldCandidates.contains(id) || stagingBoundary != nil || publishingBoundary != nil else {
                     return .invalidPublication
                 }
-                guard ["UIView", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
+                #if !canImport(UIKit)
+                if type == "NativeCircularProgress" { return .invalidPropertyType }
+                #endif
+                guard ["NativeCircularProgress", "UIView", "UILabel", "UITextField", "UITextView", "NativelyTextView", "UIButton", "TextButton", "IconButton", "AppBar", "AppBarSearch", "AppBarIconButton", "UIScrollView", "ScrollView"].contains(type) else {
                     return .unsupportedViewType
                 }
                 guard !nodes.contains(id) else {
@@ -3647,6 +3663,10 @@ public final class NativelyIosHost: NSObject {
                 if name == "hostedPreferredWidth" || name == "hostedPreferredHeight" {
                     if value == .nullValue { shadowPreferred[id]?.removeValue(forKey: name) }
                     else { shadowPreferred[id]?[name] = value }
+                }
+                if types[id] == "NativeCircularProgress" {
+                    if value == .nullValue { shadowProgress[id]?.removeValue(forKey: name) }
+                    else { shadowProgress[id, default: [:]][name] = value }
                 }
                 if types[id] == "AppBarSearch" {
                     if value == .nullValue { searchProperties[id]?.removeValue(forKey: name) }
@@ -3811,7 +3831,15 @@ public final class NativelyIosHost: NSObject {
             contentScrollRoots[root] = id
         }
 
+        do {
+            for id in nodes where types[id] == "NativeCircularProgress" {
+                guard (children[id] ?? []).isEmpty, !shadowEvents.contains(where: { $0.nodeId == id }) else { return .invalidPropertyType }
+                try NativelyCircularProgress.validate(shadowProgress[id] ?? [:])
+            }
+        } catch { return .invalidPropertyType }
+
         var leadingItems: [UInt64: UInt64] = [:]
+
         for id in nodes where types[id] == "AppBar" {
             if case .intValue(let value)? = shadowButtonProperties[id]?["appBarLeadingId"] {
                 guard value > 0, (children[id] ?? []).contains(UInt64(value)) else {
@@ -3866,7 +3894,7 @@ public final class NativelyIosHost: NSObject {
         var associations: [UInt64: (UInt64, Int64)] = [:]
         var claimedRoots = Set<UInt64>()
         func passive(_ id: UInt64, root: UInt64) -> Bool {
-            ["UIView", "UILabel"].contains(types[id] ?? "") &&
+            isPassiveNativeContent(types[id]) &&
                 !shadowEvents.contains { $0.nodeId == id && !(id == root && $0.eventType == "hostedBounds") } &&
                 (children[id] ?? []).allSatisfy { passive($0, root: root) }
         }
@@ -3888,11 +3916,13 @@ public final class NativelyIosHost: NSObject {
                     !properties.keys.contains(where: { $0.hasPrefix("appBarSubtitle.") }),
                     properties["appBarTitleSize"] == nil || properties["appBarTitleSize"] == .intValue(0) else { return .invalidPropertyType }
             } else if mode == 0 {
-                guard parents[id].flatMap({ leadingItems[$0] }) == id,
-                    properties.keys.allSatisfy({ ["hostedSubtreeRoot", "hostedSubtreeMode"].contains($0) }),
+                let leading = parents[id].flatMap({ leadingItems[$0] }) == id
+                let status = properties["hostedStatusText"]
+                guard (leading ? status == nil : status != nil),
+                    properties.keys.allSatisfy({ ["hostedSubtreeRoot", "hostedSubtreeMode", "hostedStatusText"].contains($0) }),
                     !shadowEvents.contains(where: { $0.nodeId == id }) else { return .invalidPropertyType }
             } else {
-                guard mode == 1, properties["buttonHostedControl"] == .intValue(1),
+                guard mode == 1, properties["hostedStatusText"] == nil, properties["buttonHostedControl"] == .intValue(1),
                     case .stringValue(let name)? = properties["semanticsLabel"], !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                     properties["textColor"] == nil, properties["buttonIconColor"] == nil,
                     !properties.keys.contains(where: { $0.hasPrefix("buttonIOSForeground") }),
@@ -4364,6 +4394,7 @@ public final class NativelyIosHost: NSObject {
         }
 
         #if canImport(UIKit)
+        for (id, properties) in shadowProgress { (nativeView(id) as? NativelyCircularProgress)?.configure(properties) }
         for (id, input) in preparedItems {
             guard let item = nativeItem(id) else { return .invalidPropertyType }
             if let prepared = preparedButtons[id] {
@@ -4467,10 +4498,17 @@ public final class NativelyIosHost: NSObject {
                 if item.customView !== slot { rebindHostedEvents(id) { item.customView = slot } }
                 if mode == 0 {
                     item.isAccessibilityElement = false
+                    item.target = nil
+                    item.action = nil
+                    item.isEnabled = false
+                    if case .stringValue(let status)? = shadowButtonProperties[id]?["hostedStatusText"] {
+                        item.title = status
+                        item.accessibilityLabel = status
+                    }
                     if #available(iOS 26.0, *) { item.hidesSharedBackground = true }
                 }
             }
-            slot.attach(nativeView(rootId)!, decorative: nativeItem(id) != nil && mode == 0)
+            slot.attach(nativeView(rootId)!, decorative: false)
             slot.setNeedsLayout()
         }
         for id in nodes where types[id] == "AppBar" {
@@ -4750,6 +4788,9 @@ public final class NativelyIosHost: NSObject {
     #endif
 
     private func applyProperty(_ view: UIView, nodeId: UInt64, name: String, value: NativelyValue) {
+        #if canImport(UIKit)
+        if view is NativelyCircularProgress { return }
+        #endif
         switch (name, value) {
         case ("backgroundColor", .colorValue(let argb)):
             let state = getOrCreateDecorationState(nodeId: nodeId)
@@ -6064,6 +6105,12 @@ public final class NativelyIosHost: NSObject {
 
     #if canImport(UIKit)
     func refreshHostedSubtreeGeometry() {
+        // UIKit may change ancestor visibility while retaining a hosted leaf.
+        // Consume its current state at the existing native layout boundary.
+        for progress in registry.values.compactMap({ $0 as? NativelyCircularProgress }) {
+            progress.updateActivity()
+        }
+
         for slot in subtreeSlots.values {
             // Publish the current native allocation after applying a changed
             // preferred extent. The root's previous Dart frame is not an offer.
@@ -6472,3 +6519,107 @@ public func natively_ios_lazy_range_preparation_abi_version() -> UInt32 { 1 }
 public func natively_ios_set_lazy_range_preparer(_ callback: NativelyLazyRangePreparer?) {
     s_lazyRangePreparer = callback
 }
+
+#if canImport(UIKit)
+import UIKit
+
+/// UIKit owns animation. Only attachment and ancestor visibility determine activity.
+final class NativelyCircularProgress: UIActivityIndicatorView {
+    var properties: [String: NativelyValue] = [:]
+
+    init() {
+        super.init(style: .medium)
+        hidesWhenStopped = false
+        isUserInteractionEnabled = false
+    }
+
+    required init(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+
+        let center = NotificationCenter.default
+        center.removeObserver(self, name: UIWindow.didBecomeHiddenNotification, object: nil)
+        center.removeObserver(self, name: UIWindow.didBecomeVisibleNotification, object: nil)
+        if let window {
+            // Window visibility can change without attachment or child layout.
+            // UIKit delivers these notifications on the main actor.
+            for name in [UIWindow.didBecomeHiddenNotification, UIWindow.didBecomeVisibleNotification] {
+                center.addObserver(self, selector: #selector(windowVisibilityChanged), name: name, object: window)
+            }
+        }
+        updateActivity()
+    }
+
+    @objc private func windowVisibilityChanged() {
+        updateActivity()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        updateActivity()
+    }
+
+    func updateActivity() {
+        var ancestor: UIView? = self
+        var visible = window != nil && bounds.width > 0 && bounds.height > 0
+        while let view = ancestor {
+            visible = visible && !view.isHidden && view.alpha > 0
+            ancestor = view.superview
+        }
+        if visible && !isAnimating { startAnimating() }
+        if !visible && isAnimating { stopAnimating() }
+    }
+
+    func configure(_ next: [String: NativelyValue]) {
+        guard next != properties else {
+            updateActivity()
+            return
+        }
+        overrideUserInterfaceStyle = next["progressBrightness"] == .intValue(0) ? .dark : .light
+        semanticContentAttribute = next["progressDirection"] == .intValue(0) ? .forceRightToLeft : .forceLeftToRight
+        let selected: UIActivityIndicatorView.Style = next["progressIOSStyle"] == .stringValue("large") ? .large : .medium
+        if style != selected { style = selected }
+        let defaults = UIActivityIndicatorView(style: selected)
+        defaults.overrideUserInterfaceStyle = overrideUserInterfaceStyle
+        if case .colorValue(let argb)? = next["progressColor"] {
+            color = NativelyIosHost.shared.argbToUIColor(argb)
+        } else { color = defaults.color }
+        if case .stringValue(let label)? = next["semanticsLabel"] {
+            accessibilityLabel = label
+            isAccessibilityElement = !label.isEmpty
+            accessibilityElementsHidden = label.isEmpty
+        } else {
+            accessibilityLabel = defaults.accessibilityLabel
+            isAccessibilityElement = defaults.isAccessibilityElement
+            accessibilityElementsHidden = defaults.accessibilityElementsHidden
+        }
+        if case .stringValue(let value)? = next["semanticsValue"] { accessibilityValue = value }
+        else { accessibilityValue = defaults.accessibilityValue }
+        properties = next
+        updateActivity()
+    }
+
+    static func validProperty(_ name: String, _ value: NativelyValue) -> Bool {
+        if value == .nullValue { return ["progressIOSStyle", "progressColor", "semanticsLabel", "semanticsValue"].contains(name) }
+        switch (name, value) {
+        case ("progressMappingVersion", .intValue(let n)): return n == 1 || n == 2
+        case ("progressIOSStyle", .stringValue(let value)): return value == "medium" || value == "large"
+        case ("progressMetricContextSerial", .intValue(let serial)): return serial > 0
+        case ("progressBrightness", .intValue(let n)), ("progressDirection", .intValue(let n)): return (0...1).contains(n)
+        case ("progressColor", .colorValue), ("semanticsLabel", .stringValue), ("semanticsValue", .stringValue): return true
+        default: return false
+        }
+    }
+
+    static func validate(_ properties: [String: NativelyValue]) throws {
+        let current = try NativelyMeasurementHost.currentButtonContext()
+        guard properties.allSatisfy({ validProperty($0.key, $0.value) }),
+              properties["progressMappingVersion"] == .intValue(properties["progressIOSStyle"] == nil || properties["progressIOSStyle"] == .nullValue ? 1 : 2),
+              properties["progressMetricContextSerial"] == .intValue(Int64(current.serial)),
+              [NativelyValue.intValue(0), .intValue(1)].contains(properties["progressBrightness"] ?? .nullValue),
+              [NativelyValue.intValue(0), .intValue(1)].contains(properties["progressDirection"] ?? .nullValue)
+        else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
+    }
+}
+#endif

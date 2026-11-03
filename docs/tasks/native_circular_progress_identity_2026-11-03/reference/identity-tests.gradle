@@ -1,0 +1,12 @@
+// Disposable acceptance driver only; leaves the example Gradle sources intact.
+def identityTests = new File(initscript.sourceFile.parentFile, 'android')
+allprojects {
+    afterEvaluate { project ->
+        if (project.path == ':app') {
+            project.android.sourceSets.androidTest.java.srcDir(identityTests)
+            // Existing independent resource references must use target MDC IDs.
+            project.android.sourceSets.main.res.srcDir('src/androidTest/res')
+            project.android.sourceSets.androidTest.res.setSrcDirs([])
+        }
+    }
+}

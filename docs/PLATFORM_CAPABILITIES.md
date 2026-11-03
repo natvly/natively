@@ -217,3 +217,23 @@ export and development context report the same independent version. Android
 AppBar intrinsic v18 appends one entry byte to the complete v17 record; existing
 v14 nested-button capability selection is unchanged. See FFI_ABI for exact framing.
 No new event, publication opcode, ABI 8 admission, scheduling or renderer is added.
+
+### Circular progress / passive AppBar status (ADR-0046)
+
+Independent capabilities are `circularProgress` (1/2, current hosts 2) and
+`passiveAppBarActions` (exactly1). Active platform variant/style requires circular
+capability2/mapping2; omitted selectors retain capability1/mapping1. They are not inferred from subtree/button/search support.
+Missing/unknown/unsupported hosts reject requested use before measurement or
+publication. Android static AppBar intrinsic version5 is additionally required
+for passive-action fitting; ordinary prior requests keep their versions.
+
+Android24+ has a concrete native MDC1.14 Expressive indeterminate/determinate
+mapping, with explicit native flat/wavy selection in either mode. iOS16+ uses
+UIKit medium/large activity (both native styles available since iOS13). Valid
+numeric input displays indeterminate activity on iOS; Android-only track color,
+thickness, gap and variant are documented no-ops. UIKit style is an Android no-op.
+Selectors are independent. Invalid arguments still fail before effects. There is
+no OS availability boundary within these floors: MDC1.14 is bundled, and both
+UIKit styles predate the floor. Native UIProgressView is not substituted. No renderer or SwiftUI dependency is introduced. Current execution covers
+Android36 and iOS26.4/27; older runtime execution is an acceptance gap, not a silent
+fallback or a claim of verified availability. macOS progress is unsupported.

@@ -1,0 +1,202 @@
+{
+  "recorded_at": "2026-11-03T21:19:59+01:00",
+  "scope": "Observed local circular-progress candidate and shared integration files. Shared files include concurrent work; hashes do not imply exclusive authorship. Protected Xcode project, icon_button.dart, sample and migration-owned files excluded. No staging or commit.",
+  "sources": [
+    {
+      "path": "docs/CIRCULAR_PROGRESS.md",
+      "sha256": "717d70cf6a1a2b1fa29b65885a890dc511456f0c7890ab35c9bd802f964c57e6"
+    },
+    {
+      "path": "docs/FFI_ABI.md",
+      "sha256": "d39d313237dd30aa0be8bdac6ddaa094d2fc7330cde088e4ea7756c55c5821c8"
+    },
+    {
+      "path": "docs/NATIVE_HOSTS.md",
+      "sha256": "255c48320776b2520b6a1a487c90b4a4804d6d925fe9fbdec51cde6fd1997c21"
+    },
+    {
+      "path": "docs/PLATFORM_CAPABILITIES.md",
+      "sha256": "5032d96c51dcdd4e200cae45d98df865020f2b4ecea43f8271d5efcc95cdcf38"
+    },
+    {
+      "path": "docs/SUPPORTED_SURFACE.md",
+      "sha256": "2e521346f5a54e30ee000b5a4c55a992ac3f7c43d9e3f93a6e0e513c6c782462"
+    },
+    {
+      "path": "docs/adr/0046-native-circular-progress-and-passive-appbar-actions.md",
+      "sha256": "17d7f50c608169e6976956f2fd89009212380dee7970e15975814fd66b80f5b3"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_2026-11-03/api-audit.md",
+      "sha256": "65c39821a19ea335ce18926665372a40be554dbcd0e2a0869fd5bf814357168c"
+    },
+    {
+      "path": "examples/counter/android/app/src/androidTest/kotlin/com/natively/android/CircularProgressAcceptanceTest.kt",
+      "sha256": "8557ede19f862c0e27af72612c032114f7a831a2c29b1b542947dc2f3350e576"
+    },
+    {
+      "path": "examples/counter/android/app/src/androidTest/kotlin/com/natively/android/CircularProgressOptionsAcceptanceTest.kt",
+      "sha256": "adc62af12f7581bf0b8ed48309250e0a77df5f6329dbfbf94d78e3681d037afd"
+    },
+    {
+      "path": "examples/counter/android/app/src/androidTest/res/layout/progress_options_reference.xml",
+      "sha256": "693bd69d2ede7cd5aebf5b4031158bdee8c423841b016bb8dea6a75bb6aefa07"
+    },
+    {
+      "path": "examples/counter/android/app/src/test/kotlin/com/natively/android/CircularProgressTest.kt",
+      "sha256": "11c5797c98f7a24f927d5d689058affe59c05027be2e5250da5db96b03184bf4"
+    },
+    {
+      "path": "examples/counter/android/app/src/test/kotlin/com/natively/android/CircularProgressWireTest.kt",
+      "sha256": "1176671d553c6340d8877a3ed3d2129a49a2f6b846e55a01978445b7473ffb8d"
+    },
+    {
+      "path": "examples/counter/lib/circular_progress_options_main.dart",
+      "sha256": "81474b47751976b5b02fb3adaa4865c1e5a172ed7e64a9f6ba2fdbc54e0b7ea2"
+    },
+    {
+      "path": "native/android/src/main/cpp/natively_android_jni.cpp",
+      "sha256": "74ab810f63a52a798249159e905418fa0fbd5606e83ee70d7bb6db9a71a5a0b5"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+      "sha256": "a160687ec70f064e2306356fe9900e7f704af612301f0c6b9105b63f2aa8a3a3"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyCircularProgress.kt",
+      "sha256": "852f7e4b16a3587979915c99f44325624c4f953e62384a41e4efae1a1daff3f4"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyHostValidation.kt",
+      "sha256": "606c44757c1fa2280aaedcd41c07f1c14804a1650567bb4d818a704216c62c56"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt",
+      "sha256": "040de70cce75f6c9d9ce473cb17680ac0bf89e9e46bfca1586c4feaabf2537b8"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift",
+      "sha256": "88b6b927ad5ef8d7199f8fafdd75681b8a2b4b4e438aa7debdf1367b89ab8691"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "sha256": "293d54c664092ba7f0b0891f62940913f0140f4dda61b3ae3ec0209805219ef0"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "sha256": "0f8c18a50d8384f13b46eb9abc01d78533c08e98d3384cf2d24b316652390c67"
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/CircularProgressTests.swift",
+      "sha256": "4891a996e89f5850cdb06335386d3205a2114c206a871f97493027483de1a050"
+    },
+    {
+      "path": "packages/natively/lib/natively.dart",
+      "sha256": "491d4362c6c62f4a72982ce5e96d307e528458493590ba9f4b08ef2ee25afbfc"
+    },
+    {
+      "path": "packages/natively/lib/src/ffi_measurement_service.dart",
+      "sha256": "14ba8eeaee1a4de46187dd3fddba60fe6738449b3ad9adb78ea320edfdbfbef0"
+    },
+    {
+      "path": "packages/natively/test/bootstrap_test.dart",
+      "sha256": "1d3c62fc3592cf3229bb00b08b4f56070187befd83987b61525d153517be4230"
+    },
+    {
+      "path": "packages/natively/test/ffi_measurement_service_test.dart",
+      "sha256": "a19b9bde89517540786275a159f858ed30c1a310737f53ae582900acc13bb71a"
+    },
+    {
+      "path": "packages/natively_ffi/lib/natively_ffi.dart",
+      "sha256": "1ba6853c71cd2103e6d29a1b27199b96363bdc609857e244b92ab6e6abeac1a9"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/transport/bindings.dart",
+      "sha256": "9d86ceec6312788043c842666b458d3601d4c22f36f9a517c15b431091ffce5c"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart",
+      "sha256": "b8195c3732583ae71fd769298d8a947b0fc4846a4991dbafb84550632a63d772"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/wire/measurement_decoder.dart",
+      "sha256": "9669098eaa0cc778288503a7f1018e2f8c9321832c1697168fdedceb624fdf0a"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/wire/measurement_encoder.dart",
+      "sha256": "e3b9c23762cea67e4968001e70c184104543e1a353bc643cf0ebbb37cd89c50d"
+    },
+    {
+      "path": "packages/natively_ffi/test/circular_progress_wire_test.dart",
+      "sha256": "8e26404c1ad1b8f4f9c5a27325946bea990a1fe1d6dc2be7bb16194fc5d2129d"
+    },
+    {
+      "path": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+      "sha256": "6ed28f606dd146c5a05cfe9fb9406b372cc79d1da692461d394cf261c54eb915"
+    },
+    {
+      "path": "packages/natively_ffi/test/passive_app_bar_wire_test.dart",
+      "sha256": "b3eb0d9bcd398c0c44b36e5269faeea01d02455ecb0aff30522e8dc24c97f9dc"
+    },
+    {
+      "path": "packages/natively_ffi/test/static_app_bar_measurement_test.dart",
+      "sha256": "12b91e09e79c9b53bfe04e5dcb0bbb50b3a1d5d793eebef5fdf55a24a3695ca7"
+    },
+    {
+      "path": "packages/natively_framework/lib/src/widget.dart",
+      "sha256": "75a33bb69736c029250d0cd00b243e4f0981d01e6d8c5b18c893327438202f0c"
+    },
+    {
+      "path": "packages/natively_layout/lib/natively_layout.dart",
+      "sha256": "356c2f6fbb046312d65149bf012399aa71692f7715caf7f1540e5a3b393b7f4c"
+    },
+    {
+      "path": "packages/natively_layout/lib/src/intrinsic_measurement.dart",
+      "sha256": "0f111f34a34ec9bff5503caa91185bb95458f01f9e3a56c7ec5fb24812f2874a"
+    },
+    {
+      "path": "packages/natively_layout/lib/src/measurement_cache.dart",
+      "sha256": "64704dc9cb518765c9354a84c3174058f6f3dd92a49ef2128aae9a4878a59b94"
+    },
+    {
+      "path": "packages/natively_layout/test/circular_progress_cache_test.dart",
+      "sha256": "8e980691ea144630d3e5913062d9216aeb5ef919259d1034e97153cac1223aaf"
+    },
+    {
+      "path": "packages/natively_native_model/lib/src/node.dart",
+      "sha256": "6975aa9881e71d4a3903a7703348d299b26e254997fd0cf95d4138c9d6ddd6d2"
+    },
+    {
+      "path": "packages/natively_widgets/lib/natively_widgets.dart",
+      "sha256": "4e389073d072fc51c8285eec9e8d98b3c105b39d81d3b97eecb1c8706d76fa9a"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/app_bar.dart",
+      "sha256": "9e8523d7639fd52d2353150e024e3d1631d7e68a8fdf6215dade829d56f72c2d"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/circular_progress_indicator.dart",
+      "sha256": "b34747683d5ffba302fb3a47a5bb513c1de407c086f1537026b779d54c872e5a"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/native_control.dart",
+      "sha256": "7b08325091793ebb3f49163ae1a148afd149b772a08c163f0fa15cefe5486092"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/native_subtree_host.dart",
+      "sha256": "90afe4e04cb191698534e522319dd48def53b186029b3acd874ad7ab5f935ef6"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/text_button.dart",
+      "sha256": "149ae3100386231b7c378b327fd2f80f5400617fbe6a0f4ec1c7c4ee97bdc79b"
+    },
+    {
+      "path": "packages/natively_widgets/test/app_bar_envelope_test.dart",
+      "sha256": "d140a4f683980f19d58e2d0107e9229207bbbe231d582877751ad0185937b67e"
+    },
+    {
+      "path": "packages/natively_widgets/test/circular_progress_test.dart",
+      "sha256": "b043b360386f52a09c86a025e08f5860d3fff18bf686fa88c79290a7cf99f1e4"
+    }
+  ]
+}

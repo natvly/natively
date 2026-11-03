@@ -1,0 +1,146 @@
+00:00 +0: loading packages/natively_widgets/test/circular_progress_test.dart
+00:00 +0: 1 TextDirection.rtl padding layout updates retain progress
+00:00 +0 -1: 1 TextDirection.rtl padding layout updates retain progress [E]
+  Expected: NativeNodeId:<NativeNodeId(1)>
+    Actual: NativeNodeId:<NativeNodeId(2)>
+  padding step 1
+  
+  package:matcher                                                    expect
+  packages/natively_widgets/test/circular_progress_test.dart 191:15  main.<fn>
+  
+00:00 +0 -1: 1 TextDirection.rtl constraints layout updates retain progress
+00:00 +0 -2: 1 TextDirection.rtl constraints layout updates retain progress [E]
+  Expected: NativeNodeId:<NativeNodeId(1)>
+    Actual: NativeNodeId:<NativeNodeId(2)>
+  constraints step 1
+  
+  package:matcher                                                    expect
+  packages/natively_widgets/test/circular_progress_test.dart 191:15  main.<fn>
+  
+00:00 +0 -2: 1 TextDirection.rtl combined layout updates retain progress
+00:00 +0 -3: 1 TextDirection.rtl combined layout updates retain progress [E]
+  Expected: NativeNodeId:<NativeNodeId(1)>
+    Actual: NativeNodeId:<NativeNodeId(2)>
+  combined step 1
+  
+  package:matcher                                                    expect
+  packages/natively_widgets/test/circular_progress_test.dart 191:15  main.<fn>
+  
+00:00 +0 -3: 1 TextDirection.ltr padding layout updates retain progress
+00:00 +0 -4: 1 TextDirection.ltr padding layout updates retain progress [E]
+  Expected: NativeNodeId:<NativeNodeId(1)>
+    Actual: NativeNodeId:<NativeNodeId(2)>
+  padding step 1
+  
+  package:matcher                                                    expect
+  packages/natively_widgets/test/circular_progress_test.dart 191:15  main.<fn>
+  
+00:00 +0 -4: 1 TextDirection.ltr constraints layout updates retain progress
+00:00 +0 -5: 1 TextDirection.ltr constraints layout updates retain progress [E]
+  Expected: NativeNodeId:<NativeNodeId(1)>
+    Actual: NativeNodeId:<NativeNodeId(2)>
+  constraints step 1
+  
+  package:matcher                                                    expect
+  packages/natively_widgets/test/circular_progress_test.dart 191:15  main.<fn>
+  
+00:00 +0 -5: 1 TextDirection.ltr combined layout updates retain progress
+00:00 +0 -6: 1 TextDirection.ltr combined layout updates retain progress [E]
+  Expected: NativeNodeId:<NativeNodeId(1)>
+    Actual: NativeNodeId:<NativeNodeId(2)>
+  combined step 1
+  
+  package:matcher                                                    expect
+  packages/natively_widgets/test/circular_progress_test.dart 191:15  main.<fn>
+  
+00:00 +0 -6: 1 explicit progress key replacement replaces native identity
+00:00 +0 -7: 1 explicit progress key replacement replaces native identity [E]
+  Expected: NativeNodeId:<NativeNodeId(1)>
+    Actual: NativeNodeId:<NativeNodeId(2)>
+  
+  package:matcher                                                   expect
+  packages/natively_widgets/test/circular_progress_test.dart 270:9  main.<fn>
+  
+00:00 +0 -7: 2 TextDirection.rtl padding layout updates retain progress
+00:00 +0 -8: 2 TextDirection.rtl padding layout updates retain progress [E]
+  Expected: NativeNodeId:<NativeNodeId(1)>
+    Actual: NativeNodeId:<NativeNodeId(2)>
+  padding step 1
+  
+  package:matcher                                                    expect
+  packages/natively_widgets/test/circular_progress_test.dart 191:15  main.<fn>
+  
+00:00 +0 -8: 2 TextDirection.rtl constraints layout updates retain progress
+00:00 +0 -9: 2 TextDirection.rtl constraints layout updates retain progress [E]
+  Expected: NativeNodeId:<NativeNodeId(1)>
+    Actual: NativeNodeId:<NativeNodeId(2)>
+  constraints step 1
+  
+  package:matcher                                                    expect
+  packages/natively_widgets/test/circular_progress_test.dart 191:15  main.<fn>
+  
+00:00 +0 -9: 2 TextDirection.rtl combined layout updates retain progress
+00:00 +0 -10: 2 TextDirection.rtl combined layout updates retain progress [E]
+  Expected: NativeNodeId:<NativeNodeId(1)>
+    Actual: NativeNodeId:<NativeNodeId(2)>
+  combined step 1
+  
+  package:matcher                                                    expect
+  packages/natively_widgets/test/circular_progress_test.dart 191:15  main.<fn>
+  
+00:00 +0 -10: 2 TextDirection.ltr padding layout updates retain progress
+00:00 +0 -11: 2 TextDirection.ltr padding layout updates retain progress [E]
+  Expected: NativeNodeId:<NativeNodeId(1)>
+    Actual: NativeNodeId:<NativeNodeId(2)>
+  padding step 1
+  
+  package:matcher                                                    expect
+  packages/natively_widgets/test/circular_progress_test.dart 191:15  main.<fn>
+  
+00:00 +0 -11: 2 TextDirection.ltr constraints layout updates retain progress
+00:00 +0 -12: 2 TextDirection.ltr constraints layout updates retain progress [E]
+  Expected: NativeNodeId:<NativeNodeId(1)>
+    Actual: NativeNodeId:<NativeNodeId(2)>
+  constraints step 1
+  
+  package:matcher                                                    expect
+  packages/natively_widgets/test/circular_progress_test.dart 191:15  main.<fn>
+  
+00:00 +0 -12: 2 TextDirection.ltr combined layout updates retain progress
+00:00 +0 -13: 2 TextDirection.ltr combined layout updates retain progress [E]
+  Expected: NativeNodeId:<NativeNodeId(1)>
+    Actual: NativeNodeId:<NativeNodeId(2)>
+  combined step 1
+  
+  package:matcher                                                    expect
+  packages/natively_widgets/test/circular_progress_test.dart 191:15  main.<fn>
+  
+00:00 +0 -13: 2 explicit progress key replacement replaces native identity
+00:00 +0 -14: 2 explicit progress key replacement replaces native identity [E]
+  Expected: NativeNodeId:<NativeNodeId(1)>
+    Actual: NativeNodeId:<NativeNodeId(2)>
+  
+  package:matcher                                                   expect
+  packages/natively_widgets/test/circular_progress_test.dart 270:9  main.<fn>
+  
+00:00 +0 -14: platform selectors are independent, retained and cleared
+00:00 +1 -14: inactive selector is normalized before capability and measurement
+00:00 +2 -14: old host rejects active selectors before fitting or publication
+00:00 +3 -14: clamp and clear retain identity without events or synthetic defaults
+00:00 +4 -14: explicit padding surrounds constrained native leaf
+00:00 +5 -14: shared numeric styling normalizes to truthful UIKit activity
+00:00 +6 -14: invalid arguments and incompatible capabilities reject before effects
+00:00 +7 -14: shared AppBar numeric status never fabricates a UIKit percentage
+00:00 +8 -14: passive action has status and no callback, button properties or events
+00:00 +9 -14: unlabelled passive action fails with guidance
+00:00 +10 -14: Some tests failed.
+
+Failing tests:
+  packages/natively_widgets/test/circular_progress_test.dart: 1 TextDirection.ltr combined layout updates retain progress
+  packages/natively_widgets/test/circular_progress_test.dart: 1 TextDirection.ltr constraints layout updates retain progress
+  packages/natively_widgets/test/circular_progress_test.dart: 1 TextDirection.ltr padding layout updates retain progress
+  packages/natively_widgets/test/circular_progress_test.dart: 1 TextDirection.rtl combined layout updates retain progress
+  ... and 10 more
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

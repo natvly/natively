@@ -1,0 +1,3 @@
+Source log: /tmp/progress-final-analyze3.log
+Analyzing circular_progress_indicator.dart, native_subtree_host.dart, app_bar.dart, intrinsic_measurement.dart, measurement_encoder.dart, measurement_decoder.dart, ffi_measurement_service.dart, circular_progress_main.dart...
+No issues found!

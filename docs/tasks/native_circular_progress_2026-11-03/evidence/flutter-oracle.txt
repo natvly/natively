@@ -1,0 +1,2 @@
+Source log: /tmp/natively-progress-oracle.log
+00:00 +2: All tests passed!

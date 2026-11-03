@@ -1,0 +1,81 @@
+{
+  "items" : [
+    {
+      "crop" : [
+        0,
+        0,
+        800,
+        233
+      ],
+      "displayedPixels" : [
+        400,
+        116.5
+      ],
+      "label" : "flat-false: Natively \/ independent MDC",
+      "sha256" : "703d6f098731cf4e114a27ecd87dabc1e189259682ca5f8f58ebe2fb63ba2ea9",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-android-reference-flat-false.png",
+      "sourcePixels" : [
+        800,
+        233
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        800,
+        233
+      ],
+      "displayedPixels" : [
+        400,
+        116.5
+      ],
+      "label" : "wavy-false: Natively \/ independent MDC",
+      "sha256" : "16dd4c2ed8ed223921baa39a635bc164d25b38e4e622b9e91264eb4d3f27ee91",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-android-reference-wavy-false.png",
+      "sourcePixels" : [
+        800,
+        233
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        800,
+        233
+      ],
+      "displayedPixels" : [
+        400,
+        116.5
+      ],
+      "label" : "flat-true: Natively \/ independent MDC",
+      "sha256" : "4ca1dcb4010541e01769115951f540ad274f4b97cd1da0c47711aaffa7821232",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-android-reference-flat-true.png",
+      "sourcePixels" : [
+        800,
+        233
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        800,
+        233
+      ],
+      "displayedPixels" : [
+        400,
+        116.5
+      ],
+      "label" : "wavy-true: Natively \/ independent MDC",
+      "sha256" : "680b5ae24900acaec2864cd435bd455df0a537a14f933f65030ab57f733d7c28",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-android-reference-wavy-true.png",
+      "sourcePixels" : [
+        800,
+        233
+      ]
+    }
+  ],
+  "recipe" : "docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/mdc-review-recipe.json"
+}

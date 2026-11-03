@@ -138,6 +138,25 @@ class CachedIntrinsicMeasurementService extends IntrinsicMeasurementService {
   }
 
   @override
+  List<MeasurementResult> measureProgressBatch(
+    List<ProgressIndicatorMeasurementRequest> requests,
+  ) {
+    for (final request in requests) {
+      request.validate();
+    }
+    return _measureBatch(requests, (misses) {
+      final results = delegate.measureProgressBatch(misses);
+      if (results.length != misses.length) {
+        throw StateError('Progress result count mismatch.');
+      }
+      for (var i = 0; i < results.length; i++) {
+        misses[i].validateResult(results[i]);
+      }
+      return results;
+    });
+  }
+
+  @override
   List<MeasurementResult> measureAppBarBatch(
     List<StaticAppBarMeasurementRequest> requests,
   ) {

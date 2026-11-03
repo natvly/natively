@@ -1,0 +1,799 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -scheme NativelyProgressAcceptance -destination "platform=iOS Simulator,id=394B2939-328F-412D-9199-74C45E9164E6" -derivedDataPath /tmp/natively-progress-options-ios27-tests -parallel-testing-enabled NO
+
+Resolve Package Graph
+2026-11-03 21:06:11.605 xcodebuild[44407:11265646] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+
+
+Resolved source packages:
+  NativelyProgressAcceptance: /tmp/natively-progress-tests
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (3 targets)
+    Target 'NativelyIos-product' in project 'NativelyProgressAcceptance'
+        ➜ Explicit dependency on target 'NativelyIos' in project 'NativelyProgressAcceptance'
+    Target 'ProgressTests-product' in project 'NativelyProgressAcceptance'
+        ➜ Explicit dependency on target 'NativelyIos' in project 'NativelyProgressAcceptance'
+    Target 'NativelyIos' in project 'NativelyProgressAcceptance' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 4e255036094cdcae9a812b9bfce810fc
+Build description path: /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/XCBuildData/4e255036094cdcae9a812b9bfce810fc.xcbuilddata
+CreateBuildDirectory /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/natively-progress-options-ios27-tests/CompilationCache.noindex
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-progress-options-ios27-tests/CompilationCache.noindex
+
+CreateBuildDirectory /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk /tmp/natively-progress-options-ios27-tests/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -o /tmp/natively-progress-options-ios27-tests/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+
+CreateBuildDirectory /tmp/natively-progress-options-ios27-tests/Build/Products
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-progress-options-ios27-tests/Build/Products
+
+CreateBuildDirectory /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex
+
+CreateBuildDirectory /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/PrecompiledHeaders
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/PrecompiledHeaders
+
+CreateBuildDirectory /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+CreateBuildDirectory /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/PackageFrameworks
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-create-build-directory /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/PackageFrameworks
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/ProgressTests.DependencyMetadataFileList (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/ProgressTests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/ProgressTests.DependencyStaticMetadataFileList (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/ProgressTests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/empty-ProgressTests.plist (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/empty-ProgressTests.plist
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests-OutputFileMap.json (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests-OutputFileMap.json
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests_const_extract_protocols.json (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests_const_extract_protocols.json
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.SwiftFileList (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.SwiftFileList
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.SwiftConstValuesFileList (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.LinkFileList (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.LinkFileList
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_const_extract_protocols.json (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_const_extract_protocols.json
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftFileList (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftFileList
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftConstValuesFileList (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.LinkFileList (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.LinkFileList
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-OutputFileMap.json (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-OutputFileMap.json
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.modulemap (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.modulemap
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.DependencyStaticMetadataFileList (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.DependencyMetadataFileList (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    write-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.DependencyMetadataFileList
+
+MkDir /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    /bin/mkdir -p /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest
+
+Copy /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/NativelyIos.modulemap /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.modulemap (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.modulemap /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator
+
+SwiftDriver NativelyIos normal arm64 com.apple.xcode.tools.swift.compiler (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name NativelyIos -Onone @/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/natively-progress-options-ios27-tests/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-progress-options-ios27-tests/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name natively_progress_tests -emit-const-values -const-gather-protocols-list /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_const_extract_protocols.json -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources/arm64 -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-Swift.h -working-directory /tmp/natively-progress-tests/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_Builtin_stddef-CNZBBRN1TMQNPM52B9E0XBCGB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_Builtin_stdarg-3ZOJ5X650FJ8ABEG0ZRKFCI7H.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/ptrcheck-B355FAP8CANC8S68W279D1WOO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/DeveloperToolsSupport-D1VJBS49TNNFH5VEPU121FMUH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_Builtin_stdbool-CTGN3FH99UTIEF1TTZ41VYNXG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_AvailabilityInternal-CCXS3446R8QXCF146XNK24R5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_Builtin_float-EAP3PLG0SAS23J9ZCR3NARV1Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/ptrauth-EORV146GBAD0LMZ7LUOBM0HK5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-26WJATE90Z3DKM1MKJ0GB3MKZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/SwiftShims-2D8N8ZSBWO2QFJY4IBD0Y93HP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_DarwinFoundation1-LWWEBBQDT9OAAPBKV671PQ73.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_Builtin_limits-EXPF3MDMCLFHS0NPYFRVKSPE4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_DarwinFoundation2-6UWYIXY17GEQ2JLPIYDCU8ZDG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_Builtin_tgmath-42E1G6YV83LLFRYV90LZLYML4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_Builtin_stdint-8Q95ULHV2WK6BXG40I95QDKQU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/sys_types-3OU38DGR3Z2RAGJSDFYNF07ZB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/string_h-3LKOFP9HKORJQ92KMEV8XOOT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_DarwinFoundation3-6UNV11SDJ8LJ8ABHTYPJLIG6N.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_Builtin_intrinsics-BX0E5TCT61GD16QG13AQ6JNYM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_Builtin_stdatomic-E0AWYX27JP2M5EHLTIHIF4N0S.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_Builtin_inttypes-DT1FB8P7O2490PT1CXK7J5V17.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/Darwin-44PZXPYLUUE8ZFDEC5BL9OHOY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/simd-EHBHL58A6APJ9FPUE2FYF5SOW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/ObjectiveC-2O0Q6GXSV1IQ9QFDC3ZMK6QSW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/MachO-5N9SA10NPSZCDNW4N36GB2WDB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/os_object-CEWE24ZVOT6IFMNLP180EHQXW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/os_workgroup-DEH9O7J6EWPG2YUHGDM6EFKD4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/Spatial-D6SXTX10V7JJ3EPO7XD7SGZ83.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/Dispatch-8ALTNSVX28T78KD16TDYBMSVO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/CoreFoundation-8Z2FX0NRPOB7P1TAWRQN6ZEG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/XPC-940NM2T3P7PH8325AGIAP0JJN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/os-7JED13D3O432AKULC6DL8EQV4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/CoreGraphics-62CU21AEQ20ZD2YI18SLP9TLV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/Security-AGITEAYM7EZPZ1PN9YDB98F0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/CFNetwork-9JFGEQWLRT4TTU4633KAK1LMC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/Foundation-530GKI5FELWOLDU1HZ59WCICG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/ImageIO-7MFTX6FH67VZV9QY1KQ1AJSHP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/CoreText-4UDWCNCJAA62VVM3PGI8514MR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/CoreTransferable-84IREKK3M0LHCSO26ZR6SEM46.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/UserNotifications-3N4K3W60W2Y684NK81P8LX363.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/OSLog-2YHAWTICBM21PEDV46HN69S5X.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-CKAPYXIPGWK9IKEUL5U9OXTHW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/DataDetection-ANE6W20CQTXKZC5RQ8HLWYW0E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/Symbols-8N4FDIIDET1PTF14X060JJR5L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/FileProvider-5VU92C2SJRXEQNTIYTBFUUMV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/LocalAuthentication-DR4DJSXSW9N8RICYIH11NCWAM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/IOSurface-D3KTHPENP9MB937WCKOWYSYHE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/Accessibility-CEJ9L6UKJQJ6WSUG7VLR98PW0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/UIUtilities-1U69NZ8YXIUZ8FHA08ENVQ6V1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/OpenGLES-42ADMRROB4NZWS2LDZ2LZQDVN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/_LocationEssentials-74PJP3W2H2ALL6IKKIR6NT7I0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/Metal-CKHC2CJ8GGBZBKJ0Z5CJ8FHO6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/CoreLocation-BGUQ7W7U5VPEID9B1IJK7LCU8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/CoreMotion-C4HCLSR816X27IHLA2KBTRMXM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/CoreVideo-2SNLLBJMDE1IG4M9G22AZ9KL0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/CoreImage-4XOFBQA5VJMSV80TXIHB6KJ8S.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/QuartzCore-B0QLV1PBQY307C7BCVT0RO77X.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/SwiftUICore-7VWGNRLIUT608BYM6NFI0F2NG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules/UIKit-B3YL6FKWOC51OOSQK8F2J4A2I.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ NativelyIos (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftCompile normal arm64 (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 Compiling\ NativelySymbolCatalogue.generated.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelySymbolCatalogue.generated.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelySymbolCatalogue.generated.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelySymbolCatalogue.generated.swift
+
+SwiftCompile normal arm64 Compiling\ NativelyIosHost+Validation.swift,\ NativelyIosHost.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyIosHost.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyIosHost+Validation.swift
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyIosHost.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyIosHost.swift
+
+SwiftCompile normal arm64 Compiling\ NativelyIngressStore.swift,\ NativelyIosHost+AppBarContent.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyIngressStore.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift:143:23: warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+141 |                 bottom: inset.bottom, right: rtl ? inset.leading : inset.trailing)
+142 |         }
+143 |         return button.contentEdgeInsets
+    |                       `- warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+144 |     }
+145 | 
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyIngressStore.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyIngressStore.swift
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyIosHost+AppBarContent.swift
+
+SwiftCompile normal arm64 Compiling\ NativelyPageNavigation.swift,\ NativelyPlatformStubs.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyPageNavigation.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyPlatformStubs.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyPageNavigation.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyPageNavigation.swift
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyPlatformStubs.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyPlatformStubs.swift
+
+SwiftCompile normal arm64 Compiling\ NativelyMeasurementHost.swift,\ NativelyNavigationTransaction.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyNavigationTransaction.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:65:28: warning: 'init(for:)' was deprecated in iOS 15.0: Use UIFocusSystem.focusSystem(for:) instead. [#DeprecatedDeclaration]
+  63 | 
+  64 |     func requestNativeFocus(_ acquire: Bool) {
+  65 |         guard let system = UIFocusSystem(for: self) else { return }
+     |                            `- warning: 'init(for:)' was deprecated in iOS 15.0: Use UIFocusSystem.focusSystem(for:) instead. [#DeprecatedDeclaration]
+  66 |         if acquire { system.requestFocusUpdate(to: self) }
+  67 |         else if let window = window { system.requestFocusUpdate(to: window) }
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:201:20: warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 199 |             insets.right += halfGap
+ 200 |             let sign: CGFloat = (input.direction == 0) == (input.iconPlacement == 0) ? -1 : 1
+ 201 |             button.imageEdgeInsets = UIEdgeInsets(top: 0, left: -sign * halfGap, bottom: 0, right: sign * halfGap)
+     |                    `- warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 202 |             button.titleEdgeInsets = UIEdgeInsets(top: 0, left: sign * halfGap, bottom: 0, right: -sign * halfGap)
+ 203 |             if input.iconPlacement == 1 {
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:202:20: warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 200 |             let sign: CGFloat = (input.direction == 0) == (input.iconPlacement == 0) ? -1 : 1
+ 201 |             button.imageEdgeInsets = UIEdgeInsets(top: 0, left: -sign * halfGap, bottom: 0, right: sign * halfGap)
+ 202 |             button.titleEdgeInsets = UIEdgeInsets(top: 0, left: sign * halfGap, bottom: 0, right: -sign * halfGap)
+     |                    `- warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 203 |             if input.iconPlacement == 1 {
+ 204 |                 button.semanticContentAttribute = input.direction == 0 ? .forceLeftToRight : .forceRightToLeft
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:208:20: warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 206 |             button.titleLabel?.semanticContentAttribute = input.direction == 0 ? .forceRightToLeft : .forceLeftToRight
+ 207 |         } else {
+ 208 |             button.imageEdgeInsets = .zero
+     |                    `- warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 209 |             button.titleEdgeInsets = .zero
+ 210 |         }
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:209:20: warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 207 |         } else {
+ 208 |             button.imageEdgeInsets = .zero
+ 209 |             button.titleEdgeInsets = .zero
+     |                    `- warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 210 |         }
+ 211 |         button.contentEdgeInsets = insets
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:211:16: warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 209 |             button.titleEdgeInsets = .zero
+ 210 |         }
+ 211 |         button.contentEdgeInsets = insets
+     |                `- warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 212 |         button.backgroundColor = buttonBackground(input.background, overlay: input.overlay)
+ 213 |         button.imageView?.tintColor = input.iconColor ?? input.foreground
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:410:20: warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 408 |             button.layer.borderColor = template.layer.borderColor
+ 409 |             button.layer.cornerRadius = template.layer.cornerRadius
+ 410 |             button.contentEdgeInsets = template.contentEdgeInsets
+     |                    `- warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 411 |             button.imageEdgeInsets = template.imageEdgeInsets
+ 412 |             button.titleEdgeInsets = template.titleEdgeInsets
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:410:49: warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 408 |             button.layer.borderColor = template.layer.borderColor
+ 409 |             button.layer.cornerRadius = template.layer.cornerRadius
+ 410 |             button.contentEdgeInsets = template.contentEdgeInsets
+     |                                                 `- warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 411 |             button.imageEdgeInsets = template.imageEdgeInsets
+ 412 |             button.titleEdgeInsets = template.titleEdgeInsets
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:411:20: warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 409 |             button.layer.cornerRadius = template.layer.cornerRadius
+ 410 |             button.contentEdgeInsets = template.contentEdgeInsets
+ 411 |             button.imageEdgeInsets = template.imageEdgeInsets
+     |                    `- warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 412 |             button.titleEdgeInsets = template.titleEdgeInsets
+ 413 |             button.overrideUserInterfaceStyle = template.overrideUserInterfaceStyle
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:411:47: warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 409 |             button.layer.cornerRadius = template.layer.cornerRadius
+ 410 |             button.contentEdgeInsets = template.contentEdgeInsets
+ 411 |             button.imageEdgeInsets = template.imageEdgeInsets
+     |                                               `- warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 412 |             button.titleEdgeInsets = template.titleEdgeInsets
+ 413 |             button.overrideUserInterfaceStyle = template.overrideUserInterfaceStyle
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:412:20: warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 410 |             button.contentEdgeInsets = template.contentEdgeInsets
+ 411 |             button.imageEdgeInsets = template.imageEdgeInsets
+ 412 |             button.titleEdgeInsets = template.titleEdgeInsets
+     |                    `- warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 413 |             button.overrideUserInterfaceStyle = template.overrideUserInterfaceStyle
+ 414 |             button.isSelected = template.isSelected
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:412:47: warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 410 |             button.contentEdgeInsets = template.contentEdgeInsets
+ 411 |             button.imageEdgeInsets = template.imageEdgeInsets
+ 412 |             button.titleEdgeInsets = template.titleEdgeInsets
+     |                                               `- warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 413 |             button.overrideUserInterfaceStyle = template.overrideUserInterfaceStyle
+ 414 |             button.isSelected = template.isSelected
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:484:19: warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 482 |             button.imageView?.tintColor = input.iconColor ?? input.foreground
+ 483 |         }
+ 484 |         if button.imageEdgeInsets != template.imageEdgeInsets { button.imageEdgeInsets = template.imageEdgeInsets }
+     |                   `- warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 485 |         if button.titleEdgeInsets != template.titleEdgeInsets { button.titleEdgeInsets = template.titleEdgeInsets }
+ 486 |         if button.titleLabel?.semanticContentAttribute != template.titleLabel?.semanticContentAttribute {
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:484:47: warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 482 |             button.imageView?.tintColor = input.iconColor ?? input.foreground
+ 483 |         }
+ 484 |         if button.imageEdgeInsets != template.imageEdgeInsets { button.imageEdgeInsets = template.imageEdgeInsets }
+     |                                               `- warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 485 |         if button.titleEdgeInsets != template.titleEdgeInsets { button.titleEdgeInsets = template.titleEdgeInsets }
+ 486 |         if button.titleLabel?.semanticContentAttribute != template.titleLabel?.semanticContentAttribute {
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:484:72: warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 482 |             button.imageView?.tintColor = input.iconColor ?? input.foreground
+ 483 |         }
+ 484 |         if button.imageEdgeInsets != template.imageEdgeInsets { button.imageEdgeInsets = template.imageEdgeInsets }
+     |                                                                        `- warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 485 |         if button.titleEdgeInsets != template.titleEdgeInsets { button.titleEdgeInsets = template.titleEdgeInsets }
+ 486 |         if button.titleLabel?.semanticContentAttribute != template.titleLabel?.semanticContentAttribute {
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:484:99: warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 482 |             button.imageView?.tintColor = input.iconColor ?? input.foreground
+ 483 |         }
+ 484 |         if button.imageEdgeInsets != template.imageEdgeInsets { button.imageEdgeInsets = template.imageEdgeInsets }
+     |                                                                                                   `- warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 485 |         if button.titleEdgeInsets != template.titleEdgeInsets { button.titleEdgeInsets = template.titleEdgeInsets }
+ 486 |         if button.titleLabel?.semanticContentAttribute != template.titleLabel?.semanticContentAttribute {
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:485:19: warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 483 |         }
+ 484 |         if button.imageEdgeInsets != template.imageEdgeInsets { button.imageEdgeInsets = template.imageEdgeInsets }
+ 485 |         if button.titleEdgeInsets != template.titleEdgeInsets { button.titleEdgeInsets = template.titleEdgeInsets }
+     |                   `- warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 486 |         if button.titleLabel?.semanticContentAttribute != template.titleLabel?.semanticContentAttribute {
+ 487 |             button.titleLabel?.semanticContentAttribute = template.titleLabel?.semanticContentAttribute ?? .unspecified
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:485:47: warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 483 |         }
+ 484 |         if button.imageEdgeInsets != template.imageEdgeInsets { button.imageEdgeInsets = template.imageEdgeInsets }
+ 485 |         if button.titleEdgeInsets != template.titleEdgeInsets { button.titleEdgeInsets = template.titleEdgeInsets }
+     |                                               `- warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 486 |         if button.titleLabel?.semanticContentAttribute != template.titleLabel?.semanticContentAttribute {
+ 487 |             button.titleLabel?.semanticContentAttribute = template.titleLabel?.semanticContentAttribute ?? .unspecified
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:485:72: warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 483 |         }
+ 484 |         if button.imageEdgeInsets != template.imageEdgeInsets { button.imageEdgeInsets = template.imageEdgeInsets }
+ 485 |         if button.titleEdgeInsets != template.titleEdgeInsets { button.titleEdgeInsets = template.titleEdgeInsets }
+     |                                                                        `- warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 486 |         if button.titleLabel?.semanticContentAttribute != template.titleLabel?.semanticContentAttribute {
+ 487 |             button.titleLabel?.semanticContentAttribute = template.titleLabel?.semanticContentAttribute ?? .unspecified
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:485:99: warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 483 |         }
+ 484 |         if button.imageEdgeInsets != template.imageEdgeInsets { button.imageEdgeInsets = template.imageEdgeInsets }
+ 485 |         if button.titleEdgeInsets != template.titleEdgeInsets { button.titleEdgeInsets = template.titleEdgeInsets }
+     |                                                                                                   `- warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 486 |         if button.titleLabel?.semanticContentAttribute != template.titleLabel?.semanticContentAttribute {
+ 487 |             button.titleLabel?.semanticContentAttribute = template.titleLabel?.semanticContentAttribute ?? .unspecified
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:512:19: warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 510 |             button.setTitleColor(input.resolvedForeground ? input.foreground : nil, for: .disabled)
+ 511 |         }
+ 512 |         if button.contentEdgeInsets != template.contentEdgeInsets {
+     |                   `- warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 513 |             button.contentEdgeInsets = template.contentEdgeInsets
+ 514 |         }
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:512:49: warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 510 |             button.setTitleColor(input.resolvedForeground ? input.foreground : nil, for: .disabled)
+ 511 |         }
+ 512 |         if button.contentEdgeInsets != template.contentEdgeInsets {
+     |                                                 `- warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 513 |             button.contentEdgeInsets = template.contentEdgeInsets
+ 514 |         }
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:513:20: warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 511 |         }
+ 512 |         if button.contentEdgeInsets != template.contentEdgeInsets {
+ 513 |             button.contentEdgeInsets = template.contentEdgeInsets
+     |                    `- warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 514 |         }
+ 515 |         if button.backgroundColor != template.backgroundColor {
+
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:513:49: warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 511 |         }
+ 512 |         if button.contentEdgeInsets != template.contentEdgeInsets {
+ 513 |             button.contentEdgeInsets = template.contentEdgeInsets
+     |                                                 `- warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 514 |         }
+ 515 |         if button.backgroundColor != template.backgroundColor {
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyMeasurementHost.swift
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyNavigationTransaction.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyNavigationTransaction.swift
+
+SwiftCompile normal arm64 Compiling\ NativelyTextControls.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyTextControls.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyTextControls.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyTextControls.swift
+
+SwiftCompile normal arm64 Compiling\ NativelyWire.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyWire.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyWire.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyWire.swift
+
+SwiftCompile normal arm64 Compiling\ NativelyAppBarSearch.swift,\ NativelyEnvironmentEvents.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyAppBarSearch.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyEnvironmentEvents.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyAppBarSearch.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyAppBarSearch.swift
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyEnvironmentEvents.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyEnvironmentEvents.swift
+
+SwiftCompile normal arm64 Compiling\ NativelyTextStyleResolver.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyTextStyleResolver.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyTextStyleResolver.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyTextStyleResolver.swift
+
+SwiftCompile normal arm64 Compiling\ NativelyScrolling.swift /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyScrolling.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftCompile normal arm64 /Users/binemmanuel/Projects/natively\ (antigravity)/native/ios/Sources/NativelyIos/NativelyScrolling.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile NativelyScrolling.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyWire.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyAppBarSearch.swift, NativelyEnvironmentEvents.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyIngressStore.swift, NativelyIosHost+AppBarContent.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyMeasurementHost.swift, NativelyNavigationTransaction.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyTextStyleResolver.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyPageNavigation.swift, NativelyPlatformStubs.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyScrolling.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyTextControls.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelyIosHost+Validation.swift, NativelyIosHost.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for NativelyIos (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftDriver\ Compilation\ Requirements NativelyIos normal arm64 com.apple.xcode.tools.swift.compiler (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name NativelyIos -Onone @/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/natively-progress-options-ios27-tests/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-progress-options-ios27-tests/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name natively_progress_tests -emit-const-values -const-gather-protocols-list /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_const_extract_protocols.json -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources/arm64 -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-Swift.h -working-directory /tmp/natively-progress-tests/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/NativelyIos-Swift.h /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-Swift.h (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    builtin-swiftHeaderTool -arch arm64 /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-Swift.h -o /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/NativelyIos-Swift.h
+
+Copy /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/arm64-apple-ios-simulator.swiftdoc /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftdoc (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftdoc /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/arm64-apple-ios-simulator.swiftmodule /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftmodule (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftmodule /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.abi.json (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.abi.json /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftsourceinfo (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftsourceinfo /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/NativelyIos.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriver ProgressTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name ProgressTests -Onone @/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/natively-progress-options-ios27-tests/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-progress-options-ios27-tests/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name natively_progress_tests -emit-const-values -const-gather-protocols-list /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests_const_extract_protocols.json -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/DerivedSources/arm64 -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -working-directory /tmp/natively-progress-tests/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-9Q4K19EI0W0ZJPM06GZ15MQN9.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-99P2E4C0NNMC.swiftmodule
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-6RAVGDMYOU8IC63CHW6R8M9Y5.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-1W83XWZW3Z08M.swiftmodule
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ ProgressTests (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+
+SwiftCompile normal arm64 (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 Compiling\ AppBarSubtreeTests.swift /tmp/natively-progress-tests/Tests/AppBarSubtreeTests.swift (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+
+SwiftCompile normal arm64 /tmp/natively-progress-tests/Tests/AppBarSubtreeTests.swift (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile AppBarSubtreeTests.swift
+
+SwiftCompile normal arm64 Compiling\ CircularProgressTests.swift /tmp/natively-progress-tests/Tests/CircularProgressTests.swift (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+/tmp/natively-progress-tests/Tests/CircularProgressTests.swift:390:28: warning: 'setOverrideTraitCollection(_:forChild:)' was deprecated in iOS 17.0: Use the traitOverrides property on the child view controller instead [#DeprecatedDeclaration]
+388 |                 navigation.navigationBar.semanticContentAttribute = direction
+389 |                 page.navigationItem.leftBarButtonItem = item
+390 |                 navigation.setOverrideTraitCollection(
+    |                            `- warning: 'setOverrideTraitCollection(_:forChild:)' was deprecated in iOS 17.0: Use the traitOverrides property on the child view controller instead [#DeprecatedDeclaration]
+391 |                   UITraitCollection(preferredContentSizeCategory: category), forChild: page)
+392 |                 navigation.view.setNeedsLayout()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+
+SwiftCompile normal arm64 /tmp/natively-progress-tests/Tests/CircularProgressTests.swift (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-SwiftPerFileCompile CircularProgressTests.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for ProgressTests (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+
+SwiftDriver\ Compilation\ Requirements ProgressTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name ProgressTests -Onone @/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/natively-progress-options-ios27-tests/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-progress-options-ios27-tests/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name natively_progress_tests -emit-const-values -const-gather-protocols-list /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests_const_extract_protocols.json -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/DerivedSources/arm64 -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -working-directory /tmp/natively-progress-tests/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+Copy /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.abi.json (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.abi.json /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.swiftdoc (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.swiftdoc /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.swiftmodule (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.swiftmodule /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.swiftsourceinfo (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.swiftsourceinfo /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling AppBarSubtreeTests.swift (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+
+SwiftDriverJobDiscovery normal arm64 Compiling CircularProgressTests.swift (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+
+SwiftDriver\ Compilation ProgressTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name ProgressTests -Onone @/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/natively-progress-options-ios27-tests/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-progress-options-ios27-tests/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name natively_progress_tests -emit-const-values -const-gather-protocols-list /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests_const_extract_protocols.json -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/DerivedSources/arm64 -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -working-directory /tmp/natively-progress-tests/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling NativelySymbolCatalogue.generated.swift (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+
+SwiftDriver\ Compilation NativelyIos normal arm64 com.apple.xcode.tools.swift.compiler (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests/.swiftpm/xcode
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name NativelyIos -Onone @/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/natively-progress-options-ios27-tests/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-progress-options-ios27-tests/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-progress-options-ios27-tests/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name natively_progress_tests -emit-const-values -const-gather-protocols-list /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_const_extract_protocols.json -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources/arm64 -Xcc -I/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos-Swift.h -working-directory /tmp/natively-progress-tests/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+Ld /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/NativelyIos.o normal (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.0-simulator -r -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -O0 -Xlinker -no_warn_duplicate_libraries -F/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -filelist /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.LinkFileList -nostdlib -Xlinker -object_path_lto -Xlinker /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_lto.o -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -debug_variant -Xlinker -dependency_info -Xlinker /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.swiftmodule -o /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/NativelyIos.o
+
+ExtractAppIntentsMetadata (in target 'NativelyIos' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name NativelyIos --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk --xcode-version 27A9275 --platform-family iOS --deployment-target 16.0 --bundle-identifier natively-progress-tests.NativelyIos --output /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/NativelyIos.appintents --target-triple arm64-apple-ios16.0-simulator --binary-file /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/NativelyIos.o --dependency-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos_dependency_info.dat --stringsdata-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftFileList --metadata-file-list /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.DependencyMetadataFileList --static-metadata-file-list /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/NativelyIos.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/NativelyIos-t.build/Objects-normal/arm64/NativelyIos.SwiftConstValuesFileList --force --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-11-03 21:07:08.806 appintentsmetadataprocessor[45472:11271007] Starting appintentsmetadataprocessor export
+2026-11-03 21:07:08.893 appintentsmetadataprocessor[45472:11271007] Extracted no relevant App Intents symbols, skipping writing output
+
+ProcessInfoPlistFile /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest/Info.plist /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/empty-ProgressTests.plist (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    builtin-infoPlistUtility /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/empty-ProgressTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -o /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest/Info.plist
+
+Ld /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest/ProgressTests normal (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -Xlinker -bundle -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -Xlinker -no_warn_duplicate_libraries -L/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator -Fsystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -Fsystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks @/tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path -Xlinker -rpath -Xlinker /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/PackageFrameworks -Xlinker -rpath -Xlinker @loader_path/../.. -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @loader_path/../Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests_lto.o -Xclang-linker -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -debug_variant -Xlinker -dependency_info -Xlinker /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests_dependency_info.dat -link-objc-runtime -profile-generate -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -Xlinker -no_adhoc_codesign -o /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest/ProgressTests -no-stdlib-rpath
+
+CopySwiftLibs /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest/ProgressTests --scan-folder /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest/Frameworks --scan-folder /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest/PlugIns --scan-folder /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest/SystemExtensions --scan-folder /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name ProgressTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk --xcode-version 27A9275 --platform-family iOS --deployment-target 17.0 --bundle-identifier natively-progress-tests.ProgressTests --output /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest/ProgressTests --dependency-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests_dependency_info.dat --stringsdata-file /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.SwiftFileList --metadata-file-list /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/ProgressTests.DependencyMetadataFileList --static-metadata-file-list /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/ProgressTests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/Objects-normal/arm64/ProgressTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-11-03 21:07:09.310 appintentsmetadataprocessor[45503:11271078] Starting appintentsmetadataprocessor export
+2026-11-03 21:07:09.312 appintentsmetadataprocessor[45503:11271078] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+AppIntentsSSUTraining (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest/Info.plist --temp-dir-path /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/ssu --bundle-id natively-progress-tests.ProgressTests --product-path /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest --extracted-metadata-path /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest/Metadata.appintents --metadata-file-list /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/NativelyProgressAcceptance.build/Debug-iphonesimulator/ProgressTests-p.build/ProgressTests.DependencyMetadataFileList --source-file /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest/Info.plist --archive-ssu-assets
+2026-11-03 21:07:09.360 appintentsnltrainingprocessor[45505:11271083] Parsing options for appintentsnltrainingprocessor
+2026-11-03 21:07:09.361 appintentsnltrainingprocessor[45505:11271083] Starting AppIntents SSU YAML Generation
+2026-11-03 21:07:09.363 appintentsnltrainingprocessor[45505:11271083] No AppShortcuts found - Skipping.
+
+CodeSign /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest
+
+RegisterExecutionPolicyException /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    builtin-RegisterExecutionPolicyException /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest
+
+Touch /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest (in target 'ProgressTests-product' from project 'NativelyProgressAcceptance')
+    cd /tmp/natively-progress-tests
+    /usr/bin/touch -c /tmp/natively-progress-options-ios27-tests/Build/Products/Debug-iphonesimulator/ProgressTests.xctest
+
+PruneExplicitPrecompiledModules /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-progress-options-ios27-tests/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-progress-options-ios27-tests/SDKExplicitPrecompiledModules
+
+2026-11-03 21:07:10.427 xcodebuild[44407:11265646] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+Test Suite 'All tests' started at 2026-11-03 21:07:13.712.
+Test Suite 'ProgressTests.xctest' started at 2026-11-03 21:07:13.715.
+Test Suite 'AppBarSubtreeTests' started at 2026-11-03 21:07:13.715.
+Test Case '-[ProgressTests.AppBarSubtreeTests testCapabilityIsIndependentOfButtonAndSearchCapabilities]' started.
+Test Case '-[ProgressTests.AppBarSubtreeTests testCapabilityIsIndependentOfButtonAndSearchCapabilities]' passed (0.003 seconds).
+Test Case '-[ProgressTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots]' started.
+Test Case '-[ProgressTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots]' passed (0.875 seconds).
+Test Case '-[ProgressTests.AppBarSubtreeTests testDetachedRootIsReattachedWhenItsViewIsReused]' started.
+Test Case '-[ProgressTests.AppBarSubtreeTests testDetachedRootIsReattachedWhenItsViewIsReused]' passed (0.001 seconds).
+Test Case '-[ProgressTests.AppBarSubtreeTests testEmptyReservationPreferredGrowthAndCompressedAllocation]' started.
+Test Case '-[ProgressTests.AppBarSubtreeTests testEmptyReservationPreferredGrowthAndCompressedAllocation]' passed (0.001 seconds).
+Test Case '-[ProgressTests.AppBarSubtreeTests testNativeButtonInsetsBoundsAndInputRemainOnControl]' started.
+Test Case '-[ProgressTests.AppBarSubtreeTests testNativeButtonInsetsBoundsAndInputRemainOnControl]' passed (0.001 seconds).
+Test Case '-[ProgressTests.AppBarSubtreeTests testNavigationBarRoutesRealHitToBackingButton]' started.
+Test Case '-[ProgressTests.AppBarSubtreeTests testNavigationBarRoutesRealHitToBackingButton]' passed (0.014 seconds).
+Test Suite 'AppBarSubtreeTests' passed at 2026-11-03 21:07:14.613.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.895 (0.898) seconds
+Test Suite 'CircularProgressTests' started at 2026-11-03 21:07:14.613.
+Test Case '-[ProgressTests.CircularProgressTests testIndependentV20WireFittingAndMalformedBatchHasNoPartialOutput]' started.
+Test Case '-[ProgressTests.CircularProgressTests testIndependentV20WireFittingAndMalformedBatchHasNoPartialOutput]' passed (0.017 seconds).
+Test Case '-[ProgressTests.CircularProgressTests testNativeDefaultsClearThemeFittingAndAttachmentLifecycle]' started.
+Test Case '-[ProgressTests.CircularProgressTests testNativeDefaultsClearThemeFittingAndAttachmentLifecycle]' passed (0.005 seconds).
+Test Case '-[ProgressTests.CircularProgressTests testNativeReferenceVisualAndNonMetricPropertiesDoNotChangeExtent]' started.
+2026-11-03 21:07:14.645366+0100 xctest[45516:11271133] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+Test Case '-[ProgressTests.CircularProgressTests testNativeReferenceVisualAndNonMetricPropertiesDoNotChangeExtent]' passed (1.009 seconds).
+Test Case '-[ProgressTests.CircularProgressTests testNativeStyleTransitionsClearingAndConstraints]' started.
+Test Case '-[ProgressTests.CircularProgressTests testNativeStyleTransitionsClearingAndConstraints]' passed (0.008 seconds).
+Test Case '-[ProgressTests.CircularProgressTests testNoncanonicalNativePropertiesAndStaleContextFailWithoutChangingControl]' started.
+Test Case '-[ProgressTests.CircularProgressTests testNoncanonicalNativePropertiesAndStaleContextFailWithoutChangingControl]' passed (0.001 seconds).
+Test Case '-[ProgressTests.CircularProgressTests testPassiveNavigationItemsAgainstIndependentUIKitControls]' started.
+Test Case '-[ProgressTests.CircularProgressTests testPassiveNavigationItemsAgainstIndependentUIKitControls]' passed (0.481 seconds).
+Test Case '-[ProgressTests.CircularProgressTests testRetainedMutationUpdatesAndInvalidFinalPropertiesRejectBeforeEffects]' started.
+Test Case '-[ProgressTests.CircularProgressTests testRetainedMutationUpdatesAndInvalidFinalPropertiesRejectBeforeEffects]' passed (0.004 seconds).
+Test Suite 'CircularProgressTests' passed at 2026-11-03 21:07:16.141.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.525 (1.528) seconds
+Test Suite 'ProgressTests.xctest' passed at 2026-11-03 21:07:16.141.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 2.419 (2.426) seconds
+Test Suite 'All tests' passed at 2026-11-03 21:07:16.142.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 2.419 (2.429) seconds
+2026-11-03 21:07:16.173 xcodebuild[44407:11265646] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-03 21:07:16.173 xcodebuild[44407:11265646] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-03 21:07:16.175 xcodebuild[44407:11265646] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-03 21:07:16.436 xcodebuild[44407:11265646] [MT] IDETestOperationsObserverDebug: 6.967 elapsed -- Testing started completed.
+2026-11-03 21:07:16.436 xcodebuild[44407:11265646] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-03 21:07:16.436 xcodebuild[44407:11265646] [MT] IDETestOperationsObserverDebug: 6.967 sec, +6.967 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-progress-options-ios27-tests/Logs/Test/Test-NativelyProgressAcceptance-2026.11.03_21-06-11-+0100.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

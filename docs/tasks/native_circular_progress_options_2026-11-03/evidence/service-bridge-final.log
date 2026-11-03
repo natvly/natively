@@ -1,0 +1,9 @@
+00:00 +0: loading test/ffi_measurement_service_test.dart
+00:00 +0: progress bridge forwards native options and canonical UIKit activity
+00:00 +1: typed button mapping and shared cache hits have no native query crossing
+00:00 +2: v15 AppBar optional content uses synchronous cached service without button capability promotion
+00:00 +3: static AppBar uses a separate capability, synchronous misses and cache
+00:00 +4: FfiMeasurementService admitted measurement contract fails loudly for unadmitted production measurement inputs
+00:00 +5: FfiMeasurementService admitted measurement contract rejects non-positive finite maxLines
+00:00 +6: FfiMeasurementService admitted measurement contract admits native wrap and finite-line requests
+00:00 +7: All tests passed!

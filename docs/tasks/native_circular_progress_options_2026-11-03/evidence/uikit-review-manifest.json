@@ -1,0 +1,119 @@
+{
+  "items" : [
+    {
+      "crop" : [
+        0,
+        0,
+        1080,
+        450
+      ],
+      "displayedPixels" : [
+        360,
+        150
+      ],
+      "label" : "medium, light: Natively \/ independent UIKit",
+      "sha256" : "71ea2d2eec8177428681ced641decd57cfea054c7f716357fae6280d1d47cb28",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/native-reference-uikit-medium-theme-0.png",
+      "sourcePixels" : [
+        1080,
+        450
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1080,
+        450
+      ],
+      "displayedPixels" : [
+        360,
+        150
+      ],
+      "label" : "medium, dark: Natively \/ independent UIKit",
+      "sha256" : "c84cb978bbf2f3ab89de9d212781bfa272f3838f9b70ed2a0517c5efed00d108",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/native-reference-uikit-medium-theme-1.png",
+      "sourcePixels" : [
+        1080,
+        450
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1080,
+        450
+      ],
+      "displayedPixels" : [
+        360,
+        150
+      ],
+      "label" : "medium, restored light: Natively \/ independent UIKit",
+      "sha256" : "71ea2d2eec8177428681ced641decd57cfea054c7f716357fae6280d1d47cb28",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/native-reference-uikit-medium-theme-2.png",
+      "sourcePixels" : [
+        1080,
+        450
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1080,
+        450
+      ],
+      "displayedPixels" : [
+        360,
+        150
+      ],
+      "label" : "large, light: Natively \/ independent UIKit",
+      "sha256" : "55635f2ce5a7be8294b36bc0087a856f76fd9b9c05788e5d1e4710969b7e16a1",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/native-reference-uikit-large-theme-0.png",
+      "sourcePixels" : [
+        1080,
+        450
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1080,
+        450
+      ],
+      "displayedPixels" : [
+        360,
+        150
+      ],
+      "label" : "large, dark: Natively \/ independent UIKit",
+      "sha256" : "5e52f3dc5d94c2e233036086ae91357a14d0dbea5f307d269984a7aca97a28c9",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/native-reference-uikit-large-theme-1.png",
+      "sourcePixels" : [
+        1080,
+        450
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        1080,
+        450
+      ],
+      "displayedPixels" : [
+        360,
+        150
+      ],
+      "label" : "large, restored light: Natively \/ independent UIKit",
+      "sha256" : "55635f2ce5a7be8294b36bc0087a856f76fd9b9c05788e5d1e4710969b7e16a1",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/native-reference-uikit-large-theme-2.png",
+      "sourcePixels" : [
+        1080,
+        450
+      ]
+    }
+  ],
+  "recipe" : "docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/uikit-review-recipe.json"
+}

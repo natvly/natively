@@ -1103,7 +1103,74 @@ public enum NativelyMeasurementHost {
         return result
     }
 
+    private static func measureProgress(request: UnsafeRawBufferPointer, count: UInt32, version: UInt32,
+        responseBytes: UnsafeMutablePointer<UInt8>, responseCapacity: UInt64,
+        outResponseLen: UnsafeMutablePointer<UInt64>) -> Int32 {
+        guard count > 0, count <= 4096, request.count <= 16 * 1024 * 1024 else { return -2 }
+        do {
+            let current = try currentButtonContext()
+            var reader = ButtonWireReader(bytes: request, offset: 16)
+            var payload = Data()
+            for _ in 0..<count {
+                let start = reader.offset
+                let length = Int(try reader.u32())
+                guard length >= 88, length <= 1024 * 1024, length <= request.count - start else { return -5 }
+                let bounded = UnsafeRawBufferPointer(rebasing: request[start..<(start + length)])
+                var r = ButtonWireReader(bytes: bounded, offset: 4)
+                guard try r.u16() == 4, try r.u16() == 0, try r.u32() == (version == 22 ? 2 : 1) else { return -103 }
+                let serial = try r.u64()
+                let resource = try r.string(), locale = try r.string()
+                let density = try r.double()
+                let brightness = try r.u8(), direction = try r.u8()
+                let mode = try r.u8(), reserved = try r.u8(), mask = try r.u32()
+                let stroke = try r.double(), gap = try r.double()
+                let minW = try r.double(), maxW = try r.double()
+                let minH = try r.double(), maxH = try r.double()
+                var selectedStyle: UInt8 = 0
+                if version == 22 {
+                    let variant = try r.u8()
+                    selectedStyle = try r.u8()
+                    guard variant == 0, (1...2).contains(selectedStyle), try r.u16() == 0 else { return -103 }
+                }
+                guard r.offset == length else { return -15 }
+                guard !resource.isEmpty, !locale.isEmpty, density.isFinite, density > 0,
+                    brightness <= 1, direction <= 1, mode == 0, reserved == 0, mask == 0,
+                    stroke.bitPattern == 0, gap.bitPattern == 0,
+                    validButtonBounds(minW, maxW), validButtonBounds(minH, maxH) else { return -103 }
+                guard serial == current.serial, resource == current.resource, locale == current.locale,
+                    density == current.density else { return -104 }
+                let control = NativelyCircularProgress()
+                var properties: [String: NativelyValue] = ["progressMappingVersion": .intValue(version == 22 ? 2 : 1),
+                    "progressMetricContextSerial": .intValue(Int64(serial)),
+                    "progressBrightness": .intValue(Int64(brightness)), "progressDirection": .intValue(Int64(direction))]
+                if selectedStyle != 0 { properties["progressIOSStyle"] = .stringValue(selectedStyle == 1 ? "medium" : "large") }
+                try NativelyCircularProgress.validate(properties)
+                control.configure(properties)
+                let natural = control.sizeThatFits(CGSize(width: maxW == -1 ? .greatestFiniteMagnitude : maxW,
+                    height: maxH == -1 ? .greatestFiniteMagnitude : maxH))
+                let width = min(maxW == -1 ? .greatestFiniteMagnitude : maxW, max(minW, Double(natural.width)))
+                let height = min(maxH == -1 ? .greatestFiniteMagnitude : maxH, max(minH, Double(natural.height)))
+                var body = Data()
+                appendLE(width.bitPattern, to: &body); appendLE(height.bitPattern, to: &body)
+                appendLE(UInt64(0), to: &body); appendLE(UInt64(0), to: &body); appendLE(serial, to: &body)
+                payload.append(buttonResponseRecord(kind: 4, status: 0, body: body))
+                reader.offset = start + length
+            }
+            guard reader.offset == request.count else { return -15 }
+            var response = Data()
+            appendLE(UInt32(0x5254414E), to: &response); appendLE(version, to: &response)
+            appendLE(count, to: &response); appendLE(UInt32(payload.count), to: &response)
+            response.append(payload)
+            guard UInt64(response.count) <= responseCapacity else { return -107 }
+            response.copyBytes(to: responseBytes, count: response.count)
+            outResponseLen.pointee = UInt64(response.count)
+            return 0
+        } catch let error as ButtonWireError { return error.code }
+        catch { return -105 }
+    }
+
     private static func measureButtons(
+
         request: UnsafeRawBufferPointer, count: UInt32, version: UInt32,
         responseBytes: UnsafeMutablePointer<UInt8>, responseCapacity: UInt64,
         outResponseLen: UnsafeMutablePointer<UInt64>
@@ -1419,6 +1486,10 @@ public enum NativelyMeasurementHost {
             return -3 // NATIVELY_ERROR_INVALID_MAGIC
         }
         #if canImport(UIKit)
+        if version == 20 || version == 22 {
+            guard requestLen == 16 + UInt64(payloadLen) else { return -2 }
+            return measureProgress(request: reqBuffer, count: count, version: version, responseBytes: responseBytes, responseCapacity: responseCapacity, outResponseLen: outResponseLen)
+        }
         if (3...contentButtonMeasurementABIVersion).contains(version) {
             guard requestLen == 16 + UInt64(payloadLen) else { return -2 }
             return measureButtons(request: reqBuffer, count: count, version: version, responseBytes: responseBytes,
@@ -1861,6 +1932,24 @@ public func natively_ios_scroll_keyboard_dismissal_version() -> UInt32 { 1 }
 
 @_cdecl("natively_ios_app_bar_subtree_abi_version")
 public func natively_ios_app_bar_subtree_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 1
+    #else
+    return 0
+    #endif
+}
+
+@_cdecl("natively_ios_circular_progress_abi_version")
+public func natively_ios_circular_progress_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 2
+    #else
+    return 0
+    #endif
+}
+
+@_cdecl("natively_ios_passive_app_bar_actions_abi_version")
+public func natively_ios_passive_app_bar_actions_abi_version() -> UInt32 {
     #if canImport(UIKit)
     return 1
     #else

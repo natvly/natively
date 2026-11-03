@@ -1,0 +1,150 @@
+00:00 +0: loading test/circular_progress_wire_test.dart
+00:00 +0: test/circular_progress_wire_test.dart: shared UIKit metrics normalize to canonical activity bytes after validation
+00:00 +1: test/circular_progress_wire_test.dart: v22 independent fixed wavy record and response
+00:00 +2: test/circular_progress_wire_test.dart: v20 independent indeterminate record, no optional geometry
+00:00 +3: test/circular_progress_wire_test.dart: v20 result reserved bytes, kind, serial and envelope are checked
+00:00 +4: test/circular_progress_wire_test.dart: unknown capability and invalid geometry reject before encoding
+00:00 +5: test/lazy_range_bridge_test.dart: only capability v1 registers; missing and newer hosts fall back
+00:00 +6: test/lazy_range_bridge_test.dart: native scalar request and all results equal direct handler results
+00:00 +7: test/lazy_range_bridge_test.dart: teardown unregisters before replacement and restart can register
+00:00 +8: test/publication_publish_wire_test.dart: PUBLISH matches the literal Android ABI-v8 fixture
+00:00 +9: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder encodes and decodes an empty batch
+00:00 +10: test/publication_publish_wire_test.dart: PUBLISH rejects truncation, malformed lengths, and nested publication
+00:00 +11: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder deterministic encoding produces byte-for-byte identical output
+00:00 +12: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder roundtrips every canonical mutation opcode and property type
+00:00 +13: test/environment_wire_test.dart: NATE root v3 independent 192-byte fixture and route v2 separation
+00:00 +14: test/environment_wire_test.dart: NATE root v3 independent 192-byte fixture and route v2 separation
+00:00 +15: test/environment_wire_test.dart: NATE root v3 independent 192-byte fixture and route v2 separation
+00:00 +16: test/environment_wire_test.dart: NATE root v3 independent 192-byte fixture and route v2 separation
+00:00 +17: test/environment_wire_test.dart: NATE root v3 independent 192-byte fixture and route v2 separation
+00:00 +18: test/publication_recovery_wire_test.dart: ABORT and QUERY_STATUS use the accepted action lengths
+00:00 +19: test/publication_recovery_wire_test.dart: ABORT and QUERY_STATUS use the accepted action lengths
+00:00 +20: test/publication_recovery_wire_test.dart: ABORT and QUERY_STATUS use the accepted action lengths
+00:00 +21: test/publication_recovery_wire_test.dart: ABORT and QUERY_STATUS use the accepted action lengths
+00:00 +22: test/publication_recovery_wire_test.dart: ABORT and QUERY_STATUS use the accepted action lengths
+00:00 +23: test/publication_recovery_wire_test.dart: ABORT and QUERY_STATUS use the accepted action lengths
+00:00 +24: test/publication_recovery_wire_test.dart: ABORT and QUERY_STATUS use the accepted action lengths
+00:00 +25: test/system_symbol_measurement_wire_test.dart: standalone symbols have distinct v6 wire kind and natural bounds
+00:00 +26: test/system_symbol_measurement_wire_test.dart: standalone symbols have distinct v6 wire kind and natural bounds
+00:00 +27: test/system_symbol_measurement_wire_test.dart: standalone symbols have distinct v6 wire kind and natural bounds
+00:00 +28: test/system_symbol_measurement_wire_test.dart: standalone symbols have distinct v6 wire kind and natural bounds
+00:00 +29: test/publication_recovery_wire_test.dart: recovery actions match the cross-language ABI-v8 fixtures
+00:00 +30: test/publication_recovery_wire_test.dart: recovery actions match the cross-language ABI-v8 fixtures
+00:00 +31: test/publication_recovery_wire_test.dart: recovery actions match the cross-language ABI-v8 fixtures
+00:00 +32: test/publication_recovery_wire_test.dart: recovery actions match the cross-language ABI-v8 fixtures
+00:00 +33: test/publication_recovery_wire_test.dart: recovery actions match the cross-language ABI-v8 fixtures
+00:00 +34: test/publication_recovery_wire_test.dart: recovery actions match the cross-language ABI-v8 fixtures
+00:00 +35: test/publication_recovery_wire_test.dart: recovery actions match the cross-language ABI-v8 fixtures
+00:00 +36: test/publication_recovery_wire_test.dart: recovery actions match the cross-language ABI-v8 fixtures
+00:00 +37: test/publication_recovery_wire_test.dart: recovery actions match the cross-language ABI-v8 fixtures
+00:00 +38: test/publication_recovery_wire_test.dart: recovery actions match the cross-language ABI-v8 fixtures
+00:00 +39: test/publication_recovery_wire_test.dart: recovery actions match the cross-language ABI-v8 fixtures
+00:00 +40: test/environment_wire_test.dart: NativeEnvironmentCodec rejects NaN or infinity in float fields
+00:00 +41: test/environment_wire_test.dart: NativeEnvironmentCodec rejects NaN or infinity in float fields
+00:00 +42: test/environment_wire_test.dart: NativeEnvironmentCodec rejects NaN or infinity in float fields
+00:00 +43: test/clipboard_service_test.dart: FfiClipboardService Tests initial state has no text
+00:00 +44: test/clipboard_service_test.dart: FfiClipboardService Tests initial state has no text
+00:00 +45: test/clipboard_service_test.dart: FfiClipboardService Tests initial state has no text
+00:00 +46: test/clipboard_service_test.dart: FfiClipboardService Tests initial state has no text
+00:00 +47: test/clipboard_service_test.dart: FfiClipboardService Tests initial state has no text
+00:00 +48: test/clipboard_service_test.dart: FfiClipboardService Tests initial state has no text
+00:00 +49: test/clipboard_service_test.dart: FfiClipboardService Tests initial state has no text
+00:00 +50: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection CORRECT_SCROLL_OFFSET is a relative 17-byte record
+00:00 +51: test/environment_wire_test.dart: NativeEnvironmentCodec rejects invalid orientation and text direction enums
+00:00 +52: test/clipboard_service_test.dart: FfiClipboardService Tests setData sets text and getData retrieves it
+00:00 +53: test/clipboard_service_test.dart: FfiClipboardService Tests setData sets text and getData retrieves it
+00:00 +54: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection CORRECT_SCROLL_OFFSET rejects a non-finite delta
+00:00 +55: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection CORRECT_SCROLL_OFFSET rejects a non-finite delta
+00:00 +56: test/environment_wire_test.dart: NativeEnvironmentCodec rejects orientation that disagrees with viewport dimensions
+00:00 +57: test/clipboard_service_test.dart: FfiClipboardService Tests setting empty text clears the clipboard
+00:00 +58: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection decoder rejects negative scroll offset in wire bytes
+00:00 +59: test/clipboard_service_test.dart: FfiClipboardService Tests Unicode text round-trips correctly
+00:00 +60: test/clipboard_service_test.dart: FfiClipboardService Tests Unicode text round-trips correctly
+00:00 +61: test/wire_encoder_decoder_test.dart: BinaryMutationBatchEncoder & Decoder Malformed buffer rejection decoder rejects unknown curveId in wire bytes
+00:00 +62: test/clipboard_service_test.dart: FfiClipboardService Tests large text is sized exactly and round-trips without truncation
+00:00 +63: test/clipboard_service_test.dart: FfiClipboardService Tests retries when clipboard grows between size query and read
+00:00 +64: test/clipboard_service_test.dart: FfiClipboardService Tests propagates host error when setting text fails
+00:00 +65: test/clipboard_service_test.dart: FfiClipboardService Tests propagates host error when reading text fails
+00:00 +66: test/clipboard_service_test.dart: FfiClipboardService Tests propagates host error when checking for text fails
+00:00 +67: test/native_button_icon_metrics_test.dart: v14 independent field-table metrics and trailer
+00:00 +68: test/passive_app_bar_wire_test.dart: independent v21 passive action has zero nested button, format two
+00:00 +69: test/passive_app_bar_wire_test.dart: independent v21 passive action has zero nested button, format two
+00:00 +70: test/native_button_icon_metrics_test.dart: v14 AppBar nests complete v14 records with exact bounds
+00:00 +71: test/passive_app_bar_wire_test.dart: passive capability is independent and requires intrinsic five
+00:00 +72: test/native_button_icon_metrics_test.dart: v14 responses reject stale, malformed and mixed success/error batches
+00:00 +73: test/passive_app_bar_wire_test.dart: passive descriptor and no-button action must be bijective
+00:00 +74: test/measurement_wire_test.dart: transport rejects a nonzero per-result status before returning metrics
+00:00 +75: test/measurement_wire_test.dart: transport rejects a nonzero per-result status before returning metrics
+00:00 +76: test/measurement_wire_test.dart: transport rejects a nonzero per-result status before returning metrics
+00:00 +77: test/configured_button_measurement_v5_test.dart: icon profiles use the existing v5 family fields without a title
+00:00 +78: test/configured_button_measurement_v5_test.dart: icon profiles use the existing v5 family fields without a title
+00:00 +79: test/configured_button_measurement_v5_test.dart: icon profiles use the existing v5 family fields without a title
+00:00 +80: test/configured_button_measurement_v5_test.dart: icon profiles use the existing v5 family fields without a title
+00:00 +81: test/measurement_wire_test.dart: NativelyMeasurementEncoder & Decoder encodes rich text measurement request with spans (ABI v2)
+00:00 +82: test/configured_button_measurement_v5_test.dart: v5 plain title and glyph exact independent bytes
+00:00 +83: test/measurement_wire_test.dart: NativelyMeasurementEncoder & Decoder decodes valid response buffer with results and baselines
+00:00 +84: test/configured_button_measurement_v5_test.dart: v5 UTF-16 rich runs and glyph exact independent bytes
+00:00 +85: test/measurement_wire_test.dart: NativelyMeasurementEncoder & Decoder rejects truncated or malformed response buffer
+00:00 +86: test/measurement_wire_test.dart: NativelyMeasurementEncoder & Decoder rejects truncated or malformed response buffer
+00:00 +87: test/configured_button_measurement_v5_test.dart: v5 context has unchanged kind-zero shape
+00:00 +88: test/configured_button_measurement_v5_test.dart: legacy versions reject H4 content instead of losing it
+00:00 +89: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against truncation at every byte boundary
+00:00 +90: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against single-byte bit flips across all byte positions
+00:00 +91: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against single-byte bit flips across all byte positions
+00:00 +92: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against single-byte bit flips across all byte positions
+00:00 +93: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against single-byte bit flips across all byte positions
+00:00 +94: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against single-byte bit flips across all byte positions
+00:00 +95: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against single-byte bit flips across all byte positions
+00:00 +96: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against single-byte bit flips across all byte positions
+00:00 +97: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against single-byte bit flips across all byte positions
+00:00 +98: test/publication_open_wire_test.dart: OPEN snapshots caller-owned exit roots before equality and encoding
+00:00 +99: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against 500 completely random payload buffers of varying lengths
+00:00 +100: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against 500 completely random payload buffers of varying lengths
+00:00 +101: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against 500 completely random payload buffers of varying lengths
+00:00 +102: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against 500 completely random payload buffers of varying lengths
+00:00 +103: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against 500 completely random payload buffers of varying lengths
+00:00 +104: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against 500 completely random payload buffers of varying lengths
+00:00 +105: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against 500 completely random payload buffers of varying lengths
+00:00 +106: test/fuzz_malformed_buffer_test.dart: Deterministic Wire Decoder Fuzzing & Safety safe against 500 completely random payload buffers of varying lengths
+00:00 +107: test/search_results_event_bridge_test.dart: results lifecycle bytes retain order and outlive native payload memory
+00:00 +108: test/search_results_event_bridge_test.dart: an exception escaping onEvent is reported, not lost at the callback
+00:00 +109: test/configured_button_measurement_wire_test.dart: subtree capability is independent, missing and unknown stay explicit
+00:00 +110: test/configured_button_measurement_wire_test.dart: scroll dismissal capability does not upgrade measurement or button mapping
+00:00 +111: test/configured_button_measurement_wire_test.dart: hidden release capability is independent and missing means zero
+00:00 +112: test/navigation_wire_test.dart: begin command matches independently specified bytes
+00:00 +113: test/navigation_wire_test.dart: begin command matches independently specified bytes
+00:00 +114: test/navigation_wire_test.dart: begin command matches independently specified bytes
+00:00 +115: test/navigation_wire_test.dart: begin command matches independently specified bytes
+00:00 +116: test/configured_button_measurement_wire_test.dart: v4 exact asymmetric padding golden and versioned context/results
+00:00 +117: test/configured_button_measurement_wire_test.dart: v4 exact asymmetric padding golden and versioned context/results
+00:00 +118: test/navigation_wire_test.dart: every truncated command prefix is rejected
+00:00 +119: test/configured_button_measurement_wire_test.dart: v4 padding validation and legacy profile cannot carry styled padding
+00:00 +120: test/configured_button_measurement_wire_test.dart: v4 padding validation and legacy profile cannot carry styled padding
+00:00 +121: test/navigation_wire_test.dart: began event has an independent versioned frame
+00:00 +122: test/navigation_wire_test.dart: began event has an independent versioned frame
+00:00 +123: test/configured_button_measurement_wire_test.dart: independently recorded context and fit responses
+00:00 +124: test/configured_button_measurement_wire_test.dart: independently recorded context and fit responses
+00:00 +125: test/configured_button_measurement_wire_test.dart: independently recorded context and fit responses
+00:00 +126: test/configured_button_measurement_wire_test.dart: independently recorded context and fit responses
+00:00 +127: test/configured_button_measurement_wire_test.dart: framing, reserved fields, stale context, UTF-8 and finite result failures
+00:00 +128: test/configured_button_measurement_wire_test.dart: unbounded encoding, invalid numeric input and oversized strings fail
+00:00 +129: test/configured_button_measurement_wire_test.dart: AppBar hosting is independently negotiated without changing wire records
+00:00 +130: test/configured_button_measurement_wire_test.dart: missing/wrong capability and empty batches never invoke fitting
+00:00 +131: test/configured_button_measurement_wire_test.dart: styled capability negotiates v4 while v3 clients keep their profile
+00:00 +132: test/publication_stage_wire_test.dart: STAGE body carries canonical nested records without a packet header
+00:00 +133: test/publication_stage_wire_test.dart: STAGE body carries canonical nested records without a packet header
+00:00 +134: test/publication_stage_wire_test.dart: STAGE body carries canonical nested records without a packet header
+00:00 +135: test/publication_stage_wire_test.dart: STAGE body carries canonical nested records without a packet header
+00:00 +136: test/publication_stage_wire_test.dart: STAGE body carries canonical nested records without a packet header
+00:00 +137: test/publication_stage_wire_test.dart: STAGE body carries canonical nested records without a packet header
+00:00 +138: test/static_app_bar_measurement_test.dart: v18 independent entry byte preserves complete v17 framing
+00:00 +139: test/static_app_bar_measurement_test.dart: v18 independent entry byte preserves complete v17 framing
+00:00 +140: test/static_app_bar_measurement_test.dart: v17 placement appends one outer byte without changing nested records
+00:00 +141: test/static_app_bar_measurement_test.dart: v16 search record has explicit framing and independent capability
+00:00 +142: test/static_app_bar_measurement_test.dart: v15 fixed extension golden needs no nested button capabilities when empty
+00:00 +143: test/static_app_bar_measurement_test.dart: v15 nested framing is exactly v14 even for concrete legacy button metrics
+00:00 +144: test/static_app_bar_measurement_test.dart: v12 independent plain and nested configured-button golden records
+00:00 +145: test/static_app_bar_measurement_test.dart: capability 2 admits native standard and pinned rows without upgrading buttons
+00:00 +146: test/static_app_bar_measurement_test.dart: v12 response rejects version, kind, serial, reserved and invalid dimensions
+00:00 +147: test/static_app_bar_measurement_test.dart: independent capability is required and nested iOS fields are not admitted
+00:00 +148: All tests passed!

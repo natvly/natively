@@ -8,6 +8,93 @@ import 'dart:typed_data';
 import 'measurement_decoder.dart';
 import 'measurement_protocol.dart';
 
+class NativeProgressIndicatorRequest {
+  const NativeProgressIndicatorRequest({
+    required this.context,
+    this.brightness = 1,
+    this.direction = 1,
+    bool determinate = false,
+    double? strokeWidth,
+    double? trackGap,
+    this.androidVariant = 0,
+    this.iosStyle = 0,
+    this.minWidth = 0,
+    this.maxWidth = -1,
+    this.minHeight = 0,
+    this.maxHeight = -1,
+  }) : _determinate = determinate,
+       _strokeWidth = strokeWidth,
+       _trackGap = trackGap;
+
+  final NativeConfiguredButtonContext context;
+  final int brightness, direction;
+  final bool _determinate;
+  final double? _strokeWidth, _trackGap;
+
+  /// Canonical active-platform selectors: 0 absent, 1 flat/medium, 2 wavy/large.
+  final int androidVariant, iosStyle;
+  final double minWidth, maxWidth, minHeight, maxHeight;
+
+  /// Effective native metrics. UIKit displays activity for numeric input and
+  /// intentionally ignores Android geometry. Validate raw arguments first.
+  bool get determinate => context.platform == 2 && _determinate;
+  double? get strokeWidth => context.platform == 2 ? _strokeWidth : null;
+  double? get trackGap => context.platform == 2 ? _trackGap : null;
+
+  int get mappingVersion => androidVariant == 0 && iosStyle == 0 ? 1 : 2;
+
+  void validate() {
+    context.validate();
+    if (![1, 2].contains(context.circularProgressVersion)) {
+      throw UnsupportedError('Circular progress requires native capability 1.');
+    }
+    if (mappingVersion == 2 && context.circularProgressVersion != 2) {
+      throw UnsupportedError(
+        'Circular progress androidVariant/iosStyle requires native capability 2. Rebuild the native host or omit the active option.',
+      );
+    }
+    if (![0, 1, 2].contains(androidVariant) ||
+        ![0, 1, 2].contains(iosStyle) ||
+        context.platform == 1 && androidVariant != 0 ||
+        context.platform == 2 && iosStyle != 0) {
+      throw ArgumentError(
+        'Progress selectors must be canonical for the active platform.',
+      );
+    }
+    bool bounds(double min, double max) =>
+        min.isFinite &&
+        min >= 0 &&
+        (max == -1 || max.isFinite && max >= min) &&
+        (context.platform != 2 ||
+            (min * context.density <= 0x3fffffff &&
+                (max == -1 || max * context.density <= 0x3fffffff)));
+    if (![0, 1].contains(brightness) ||
+        ![0, 1].contains(direction) ||
+        (_strokeWidth != null &&
+            (!_strokeWidth.isFinite ||
+                _strokeWidth <= 0 ||
+                _strokeWidth * context.density > 0x3fffffff)) ||
+        (_trackGap != null &&
+            (!_trackGap.isFinite ||
+                _trackGap < 0 ||
+                _trackGap * context.density > 0x3fffffff)) ||
+        !bounds(minWidth, maxWidth) ||
+        !bounds(minHeight, maxHeight)) {
+      throw ArgumentError('Invalid progress measurement request.');
+    }
+  }
+
+  void validateResult(NativeMeasurementResult r) {
+    if (r.width < minWidth ||
+        maxWidth != -1 && r.width > maxWidth ||
+        r.height < minHeight ||
+        maxHeight != -1 && r.height > maxHeight ||
+        r.baseline != null) {
+      throw StateError('Progress metrics violate requested constraints.');
+    }
+  }
+}
+
 /// Tagged whole-control fitting input. No text sentinel or appearance-only fields.
 class NativeConfiguredButtonRequest {
   const NativeConfiguredButtonRequest({
@@ -123,7 +210,6 @@ class NativeAppBarSubtreeSize {
         actionIndex > 4095 ||
         (role != 2 && actionIndex != 0) ||
         (role == 1 && mode != 0) ||
-        (role == 2 && mode != 1) ||
         !width.isFinite ||
         !height.isFinite ||
         width < 0 ||
@@ -212,7 +298,7 @@ class NativeStaticAppBarRequest {
 
   final bool automaticLeading;
   final NativeConfiguredButtonRequest? leading;
-  final List<NativeConfiguredButtonRequest> actions;
+  final List<NativeConfiguredButtonRequest?> actions;
   final int leadingPresentation;
   final List<int> actionPresentations;
   final List<NativeAppBarSubtreeSize> subtrees;
@@ -415,11 +501,90 @@ class NativelyMeasurementEncoder {
     return bytes;
   }
 
+  Uint8List encodeProgress(List<NativeProgressIndicatorRequest> requests) {
+    if (requests.isEmpty || requests.length > 4096) {
+      throw ArgumentError('Progress batch count must be 1...4096.');
+    }
+    final version = requests.first.mappingVersion == 2 ? 22 : 20;
+    if (requests.any(
+      (r) => r.mappingVersion != requests.first.mappingVersion,
+    )) {
+      throw ArgumentError(
+        'Progress records must have one measurement version per batch.',
+      );
+    }
+    final suffix = version == 22 ? 4 : 0;
+    final strings = <List<List<int>>>[];
+    var payload = 0;
+    for (final r in requests) {
+      r.validate();
+      final values = [
+        utf8.encode(r.context.resourceIdentity),
+        utf8.encode(r.context.locale),
+      ];
+      if (values.any((s) => s.isEmpty || s.length > 65535)) {
+        throw ArgumentError('Progress context string exceeds u16.');
+      }
+      strings.add(values);
+      payload += 88 + suffix + values[0].length + values[1].length;
+    }
+    if (payload > 16 * 1024 * 1024 - 16) {
+      throw ArgumentError('Progress batch exceeds 16 MiB.');
+    }
+    final data = _buttonHeader(requests.length, payload, version);
+    final bytes = data.buffer.asUint8List();
+    var start = 16;
+    for (var i = 0; i < requests.length; i++) {
+      final r = requests[i];
+      final values = strings[i];
+      final length = 88 + suffix + values[0].length + values[1].length;
+      data.setUint32(start, length, Endian.little);
+      data.setUint16(start + 4, 4, Endian.little);
+      data.setUint32(start + 8, r.mappingVersion, Endian.little);
+      data.setUint64(start + 12, r.context.metricContextSerial, Endian.little);
+      var cursor = start + 20;
+      for (final s in values) {
+        data.setUint16(cursor, s.length, Endian.little);
+        cursor += 2;
+        bytes.setRange(cursor, cursor + s.length, s);
+        cursor += s.length;
+      }
+      data.setFloat64(cursor, r.context.density, Endian.little);
+      bytes[cursor + 8] = r.brightness;
+      bytes[cursor + 9] = r.direction;
+      bytes[cursor + 10] = r.determinate ? 1 : 0;
+      data.setUint32(
+        cursor + 12,
+        (r.strokeWidth == null ? 0 : 1) | (r.trackGap == null ? 0 : 2),
+        Endian.little,
+      );
+      final fields = [
+        r.strokeWidth ?? 0,
+        r.trackGap ?? 0,
+        r.minWidth,
+        r.maxWidth,
+        r.minHeight,
+        r.maxHeight,
+      ];
+      for (var j = 0; j < fields.length; j++) {
+        data.setFloat64(cursor + 16 + 8 * j, fields[j], Endian.little);
+      }
+      if (version == 22) {
+        bytes[start + length - 4] = r.androidVariant;
+        bytes[start + length - 3] = r.iosStyle;
+      }
+      start += length;
+    }
+    return bytes;
+  }
+
   Uint8List encodeAppBars(List<NativeStaticAppBarRequest> requests) {
     if (requests.isEmpty || requests.length > 4096) {
       throw ArgumentError('AppBar batch count must be 1...4096.');
     }
-    final version = requests.any((r) => r.subtrees.isNotEmpty)
+    final version = requests.any((r) => r.actionPresentations.contains(3))
+        ? 21
+        : requests.any((r) => r.subtrees.isNotEmpty)
         ? 19
         : requests.any((r) => r.searchEntry != 0)
         ? 18
@@ -432,13 +597,13 @@ class NativelyMeasurementEncoder {
         : requests.any(
             (r) =>
                 r.leading?.iconMetricsVersion == 1 ||
-                r.actions.any((b) => b.iconMetricsVersion == 1),
+                r.actions.any((b) => b?.iconMetricsVersion == 1),
           )
         ? 14
         : requests.any(
             (r) =>
                 r.leading?.typographyVersion == 1 ||
-                r.actions.any((b) => b.typographyVersion == 1),
+                r.actions.any((b) => b?.typographyVersion == 1),
           )
         ? 13
         : 12;
@@ -449,7 +614,7 @@ class NativelyMeasurementEncoder {
       if (context.platform != 2 ||
           context.mappingVersion != 3 ||
           context.staticAppBarMeasurementVersion < 1 ||
-          context.staticAppBarMeasurementVersion > 4 ||
+          context.staticAppBarMeasurementVersion > 5 ||
           ((request.presentation == 0 || request.presentation == 3) &&
               context.staticAppBarMeasurementVersion < 2) ||
           !request.width.isFinite ||
@@ -476,7 +641,7 @@ class NativelyMeasurementEncoder {
           request.actions.length > 4096 ||
           ![0, 1, 2].contains(request.leadingPresentation) ||
           request.actionPresentations.length != request.actions.length ||
-          request.actionPresentations.any((v) => ![0, 1, 2].contains(v))) {
+          request.actionPresentations.any((v) => ![0, 1, 2, 3].contains(v))) {
         throw ArgumentError('Invalid static AppBar measurement request.');
       }
       if (version >= 15 && context.staticAppBarMeasurementVersion < 3) {
@@ -508,7 +673,7 @@ class NativelyMeasurementEncoder {
                   request.subtitleFontStyle != 255))) {
         throw ArgumentError('Invalid AppBar subtitle/alignment metrics.');
       }
-      if (version >= 16 && context.appBarSearchVersion != 1) {
+      if (request.searchPresent && context.appBarSearchVersion != 1) {
         throw UnsupportedError('v16 requires AppBar search capability 1.');
       }
       if (!request.searchPresent &&
@@ -563,15 +728,37 @@ class NativelyMeasurementEncoder {
           'Integrated medium/large subtitle-only search is not admitted.',
         );
       }
-      if (version == 19 &&
+      if (version >= 19 &&
           (context.appBarSubtreeVersion != 1 ||
-              context.staticAppBarMeasurementVersion != 4)) {
+              context.staticAppBarMeasurementVersion < 4)) {
         throw UnsupportedError(
           'v19 requires subtree hosting 1 and intrinsic capability 4.',
         );
       }
-      if (request.subtrees.length > 4098)
+      if (version == 21 &&
+          (context.passiveAppBarActionsVersion != 1 ||
+              context.staticAppBarMeasurementVersion != 5)) {
+        throw UnsupportedError(
+          'v21 requires passive AppBar capability 1 and intrinsic capability 5.',
+        );
+      }
+      for (var i = 0; i < request.actions.length; i++) {
+        final descriptors = request.subtrees.where(
+          (s) => s.role == 2 && s.actionIndex == i && s.mode == 0,
+        );
+        if ((request.actions[i] == null) !=
+                (request.actionPresentations[i] == 3) ||
+            (request.actionPresentations[i] == 3
+                ? descriptors.length != 1
+                : descriptors.isNotEmpty)) {
+          throw ArgumentError(
+            'Passive action requires exactly one passive subtree and no nested button.',
+          );
+        }
+      }
+      if (request.subtrees.length > 4098) {
         throw ArgumentError('Too many subtree descriptors.');
+      }
       var previous = -1;
       for (final subtree in request.subtrees) {
         subtree.validate();
@@ -685,7 +872,11 @@ class NativelyMeasurementEncoder {
       u32(request.actions.length);
       for (var i = 0; i < request.actions.length; i++) {
         body.add([request.actionPresentations[i], 0, 0, 0]);
-        body.add(nested(request.actions[i]));
+        if (request.actions[i] == null) {
+          u32(0);
+        } else {
+          body.add(nested(request.actions[i]!));
+        }
       }
       if (version >= 15) {
         final subtitle = string(request.subtitle),
@@ -706,7 +897,7 @@ class NativelyMeasurementEncoder {
         body.add([request.subtitleFontStyle, 0]);
       }
       if (version >= 16) {
-        if (context.appBarSearchVersion != 1 ||
+        if ((request.searchPresent && context.appBarSearchVersion != 1) ||
             context.staticAppBarMeasurementVersion < 3) {
           throw UnsupportedError(
             'Search measurement capability 1 is unavailable.',
@@ -724,8 +915,9 @@ class NativelyMeasurementEncoder {
 
           void text(String value) {
             final bytes = utf8.encode(value);
-            if (bytes.length > 65535)
+            if (bytes.length > 65535) {
               throw ArgumentError('Search UTF-8 field exceeds 65535 bytes.');
+            }
             n(4, (d) => d.setUint32(0, bytes.length, Endian.little));
             search.add(bytes);
           }
@@ -739,26 +931,30 @@ class NativelyMeasurementEncoder {
               (request.searchWeight == null ? 0 : 8) |
               (request.searchStyle == null ? 0 : 16);
           search.add([mask]);
-          if (request.searchColor != null)
+          if (request.searchColor != null) {
             n(4, (d) => d.setUint32(0, request.searchColor!, Endian.little));
+          }
           if (request.searchFamily != null) text(request.searchFamily!);
           if (request.searchSize != null) {
             if (!request.searchSize!.isFinite ||
                 request.searchSize! <= 0 ||
-                request.searchSize! > 4096)
+                request.searchSize! > 4096) {
               throw ArgumentError('Invalid search size.');
+            }
             n(8, (d) => d.setFloat64(0, request.searchSize!, Endian.little));
           }
           if (request.searchWeight != null) {
             if (request.searchWeight! < 100 ||
                 request.searchWeight! > 900 ||
-                request.searchWeight! % 100 != 0)
+                request.searchWeight! % 100 != 0) {
               throw ArgumentError('Invalid search weight.');
+            }
             n(2, (d) => d.setUint16(0, request.searchWeight!, Endian.little));
           }
           if (request.searchStyle != null) {
-            if (![0, 1].contains(request.searchStyle))
+            if (![0, 1].contains(request.searchStyle)) {
               throw ArgumentError('Invalid search style.');
+            }
             search.add([request.searchStyle!]);
           }
           u32(search.length);
@@ -769,7 +965,7 @@ class NativelyMeasurementEncoder {
       if (version >= 18) body.add([request.searchEntry]);
       if (version >= 19) {
         u32(4 + 20 * request.subtrees.length);
-        u16(1);
+        u16(version == 21 ? 2 : 1);
         u16(request.subtrees.length);
         for (final subtree in request.subtrees) {
           body.add([subtree.role, subtree.mode]);
@@ -1190,7 +1386,12 @@ class NativelyMeasurementEncoder {
   }
 
   ByteData _buttonHeader(int count, int payload, int version) {
-    if (version < 3 || version > 11 && version != 13 && version != 14) {
+    if (version < 3 ||
+        version > 11 &&
+            version != 13 &&
+            version != 14 &&
+            version != 20 &&
+            version != 22) {
       throw ArgumentError("Unsupported button measurement version.");
     }
     if (count < (version >= 13 ? 1 : 0) ||

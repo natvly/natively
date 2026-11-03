@@ -32,6 +32,8 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
       staticAppBarMeasurementVersion: context.staticAppBarMeasurementVersion,
       appBarContentVersion: context.appBarContentVersion,
       appBarSubtreeVersion: context.appBarSubtreeVersion,
+      circularProgressVersion: context.circularProgressVersion,
+      passiveAppBarActionsVersion: context.passiveAppBarActionsVersion,
       appBarSearchVersion: context.appBarSearchVersion,
       appBarSearchPlacementVersion: context.appBarSearchPlacementVersion,
       appBarSearchEntryVersion: context.appBarSearchEntryVersion,
@@ -51,6 +53,46 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
       osMinorVersion: context.osMinorVersion,
       osPatchVersion: context.osPatchVersion,
     );
+  }
+
+  @override
+  List<MeasurementResult> measureProgressBatch(
+    List<ProgressIndicatorMeasurementRequest> requests,
+  ) {
+    for (final r in requests) {
+      r.validate();
+    }
+    return transport
+        .measureProgressBatch(
+          requests
+              .map(
+                (r) => NativeProgressIndicatorRequest(
+                  context: NativeConfiguredButtonContext(
+                    platform: r.context.platform,
+                    mappingVersion: r.context.mappingVersion,
+                    metricContextSerial: r.context.metricContextSerial,
+                    density: r.context.density,
+                    resourceIdentity: r.context.resourceIdentity,
+                    locale: r.context.locale,
+                    circularProgressVersion: r.context.circularProgressVersion,
+                  ),
+                  brightness: r.brightness,
+                  direction: r.direction,
+                  determinate: r.determinate,
+                  strokeWidth: r.strokeWidth,
+                  trackGap: r.trackGap,
+                  androidVariant: r.androidVariant,
+                  iosStyle: r.iosStyle,
+                  minWidth: r.minWidth,
+                  maxWidth: r.maxWidth.isFinite ? r.maxWidth : -1,
+                  minHeight: r.minHeight,
+                  maxHeight: r.maxHeight.isFinite ? r.maxHeight : -1,
+                ),
+              )
+              .toList(),
+        )
+        .map((r) => MeasurementResult(size: Size(r.width, r.height)))
+        .toList();
   }
 
   @override
@@ -204,6 +246,9 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
                   r.context.staticAppBarMeasurementVersion,
               appBarContentVersion: r.context.appBarContentVersion,
               appBarSubtreeVersion: r.context.appBarSubtreeVersion,
+              passiveAppBarActionsVersion:
+                  r.context.passiveAppBarActionsVersion,
+              circularProgressVersion: r.context.circularProgressVersion,
               appBarSearchVersion: r.context.appBarSearchVersion,
               appBarSearchPlacementVersion:
                   r.context.appBarSearchPlacementVersion,
@@ -258,7 +303,9 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
             leadingPresentation: r.leadingPresentation,
             actionPresentations: r.actionPresentations,
             leading: r.leading == null ? null : _nativeButton(r.leading!),
-            actions: r.actions.map(_nativeButton).toList(growable: false),
+            actions: r.actions
+                .map((b) => b == null ? null : _nativeButton(b))
+                .toList(growable: false),
           ),
         )
         .toList(growable: false);

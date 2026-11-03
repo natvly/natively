@@ -1,0 +1,47 @@
+{
+  "columns": 4,
+  "cellWidth": 180,
+  "cellHeight": 180,
+  "items": [
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/native-motion-a.png",
+      "label": "Android native frame A",
+      "crop": [
+        0,
+        0,
+        144,
+        144
+      ]
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/native-motion-b.png",
+      "label": "Android +170ms",
+      "crop": [
+        0,
+        0,
+        144,
+        144
+      ]
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios/F2E959B3-6193-400F-A7EA-1FC59D85AED9.png",
+      "label": "UIKit native frame A",
+      "crop": [
+        70,
+        490,
+        180,
+        180
+      ]
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios/B137C4D0-3E97-484B-8D6D-5A41334F2DBE.png",
+      "label": "UIKit later frame",
+      "crop": [
+        70,
+        490,
+        180,
+        180
+      ]
+    }
+  ]
+}

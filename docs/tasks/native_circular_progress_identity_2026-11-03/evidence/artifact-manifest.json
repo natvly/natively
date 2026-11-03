@@ -1,0 +1,244 @@
+{
+  "artifacts": [
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/analyze.log",
+      "bytes": 112,
+      "sha256": "99ef684318713f0b426c193d3c00b4ed358a626b819c163592bf5d1711ade3f9"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android-build.log",
+      "bytes": 8634,
+      "sha256": "ba0bd590e941450fcf20de1553e24809adb590b76cfcb6371dc9dd45faf9d2ca"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android-mounted.log",
+      "bytes": 786,
+      "sha256": "596708d0e23abe955903a1dba1ec5cd7deb8c88f6696f2f9843f33f9f352b284"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android-native-observations.log",
+      "bytes": 4703,
+      "sha256": "c89408518e8f9c2ce1f32e12666121b28b7644cb726f03c3dc376525b8278312"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/android-step-0.png",
+      "bytes": 52912,
+      "sha256": "8b8b5f43ad77c825a8e76af36cc6e8c0fbc4821ff9196eeceb9a4852da755891"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/android-step-1.png",
+      "bytes": 47443,
+      "sha256": "10fbe855223037259b9c4f159e3a79b204ba46e0c19715bde5504956f3d3ecb0"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/android-step-13.png",
+      "bytes": 49060,
+      "sha256": "ccf7a20e1a431a2d1924df2f0e2e65842e9e1cf8d612e97e17a2ec3d8bcc2fb2"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/android-step-16.png",
+      "bytes": 52282,
+      "sha256": "49f7e0fa6fb8d7d418497daebbca9ae55af786cb2544f99390e28e9d5e8b8ce6"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/android-step-18.png",
+      "bytes": 52421,
+      "sha256": "80d5793831b1323a8eb98b5b47380f8d4a79182d09b2b2c179ffb8ae3920ae5e"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/android-step-4.png",
+      "bytes": 51272,
+      "sha256": "1c580674fdefa2c89c925578ebc0d55ece4fb8cdf456a3519e3e487e6d5090d4"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/android-step-7-motion.png",
+      "bytes": 47968,
+      "sha256": "da023d2537b14c072979707ca2560dbe588f61f59b4a0558c7fae41b4379ea89"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/android-step-7.png",
+      "bytes": 48794,
+      "sha256": "81efe09df4ac1b35ac57488a616a6b94ed6621736163144babc38130449249df"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/native-motion-a.png",
+      "bytes": 4603,
+      "sha256": "9fd692e1679f8570fb92f3f578c666fc36a68fe590aaefce2a22e65a09d0a042"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/native-motion-b.png",
+      "bytes": 4606,
+      "sha256": "753c2a727675e1c44b27ab8a005c56632d0b9c96c60dfaaa4bca290da81caa82"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/progress-identity/android-step-0.png",
+      "bytes": 49510,
+      "sha256": "8862cac031aee3e069c8b3404674f533bf5b70956b4e1b37631e68d6665f6c0d"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/progress-identity/android-step-1.png",
+      "bytes": 47169,
+      "sha256": "bcca337263387c88532998c85ea9532888e9a5c55779c7971530814f53cb6652"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/progress-identity/android-step-13.png",
+      "bytes": 47783,
+      "sha256": "9d78ac1ee0e1c5d2d925e1552a5d2f19e8eb8532f2aa93a8c2d3af838f48b397"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/progress-identity/android-step-16.png",
+      "bytes": 50777,
+      "sha256": "dd9a18404647d4d3a9db4a768b5fe82924487d499dec947c567905a42502e791"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/progress-identity/android-step-18.png",
+      "bytes": 51209,
+      "sha256": "8d0ba827ae62f859def43656747c5b203b22faa08b28f7d6e6ed24e128f7bf4f"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/progress-identity/android-step-4.png",
+      "bytes": 50969,
+      "sha256": "f9456260c536cf91d316d92718d4b0d6df2959d4471fe3056d729a9839f27822"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/progress-identity/android-step-7-motion.png",
+      "bytes": 46564,
+      "sha256": "6d7341bb4265fde0e550a923a7aa7dd9f757a5ba6f67755da86fdfa2c245117e"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/progress-identity/android-step-7.png",
+      "bytes": 48446,
+      "sha256": "245f79a7e707f0f1221e7a51b09fdd78d23ceeb712b2af98e95f272746938ff9"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/progress-identity/native-motion-a.png",
+      "bytes": 4552,
+      "sha256": "62a53c97acd560d62352bb7594c325f321d1175e95fa45d37143faa42dd4d828"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/progress-identity/native-motion-b.png",
+      "bytes": 4501,
+      "sha256": "52b3455119957f251b708d81ce52c575da7024c204c6f20c2033a671fc05b4ef"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/dart-after.log",
+      "bytes": 2116,
+      "sha256": "611f07074b712227500ffbaaef9053344694cfe10f2039afe975b7a7135d94fc"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/dart-before.log",
+      "bytes": 7330,
+      "sha256": "48cf8678b9255b3c8216bfa8c7fb79254805e5c103cc9d9acc6277df530fe5d6"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/identity-review.jpg",
+      "bytes": 63486,
+      "sha256": "2defff74fb56ae99128178c67bb56c22b094fb622c50b276b0b13725cab8d002"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios-initial-observation.log",
+      "bytes": 3348,
+      "sha256": "29d305396c440b39dc0b428470ab1de5495249ebd8679c4804db8b7c0de1b63c"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios-mounted.log",
+      "bytes": 234997,
+      "sha256": "0d00cf61e955e8cf67e69bd033336d9c413882e2868218afbf60593da61d8831"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios/0550CB31-077D-4536-B334-0505223E59CF.png",
+      "bytes": 176993,
+      "sha256": "3793217f9fc0d12a416bd2d8759d43842384746b62b4943882c2c60eae5142cb"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios/0DA2FAA1-B1AF-49D2-A5A4-9E4ADE05505D.png",
+      "bytes": 168849,
+      "sha256": "5e0166ad8f3cabab3bf5d3ea456dbe4f7ca8b29b27f6b387406abdb30e4e95d3"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios/601A6E1F-1C1C-4DF7-824F-FAF982CE9544.png",
+      "bytes": 169473,
+      "sha256": "3cfbe65722efb2a4c6c4d7d9c8bba086f3663cc8bc27e01a7f2d250d736c1e3a"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios/AAE77ACC-67E0-47A7-9AD4-86D030248873.png",
+      "bytes": 168050,
+      "sha256": "2b7fd34091279e50160cbbd872fb3e68e3f3b3bed8bd171f6133739df57f74f8"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios/B137C4D0-3E97-484B-8D6D-5A41334F2DBE.png",
+      "bytes": 168970,
+      "sha256": "d5a4382a7b3933b0d66ddeb3bec5e54a23cec8f4d869406df26729e515496c2e"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios/F151D674-9EBE-4EEE-B4BC-DE086D8B8B18.png",
+      "bytes": 168686,
+      "sha256": "3645c5e3991f7f8f5092db9242d4e8f6e5e04463ff9feead9d079ced2fa6a0ab"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios/F2E959B3-6193-400F-A7EA-1FC59D85AED9.png",
+      "bytes": 168880,
+      "sha256": "20f6f2f40e1d1a68386476ac609c7ac5ddcd53e2de1c763260daad68fcc2ccc3"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios/FA071C5F-8622-48F3-ADED-1A0062012DCA.png",
+      "bytes": 172203,
+      "sha256": "012c216e86b44e0235ec7bbd2ee3ab1291fc477590348643f7941f13ab1589d0"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios/manifest.json",
+      "bytes": 3698,
+      "sha256": "adb1242c8f39c51d9e9e8796f06de0743c92a1ac9fa2ffd871819bd74c927d98"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/layout.log",
+      "bytes": 41198,
+      "sha256": "a53ab1f95fcba5cb5b77d0db4d9e530956834a2a7a05fa7f53b04ade7a01135e"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/motion-manifest.json",
+      "bytes": 2181,
+      "sha256": "764b8917b687cac3c889a148706570517a24c52406da7d4cdb6cacf44bc186e5"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/motion-recipe.json",
+      "bytes": 1253,
+      "sha256": "f6889d7fbd8e5bec1c5e29ff9c6ee3462800f75085bacc8f6594f90b9882dfd7"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/motion-review.jpg",
+      "bytes": 22947,
+      "sha256": "1738b402cf9403f6c92675029f8891bb152c8a44c5e3fdd18851fc4fe0f7e927"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/natively.log",
+      "bytes": 39283,
+      "sha256": "be9a3e4bce3a5feb9f3d3ec9755a6a22c8daac01ebe6fd3634ddbc3318b2438c"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/review-manifest.json",
+      "bytes": 4242,
+      "sha256": "02f20c171247d2d7cc500f8c47be45d7e2a513fde34c46f6d891a7ee6b67a8e3"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/review-recipe.json",
+      "bytes": 2402,
+      "sha256": "3a7198a663e3b23d37a9d564ce29b37b26329ba24e22073573d96463b1119323"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/source-manifest.json",
+      "bytes": 2626,
+      "sha256": "04f243143b205e45e86551cd9ed2138f17f4ccbed98576458059bef664849b6b"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/widgets.log",
+      "bytes": 138917,
+      "sha256": "c4fcda8795338f3c11b39b06a90b0dc9605cd95fac2f4653df651455cec1eda1"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/evidence/wire.log",
+      "bytes": 18131,
+      "sha256": "5dad0273a8b9594fa5e5516d1415192e7d5f6822c5a2bcc97b4b4b87a557eed1"
+    }
+  ]
+}

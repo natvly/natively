@@ -28,6 +28,7 @@ export 'src/box_shadow.dart';
 export 'src/button.dart';
 export 'src/button_style.dart';
 export 'src/center.dart';
+export 'src/circular_progress_indicator.dart';
 export 'src/clip_widgets.dart' hide ClipPath;
 export 'src/constrained_box.dart';
 export 'src/container.dart';

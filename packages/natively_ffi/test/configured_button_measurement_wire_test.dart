@@ -671,6 +671,12 @@ void main() {
 
 class _Bindings implements NativelyFfiBindings {
   @override
+  int Function()? get circularProgressAbiVersion => null;
+
+  @override
+  int Function()? get passiveAppBarActionsAbiVersion => null;
+
+  @override
   int Function()? get appBarSubtreeAbiVersion =>
       subtreeVersion == null ? null : () => subtreeVersion!;
 

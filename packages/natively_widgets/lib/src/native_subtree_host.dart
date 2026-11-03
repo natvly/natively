@@ -4,6 +4,7 @@ part of 'text_button.dart';
 /// their normal Elements; the first structural terminal starts ordinary hosting.
 class _AppBarSlot extends Widget {
   const _AppBarSlot({
+    super.key,
     required this.content,
     required this.role,
     required this.bar,
@@ -28,13 +29,14 @@ class _AppBarSlotElement extends Element {
   Element? scopedChildElement(Widget candidate) {
     if (candidate is StatelessWidget ||
         candidate is StatefulWidget ||
-        candidate is InheritedWidget)
+        candidate is InheritedWidget) {
       return null;
+    }
     if (configuration.role == 1 && candidate.runtimeType == Text) {
       _AppBarElement._validateTitle(candidate as Text);
       return _AppBarTitleTextElement(candidate, configuration.bar);
     }
-    if (configuration.role == 0 &&
+    if (configuration.role != 1 &&
         (candidate is IconButton ||
             candidate is TextButton ||
             candidate is Button)) {
@@ -103,6 +105,7 @@ class _HostedContentElement extends Element {
   Size? offer;
   Size? allocation;
   Size? preferred;
+  String? publishedStatus;
 
   NativeControlRootElement get root =>
       ((bar as NativeControlElement?) ?? button!).root;
@@ -122,6 +125,13 @@ class _HostedContentElement extends Element {
   }
 
   void _requireCapability() {
+    if (role == 2 &&
+        !interactive &&
+        root.measurementContext?.passiveAppBarActionsVersion != 1) {
+      throw UnsupportedError(
+        'Passive AppBar actions require native capability 1. Rebuild the native host.',
+      );
+    }
     if (root.measurementContext?.appBarSubtreeVersion != 1) {
       throw UnsupportedError(
         'Composed AppBar content requires native subtree hosting capability 1. Rebuild the native host.',
@@ -140,7 +150,7 @@ class _HostedContentElement extends Element {
     _requireCapability();
     _attachment = updateChild(
       _attachment,
-      role == 0 && !interactive ? _PassiveLeading(this) : _HostedRoot(this),
+      role != 1 && !interactive ? _PassiveLeading(this) : _HostedRoot(this),
       null,
     );
     // The composed component may live above this adapter. Updating its
@@ -189,8 +199,9 @@ class _HostedContentElement extends Element {
     }
     if (serial != root.measurementContext?.metricContextSerial) return;
     final visible = flags == 1;
-    if (offer == nextOffer && (!visible || allocation == nextAllocation))
+    if (offer == nextOffer && (!visible || allocation == nextAllocation)) {
       return;
+    }
     offer = nextOffer;
     if (visible) {
       final firstAllocation = allocation == null;
@@ -201,6 +212,50 @@ class _HostedContentElement extends Element {
     markNeedsBuild();
     bar?.markNeedsBuild();
     button?.markNeedsBuild();
+  }
+
+  String get statusText {
+    final entries = <String>[];
+    void collect(Element element) {
+      if (element is NativeControlElement) {
+        final control = element.widget as NativeControl;
+        if (!control.viewType.isPassiveContent) {
+          throw UnsupportedError(
+            'Passive AppBar status cannot contain interactive native content.',
+          );
+        }
+        if (control.viewType.isPassiveLeaf) {
+          final properties = control.computeProperties(element);
+          final label =
+              (properties['semanticsLabel'] as NativeStringValue?)?.value;
+          if (label == '') return;
+          final text = (properties['text'] as NativeStringValue?)?.value;
+          final value =
+              (properties['semanticsValue'] as NativeStringValue?)?.value;
+          final number =
+              (properties['progressValue'] as NativeDoubleValue?)?.value;
+          final name = label ?? text ?? '';
+          final status =
+              value ?? (number == null ? '' : '${(number * 100).round()}%');
+          if (name.trim().isNotEmpty) {
+            entries.add(
+              [name, if (status.trim().isNotEmpty) status].join(', '),
+            );
+          }
+          return;
+        }
+      }
+      element.visitChildren(collect);
+    }
+
+    if (contentRoot != null) collect(contentRoot!);
+    final summary = entries.join(' ');
+    if (summary.trim().isEmpty || utf8.encode(summary).length > 65535) {
+      throw ArgumentError(
+        'A passive AppBar action needs a nonempty status summary. Supply Text or a CircularProgressIndicator semanticsLabel; use an empty label only for decorative leaves.',
+      );
+    }
+    return summary;
   }
 
   void preferredSize(Size value) {
@@ -278,7 +333,7 @@ class _HostedRootElement extends NativeControlElement {
   Element? scopedChildElement(Widget candidate) {
     // Passivity is a native capability restriction, not a widget-class list.
     if (candidate is NativeControl &&
-        (!{'UIView', 'UILabel'}.contains(candidate.viewType.value) ||
+        (!candidate.viewType.isPassiveContent ||
             candidate.callbacks.isNotEmpty)) {
       throw UnsupportedError(
         'Composed AppBar content must be passive native-backed content; ${candidate.runtimeType} introduces a native control or interaction. Use the enclosing IconButton for input.',
@@ -296,6 +351,14 @@ class _HostedRootElement extends NativeControlElement {
   void scopedChildReconciled() {
     layoutNode.markNeedsLayout();
     markNativeGeometryChanged();
+    if (owner.role == 2 &&
+        !owner.interactive &&
+        owner.publishedStatus != owner.statusText) {
+      owner.publishedStatus = owner.statusText;
+      (_appBarTerminal(owner._attachment) as NativeControlElement)
+          .markNeedsBuild();
+      owner.bar?.markNeedsBuild();
+    }
   }
 }
 
@@ -339,6 +402,8 @@ class _PassiveLeading extends NativeControl {
   Map<String, NativeValue> get properties => {
     'hostedSubtreeRoot': NativeValue.int(owner.rootId.value),
     'hostedSubtreeMode': const NativeValue.int(0),
+    if (owner.role == 2)
+      'hostedStatusText': NativeValue.string(owner.statusText),
   };
 
   @override

@@ -17,6 +17,134 @@ sealed class MeasurementKey {
   const MeasurementKey();
 }
 
+/// Native circular-control metrics; appearance and status do not change fitting.
+class ProgressIndicatorMeasurementRequest extends MeasurementKey {
+  const ProgressIndicatorMeasurementRequest({
+    required this.context,
+    this.brightness = 1,
+    this.direction = 1,
+    bool determinate = false,
+    double? strokeWidth,
+    double? trackGap,
+    this.androidVariant = 0,
+    this.iosStyle = 0,
+    this.minWidth = 0,
+    this.maxWidth = double.infinity,
+    this.minHeight = 0,
+    this.maxHeight = double.infinity,
+  }) : _determinate = determinate,
+       _strokeWidth = strokeWidth,
+       _trackGap = trackGap;
+
+  final ConfiguredButtonMeasurementContext context;
+  final int brightness, direction;
+  final bool _determinate;
+  final double? _strokeWidth, _trackGap;
+
+  /// Canonical active-platform selectors: 0 absent, 1 flat/medium, 2 wavy/large.
+  final int androidVariant, iosStyle;
+  final double minWidth, maxWidth, minHeight, maxHeight;
+
+  /// Effective native metrics. UIKit displays activity for numeric input and
+  /// intentionally ignores Android geometry. Validate raw arguments first.
+  bool get determinate => context.platform == 2 && _determinate;
+  double? get strokeWidth => context.platform == 2 ? _strokeWidth : null;
+  double? get trackGap => context.platform == 2 ? _trackGap : null;
+
+  int get mappingVersion => androidVariant == 0 && iosStyle == 0 ? 1 : 2;
+
+  void validate() {
+    context.validate();
+    if (![1, 2].contains(context.circularProgressVersion)) {
+      throw UnsupportedError(
+        'CircularProgressIndicator requires native circular progress capability 1. Rebuild the native host.',
+      );
+    }
+    if (mappingVersion == 2 && context.circularProgressVersion != 2) {
+      throw UnsupportedError(
+        'Circular progress androidVariant/iosStyle requires native capability 2. Rebuild the native host or omit the active option.',
+      );
+    }
+    if (![0, 1, 2].contains(androidVariant) ||
+        ![0, 1, 2].contains(iosStyle) ||
+        context.platform == 1 && androidVariant != 0 ||
+        context.platform == 2 && iosStyle != 0) {
+      throw ArgumentError(
+        'Progress selectors must be canonical for the active platform.',
+      );
+    }
+    bool bounds(double min, double max) =>
+        min.isFinite &&
+        min >= 0 &&
+        !max.isNaN &&
+        max >= min &&
+        (context.platform != 2 ||
+            (min * context.density <= 0x3fffffff &&
+                (!max.isFinite || max * context.density <= 0x3fffffff)));
+    if (![0, 1].contains(brightness) ||
+        ![0, 1].contains(direction) ||
+        (_strokeWidth != null &&
+            (!_strokeWidth.isFinite ||
+                _strokeWidth <= 0 ||
+                _strokeWidth * context.density > 0x3fffffff)) ||
+        (_trackGap != null &&
+            (!_trackGap.isFinite ||
+                _trackGap < 0 ||
+                _trackGap * context.density > 0x3fffffff)) ||
+        !bounds(minWidth, maxWidth) ||
+        !bounds(minHeight, maxHeight)) {
+      throw ArgumentError('Invalid circular progress metrics or constraints.');
+    }
+  }
+
+  void validateResult(MeasurementResult result) {
+    final s = result.size;
+    if (!s.width.isFinite ||
+        !s.height.isFinite ||
+        s.width < minWidth ||
+        s.width > maxWidth ||
+        s.height < minHeight ||
+        s.height > maxHeight ||
+        result.baseline != null) {
+      throw StateError(
+        'Native circular progress returned invalid constrained metrics.',
+      );
+    }
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ProgressIndicatorMeasurementRequest &&
+      context == other.context &&
+      brightness == other.brightness &&
+      direction == other.direction &&
+      determinate == other.determinate &&
+      strokeWidth == other.strokeWidth &&
+      trackGap == other.trackGap &&
+      androidVariant == other.androidVariant &&
+      iosStyle == other.iosStyle &&
+      minWidth == other.minWidth &&
+      maxWidth == other.maxWidth &&
+      minHeight == other.minHeight &&
+      maxHeight == other.maxHeight;
+
+  @override
+  int get hashCode => Object.hash(
+    context,
+    brightness,
+    direction,
+    determinate,
+    strokeWidth,
+    trackGap,
+    androidVariant,
+    iosStyle,
+    minWidth,
+    maxWidth,
+    minHeight,
+    maxHeight,
+  );
+}
+
 /// UI-owned resource identity negotiated once at framework ingress, not by leaves.
 class ConfiguredButtonMeasurementContext {
   const ConfiguredButtonMeasurementContext({
@@ -30,6 +158,8 @@ class ConfiguredButtonMeasurementContext {
     this.staticAppBarMeasurementVersion = 0,
     this.appBarContentVersion = 0,
     this.appBarSubtreeVersion = 0,
+    this.circularProgressVersion = 0,
+    this.passiveAppBarActionsVersion = 0,
     this.appBarSearchVersion = 0,
     this.appBarSearchPlacementVersion = 0,
     this.appBarSearchEntryVersion = 0,
@@ -54,6 +184,9 @@ class ConfiguredButtonMeasurementContext {
 
   /// Independent native-slot subtree hosting capability (ADR-0045).
   final int appBarSubtreeVersion;
+
+  final int circularProgressVersion;
+  final int passiveAppBarActionsVersion;
 
   /// Independent adaptive search capability; zero means absent.
   final int appBarSearchVersion;
@@ -92,6 +225,9 @@ class ConfiguredButtonMeasurementContext {
       appBarContentVersion == 1 &&
       (platform == 2 || (platform == 1 && (osMajorVersion ?? 0) >= 26));
 
+  bool get supportsDeterminateCircularProgress =>
+      [1, 2].contains(circularProgressVersion) && platform == 2;
+
   void validate() {
     if ((platform != 1 && platform != 2) ||
         (mappingVersion < 1 || mappingVersion > 9) ||
@@ -124,6 +260,8 @@ class ConfiguredButtonMeasurementContext {
       staticAppBarMeasurementVersion == other.staticAppBarMeasurementVersion &&
       appBarContentVersion == other.appBarContentVersion &&
       appBarSubtreeVersion == other.appBarSubtreeVersion &&
+      circularProgressVersion == other.circularProgressVersion &&
+      passiveAppBarActionsVersion == other.passiveAppBarActionsVersion &&
       appBarSearchVersion == other.appBarSearchVersion &&
       appBarSearchPlacementVersion == other.appBarSearchPlacementVersion &&
       appBarSearchEntryVersion == other.appBarSearchEntryVersion &&
@@ -150,6 +288,8 @@ class ConfiguredButtonMeasurementContext {
     staticAppBarMeasurementVersion,
     appBarContentVersion,
     appBarSubtreeVersion,
+    circularProgressVersion,
+    passiveAppBarActionsVersion,
     appBarSearchVersion,
     appBarSearchPlacementVersion,
     appBarSearchEntryVersion,
@@ -193,7 +333,6 @@ class AppBarSubtreeSize {
         actionIndex > 4095 ||
         (role != 2 && actionIndex != 0) ||
         (role == 1 && mode != 0) ||
-        (role == 2 && mode != 1) ||
         !width.isFinite ||
         !height.isFinite ||
         width < 0 ||
@@ -251,7 +390,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     this.leading,
     this.leadingPresentation = 1,
     List<int>? actionPresentations,
-    List<ConfiguredButtonMeasurementRequest> actions = const [],
+    List<ConfiguredButtonMeasurementRequest?> actions = const [],
     List<AppBarSubtreeSize> subtrees = const [],
   }) : subtrees = List.unmodifiable(subtrees),
        actions = List.unmodifiable(actions),
@@ -288,7 +427,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
 
   final bool automaticLeading;
   final ConfiguredButtonMeasurementRequest? leading;
-  final List<ConfiguredButtonMeasurementRequest> actions;
+  final List<ConfiguredButtonMeasurementRequest?> actions;
   final int leadingPresentation;
   final List<int> actionPresentations;
   final List<AppBarSubtreeSize> subtrees;
@@ -298,7 +437,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     if (context.platform != 2 ||
         context.mappingVersion != 3 ||
         context.staticAppBarMeasurementVersion < 1 ||
-        context.staticAppBarMeasurementVersion > 4 ||
+        context.staticAppBarMeasurementVersion > 5 ||
         ((presentation == 0 || presentation == 3) &&
             context.staticAppBarMeasurementVersion < 2)) {
       throw UnsupportedError(
@@ -307,13 +446,14 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     }
     if (subtrees.isNotEmpty) {
       if (context.appBarSubtreeVersion != 1 ||
-          context.staticAppBarMeasurementVersion != 4) {
+          context.staticAppBarMeasurementVersion < 4) {
         throw UnsupportedError(
           'AppBar subtree sizing requires hosting 1 and intrinsic capability 4.',
         );
       }
-      if (subtrees.length > 4098)
+      if (subtrees.length > 4098) {
         throw ArgumentError('Too many AppBar subtree descriptors.');
+      }
       var previous = -1;
       for (final subtree in subtrees) {
         subtree.validate();
@@ -353,8 +493,30 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
         actions.length > 4096 ||
         ![0, 1, 2].contains(leadingPresentation) ||
         actionPresentations.length != actions.length ||
-        actionPresentations.any((v) => ![0, 1, 2].contains(v))) {
+        actionPresentations.any((v) => ![0, 1, 2, 3].contains(v))) {
       throw ArgumentError('Invalid static AppBar measurement request.');
+    }
+    final passive = actionPresentations.contains(3);
+    if (passive &&
+        (context.passiveAppBarActionsVersion != 1 ||
+            context.staticAppBarMeasurementVersion != 5 ||
+            context.appBarSubtreeVersion != 1)) {
+      throw UnsupportedError(
+        'Passive AppBar actions require passive capability 1, subtree 1 and intrinsic capability 5. Rebuild the native host.',
+      );
+    }
+    for (var i = 0; i < actions.length; i++) {
+      final descriptors = subtrees.where(
+        (s) => s.role == 2 && s.actionIndex == i && s.mode == 0,
+      );
+      if ((actions[i] == null) != (actionPresentations[i] == 3) ||
+          (actionPresentations[i] == 3
+              ? descriptors.length != 1
+              : descriptors.isNotEmpty)) {
+        throw ArgumentError(
+          'Passive AppBar actions require exactly one passive subtree and no button metrics.',
+        );
+      }
     }
     if (requiresContentExtension &&
         context.staticAppBarMeasurementVersion < 3) {
@@ -387,7 +549,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
       throw ArgumentError('Invalid AppBar subtitle/alignment metrics.');
     }
     if (requiresContentExtension &&
-        (leading != null || actions.isNotEmpty) &&
+        (leading != null || actions.any((b) => b != null)) &&
         (context.nativeButtonTypographyVersion != 1 ||
             context.nativeButtonIconMetricsVersion != 1)) {
       throw UnsupportedError(
@@ -429,7 +591,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
       );
     }
     if ((requiresContentExtension || searchPresent) &&
-        (leading != null || actions.isNotEmpty) &&
+        (leading != null || actions.any((b) => b != null)) &&
         (context.nativeButtonTypographyVersion != 1 ||
             context.nativeButtonIconMetricsVersion != 1)) {
       throw UnsupportedError(
@@ -452,7 +614,10 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
                 searchStyle != null)) {
       throw ArgumentError('Invalid search fitting intent.');
     }
-    for (final button in [?leading, ...actions]) {
+    for (final button in [
+      ?leading,
+      ...actions.whereType<ConfiguredButtonMeasurementRequest>(),
+    ]) {
       button.validate();
       if (button.context != context ||
           button.iosControlSize != 0 ||
@@ -1204,6 +1369,19 @@ class MeasurementResult {
 /// measurement in production.
 abstract class IntrinsicMeasurementService {
   const IntrinsicMeasurementService();
+
+  MeasurementResult measureProgress(
+    ProgressIndicatorMeasurementRequest request,
+  ) => measureProgressBatch([request]).single;
+
+  List<MeasurementResult> measureProgressBatch(
+    List<ProgressIndicatorMeasurementRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    throw UnsupportedError(
+      'Native circular progress measurement is unavailable.',
+    );
+  }
 
   /// Measures the intrinsic dimensions for the given [request].
   MeasurementResult measure(MeasurementRequest request);

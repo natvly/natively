@@ -1,0 +1,9 @@
+Source log: /tmp/progress-final-layout.log
+00:00 +1: test/native_button_icon_metrics_cache_test.dart: failed miss batch publishes no optional-icon cache entries
+00:00 +8: test/native_button_typography_cache_test.dart: failed miss batch publishes no optional-typography cache entries
+00:00 +37: test/system_symbol_measurement_test.dart: a failed symbol batch publishes no partial cache entries
+00:00 +54: test/primitives_test.dart: SizedBoxLayoutNode tightens constraints passed to child
+00:00 +133: test/layout_node_test.dart: failed clean node with new constraints retries identical constraints
+00:00 +135: test/layout_node_test.dart: failed staged root retains newest request and rejects staging during layout
+00:00 +147: test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries LayoutOwner restores failed layout work for deterministic retry
+00:00 +307: All tests passed!

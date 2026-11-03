@@ -1,0 +1,1162 @@
+00:00 +0: loading test/scroll_api_fidelity_test.dart
+00:00 +0: test/scroll_api_fidelity_test.dart: Natively scrolling public API ListView and GridView preserve the ScrollView hierarchy
+00:00 +1: test/scaffold_bottom_body_extension_test.dart: public default remains false
+00:00 +2: test/presentation_materialization_test.dart: presentation parent edge is excluded while descendants stay local
+00:00 +3: test/presentation_materialization_test.dart: presentation parent edge is excluded while descendants stay local
+00:00 +4: test/presentation_materialization_test.dart: presentation parent edge is excluded while descendants stay local
+00:00 +5: test/presentation_materialization_test.dart: presentation parent edge is excluded while descendants stay local
+00:00 +6: test/presentation_materialization_test.dart: presentation parent edge is excluded while descendants stay local
+00:00 +7: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: default
+00:00 +8: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: default
+00:00 +9: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: default
+00:00 +10: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: default
+00:00 +11: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: default
+00:00 +12: test/presentation_materialization_test.dart: multiple presentations share one registry and dispatch through the root
+00:00 +13: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: hidden
+00:00 +14: test/navigation_transaction_commit_test.dart: iOS provisional geometry cannot publish ready or begin
+00:00 +15: test/navigation_transaction_commit_test.dart: iOS provisional geometry cannot publish ready or begin
+00:00 +16: test/navigation_transaction_commit_test.dart: iOS provisional geometry cannot publish ready or begin
+00:00 +17: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: viewPadding equal
+00:00 +18: test/navigation_transaction_commit_test.dart: content ready precedes begin in the same first-frame batch
+00:00 +19: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: bar equal
+00:00 +20: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: bar equal
+00:00 +21: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: bar equal
+00:00 +22: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: bar equal
+00:00 +23: test/navigation_transaction_commit_test.dart: native cancellation only acknowledges and does not replay navigation
+00:00 +24: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: tall
+00:00 +25: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: both tall
+00:00 +26: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: resize false
+00:00 +27: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: safe consumed
+00:00 +28: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: keyboard consumed
+00:00 +29: test/scaffold_bottom_body_extension_test.dart: independent geometry and media: override P
+00:00 +30: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +31: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +32: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +33: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +34: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +35: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +36: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +37: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +38: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +39: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +40: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +41: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +42: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +43: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +44: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +45: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +46: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +47: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +48: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +49: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +50: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +50: test/scaffold_bottom_body_extension_test.dart: finite shortage offsets pocket by 20 rather than measured D=48
+[Natively.Layout] A Natively Flex overflowed by 28.0 logical pixels on the bottom. direction=vertical, available=100.0, required=128.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:00 +51: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +52: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +53: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +54: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +55: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +56: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +57: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +58: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +59: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +60: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +61: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +62: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +63: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +64: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +65: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +66: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +67: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +68: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +69: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +70: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +71: test/navigation_frame_commit_test.dart: one engine flush lays out content and submits ready then begin
+00:00 +72: test/scaffold_bottom_body_extension_test.dart: pinned Flutter missing fixtures and reused keyboard extension captures
+00:00 +73: test/scaffold_bottom_body_extension_test.dart: pinned Flutter missing fixtures and reused keyboard extension captures
+00:00 +74: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +75: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +76: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +77: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +78: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +79: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +80: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +81: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +82: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +83: test/text_field_test.dart: TextField Widget and Lifecycle Tests minLines 1 grows and shrinks against Flutter oracle (form=false)
+00:00 +84: test/publication_open_admission_test.dart: ordinary coupled removal retains native identities: epoch=33
+00:00 +85: test/publication_open_admission_test.dart: ordinary coupled removal retains native identities: epoch=33
+00:01 +86: test/publication_open_admission_test.dart: ordinary coupled removal retains native identities: epoch=33
+00:01 +87: test/icon_button_app_bar_test.dart: Android alignments emit and clear; iOS alignment is a documented no-op
+00:01 +88: test/icon_button_app_bar_test.dart: Android alignments emit and clear; iOS alignment is a documented no-op
+00:01 +89: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +90: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +91: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +92: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +93: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +94: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +95: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +96: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +97: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +98: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +99: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +100: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +101: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +102: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +103: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +104: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +105: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +106: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +107: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +108: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +109: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +110: test/list_view_hot_reload_position_test.dart: ListView.separated preserves learned geometry and trailing position across rebuild
+00:01 +111: test/publication_open_admission_test.dart: independent siblings: boundary 0 faulted first
+00:01 +112: test/publication_open_admission_test.dart: independent siblings: boundary 0 faulted first
+00:01 +113: test/publication_open_admission_test.dart: independent siblings: boundary 0 faulted first
+00:01 +114: test/publication_open_admission_test.dart: independent siblings: boundary 0 faulted first
+00:01 +115: test/publication_open_admission_test.dart: independent siblings: boundary 0 faulted first
+00:01 +116: test/publication_open_admission_test.dart: independent siblings: boundary 0 faulted first
+00:01 +117: test/publication_open_admission_test.dart: independent siblings: boundary 0 faulted first
+00:01 +118: test/icon_button_app_bar_test.dart: configured glass does not imply isolated grouping on 1
+00:01 +119: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +120: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +121: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +122: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +123: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +124: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +125: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +126: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +127: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +128: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +129: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +130: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +131: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +132: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +133: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +134: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +135: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +136: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +137: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +138: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +139: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +140: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +141: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +142: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +143: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +144: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +145: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +146: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +147: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +148: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +149: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +150: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +151: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +152: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +153: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +154: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +155: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +156: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +157: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +158: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +159: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +160: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +161: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +162: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +163: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +164: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +165: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +166: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +167: test/text_input_formatter_conformance_test.dart: complete editing values match 4320 pinned Flutter oracle cases
+00:01 +168: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +169: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +170: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +171: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +172: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +173: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +174: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +175: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +176: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +177: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +178: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +179: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +180: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +181: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +182: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +183: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +184: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +185: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +186: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +187: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +188: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +189: test/app_bar_composition_test.dart: managed iOS primary viewport extends under native chrome
+00:01 +190: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading false configured true
+00:01 +191: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading false configured true
+00:01 +192: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading false configured true
+00:01 +193: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading false configured true
+00:01 +194: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading false configured true
+00:02 +195: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading false configured true
+00:02 +196: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading false configured true
+00:02 +197: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading false configured true
+00:02 +198: test/app_bar_subtree_test.dart: empty reservation, preferred-only measurement, allocation and compatible State
+00:02 +199: test/app_bar_subtree_test.dart: empty reservation, preferred-only measurement, allocation and compatible State
+00:02 +200: test/app_bar_subtree_test.dart: empty reservation, preferred-only measurement, allocation and compatible State
+00:02 +201: test/app_bar_subtree_test.dart: empty reservation, preferred-only measurement, allocation and compatible State
+00:02 +202: test/app_bar_subtree_test.dart: empty reservation, preferred-only measurement, allocation and compatible State
+00:02 +203: test/app_bar_subtree_test.dart: empty reservation, preferred-only measurement, allocation and compatible State
+00:02 +204: test/app_bar_subtree_test.dart: empty reservation, preferred-only measurement, allocation and compatible State
+00:02 +205: test/app_bar_subtree_test.dart: empty reservation, preferred-only measurement, allocation and compatible State
+00:02 +206: test/app_bar_subtree_test.dart: empty reservation, preferred-only measurement, allocation and compatible State
+00:02 +207: test/app_bar_subtree_test.dart: empty reservation, preferred-only measurement, allocation and compatible State
+00:02 +208: test/app_bar_subtree_test.dart: empty reservation, preferred-only measurement, allocation and compatible State
+00:02 +209: test/app_bar_subtree_test.dart: empty reservation, preferred-only measurement, allocation and compatible State
+00:02 +210: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:02 +211: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:02 +212: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:02 +213: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:02 +214: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:02 +214: test/app_bar_composition_test.dart: actual example count 9/10/100/removal/return retains State, image, root and action
+[Natively.Layout] A Natively Flex overflowed by 8.0 logical pixels on the right. direction=horizontal, available=46.0, required=54.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:02 +215: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:02 +216: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:02 +216: test/app_bar_composition_test.dart: actual example count 9/10/100/removal/return retains State, image, root and action
+[Natively.Layout] A Natively Flex overflowed by 8.0 logical pixels on the right. direction=horizontal, available=54.0, required=62.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:02 +217: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:02 +218: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:02 +219: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:02 +220: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:02 +221: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:02 +222: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:02 +222: test/app_bar_composition_test.dart: actual example count 9/10/100/removal/return retains State, image, root and action
+[Natively.Layout] A Natively Flex overflowed by 22.0 logical pixels on the right. direction=horizontal, available=24.0, required=46.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:02 +223: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:02 +224: test/list_view_separated_geometry_test.dart: ListView.separated keeps item and separator geometry stable after random access
+00:02 +225: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +226: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +227: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +228: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +229: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +230: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +231: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +232: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +233: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +234: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +235: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +236: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +237: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +238: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +239: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +240: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +241: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +242: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +243: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +244: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +245: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +246: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +246: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+COMPOSITION activation=1 generation=0
+COMPOSITION activation=11 generation=1
+00:02 +247: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +248: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +249: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +250: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +251: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +252: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +253: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +253: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+[Natively.Layout] A Natively Flex overflowed by 8.0 logical pixels on the right. direction=horizontal, available=46.0, required=54.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:02 +254: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +255: test/scaffold_body_replacement_test.dart: Scaffold body wraps and unwraps on reassembly: 1
+00:02 +256: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +257: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +258: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +259: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +260: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +261: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +262: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +263: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +264: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +265: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +266: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +267: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +268: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +269: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +270: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +271: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +272: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +273: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +274: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +275: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +276: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +277: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +278: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +279: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +280: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +281: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +282: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +283: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:02 +284: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +285: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+[Natively.Layout] A Natively Flex overflowed by 8.0 logical pixels on the right. direction=horizontal, available=54.0, required=62.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:03 +286: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +287: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +288: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +289: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +290: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +291: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +292: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +293: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +294: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +295: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +296: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +297: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +298: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +299: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +300: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +301: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +302: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +303: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +304: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +305: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +306: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +307: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +308: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +309: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +310: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +311: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +312: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +313: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +314: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +315: test/app_bar_composition_test.dart: status removal/return, current callback, disabled/selected, styling and hidden retention
+00:03 +316: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +317: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +318: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +319: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +320: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +321: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +322: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +323: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +324: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +325: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +326: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +327: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +328: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +329: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +330: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +331: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +332: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +333: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +334: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +335: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +336: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +337: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +338: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +339: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +340: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +341: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +342: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +343: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +344: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +345: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +346: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +347: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +348: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +349: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +350: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +351: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +352: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +353: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +354: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +355: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +356: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +357: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +358: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +359: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +360: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +361: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:03 +362: test/variable_extent_scroll_stability_test.dart: no-op retained configuration keeps measurements without a scroll command
+00:03 +363: test/variable_extent_scroll_stability_test.dart: no-op retained configuration keeps measurements without a scroll command
+00:03 +364: test/scaffold_floating_action_test.dart: bars: body unchanged, action position and residual media
+00:03 +365: test/app_bar_search_test.dart: unequal entry rejects before search widget, callbacks or release state change
+00:03 +366: test/app_bar_search_test.dart: unequal entry rejects before search widget, callbacks or release state change
+00:03 +367: test/icon_button_app_bar_test.dart: prominent requires singleton explicit group on platform 1
+00:03 +368: test/icon_button_app_bar_test.dart: prominent requires singleton explicit group on platform 1
+00:03 +369: test/icon_button_app_bar_test.dart: prominent requires singleton explicit group on platform 1
+00:03 +370: test/icon_button_app_bar_test.dart: prominent requires singleton explicit group on platform 1
+00:03 +371: test/icon_button_app_bar_test.dart: prominent requires singleton explicit group on platform 1
+00:03 +372: test/icon_button_app_bar_test.dart: prominent requires singleton explicit group on platform 1
+00:03 +373: test/icon_button_app_bar_test.dart: prominent requires singleton explicit group on platform 1
+00:03 +374: test/icon_button_app_bar_test.dart: prominent requires singleton explicit group on platform 1
+00:03 +375: test/icon_button_app_bar_test.dart: prominent requires singleton explicit group on platform 1
+00:03 +376: test/icon_button_app_bar_test.dart: prominent requires singleton explicit group on platform 1
+00:03 +377: test/variable_extent_scroll_stability_test.dart: variable extents preserve native momentum after jump and back-scroll
+00:03 +378: test/variable_extent_scroll_stability_test.dart: variable extents preserve native momentum after jump and back-scroll
+00:03 +379: test/variable_extent_scroll_stability_test.dart: variable extents preserve native momentum after jump and back-scroll
+00:03 +380: test/variable_extent_scroll_stability_test.dart: variable extents preserve native momentum after jump and back-scroll
+00:03 +381: test/scaffold_floating_action_test.dart: stable body and action identities through composition and reassembly
+00:03 +382: test/scaffold_floating_action_test.dart: stable body and action identities through composition and reassembly
+00:03 +383: test/scaffold_floating_action_test.dart: stable body and action identities through composition and reassembly
+00:03 +384: test/scaffold_floating_action_test.dart: stable body and action identities through composition and reassembly
+00:03 +385: test/scaffold_floating_action_test.dart: stable body and action identities through composition and reassembly
+00:03 +386: test/scaffold_floating_action_test.dart: stable body and action identities through composition and reassembly
+00:03 +387: test/scaffold_floating_action_test.dart: stable body and action identities through composition and reassembly
+00:03 +388: test/scaffold_floating_action_test.dart: stable body and action identities through composition and reassembly
+00:03 +389: test/scaffold_floating_action_test.dart: stable body and action identities through composition and reassembly
+00:03 +390: test/scaffold_floating_action_test.dart: stable body and action identities through composition and reassembly
+00:03 +391: test/app_bar_search_test.dart: icon placement updates and clearing preserve the owner across native activity phases
+00:03 +392: test/app_bar_search_test.dart: icon placement updates and clearing preserve the owner across native activity phases
+00:03 +393: test/app_bar_search_test.dart: icon placement updates and clearing preserve the owner across native activity phases
+00:03 +394: test/app_bar_search_test.dart: icon placement updates and clearing preserve the owner across native activity phases
+00:03 +395: test/app_bar_search_test.dart: icon placement updates and clearing preserve the owner across native activity phases
+00:03 +396: test/scaffold_floating_action_test.dart: pinned Flutter basic no-keyboard endFloat oracle
+00:03 +397: test/scaffold_floating_action_test.dart: pinned Flutter basic no-keyboard endFloat oracle
+00:03 +398: test/scaffold_floating_action_test.dart: pinned Flutter basic no-keyboard endFloat oracle
+00:03 +399: test/scaffold_rejected_build_test.dart: a rejected Scaffold body build keeps reporting its cause and recovers: 1
+00:03 +400: test/scaffold_rejected_build_test.dart: a rejected Scaffold body build keeps reporting its cause and recovers: 1
+00:03 +401: test/scaffold_rejected_build_test.dart: a rejected Scaffold body build keeps reporting its cause and recovers: 1
+00:03 +402: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:03 +403: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +404: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +405: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +406: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +407: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +408: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +409: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +410: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +411: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +412: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +413: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +414: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +415: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +416: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +417: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +418: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +419: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +420: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +421: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +422: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +423: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +424: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +425: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +426: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +427: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +428: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +429: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +430: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +431: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +432: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +433: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +434: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +435: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:04 +436: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +437: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +438: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +439: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +440: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +441: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +442: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +443: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +444: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +445: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +446: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +447: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +448: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +449: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +450: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +451: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +452: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +453: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +454: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +455: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +456: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +457: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +458: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +459: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +460: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +461: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +462: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +463: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +464: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +465: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +466: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +467: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +468: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +469: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +470: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +471: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:05 +472: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:06 +473: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +474: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +475: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +476: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +477: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +478: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +479: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +480: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +481: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +482: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +483: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +484: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +485: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +486: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +487: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +488: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +489: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +490: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +491: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +492: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +493: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +494: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +495: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:07 +496: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +497: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +498: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +499: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +500: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +501: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +502: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +503: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +504: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +505: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +506: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +507: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +508: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +509: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +510: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +511: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +512: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +513: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +514: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +515: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +516: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +517: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +518: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +519: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +520: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +521: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +522: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +523: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +524: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:08 +525: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +526: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +527: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +528: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +529: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +530: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +531: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +532: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +533: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +534: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +535: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +536: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +537: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +538: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +539: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +540: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +541: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +542: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +543: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +544: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +545: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +546: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +547: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +548: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +549: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +550: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +551: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +552: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +553: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +554: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +555: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +556: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +557: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +558: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +559: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +560: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +561: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +562: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +563: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +564: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +565: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +566: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +567: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +568: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +569: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:09 +570: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +571: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +572: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +573: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +574: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +575: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +576: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +577: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +578: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +579: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +580: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +581: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +582: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +583: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +584: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +585: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +586: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +587: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +588: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +589: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +590: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +591: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +592: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +593: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +594: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +595: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +596: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +597: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +598: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +599: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +600: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +601: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +602: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +603: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +604: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +605: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +606: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +607: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +608: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +609: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +610: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +611: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +612: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +613: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +614: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +615: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +616: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +617: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +618: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +619: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +620: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +621: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +622: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +623: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +624: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +625: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +626: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +627: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +628: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +629: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +630: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +631: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +632: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +633: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +634: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +635: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +636: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +637: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +638: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +639: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +640: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +641: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +642: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +643: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +644: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +645: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +646: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +647: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +648: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +649: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +650: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +651: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +652: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +653: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +654: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +655: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +656: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +657: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +658: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +659: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +660: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +661: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +662: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +663: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +664: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +665: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +666: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +667: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +668: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +669: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +670: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +671: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +672: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +672: test/form_autofill_test.dart: TextFormField and autofill TextFormField next and previous traverse eligible form editors
+[Natively.Layout] A Natively Flex overflowed by 24.0 logical pixels on the bottom. direction=vertical, available=120.0, required=144.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:10 +673: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +674: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +675: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +676: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +677: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +678: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +679: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +680: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +681: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +682: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +683: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +684: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +685: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +686: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +687: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +688: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +689: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +690: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +691: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +692: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +693: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +694: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +695: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +696: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +697: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +698: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +699: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +700: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +701: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +702: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +703: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +704: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +705: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +706: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +707: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +708: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +709: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +710: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +711: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +712: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +713: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +714: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +715: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +716: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +717: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +718: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +719: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +720: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +721: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +722: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +723: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +724: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +725: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +726: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +727: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +728: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +729: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +730: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:10 +731: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +732: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +733: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +734: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +735: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +736: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +737: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +738: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +739: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +740: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +741: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +742: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +743: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +744: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +745: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +746: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +747: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +748: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +749: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +750: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +751: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +752: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +753: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +754: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +755: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +756: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +757: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +758: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +759: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +760: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +761: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +762: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +763: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +764: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +765: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +766: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +767: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +768: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +769: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +770: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +771: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +772: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +773: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +774: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +775: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +776: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +777: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +778: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +779: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +780: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:11 +781: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +782: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +783: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +784: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +785: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +786: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +787: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +788: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +789: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +790: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +791: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +792: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +793: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +794: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +795: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +796: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +797: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +798: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +799: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +800: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +801: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +802: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +803: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +804: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +805: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +806: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +807: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +808: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +809: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +810: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +811: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +811: test/scaffold_test.dart: overflow follows existing flex positions, with zero body
+[Natively.Layout] A Natively Flex overflowed by 10.0 logical pixels on the bottom. direction=vertical, available=100.0, required=110.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:12 +812: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +813: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +814: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +815: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +816: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +817: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +818: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +819: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +820: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +821: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +822: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +823: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +824: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +825: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +826: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +827: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +828: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +829: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +830: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +831: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +832: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +833: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +834: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +835: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +836: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +837: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +838: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +839: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +840: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +841: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +842: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +843: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +844: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +845: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +846: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +847: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +848: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +849: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +850: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +851: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +852: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +853: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +854: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +855: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +856: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +857: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +858: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +859: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +860: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +861: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +862: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +863: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +864: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +865: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +866: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +867: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +868: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +869: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +870: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +871: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +872: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +873: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +874: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +875: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +876: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +877: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +878: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +879: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +880: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +881: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:12 +882: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +883: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +884: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +885: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +886: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +887: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +888: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +889: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +890: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +891: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +892: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +893: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +894: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +895: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +896: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +897: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +898: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +899: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +900: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +901: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +902: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +903: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +904: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +905: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +906: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +907: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +908: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +909: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +910: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +911: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +912: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +913: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +914: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +915: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +916: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +917: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +918: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +919: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +920: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +921: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +922: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +923: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +924: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +925: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +926: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +927: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +928: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +929: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +930: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +931: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +932: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +933: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +934: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +935: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +936: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +937: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +938: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +939: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +940: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +941: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +942: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +943: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +944: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +945: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +946: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +947: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +948: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +949: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +950: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +951: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +952: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +953: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:13 +954: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +955: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +956: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +957: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +958: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +959: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +960: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +961: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +962: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +963: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +964: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +965: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +966: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +967: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +968: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +969: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +970: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +971: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +972: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +973: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +974: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +975: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +976: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +977: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +978: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +979: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +980: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +981: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +982: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +983: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +984: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +985: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +986: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +987: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +988: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +989: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +990: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +991: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +992: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +993: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +994: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +995: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +996: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +997: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +998: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +999: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +1000: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +1001: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:14 +1002: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1003: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1004: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1005: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1006: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1007: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1008: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1009: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1010: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1011: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1012: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1013: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1014: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1015: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1016: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1017: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1018: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1019: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1020: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1021: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1022: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1023: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1024: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1025: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1026: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1027: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1028: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1029: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1030: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1031: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1032: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1033: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1034: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1035: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1036: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1037: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1038: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1039: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1040: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1041: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1042: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1043: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1044: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1045: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1046: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1047: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1048: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1049: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1050: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1051: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1052: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1053: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1054: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1055: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1056: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1057: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1058: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1059: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1060: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1061: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1062: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1063: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1064: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1065: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1066: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1067: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1068: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1069: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1070: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1071: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1072: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1073: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1074: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1075: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1076: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1077: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1078: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1079: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1080: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1081: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1082: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1083: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1084: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1085: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1086: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1087: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1088: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1089: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1090: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1091: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1092: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:15 +1093: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1094: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1095: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1096: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1097: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1098: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1099: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1100: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1101: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1102: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1103: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1104: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1105: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1106: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1107: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1108: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1109: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1110: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1111: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1112: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1113: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1114: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1115: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:16 +1116: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:20 +1117: test/app_bar_search_test.dart: builder observes text only in local context and preserves identity
+00:20 +1118: test/app_bar_search_test.dart: retention freezes delivered query, resumes and cannot cancel release
+00:20 +1119: test/app_bar_search_test.dart: content sources are exclusive and validated before mounting
+00:20 +1120: test/app_bar_search_test.dart: retained close coalescing and controller replacement keep current State
+00:20 +1121: test/app_bar_search_test.dart: direct results receive no query-only invalidation
+00:20 +1122: test/app_bar_search_test.dart: completed release survives close and reopen coalesced before one rebuild
+00:20 +1123: test/app_bar_search_test.dart: cancelled dismissal preserves results and reversed opening releases without public activity
+00:20 +1124: test/app_bar_search_test.dart: controller replacement and hidden configuration updates do not remount results
+00:20 +1125: test/app_bar_search_test.dart: results lifecycle accepts only the exact binary event contract
+00:20 +1126: test/app_bar_search_test.dart: search rejects incompatible hidden release hosts before feature effects
+00:20 +1127: test/app_bar_search_test.dart: search requires its independent results lifecycle capability
+00:20 +1128: test/app_bar_search_test.dart: controller commands require attachment and activity follows completed native state
+00:20 +1129: test/app_bar_search_test.dart: user edits update value before current callback, programmatic updates do not echo
+00:20 +1130: test/app_bar_search_test.dart: results require native presentation and dispose before fresh identical-bounds reopen
+00:20 +1131: test/app_bar_search_test.dart: controller replacement keeps node and transfers completed activity without callback
+00:20 +1132: test/app_bar_search_test.dart: results can mount a real scrollable subtree after its environment arrives
+00:20 +1133: test/app_bar_search_test.dart: retained results resize without traversing native-owned search geometry
+00:20 +1134: test/app_bar_search_test.dart: missing search capability fails explicitly before transport
+00:20 +1135: test/app_bar_search_test.dart: submission uses only the current callback and removal does not echo
+00:20 +1136: test/app_bar_search_test.dart: queued activity from a replaced controller is retired
+00:20 +1137: test/app_bar_search_test.dart: malformed events cannot change editing or completed activity
+00:20 +1138: test/app_bar_search_test.dart: retained results reopen with UIKit-cleared query and the same State
+00:20 +1139: test/app_bar_search_test.dart: default disposal releases on UIKit close and remounts with its query
+00:20 +1140: test/app_bar_search_test.dart: titleless search bars track ambient direction with one search owner
+00:20 +1141: test/app_bar_search_test.dart: search bars follow ambient direction across title transitions
+00:20 +1142: All tests passed!

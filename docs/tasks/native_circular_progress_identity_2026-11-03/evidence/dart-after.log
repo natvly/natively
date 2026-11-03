@@ -1,0 +1,30 @@
+00:00 +0: loading packages/natively_widgets/test/circular_progress_test.dart
+00:00 +0: 1 layout overrides preserve parent offers and intrinsic sizing
+00:00 +1: 1 live direction changes reposition the retained progress
+00:00 +2: 1 TextDirection.rtl padding layout updates retain progress
+00:00 +3: 1 TextDirection.rtl constraints layout updates retain progress
+00:00 +4: 1 TextDirection.rtl combined layout updates retain progress
+00:00 +5: 1 TextDirection.ltr padding layout updates retain progress
+00:00 +6: 1 TextDirection.ltr constraints layout updates retain progress
+00:00 +7: 1 TextDirection.ltr combined layout updates retain progress
+00:00 +8: 1 explicit progress key replacement replaces native identity
+00:00 +9: 2 layout overrides preserve parent offers and intrinsic sizing
+00:00 +10: 2 live direction changes reposition the retained progress
+00:00 +11: 2 TextDirection.rtl padding layout updates retain progress
+00:00 +12: 2 TextDirection.rtl constraints layout updates retain progress
+00:00 +13: 2 TextDirection.rtl combined layout updates retain progress
+00:00 +14: 2 TextDirection.ltr padding layout updates retain progress
+00:00 +15: 2 TextDirection.ltr constraints layout updates retain progress
+00:00 +16: 2 TextDirection.ltr combined layout updates retain progress
+00:00 +17: 2 explicit progress key replacement replaces native identity
+00:00 +18: platform selectors are independent, retained and cleared
+00:00 +19: inactive selector is normalized before capability and measurement
+00:00 +20: old host rejects active selectors before fitting or publication
+00:00 +21: clamp and clear retain identity without events or synthetic defaults
+00:00 +22: explicit padding surrounds constrained native leaf
+00:00 +23: shared numeric styling normalizes to truthful UIKit activity
+00:00 +24: invalid arguments and incompatible capabilities reject before effects
+00:00 +25: shared AppBar numeric status never fabricates a UIKit percentage
+00:00 +26: passive action has status and no callback, button properties or events
+00:00 +27: unlabelled passive action fails with guidance
+00:00 +28: All tests passed!

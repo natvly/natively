@@ -1,0 +1,3 @@
+Source log: /tmp/progress-talkback-evidence/result.log
+Time: 14.749
+OK (1 test)

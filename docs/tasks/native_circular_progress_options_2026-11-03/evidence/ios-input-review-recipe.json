@@ -1,0 +1,67 @@
+{
+  "columns": 3,
+  "cellWidth": 330,
+  "cellHeight": 425,
+  "items": [
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-default.png",
+      "crop": [
+        0,
+        120,
+        1320,
+        1700
+      ],
+      "label": "Actual input: default"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-large-light-a.png",
+      "crop": [
+        0,
+        120,
+        1320,
+        1700
+      ],
+      "label": "Actual input: large-light-a"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-large-light-b.png",
+      "crop": [
+        0,
+        120,
+        1320,
+        1700
+      ],
+      "label": "Actual input: large-light-b"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-large-dark.png",
+      "crop": [
+        0,
+        120,
+        1320,
+        1700
+      ],
+      "label": "Actual input: large-dark"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-large-restored.png",
+      "crop": [
+        0,
+        120,
+        1320,
+        1700
+      ],
+      "label": "Actual input: large-restored"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-passive-overflow.png",
+      "crop": [
+        0,
+        120,
+        1320,
+        1700
+      ],
+      "label": "Actual input: passive-overflow"
+    }
+  ]
+}

@@ -931,7 +931,7 @@ object NativelyMeasurementHost {
         val width: Double, val presentation: Int, val direction: Int, val brightness: Int,
         val scale: Double, val title: String, val family: String, val fontSize: Double,
         val weight: Int, val fontStyle: Int, val leadingMode: Int,
-        val leading: ButtonFitRecord?, val actions: List<Pair<Int, ButtonFitRecord>>,
+        val leading: ButtonFitRecord?, val actions: List<Pair<Int, ButtonFitRecord?>>,
         val compactAlignment: Int = 0, val expandedAlignment: Int = 0,
         val subtitle: String? = null, val subtitleDirection: Int = 0,
         val subtitleFamily: String = "", val subtitleSize: Double = 0.0,
@@ -998,11 +998,11 @@ object NativelyMeasurementHost {
             fit
         } else { if (leadingLength != 0) throw ButtonWireFailure(-103); null }
         val count = record.int
-        if (count !in 0..4096 || count > record.remaining() / 12) throw ButtonWireFailure(-5)
+        if (count !in 0..4096 || count > record.remaining() / 8) throw ButtonWireFailure(-5)
         val actions = List(count) {
             val representation = byte()
-            if (representation !in 0..2 || List(3) { byte() }.any { it != 0 }) throw ButtonWireFailure(-103)
-            representation to nested()
+            if (representation !in 0..(if (version == 21) 3 else 2) || List(3) { byte() }.any { it != 0 }) throw ButtonWireFailure(-103)
+            representation to if (representation == 3) { if (record.int != 0) throw ButtonWireFailure(-103); null } else nested()
         }
         var compactAlignment = 0; var expandedAlignment = 0; var subtitle: String? = null
         var subtitleDirection = 0; var subtitleFamily = ""; var subtitleSize = 0.0
@@ -1055,7 +1055,7 @@ object NativelyMeasurementHost {
         val subtrees = if (version >= 19) {
             val length = record.int
             if (length < 4 || length > record.remaining()) throw ButtonWireFailure(-5)
-            if (record.short.toInt() != 1) throw ButtonWireFailure(-103)
+            if (record.short.toInt() != (if (version == 21) 2 else 1)) throw ButtonWireFailure(-103)
             val count = record.short.toInt() and 65535
             if (count > 4098 || length != 4 + count * 20 || length != record.remaining() + 4) throw ButtonWireFailure(-5)
             var previous = -1
@@ -1065,7 +1065,7 @@ object NativelyMeasurementHost {
                 val order = role * 4096 + index
                 if (role !in 0..2 || mode !in 0..1 || index > 4095 || (role != 2 && index != 0) ||
                     (role == 1 && (mode != 0 || presentation != 0 || title.isNotEmpty() || subtitle != null)) ||
-                    (role == 2 && (mode != 1 || index >= actions.size)) ||
+                    (role == 2 && (index >= actions.size || (mode == 0) != (actions[index].first == 3))) ||
                     (role == 0 && ((mode == 0 && leadingMode != 0) || (mode == 1 && leading == null))) ||
                     order <= previous || !w.isFinite() || !h.isFinite() || w < 0 || h < 0 ||
                     ceil(w * density) > 0x3fffffff || ceil(h * density) > 0x3fffffff) throw ButtonWireFailure(-103)
@@ -1074,6 +1074,9 @@ object NativelyMeasurementHost {
             }
         } else emptyList()
         if (record.hasRemaining()) throw ButtonWireFailure(-15)
+        actions.forEachIndexed { index, action ->
+            if (action.first == 3 && subtrees.count { it.role == 2 && it.index == index && it.mode == 0 } != 1) throw ButtonWireFailure(-103)
+        }
         return AppBarFit(serial, density, resource, locale, width, presentation, direction, brightness,
             scale, title, family, fontSize, weight, fontStyle, leadingMode, leading, actions,
             compactAlignment, expandedAlignment, subtitle, subtitleDirection, subtitleFamily,
@@ -1121,15 +1124,16 @@ object NativelyMeasurementHost {
             })
         }
         input.actions.forEachIndexed { index, (representation, fit) ->
-            val item = bar.toolbar.menu.add(0, index + 1, index, fit.input.title)
+            val item = bar.toolbar.menu.add(0, index + 1, index, fit?.input?.title ?: "Status")
             item.setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_IF_ROOM)
-            if (representation == 0) item.icon = icon(fit)
-            else item.actionView = control(fit, representation)
+            if (representation == 3) item.isEnabled = false
+            else if (representation == 0) item.icon = icon(fit!!)
+            else item.actionView = control(fit!!, representation)
         }
         input.subtrees.forEach { content ->
             val fit = if (content.role == 0) input.leading else if (content.role == 2) input.actions[content.index].second else null
             val existing = if (content.role == 0) fit?.let { control(it, input.leadingMode - 2) }
-                else if (content.role == 2) input.actions[content.index].let { control(it.second, it.first) } else null
+                else if (content.role == 2) input.actions[content.index].let { entry -> entry.second?.let { control(it, entry.first) } } else null
             val slot = NativelySubtreeSlot(bar.context, existing).apply {
                 preferredWidth = ceil(content.width * density).toInt()
                 preferredHeight = ceil(content.height * density).toInt()
@@ -1212,7 +1216,81 @@ object NativelyMeasurementHost {
         catch (_: IllegalStateException) { return -105 }
     }
 
+    private fun measureProgress(request: ByteBuffer, response: ByteBuffer, count: Int, context: Context?, version: Int): Long {
+        if (Looper.myLooper() != Looper.getMainLooper()) return -14
+        if (context == null) return -19
+        if (response.remaining() < 16 + 52 * count) return -107
+        try {
+            val current = currentButtonContext(context)
+            val sizes = ArrayList<Pair<Double, Double>>()
+            repeat(count) {
+                val r = boundedRecord(request)
+                if (r.short.toInt() != 4 || r.short.toInt() != 0 || r.int != (if (version == 22) 2 else 1)) return -103
+                val serial = r.long
+                val resource = readButtonString(r)
+                val locale = readButtonString(r)
+                val density = r.double
+                val brightness = r.get().toInt()
+                val direction = r.get().toInt()
+                val mode = r.get().toInt()
+                val reserved = r.get().toInt()
+                val mask = r.int
+                val stroke = r.double
+                val gap = r.double
+                val minW = r.double; val maxW = r.double
+                val minH = r.double; val maxH = r.double
+                val variant = if (version == 22) r.get().toInt() else 0
+                if (version == 22 && (variant !in 1..2 || r.get().toInt() != 0 || r.short.toInt() != 0)) return -103
+                if (r.hasRemaining()) return -15
+                if (resource.isEmpty() || locale.isEmpty() || !density.isFinite() || density <= 0 ||
+                    brightness !in 0..1 || direction !in 0..1 || mode !in 0..1 || reserved != 0 || mask !in 0..3 ||
+                    (mask and 1 == 0 && stroke.toRawBits() != 0L) || (mask and 1 != 0 && (!stroke.isFinite() || stroke <= 0)) ||
+                    (mask and 2 == 0 && gap.toRawBits() != 0L) || (mask and 2 != 0 && (!gap.isFinite() || gap < 0))) return -103
+                if (serial != current.serial || resource != current.resource || locale != current.locale || density != current.density) return -104
+                val properties = mutableMapOf<String, NativelyValue>(
+                    "progressMappingVersion" to NativelyValue.IntValue(if (version == 22) 2 else 1),
+                    "progressMetricContextSerial" to NativelyValue.IntValue(serial),
+                    "progressBrightness" to NativelyValue.IntValue(brightness.toLong()),
+                    "progressDirection" to NativelyValue.IntValue(direction.toLong()))
+                if (variant != 0) properties["progressAndroidVariant"] = NativelyValue.StringValue(if (variant == 1) "flat" else "wavy")
+                if (mode == 1) properties["progressValue"] = NativelyValue.DoubleValue(0.0)
+                if (mask and 1 != 0) properties["progressStrokeWidth"] = NativelyValue.DoubleValue(stroke)
+                if (mask and 2 != 0) properties["progressTrackGap"] = NativelyValue.DoubleValue(gap)
+                NativelyCircularProgress.validate(context, properties)
+                val control = NativelyCircularProgress(NativelyCircularProgress.themed(context, brightness))
+                control.configure(properties)
+                fun spec(minimum: Double, maximum: Double): Int {
+                    require(minimum.isFinite() && minimum >= 0 && (maximum == -1.0 || maximum.isFinite() && maximum >= minimum))
+                    require(minimum * density <= 0x3fffffff && (maximum == -1.0 || maximum * density <= 0x3fffffff))
+                    return when {
+                        maximum == -1.0 -> View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                        minimum == maximum -> View.MeasureSpec.makeMeasureSpec(ceil(maximum * density).toInt(), View.MeasureSpec.EXACTLY)
+                        else -> View.MeasureSpec.makeMeasureSpec(ceil(maximum * density).toInt(), View.MeasureSpec.AT_MOST)
+                    }
+                }
+                control.measure(spec(minW, maxW), spec(minH, maxH))
+                fun constrained(pixels: Int, minimum: Double, maximum: Double) =
+                    max(minimum, pixels / density).let { if (maximum == -1.0) it else min(maximum, it) }
+                sizes.add(constrained(control.measuredWidth, minW, maxW) to constrained(control.measuredHeight, minH, maxH))
+            }
+            if (request.hasRemaining()) return -15
+            val output = ByteBuffer.allocate(16 + 52 * count).order(ByteOrder.LITTLE_ENDIAN)
+            output.putInt(RESPONSE_MAGIC).putInt(version).putInt(count).putInt(52 * count)
+            sizes.forEach { (w, h) ->
+                output.putInt(52).putShort(4).putShort(0).putInt(0)
+                output.putDouble(w).putDouble(h).putLong(0).putDouble(0.0).putLong(current.serial)
+            }
+            output.flip(); response.put(output)
+            return (16 + 52 * count).toLong()
+        } catch (failure: ButtonWireFailure) { return failure.code }
+        catch (_: BufferUnderflowException) { return -5 }
+        catch (_: CharacterCodingException) { return -16 }
+        catch (_: IllegalArgumentException) { return -105 }
+        catch (_: IllegalStateException) { return -105 }
+    }
+
     private data class MeasurementSpan(
+
         val start: Int,
         val end: Int,
         val fontSize: Double,
@@ -1248,7 +1326,7 @@ object NativelyMeasurementHost {
         }
 
         val version = requestBuffer.int
-        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 && version != 12 && version != 13 && version != 14 && version != 15 && version != 16 && version != 17 && version != 18 && version != 19) {
+        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 && version != 12 && version != 13 && version != 14 && version != 15 && version != 16 && version != 17 && version != 18 && version != 19 && version != 20 && version != 21 && version != 22) {
             return -4L // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
 
@@ -1259,6 +1337,10 @@ object NativelyMeasurementHost {
             return -2L // NATIVELY_ERROR_INVALID_LENGTH
         }
 
+        if (version == 20 || version == 22) {
+            if (count == 0 || requestBuffer.remaining() != payloadLen) return -15
+            return measureProgress(requestBuffer, responseBuffer, count, context, version)
+        }
         if (version >= 13) {
             if (count == 0 || requestBuffer.remaining() != payloadLen || payloadLen < 8) return -15
             return when (requestBuffer.getShort(requestBuffer.position() + 4).toInt()) {

@@ -1,0 +1,15 @@
+Analyzing natively.dart, ffi_measurement_service.dart, ffi_measurement_service_test.dart, natively_ffi.dart, bindings.dart, ffi_measurement_transport.dart, measurement_decoder.dart, measurement_encoder.dart, configured_button_measurement_wire_test.dart, static_app_bar_measurement_test.dart, widget.dart, natively_layout.dart, intrinsic_measurement.dart, measurement_cache.dart, node.dart, natively_widgets.dart, app_bar.dart, native_subtree_host.dart, text_button.dart, app_bar_envelope_test.dart, circular_progress_main.dart, circular_progress_options_main.dart, circular_progress_wire_test.dart, passive_app_bar_wire_test.dart, circular_progress_cache_test.dart, circular_progress_indicator.dart, circular_progress_test.dart...
+
+   info - packages/natively/lib/natively.dart:106:9 - 'IOSIconButtonStyle' is deprecated and shouldn't be used. Use IOSButtonStyle. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - packages/natively/lib/natively.dart:107:9 - 'IOSIconButtonConfiguration' is deprecated and shouldn't be used. Use IOSButtonConfiguration. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - packages/natively/lib/natively.dart:108:9 - 'IOSIconButtonAppearance' is deprecated and shouldn't be used. Use IOSButtonAppearance. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - packages/natively_ffi/lib/src/wire/measurement_encoder.dart:25:8 - Use an initializing formal to assign a parameter to a field. Try using an initialing formal ('this._determinate') to initialize the field. - prefer_initializing_formals
+   info - packages/natively_ffi/lib/src/wire/measurement_encoder.dart:26:8 - Use an initializing formal to assign a parameter to a field. Try using an initialing formal ('this._strokeWidth') to initialize the field. - prefer_initializing_formals
+   info - packages/natively_ffi/lib/src/wire/measurement_encoder.dart:27:8 - Use an initializing formal to assign a parameter to a field. Try using an initialing formal ('this._trackGap') to initialize the field. - prefer_initializing_formals
+   info - packages/natively_widgets/lib/src/text_button.dart:12:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+   info - packages/natively_widgets/lib/src/text_button.dart:13:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+   info - packages/natively_widgets/lib/src/text_button.dart:14:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+   info - packages/natively_widgets/lib/src/text_button.dart:19:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+   info - packages/natively_widgets/lib/src/text_button.dart:764:11 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+
+11 issues found.

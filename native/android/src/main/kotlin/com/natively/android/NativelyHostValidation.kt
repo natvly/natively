@@ -4,7 +4,7 @@ internal fun isScrollType(type: String): Boolean =
     type == "UIScrollView" || type == "ScrollView"
 
 internal fun isSupportedViewType(type: String): Boolean =
-    isTextType(type) || isSelectableTextType(type) || isEditableTextType(type) || isButtonType(type) || isContainerType(type) || isScrollType(type)
+    type == "NativeCircularProgress" || isTextType(type) || isSelectableTextType(type) || isEditableTextType(type) || isButtonType(type) || isContainerType(type) || isScrollType(type)
 
 internal fun isEditableTextType(type: String): Boolean =
     type == "UITextField" || type == "NativelyTextView"
@@ -26,6 +26,7 @@ internal fun isContainerType(type: String): Boolean =
         type == "AppBarEnvelope" || type == "AppBarSearch" || isScrollType(type)
 
 internal fun isValidEventForType(type: String?, eventType: String): Boolean {
+    if (type == "NativeCircularProgress") return false
     if (type == "AppBarSearch" && eventType in setOf("edit", "submit", "focusChange", "searchActivity", "searchEnvironment", "searchResultsRequired")) return true
     if (eventType == "hostedBounds" && type == "UIView") return true
     if (eventType == "navigation" && type == "UIView") return true
@@ -72,3 +73,5 @@ internal fun hasOnlyNormalBlurStyles(serialized: String): Boolean =
         val parts = record.split(',')
         parts.size >= 4 && (parts.getOrNull(5)?.toIntOrNull() ?: 0) == 0
     }
+
+internal fun isPassiveNativeContent(type: String?): Boolean = type in setOf("UIView", "UILabel", "NativeCircularProgress")

@@ -1665,3 +1665,51 @@ mapping. Corrected expanded/collapsed pixels and real input are recorded in the
 [review](tasks/app_bar_composition_2026-11-03/review.md). AX presence/model label
 alpha alone do not establish painted visibility. Broad composition,
 the inherited accessibility/runtime/Dev gaps and Phase15 remain open.
+
+### Experimental circular progress and passive AppBar status — 3 November 2026
+
+[ADR-0046](adr/0046-native-circular-progress-and-passive-appbar-actions.md)'s approved
+implementation candidate exports `CircularProgressIndicator` with key, value,
+backgroundColor, color, strokeWidth, semanticsLabel, semanticsValue, constraints,
+trackGap, padding, androidVariant and iosStyle. Android uses native MDC1.14
+Material3 Expressive flat/wavy circular progress, determinate/indeterminate;
+iOS uses actual UIKit medium/large activity. Valid numeric input on iOS displays
+indeterminate activity, with no visual percentage. Valid backgroundColor,
+strokeWidth, trackGap and androidVariant are intentional iOS no-ops; iosStyle is
+an Android no-op. Both selectors are independent Natively-specific extensions.
+NaN/infinity, invalid geometry, malformed records and incompatible hosts still
+fail before effects. Circular capability2 is required only for an active selector;
+default calls retain mapping1/v20, active selectors use approved mapping2/v22.
+The [public property table and shared-code example](CIRCULAR_PROGRESS.md) and Dart
+API tooltips define every parameter, clearing and availability. Explicit accessible
+values describe application status; UIKit never fabricates a percentage.
+Omission retains native defaults; clearing restores current themed defaults on the
+retained control. Native appearance, size, animation and AX tree are intentional
+Flutter deviations. Padding wraps constraints; parent bounds remain authoritative.
+The [complete repeated API audit](tasks/native_circular_progress_2026-11-03/api-audit.md)
+classifies every pinned3.47.2 constructor parameter/property. Linear progress,
+adaptive constructor, Flutter painter options/controllers and public progress-theme
+APIs are not part of this implementation.
+
+Existing experimental AppBar subtree paths accept passive progress in leading,
+compact title and action content. Passive actions require a meaningful nonempty
+semantic summary; native disabled overflow status has no callback. Android refreshes
+open rows, while UIKit snapshots until dismissal/reopen. Independent progress and
+passive-action capabilities plus applicable existing hosting/fitting capabilities
+are mandatory. No new public AppBar parameter or special AppBar spinner exists.
+
+Fresh wire/cache/pre-effect tests, pinned oracle, independent native fitting,
+actual application input, theme transitions, TalkBack, and actual VM reload/restart
+results for the base slice are retained in the [base acceptance report](tasks/native_circular_progress_2026-11-03/README.md).
+Fresh affected variant/compatibility checks, inspected captures and precise reused
+versus fresh accounting are in the [options report](tasks/native_circular_progress_options_2026-11-03/README.md).
+Side-by-side native references and application visuals were inspected. Large compact
+title text/spinner content can exceed its native allocation and clip; no arbitrary
+geometry conceals that limitation. ADR-0045's accepted transient refit boundary is
+unchanged. Full physical VoiceOver, older supported-runtime execution, and transient
+animation/refit-frame observations across search/overflow/navigation are still
+open. This is **experimental with incomplete acceptance**, not fully accepted
+progress support or Phase15 completion.
+The [identity correction](tasks/native_circular_progress_identity_2026-11-03/README.md)
+retains the native leaf across nullable padding/constraint updates; its initial
+UIKit transient animation observation is qualified there.

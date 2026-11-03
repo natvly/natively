@@ -1417,3 +1417,52 @@ See [ADR-0045](adr/0045-native-subtree-hosting-for-appbar-composition.md) and it
 [byte/native/application evidence](tasks/app_bar_avatar_2026-11-03/README.md).
 The platform-neutral model is shared. No executable Live Dev consumer exists;
 no application-level Dev execution is claimed.
+
+## Native circular progress and passive actions — ADR-0046
+
+The mutation ABI remains 8. Independent optional exports
+`natively_<platform>_circular_progress_abi_version()` and
+`natively_<platform>_passive_app_bar_actions_abi_version()` negotiate independently:
+circular progress admits 1/2 (current hosts advertise 2), passive actions exactly 1.
+Missing/unknown versions authorize neither feature;
+macOS reports 0. Neither implies button, subtree, search or AppBar measurement
+capabilities. Registered passive progress leaf `NativeCircularProgress` has no
+children/events. Its final canonical property schema, compatibility normalization and all-or-nothing
+pre-effect validation are normative in [ADR-0046](adr/0046-native-circular-progress-and-passive-appbar-actions.md).
+
+NATM/NATR **v20** admits only typed kind4 progress measurements. The exact
+88-byte-plus-resource/locale request and unchanged 52-byte result, reserved
+fields, finite bounds, current-context requirements and metric-only cache key
+are specified in ADR-0046's byte tables. Omitted stroke/gap have canonical +0;
+unbounded maxima use −1. Failed/mismatched responses never partially populate
+cache. Detached measurement controls must not animate.
+
+The approved variant amendment adds NATM/NATR **v22**, kind4 only, mapping2:
+the v20 record receives exactly four trailing bytes, Android selector u8
+(0 omitted, 1 flat, 2 wavy), UIKit selector u8 (0 omitted, 1 medium, 2 large),
+reserved u16 zero. Only the active platform selector is nonzero; no selector
+requires mapping1/v20. Results retain the 52-byte shape and echo v22. Unknown,
+opposite-platform or inconsistent selectors reject atomically. Existing transports
+partition mapping1/v20 and mapping2/v22 requests and restore original result order.
+
+Public iOS numeric input normalizes to activity mode0; valid Android stroke/gap
+overrides normalize to absent before cache/wire/publication. Color and explicit
+accessibility strings remain mounted nonmetric properties. Canonical UIKit native
+records still reject numeric mode and Android properties; this rejects malformed
+transport, not valid shared Dart configurations. Opposite-platform selectors
+normalize to absent before capability checks; active selectors require capability2.
+
+Android static AppBar fitting capability **5** selects **v21** for generic passive
+actions. It retains the v18 prefix and extends the v19 subtree format to **2**:
+action role2 can use passive mode0, with matching presentation3 action containing
+zero reserved fields and no nested button record. Descriptor/action indices must
+form the declared ordered bijection. Older v19 rejects passive action mode; prior
+record bytes are unchanged. Unknown formats, duplicate/missing roles, malformed
+lengths and incompatible independent capabilities reject before native output.
+
+Mounted passive action presentation3 carries only its hosted root/mode and
+nonempty UTF-8 `hostedStatusText` (maximum65535 bytes), with no enabled/button style or
+activation event. Native overflow projects disabled, handler-free textual status.
+Android can refresh open rows; UIKit menu content is a snapshot until reopen.
+This extension does not turn a passive root into a button or add Dev-specific
+interpretation. No executable Live Dev consumer has been validated.

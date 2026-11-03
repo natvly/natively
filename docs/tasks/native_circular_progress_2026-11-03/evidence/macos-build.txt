@@ -1,0 +1,10 @@
+Source log: /tmp/progress-final-macos.log
+Building for debugging...
+[Planning deferred tasks]
+[1 / 1]
+[2 / 7] NativelyIos
+[4 / 9] NativelyIos
+[9 / 10] NativelyIos
+[10 / 11] NativelyIos-product
+[11 / 11] NativelyIos-product
+Build complete! (17.23 secs)

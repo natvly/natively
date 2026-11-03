@@ -322,7 +322,7 @@ void main() {
       expect(request.leading!.maxWidth, 90);
       expect(request.leading!.minHeight, 50);
       expect(request.leading!.maxHeight, 50);
-      expect(request.actions.single.title, 'Add');
+      expect(request.actions.single!.title, 'Add');
       expect(
         fixture.nodes.where((n) => n.viewType.value == 'AppBarEnvelope'),
         isEmpty,

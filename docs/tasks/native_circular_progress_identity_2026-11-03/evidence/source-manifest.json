@@ -1,0 +1,59 @@
+{
+  "scope": "Only the named widget/test/document edits belong to this correction; shared files contain earlier/concurrent work. No staging/commit.",
+  "sources": [
+    {
+      "path": "docs/CIRCULAR_PROGRESS.md",
+      "sha256": "ba6f92caa6954a2ed4dcc94d105db082c2f02ae58ecbfd9cc8e5a0a04af30986"
+    },
+    {
+      "path": "docs/adr/0046-native-circular-progress-and-passive-appbar-actions.md",
+      "sha256": "fc3514233c7b63d1f0410e3cc2196192569797c1740200df4fb9e7d119b75ab9"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/README.md",
+      "sha256": "e09d883318982952ec4b1141e4e26244e915083c13a2a747099ccdd4ecd408f1"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/reference/IdentityTests.swift",
+      "sha256": "36bb4e8329d738033589b9f3d97a28d4da1ccede2a80b45afae628a5e9d32953"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/reference/README.md",
+      "sha256": "d554f4f754020e4ad6d8ba86042eea36599de6e936160a0d1d1febb31990555a"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/reference/android/CircularProgressIdentityAcceptanceTest.kt",
+      "sha256": "17456e8da73304319753bd43b60dffb508ff86d3d4c509de9647c7dd25a18357"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/reference/identity-tests.gradle",
+      "sha256": "b123184d29eb210370e16a619ba1f83aaadd606b997a0837c03e41fa3ae5d775"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_identity_2026-11-03/reference/identity_main.dart",
+      "sha256": "961ac0dbfce51eec91a7f6ecd48aac31386f9da6cf9e13c9b0a274ed2fd3f30b"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/circular_progress_indicator.dart",
+      "sha256": "48ade4a81a7e5429ec6286bc41d4c1d58eaf0faef23f2e710906071e85cc11d4"
+    },
+    {
+      "path": "packages/natively_widgets/test/circular_progress_test.dart",
+      "sha256": "d92a98de00b89efc1143ffa578ca2e94f04030eaa1b1a33f8eee220e5bca469a"
+    }
+  ],
+  "protected": [
+    {
+      "path": "examples/counter/lib/icon_button.dart",
+      "initial_sha256": "8e844f802deaa9b1ae0173608e1885a47a51d9f4dbb9648f20d9cbf61e73304f",
+      "current_sha256": "8e844f802deaa9b1ae0173608e1885a47a51d9f4dbb9648f20d9cbf61e73304f",
+      "unchanged": true
+    },
+    {
+      "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+      "initial_sha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+      "current_sha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+      "unchanged": true
+    }
+  ]
+}

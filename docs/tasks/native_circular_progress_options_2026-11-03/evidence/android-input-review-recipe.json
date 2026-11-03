@@ -1,0 +1,87 @@
+{
+  "columns": 4,
+  "cellWidth": 320,
+  "cellHeight": 440,
+  "items": [
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-default.png",
+      "crop": [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "label": "default"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-wavy-theme-0.png",
+      "crop": [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "label": "wavy-theme-0"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-wavy-theme-1.png",
+      "crop": [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "label": "wavy-theme-1"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-wavy-theme-2.png",
+      "crop": [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "label": "wavy-theme-2"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-wavy-transition-a.png",
+      "crop": [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "label": "wavy-transition-a"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-wavy-transition-b.png",
+      "crop": [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "label": "wavy-transition-b"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-wavy-rtl-scale.png",
+      "crop": [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "label": "wavy-rtl-scale"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-passive-overflow.png",
+      "crop": [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "label": "passive-overflow"
+    }
+  ]
+}

@@ -21,6 +21,8 @@ class NativeConfiguredButtonContext {
     this.staticAppBarMeasurementVersion = 0,
     this.appBarContentVersion = 0,
     this.appBarSubtreeVersion = 0,
+    this.circularProgressVersion = 0,
+    this.passiveAppBarActionsVersion = 0,
     this.appBarSearchVersion = 0,
     this.appBarSearchPlacementVersion = 0,
     this.appBarSearchEntryVersion = 0,
@@ -45,6 +47,9 @@ class NativeConfiguredButtonContext {
 
   /// Independent native-slot subtree hosting capability (ADR-0045).
   final int appBarSubtreeVersion;
+
+  final int circularProgressVersion;
+  final int passiveAppBarActionsVersion;
   final int appBarSearchVersion;
   final int appBarSearchPlacementVersion;
   final int appBarSearchEntryVersion;
@@ -152,6 +157,8 @@ class NativelyMeasurementDecoder {
     int staticAppBarMeasurementVersion = 0,
     int appBarContentVersion = 0,
     int appBarSubtreeVersion = 0,
+    int circularProgressVersion = 0,
+    int passiveAppBarActionsVersion = 0,
     int appBarSearchVersion = 0,
     int appBarSearchPlacementVersion = 0,
     int appBarSearchEntryVersion = 0,
@@ -170,6 +177,8 @@ class NativelyMeasurementDecoder {
       staticAppBarMeasurementVersion: staticAppBarMeasurementVersion,
       appBarContentVersion: appBarContentVersion,
       appBarSubtreeVersion: appBarSubtreeVersion,
+      circularProgressVersion: circularProgressVersion,
+      passiveAppBarActionsVersion: passiveAppBarActionsVersion,
       appBarSearchVersion: appBarSearchVersion,
       appBarSearchPlacementVersion: appBarSearchPlacementVersion,
       appBarSearchEntryVersion: appBarSearchEntryVersion,
@@ -215,6 +224,12 @@ class NativelyMeasurementDecoder {
     List<int> serials, {
     int version = 6,
   }) => _decodeIntrinsicResults(bytes, serials, version: version, kind: 2);
+
+  List<NativeMeasurementResult> decodeProgress(
+    Uint8List bytes,
+    List<int> serials, {
+    int version = 20,
+  }) => _decodeIntrinsicResults(bytes, serials, version: version, kind: 4);
 
   List<NativeMeasurementResult> decodeAppBars(
     Uint8List bytes,
@@ -299,9 +314,14 @@ class NativelyMeasurementDecoder {
                   version != 16 &&
                   version != 17 &&
                   version != 18 &&
-                  version != 19
+                  version != 19 &&
+                  version != 21
             : (version < 3 ||
-                  version > 11 && version != 13 && version != 14))) {
+                  version > 11 &&
+                      version != 13 &&
+                      version != 14 &&
+                      version != 20 &&
+                      version != 22))) {
       record.fail('Invalid button response magic/version.');
     }
     if (record.u32() != count ||

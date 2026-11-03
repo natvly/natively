@@ -1,0 +1,2 @@
+Source log: /tmp/progress-final-widgets2.log
+00:00 +5: All tests passed!

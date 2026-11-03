@@ -1,0 +1,59 @@
+{
+  "checks_passed": 172,
+  "registration": [
+    "Android main source directory includes native Kotlin factory",
+    "Bundled public MDC 1.14 dependency already registered",
+    "JNI translation unit remains registered in CMake",
+    "Android independent circular2/passive1 exports",
+    "Existing Xcode compile registration: NativelyIosHost.swift",
+    "Existing Xcode compile registration: NativelyIosHost+Validation.swift",
+    "Existing Xcode compile registration: NativelyMeasurementHost.swift",
+    "UIKit native control is in already registered host source",
+    "SwiftPM automatically includes production/test directories",
+    "UIKit optional capability exports are registered with platform guards",
+    "FFI probes both capabilities independently",
+    "Widget barrel and public facade export progress",
+    "Stable neutral layout composition preserved",
+    "Surface remains experimental with incomplete acceptance",
+    "Documented historical-manifest exception: native_circular_progress_2026-11-03/reference/README.md",
+    "Documented historical-manifest exception: native_circular_progress_2026-11-03/reference/flutter_progress_oracle_test.dart",
+    "Documented historical-manifest exception: native_circular_progress_identity_2026-11-03/evidence/ios-mounted.log"
+  ],
+  "provenance": [
+    {
+      "task": "native_circular_progress_2026-11-03",
+      "artifact_hashes_matched": 43,
+      "packaged_changes": [
+        {
+          "path": "reference/README.md",
+          "historical_sha256": "3a09f3b0fd918b11ec576fc5b4511c35100230f3452ece138ce0a14be90b0182",
+          "staged_sha256": "63dc2ac481df00f28fcc17cbf6c5fd394d4dd66ae121db71ed9a71dafb48eae7",
+          "reason": "Packaging-only reproduction note / Dart formatting; no semantic change."
+        },
+        {
+          "path": "reference/flutter_progress_oracle_test.dart",
+          "historical_sha256": "31acc02915bb578a75033056fd6ea84f69d8441b694b87893e181c98d510e5c5",
+          "staged_sha256": "2ad57c6332ba3b10ecef2300b5c5e800a18032b4a72e5570968ae707e5f4335f",
+          "reason": "Packaging-only reproduction note / Dart formatting; no semantic change."
+        }
+      ]
+    },
+    {
+      "task": "native_circular_progress_options_2026-11-03",
+      "artifact_hashes_matched": 65,
+      "packaged_changes": []
+    },
+    {
+      "task": "native_circular_progress_identity_2026-11-03",
+      "artifact_hashes_matched": 47,
+      "packaged_changes": [
+        {
+          "path": "evidence/ios-mounted.log",
+          "historical_sha256": "0d00cf61e955e8cf67e69bd033336d9c413882e2868218afbf60593da61d8831",
+          "staged_sha256": "f68adf71de8f7784dd92ad31b301515245754eb446c34473a58f2b4fda0efb75",
+          "reason": "Existing mixed raw log: final passing 21:40:05 result bundle followed by late diagnostics from earlier failed 21:37:32 run; preserved without rewriting. Historical manifest predates trailer."
+        }
+      ]
+    }
+  ]
+}

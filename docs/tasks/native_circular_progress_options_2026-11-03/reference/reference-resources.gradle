@@ -1,0 +1,10 @@
+// Link the independent XML reference into the target APK for this acceptance run.
+// MDC's R.styleable IDs must come from the target, not a duplicate test APK copy.
+allprojects {
+    afterEvaluate { project ->
+        if (project.path == ':app') {
+            project.android.sourceSets.main.res.srcDir('src/androidTest/res')
+            project.android.sourceSets.androidTest.res.setSrcDirs([])
+        }
+    }
+}

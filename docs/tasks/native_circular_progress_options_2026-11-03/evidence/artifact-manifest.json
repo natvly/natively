@@ -1,0 +1,331 @@
+{
+  "recorded_at": "2026-11-03T21:19:59+01:00",
+  "scope": "Retained candidate documentation, reproduction drivers, logs, original captures and inspected review boards. Earlier base evidence remains separately dated.",
+  "artifacts": [
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/README.md",
+      "bytes": 18370,
+      "sha256": "a611bf267d782773b44eb75d0ae41b18e6cb27c1095f98e9a2b9923d778aee3c"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/analysis-example.log",
+      "bytes": 66,
+      "sha256": "a96b40210ef13abf4de0869618bb10bd941b38e01edc08e5ca600c3f7cc260ca"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/analysis-widgets.log",
+      "bytes": 92,
+      "sha256": "aaf2e46af4b3c97e14ac060abb3dc730ebf4f6b287c6eba42b286873722e1344"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/android-input-final.log",
+      "bytes": 836,
+      "sha256": "a94f0a70e49bd2e3d7b53a7433fd50bf039673b5cd953d718028dd33a77fd087"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/android-input-review-manifest.json",
+      "bytes": 4375,
+      "sha256": "d3c8c30e375956bcdae265b24bcec4c2fa52af8a217c509e0be65d3fd244ca8d"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/android-input-review-recipe.json",
+      "bytes": 2546,
+      "sha256": "69bfc13d2bb2dbe7371fdd7eda8fa4fa57c306ed064e3fb2e5788183a9707ce9"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/android-native-final.log",
+      "bytes": 5537,
+      "sha256": "9ef88996759e77957c1e86fb95b407812e40439f5fb5e71208f8628d5c098aea"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/android-pointer-events-final.log",
+      "bytes": 6233,
+      "sha256": "b52169366bd73f5233739e9576df886ef92fa486b22faecaa5a047f3632a4f76"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/dart-ffi-final.log",
+      "bytes": 1459,
+      "sha256": "1f994bb826ffe2096b7bdff75c34d4a1778a6b22b1bb0748d431c17cef40b324"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/dart-layout-final.log",
+      "bytes": 1244,
+      "sha256": "76cd1db8c3b54bcacafa63994dc125e75911cf2ce6f08f05f838b706fa54e6d6"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/dart-widgets-final.log",
+      "bytes": 1328,
+      "sha256": "984b2ebac48cb399a52b949bb8b3ef12c511a795fa41899fe2de48475aa8f0a3"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/ios-input-final.log",
+      "bytes": 52634,
+      "sha256": "3d85ec34fdc7d1f5acc3e05bad3c38b575a7ea217079d90b6bc1cad2ae106fd3"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/ios-input-review-manifest.json",
+      "bytes": 3285,
+      "sha256": "fa1ced20082e5444c8ff269c40def7b3156c3649c188346dc140426c41c699e2"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/ios-input-review-recipe.json",
+      "bytes": 1902,
+      "sha256": "97cabd90185193bad75670cc96252f930f60da6e72ad9f3ff622a50b164ea6a5"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/ios-system-appearance-driver.log",
+      "bytes": 303,
+      "sha256": "c9e55892dd19369d18d593835d3f0169ecbdd52b4295dbb31a89c17d464dafd7"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/ios-system-appearance-final.log",
+      "bytes": 73593,
+      "sha256": "accb2390517a7456fb2895029963dc514121ed811fa96de6d9f420814c7931ff"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/ios26-native-final.log",
+      "bytes": 34477,
+      "sha256": "9016b55f9c6de8a1df11c3a6079e6def2e133afbc399b75baf742208475c047d"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/ios27-native-final.log",
+      "bytes": 116380,
+      "sha256": "c0ac03ee4129cced070a62ed34bfa0375c4035b6b23f3269f6b33c398a403d15"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/mdc-review-manifest.json",
+      "bytes": 2307,
+      "sha256": "08276e5505b44b9d4f753b0f89519693cda276a0b2b70d3f06dc236eb07b3625"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/mdc-review-recipe.json",
+      "bytes": 1368,
+      "sha256": "4169e174d25ec4d6ba922f968d141bc781c9b5b1de55a233281793df74a0cd49"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/natively-package-final.log",
+      "bytes": 44845,
+      "sha256": "9c534b1763334e41fc6acde2de1ea00ac186742dbbb4e5ba1a79ad1cd9ba0abd"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/service-bridge-final.log",
+      "bytes": 759,
+      "sha256": "50320d1aa6bda99224fdb73cfcd2ca053c34ef700ed69210991212dca2fa86f7"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/source-manifest.json",
+      "bytes": 8790,
+      "sha256": "16121c0a87a89f9ca1ce98978d5892cb48d99403736a27ebc78f86a833364cd4"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/uikit-review-manifest.json",
+      "bytes": 3451,
+      "sha256": "435bc6eaa9983994fd19a4f85877061fb854ab013ac68b0e7c44d74cc2797ef3"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/uikit-review-recipe.json",
+      "bytes": 2072,
+      "sha256": "f6df2d462654db43abdae2f2b4813a7ae72c0c5633f4a6bcaa52c86728b5021c"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/android-input-review.jpg",
+      "bytes": 219591,
+      "sha256": "45e1748b2111535a7f41b6fea0795d9acdd6f3e03c85eba58e55b07487f602c0"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/ios-input-review.jpg",
+      "bytes": 164667,
+      "sha256": "7e92eb9e265e3e614780962e84b38d3810bbeee7884ea1505c9151ae16b0a97c"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/mdc-review.jpg",
+      "bytes": 41455,
+      "sha256": "7a0d011fcee22ed2611fc1e14eacb4c9f4c1e1c5abfaadfd86fe834adfd065ae"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/native-reference-uikit-large-theme-0.png",
+      "bytes": 22879,
+      "sha256": "55635f2ce5a7be8294b36bc0087a856f76fd9b9c05788e5d1e4710969b7e16a1"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/native-reference-uikit-large-theme-1.png",
+      "bytes": 23213,
+      "sha256": "5e52f3dc5d94c2e233036086ae91357a14d0dbea5f307d269984a7aca97a28c9"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/native-reference-uikit-large-theme-2.png",
+      "bytes": 22879,
+      "sha256": "55635f2ce5a7be8294b36bc0087a856f76fd9b9c05788e5d1e4710969b7e16a1"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/native-reference-uikit-medium-theme-0.png",
+      "bytes": 20864,
+      "sha256": "71ea2d2eec8177428681ced641decd57cfea054c7f716357fae6280d1d47cb28"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/native-reference-uikit-medium-theme-1.png",
+      "bytes": 20982,
+      "sha256": "c84cb978bbf2f3ab89de9d212781bfa272f3838f9b70ed2a0517c5efed00d108"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/native-reference-uikit-medium-theme-2.png",
+      "bytes": 20864,
+      "sha256": "71ea2d2eec8177428681ced641decd57cfea054c7f716357fae6280d1d47cb28"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-default.png",
+      "bytes": 144037,
+      "sha256": "5806b3a8e0c0e27e608598c684bd07c27c19a2674393ef1422387c1007b4fa34"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-passive-overflow.png",
+      "bytes": 186008,
+      "sha256": "94114de9493fd558ed69a486b25ab5a73bbcb0cae44d1e85969349ea1da64c6d"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-wavy-rtl-scale.png",
+      "bytes": 193121,
+      "sha256": "0fe619095f39c7859656c2383eacfbc3cd6ab189b224f1300b348c5722dc826d"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-wavy-theme-0.png",
+      "bytes": 152230,
+      "sha256": "9805c4b60b54f439b77eb216ed7cd746f2d3b3e40960bdf5465b6279783242dc"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-wavy-theme-1.png",
+      "bytes": 159508,
+      "sha256": "e21f4345e82bba19b6ac15d9050346764bdc133004f1daedf8dbb3fabe4c4d60"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-wavy-theme-2.png",
+      "bytes": 154960,
+      "sha256": "c4823018ab62346cafef8d4ecc5bef42e13fb92eba0bce8c6a3fdfe21223039d"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-wavy-transition-a.png",
+      "bytes": 137506,
+      "sha256": "d950a849e68c37d9d7a97c9c0ada1c1dc479acc2b148be6540b7dcea933b126d"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-application-wavy-transition-b.png",
+      "bytes": 136938,
+      "sha256": "04d1d969feb7264cb115d08cc2403d3a04ce652d7edd117b55c2ba9281519325"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-reference-flat-false.png",
+      "bytes": 12970,
+      "sha256": "703d6f098731cf4e114a27ecd87dabc1e189259682ca5f8f58ebe2fb63ba2ea9"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-reference-flat-true.png",
+      "bytes": 12685,
+      "sha256": "4ca1dcb4010541e01769115951f540ad274f4b97cd1da0c47711aaffa7821232"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-reference-wavy-false.png",
+      "bytes": 14283,
+      "sha256": "16dd4c2ed8ed223921baa39a635bc164d25b38e4e622b9e91264eb4d3f27ee91"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-reference-wavy-true.png",
+      "bytes": 13673,
+      "sha256": "680b5ae24900acaec2864cd435bd455df0a537a14f933f65030ab57f733d7c28"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-after-navigation-clear.png",
+      "bytes": 193900,
+      "sha256": "1d434785ac180d736d980c1e1b7267a8b5867b5a467c7adb730ac0b2621d9dda"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-android-wavy-no-size-effect.png",
+      "bytes": 193245,
+      "sha256": "d2396a17f24b3a037da6364ded60ec9a39c436abbf2c78f67270148e4809f282"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-cleared-medium.png",
+      "bytes": 194100,
+      "sha256": "23b2825de2dc52bf82e16c59b27f430b64c2863c92aa49facbadc99e831af16e"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-default.png",
+      "bytes": 192945,
+      "sha256": "f55dd5497bf558e1e00ed38a18ba65cd1e2bd7026c30c1e77b09b2ae6fe5f407"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-large-colored.png",
+      "bytes": 201366,
+      "sha256": "7dacdf6501bac94a38ac46f53bf505e1e7c9d7bb88c8807e35787403eaf82b1a"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-large-dark.png",
+      "bytes": 179327,
+      "sha256": "58cc8fe463095ae66d0030573015614ec284c1ee7e91469ac07199b790ba05fa"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-large-light-a.png",
+      "bytes": 194985,
+      "sha256": "e0b4a0e6f0b646bee5efcd150632cd7084c39c214fe85c65876c67ada080ef18"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-large-light-b.png",
+      "bytes": 195162,
+      "sha256": "a1c8e096c82be3d33b83f6b5a225538b6a70d02481c973b0b901c63fbdfe33b4"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-large-restored.png",
+      "bytes": 195846,
+      "sha256": "ec4c27332fcfc7e9b47ad206d0c416c534ca1d0185af31b365d1620b7c752de9"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-large-rtl-scale.png",
+      "bytes": 319727,
+      "sha256": "2167e2e11e278e506a7ffdf05470c743ec48eb3879a3774b74f6e419372b72d6"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-local-theme-only-dark.png",
+      "bytes": 188716,
+      "sha256": "59b1f836e01e3478003b4d6d2955625f88cb15e473282c9e0e03af8072600d8f"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-passive-overflow.png",
+      "bytes": 300141,
+      "sha256": "4816ec7eea7f7cd222119681127f349ffba39c8c1c7b4d6053f9eaf0b2d16763"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-ios-shared-numeric-activity.png",
+      "bytes": 198027,
+      "sha256": "7be344017f5b6fb751dd559ed98ea55492b40374d14d0afe9537f67400ed4664"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/uikit-review.jpg",
+      "bytes": 53941,
+      "sha256": "ba82ed5d94e64a8df027847bd0cdce435e096843c8fa759ffb418c12466439d8"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/reference/NativeAcceptancePackage.swift",
+      "bytes": 358,
+      "sha256": "4995dcd7793fc8d687e25563c660e57b0b6e98979acf00caf4eb6ab1362f4ce4"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/reference/OptionsControlTests.swift",
+      "bytes": 3839,
+      "sha256": "dc29611debb62ac271ec0e9d423892abe0e87e41bee3d730ee74147172cd2c73"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/reference/README.md",
+      "bytes": 4981,
+      "sha256": "a83724594d16bb42cd115888c6651e392cda31d72a62cda0a74df99166d1df3f"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/reference/appearance-driver.sh",
+      "bytes": 929,
+      "sha256": "10a664d7d519ced7d91a3aca285274a22c2bdb7be236af23c00c799b13b0d257"
+    },
+    {
+      "path": "docs/tasks/native_circular_progress_options_2026-11-03/reference/reference-resources.gradle",
+      "bytes": 415,
+      "sha256": "975694ffec0b1d195aa1676bb9a1756c1a48f8b3ae8d696eae8b12a4c1324505"
+    }
+  ]
+}

@@ -46,6 +46,7 @@ export 'src/intrinsic_measurement.dart'
         StaticAppBarMeasurementRequest,
         AppBarSubtreeSize,
         SystemSymbolMeasurementRequest,
+        ProgressIndicatorMeasurementRequest,
         ConfiguredButtonMeasurementContext,
         ConfiguredButtonMeasurementRequest,
         MeasurementRequest,

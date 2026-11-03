@@ -37,6 +37,7 @@ export 'src/wire/measurement_decoder.dart'
 export 'src/wire/measurement_encoder.dart'
     show
         NativeMeasurementRequest,
+        NativeProgressIndicatorRequest,
         NativeConfiguredButtonRequest,
         NativeStaticAppBarRequest,
         NativeAppBarSubtreeSize,

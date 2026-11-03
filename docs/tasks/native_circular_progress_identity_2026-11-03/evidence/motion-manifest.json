@@ -1,0 +1,81 @@
+{
+  "items" : [
+    {
+      "crop" : [
+        0,
+        0,
+        144,
+        144
+      ],
+      "displayedPixels" : [
+        180,
+        180
+      ],
+      "label" : "Android native frame A",
+      "sha256" : "9fd692e1679f8570fb92f3f578c666fc36a68fe590aaefce2a22e65a09d0a042",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_identity_2026-11-03\/evidence\/android\/native-motion-a.png",
+      "sourcePixels" : [
+        144,
+        144
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        0,
+        144,
+        144
+      ],
+      "displayedPixels" : [
+        180,
+        180
+      ],
+      "label" : "Android +170ms",
+      "sha256" : "753c2a727675e1c44b27ab8a005c56632d0b9c96c60dfaaa4bca290da81caa82",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_identity_2026-11-03\/evidence\/android\/native-motion-b.png",
+      "sourcePixels" : [
+        144,
+        144
+      ]
+    },
+    {
+      "crop" : [
+        70,
+        490,
+        180,
+        180
+      ],
+      "displayedPixels" : [
+        180,
+        180
+      ],
+      "label" : "UIKit native frame A",
+      "sha256" : "20f6f2f40e1d1a68386476ac609c7ac5ddcd53e2de1c763260daad68fcc2ccc3",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_identity_2026-11-03\/evidence\/ios\/F2E959B3-6193-400F-A7EA-1FC59D85AED9.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    },
+    {
+      "crop" : [
+        70,
+        490,
+        180,
+        180
+      ],
+      "displayedPixels" : [
+        180,
+        180
+      ],
+      "label" : "UIKit later frame",
+      "sha256" : "d5a4382a7b3933b0d66ddeb3bec5e54a23cec8f4d869406df26729e515496c2e",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_identity_2026-11-03\/evidence\/ios\/B137C4D0-3E97-484B-8D6D-5A41334F2DBE.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    }
+  ],
+  "recipe" : "docs\/tasks\/native_circular_progress_identity_2026-11-03\/evidence\/motion-recipe.json"
+}

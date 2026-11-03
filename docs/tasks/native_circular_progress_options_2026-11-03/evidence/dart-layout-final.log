@@ -1,0 +1,13 @@
+Compact tail of full suite output; no failures omitted after completion.
+00:01 +298: test/flex_direction_test.dart: vertical rtl=false crossEnd=false up=false spacing and end alignment
+00:01 +299: test/flex_direction_test.dart: vertical rtl=false crossEnd=false up=true spacing and end alignment
+00:01 +300: test/flex_direction_test.dart: horizontal rtl=false end=true with spacing
+00:01 +301: test/flex_direction_test.dart: vertical rtl=false crossEnd=true up=false spacing and end alignment
+00:01 +302: test/flex_direction_test.dart: vertical rtl=false crossEnd=true up=true spacing and end alignment
+00:01 +303: test/flex_direction_test.dart: horizontal rtl=true end=false with spacing
+00:01 +304: test/flex_direction_test.dart: vertical rtl=true crossEnd=false up=false spacing and end alignment
+00:01 +305: test/flex_direction_test.dart: vertical rtl=true crossEnd=false up=true spacing and end alignment
+00:01 +306: test/flex_direction_test.dart: horizontal rtl=true end=true with spacing
+00:01 +307: test/flex_direction_test.dart: vertical rtl=true crossEnd=true up=false spacing and end alignment
+00:01 +308: test/flex_direction_test.dart: vertical rtl=true crossEnd=true up=true spacing and end alignment
+00:01 +309: All tests passed!

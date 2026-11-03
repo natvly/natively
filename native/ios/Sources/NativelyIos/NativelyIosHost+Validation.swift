@@ -70,6 +70,7 @@ extension NativelyIosHost {
 
     func validatePropertyType(viewType: String?, name: String, value: NativelyValue) -> Bool {
         #if canImport(UIKit)
+        if viewType == "NativeCircularProgress" { return NativelyCircularProgress.validProperty(name, value) }
         if viewType == "AppBarSearch" { return NativelyAppBarSearch.valid(name, value) }
         if viewType == "AppBar" && name == "searchNode" {
             if value == .nullValue { return true }
@@ -89,6 +90,11 @@ extension NativelyIosHost {
             if name == "hostedSubtreeRoot" {
                 if case .intValue(let id) = value { return id > 0 }
                 return value == .nullValue
+            }
+            if name == "hostedStatusText" {
+                if value == .nullValue { return true }
+                if case .stringValue(let text) = value { return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && text.utf8.count <= 65535 }
+                return false
             }
             if name == "hostedSubtreeMode" {
                 return value == .nullValue || value == .intValue(0) || value == .intValue(1)
@@ -517,4 +523,8 @@ extension NativelyIosHost {
         return false
     }
 
+}
+
+func isPassiveNativeContent(_ type: String?) -> Bool {
+    ["UIView", "UILabel", "NativeCircularProgress"].contains(type ?? "")
 }

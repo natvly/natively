@@ -1,0 +1,683 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -derivedDataPath /tmp/natively-progress-options-ui-build -parallel-testing-enabled NO "-only-testing:ControlTests/ControlTests/testProgressOptionsActualInput"
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'ControlTests' in project 'Control'
+        ➜ Explicit dependency on target 'Control' in project 'Control'
+    Target 'Control' in project 'Control' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 662663b6404f19d4d17610f0be049dfc
+Build description path: /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/XCBuildData/662663b6404f19d4d17610f0be049dfc.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk /tmp/natively-progress-options-ui-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+    cd /tmp/natively-progress-ui/Control.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -o /tmp/natively-progress-options-ui-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+
+ProcessInfoPlistFile /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/Control.app/Info.plist /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist (in target 'Control' from project 'Control')
+    cd /tmp/natively-progress-ui
+    builtin-infoPlistUtility /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist -producttype com.apple.product-type.application -genpkginfo /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/Control.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/Control.app/Info.plist
+
+SwiftDriver ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-progress-ui
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/natively-progress-options-ui-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/natively-progress-options-ui-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-progress-options-ui-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-progress-options-ui-build/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-progress-options-ui-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-progress-options-ui-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /tmp/natively-progress-ui -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ ControlTests (in target 'ControlTests' from project 'Control')
+
+SwiftCompile normal arm64 (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-progress-ui
+    
+
+SwiftCompile normal arm64 Compiling\ ControlTests.swift /tmp/natively-progress-ui/ControlTests.swift (in target 'ControlTests' from project 'Control')
+
+SwiftCompile normal arm64 /tmp/natively-progress-ui/ControlTests.swift (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-progress-ui
+    builtin-SwiftPerFileCompile ControlTests.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling ControlTests.swift (in target 'ControlTests' from project 'Control')
+
+SwiftDriver\ Compilation ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-progress-ui
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/natively-progress-options-ui-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/natively-progress-options-ui-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-progress-options-ui-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-progress-options-ui-build/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-progress-options-ui-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-progress-options-ui-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /tmp/natively-progress-ui -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for ControlTests (in target 'ControlTests' from project 'Control')
+
+SwiftDriver\ Compilation\ Requirements ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-progress-ui
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/natively-progress-options-ui-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/natively-progress-options-ui-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-progress-options-ui-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-progress-options-ui-build/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-progress-options-ui-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-progress-options-ui-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /tmp/natively-progress-ui -experimental-emit-module-separately -disable-cmo
+
+Copy /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftsourceinfo (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-progress-ui
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftsourceinfo /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Copy /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.abi.json (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-progress-ui
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.abi.json /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Ld /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests normal (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-progress-ui
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -filelist /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -framework Foundation -o /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests
+
+ExtractAppIntentsMetadata (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-progress-ui
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name ControlTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk --xcode-version 27A9275 --platform-family iOS --deployment-target 18.0 --bundle-identifier com.natively.uikitcontrol.tests --output /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests --dependency-file /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_dependency_info.dat --stringsdata-file /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList --metadata-file-list /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyMetadataFileList --static-metadata-file-list /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-11-03 21:15:33.540 appintentsmetadataprocessor[50663:11301133] Starting appintentsmetadataprocessor export
+2026-11-03 21:15:33.542 appintentsmetadataprocessor[50663:11301133] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+ProcessInfoPlistFile /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Info.plist /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/empty-ControlTests.plist (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-progress-ui
+    builtin-infoPlistUtility /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/empty-ControlTests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ProductTypeInfoPlistAdditions.plist -o /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Info.plist
+
+CopySwiftLibs /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-progress-ui
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests --scan-folder /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --scan-folder /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/PlugIns --scan-folder /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/SystemExtensions --scan-folder /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Extensions --scan-folder /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/natively-progress-options-ui-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+PruneExplicitPrecompiledModules /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-progress-options-ui-build/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-progress-options-ui-build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+2026-11-03 21:15:33.729 xcodebuild[50558:11300960] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-03 21:15:37.395609+0100 ControlTests-Runner[50680:11301462] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-03 21:15:38.575.
+Test Suite 'ControlTests.xctest' started at 2026-11-03 21:15:38.576.
+Test Suite 'ControlTests' started at 2026-11-03 21:15:38.576.
+Test Case '-[ControlTests.ControlTests testProgressOptionsActualInput]' started.
+    t =     0.00s Start Test at 2026-11-03 21:15:38.577
+    t =     0.06s Set Up
+    t =     0.07s Terminate com.natively.example.counter:40287
+objc[50680]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10ab20310) and /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10acb4398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.09s Open com.natively.example.counter
+    t =     1.09s     Launch com.natively.example.counter
+    t =     1.24s         Setting up automation session
+    t =     1.85s         Wait for com.natively.example.counter to idle
+    t =     3.88s Waiting 30.0s for "iOS medium / large / clear" Button to exist
+    t =     4.93s     Checking `Expect predicate `existsNoRetry == 1` for object "iOS medium / large / clear" Button`
+    t =     4.93s         Checking existence of `"iOS medium / large / clear" Button`
+    t =     5.03s Find the Application 'com.natively.example.counter'
+    t =     5.18s Added attachment named 'options-ios-default'
+    t =     5.18s Waiting 15.0s for "Android flat / wavy / clear" Button to exist
+    t =     6.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Android flat / wavy / clear" Button`
+    t =     6.22s         Checking existence of `"Android flat / wavy / clear" Button`
+    t =     6.25s Find the "Android flat / wavy / clear" Button
+    t =     6.30s Tap "Android flat / wavy / clear" Button
+    t =     6.30s     Wait for com.natively.example.counter to idle
+    t =     6.30s     Find the "Android flat / wavy / clear" Button
+    t =     6.33s     Check for interrupting elements affecting "Android flat / wavy / clear" Button
+    t =     6.38s     Synthesize event
+    t =     6.70s     Wait for com.natively.example.counter to idle
+    t =     6.97s Waiting 15.0s for "Android flat / wavy / clear" Button to exist
+    t =     8.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Android flat / wavy / clear" Button`
+    t =     8.02s         Checking existence of `"Android flat / wavy / clear" Button`
+    t =     8.05s Find the "Android flat / wavy / clear" Button
+    t =     8.09s Tap "Android flat / wavy / clear" Button
+    t =     8.09s     Wait for com.natively.example.counter to idle
+    t =     8.10s     Find the "Android flat / wavy / clear" Button
+    t =     8.13s     Check for interrupting elements affecting "Android flat / wavy / clear" Button
+    t =     8.16s     Synthesize event
+    t =     8.46s     Wait for com.natively.example.counter to idle
+    t =     8.73s Find the Application 'com.natively.example.counter'
+    t =     8.87s Added attachment named 'options-ios-android-wavy-no-size-effect'
+    t =     8.87s Waiting 15.0s for "iOS medium / large / clear" Button to exist
+    t =     9.92s     Checking `Expect predicate `existsNoRetry == 1` for object "iOS medium / large / clear" Button`
+    t =     9.92s         Checking existence of `"iOS medium / large / clear" Button`
+    t =     9.95s Find the "iOS medium / large / clear" Button
+    t =    10.00s Tap "iOS medium / large / clear" Button
+    t =    10.00s     Wait for com.natively.example.counter to idle
+    t =    10.00s     Find the "iOS medium / large / clear" Button
+    t =    10.03s     Check for interrupting elements affecting "iOS medium / large / clear" Button
+    t =    10.06s     Synthesize event
+    t =    10.36s     Wait for com.natively.example.counter to idle
+    t =    10.64s Waiting 15.0s for "iOS medium / large / clear" Button to exist
+    t =    11.69s     Checking `Expect predicate `existsNoRetry == 1` for object "iOS medium / large / clear" Button`
+    t =    11.69s         Checking existence of `"iOS medium / large / clear" Button`
+    t =    11.72s Find the "iOS medium / large / clear" Button
+    t =    11.77s Tap "iOS medium / large / clear" Button
+    t =    11.77s     Wait for com.natively.example.counter to idle
+    t =    11.77s     Find the "iOS medium / large / clear" Button
+    t =    11.80s     Check for interrupting elements affecting "iOS medium / large / clear" Button
+    t =    11.83s     Synthesize event
+    t =    12.12s     Wait for com.natively.example.counter to idle
+    t =    12.40s Find the Application 'com.natively.example.counter'
+    t =    12.54s Added attachment named 'options-ios-large-light-a'
+    t =    12.75s Find the Application 'com.natively.example.counter'
+    t =    12.89s Added attachment named 'options-ios-large-light-b'
+    t =    12.89s Requesting snapshot of accessibility hierarchy for app with pid 50702
+    t =    13.06s Requesting snapshot of accessibility hierarchy for app with pid 50702
+OPTIONS_LARGE_AX Attributes: Application, 0x1164117c0, pid: 50702, label: 'Counter'
+Element subtree:
+ →Application, 0x1164117c0, pid: 50702, label: 'Counter'
+    Window (Main), 0x116411900, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x116411a40, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x116411b80, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x116411cc0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x116411e00, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x116411f40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x116412080, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x1164121c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: '_TtC6RunnerP33_3210D2047F252E58694C75E484C320BD27NativelyRouteView'
+                    ActivityIndicator, 0x116412300, {{24.0, 65.3}, {37.0, 37.0}}, label: 'Connecting', value: 0
+                    Other, 0x116412440, {{160.3, 65.3}, {119.0, 37.3}}
+                      Other, 0x116412580, {{160.3, 65.3}, {119.0, 37.0}}
+                        StaticText, 0x1164126c0, {{160.3, 75.3}, {74.0, 17.0}}, label: 'Documents'
+                    ActivityIndicator, 0x116412800, {{303.7, 65.3}, {37.0, 37.0}}, label: 'Uploading', value: Step 0
+                    Button, 0x116412940, {{360.7, 68.3}, {55.3, 31.3}}, label: 'Save'
+                      StaticText, 0x116411540, {{372.7, 75.3}, {31.3, 17.0}}, label: 'Save'
+                  Other, 0x116411400, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x116412a80, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x116411680, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x1164103c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x116410500, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x116410640, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x116410780, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x1164108c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x116410a00, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x116410b40, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x116410c80, {{0.0, 116.0}, {440.0, 541.0}}
+                                StaticText, 0x116410dc0, {{16.0, 132.0}, {205.0, 17.0}}, label: 'Uploading: step 0; activations 0'
+                                StaticText, 0x116410f00, {{16.0, 149.0}, {162.0, 17.0}}, label: 'Android: wavy; iOS: large'
+                                StaticText, 0x116411040, {{16.0, 166.0}, {220.0, 17.0}}, label: 'Default / flat-medium / wavy-large'
+                                ActivityIndicator, 0x116411180, {{88.0, 183.0}, {37.0, 37.0}}, label: 'Wavy or large', value: 0
+                                ActivityIndicator, 0x1164112c0, {{16.0, 191.5}, {20.0, 20.0}}, label: 'Native default', value: 0
+                                ActivityIndicator, 0x116412bc0, {{52.0, 191.5}, {20.0, 20.0}}, label: 'Flat or medium', value: 0
+                                ActivityIndicator, 0x116412d00, {{16.0, 220.0}, {20.0, 20.0}}, label: 'Flat numeric input', value: 0
+                                ActivityIndicator, 0x116412e40, {{52.0, 220.0}, {20.0, 20.0}}, label: 'Wavy numeric input', value: 0
+                                Button, 0x116412f80, {{16.0, 240.0}, {163.0, 29.0}}, label: 'Android flat / wavy / clear'
+                                  StaticText, 0x1164130c0, {{16.0, 246.0}, {163.0, 17.0}}, label: 'Android flat / wavy / clear'
+                                Button, 0x116413200, {{16.0, 269.0}, {166.0, 29.0}}, label: 'iOS medium / large / clear'
+                                  StaticText, 0x116413340, {{16.0, 275.0}, {166.0, 17.0}}, label: 'iOS medium / large / clear'
+                                ActivityIndicator, 0x116413480, {{24.0, 306.0}, {37.0, 37.0}}, label: 'Uploading documents', value: 0
+                                Button, 0x1164135c0, {{16.0, 351.0}, {68.0, 29.0}}, label: 'Next value'
+                                  StaticText, 0x116413700, {{16.0, 357.0}, {68.0, 17.0}}, label: 'Next value'
+                                Button, 0x116413840, {{16.0, 380.0}, {76.0, 29.0}}, label: 'Style / clear'
+                                  StaticText, 0x116413980, {{16.0, 386.0}, {76.0, 17.0}}, label: 'Style / clear'
+                                Button, 0x116413ac0, {{16.0, 409.0}, {73.0, 29.0}}, label: 'Light / dark'
+                                  StaticText, 0x116413c00, {{16.0, 415.0}, {73.0, 17.0}}, label: 'Light / dark'
+                                Button, 0x116413d40, {{16.0, 438.0}, {62.0, 29.0}}, label: 'LTR / RTL'
+                                  StaticText, 0x116413e80, {{16.0, 444.0}, {62.0, 17.0}}, label: 'LTR / RTL'
+                                Button, 0x106e26e40, {{16.0, 467.0}, {65.0, 29.0}}, label: 'Text scale'
+                                  StaticText, 0x106e26f80, {{16.0, 473.0}, {65.0, 17.0}}, label: 'Text scale'
+                                Button, 0x106e270c0, {{16.0, 496.0}, {59.0, 29.0}}, label: 'Overflow'
+                                  StaticText, 0x106e27200, {{16.0, 502.0}, {59.0, 17.0}}, label: 'Overflow'
+                                Button, 0x106e27340, {{16.0, 525.0}, {100.0, 29.0}}, label: 'Remove / insert'
+                                  StaticText, 0x106e27480, {{16.0, 531.0}, {100.0, 17.0}}, label: 'Remove / insert'
+                                Button, 0x106e275c0, {{16.0, 554.0}, {120.0, 29.0}}, label: 'Arm status update'
+                                  StaticText, 0x106e27700, {{16.0, 560.0}, {120.0, 17.0}}, label: 'Arm status update'
+                                Button, 0x106e27840, {{16.0, 583.0}, {57.0, 29.0}}, label: 'Navigate'
+                                  StaticText, 0x106e27980, {{16.0, 589.0}, {57.0, 17.0}}, label: 'Navigate'
+                                Button, 0x106e27ac0, {{16.0, 612.0}, {119.0, 29.0}}, label: 'Callback / enabled'
+                                  StaticText, 0x106e27c00, {{16.0, 618.0}, {119.0, 17.0}}, label: 'Callback / enabled'
+                  Other, 0x106e27d40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106e27e80, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x116584000, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x116584140, {{28.0, 880.0}, {384.0, 48.0}}
+                          Other, 0x116584280, {{28.0, 880.0}, {384.0, 48.0}}
+                            Other, 0x1165843c0, {{28.0, 880.0}, {0.0, 0.0}}
+                              Other, 0x116584500, {{28.0, 880.0}, {384.0, 48.0}}
+                                Other, 0x116584640, {{28.0, 880.0}, {384.0, 48.0}}
+                                  Other, 0x116584780, {{33.0, 885.0}, {374.0, 38.0}}
+                                    SearchField, 0x1165848c0, {{33.0, 885.0}, {374.0, 38.0}}, label: 'Find documents', placeholderValue: 'Find documents'
+                                      Image, 0x116584a00, {{46.0, 894.3}, {20.3, 18.7}}, identifier: 'magnifyingglass', label: 'Search'
+Path to element:
+ →Application, 0x1164117c0, pid: 50702, label: 'Counter'
+Query chain:
+ →Find: Application 'com.natively.example.counter'
+  Output: {
+    Application, 0x116584b40, pid: 50702, label: 'Counter'
+  }
+
+    t =    13.12s Find the "Uploading documents" ActivityIndicator
+    t =    13.15s Waiting 15.0s for "Next value" Button to exist
+    t =    14.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Next value" Button`
+    t =    14.19s         Checking existence of `"Next value" Button`
+    t =    14.22s Find the "Next value" Button
+    t =    14.26s Tap "Next value" Button
+    t =    14.26s     Wait for com.natively.example.counter to idle
+    t =    14.27s     Find the "Next value" Button
+    t =    14.30s     Check for interrupting elements affecting "Next value" Button
+    t =    14.33s     Synthesize event
+    t =    14.63s     Wait for com.natively.example.counter to idle
+    t =    14.90s Checking existence of `"Uploading documents" ActivityIndicator`
+    t =    14.93s Find the "Uploading documents" ActivityIndicator
+    t =    14.96s Waiting 15.0s for "Next value" Button to exist
+    t =    16.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Next value" Button`
+    t =    16.01s         Checking existence of `"Next value" Button`
+    t =    16.04s Find the "Next value" Button
+    t =    16.08s Tap "Next value" Button
+    t =    16.09s     Wait for com.natively.example.counter to idle
+    t =    16.09s     Find the "Next value" Button
+    t =    16.12s     Check for interrupting elements affecting "Next value" Button
+    t =    16.15s     Synthesize event
+    t =    16.45s     Wait for com.natively.example.counter to idle
+    t =    16.72s Checking existence of `"Uploading documents" ActivityIndicator`
+    t =    16.75s Find the "Uploading documents" ActivityIndicator
+    t =    16.78s Waiting 15.0s for "Next value" Button to exist
+    t =    17.83s     Checking `Expect predicate `existsNoRetry == 1` for object "Next value" Button`
+    t =    17.83s         Checking existence of `"Next value" Button`
+    t =    17.86s Find the "Next value" Button
+    t =    17.90s Tap "Next value" Button
+    t =    17.90s     Wait for com.natively.example.counter to idle
+    t =    17.91s     Find the "Next value" Button
+    t =    17.94s     Check for interrupting elements affecting "Next value" Button
+    t =    17.97s     Synthesize event
+    t =    18.27s     Wait for com.natively.example.counter to idle
+    t =    18.54s Checking existence of `"Uploading documents" ActivityIndicator`
+    t =    18.57s Find the "Uploading documents" ActivityIndicator
+    t =    18.60s Waiting 15.0s for "Next value" Button to exist
+    t =    19.64s     Checking `Expect predicate `existsNoRetry == 1` for object "Next value" Button`
+    t =    19.64s         Checking existence of `"Next value" Button`
+    t =    19.67s Find the "Next value" Button
+    t =    19.71s Tap "Next value" Button
+    t =    19.71s     Wait for com.natively.example.counter to idle
+    t =    19.71s     Find the "Next value" Button
+    t =    19.74s     Check for interrupting elements affecting "Next value" Button
+    t =    19.77s     Synthesize event
+    t =    20.08s     Wait for com.natively.example.counter to idle
+    t =    20.35s Checking existence of `"Uploading documents" ActivityIndicator`
+    t =    20.38s Find the "Uploading documents" ActivityIndicator
+    t =    20.41s Waiting 15.0s for "Next value" Button to exist
+    t =    21.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Next value" Button`
+    t =    21.45s         Checking existence of `"Next value" Button`
+    t =    21.49s Find the "Next value" Button
+    t =    21.53s Tap "Next value" Button
+    t =    21.53s     Wait for com.natively.example.counter to idle
+    t =    21.54s     Find the "Next value" Button
+    t =    21.58s     Check for interrupting elements affecting "Next value" Button
+    t =    21.62s     Synthesize event
+    t =    21.93s     Wait for com.natively.example.counter to idle
+    t =    22.21s Checking existence of `"Uploading documents" ActivityIndicator`
+    t =    22.24s Find the "Uploading documents" ActivityIndicator
+    t =    22.28s Find the Application 'com.natively.example.counter'
+    t =    22.43s Added attachment named 'options-ios-shared-numeric-activity'
+    t =    22.43s Waiting 15.0s for "Style / clear" Button to exist
+    t =    23.47s     Checking `Expect predicate `existsNoRetry == 1` for object "Style / clear" Button`
+    t =    23.47s         Checking existence of `"Style / clear" Button`
+    t =    23.50s Find the "Style / clear" Button
+    t =    23.54s Tap "Style / clear" Button
+    t =    23.54s     Wait for com.natively.example.counter to idle
+    t =    23.55s     Find the "Style / clear" Button
+    t =    23.58s     Check for interrupting elements affecting "Style / clear" Button
+    t =    23.61s     Synthesize event
+    t =    23.92s     Wait for com.natively.example.counter to idle
+    t =    24.19s Find the Application 'com.natively.example.counter'
+    t =    24.32s Added attachment named 'options-ios-large-colored'
+    t =    24.33s Waiting 15.0s for "Style / clear" Button to exist
+    t =    25.37s     Checking `Expect predicate `existsNoRetry == 1` for object "Style / clear" Button`
+    t =    25.37s         Checking existence of `"Style / clear" Button`
+    t =    25.40s Find the "Style / clear" Button
+    t =    25.44s Tap "Style / clear" Button
+    t =    25.44s     Wait for com.natively.example.counter to idle
+    t =    25.45s     Find the "Style / clear" Button
+    t =    25.48s     Check for interrupting elements affecting "Style / clear" Button
+    t =    25.51s     Synthesize event
+    t =    25.81s     Wait for com.natively.example.counter to idle
+    t =    26.09s Waiting 15.0s for "Light / dark" Button to exist
+    t =    27.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Light / dark" Button`
+    t =    27.13s         Checking existence of `"Light / dark" Button`
+    t =    27.17s Find the "Light / dark" Button
+    t =    27.21s Tap "Light / dark" Button
+    t =    27.21s     Wait for com.natively.example.counter to idle
+    t =    27.21s     Find the "Light / dark" Button
+    t =    27.24s     Check for interrupting elements affecting "Light / dark" Button
+    t =    27.27s     Synthesize event
+    t =    27.57s     Wait for com.natively.example.counter to idle
+    t =    29.17s Find the Application 'com.natively.example.counter'
+    t =    29.40s Added attachment named 'options-ios-large-dark'
+    t =    29.40s Waiting 15.0s for "Light / dark" Button to exist
+    t =    30.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Light / dark" Button`
+    t =    30.44s         Checking existence of `"Light / dark" Button`
+    t =    30.47s Find the "Light / dark" Button
+    t =    30.52s Tap "Light / dark" Button
+    t =    30.52s     Wait for com.natively.example.counter to idle
+    t =    30.52s     Find the "Light / dark" Button
+    t =    30.55s     Check for interrupting elements affecting "Light / dark" Button
+    t =    30.58s     Synthesize event
+    t =    30.88s     Wait for com.natively.example.counter to idle
+    t =    32.57s Find the Application 'com.natively.example.counter'
+    t =    32.71s Added attachment named 'options-ios-large-restored'
+    t =    32.71s Waiting 15.0s for "LTR / RTL" Button to exist
+    t =    33.74s     Checking `Expect predicate `existsNoRetry == 1` for object "LTR / RTL" Button`
+    t =    33.74s         Checking existence of `"LTR / RTL" Button`
+    t =    33.77s Find the "LTR / RTL" Button
+    t =    33.81s Tap "LTR / RTL" Button
+    t =    33.81s     Wait for com.natively.example.counter to idle
+    t =    33.82s     Find the "LTR / RTL" Button
+    t =    33.85s     Check for interrupting elements affecting "LTR / RTL" Button
+    t =    33.88s     Synthesize event
+    t =    34.17s     Wait for com.natively.example.counter to idle
+    t =    34.46s Waiting 15.0s for "Text scale" Button to exist
+    t =    35.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Text scale" Button`
+    t =    35.49s         Checking existence of `"Text scale" Button`
+    t =    35.52s Find the "Text scale" Button
+    t =    35.56s Tap "Text scale" Button
+    t =    35.56s     Wait for com.natively.example.counter to idle
+    t =    35.56s     Find the "Text scale" Button
+    t =    35.59s     Check for interrupting elements affecting "Text scale" Button
+    t =    35.63s     Synthesize event
+    t =    35.92s     Wait for com.natively.example.counter to idle
+    t =    36.22s Find the Application 'com.natively.example.counter'
+    t =    36.36s Added attachment named 'options-ios-large-rtl-scale'
+    t =    36.36s Waiting 15.0s for "Text scale" Button to exist
+    t =    37.39s     Checking `Expect predicate `existsNoRetry == 1` for object "Text scale" Button`
+    t =    37.39s         Checking existence of `"Text scale" Button`
+    t =    37.42s Find the "Text scale" Button
+    t =    37.46s Tap "Text scale" Button
+    t =    37.46s     Wait for com.natively.example.counter to idle
+    t =    37.47s     Find the "Text scale" Button
+    t =    37.50s     Check for interrupting elements affecting "Text scale" Button
+    t =    37.53s     Synthesize event
+    t =    37.83s     Wait for com.natively.example.counter to idle
+    t =    38.11s Waiting 15.0s for "LTR / RTL" Button to exist
+    t =    39.14s     Checking `Expect predicate `existsNoRetry == 1` for object "LTR / RTL" Button`
+    t =    39.14s         Checking existence of `"LTR / RTL" Button`
+    t =    39.17s Find the "LTR / RTL" Button
+    t =    39.21s Tap "LTR / RTL" Button
+    t =    39.21s     Wait for com.natively.example.counter to idle
+    t =    39.21s     Find the "LTR / RTL" Button
+    t =    39.24s     Check for interrupting elements affecting "LTR / RTL" Button
+    t =    39.28s     Synthesize event
+    t =    39.57s     Wait for com.natively.example.counter to idle
+    t =    39.85s Waiting 15.0s for "iOS medium / large / clear" Button to exist
+    t =    40.88s     Checking `Expect predicate `existsNoRetry == 1` for object "iOS medium / large / clear" Button`
+    t =    40.88s         Checking existence of `"iOS medium / large / clear" Button`
+    t =    40.91s Find the "iOS medium / large / clear" Button
+    t =    40.95s Tap "iOS medium / large / clear" Button
+    t =    40.95s     Wait for com.natively.example.counter to idle
+    t =    40.95s     Find the "iOS medium / large / clear" Button
+    t =    40.99s     Check for interrupting elements affecting "iOS medium / large / clear" Button
+    t =    41.02s     Synthesize event
+    t =    41.32s     Wait for com.natively.example.counter to idle
+    t =    41.60s Find the Application 'com.natively.example.counter'
+    t =    41.74s Added attachment named 'options-ios-cleared-medium'
+    t =    41.74s Waiting 15.0s for "iOS medium / large / clear" Button to exist
+    t =    42.77s     Checking `Expect predicate `existsNoRetry == 1` for object "iOS medium / large / clear" Button`
+    t =    42.77s         Checking existence of `"iOS medium / large / clear" Button`
+    t =    42.80s Find the "iOS medium / large / clear" Button
+    t =    42.84s Tap "iOS medium / large / clear" Button
+    t =    42.84s     Wait for com.natively.example.counter to idle
+    t =    42.84s     Find the "iOS medium / large / clear" Button
+    t =    42.87s     Check for interrupting elements affecting "iOS medium / large / clear" Button
+    t =    42.91s     Synthesize event
+    t =    43.20s     Wait for com.natively.example.counter to idle
+    t =    43.47s Waiting 15.0s for "iOS medium / large / clear" Button to exist
+    t =    44.51s     Checking `Expect predicate `existsNoRetry == 1` for object "iOS medium / large / clear" Button`
+    t =    44.51s         Checking existence of `"iOS medium / large / clear" Button`
+    t =    44.54s Find the "iOS medium / large / clear" Button
+    t =    44.59s Tap "iOS medium / large / clear" Button
+    t =    44.59s     Wait for com.natively.example.counter to idle
+    t =    44.59s     Find the "iOS medium / large / clear" Button
+    t =    44.62s     Check for interrupting elements affecting "iOS medium / large / clear" Button
+    t =    44.65s     Synthesize event
+    t =    44.95s     Wait for com.natively.example.counter to idle
+    t =    45.22s Waiting 15.0s for "Remove / insert" Button to exist
+    t =    46.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Remove / insert" Button`
+    t =    46.27s         Checking existence of `"Remove / insert" Button`
+    t =    46.30s Find the "Remove / insert" Button
+    t =    46.35s Tap "Remove / insert" Button
+    t =    46.35s     Wait for com.natively.example.counter to idle
+    t =    46.35s     Find the "Remove / insert" Button
+    t =    46.38s     Check for interrupting elements affecting "Remove / insert" Button
+    t =    46.41s     Synthesize event
+    t =    46.71s     Wait for com.natively.example.counter to idle
+    t =    46.99s Waiting 15.0s for "Remove / insert" Button to exist
+    t =    48.03s     Checking `Expect predicate `existsNoRetry == 1` for object "Remove / insert" Button`
+    t =    48.03s         Checking existence of `"Remove / insert" Button`
+    t =    48.06s Find the "Remove / insert" Button
+    t =    48.09s Tap "Remove / insert" Button
+    t =    48.09s     Wait for com.natively.example.counter to idle
+    t =    48.10s     Find the "Remove / insert" Button
+    t =    48.12s     Check for interrupting elements affecting "Remove / insert" Button
+    t =    48.15s     Synthesize event
+    t =    48.44s     Wait for com.natively.example.counter to idle
+    t =    48.73s Waiting 15.0s for "Overflow" Button to exist
+    t =    49.78s     Checking `Expect predicate `existsNoRetry == 1` for object "Overflow" Button`
+    t =    49.78s         Checking existence of `"Overflow" Button`
+    t =    49.81s Find the "Overflow" Button
+    t =    49.85s Tap "Overflow" Button
+    t =    49.85s     Wait for com.natively.example.counter to idle
+    t =    49.85s     Find the "Overflow" Button
+    t =    49.89s     Check for interrupting elements affecting "Overflow" Button
+    t =    49.92s     Synthesize event
+    t =    50.21s     Wait for com.natively.example.counter to idle
+    t =    50.49s Waiting 5.0s for Button (First Match) to exist
+    t =    51.53s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    51.53s         Checking existence of `Button (First Match)`
+    t =    51.55s Tap Button (First Match)
+    t =    51.55s     Wait for com.natively.example.counter to idle
+    t =    51.55s     Find the Button (First Match)
+    t =    51.57s     Check for interrupting elements affecting "OverflowBarButtonItem" Button
+    t =    51.59s     Synthesize event
+    t =    51.89s     Wait for com.natively.example.counter to idle
+    t =    52.87s Waiting 5.0s for Any (First Match) to exist
+    t =    53.91s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    53.91s         Checking existence of `Any (First Match)`
+    t =    53.93s Find the Any (First Match)
+    t =    53.95s Tap "Uploading, Step 5" Button[0.50, 0.50]
+    t =    53.95s     Wait for com.natively.example.counter to idle
+    t =    53.96s     Find the "Uploading, Step 5" Button
+    t =    53.98s     Check for interrupting elements affecting "Uploading, Step 5" Button
+    t =    54.02s     Synthesize event
+    t =    54.02s         Find the "Uploading, Step 5" Button
+    t =    54.05s         Find the "Uploading, Step 5" Button
+    t =    54.08s         Find the "Uploading, Step 5" Button
+    t =    54.38s     Wait for com.natively.example.counter to idle
+    t =    55.08s Find the Application 'com.natively.example.counter'
+    t =    55.22s Added attachment named 'options-ios-passive-overflow'
+    t =    55.22s Requesting snapshot of accessibility hierarchy for app with pid 50702
+    t =    55.43s Requesting snapshot of accessibility hierarchy for app with pid 50702
+OPTIONS_PASSIVE_AX Attributes: Application, 0x116584000, pid: 50702, label: 'Counter'
+Element subtree:
+ →Application, 0x116584000, pid: 50702, label: 'Counter'
+    Window (Main), 0x1165852c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x116584280, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1165843c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x116584500, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x116584640, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x116584780, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1165848c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x116584a00, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x116586a80, {{0.0, 62.0}, {440.0, 54.0}}, identifier: '_UIContextMenuActionsOnlyView'
+                    ActivityIndicator, 0x116587840, {{24.0, 65.3}, {37.0, 37.0}}, label: 'Connecting', value: 0
+                    Button, 0x116585400, {{378.0, 66.0}, {38.0, 36.0}}, identifier: 'OverflowBarButtonItem', label: 'More'
+                  Other, 0x116585f40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x116586080, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x1165861c0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x116586300, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x116586440, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x116586580, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x116586940, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x116586800, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x116585540, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x116585cc0, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x116585e00, {{0.0, 116.0}, {440.0, 541.0}}
+                                StaticText, 0x116585b80, {{16.0, 132.0}, {205.0, 17.0}}, label: 'Uploading: step 5; activations 0'
+                                StaticText, 0x1165857c0, {{16.0, 149.0}, {162.0, 17.0}}, label: 'Android: wavy; iOS: large'
+                                StaticText, 0x116585900, {{16.0, 166.0}, {220.0, 17.0}}, label: 'Default / flat-medium / wavy-large'
+                                ActivityIndicator, 0x116585a40, {{88.0, 183.0}, {37.0, 37.0}}, label: 'Wavy or large', value: 0
+                                ActivityIndicator, 0x116585680, {{16.0, 191.5}, {20.0, 20.0}}, label: 'Native default', value: 0
+                                ActivityIndicator, 0x106e27d40, {{52.0, 191.5}, {20.0, 20.0}}, label: 'Flat or medium', value: 0
+                                ActivityIndicator, 0x106e27e80, {{16.0, 220.0}, {20.0, 20.0}}, label: 'Flat numeric input', value: 0
+                                ActivityIndicator, 0x106e27ac0, {{52.0, 220.0}, {20.0, 20.0}}, label: 'Wavy numeric input', value: 0
+                                Button, 0x106e27c00, {{16.0, 240.0}, {163.0, 29.0}}, label: 'Android flat / wavy / clear'
+                                  StaticText, 0x106e27840, {{16.0, 246.0}, {163.0, 17.0}}, label: 'Android flat / wavy / clear'
+                                Button, 0x106e27980, {{16.0, 269.0}, {166.0, 29.0}}, label: 'iOS medium / large / clear'
+                                  StaticText, 0x106e275c0, {{16.0, 275.0}, {166.0, 17.0}}, label: 'iOS medium / large / clear'
+                                ActivityIndicator, 0x106e27700, {{24.0, 306.0}, {37.0, 37.0}}, label: 'Uploading documents', value: 0
+                                Button, 0x106e27340, {{16.0, 351.0}, {68.0, 29.0}}, label: 'Next value'
+                                  StaticText, 0x106e27480, {{16.0, 357.0}, {68.0, 17.0}}, label: 'Next value'
+                                Button, 0x106e270c0, {{16.0, 380.0}, {76.0, 29.0}}, label: 'Style / clear'
+                                  StaticText, 0x106e27200, {{16.0, 386.0}, {76.0, 17.0}}, label: 'Style / clear'
+                                Button, 0x106e26e40, {{16.0, 409.0}, {73.0, 29.0}}, label: 'Light / dark'
+                                  StaticText, 0x106e26f80, {{16.0, 415.0}, {73.0, 17.0}}, label: 'Light / dark'
+                                Button, 0x1164117c0, {{16.0, 438.0}, {62.0, 29.0}}, label: 'LTR / RTL'
+                                  StaticText, 0x116411900, {{16.0, 444.0}, {62.0, 17.0}}, label: 'LTR / RTL'
+                                Button, 0x116411a40, {{16.0, 467.0}, {65.0, 29.0}}, label: 'Text scale'
+                                  StaticText, 0x116411b80, {{16.0, 473.0}, {65.0, 17.0}}, label: 'Text scale'
+                                Button, 0x116411cc0, {{16.0, 496.0}, {59.0, 29.0}}, label: 'Overflow'
+                                  StaticText, 0x116411e00, {{16.0, 502.0}, {59.0, 17.0}}, label: 'Overflow'
+                                Button, 0x116411f40, {{16.0, 525.0}, {100.0, 29.0}}, label: 'Remove / insert'
+                                  StaticText, 0x116412080, {{16.0, 531.0}, {100.0, 17.0}}, label: 'Remove / insert'
+                                Button, 0x116411400, {{16.0, 554.0}, {120.0, 29.0}}, label: 'Arm status update'
+                                  StaticText, 0x116412a80, {{16.0, 560.0}, {120.0, 17.0}}, label: 'Arm status update'
+                                Button, 0x116411680, {{16.0, 583.0}, {57.0, 29.0}}, label: 'Navigate'
+                                  StaticText, 0x1164103c0, {{16.0, 589.0}, {57.0, 17.0}}, label: 'Navigate'
+                                Button, 0x116410500, {{16.0, 612.0}, {119.0, 29.0}}, label: 'Callback / enabled'
+                                  StaticText, 0x116410640, {{16.0, 618.0}, {119.0, 17.0}}, label: 'Callback / enabled'
+                  Other, 0x116410c80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x116413d40, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x116413e80, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x116413ac0, {{28.0, 880.0}, {384.0, 48.0}}
+                          Other, 0x116413c00, {{28.0, 880.0}, {384.0, 48.0}}
+                            Other, 0x116413840, {{28.0, 880.0}, {0.0, 0.0}}
+                              Other, 0x116413980, {{28.0, 880.0}, {384.0, 48.0}}
+                                Other, 0x1164135c0, {{28.0, 880.0}, {384.0, 48.0}}
+                                  Other, 0x116413700, {{33.0, 885.0}, {374.0, 38.0}}
+                                    SearchField, 0x116413480, {{33.0, 885.0}, {374.0, 38.0}}, label: 'Find documents', placeholderValue: 'Find documents'
+                                      Image, 0x116413200, {{46.0, 894.3}, {20.3, 18.7}}, identifier: 'magnifyingglass', label: 'Search'
+      Other, 0x116413340, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x116412f80, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1164130c0, {{176.0, 62.0}, {250.0, 419.0}}
+            Other, 0x116412e40, {{176.0, 62.0}, {250.0, 419.0}}
+              Other, 0x116412d00, {{176.0, 62.0}, {250.0, 419.0}}
+                Other, 0x116412bc0, {{176.0, 62.0}, {250.0, 419.0}}
+                CollectionView, 0x1164112c0, {{176.0, 62.0}, {250.0, 956.0}}
+                  Cell, 0x116411180, {{176.0, 72.0}, {250.0, 42.0}}
+                    Button, 0x116411040, {{176.0, 72.0}, {250.0, 42.0}}, label: 'Neighbor 0'
+                  Cell, 0x116410f00, {{176.0, 114.0}, {250.0, 42.0}}
+                    Button, 0x116410dc0, {{176.0, 114.0}, {250.0, 42.0}}, label: 'Neighbor 1'
+                  Cell, 0x116410b40, {{176.0, 156.0}, {250.0, 42.0}}
+                    Button, 0x116410780, {{176.0, 156.0}, {250.0, 42.0}}, label: 'Neighbor 2'
+                  Cell, 0x116410a00, {{176.0, 198.0}, {250.0, 42.0}}
+                    Button, 0x1164108c0, {{176.0, 198.0}, {250.0, 42.0}}, label: 'Neighbor 3'
+                  Cell, 0x1164121c0, {{176.0, 240.0}, {250.0, 42.0}}
+                    Button, 0x116412940, {{176.0, 240.0}, {250.0, 42.0}}, label: 'Neighbor 4'
+                  Cell, 0x116411540, {{176.0, 282.0}, {250.0, 42.0}}
+                    Button, 0x116412800, {{176.0, 282.0}, {250.0, 42.0}}, label: 'Neighbor 5'
+                  Cell, 0x116412440, {{176.0, 324.0}, {250.0, 42.0}}
+                    Button, 0x116412580, {{176.0, 324.0}, {250.0, 42.0}}, label: 'Neighbor 6'
+                  Other, 0x1164126c0, {{200.0, 376.0}, {202.0, 1.0}}
+                  Cell, 0x116412300, {{176.0, 387.0}, {250.0, 42.0}}
+                    Button, 0x116410280, {{176.0, 387.0}, {250.0, 42.0}}, label: 'Uploading, Step 5', Disabled
+                  Cell, 0x1168b8000, {{176.0, 429.0}, {250.0, 42.0}}
+                    Button, 0x1168b8140, {{176.0, 429.0}, {250.0, 42.0}}, label: 'Save'
+                  Other, 0x1168b8280, {{393.0, 92.0}, {30.0, 359.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1168b83c0, {{420.0, 95.0}, {3.0, 353.0}}
+                  Other, 0x1168b8500, {{238.0, 418.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1168b8640, {{241.0, 445.0}, {182.0, 3.0}}
+                  Other, 0x1168b8780, {{393.0, 92.0}, {30.0, 359.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1168b88c0, {{420.0, 95.0}, {3.0, 353.0}}
+                  Other, 0x1168b8a00, {{238.0, 418.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1168b8b40, {{241.0, 445.0}, {182.0, 3.0}}
+              Other, 0x1168b8c80, {{176.0, 62.0}, {250.0, 419.0}}
+                Other, 0x1168b8dc0, {{176.0, 62.0}, {250.0, 419.0}}
+                  Other, 0x1168b8f00, {{176.0, 62.0}, {250.0, 419.0}}
+                    Other, 0x1168b9040, {{176.0, 62.0}, {250.0, 419.0}}
+                      Other, 0x1168b9180, {{176.0, 62.0}, {250.0, 419.0}}
+                        Other, 0x1168b92c0, {{176.0, 62.0}, {250.0, 44.0}}
+                    Other, 0x1168b9400, {{176.0, 62.0}, {250.0, 419.0}}
+                      Other, 0x1168b9540, {{176.0, 62.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x116584000, pid: 50702, label: 'Counter'
+Query chain:
+ →Find: Application 'com.natively.example.counter'
+  Output: {
+    Application, 0x1168b9680, pid: 50702, label: 'Counter'
+  }
+
+    t =    55.48s Checking existence of `"Uploading: step 5; activations 0" StaticText`
+    t =    55.51s Tap Application 'com.natively.example.counter'[0.10, 0.80]
+    t =    55.51s     Wait for com.natively.example.counter to idle
+    t =    55.51s     Find the Application 'com.natively.example.counter'
+    t =    55.53s     Check for interrupting elements affecting "Counter" Application
+    t =    55.56s     Synthesize event
+    t =    55.56s         Find the Application 'com.natively.example.counter'
+    t =    55.58s         Find the Application 'com.natively.example.counter'
+    t =    55.61s         Find the Application 'com.natively.example.counter'
+    t =    55.92s     Wait for com.natively.example.counter to idle
+    t =    57.01s Waiting 15.0s for "Overflow" Button to exist
+    t =    58.03s     Checking `Expect predicate `existsNoRetry == 1` for object "Overflow" Button`
+    t =    58.04s         Checking existence of `"Overflow" Button`
+    t =    58.06s Find the "Overflow" Button
+    t =    58.09s Tap "Overflow" Button
+    t =    58.09s     Wait for com.natively.example.counter to idle
+    t =    58.10s     Find the "Overflow" Button
+    t =    58.12s     Check for interrupting elements affecting "Overflow" Button
+    t =    58.15s     Synthesize event
+    t =    58.44s     Wait for com.natively.example.counter to idle
+    t =    58.72s Waiting 15.0s for "Navigate" Button to exist
+    t =    59.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Navigate" Button`
+    t =    59.76s         Checking existence of `"Navigate" Button`
+    t =    59.79s Find the "Navigate" Button
+    t =    59.84s Tap "Navigate" Button
+    t =    59.84s     Wait for com.natively.example.counter to idle
+    t =    59.84s     Find the "Navigate" Button
+    t =    59.87s     Check for interrupting elements affecting "Navigate" Button
+    t =    59.90s     Synthesize event
+    t =    60.20s     Wait for com.natively.example.counter to idle
+    t =    61.18s Waiting 5.0s for "Progress detail" StaticText to exist
+    t =    62.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Progress detail" StaticText`
+    t =    62.22s         Checking existence of `"Progress detail" StaticText`
+    t =    62.24s Waiting 15.0s for "Return" Button to exist
+    t =    63.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Return" Button`
+    t =    63.28s         Checking existence of `"Return" Button`
+    t =    63.29s Find the "Return" Button
+    t =    63.32s Tap "Return" Button
+    t =    63.32s     Wait for com.natively.example.counter to idle
+    t =    63.32s     Find the "Return" Button
+    t =    63.34s     Check for interrupting elements affecting "Return" Button
+    t =    63.35s     Synthesize event
+    t =    63.65s     Wait for com.natively.example.counter to idle
+    t =    64.55s Waiting 15.0s for "iOS medium / large / clear" Button to exist
+    t =    65.59s     Checking `Expect predicate `existsNoRetry == 1` for object "iOS medium / large / clear" Button`
+    t =    65.59s         Checking existence of `"iOS medium / large / clear" Button`
+    t =    65.62s Find the "iOS medium / large / clear" Button
+    t =    65.66s Tap "iOS medium / large / clear" Button
+    t =    65.66s     Wait for com.natively.example.counter to idle
+    t =    65.67s     Find the "iOS medium / large / clear" Button
+    t =    65.70s     Check for interrupting elements affecting "iOS medium / large / clear" Button
+    t =    65.73s     Synthesize event
+    t =    66.04s     Wait for com.natively.example.counter to idle
+    t =    66.31s Find the Application 'com.natively.example.counter'
+    t =    66.45s Added attachment named 'options-ios-after-navigation-clear'
+    t =    66.45s Tear Down
+Test Case '-[ControlTests.ControlTests testProgressOptionsActualInput]' passed (66.885 seconds).
+Test Suite 'ControlTests' passed at 2026-11-03 21:16:45.462.
+	 Executed 1 test, with 0 failures (0 unexpected) in 66.885 (66.886) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-03 21:16:45.463.
+	 Executed 1 test, with 0 failures (0 unexpected) in 66.885 (66.887) seconds
+Test Suite 'Selected tests' passed at 2026-11-03 21:16:45.463.
+	 Executed 1 test, with 0 failures (0 unexpected) in 66.885 (66.888) seconds
+2026-11-03 21:16:45.493 xcodebuild[50558:11300960] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-03 21:16:45.493 xcodebuild[50558:11300960] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-03 21:16:45.754 xcodebuild[50558:11300960] [MT] IDETestOperationsObserverDebug: 72.183 elapsed -- Testing started completed.
+2026-11-03 21:16:45.754 xcodebuild[50558:11300960] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-03 21:16:45.754 xcodebuild[50558:11300960] [MT] IDETestOperationsObserverDebug: 72.183 sec, +72.183 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-progress-options-ui-build/Logs/Test/Test-Control-2026.11.03_21-15-31-+0100.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

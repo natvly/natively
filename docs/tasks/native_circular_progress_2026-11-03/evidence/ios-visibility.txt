@@ -1,0 +1,42 @@
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -workspace Runner.xcworkspace -scheme Runner -configuration Debug -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -derivedDataPath /tmp/natively-progress-runner-visibility -parallel-testing-enabled NO "-only-testing:RunnerTests/RunnerTests/testCircularProgressVisibilityAcrossNativePresentation"
+Test Case '-[RunnerTests.RunnerTests testCircularProgressVisibilityAcrossNativePresentation]' started.
+PROGRESS_VISIBILITY mounted label=Uploading attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY mounted label=Uploading documents attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY mounted label=Connecting attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY mounted label= attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY overflowed label=Connecting attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY overflowed label=Uploading documents attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY overflowed label= attached=false hidden=false bounds=(20.0, 20.0) animating=false
+PROGRESS_VISIBILITY overflowed label=Uploading attached=false hidden=false bounds=(20.0, 20.0) animating=false
+PROGRESS_VISIBILITY inline-restored label=Connecting attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY inline-restored label=Uploading attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY inline-restored label= attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY inline-restored label=Uploading documents attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY navigation-covered label=Uploading documents attached=false hidden=false bounds=(20.0, 20.0) animating=false
+PROGRESS_VISIBILITY navigation-covered label=Uploading attached=false hidden=false bounds=(20.0, 20.0) animating=false
+PROGRESS_VISIBILITY navigation-covered label=Connecting attached=true hidden=true bounds=(20.0, 20.0) animating=false
+PROGRESS_VISIBILITY navigation-covered label=Detail loading attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY navigation-covered label= attached=false hidden=false bounds=(20.0, 20.0) animating=false
+PROGRESS_VISIBILITY navigation-returned label=Uploading attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY navigation-returned label= attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY navigation-returned label=Uploading documents attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY navigation-returned label=Connecting attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY search-open label=Uploading attached=false hidden=false bounds=(20.0, 20.0) animating=false
+PROGRESS_VISIBILITY search-open label=Connecting attached=false hidden=false bounds=(20.0, 20.0) animating=false
+PROGRESS_VISIBILITY search-open label=Uploading documents attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY search-open label= attached=false hidden=false bounds=(20.0, 20.0) animating=false
+PROGRESS_VISIBILITY search-closed label=Uploading attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY search-closed label=Connecting attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY search-closed label= attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY search-closed label=Uploading documents attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY removed label=Connecting attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY removed label= attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY reinserted label= attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY reinserted label=Uploading documents attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY reinserted label=Connecting attached=true hidden=false bounds=(20.0, 20.0) animating=true
+PROGRESS_VISIBILITY reinserted label=Uploading attached=true hidden=false bounds=(20.0, 20.0) animating=true
+Test Case '-[RunnerTests.RunnerTests testCircularProgressVisibilityAcrossNativePresentation]' passed (13.052 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.052 (13.053) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.052 (13.054) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.052 (13.055) seconds
+** TEST SUCCEEDED **

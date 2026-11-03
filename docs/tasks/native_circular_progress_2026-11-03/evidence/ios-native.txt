@@ -1,0 +1,38 @@
+Source log: /tmp/progress-ios-tests12.log
+Test Suite 'All tests' started at 2026-11-03 20:02:12.891.
+Test Suite 'ProgressTests.xctest' started at 2026-11-03 20:02:12.891.
+Test Suite 'AppBarSubtreeTests' started at 2026-11-03 20:02:12.892.
+Test Case '-[ProgressTests.AppBarSubtreeTests testCapabilityIsIndependentOfButtonAndSearchCapabilities]' started.
+Test Case '-[ProgressTests.AppBarSubtreeTests testCapabilityIsIndependentOfButtonAndSearchCapabilities]' passed (0.001 seconds).
+Test Case '-[ProgressTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots]' started.
+Test Case '-[ProgressTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots]' passed (0.126 seconds).
+Test Case '-[ProgressTests.AppBarSubtreeTests testDetachedRootIsReattachedWhenItsViewIsReused]' started.
+Test Case '-[ProgressTests.AppBarSubtreeTests testDetachedRootIsReattachedWhenItsViewIsReused]' passed (0.001 seconds).
+Test Case '-[ProgressTests.AppBarSubtreeTests testEmptyReservationPreferredGrowthAndCompressedAllocation]' started.
+Test Case '-[ProgressTests.AppBarSubtreeTests testEmptyReservationPreferredGrowthAndCompressedAllocation]' passed (0.000 seconds).
+Test Case '-[ProgressTests.AppBarSubtreeTests testNativeButtonInsetsBoundsAndInputRemainOnControl]' started.
+Test Case '-[ProgressTests.AppBarSubtreeTests testNativeButtonInsetsBoundsAndInputRemainOnControl]' passed (0.001 seconds).
+Test Case '-[ProgressTests.AppBarSubtreeTests testNavigationBarRoutesRealHitToBackingButton]' started.
+Test Case '-[ProgressTests.AppBarSubtreeTests testNavigationBarRoutesRealHitToBackingButton]' passed (0.009 seconds).
+Test Suite 'AppBarSubtreeTests' passed at 2026-11-03 20:02:13.033.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.139 (0.141) seconds
+Test Suite 'CircularProgressTests' started at 2026-11-03 20:02:13.033.
+Test Case '-[ProgressTests.CircularProgressTests testIndependentV20WireFittingAndMalformedBatchHasNoPartialOutput]' started.
+Test Case '-[ProgressTests.CircularProgressTests testIndependentV20WireFittingAndMalformedBatchHasNoPartialOutput]' passed (0.004 seconds).
+Test Case '-[ProgressTests.CircularProgressTests testNativeDefaultsClearThemeFittingAndAttachmentLifecycle]' started.
+Test Case '-[ProgressTests.CircularProgressTests testNativeDefaultsClearThemeFittingAndAttachmentLifecycle]' passed (0.004 seconds).
+Test Case '-[ProgressTests.CircularProgressTests testNativeReferenceVisualAndNonMetricPropertiesDoNotChangeExtent]' started.
+Test Case '-[ProgressTests.CircularProgressTests testNativeReferenceVisualAndNonMetricPropertiesDoNotChangeExtent]' passed (0.119 seconds).
+Test Case '-[ProgressTests.CircularProgressTests testPassiveNavigationItemsAgainstIndependentUIKitControls]' started.
+Test Case '-[ProgressTests.CircularProgressTests testPassiveNavigationItemsAgainstIndependentUIKitControls]' passed (0.204 seconds).
+Test Case '-[ProgressTests.CircularProgressTests testRetainedMutationUpdatesAndInvalidFinalPropertiesRejectBeforeEffects]' started.
+Test Case '-[ProgressTests.CircularProgressTests testRetainedMutationUpdatesAndInvalidFinalPropertiesRejectBeforeEffects]' passed (0.003 seconds).
+Test Case '-[ProgressTests.CircularProgressTests testUnsupportedPropertiesAndStaleContextFailWithoutChangingControl]' started.
+Test Case '-[ProgressTests.CircularProgressTests testUnsupportedPropertiesAndStaleContextFailWithoutChangingControl]' passed (0.001 seconds).
+Test Suite 'CircularProgressTests' passed at 2026-11-03 20:02:13.370.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.335 (0.337) seconds
+Test Suite 'ProgressTests.xctest' passed at 2026-11-03 20:02:13.370.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.474 (0.479) seconds
+Test Suite 'All tests' passed at 2026-11-03 20:02:13.371.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.474 (0.480) seconds
+** TEST SUCCEEDED **

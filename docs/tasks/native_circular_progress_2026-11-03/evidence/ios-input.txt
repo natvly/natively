@@ -1,0 +1,9 @@
+Test Case '-[ControlTests.ControlTests testCircularProgressActualInput]' started.
+PROGRESS_INITIAL_AX Attributes: Application, 0x105236d00, pid: 91085, label: 'Counter'
+PROGRESS_OVERFLOW_AX Attributes: Application, 0x1083c7840, pid: 91085, label: 'Counter'
+PROGRESS_SEARCH_AX Attributes: Application, 0x113e72080, pid: 91085, label: 'Counter'
+Test Case '-[ControlTests.ControlTests testCircularProgressActualInput]' passed (62.642 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 62.642 (62.643) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 62.642 (62.644) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 62.642 (62.645) seconds
+** TEST SUCCEEDED **

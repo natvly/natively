@@ -1,0 +1,3 @@
+Source log: /tmp/progress-android-vm.log
+Time: 89.471
+OK (1 test)

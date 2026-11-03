@@ -1,0 +1,26 @@
+--------- beginning of main
+I/PROGRESS_VISIBILITY(27367): mounted label=Uploading documents attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): mounted label= attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): mounted label=Connecting attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): mounted label=Uploading attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): overflow-open label=Uploading documents attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): overflow-open label= attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): overflow-open label=Connecting attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): overflow-open label=Uploading attached=false shown=false drawableVisible=false
+I/PROGRESS_VISIBILITY(27367): navigation-covered label= attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): navigation-covered label=Connecting attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): navigation-covered label=Uploading documents attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): navigation-covered label=Uploading attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): navigation-covered label=Detail loading attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): navigation-returned label= attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): navigation-returned label=Connecting attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): navigation-returned label=Uploading documents attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): navigation-returned label=Uploading attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): search-open label= attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): search-open label=Connecting attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): search-open label=Uploading documents attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): search-open label=Uploading attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): search-closed label= attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): search-closed label=Connecting attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): search-closed label=Uploading documents attached=true shown=true drawableVisible=true
+I/PROGRESS_VISIBILITY(27367): search-closed label=Uploading attached=true shown=true drawableVisible=true

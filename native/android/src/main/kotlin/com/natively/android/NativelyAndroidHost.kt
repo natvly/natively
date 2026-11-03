@@ -1979,6 +1979,7 @@ class NativelyAndroidHost(
                 platformNodes.forEach { (id, node) ->
             if (node is PlatformNode.NativeItem) shadowTypes[id] = "AppBarIconButton"
             if (registry[id] is NativelyAppBar) shadowTypes[id] = "AppBar"
+            if (registry[id] is NativelyCircularProgress) shadowTypes[id] = "NativeCircularProgress"
         }
         configuredButtonProperties.forEach { (id, properties) ->
             if (shadowTypes[id] !in setOf("AppBar", "AppBarIconButton")) {
@@ -1986,6 +1987,7 @@ class NativelyAndroidHost(
             }
         }
         val shadowButtonProperties = configuredButtonProperties.mapValues { HashMap(it.value) }.toMutableMap()
+        val shadowProgress = registry.mapNotNull { (id, view) -> (view as? NativelyCircularProgress)?.let { id to HashMap(it.properties) } }.toMap().toMutableMap()
         val shadowPreferred = registry.mapNotNull { (id, view) -> (view as? NativelyViewGroup)?.let {
             id to arrayOf(it.hostedPreferredWidth, it.hostedPreferredHeight)
         } }.toMap().toMutableMap()
@@ -2240,6 +2242,10 @@ class NativelyAndroidHost(
                         shadowPreferred[cmd.id]?.set(if (cmd.name.endsWith("Width")) 0 else 1,
                             (cmd.value as? NativelyValue.DoubleValue)?.value)
                     }
+                    if (type == "NativeCircularProgress") {
+                        val properties = shadowProgress.getOrPut(cmd.id) { HashMap() }
+                        if (cmd.value is NativelyValue.NullValue) properties.remove(cmd.name) else properties[cmd.name] = cmd.value
+                    }
                     shadowSearch[cmd.id]?.let { properties ->
                         if (cmd.value is NativelyValue.NullValue) properties.remove(cmd.name)
                         else properties[cmd.name] = cmd.value
@@ -2366,7 +2372,16 @@ class NativelyAndroidHost(
             if (search != null && shadowParents[search] != id) return NativelyWireError.INVALID_PARENT
         }
 
+        try {
+            val context = contextProvider() ?: return NativelyWireError.HOST_NOT_READY
+            for (id in shadowNodes) if (shadowTypes[id] == "NativeCircularProgress") {
+                if (!shadowChildren[id].isNullOrEmpty() || shadowEvents.any { it.nodeId == id }) return NativelyWireError.INVALID_PROPERTY_TYPE
+                NativelyCircularProgress.validate(context, shadowProgress[id].orEmpty())
+            }
+        } catch (_: Exception) { return NativelyWireError.INVALID_PROPERTY_TYPE }
+
         val leadingItems = HashMap<Long, Long>()
+
         for (id in shadowNodes) if (shadowTypes[id] == "AppBar") {
             val leading = (shadowButtonProperties[id]?.get("appBarLeadingId") as? NativelyValue.IntValue)?.value
             if (leading != null) {
@@ -2378,7 +2393,7 @@ class NativelyAndroidHost(
         // Validate all root ownership and passivity against the final graph before native effects.
         val associations = HashMap<Long, Pair<Long, Int>>()
         val claimedRoots = HashSet<Long>()
-        fun passive(id: Long, root: Long): Boolean = shadowTypes[id] in setOf("UIView", "UILabel") &&
+        fun passive(id: Long, root: Long): Boolean = isPassiveNativeContent(shadowTypes[id]) &&
             shadowEvents.none { it.nodeId == id && !(id == root && it.eventType == "hostedBounds") } &&
             shadowChildren[id].orEmpty().all { passive(it, root) }
         for ((id, properties) in shadowButtonProperties) {
@@ -2399,9 +2414,12 @@ class NativelyAndroidHost(
             } else {
                 if (shadowTypes[id] != "AppBarIconButton" || mode !in 0..1) return NativelyWireError.INVALID_PROPERTY_TYPE
                 if (mode == 0) {
-                    if (leadingItems[shadowParents[id]] != id || properties.keys.any { it !in setOf("hostedSubtreeRoot", "hostedSubtreeMode") } ||
+                    val leading = leadingItems[shadowParents[id]] == id
+                    val status = properties["hostedStatusText"] as? NativelyValue.StringValue
+                    if (properties.keys.any { it !in setOf("hostedSubtreeRoot", "hostedSubtreeMode", "hostedStatusText") } ||
+                        (leading && status != null) || (!leading && (status == null || status.value.isBlank())) ||
                         shadowEvents.any { it.nodeId == id }) return NativelyWireError.INVALID_PROPERTY_TYPE
-                } else if (properties["buttonHostedControl"] != NativelyValue.IntValue(1) ||
+                } else if (properties.containsKey("hostedStatusText") || properties["buttonHostedControl"] != NativelyValue.IntValue(1) ||
                     (properties["semanticsLabel"] as? NativelyValue.StringValue)?.value.isNullOrBlank() ||
                     properties.containsKey("textColor") || properties.containsKey("buttonIconColor") ||
                     properties.keys.any { it.startsWith("buttonIOSForeground") } ||
@@ -2849,6 +2867,8 @@ class NativelyAndroidHost(
             }
         }
 
+        shadowProgress.forEach { (id, p) -> (registry[id] as? NativelyCircularProgress)?.configure(p) }
+
         for ((barId, orders) in itemOrders) {
             val nativeBar = registry.getValue(barId) as NativelyAppBar
             val bar = nativeBar.toolbar
@@ -2866,6 +2886,23 @@ class NativelyAndroidHost(
                     }
                     entry.parentId = barId
                 }
+                val passive = shadowButtonProperties[id]?.get("hostedSubtreeMode") == NativelyValue.IntValue(0)
+                if (passive) {
+                    val item = entry.item!!
+                    val representation = subtreeSlots.getValue(id)
+                    if (item.actionView !== representation) {
+                        (representation.parent as? ViewGroup)?.removeView(representation)
+                        item.actionView = representation
+                    }
+
+                    item.title = (shadowButtonProperties.getValue(id).getValue("hostedStatusText") as NativelyValue.StringValue).value
+                    MenuItemCompat.setContentDescription(item, item.title)
+                    item.isEnabled = false
+                    item.isCheckable = false
+                    item.setOnMenuItemClickListener(null)
+                    continue
+                }
+
                 if (replace || id in changedButtons || id in associations) {
                     val input = preparedItems.getValue(id)
                     val item = entry.item!!
@@ -3241,10 +3278,12 @@ class NativelyAndroidHost(
     // -------------------------------------------------------------------------
 
     private fun validatePropertyType(viewType: String?, name: String, value: NativelyValue): Boolean {
+        if (viewType == "NativeCircularProgress") return NativelyCircularProgress.validProperty(name, value)
         if (viewType == "AppBarSearch") return NativelyAppBarSearch.valid(name, value)
         if (viewType in setOf("TextButton", "IconButton")) return NativelyMeasurementHost.validButtonProperty(name, value)
         if (viewType == "AppBarIconButton") return when {
             name == "hostedSubtreeRoot" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value > 0
+            name == "hostedStatusText" -> value is NativelyValue.NullValue || value is NativelyValue.StringValue && value.value.isNotBlank() && value.value.toByteArray(Charsets.UTF_8).size <= 65535
             name == "hostedSubtreeMode" -> value is NativelyValue.NullValue || value is NativelyValue.IntValue && value.value in 0L..1L
             name == "buttonHostedGeneric" -> value is NativelyValue.NullValue || value == NativelyValue.BoolValue(true)
             name == "buttonHostedControl" -> value is NativelyValue.NullValue || value == NativelyValue.IntValue(1)
@@ -3404,6 +3443,7 @@ class NativelyAndroidHost(
     }
 
     private fun applyProperty(view: View, nodeId: Long, name: String, value: NativelyValue) {
+        if (view is NativelyCircularProgress) return
         if (view is NativelyViewGroup && name in setOf("hostedPreferredWidth", "hostedPreferredHeight")) {
             if (name == "hostedPreferredWidth") view.hostedPreferredWidth = (value as? NativelyValue.DoubleValue)?.value
             else view.hostedPreferredHeight = (value as? NativelyValue.DoubleValue)?.value
@@ -4886,6 +4926,7 @@ class NativelyAndroidHost(
 
     private fun createPlatformView(context: Context, type: String, density: Float): View {
         val view: View = when {
+            type == "NativeCircularProgress" -> NativelyCircularProgress(NativelyCircularProgress.themed(context, 1))
             isEditableTextType(type) -> NativelyEditText(context).apply {
                 setPadding(0, 0, 0, 0)
                 includeFontPadding = false

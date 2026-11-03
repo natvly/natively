@@ -1,0 +1,24 @@
+Initial fixture observation, before SafeArea and visibility-aware sampling. Not the final acceptance run.
+Test Case '-[RunnerTests.IdentityTests testMountedLayoutIdentity]' started.
+PROGRESS_IDENTITY step=0 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(20.0, 20.0) animating=true,true
+PROGRESS_IDENTITY step=1 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(20.0, 20.0) animating=true,true
+PROGRESS_IDENTITY step=2 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(20.0, 20.0) animating=true,true
+PROGRESS_IDENTITY step=3 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(20.0, 20.0) animating=true,true
+PROGRESS_IDENTITY step=4 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(48.0, 48.0) animating=true,true
+PROGRESS_IDENTITY step=5 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(56.0, 56.0) animating=true,true
+PROGRESS_IDENTITY step=6 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(20.0, 20.0) animating=true,true
+PROGRESS_IDENTITY step=7 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(48.0, 48.0) animating=true,true
+PROGRESS_IDENTITY step=8 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(48.0, 48.0) animating=true,true
+PROGRESS_IDENTITY step=9 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(56.0, 56.0) animating=true,true
+PROGRESS_IDENTITY step=10 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(20.0, 20.0) animating=true,true
+PROGRESS_IDENTITY step=11 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(56.0, 56.0) animating=true,true
+PROGRESS_IDENTITY step=12 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(20.0, 20.0) animating=true,true
+/tmp/natively-progress-identity/ios/RunnerTests/RunnerTests.swift:45: error: -[RunnerTests.IdentityTests testMountedLayoutIdentity] : XCTAssertTrue failed
+PROGRESS_IDENTITY step=13 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(20.0, 20.0) animating=true,true
+PROGRESS_IDENTITY step=14 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(20.0, 20.0) animating=true,true
+PROGRESS_IDENTITY step=15 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(20.0, 20.0) animating=true,true
+PROGRESS_IDENTITY step=16 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(37.0, 37.0) animating=true,true
+PROGRESS_IDENTITY step=17 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(37.0, 37.0) animating=true,true
+PROGRESS_IDENTITY step=18 body=9:ObjectIdentifier(0x000000010a94ca00) bar=7:ObjectIdentifier(0x000000010a94d400) size=(20.0, 20.0) animating=true,true
+PROGRESS_IDENTITY explicit-key-replacement retired originals
+Test Case '-[RunnerTests.IdentityTests testMountedLayoutIdentity]' failed (9.223 seconds).

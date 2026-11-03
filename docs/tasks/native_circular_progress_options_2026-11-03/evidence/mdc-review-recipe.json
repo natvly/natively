@@ -1,0 +1,47 @@
+{
+  "columns": 2,
+  "cellWidth": 400,
+  "cellHeight": 117,
+  "items": [
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-reference-flat-false.png",
+      "crop": [
+        0,
+        0,
+        800,
+        233
+      ],
+      "label": "flat-false: Natively / independent MDC"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-reference-wavy-false.png",
+      "crop": [
+        0,
+        0,
+        800,
+        233
+      ],
+      "label": "wavy-false: Natively / independent MDC"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-reference-flat-true.png",
+      "crop": [
+        0,
+        0,
+        800,
+        233
+      ],
+      "label": "flat-true: Natively / independent MDC"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/options-android-reference-wavy-true.png",
+      "crop": [
+        0,
+        0,
+        800,
+        233
+      ],
+      "label": "wavy-true: Natively / independent MDC"
+    }
+  ]
+}

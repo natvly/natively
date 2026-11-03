@@ -1,0 +1,67 @@
+{
+  "columns": 3,
+  "cellWidth": 360,
+  "cellHeight": 150,
+  "items": [
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/native-reference-uikit-medium-theme-0.png",
+      "crop": [
+        0,
+        0,
+        1080,
+        450
+      ],
+      "label": "medium, light: Natively / independent UIKit"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/native-reference-uikit-medium-theme-1.png",
+      "crop": [
+        0,
+        0,
+        1080,
+        450
+      ],
+      "label": "medium, dark: Natively / independent UIKit"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/native-reference-uikit-medium-theme-2.png",
+      "crop": [
+        0,
+        0,
+        1080,
+        450
+      ],
+      "label": "medium, restored light: Natively / independent UIKit"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/native-reference-uikit-large-theme-0.png",
+      "crop": [
+        0,
+        0,
+        1080,
+        450
+      ],
+      "label": "large, light: Natively / independent UIKit"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/native-reference-uikit-large-theme-1.png",
+      "crop": [
+        0,
+        0,
+        1080,
+        450
+      ],
+      "label": "large, dark: Natively / independent UIKit"
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_options_2026-11-03/evidence/visuals/native-reference-uikit-large-theme-2.png",
+      "crop": [
+        0,
+        0,
+        1080,
+        450
+      ],
+      "label": "large, restored light: Natively / independent UIKit"
+    }
+  ]
+}

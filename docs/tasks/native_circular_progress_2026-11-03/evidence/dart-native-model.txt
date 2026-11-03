@@ -1,0 +1,2 @@
+Source log: /tmp/progress-final-native-model.log
+00:00 +48: All tests passed!

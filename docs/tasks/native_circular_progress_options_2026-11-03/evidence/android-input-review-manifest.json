@@ -1,0 +1,157 @@
+{
+  "items" : [
+    {
+      "crop" : [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "displayedPixels" : [
+        320,
+        440
+      ],
+      "label" : "default",
+      "sha256" : "5806b3a8e0c0e27e608598c684bd07c27c19a2674393ef1422387c1007b4fa34",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-android-application-default.png",
+      "sourcePixels" : [
+        1280,
+        2856
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "displayedPixels" : [
+        320,
+        440
+      ],
+      "label" : "wavy-theme-0",
+      "sha256" : "9805c4b60b54f439b77eb216ed7cd746f2d3b3e40960bdf5465b6279783242dc",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-android-application-wavy-theme-0.png",
+      "sourcePixels" : [
+        1280,
+        2856
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "displayedPixels" : [
+        320,
+        440
+      ],
+      "label" : "wavy-theme-1",
+      "sha256" : "e21f4345e82bba19b6ac15d9050346764bdc133004f1daedf8dbb3fabe4c4d60",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-android-application-wavy-theme-1.png",
+      "sourcePixels" : [
+        1280,
+        2856
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "displayedPixels" : [
+        320,
+        440
+      ],
+      "label" : "wavy-theme-2",
+      "sha256" : "c4823018ab62346cafef8d4ecc5bef42e13fb92eba0bce8c6a3fdfe21223039d",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-android-application-wavy-theme-2.png",
+      "sourcePixels" : [
+        1280,
+        2856
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "displayedPixels" : [
+        320,
+        440
+      ],
+      "label" : "wavy-transition-a",
+      "sha256" : "d950a849e68c37d9d7a97c9c0ada1c1dc479acc2b148be6540b7dcea933b126d",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-android-application-wavy-transition-a.png",
+      "sourcePixels" : [
+        1280,
+        2856
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "displayedPixels" : [
+        320,
+        440
+      ],
+      "label" : "wavy-transition-b",
+      "sha256" : "04d1d969feb7264cb115d08cc2403d3a04ce652d7edd117b55c2ba9281519325",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-android-application-wavy-transition-b.png",
+      "sourcePixels" : [
+        1280,
+        2856
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "displayedPixels" : [
+        320,
+        440
+      ],
+      "label" : "wavy-rtl-scale",
+      "sha256" : "0fe619095f39c7859656c2383eacfbc3cd6ab189b224f1300b348c5722dc826d",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-android-application-wavy-rtl-scale.png",
+      "sourcePixels" : [
+        1280,
+        2856
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        140,
+        1280,
+        1760
+      ],
+      "displayedPixels" : [
+        320,
+        440
+      ],
+      "label" : "passive-overflow",
+      "sha256" : "94114de9493fd558ed69a486b25ab5a73bbcb0cae44d1e85969349ea1da64c6d",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-android-application-passive-overflow.png",
+      "sourcePixels" : [
+        1280,
+        2856
+      ]
+    }
+  ],
+  "recipe" : "docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/android-input-review-recipe.json"
+}

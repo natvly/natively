@@ -1,0 +1,246 @@
+{
+  "date": "2026-11-03",
+  "base": "529aa426e2c672dd1517a87afe55ed4d407a34cd",
+  "tested_index_export_tree": "1d1a9f3c5ba443a19761d445be75ae665fd1f7cf",
+  "sdk": "/Users/binemmanuel/Projects/flutter-3.47.2-oracle/bin/cache/dart-sdk/bin/dart",
+  "sdk_version": "3.13.2",
+  "flutter_baseline": "3.47.2 / d3b14c876900e553bc736ca19295fc09e3853e8e",
+  "setup": {
+    "command": "dart pub get --offline",
+    "cwd": "INDEX_EXPORT",
+    "exit": 0
+  },
+  "tests": [
+    {
+      "package": "natively_widgets",
+      "command": "dart test -r expanded",
+      "cwd": "INDEX_EXPORT/packages/natively_widgets",
+      "passed": 1142,
+      "exit": 0
+    },
+    {
+      "package": "natively_layout",
+      "command": "dart test packages/natively_layout/test -r expanded",
+      "cwd": "INDEX_EXPORT",
+      "passed": 309,
+      "exit": 0
+    },
+    {
+      "package": "natively_ffi",
+      "command": "dart test packages/natively_ffi/test -r expanded",
+      "cwd": "INDEX_EXPORT",
+      "passed": 148,
+      "exit": 0
+    },
+    {
+      "package": "natively",
+      "command": "dart test packages/natively/test -r expanded",
+      "cwd": "INDEX_EXPORT",
+      "passed": 135,
+      "exit": 0
+    },
+    {
+      "package": "natively_native_model",
+      "command": "dart test packages/natively_native_model/test -r expanded",
+      "cwd": "INDEX_EXPORT",
+      "passed": 48,
+      "exit": 0
+    }
+  ],
+  "analysis": {
+    "exit": 0,
+    "errors": 0,
+    "warnings": 0,
+    "infos": 11,
+    "sources": 27,
+    "record": "analysis.txt",
+    "fixture_analysis": "identity_main.dart and talkback_input_driver.dart: no issues"
+  },
+  "format": {
+    "command": "dart format --output=none --set-exit-if-changed [all staged Dart paths]",
+    "sources": 30,
+    "changed": 0,
+    "exit": 0
+  },
+  "diff_check": {
+    "exit": 0,
+    "command": "git diff --cached --check -- . ':(exclude)docs/tasks/native_circular_progress*/evidence/*.log'",
+    "qualification": "Full raw-log check reports historical emitter whitespace; source/docs/fixtures pass. Raw log bytes are retained."
+  },
+  "registration": {
+    "script": "reference/source_registration.cjs",
+    "command": "node reference/source_registration.cjs INDEX_EXPORT",
+    "record": "registration.json"
+  },
+  "reused_native_evidence": "See the three reviewed reports, historical source/artifact manifests and registration.json exceptions. No fresh build or device operation.",
+  "initial_validation_corrections": [
+    "Removed twelve unnecessary null assertions in new progress requests and one unused test import; mechanically formatted the Flutter oracle fixture.",
+    "An extra widgets rerun from workspace root failed two cwd-relative fixture reads; correct package-cwd run is authoritative. No tests/assertions changed."
+  ],
+  "tested_source_blobs": [
+    {
+      "path": "examples/counter/android/app/src/androidTest/kotlin/com/natively/android/CircularProgressAcceptanceTest.kt",
+      "blob": "1acf314f36c536242441f49e70b98fb5119aaaa9"
+    },
+    {
+      "path": "examples/counter/android/app/src/androidTest/kotlin/com/natively/android/CircularProgressOptionsAcceptanceTest.kt",
+      "blob": "347e113fede9ab88a1bf2becfd87b84d67da28a9"
+    },
+    {
+      "path": "examples/counter/android/app/src/androidTest/res/layout/progress_options_reference.xml",
+      "blob": "4d675ee97707fa92ca97214434f7a192ed025a01"
+    },
+    {
+      "path": "examples/counter/android/app/src/test/kotlin/com/natively/android/CircularProgressTest.kt",
+      "blob": "428b79f4f4334a6cc84afadf65de47d0277f63c8"
+    },
+    {
+      "path": "examples/counter/android/app/src/test/kotlin/com/natively/android/CircularProgressWireTest.kt",
+      "blob": "92fa79ded0aaf98465409bab1fd5c24a0d885347"
+    },
+    {
+      "path": "examples/counter/lib/circular_progress_main.dart",
+      "blob": "913e6650ad05d1d283a2dc92f69bae65a5cf7871"
+    },
+    {
+      "path": "examples/counter/lib/circular_progress_options_main.dart",
+      "blob": "d4e0e2f7b4831eedf30a42b669a5456ef6420696"
+    },
+    {
+      "path": "native/android/src/main/cpp/natively_android_jni.cpp",
+      "blob": "e3614f432657fe3479314deaeed3dd301217b841"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+      "blob": "ecd2c0607c3ad5314be5b87c368e710eed3248a3"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyCircularProgress.kt",
+      "blob": "1234d53d2cf8ab5ef3d7c8be1c0a19dbba4e5d77"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyHostValidation.kt",
+      "blob": "5daae1829e621ad704a73fd67260c1ca04f9cd2f"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt",
+      "blob": "5fae1cc94a3c145053d0515d1618ddd8b9965a6c"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift",
+      "blob": "8086ee1df60e6ccb845b031a1b0cf076e5469326"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "blob": "6e01cc5b4d6e04e25b9f16b974262e3ee590c890"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "blob": "76497270b2a6fefbde9df81a67126a75b6e7b903"
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/CircularProgressTests.swift",
+      "blob": "6b8f83f18081637d078278d60095c10a52b77891"
+    },
+    {
+      "path": "packages/natively/lib/natively.dart",
+      "blob": "87045fc7947dadab86c2aed3f3dd6587c29c2a90"
+    },
+    {
+      "path": "packages/natively/lib/src/ffi_measurement_service.dart",
+      "blob": "d57f3b54ddc02ac930fe7e29bf989b20ccc56cf7"
+    },
+    {
+      "path": "packages/natively/test/ffi_measurement_service_test.dart",
+      "blob": "83c8438c12f7119795d768a438720057221bbd95"
+    },
+    {
+      "path": "packages/natively_ffi/lib/natively_ffi.dart",
+      "blob": "995e3324c77daf95ef4208254a7b2103601857fd"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/transport/bindings.dart",
+      "blob": "ca37de1f12f8da9ee07d6e7049a24e9d555290a3"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart",
+      "blob": "7cc199040bb7eb5790e2a6a7461eb80697c44694"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/wire/measurement_decoder.dart",
+      "blob": "ab6f45aadba6a89e93232f01dd270ac6d6ed3ce8"
+    },
+    {
+      "path": "packages/natively_ffi/lib/src/wire/measurement_encoder.dart",
+      "blob": "57be43e8e65507122793d708ee71f8ec0b17c386"
+    },
+    {
+      "path": "packages/natively_ffi/test/circular_progress_wire_test.dart",
+      "blob": "c9b398eef8bebaaf5826867283107b2c6800d94b"
+    },
+    {
+      "path": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+      "blob": "dc29465c68106b77f36e4fc98f29c2eab984eff6"
+    },
+    {
+      "path": "packages/natively_ffi/test/passive_app_bar_wire_test.dart",
+      "blob": "4ed90d0187b08e1786b887b97c783160b6af686b"
+    },
+    {
+      "path": "packages/natively_ffi/test/static_app_bar_measurement_test.dart",
+      "blob": "545ec03c0b7707dce65dce94a16a769b3566db87"
+    },
+    {
+      "path": "packages/natively_framework/lib/src/widget.dart",
+      "blob": "b3b8b7768d473cfbe810650eb5a539b6b27535ef"
+    },
+    {
+      "path": "packages/natively_layout/lib/natively_layout.dart",
+      "blob": "f9d7457dc6c7d3d29a90821ab9d69887ae159bf9"
+    },
+    {
+      "path": "packages/natively_layout/lib/src/intrinsic_measurement.dart",
+      "blob": "78dc12fae2529ccc8946ab81b410620a32ffb7ba"
+    },
+    {
+      "path": "packages/natively_layout/lib/src/measurement_cache.dart",
+      "blob": "5a36f7b2dad007e0f2e9cd835fd380e0208f8f04"
+    },
+    {
+      "path": "packages/natively_layout/test/circular_progress_cache_test.dart",
+      "blob": "650c45c9a7b325f28ef50f66e92f549a390145b0"
+    },
+    {
+      "path": "packages/natively_native_model/lib/src/node.dart",
+      "blob": "c9372b5240b010d27f653538d9ebbb42f7483790"
+    },
+    {
+      "path": "packages/natively_widgets/lib/natively_widgets.dart",
+      "blob": "43414d8da633893d5175b7ebc97cb021c3104042"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/app_bar.dart",
+      "blob": "12da3eccfb37f5671c6d99fc6bf67496122443fc"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/circular_progress_indicator.dart",
+      "blob": "aa95cf67c157155fa9f834d836acdca5a17277e1"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/native_subtree_host.dart",
+      "blob": "9613d6769758c246db4a9fc171afb36932532f91"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/text_button.dart",
+      "blob": "282eaa3a1a207cd210fad59654df742ef74c0f91"
+    },
+    {
+      "path": "packages/natively_widgets/test/app_bar_envelope_test.dart",
+      "blob": "b3d02002ca977732f1c24f60dc490731706a4fc9"
+    },
+    {
+      "path": "packages/natively_widgets/test/circular_progress_test.dart",
+      "blob": "5d251bfddef849f65bff710046011448cc65b035"
+    }
+  ]
+}

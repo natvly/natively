@@ -29,6 +29,9 @@ abstract class Widget {
   /// [Element.update] with the new widget). Otherwise, the old element is
   /// removed from the tree, the new widget is inflated into an element, and the
   /// new element is inserted into the tree.
+  /// Shared across native platforms and runtimes. Null uses unkeyed positional
+  /// reconciliation; any Key is valid. Changing or clearing a key can replace
+  /// Element/State and native identity. Keys have no visual native default.
   final Key? key;
 
   /// Inflates this configuration to a concrete instance.

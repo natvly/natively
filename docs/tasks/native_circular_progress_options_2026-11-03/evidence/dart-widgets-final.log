@@ -1,0 +1,13 @@
+Compact tail of full suite output; no failures omitted after completion.
+00:05 +1113: test/app_bar_search_test.dart: controller replacement keeps node and transfers completed activity without callback
+00:05 +1114: test/app_bar_search_test.dart: results can mount a real scrollable subtree after its environment arrives
+00:05 +1115: test/app_bar_search_test.dart: retained results resize without traversing native-owned search geometry
+00:05 +1116: test/app_bar_search_test.dart: missing search capability fails explicitly before transport
+00:05 +1117: test/app_bar_search_test.dart: submission uses only the current callback and removal does not echo
+00:05 +1118: test/app_bar_search_test.dart: queued activity from a replaced controller is retired
+00:05 +1119: test/app_bar_search_test.dart: malformed events cannot change editing or completed activity
+00:05 +1120: test/app_bar_search_test.dart: retained results reopen with UIKit-cleared query and the same State
+00:05 +1121: test/app_bar_search_test.dart: default disposal releases on UIKit close and remounts with its query
+00:05 +1122: test/app_bar_search_test.dart: titleless search bars track ambient direction with one search owner
+00:05 +1123: test/app_bar_search_test.dart: search bars follow ambient direction across title transitions
+00:05 +1124: All tests passed!

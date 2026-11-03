@@ -39,6 +39,12 @@ class _NoopBindings implements NativelyFfiBindings {
   int Function()? get appBarSubtreeAbiVersion => null;
 
   @override
+  int Function()? get circularProgressAbiVersion => null;
+
+  @override
+  int Function()? get passiveAppBarActionsAbiVersion => null;
+
+  @override
   int Function()? get appBarSearchPlacementVersion => null;
   @override
   int Function()? get appBarSearchEntryVersion => null;
@@ -160,6 +166,64 @@ class _NoopBindings implements NativelyFfiBindings {
 }
 
 void main() {
+  test(
+    'progress bridge forwards native options and canonical UIKit activity',
+    () {
+      for (final platform in [1, 2]) {
+        final bindings = _ProgressBindings();
+        final service = FfiMeasurementService(bindings: bindings);
+        final context = ConfiguredButtonMeasurementContext(
+          platform: platform,
+          mappingVersion: platform == 1 ? 1 : 3,
+          metricContextSerial: 7,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'r',
+          circularProgressVersion: 2,
+        );
+        final request = ProgressIndicatorMeasurementRequest(
+          context: context,
+          determinate: true,
+          strokeWidth: 3,
+          trackGap: 2,
+          androidVariant: platform == 2 ? 2 : 0,
+          iosStyle: platform == 1 ? 2 : 0,
+        );
+        expect(service.measureProgress(request).size, const Size(48, 48));
+
+        // Independent ADR-0046 offsets, with R+L=3 and a 16-byte header.
+        final bytes = bindings.requests.single;
+        final data = ByteData.sublistView(bytes);
+        expect(data.getUint32(4, Endian.little), 22);
+        expect(data.getUint32(24, Endian.little), 2);
+        expect(data.getUint8(53), platform == 2 ? 1 : 0);
+        expect(data.getUint32(55, Endian.little), platform == 2 ? 3 : 0);
+        expect(data.getFloat64(59, Endian.little), platform == 2 ? 3 : 0);
+        expect(data.getFloat64(67, Endian.little), platform == 2 ? 2 : 0);
+        expect(
+          bytes.sublist(bytes.length - 4),
+          platform == 2 ? [2, 0, 0, 0] : [0, 2, 0, 0],
+        );
+
+        expect(
+          () => service.measureProgressBatch([
+            request,
+            ProgressIndicatorMeasurementRequest(
+              context: context,
+              strokeWidth: 0,
+            ),
+          ]),
+          throwsArgumentError,
+        );
+        expect(
+          bindings.requests,
+          hasLength(1),
+          reason: 'Validate before crossing',
+        );
+      }
+    },
+  );
+
   test(
     'typed button mapping and shared cache hits have no native query crossing',
     () {
@@ -408,6 +472,28 @@ Uint8List _fixtureBytes(String hex) => Uint8List.fromList([
   for (var index = 0; index < hex.length; index += 2)
     int.parse(hex.substring(index, index + 2), radix: 16),
 ]);
+
+class _ProgressBindings extends _NoopBindings {
+  final requests = <Uint8List>[];
+
+  @override
+  int Function() get circularProgressAbiVersion =>
+      () => 2;
+
+  @override
+  NativeMeasureTextFn get measureText =>
+      (request, length, response, capacity, outLength) {
+        requests.add(Uint8List.fromList(request.asTypedList(length)));
+        final fixture = _fixtureBytes(
+          '4e415452160000000100000034000000'
+          '34000000040000000000000000000000000048400000000000004840'
+          '000000000000000000000000000000000700000000000000',
+        );
+        response.asTypedList(fixture.length).setAll(0, fixture);
+        outLength.value = fixture.length;
+        return 0;
+      };
+}
 
 class _ButtonBindings extends _NoopBindings {
   final List<Uint8List> requests = [];

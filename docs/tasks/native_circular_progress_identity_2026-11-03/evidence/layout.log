@@ -1,0 +1,319 @@
+00:00 +0: loading test/native_button_icon_metrics_cache_test.dart
+00:00 +0: test/native_button_icon_metrics_cache_test.dart: native icon absence, explicit metrics, scaling and theme have distinct keys
+00:00 +1: test/native_button_typography_cache_test.dart: native absence, explicit fields, runs and brightness have distinct metric keys
+00:00 +2: test/native_button_typography_cache_test.dart: native absence, explicit fields, runs and brightness have distinct metric keys
+00:00 +3: test/native_button_typography_cache_test.dart: failed miss batch publishes no optional-typography cache entries
+00:00 +4: test/flex_layout_test.dart: FlexLayoutNode Axis.horizontal non-flex main axis is unbounded, stretch=false
+[Natively.Layout] A Natively Flex overflowed by 300.0 logical pixels on the right. direction=horizontal, available=100.0, required=400.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:00 +5: test/scroll_layout_test.dart: SingleChildScrollLayoutNode vertical scrolling: content larger than viewport
+00:00 +5: test/flex_layout_test.dart: FlexLayoutNode Axis.horizontal non-flex main axis is unbounded, stretch=true
+[Natively.Layout] A Natively Flex overflowed by 300.0 logical pixels on the right. direction=horizontal, available=100.0, required=400.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:00 +6: test/scroll_layout_test.dart: SingleChildScrollLayoutNode vertical scrolling: content larger than viewport
+00:00 +7: test/flex_layout_test.dart: FlexLayoutNode Axis.vertical non-flex main axis is unbounded, stretch=false
+[Natively.Layout] A Natively Flex overflowed by 320.0 logical pixels on the bottom. direction=vertical, available=80.0, required=400.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:00 +8: test/scroll_layout_test.dart: SingleChildScrollLayoutNode vertical scrolling: content smaller than viewport under loose constraints
+00:00 +9: test/flex_layout_test.dart: FlexLayoutNode Axis.vertical non-flex main axis is unbounded, stretch=true
+[Natively.Layout] A Natively Flex overflowed by 320.0 logical pixels on the bottom. direction=vertical, available=80.0, required=400.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:00 +10: test/scroll_layout_test.dart: SingleChildScrollLayoutNode horizontal scrolling: content larger than viewport
+00:00 +11: test/flex_layout_test.dart: FlexLayoutNode finite Row overflow is diagnosed without throwing
+00:00 +12: test/flex_layout_test.dart: FlexLayoutNode finite Row overflow is diagnosed without throwing
+00:00 +13: test/measurement_cache_test.dart: MeasurementCache rejects non-positive capacity
+00:00 +14: test/measurement_cache_test.dart: MeasurementCache rejects non-positive capacity
+00:00 +14: test/flex_layout_test.dart: FlexLayoutNode overflow edge follows RTL/up direction and clears after relayout
+[Natively.Layout] A Natively Flex overflowed by 50.0 logical pixels on the left. direction=horizontal, available=100.0, required=150.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:00 +15: test/flex_layout_test.dart: FlexLayoutNode overflow edge follows RTL/up direction and clears after relayout
+00:00 +16: test/flex_layout_test.dart: FlexLayoutNode overflow edge follows RTL/up direction and clears after relayout
+[Natively.Layout] A Natively Flex overflowed by 50.0 logical pixels on the top. direction=vertical, available=100.0, required=150.0. For a Row with wide children, consider wrapping children that should share the available width in Flexible or Expanded.
+00:00 +17: test/flex_layout_test.dart: FlexLayoutNode overflow edge follows RTL/up direction and clears after relayout
+00:00 +18: test/measurement_cache_test.dart: MeasurementCache canonicalises unspecified metric defaults in cache identity
+00:00 +19: test/flex_layout_test.dart: FlexLayoutNode child view stays live and rejects external mutations
+00:00 +20: test/flex_layout_test.dart: FlexLayoutNode child view stays live and rejects external mutations
+00:00 +21: test/flex_layout_test.dart: FlexLayoutNode child view stays live and rejects external mutations
+00:00 +22: test/measurement_cache_test.dart: MeasurementCache promotes cache hits so eviction is true LRU
+00:00 +23: test/flex_layout_test.dart: FlexLayoutNode Row with fixed children sizes to content when mainAxisSize is min
+00:00 +24: test/measurement_cache_test.dart: CachedIntrinsicMeasurementService serves cache hits without invoking delegate
+00:00 +25: test/flex_layout_test.dart: FlexLayoutNode Column with fixed children sizes to max available when mainAxisSize is max
+00:00 +26: test/measurement_cache_test.dart: CachedIntrinsicMeasurementService deduplicates identical uncached requests within one batch
+00:00 +27: test/measurement_cache_test.dart: CachedIntrinsicMeasurementService deduplicates identical uncached requests within one batch
+00:00 +28: test/flex_layout_test.dart: FlexLayoutNode MainAxisAlignment spaceBetween, spaceAround, spaceEvenly
+00:00 +29: test/measurement_cache_test.dart: CachedIntrinsicMeasurementService batches only uncached misses in measureBatch
+00:00 +30: test/flex_layout_test.dart: FlexLayoutNode CrossAxisAlignment stretch imposes tight cross-axis constraints
+00:00 +31: test/flex_layout_test.dart: FlexLayoutNode CrossAxisAlignment.baseline throws UnsupportedError
+00:00 +32: test/system_symbol_measurement_test.dart: deduplicates symbols and keys every metric input
+00:00 +33: test/system_symbol_measurement_test.dart: deduplicates symbols and keys every metric input
+00:00 +34: test/system_symbol_measurement_test.dart: deduplicates symbols and keys every metric input
+00:00 +35: test/system_symbol_measurement_test.dart: deduplicates symbols and keys every metric input
+00:00 +36: test/system_symbol_measurement_test.dart: deduplicates symbols and keys every metric input
+00:00 +37: test/flex_unbounded_test.dart: FlexLayoutNode Unbounded Constraints Axis.horizontal stretch rejects an unbounded cross axis
+00:00 +38: test/flex_unbounded_test.dart: FlexLayoutNode Unbounded Constraints Axis.horizontal stretch rejects an unbounded cross axis
+00:00 +39: test/flex_unbounded_test.dart: FlexLayoutNode Unbounded Constraints Axis.horizontal unbounded MainAxisSize.min with FlexFit.tight
+00:00 +40: test/flex_unbounded_test.dart: FlexLayoutNode Unbounded Constraints Axis.horizontal unbounded MainAxisSize.min with FlexFit.loose
+00:00 +41: test/flex_unbounded_test.dart: FlexLayoutNode Unbounded Constraints Axis.horizontal unbounded MainAxisSize.max with FlexFit.tight
+00:00 +42: test/flex_unbounded_test.dart: FlexLayoutNode Unbounded Constraints Axis.horizontal unbounded MainAxisSize.max with FlexFit.loose
+00:00 +43: test/flex_unbounded_test.dart: FlexLayoutNode Unbounded Constraints Axis.vertical stretch rejects an unbounded cross axis
+00:00 +44: test/flex_unbounded_test.dart: FlexLayoutNode Unbounded Constraints Axis.vertical unbounded MainAxisSize.min with FlexFit.tight
+00:00 +45: test/flex_unbounded_test.dart: FlexLayoutNode Unbounded Constraints Axis.vertical unbounded MainAxisSize.min with FlexFit.loose
+00:00 +46: test/flex_unbounded_test.dart: FlexLayoutNode Unbounded Constraints Axis.vertical unbounded MainAxisSize.max with FlexFit.tight
+00:00 +47: test/flex_unbounded_test.dart: FlexLayoutNode Unbounded Constraints Axis.vertical unbounded MainAxisSize.max with FlexFit.loose
+00:00 +48: test/flex_unbounded_test.dart: FlexLayoutNode Unbounded Constraints Column with flex child under unbounded maxHeight throws StateError
+00:00 +49: test/flex_unbounded_test.dart: FlexLayoutNode Unbounded Constraints Row with flex child under unbounded maxWidth throws StateError
+00:00 +50: test/flex_unbounded_test.dart: FlexLayoutNode Unbounded Constraints Row with only non-flex children under unbounded maxWidth succeeds
+00:00 +51: test/flex_unbounded_test.dart: FlexLayoutNode Unbounded Constraints Column with only non-flex children under unbounded maxHeight succeeds
+00:00 +52: test/primitives_test.dart: SizedBoxLayoutNode without child, adopts tight explicit dimensions
+00:00 +53: test/primitives_test.dart: SizedBoxLayoutNode parent tight constraints override requested dimensions
+00:00 +54: test/primitives_test.dart: SizedBoxLayoutNode tightens constraints passed to child
+00:00 +55: test/primitives_test.dart: SizedBoxLayoutNode null dimensions pass through incoming constraints
+00:00 +56: test/primitives_test.dart: SizedBoxLayoutNode property update marks node dirty
+00:00 +57: test/primitives_test.dart: PaddingLayoutNode without child, sizes to padding insets constrained
+00:00 +58: test/primitives_test.dart: PaddingLayoutNode deflates child constraints and insets child offset
+00:00 +59: test/primitives_test.dart: PaddingLayoutNode tight constraints deflate and preserve tight parent size
+00:00 +60: test/primitives_test.dart: PaddingLayoutNode property change marks dirty
+00:00 +61: test/stack_layout_test.dart: StackLayoutNode Pure Layout empty Stack under bounded constraints sizes to biggest allowed size
+00:00 +62: test/stack_layout_test.dart: StackLayoutNode Pure Layout empty Stack under bounded constraints sizes to biggest allowed size
+00:00 +63: test/stack_layout_test.dart: StackLayoutNode Pure Layout empty Stack under bounded constraints sizes to biggest allowed size
+00:00 +64: test/stack_layout_test.dart: StackLayoutNode Pure Layout empty Stack under bounded constraints sizes to biggest allowed size
+00:00 +65: test/stack_layout_test.dart: StackLayoutNode Pure Layout empty Stack under bounded constraints sizes to biggest allowed size
+00:00 +66: test/stack_layout_test.dart: StackLayoutNode Pure Layout empty Stack under bounded constraints sizes to biggest allowed size
+00:00 +67: test/stack_layout_test.dart: StackLayoutNode Pure Layout empty Stack under bounded constraints sizes to biggest allowed size
+00:00 +68: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +69: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +70: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +71: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +72: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +73: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +74: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +75: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +76: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +77: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +78: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +79: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +80: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +81: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +82: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +83: test/stack_property_test.dart: StackLayoutNode Invariant & Property Tests geometric invariants hold across 100 randomized valid Stack trees
+00:00 +84: test/configured_button_measurement_cache_test.dart: disjoint keys preserve legacy height equality and every admitted metric input
+00:00 +85: test/configured_button_measurement_cache_test.dart: disjoint keys preserve legacy height equality and every admitted metric input
+00:00 +86: test/configured_button_measurement_cache_test.dart: disjoint keys preserve legacy height equality and every admitted metric input
+00:00 +87: test/configured_button_measurement_cache_test.dart: disjoint keys preserve legacy height equality and every admitted metric input
+00:00 +88: test/configured_button_measurement_cache_test.dart: disjoint keys preserve legacy height equality and every admitted metric input
+00:00 +89: test/configured_button_measurement_cache_test.dart: disjoint keys preserve legacy height equality and every admitted metric input
+00:00 +90: test/configured_button_measurement_cache_test.dart: one LRU deduplicates misses, shares eviction and never queries context on hits
+00:00 +91: test/configured_button_measurement_cache_test.dart: one invalid miss publishes none, preserving an earlier valid entry
+00:00 +92: test/configured_button_measurement_cache_test.dart: Dart constrains native preferred information in both axes without another query
+00:00 +93: test/configured_button_measurement_cache_test.dart: text-only services explicitly reject nonempty button operations
+00:00 +94: test/circular_progress_cache_test.dart: UIKit numeric and styling no-ops share effective native cache entries
+00:00 +95: test/circular_progress_cache_test.dart: selectors are metric keys even if returned extents agree
+00:00 +96: test/circular_progress_cache_test.dart: circular and passive capabilities are independent, unknown is rejected
+00:00 +97: test/static_app_bar_cache_test.dart: subtitle presence, direction, partial typography and alignment are cache identity
+00:00 +98: test/static_app_bar_cache_test.dart: subtitle presence, direction, partial typography and alignment are cache identity
+00:00 +99: test/static_app_bar_cache_test.dart: subtitle presence, direction, partial typography and alignment are cache identity
+00:00 +100: test/static_app_bar_cache_test.dart: synchronous misses deduplicate and hits never cross native boundary
+00:00 +101: test/static_app_bar_cache_test.dart: all intrinsic metrics participate in cache identity
+00:00 +102: test/intrinsic_measurement_test.dart: intrinsic minimum surplus respects constraints and reserved content
+00:00 +103: test/intrinsic_measurement_test.dart: intrinsic minimum surplus respects constraints and reserved content
+00:00 +104: test/intrinsic_measurement_test.dart: intrinsic minimum surplus respects constraints and reserved content
+00:00 +105: test/static_app_bar_cache_test.dart: entry intent and independent capability separate cached metrics
+00:00 +106: test/static_app_bar_cache_test.dart: entry intent and independent capability separate cached metrics
+00:00 +107: test/static_app_bar_cache_test.dart: entry intent and independent capability separate cached metrics
+00:00 +108: test/static_app_bar_cache_test.dart: entry intent and independent capability separate cached metrics
+00:00 +109: test/intrinsic_measurement_test.dart: FakeIntrinsicMeasurementService maxHeight is a post-measure constraint, not intrinsic identity
+00:00 +110: test/static_app_bar_cache_test.dart: a failed batch cannot populate a partial cache
+00:00 +111: test/flex_property_test.dart: FlexLayoutNode Invariant & Property Tests proportional flex factor allocation sums to available free space
+00:00 +112: test/flex_property_test.dart: FlexLayoutNode Invariant & Property Tests proportional flex factor allocation sums to available free space
+00:00 +113: test/flex_property_test.dart: FlexLayoutNode Invariant & Property Tests proportional flex factor allocation sums to available free space
+00:00 +114: test/flex_property_test.dart: FlexLayoutNode Invariant & Property Tests proportional flex factor allocation sums to available free space
+00:00 +115: test/intrinsic_measurement_test.dart: IntrinsicLeafLayoutNode content change invalidates layout
+00:00 +116: test/flex_property_test.dart: FlexLayoutNode Invariant & Property Tests deterministic repeatability: identical inputs produce identical geometry
+00:00 +117: test/intrinsic_measurement_test.dart: IntrinsicLeafLayoutNode no-wrap measurement uses unconstrained width and includes content insets
+00:00 +118: test/intrinsic_measurement_test.dart: IntrinsicLeafLayoutNode wrapped measurement receives the content box width
+00:00 +119: test/intrinsic_measurement_test.dart: IntrinsicLeafLayoutNode secondary text metrics contribute to intrinsic height
+00:00 +120: test/intrinsic_measurement_test.dart: IntrinsicLeafLayoutNode runs change invalidates layout and passes runs to measurement
+00:00 +121: test/box_constraints_test.dart: BoxConstraints default constructor produces unconstrained bounds
+00:00 +122: test/layout_node_test.dart: lazy viewport isolates row work under loose cross-axis constraints
+00:00 +123: test/layout_node_test.dart: lazy viewport isolates row work under loose cross-axis constraints
+00:00 +124: test/layout_node_test.dart: lazy viewport isolates row work under loose cross-axis constraints
+00:00 +125: test/layout_node_test.dart: lazy viewport isolates row work under loose cross-axis constraints
+00:00 +126: test/layout_node_test.dart: lazy viewport isolates row work under loose cross-axis constraints
+00:00 +127: test/layout_node_test.dart: lazy viewport isolates row work under loose cross-axis constraints
+00:00 +128: test/layout_node_test.dart: lazy viewport isolates row work under loose cross-axis constraints
+00:00 +129: test/layout_node_test.dart: lazy viewport isolates row work under loose cross-axis constraints
+00:00 +130: test/box_constraints_test.dart: BoxConstraints deflate clamps minima to zero and preserves min <= max
+00:00 +131: test/layout_node_test.dart: failed clean node with new constraints retries identical constraints
+00:00 +132: test/box_constraints_test.dart: BoxConstraints enforce clamps within bounds
+00:00 +133: test/layout_node_test.dart: root staging defers first layout and coalesces finite constraints
+00:00 +134: test/box_constraints_test.dart: BoxConstraints isZero correctly identifies 0x0 tight constraint
+00:00 +135: test/layout_node_test.dart: failed staged root retains newest request and rejects staging during layout
+00:00 +136: test/box_constraints_test.dart: BoxConstraints assertion failures on invalid constraints
+00:00 +137: test/box_constraints_test.dart: BoxConstraints assertion failures on invalid constraints
+00:00 +138: test/layout_node_test.dart: LayoutNode Core Lifecycle adoptChild and dropChild update parent, depth, and parentData
+00:00 +139: test/box_constraints_test.dart: BoxConstraints equality, hashCode, and toString
+00:00 +140: test/box_constraints_test.dart: BoxConstraints equality, hashCode, and toString
+00:00 +141: test/layout_node_test.dart: LayoutNode Core Lifecycle reparenting a subtree updates descendant depths recursively
+00:00 +142: test/layout_node_test.dart: LayoutNode Core Lifecycle constraints flow downward and size flows upward
+00:00 +143: test/layout_node_test.dart: LayoutNode Core Lifecycle clean nodes are not unnecessarily laid out if constraints match
+00:00 +144: test/layout_node_test.dart: LayoutNode Core Lifecycle changing constraints triggers relayout on clean child
+00:00 +145: test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries tight constraints establish relayout boundary isolating parent
+00:00 +146: test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries loose constraints propagate dirty state up to non-tight parent boundary
+00:00 +147: test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries LayoutOwner preserves first-scheduled order at equal depth
+00:00 +148: test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries LayoutOwner coalesces runtime wake-ups while work is queued
+00:00 +149: test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries LayoutOwner restores failed layout work for deterministic retry
+00:00 +150: test/layout_node_test.dart: Layout Invalidation & Relayout Boundaries LayoutOwner handles large dirty sets without selection scans
+00:00 +151: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.start CrossAxisAlignment.start
+00:00 +152: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.start CrossAxisAlignment.start
+00:00 +153: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.start CrossAxisAlignment.start
+00:00 +154: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.start CrossAxisAlignment.end
+00:00 +155: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.start CrossAxisAlignment.center
+00:00 +156: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.start CrossAxisAlignment.stretch
+00:00 +157: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.end CrossAxisAlignment.start
+00:00 +158: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.end CrossAxisAlignment.end
+00:00 +159: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.end CrossAxisAlignment.center
+00:00 +160: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.end CrossAxisAlignment.stretch
+00:00 +161: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.center CrossAxisAlignment.start
+00:00 +162: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.center CrossAxisAlignment.end
+00:00 +163: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.center CrossAxisAlignment.center
+00:00 +164: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.center CrossAxisAlignment.stretch
+00:00 +165: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.spaceBetween CrossAxisAlignment.start
+00:00 +166: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.spaceBetween CrossAxisAlignment.end
+00:00 +167: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.spaceBetween CrossAxisAlignment.center
+00:00 +168: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.spaceBetween CrossAxisAlignment.stretch
+00:00 +169: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.spaceAround CrossAxisAlignment.start
+00:00 +170: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.spaceAround CrossAxisAlignment.end
+00:00 +171: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.spaceAround CrossAxisAlignment.center
+00:00 +172: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.spaceAround CrossAxisAlignment.stretch
+00:00 +173: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.spaceEvenly CrossAxisAlignment.start
+00:00 +174: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.spaceEvenly CrossAxisAlignment.end
+00:00 +175: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.spaceEvenly CrossAxisAlignment.center
+00:00 +176: test/flex_direction_test.dart: missing direction: Axis.horizontal 0 MainAxisAlignment.spaceEvenly CrossAxisAlignment.stretch
+00:00 +177: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.start CrossAxisAlignment.start
+00:00 +178: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.start CrossAxisAlignment.end
+00:00 +179: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.start CrossAxisAlignment.center
+00:00 +180: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.start CrossAxisAlignment.stretch
+00:00 +181: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.end CrossAxisAlignment.start
+00:00 +182: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.end CrossAxisAlignment.end
+00:00 +183: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.end CrossAxisAlignment.center
+00:00 +184: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.end CrossAxisAlignment.stretch
+00:00 +185: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.center CrossAxisAlignment.start
+00:00 +186: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.center CrossAxisAlignment.end
+00:00 +187: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.center CrossAxisAlignment.center
+00:00 +188: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.center CrossAxisAlignment.stretch
+00:00 +189: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.spaceBetween CrossAxisAlignment.start
+00:00 +190: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.spaceBetween CrossAxisAlignment.end
+00:00 +191: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.spaceBetween CrossAxisAlignment.center
+00:00 +192: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.spaceBetween CrossAxisAlignment.stretch
+00:00 +193: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.spaceAround CrossAxisAlignment.start
+00:00 +194: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.spaceAround CrossAxisAlignment.end
+00:00 +195: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.spaceAround CrossAxisAlignment.center
+00:00 +196: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.spaceAround CrossAxisAlignment.stretch
+00:00 +197: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.spaceEvenly CrossAxisAlignment.start
+00:00 +198: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.spaceEvenly CrossAxisAlignment.end
+00:00 +199: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.spaceEvenly CrossAxisAlignment.center
+00:00 +200: test/flex_direction_test.dart: missing direction: Axis.horizontal 1 MainAxisAlignment.spaceEvenly CrossAxisAlignment.stretch
+00:00 +201: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.start CrossAxisAlignment.start
+00:00 +202: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.start CrossAxisAlignment.end
+00:00 +203: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.start CrossAxisAlignment.center
+00:00 +204: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.start CrossAxisAlignment.stretch
+00:00 +205: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.end CrossAxisAlignment.start
+00:00 +206: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.end CrossAxisAlignment.end
+00:00 +207: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.end CrossAxisAlignment.center
+00:00 +208: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.end CrossAxisAlignment.stretch
+00:00 +209: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.center CrossAxisAlignment.start
+00:00 +210: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.center CrossAxisAlignment.end
+00:00 +211: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.center CrossAxisAlignment.center
+00:00 +212: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.center CrossAxisAlignment.stretch
+00:00 +213: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.spaceBetween CrossAxisAlignment.start
+00:00 +214: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.spaceBetween CrossAxisAlignment.end
+00:00 +215: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.spaceBetween CrossAxisAlignment.center
+00:00 +216: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.spaceBetween CrossAxisAlignment.stretch
+00:00 +217: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.spaceAround CrossAxisAlignment.start
+00:00 +218: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.spaceAround CrossAxisAlignment.end
+00:00 +219: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.spaceAround CrossAxisAlignment.center
+00:00 +220: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.spaceAround CrossAxisAlignment.stretch
+00:00 +221: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.spaceEvenly CrossAxisAlignment.start
+00:00 +222: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.spaceEvenly CrossAxisAlignment.end
+00:00 +223: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.spaceEvenly CrossAxisAlignment.center
+00:00 +224: test/flex_direction_test.dart: missing direction: Axis.horizontal 2 MainAxisAlignment.spaceEvenly CrossAxisAlignment.stretch
+00:00 +225: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.start CrossAxisAlignment.start
+00:00 +226: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.start CrossAxisAlignment.end
+00:00 +227: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.start CrossAxisAlignment.center
+00:00 +228: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.start CrossAxisAlignment.stretch
+00:00 +229: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.end CrossAxisAlignment.start
+00:00 +230: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.end CrossAxisAlignment.end
+00:00 +231: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.end CrossAxisAlignment.center
+00:00 +232: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.end CrossAxisAlignment.stretch
+00:00 +233: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.center CrossAxisAlignment.start
+00:00 +234: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.center CrossAxisAlignment.end
+00:00 +235: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.center CrossAxisAlignment.center
+00:00 +236: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.center CrossAxisAlignment.stretch
+00:00 +237: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.spaceBetween CrossAxisAlignment.start
+00:00 +238: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.spaceBetween CrossAxisAlignment.end
+00:00 +239: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.spaceBetween CrossAxisAlignment.center
+00:00 +240: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.spaceBetween CrossAxisAlignment.stretch
+00:00 +241: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.spaceAround CrossAxisAlignment.start
+00:00 +242: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.spaceAround CrossAxisAlignment.end
+00:00 +243: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.spaceAround CrossAxisAlignment.center
+00:00 +244: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.spaceAround CrossAxisAlignment.stretch
+00:00 +245: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.spaceEvenly CrossAxisAlignment.start
+00:00 +246: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.spaceEvenly CrossAxisAlignment.end
+00:00 +247: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.spaceEvenly CrossAxisAlignment.center
+00:00 +248: test/flex_direction_test.dart: missing direction: Axis.vertical 0 MainAxisAlignment.spaceEvenly CrossAxisAlignment.stretch
+00:00 +249: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.start CrossAxisAlignment.start
+00:00 +250: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.start CrossAxisAlignment.end
+00:00 +251: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.start CrossAxisAlignment.center
+00:00 +252: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.start CrossAxisAlignment.stretch
+00:00 +253: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.end CrossAxisAlignment.start
+00:00 +254: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.end CrossAxisAlignment.end
+00:00 +255: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.end CrossAxisAlignment.center
+00:00 +256: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.end CrossAxisAlignment.stretch
+00:00 +257: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.center CrossAxisAlignment.start
+00:00 +258: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.center CrossAxisAlignment.end
+00:00 +259: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.center CrossAxisAlignment.center
+00:00 +260: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.center CrossAxisAlignment.stretch
+00:00 +261: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.spaceBetween CrossAxisAlignment.start
+00:00 +262: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.spaceBetween CrossAxisAlignment.end
+00:00 +263: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.spaceBetween CrossAxisAlignment.center
+00:00 +264: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.spaceBetween CrossAxisAlignment.stretch
+00:00 +265: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.spaceAround CrossAxisAlignment.start
+00:00 +266: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.spaceAround CrossAxisAlignment.end
+00:00 +267: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.spaceAround CrossAxisAlignment.center
+00:00 +268: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.spaceAround CrossAxisAlignment.stretch
+00:00 +269: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.spaceEvenly CrossAxisAlignment.start
+00:00 +270: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.spaceEvenly CrossAxisAlignment.end
+00:00 +271: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.spaceEvenly CrossAxisAlignment.center
+00:00 +272: test/flex_direction_test.dart: missing direction: Axis.vertical 1 MainAxisAlignment.spaceEvenly CrossAxisAlignment.stretch
+00:00 +273: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.start CrossAxisAlignment.start
+00:00 +274: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.start CrossAxisAlignment.end
+00:00 +275: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.start CrossAxisAlignment.center
+00:00 +276: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.start CrossAxisAlignment.stretch
+00:00 +277: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.end CrossAxisAlignment.start
+00:00 +278: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.end CrossAxisAlignment.end
+00:00 +279: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.end CrossAxisAlignment.center
+00:00 +280: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.end CrossAxisAlignment.stretch
+00:00 +281: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.center CrossAxisAlignment.start
+00:00 +282: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.center CrossAxisAlignment.end
+00:00 +283: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.center CrossAxisAlignment.center
+00:00 +284: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.center CrossAxisAlignment.stretch
+00:00 +285: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.spaceBetween CrossAxisAlignment.start
+00:00 +286: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.spaceBetween CrossAxisAlignment.end
+00:00 +287: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.spaceBetween CrossAxisAlignment.center
+00:00 +288: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.spaceBetween CrossAxisAlignment.stretch
+00:00 +289: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.spaceAround CrossAxisAlignment.start
+00:00 +290: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.spaceAround CrossAxisAlignment.end
+00:00 +291: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.spaceAround CrossAxisAlignment.center
+00:00 +292: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.spaceAround CrossAxisAlignment.stretch
+00:00 +293: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.spaceEvenly CrossAxisAlignment.start
+00:00 +294: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.spaceEvenly CrossAxisAlignment.end
+00:00 +295: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.spaceEvenly CrossAxisAlignment.center
+00:00 +296: test/flex_direction_test.dart: missing direction: Axis.vertical 2 MainAxisAlignment.spaceEvenly CrossAxisAlignment.stretch
+00:00 +297: test/flex_direction_test.dart: horizontal rtl=false end=false with spacing
+00:00 +298: test/flex_direction_test.dart: vertical rtl=false crossEnd=false up=false spacing and end alignment
+00:00 +299: test/flex_direction_test.dart: vertical rtl=false crossEnd=false up=true spacing and end alignment
+00:00 +300: test/flex_direction_test.dart: horizontal rtl=false end=true with spacing
+00:00 +301: test/flex_direction_test.dart: vertical rtl=false crossEnd=true up=false spacing and end alignment
+00:00 +302: test/flex_direction_test.dart: vertical rtl=false crossEnd=true up=true spacing and end alignment
+00:00 +303: test/flex_direction_test.dart: horizontal rtl=true end=false with spacing
+00:00 +304: test/flex_direction_test.dart: vertical rtl=true crossEnd=false up=false spacing and end alignment
+00:00 +305: test/flex_direction_test.dart: vertical rtl=true crossEnd=false up=true spacing and end alignment
+00:00 +306: test/flex_direction_test.dart: horizontal rtl=true end=true with spacing
+00:00 +307: test/flex_direction_test.dart: vertical rtl=true crossEnd=true up=false spacing and end alignment
+00:00 +308: test/flex_direction_test.dart: vertical rtl=true crossEnd=true up=true spacing and end alignment
+00:00 +309: All tests passed!

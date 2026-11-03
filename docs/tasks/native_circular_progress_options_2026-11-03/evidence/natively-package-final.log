@@ -1,0 +1,397 @@
+00:00 +0: loading test/text_button_public_api_test.dart
+00:00 +0: test/text_button_public_api_test.dart: canonical TextButton fields accept a required nullable callback
+00:00 +1: test/text_button_public_api_test.dart: enabled OR: press=false longPress=false
+00:00 +2: test/text_button_public_api_test.dart: enabled OR: press=false longPress=true
+00:00 +3: test/text_button_public_api_test.dart: enabled OR: press=true longPress=false
+00:00 +4: test/text_button_public_api_test.dart: enabled OR: press=true longPress=true
+00:00 +5: test/text_button_public_api_test.dart: ButtonStyle merge fills gaps, copyWith and structural equality
+00:00 +6: test/router_refresh_public_export_test.dart: canonical import exposes the existing refresh and notifier types
+00:00 +7: test/router_refresh_public_export_test.dart: canonical import exposes the existing refresh and notifier types
+00:00 +8: test/router_refresh_public_export_test.dart: canonical import exposes the existing refresh and notifier types
+00:00 +9: test/router_refresh_public_export_test.dart: canonical import exposes the existing refresh and notifier types
+00:00 +10: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +11: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +12: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +13: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +14: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +15: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +16: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +16: test/bootstrap_test.dart: query builder async fixture publishes loading and current results on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +17: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +18: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +19: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +20: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +21: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +22: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +23: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +24: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +25: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +25: test/bootstrap_test.dart: query builder async fixture publishes loading and current results on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +26: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +26: test/bootstrap_test.dart: bootstrap results completed-close boundary survives coalesced reopening on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +27: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +28: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +29: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +30: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +30: test/bootstrap_test.dart: bootstrap results completed-close boundary survives coalesced reopening on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +31: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +31: test/bootstrap_test.dart: bootstrap retained results cleanup rejects until native retirement release on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +32: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +33: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +33: test/bootstrap_test.dart: bootstrap retained results cleanup rejects until native retirement release on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +34: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +34: test/bootstrap_test.dart: bootstrap results completed-close boundary survives reopening after cleanup OPEN on platform 1 repeated=false
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +35: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +35: test/bootstrap_test.dart: bootstrap results completed-close boundary survives reopening after cleanup OPEN on platform 1 repeated=true
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +36: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +36: test/bootstrap_test.dart: bootstrap results completed-close boundary survives reopening after cleanup STAGE on platform 1 repeated=false
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:00 +37: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:00 +37: test/bootstrap_test.dart: bootstrap results completed-close boundary survives reopening after cleanup STAGE on platform 1 repeated=true
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +38: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +38: test/bootstrap_test.dart: bootstrap results completed-close boundary survives reopening after cleanup OPEN on platform 2 repeated=false
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +39: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +39: test/bootstrap_test.dart: bootstrap results completed-close boundary survives reopening after cleanup OPEN on platform 2 repeated=true
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +40: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +40: test/bootstrap_test.dart: bootstrap results completed-close boundary survives reopening after cleanup STAGE on platform 2 repeated=false
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +41: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +41: test/bootstrap_test.dart: bootstrap results completed-close boundary survives reopening after cleanup STAGE on platform 2 repeated=true
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +42: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +42: test/bootstrap_test.dart: bootstrap retains the published projection when loading restarts before removal publishes on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +42 -1: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +42 -1: test/bootstrap_test.dart: bootstrap retains the published projection when loading restarts before removal publishes on platform 1 [E]
+  Expected: throws <Instance of 'StateError'> with `reason`: 'Coupled removal changed retained native structure.'
+    Actual: <Closure: () => void from Function 'drain':.>
+     Which: threw StateError:<Bad state: Unopened replacement must refill the original ordinary slot only.>
+            stack package:natively_widgets/src/native_control.dart 988:23   NativeControlRootElement._normalizeUnopenedSameSlotReplacement.reject
+                  package:natively_widgets/src/native_control.dart 1013:7   NativeControlRootElement._normalizeUnopenedSameSlotReplacement
+                  package:natively_widgets/src/native_control.dart 1108:25  NativeControlRootElement._resolvePublicationBoundary
+                  package:natively_widgets/src/native_control.dart 917:24   NativeControlRootElement.resolvePublicationBoundaries
+                  package:natively/src/bootstrap.dart 730:34                _runApp.<fn>
+                  package:natively_engine/src/materializer.dart 138:25      DelegateNativeTreeMaterializer.materialiseIncremental
+                  package:natively_engine/src/engine.dart 417:40            NativelyEngine._flush
+                  package:natively_engine/src/engine.dart 304:7             NativelyEngine.flush
+                  package:natively_runtime/src/runtime_adapter.dart 119:12  RuntimeSession._flushEngine
+                  package:natively_runtime/src/runtime_adapter.dart 63:9    RuntimeSession.requestFlush.<fn>
+                  test/bootstrap_test.dart 211:9                            _FakeAdapter.drain
+                  package:matcher                                           expect
+                  test/bootstrap_test.dart 2025:9                           main.<fn>
+                  
+            which has `reason` with value 'Unopened replacement must refill the original ordinary slot only.' which is different.
+                  Expected: Coupled re ...
+                    Actual: Unopened r ...
+                            ^
+                   Differ at offset 0
+  
+  package:matcher                  expect
+  test/bootstrap_test.dart 2025:9  main.<fn>
+  
+00:01 +42 -1: test/bootstrap_test.dart: bootstrap retains the published projection when loading restarts before removal publishes on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +42 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +42 -2: test/bootstrap_test.dart: bootstrap retains the published projection when loading restarts before removal publishes on platform 2 [E]
+  Expected: throws <Instance of 'StateError'> with `reason`: 'Coupled removal changed retained native structure.'
+    Actual: <Closure: () => void from Function 'drain':.>
+     Which: threw StateError:<Bad state: Unopened replacement must refill the original ordinary slot only.>
+            stack package:natively_widgets/src/native_control.dart 988:23   NativeControlRootElement._normalizeUnopenedSameSlotReplacement.reject
+                  package:natively_widgets/src/native_control.dart 1013:7   NativeControlRootElement._normalizeUnopenedSameSlotReplacement
+                  package:natively_widgets/src/native_control.dart 1108:25  NativeControlRootElement._resolvePublicationBoundary
+                  package:natively_widgets/src/native_control.dart 917:24   NativeControlRootElement.resolvePublicationBoundaries
+                  package:natively/src/bootstrap.dart 730:34                _runApp.<fn>
+                  package:natively_engine/src/materializer.dart 138:25      DelegateNativeTreeMaterializer.materialiseIncremental
+                  package:natively_engine/src/engine.dart 417:40            NativelyEngine._flush
+                  package:natively_engine/src/engine.dart 304:7             NativelyEngine.flush
+                  package:natively_runtime/src/runtime_adapter.dart 119:12  RuntimeSession._flushEngine
+                  package:natively_runtime/src/runtime_adapter.dart 63:9    RuntimeSession.requestFlush.<fn>
+                  test/bootstrap_test.dart 211:9                            _FakeAdapter.drain
+                  package:matcher                                           expect
+                  test/bootstrap_test.dart 2025:9                           main.<fn>
+                  
+            which has `reason` with value 'Unopened replacement must refill the original ordinary slot only.' which is different.
+                  Expected: Coupled re ...
+                    Actual: Unopened r ...
+                            ^
+                   Differ at offset 0
+  
+  package:matcher                  expect
+  test/bootstrap_test.dart 2025:9  main.<fn>
+  
+00:01 +42 -2: test/bootstrap_test.dart: bootstrap publishes asynchronous search loading removal and result insertion on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +43 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +43 -2: test/bootstrap_test.dart: bootstrap publishes asynchronous search loading removal and result insertion on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +44 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +44 -2: test/bootstrap_test.dart: bootstrap publishes retained result exits during coupled loading removal on platform 1
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +45 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +45 -2: test/bootstrap_test.dart: bootstrap publishes retained result exits during coupled loading removal on platform 2
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +46 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +46 -2: test/bootstrap_test.dart: bootstrap publishes ordinary asynchronous loading removal and result insertion
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +47 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +47 -2: test/bootstrap_test.dart: configured button context bootstrap seed before fit, native equal-packet context refresh and no polling
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +48 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +48 -2: test/bootstrap_test.dart: configured button context bootstrap refresh failure reports, blocks commit and recovers with equal media
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +49 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +49 -2: test/bootstrap_test.dart: configured button context bootstrap reload refresh retains identity; restart clears context and seeds anew
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +50 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +50 -2: test/bootstrap_test.dart: configured button context bootstrap legacy capability supports ordinary Text and generic Button, rejects configured type
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +51 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +51 -2: test/bootstrap_test.dart: bootstrap publishes coupled removal only after exact native proof
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +52 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +52 -2: test/bootstrap_test.dart: bootstrap promotes two pending no-slot publications: reverse=false
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +53 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +53 -2: test/bootstrap_test.dart: bootstrap promotes two pending no-slot publications: reverse=true
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +54 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +54 -2: test/bootstrap_test.dart: native callback defers incompatible replacement to one flush
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +55 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +55 -2: test/bootstrap_test.dart: navigation ingress decodes copied payload and rejects mismatched targets
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +56 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +56 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) measured real bootstrap stages first root before materialisation
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +57 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +57 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) measured viewport coalesces current media and retries without publication
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +58 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +58 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) measured bootstrap reassembly retains identity and restart resets
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +59 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +59 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) public extended Scaffold uses bootstrap reload and restart lifecycle
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +60 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +60 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) native malformed cold read reports once without Home
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +61 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +61 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) malformed cold URI reports once without preparing Home
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +62 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +62 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) unmatched cold URI reports once without preparing Home
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +63 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +63 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) asynchronous policy failure cold URI reports once without preparing Home
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +64 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +64 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) warm URI on imperative root reports once and preserves Home
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +65 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +65 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) warm native URI reaches a public driver as canonical go
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +66 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +66 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) identical warm URL openings acknowledge twice without replay
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +67 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +67 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) replayed warm envelope ID resolves only once
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +68 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +68 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) newer warm URI supersedes an asynchronous guarded URI
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +69 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +69 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) invalid warm URI reports once and retains the committed page
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +70 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +70 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) warm links retain a compatible parent State and presenter
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +71 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +71 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) hot reload retains cold ingress state and accepts a new warm URI
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +72 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +72 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) hot restart rejects old ingress callback and accepts new delivery
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +73 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +73 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) retired ingress root ignores late guarded URI result
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +74 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +74 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) retired ingress root ignores late guarded URI result
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +75 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +75 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) warm URI waits for an accepted page transition
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +76 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +76 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) queued warm URI revalidates after cancelled
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +77 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +77 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) queued warm URI revalidates after rolledBack
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +78 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +78 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) newer warm URI supersedes a queued warm URI
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +79 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +79 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) warm URI abandons redirected typed caller only after settlement
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +80 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +80 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) query-only warm URI retains route State and native presenter
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +81 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +81 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) NativeApp home mounts one initial native page
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +82 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +82 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) NativeApp.router starts at the driver default location
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +83 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +83 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) cold ingress waits for async guard before native preparation
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +84 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +85 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +85 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) unmatched cold ingress does not prepare default Home
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +86 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +86 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) NativeApp.router reload retains its root and restart resolves again
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +87 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +87 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) session close releases injected clipboard platform service
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +88 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +88 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) ordinary native control events schedule a Dart event-loop wake turn
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +89 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +89 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failed bootstrap releases injected clipboard platform service
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +90 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +91 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +92 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +92 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) initial build failure disposes state before runtime start
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +93 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +94 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +94 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failure during bridge rolls back and permits fresh bootstrap
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +95 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +95 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failure during start rolls back and permits fresh bootstrap
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +96 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +96 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failure during schedule rolls back and permits fresh bootstrap
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +97 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +97 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failure during commit rolls back and permits fresh bootstrap
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +98 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +98 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failure during mount rolls back and permits fresh bootstrap
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +99 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +99 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) initial bootstrap creates engine, commits initial batch, and mounts content root
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +100 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +100 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) repeated runApp call updates root element without creating duplicate engine or session
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +101 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +101 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) event bridge closes even when lifecycle hook removal fails
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +102 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +102 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) public Navigator nearest/root/missing lookup
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +103 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +103 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) Android implied up admits one pop and ignores a retired bar
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +104 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +104 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) public Navigator scope, committed queries and typed results
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +105 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +105 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) mounted navigation first route and push/pop use application runtime
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +106 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +106 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) native reset precedes Element disposal on session close
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +107 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +107 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failed native reset retains old tree until retry before new app
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +108 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +108 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) reset requires fresh epoch before disposal (unavailable=true)
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +109 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +109 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) reset requires fresh epoch before disposal (unavailable=false)
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +110 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +110 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) hot restart clears session and resets host
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +111 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +111 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) hot restart supersedes a pending scoped Navigator release
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +112 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +112 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) hot reload (reassemble) triggers framework rebuild and flush
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +113 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +113 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) native node readiness follows successful application root mounting
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +114 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +114 -2: test/bootstrap_test.dart: Natively canonical bootstrap (runApp) failed application mount never notifies native node readiness
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +115 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +116 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +117 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +118 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +119 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +120 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +121 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +121 -2: test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation theme root v3 events, reload retention and fresh restart sampling
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +122 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +122 -2: test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation initial environment snapshot synchronously configures viewport and MediaQuery
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +123 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +123 -2: test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation dynamic environment event updates session metrics without app restart
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +124 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +124 -2: test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation viewport change updates root constraints and marks geometry changed without recreating native root
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +125 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +125 -2: test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation full end-to-end environment update: native event -> Dart MediaQuery/Directionality -> SafeArea/Stack layout -> native frame mutation -> retained identity
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +126 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +126 -2: test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation malformed environment transport payload is safely ignored
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +127 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +127 -2: test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation unchanged environment snapshot does not trigger redundant flush
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +128 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +129 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +129 -2: test/bootstrap_test.dart: Natively environment bootstrap and dynamic propagation runtime environment update rejects zero viewport before mutating session state
+Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+00:01 +130 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:01 +131 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:08 +132 -2: test/text_button_public_api_test.dart: TextButton exposes approved ordinary fields and rejects unavailable fields
+00:11 +133 -2: Some tests failed.
+
+Failing tests:
+  test/bootstrap_test.dart: bootstrap retains the published projection when loading restarts before removal publishes on platform 1
+  test/bootstrap_test.dart: bootstrap retains the published projection when loading restarts before removal publishes on platform 2
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

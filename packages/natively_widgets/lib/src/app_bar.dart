@@ -377,11 +377,9 @@ class _AppBarElement extends NativeControlElement {
     }
 
     for (final action in contents?.actions ?? const <Element>[]) {
-      Element? current = action;
-      while (current is ComponentElement) {
-        current = current.child;
-      }
-      if (current is! _ConfiguredButtonElement || !current.hosted) {
+      final current = _appBarTerminal(action);
+      if (current is! _HostedContentElement &&
+          (current is! _ConfiguredButtonElement || !current.hosted)) {
         throw UnsupportedError(
           'AppBar actions must resolve to a supported button.',
         );
@@ -420,12 +418,10 @@ class _AppBarElement extends NativeControlElement {
       var index = 0;
       for (final group in groups) {
         for (final key in group.keys) {
-          Element? action = actions[index++];
-          while (action is ComponentElement) {
-            action = action.child;
-          }
-          final appearance =
-              (action as _ConfiguredButtonElement)._hostedBarStyle;
+          final action = _appBarTerminal(actions[index++]);
+          final appearance = action is _ConfiguredButtonElement
+              ? action._hostedBarStyle
+              : null;
           if (group.keys.length > 1 && appearance?._isolated == true) {
             throw ArgumentError(
               'Isolated AppBar action $key (standalone or prominent) must have a singleton group.',
@@ -538,9 +534,9 @@ class _AppBarElement extends NativeControlElement {
     final leading = button(contents.leading);
     final passiveLeading = _appBarTerminal(contents.leading);
     final titleContent = _appBarTerminal(contents.title);
-    final actions = contents.actions
-        .map(button)
-        .cast<_ConfiguredButtonElement>()
+    final terminals = contents.actions.map(_appBarTerminal).toList();
+    final actions = terminals
+        .map((e) => e is _ConfiguredButtonElement ? e : null)
         .toList();
     ConfiguredButtonMeasurementRequest metrics(
       _ConfiguredButtonElement element,
@@ -633,12 +629,17 @@ class _AppBarElement extends NativeControlElement {
         if (leading?._composedContent case final content?)
           content.descriptor(0),
         if (titleContent is _HostedContentElement) titleContent.descriptor(0),
-        for (var i = 0; i < actions.length; i++)
-          if (actions[i]._composedContent case final content?)
+        for (var i = 0; i < actions.length; i++) ...[
+          if (actions[i]?._composedContent case final content?)
             content.descriptor(i),
+          if (terminals[i] case final _HostedContentElement content)
+            content.descriptor(i),
+        ],
       ],
-      actions: actions.map(metrics).toList(),
-      actionPresentations: actions.map(representation).toList(),
+      actions: actions.map((e) => e == null ? null : metrics(e)).toList(),
+      actionPresentations: actions
+          .map((e) => e == null ? 3 : representation(e))
+          .toList(),
     );
     request.validate();
     final result = service.measureAppBar(request);
@@ -745,7 +746,10 @@ class _AppBarContentsElement extends Element {
       bar.root.markNativeStructureChanged();
     }
     final previous = actions;
-    actions = updateChildren(actions, contents.actions);
+    actions = updateChildren(actions, [
+      for (final content in contents.actions)
+        _AppBarSlot(key: content.key, content: content, role: 2, bar: bar),
+    ]);
     if (previous.length != actions.length ||
         List.generate(
           actions.length,

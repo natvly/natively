@@ -1,0 +1,87 @@
+{
+  "columns": 4,
+  "cellWidth": 330,
+  "cellHeight": 205,
+  "items": [
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/android-step-0.png",
+      "label": "Android step 0",
+      "crop": [
+        0,
+        120,
+        1280,
+        780
+      ]
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios/0DA2FAA1-B1AF-49D2-A5A4-9E4ADE05505D.png",
+      "label": "UIKit step 0",
+      "crop": [
+        0,
+        100,
+        1320,
+        780
+      ]
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/android-step-7.png",
+      "label": "Android step 7",
+      "crop": [
+        0,
+        120,
+        1280,
+        780
+      ]
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios/F2E959B3-6193-400F-A7EA-1FC59D85AED9.png",
+      "label": "UIKit step 7",
+      "crop": [
+        0,
+        100,
+        1320,
+        780
+      ]
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/android-step-13.png",
+      "label": "Android step 13",
+      "crop": [
+        0,
+        120,
+        1280,
+        780
+      ]
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios/FA071C5F-8622-48F3-ADED-1A0062012DCA.png",
+      "label": "UIKit step 13",
+      "crop": [
+        0,
+        100,
+        1320,
+        780
+      ]
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_identity_2026-11-03/evidence/android/android-step-16.png",
+      "label": "Android step 16",
+      "crop": [
+        0,
+        120,
+        1280,
+        780
+      ]
+    },
+    {
+      "source": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_identity_2026-11-03/evidence/ios/0550CB31-077D-4536-B334-0505223E59CF.png",
+      "label": "UIKit step 16",
+      "crop": [
+        0,
+        100,
+        1320,
+        780
+      ]
+    }
+  ]
+}

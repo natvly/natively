@@ -1,0 +1,119 @@
+{
+  "items" : [
+    {
+      "crop" : [
+        0,
+        120,
+        1320,
+        1700
+      ],
+      "displayedPixels" : [
+        330,
+        425
+      ],
+      "label" : "Actual input: default",
+      "sha256" : "f55dd5497bf558e1e00ed38a18ba65cd1e2bd7026c30c1e77b09b2ae6fe5f407",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-ios-default.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        120,
+        1320,
+        1700
+      ],
+      "displayedPixels" : [
+        330,
+        425
+      ],
+      "label" : "Actual input: large-light-a",
+      "sha256" : "e0b4a0e6f0b646bee5efcd150632cd7084c39c214fe85c65876c67ada080ef18",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-ios-large-light-a.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        120,
+        1320,
+        1700
+      ],
+      "displayedPixels" : [
+        330,
+        425
+      ],
+      "label" : "Actual input: large-light-b",
+      "sha256" : "a1c8e096c82be3d33b83f6b5a225538b6a70d02481c973b0b901c63fbdfe33b4",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-ios-large-light-b.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        120,
+        1320,
+        1700
+      ],
+      "displayedPixels" : [
+        330,
+        425
+      ],
+      "label" : "Actual input: large-dark",
+      "sha256" : "58cc8fe463095ae66d0030573015614ec284c1ee7e91469ac07199b790ba05fa",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-ios-large-dark.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        120,
+        1320,
+        1700
+      ],
+      "displayedPixels" : [
+        330,
+        425
+      ],
+      "label" : "Actual input: large-restored",
+      "sha256" : "ec4c27332fcfc7e9b47ad206d0c416c534ca1d0185af31b365d1620b7c752de9",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-ios-large-restored.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    },
+    {
+      "crop" : [
+        0,
+        120,
+        1320,
+        1700
+      ],
+      "displayedPixels" : [
+        330,
+        425
+      ],
+      "label" : "Actual input: passive-overflow",
+      "sha256" : "4816ec7eea7f7cd222119681127f349ffba39c8c1c7b4d6053f9eaf0b2d16763",
+      "source" : "\/Users\/binemmanuel\/Projects\/natively (antigravity)\/docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/visuals\/options-ios-passive-overflow.png",
+      "sourcePixels" : [
+        1320,
+        2868
+      ]
+    }
+  ],
+  "recipe" : "docs\/tasks\/native_circular_progress_options_2026-11-03\/evidence\/ios-input-review-recipe.json"
+}

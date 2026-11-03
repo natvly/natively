@@ -122,6 +122,9 @@ class FfiMeasurementTransport {
       ),
       version: version,
       appBarContentVersion: bindings.appBarContentAbiVersion?.call() ?? 0,
+      circularProgressVersion: bindings.circularProgressAbiVersion?.call() ?? 0,
+      passiveAppBarActionsVersion:
+          bindings.passiveAppBarActionsAbiVersion?.call() ?? 0,
       appBarSubtreeVersion: bindings.appBarSubtreeAbiVersion?.call() ?? 0,
       appBarSearchVersion: bindings.appBarSearchAbiVersion?.call() ?? 0,
       appBarSearchPlacementVersion:
@@ -187,7 +190,7 @@ class FfiMeasurementTransport {
     if (requests.isEmpty) return const [];
     final capability = bindings.staticAppBarMeasurementAbiVersion?.call() ?? 0;
     if (capability < 1 ||
-        capability > 4 ||
+        capability > 5 ||
         requests.any(
           (request) =>
               request.context.staticAppBarMeasurementVersion != capability ||
@@ -200,7 +203,9 @@ class FfiMeasurementTransport {
         'Host does not support the requested AppBar intrinsic measurement capability.',
       );
     }
-    final version = requests.any((r) => r.subtrees.isNotEmpty)
+    final version = requests.any((r) => r.actionPresentations.contains(3))
+        ? 21
+        : requests.any((r) => r.subtrees.isNotEmpty)
         ? 19
         : requests.any((r) => r.searchEntry != 0)
         ? 18
@@ -213,17 +218,18 @@ class FfiMeasurementTransport {
         : requests.any(
             (r) =>
                 r.leading?.iconMetricsVersion == 1 ||
-                r.actions.any((b) => b.iconMetricsVersion == 1),
+                r.actions.any((b) => b?.iconMetricsVersion == 1),
           )
         ? 14
         : requests.any(
             (r) =>
                 r.leading?.typographyVersion == 1 ||
-                r.actions.any((b) => b.typographyVersion == 1),
+                r.actions.any((b) => b?.typographyVersion == 1),
           )
         ? 13
         : 12;
-    if (version >= 16 && bindings.appBarSearchAbiVersion?.call() != 1) {
+    if (requests.any((r) => r.searchPresent) &&
+        bindings.appBarSearchAbiVersion?.call() != 1) {
       throw UnsupportedError(
         'Host does not support AppBar search capability 1.',
       );
@@ -239,14 +245,21 @@ class FfiMeasurementTransport {
         'Host does not support AppBar search entry capability 1.',
       );
     }
-    if (version == 19 &&
-        (capability != 4 || bindings.appBarSubtreeAbiVersion?.call() != 1)) {
+    if (version >= 19 &&
+        (capability < 4 || bindings.appBarSubtreeAbiVersion?.call() != 1)) {
       throw UnsupportedError(
         'Host does not support AppBar subtree sizing capability 1.',
       );
     }
+    if (version == 21 &&
+        (capability != 5 ||
+            bindings.passiveAppBarActionsAbiVersion?.call() != 1)) {
+      throw UnsupportedError(
+        'Host does not support passive AppBar actions capability 1.',
+      );
+    }
     final hasButtons = requests.any(
-      (r) => r.leading != null || r.actions.isNotEmpty,
+      (r) => r.leading != null || r.actions.any((b) => b != null),
     );
     if ((version == 14 || (version >= 15 && hasButtons)) &&
         bindings.nativeButtonIconMetricsAbiVersion?.call() != 1) {
@@ -271,6 +284,53 @@ class FfiMeasurementTransport {
       requests.map((r) => r.context.density).toList(),
       version: version,
     );
+  }
+
+  List<NativeMeasurementResult> measureProgressBatch(
+    List<NativeProgressIndicatorRequest> requests,
+  ) {
+    if (requests.isEmpty) return const [];
+    final capability = bindings.circularProgressAbiVersion?.call() ?? 0;
+    if (![1, 2].contains(capability) ||
+        bindings.measureText == null ||
+        requests.any((r) => r.mappingVersion == 2 && capability != 2)) {
+      throw UnsupportedError(
+        'Circular progress requires a compatible native host. Rebuild the host or omit androidVariant/iosStyle.',
+      );
+    }
+    for (final request in requests) {
+      request.validate();
+    }
+    final results = List<NativeMeasurementResult?>.filled(
+      requests.length,
+      null,
+    );
+    // Default records remain v20. Split mixed requests through the same exchange;
+    // nothing is returned to the cache until every group is validated.
+    for (final mapping in [1, 2]) {
+      final indices = [
+        for (var i = 0; i < requests.length; i++)
+          if (requests[i].mappingVersion == mapping) i,
+      ];
+      if (indices.isEmpty) continue;
+      final group = [for (final i in indices) requests[i]];
+      final decoded = decoder.decodeProgress(
+        _exchange(
+          encoder.encodeProgress(group),
+          16 + 52 * group.length,
+          group.length,
+        ),
+        group.map((r) => r.context.metricContextSerial).toList(),
+        version: mapping == 2 ? 22 : 20,
+      );
+      for (var i = 0; i < indices.length; i++) {
+        results[indices[i]] = decoded[i];
+      }
+    }
+    for (var i = 0; i < results.length; i++) {
+      requests[i].validateResult(results[i]!);
+    }
+    return results.cast<NativeMeasurementResult>();
   }
 
   List<NativeMeasurementResult> measureSymbolBatch(

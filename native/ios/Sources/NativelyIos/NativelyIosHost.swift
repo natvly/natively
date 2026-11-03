@@ -332,6 +332,11 @@ public final class NativelyIosHost: NSObject {
 
     private let decoder = NativelyWireDecoder()
     private var childrenMap: [UInt64: [UInt64]] = [:]
+    #if canImport(UIKit)
+    private var subtreeSlots: [UInt64: NativelySubtreeSlot] = [:]
+    private var subtreePreferred: [UInt64: [String: NativelyValue]] = [:]
+    #endif
+
     private var configuredButtonProperties: [UInt64: [String: NativelyValue]] = [:]
     private var nodeParents: [UInt64: UInt64] = [:]
     private var recognizers: [EventKey: UIGestureRecognizer] = [:]
@@ -1393,9 +1398,11 @@ public final class NativelyIosHost: NSObject {
                         return .invalidPublication
                     }
                 } else {
-                    guard (id == boundaryId || nativeView(id) is NativelyScrollView),
-                          retainedRemovalGeometry(id),
-                          ["contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax"].contains(name)
+                    let scrollGeometry = (id == boundaryId || nativeView(id) is NativelyScrollView) &&
+                        ["contentWidth", "contentHeight", "preparedScrollMin", "preparedScrollMax"].contains(name)
+                    let subtreeGeometry = id == boundaryId && subtreePreferred[id] != nil &&
+                        ["hostedPreferredWidth", "hostedPreferredHeight"].contains(name)
+                    guard retainedRemovalGeometry(id), scrollGeometry || subtreeGeometry
                     else { return .publicationScopeMismatch }
                     normalized.append(mutation)
                 }
@@ -1707,7 +1714,8 @@ public final class NativelyIosHost: NSObject {
     #if canImport(UIKit)
     // ADR-0038: UILabel derives accessibility from its text, and a symbol
     // attachment is not text. Symbol leaves follow semanticsLabel explicitly;
-    // these labels get UIKit's own default back when they stop showing one.
+    // plain text uses UIKit's default unless an explicit empty semanticsLabel
+    // excludes decorative text. Clearing that override restores accessibility.
     private var symbolAccessibilityLabels = Set<ObjectIdentifier>()
 
     private func updateSymbolAccessibility(_ label: UILabel) {
@@ -1715,11 +1723,13 @@ public final class NativelyIosHost: NSObject {
             label.attributedText?.length == 1
         if showsSymbol {
             symbolAccessibilityLabels.insert(ObjectIdentifier(label))
-            label.isAccessibilityElement = label.accessibilityLabel != nil
+            label.isAccessibilityElement = !(label.accessibilityLabel ?? "").isEmpty
             label.accessibilityTraits.insert(.image)
-        } else if symbolAccessibilityLabels.remove(ObjectIdentifier(label)) != nil {
-            label.accessibilityTraits.remove(.image)
-            label.isAccessibilityElement = true
+        } else {
+            if symbolAccessibilityLabels.remove(ObjectIdentifier(label)) != nil {
+                label.accessibilityTraits.remove(.image)
+            }
+            label.isAccessibilityElement = label.accessibilityLabel?.isEmpty != true
         }
     }
     #endif
@@ -3305,6 +3315,7 @@ public final class NativelyIosHost: NSObject {
             }
         }
         #if canImport(UIKit)
+        var shadowPreferred = subtreePreferred
         var searchProperties = platformNodes.compactMapValues { node -> [String: NativelyValue]? in
             if case .view(let view) = node { return (view as? NativelyAppBarSearch)?.properties }
             return nil
@@ -3502,6 +3513,7 @@ public final class NativelyIosHost: NSObject {
                 types[id] = type
                 children[id] = []
                 #if canImport(UIKit)
+                if type == "UIView" { shadowPreferred[id] = [:] }
                 if type == "AppBarSearch" { searchProperties[id] = [:] }
                 #endif
                 if ["TextButton", "IconButton", "AppBarIconButton", "AppBar"].contains(type) {
@@ -3632,6 +3644,10 @@ public final class NativelyIosHost: NSObject {
                     return .invalidPropertyType
                 }
                 #if canImport(UIKit)
+                if name == "hostedPreferredWidth" || name == "hostedPreferredHeight" {
+                    if value == .nullValue { shadowPreferred[id]?.removeValue(forKey: name) }
+                    else { shadowPreferred[id]?[name] = value }
+                }
                 if types[id] == "AppBarSearch" {
                     if value == .nullValue { searchProperties[id]?.removeValue(forKey: name) }
                     else { searchProperties[id]?[name] = value }
@@ -3648,7 +3664,7 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard types[id] != "AppBar", (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
+                guard types[id] != "AppBar", (["navigation", "hostedBounds"].contains(eventType) && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -3662,7 +3678,7 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard types[id] != "AppBar", (eventType == "navigation" && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
+                guard types[id] != "AppBar", (["navigation", "hostedBounds"].contains(eventType) && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -3847,6 +3863,47 @@ public final class NativelyIosHost: NSObject {
 
         var preparedButtons: [UInt64: (UIButton, NativelyMeasurementHost.ButtonConfiguration)] = [:]
         var preparedDeletedCreations: [Int: UIButton] = [:]
+        var associations: [UInt64: (UInt64, Int64)] = [:]
+        var claimedRoots = Set<UInt64>()
+        func passive(_ id: UInt64, root: UInt64) -> Bool {
+            ["UIView", "UILabel"].contains(types[id] ?? "") &&
+                !shadowEvents.contains { $0.nodeId == id && !(id == root && $0.eventType == "hostedBounds") } &&
+                (children[id] ?? []).allSatisfy { passive($0, root: root) }
+        }
+        for (id, properties) in shadowButtonProperties {
+            let title = types[id] == "AppBar"
+            let rootKey = title ? "appBarTitleRoot" : "hostedSubtreeRoot"
+            let mode = title ? NativelyValue.intValue(0) : properties["hostedSubtreeMode"]
+            if !title && ((properties[rootKey] == nil) != (mode == nil)) { return .invalidPropertyType }
+            guard case .intValue(let rawRoot)? = properties[rootKey] else { continue }
+            let root = UInt64(rawRoot)
+            guard case .intValue(let mode)? = mode, types[root] == "UIView", parents[root] == nil,
+                claimedRoots.insert(root).inserted,
+                shadowEvents.contains(EventKey(nodeId: root, eventType: "hostedBounds")), passive(root, root: root),
+                !searchProperties.values.contains(where: { $0["resultsRoot"] == .intValue(rawRoot) }) else { return .invalidPropertyType }
+            let preferred = shadowPreferred[root] ?? [:]
+            guard (preferred["hostedPreferredWidth"] == nil) == (preferred["hostedPreferredHeight"] == nil) else { return .invalidPropertyType }
+            if title {
+                guard properties["appBarTitle.text"] == nil,
+                    !properties.keys.contains(where: { $0.hasPrefix("appBarSubtitle.") }),
+                    properties["appBarTitleSize"] == nil || properties["appBarTitleSize"] == .intValue(0) else { return .invalidPropertyType }
+            } else if mode == 0 {
+                guard parents[id].flatMap({ leadingItems[$0] }) == id,
+                    properties.keys.allSatisfy({ ["hostedSubtreeRoot", "hostedSubtreeMode"].contains($0) }),
+                    !shadowEvents.contains(where: { $0.nodeId == id }) else { return .invalidPropertyType }
+            } else {
+                guard mode == 1, properties["buttonHostedControl"] == .intValue(1),
+                    case .stringValue(let name)? = properties["semanticsLabel"], !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                    properties["textColor"] == nil, properties["buttonIconColor"] == nil,
+                    !properties.keys.contains(where: { $0.hasPrefix("buttonIOSForeground") }),
+                    !shadowEvents.contains(EventKey(nodeId: id, eventType: "onLongPress")) else { return .invalidPropertyType }
+            }
+            associations[id] = (root, mode)
+            if mode == 1 && shadowPreferred[root] != subtreePreferred[root] {
+                changedButtons.insert(id)
+            }
+        }
+        guard !shadowEvents.contains(where: { $0.eventType == "hostedBounds" && !claimedRoots.contains($0.nodeId) }) else { return .invalidPropertyType }
         var preparedItems: [UInt64: NativelyMeasurementHost.ButtonConfiguration] = [:]
         defer {
             for (id, prepared) in preparedButtons where eventView(id) !== prepared.0 {
@@ -3861,8 +3918,21 @@ public final class NativelyIosHost: NSObject {
                 guard let properties = shadowButtonProperties[id] else { return .invalidPropertyType }
                 if types[id] == "AppBar" { continue }
                 if types[id] == "AppBarIconButton" {
+                    if properties["hostedSubtreeMode"] == .intValue(0) { continue }
                     if properties["buttonHostedControl"] == .intValue(1) {
-                        let input = try NativelyMeasurementHost.hostedButtonConfiguration(properties)
+                        let contentSize: CGSize?
+                        if let (root, mode) = associations[id], mode == 1 {
+                            let preferred = shadowPreferred[root] ?? [:]
+                            let width: Double
+                            let height: Double
+                            if case .doubleValue(let value)? = preferred["hostedPreferredWidth"] { width = value }
+                            else { width = 0 }
+                            if case .doubleValue(let value)? = preferred["hostedPreferredHeight"] { height = value }
+                            else { height = 0 }
+                            contentSize = CGSize(width: width, height: height)
+                        } else { contentSize = nil }
+                        let input = try NativelyMeasurementHost.hostedButtonConfiguration(properties,
+                            contentSize: contentSize)
                         let button = NativelyMeasurementHost.makeConfiguredButton(input)
                         if case .boolValue(let enabled)? = properties["enabled"] { button.isEnabled = enabled }
                         NativelyMeasurementHost.configureButton(button, input: input)
@@ -3882,6 +3952,7 @@ public final class NativelyIosHost: NSObject {
             for (creation, properties) in deletedButtonCreations {
                 if deletedButtonTypes[creation] == "AppBar" { continue }
                 if deletedButtonTypes[creation] == "AppBarIconButton" {
+                    if properties["hostedSubtreeMode"] == .intValue(0) { continue }
                     if properties["buttonHostedControl"] == .intValue(1) {
                         _ = try NativelyMeasurementHost.hostedButtonConfiguration(properties)
                     } else { _ = try NativelyMeasurementHost.barItemConfiguration(properties) }
@@ -4179,6 +4250,12 @@ public final class NativelyIosHost: NSObject {
                     }
                     scrollBatchNeedsRemap[id] = true
                 }
+                #if canImport(UIKit)
+                if let slot = view.superview as? NativelySubtreeSlot {
+                    slot.setNeedsLayout()
+                    continue
+                }
+                #endif
                 let applyFrame = {
                     view.frame = CGRect(x: x, y: y, width: w, height: h)
                     self.applyDecorationLayers(view: view, nodeId: id)
@@ -4192,7 +4269,7 @@ public final class NativelyIosHost: NSObject {
             case .setProperty(let id, let name, let value):
                 if changedButtons.contains(id) || liveConfiguredButtons.contains(id) { continue }
                 #if canImport(UIKit)
-                if nativeView(id) is NativelyAppBarSearch { continue }
+                if nativeView(id) is NativelyAppBarSearch || name == "hostedPreferredWidth" || name == "hostedPreferredHeight" { continue }
                 #endif
                 let view = nativeView(id)!
                 let mappingScroll = (view as? NativelyScrollView).flatMap { scroll in
@@ -4290,8 +4367,9 @@ public final class NativelyIosHost: NSObject {
         for (id, input) in preparedItems {
             guard let item = nativeItem(id) else { return .invalidPropertyType }
             if let prepared = preparedButtons[id] {
-                let replacing = !(item.customView is NativelyConfiguredButton)
-                let button = (item.customView as? NativelyConfiguredButton) ?? prepared.0
+                let current = (item.customView as? NativelySubtreeSlot)?.button ?? (item.customView as? UIButton)
+                let replacing = !(current is NativelyConfiguredButton)
+                let button = current ?? prepared.0
                 if replacing {
                     rebindHostedEvents(id) { item.customView = button }
                 }
@@ -4336,6 +4414,70 @@ public final class NativelyIosHost: NSObject {
                 if item.style != style { item.style = style }
             }
         }
+        for id in Array(subtreeSlots.keys) where associations[id] == nil {
+            if let slot = subtreeSlots.removeValue(forKey: id) {
+                slot.boundsChanged = nil
+                slot.content?.removeFromSuperview()
+                slot.removeFromSuperview()
+            }
+            if let item = nativeItem(id), item.customView is NativelySubtreeSlot { item.customView = nil }
+        }
+        for (id, association) in associations {
+            let (rootId, mode) = association
+            let button = mode == 1 ? eventView(id) as? UIButton : nil
+            let slot: NativelySubtreeSlot
+            if let current = subtreeSlots[id], current.button === button { slot = current }
+            else {
+                subtreeSlots[id]?.removeFromSuperview()
+                button?.removeFromSuperview()
+                slot = NativelySubtreeSlot(button: button)
+                subtreeSlots[id] = slot
+            }
+            slot.properties = shadowButtonProperties[id] ?? [:]
+            slot.invalidateIntrinsicContentSize()
+            func dimension(_ name: String) -> CGFloat {
+                if case .doubleValue(let size)? = shadowPreferred[rootId]?[name] { return size }
+                return 0
+            }
+            slot.preferred = CGSize(width: dimension("hostedPreferredWidth"), height: dimension("hostedPreferredHeight"))
+            let barId = types[id] == "AppBar" ? id : parents[id]!
+            let nativeBar = appBarOwners[barId]?.0.controller.navigationBar
+            slot.containingBar = { [weak nativeBar, weak slot] in
+                var ancestor = slot?.superview
+                while let view = ancestor {
+                    if let bar = view as? UINavigationBar { return bar }
+                    ancestor = view.superview
+                }
+                return nativeBar
+            }
+            slot.boundsChanged = { [weak self, weak slot] offer, allocation, visible in
+                guard let self, let slot, let context = try? NativelyMeasurementHost.currentButtonContext() else { return }
+                var data = Data()
+                func append<T>(_ value: T) { var value = value; withUnsafeBytes(of: &value) { data.append(contentsOf: $0) } }
+                append(UInt32(1).littleEndian); append(UInt32(visible ? 1 : 0).littleEndian); append(context.serial.littleEndian)
+                for size in [offer.width, offer.height, allocation.width, allocation.height] { append(Double(size).bitPattern.littleEndian) }
+                let payload = Array(data)
+                if slot.lastPayload != payload {
+                    slot.lastPayload = payload
+                    self.dispatch(nodeId: rootId, eventType: "hostedBounds", payload: payload)
+                    self.scheduleRuntimeFrame()
+                }
+            }
+            if let item = nativeItem(id) {
+                if item.customView !== slot { rebindHostedEvents(id) { item.customView = slot } }
+                if mode == 0 {
+                    item.isAccessibilityElement = false
+                    if #available(iOS 26.0, *) { item.hidesSharedBackground = true }
+                }
+            }
+            slot.attach(nativeView(rootId)!, decorative: nativeItem(id) != nil && mode == 0)
+            slot.setNeedsLayout()
+        }
+        for id in nodes where types[id] == "AppBar" {
+            nativeAppBar(id)?.titleView = subtreeSlots[id]
+        }
+        subtreePreferred = shadowPreferred.filter { nodes.contains($0.key) }
+        refreshHostedSubtreeGeometry()
         for id in changedAppBars {
             guard let item = nativeAppBar(id) else { return .invalidPropertyType }
             let titleSize: Int64
@@ -4372,7 +4514,10 @@ public final class NativelyIosHost: NSObject {
                         UIMenu(options: .displayInline, children: members.map(menuAction))
                     return result
                 }
-                item.leadingItemGroups = leading.map { [group([$0])] } ?? []
+                item.leadingItemGroups = leading.map { leading in
+                    shadowButtonProperties[leadingItems[id] ?? 0]?["hostedSubtreeMode"] == .intValue(0) ?
+                        [UIBarButtonItemGroup(barButtonItems: [leading], representativeItem: nil)] : [group([leading])]
+                } ?? []
                 let lengths = preparedGroups[id] ?? (actions.isEmpty ? [] : [actions.count])
                 var groups: [UIBarButtonItemGroup] = []
                 var offset = 0
@@ -4485,7 +4630,7 @@ public final class NativelyIosHost: NSObject {
                     button, template: prepared.0, input: prepared.1,
                     foregroundChanged: previous["textColor"] != next["textColor"] ||
                         previous["buttonResolvedForeground"] != next["buttonResolvedForeground"],
-                    iconChanged: ["buttonIconTag", "buttonIconSelector", "buttonIconSymbol", "buttonIconFontWeight", "buttonIconCodePoint", "buttonIconSize", "buttonIconGap",
+                    iconChanged: associations[id]?.1 == 1 || ["buttonIconTag", "buttonIconSelector", "buttonIconSymbol", "buttonIconFontWeight", "buttonIconCodePoint", "buttonIconSize", "buttonIconGap",
                         "buttonIconPlacement", "buttonIconMirror", "buttonIconColor", "textColor"].contains { previous[$0] != next[$0] }
                 )
             }
@@ -4493,6 +4638,11 @@ public final class NativelyIosHost: NSObject {
             if nativeItem(id) != nil {
                 button.invalidateIntrinsicContentSize()
                 button.frame.size = button.intrinsicContentSize
+                if let slot = subtreeSlots[id] {
+                    slot.invalidateIntrinsicContentSize()
+                    slot.frame.size = slot.intrinsicContentSize
+                    slot.setNeedsLayout()
+                }
             }
             if case .boolValue(let allowed)? = properties["buttonCanRequestFocus"],
                let configured = button as? NativelyConfiguredButton {
@@ -5715,7 +5865,7 @@ public final class NativelyIosHost: NSObject {
 
     private func eventView(_ id: UInt64) -> UIView? {
         #if canImport(UIKit)
-        return nativeView(id) ?? nativeItem(id)?.customView
+        return nativeView(id) ?? (nativeItem(id)?.customView as? NativelySubtreeSlot)?.button ?? nativeItem(id)?.customView
         #else
         return nativeView(id)
         #endif
@@ -5865,7 +6015,9 @@ public final class NativelyIosHost: NSObject {
         guard recognizer.state == .began, let button = recognizer.view as? UIButton,
               button.isEnabled, let pair = platformNodes.first(where: {
                   if case .view(let view) = $0.value { return view === button }
-                  if case .item(let item) = $0.value { return item.customView === button }
+                  if case .item(let item) = $0.value {
+                      return ((item.customView as? NativelySubtreeSlot)?.button ?? item.customView) === button
+                  }
                   return false
               }) else { return }
         dispatch(nodeId: pair.key, eventType: "onLongPress")
@@ -5880,7 +6032,9 @@ public final class NativelyIosHost: NSObject {
     @objc private func handleButtonTap(_ sender: UIButton) {
         guard let pair = platformNodes.first(where: {
                   if case .view(let view) = $0.value { return view === sender }
-                  if case .item(let item) = $0.value { return item.customView === sender }
+                  if case .item(let item) = $0.value {
+                      return ((item.customView as? NativelySubtreeSlot)?.button ?? item.customView) === sender
+                  }
                   return false
               }) else {
             return
@@ -5907,6 +6061,17 @@ public final class NativelyIosHost: NSObject {
             }
         }
     }
+
+    #if canImport(UIKit)
+    func refreshHostedSubtreeGeometry() {
+        for slot in subtreeSlots.values {
+            // Publish the current native allocation after applying a changed
+            // preferred extent. The root's previous Dart frame is not an offer.
+            slot.layoutIfNeeded()
+            slot.publishBounds()
+        }
+    }
+    #endif
 
     private func scheduleRuntimeFrame() {
         runtimeFrameScheduler.request { [weak self] in
@@ -6080,6 +6245,11 @@ public final class NativelyIosHost: NSObject {
         for id in Array(platformNodes.keys) {
             cleanupNodeResources(id)
         }
+        #if canImport(UIKit)
+        subtreeSlots.values.forEach { $0.boundsChanged = nil; $0.removeFromSuperview() }
+        subtreeSlots.removeAll()
+        subtreePreferred.removeAll()
+        #endif
         configuredButtonProperties.removeAll()
         for node in platformNodes.values {
             guard case .view(let view) = node else { continue }

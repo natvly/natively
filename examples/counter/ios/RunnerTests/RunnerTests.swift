@@ -283,6 +283,124 @@ private final class ButtonWriteObserver {
 
 final class RunnerTests: XCTestCase {
   @MainActor
+  func testAppBarAvatarLifecycleInspection() throws {
+    let host = NativelyIosHost.shared
+    let directory = URL(fileURLWithPath: "/tmp/natively-avatar-ios")
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let observer = NativeSequenceFrameObserver()
+    weak var originalRoot: UIView?
+    weak var originalControl: UIButton?
+    var identities: [String] = []
+    var phase = 0
+    var failures = Set<String>()
+    var records: [[String: Any]] = []
+    func record(_ name: String) {
+      print("AVATAR_VM \(name) roots=\(identities)")
+      records.append(["phase": name, "identities": identities])
+      try? JSONSerialization.data(withJSONObject: records, options: [.sortedKeys])
+        .write(to: directory.appendingPathComponent("lifecycle.json"), options: .atomic)
+    }
+    observer.onFrame = {
+      let current = host.registry.values.compactMap { $0.superview as? NativelySubtreeSlot }
+        .first { $0.button?.accessibilityLabel == "Open profile 0" }
+      if phase == 0, let current, let root = current.content, let control = current.button {
+        originalRoot = root
+        originalControl = control
+        identities = [String(describing: Unmanaged.passUnretained(root).toOpaque()),
+          String(describing: Unmanaged.passUnretained(control).toOpaque())]
+        phase = 1
+        record("READY")
+      } else if phase == 1, host.registry.values.contains(where: {
+        ($0 as? UIButton)?.title(for: .normal) == "Updated content and callback"
+      }) {
+        if current?.content !== originalRoot || current?.button !== originalControl { failures.insert("reload identity") }
+        phase = 2
+        record("RELOAD_RETAINED")
+      } else if phase == 2, let current, current.content !== originalRoot {
+        phase = 3
+      } else if phase == 3, originalRoot == nil, originalControl == nil {
+        phase = 4
+        record("RESTART_RELEASED")
+      }
+    }
+    observer.start()
+    defer { observer.stop() }
+    let deadline = Date().addingTimeInterval(180)
+    while Date() < deadline && phase != 4 {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    XCTAssertEqual(phase, 4, "actual VM-service reload/restart required")
+    XCTAssertTrue(failures.isEmpty, String(describing: failures))
+  }
+
+  @MainActor
+  func testAppBarAvatarCompositionInspection() throws {
+    let host = NativelyIosHost.shared
+    let directory = URL(fileURLWithPath: "/tmp/natively-avatar-ios")
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let observer = NativeSequenceFrameObserver()
+    var action: NativelySubtreeSlot?
+    var actionRoot: UIView?
+    var actionControl: UIButton?
+    var removed = false
+    var failures = Set<String>()
+    var trace: [[String: Any]] = []
+    var lastSignature = ""
+    var counter = ""
+    observer.onFrame = {
+      counter = host.registry.values.compactMap { ($0 as? UILabel)?.text }
+        .first(where: { $0.hasPrefix("Activations ") }) ?? counter
+      let slots = host.registry.compactMap { id, view -> (UInt64, UIView, NativelySubtreeSlot)? in
+        guard let slot = view.superview as? NativelySubtreeSlot else { return nil }
+        return (id, view, slot)
+      }
+      let current = slots.first { $0.2.button?.accessibilityLabel?.hasPrefix("Open profile") == true }
+      if let current {
+        if action == nil && !removed { action = current.2; actionRoot = current.1; actionControl = current.2.button }
+        if !removed && (action !== current.2 || actionRoot !== current.1 || actionControl !== current.2.button) {
+          failures.insert("compatible action identity")
+        }
+      } else if action != nil { removed = true }
+      var frames: [[String: Any]] = []
+      for (id, root, slot) in slots {
+        guard slot.window != nil, root.bounds.width > 0 else { continue }
+        if root.bounds.width > slot.preferred.width + 0.34 || root.bounds.height > slot.preferred.height + 0.34 {
+          failures.insert("allocation exceeds preferred")
+        }
+        if let button = slot.button, button.superview !== slot { failures.insert("button detached") }
+        frames.append(["id": id, "name": slot.button?.accessibilityLabel ?? "passive",
+          "preferred": [slot.preferred.width, slot.preferred.height],
+          "allocation": [root.bounds.width, root.bounds.height],
+          "slot": [slot.bounds.width, slot.bounds.height],
+          "enabled": slot.button?.isEnabled ?? true,
+          "itemEnabled": host.nativeItem(id)?.isEnabled ?? true,
+          "root": String(describing: Unmanaged.passUnretained(root).toOpaque()),
+          "control": slot.button.map { String(describing: Unmanaged.passUnretained($0).toOpaque()) } ?? "none"])
+      }
+      frames.sort { ($0["id"] as! UInt64) < ($1["id"] as! UInt64) }
+      let signature = counter + String(data: (try? JSONSerialization.data(withJSONObject: frames, options: [.sortedKeys])) ?? Data(), encoding: .utf8)!
+      if signature != lastSignature {
+        lastSignature = signature
+        trace.append(["counter": counter, "frames": frames])
+        try? JSONSerialization.data(withJSONObject: trace, options: [.sortedKeys])
+          .write(to: directory.appendingPathComponent("geometry.json"), options: .atomic)
+      }
+    }
+    observer.start()
+    defer { observer.stop() }
+    let deadline = Date().addingTimeInterval(240)
+    while Date() < deadline && counter != "Activations 51 · generation 1" {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+    RunLoop.main.run(until: Date().addingTimeInterval(3))
+    XCTAssertEqual(counter, "Activations 51 · generation 1")
+    XCTAssertNotNil(action)
+    XCTAssertTrue(removed)
+    XCTAssertTrue(failures.isEmpty, String(describing: failures))
+    print("AVATAR_APPLICATION_COMPLETE samples=\(trace.count) failures=\(failures)")
+  }
+
+  @MainActor
   func testManagedAppBarPublicInspection() throws {
     let host = NativelyIosHost.shared
     let directory = URL(fileURLWithPath: "/tmp/natively-ios-managed-appbar-20261013")

@@ -17,6 +17,9 @@ abstract class LayoutElement extends Element {
   /// The layout node owned by this element.
   LayoutNode get layoutNode;
 
+  /// Frameless native items retain Element identity without a structural node.
+  bool get hasNativeOwnedGeometry => false;
+
   /// Attaches a newly created layout root through component-only ancestors.
   /// Hosts receive the direct Element branch even before mount publishes its
   /// descendant, so replacement does not depend on a stale child traversal.
@@ -90,7 +93,7 @@ abstract class LayoutElement extends Element {
     var highestLayout = this;
     Element? ancestor = parent;
     while (ancestor != null) {
-      if (ancestor is LayoutElement) {
+      if (ancestor is LayoutElement && !ancestor.hasNativeOwnedGeometry) {
         highestLayout = ancestor;
         if (identical(ancestor.layoutNode, boundary)) {
           return ancestor;

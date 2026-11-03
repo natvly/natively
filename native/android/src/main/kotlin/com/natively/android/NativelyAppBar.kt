@@ -40,6 +40,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     // logical ordering and the Toolbar's remaining width (ADR-0041).
     private val chrome = object : LinearLayout(context) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            slotOfferWidth = MeasureSpec.getSize(widthMeasureSpec)
             // CTL's title anchor is MATCH_PARENT inside Toolbar. Measure native
             // row content intrinsically before applying the parent's height so
             // that anchor cannot turn a compact row into the expanded surface.
@@ -47,12 +48,19 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
             val height = resolveSize(measuredHeight, heightMeasureSpec)
             super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
         }
+
+        override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+            super.onLayout(changed, left, top, right, bottom)
+            // This row moves into MDC's scrolling container. The outer
+            // NativelyAppBar need not receive layout while it is there.
+            onSlotLayout?.invoke()
+        }
     }.apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = android.view.Gravity.CENTER_VERTICAL
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
-    private var leadingControl: android.widget.Button? = null
+    private var leadingControl: android.view.View? = null
 
     /** Resource IDs belong to the merged host package, including generated apps. */
     private fun nativeResource(name: String, type: String): Int = resources.getIdentifier(
@@ -60,7 +68,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     ).also { check(it != 0) { "Missing Natively AppBar $type/$name; include native Android resources" } }
 
     /** One association path for retained controls and detached intrinsic fitting. */
-    fun setLeadingControl(control: android.widget.Button?) {
+    fun setLeadingControl(control: android.view.View?) {
         if (leadingControl !== control) {
             leadingControl?.let { (it.parent as? ViewGroup)?.removeView(it) }
             leadingControl = control
@@ -79,6 +87,23 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
         requestLayout()
     }
 
+    private var composedTitle: android.view.View? = null
+
+    fun setComposedTitle(content: android.view.View?, alignment: Int = 0) {
+        if (composedTitle !== content) {
+            composedTitle?.let { (it.parent as? ViewGroup)?.removeView(it) }
+            composedTitle = content
+        }
+        content?.let {
+            val gravity = if (alignment == 2) android.view.Gravity.CENTER_HORIZONTAL else android.view.Gravity.START
+            val placement = Toolbar.LayoutParams(-2, -2, gravity or android.view.Gravity.CENTER_VERTICAL)
+            if (it.parent !== toolbar) {
+                (it.parent as? ViewGroup)?.removeView(it)
+                toolbar.addView(it, placement)
+            } else it.layoutParams = placement
+        }
+    }
+
     private fun localContent(): android.view.View =
         integratedHost?.takeIf { it.parent === this } ?: expanded ?: chrome
 
@@ -88,7 +113,12 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     private var integratedHost: AppBarLayout? = null
     private var nativeButtonGravity: Int? = null
 
-    private val compactRowHeight: Int
+    internal var slotOfferWidth = 0
+        private set
+
+    internal var onSlotLayout: (() -> Unit)? = null
+
+    internal val compactRowHeight: Int
         get() = resources.getDimensionPixelSize(com.google.android.material.R.dimen.m3_appbar_size_compact)
 
     private fun assemblyContext(): Context = if (integratedSearch) {
@@ -229,6 +259,7 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        slotOfferWidth = MeasureSpec.getSize(widthMeasureSpec)
         // Toolbar's constructor-only buttonGravity is expressed through its
         // public child layout parameters on retained navigation/menu views.
         nativeButtonGravity?.let { gravity ->
@@ -258,12 +289,14 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         if (searchToolbar == null || collapsingHost != null) {
             super.onLayout(changed, left, top, right, bottom)
+            onSlotLayout?.invoke()
             return
         }
         val row = searchToolbar!!
         val split = (height - row.measuredHeight).coerceAtLeast(0)
         localContent().layout(0, 0, width, split)
         row.layout(0, split, width, height)
+        onSlotLayout?.invoke()
     }
 
     private var titleSize = 0
@@ -477,5 +510,100 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     private fun collapsingParams() = AppBarLayout.LayoutParams(-1, expandedHeight).apply {
         scrollFlags = AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL or
             AppBarLayout.LayoutParams.SCROLL_FLAG_EXIT_UNTIL_COLLAPSED
+    }
+}
+
+/** A native slot, not a structural layout engine. All descendant frames are Dart-owned. */
+internal class NativelySubtreeSlot(
+    context: Context,
+    val button: android.widget.Button? = null
+) : FrameLayout(context) {
+    var root: android.view.View? = null
+        private set
+    var preferredWidth = 0
+    var preferredHeight = 0
+    var rowOffer: () -> Pair<Int, Int> = { 0 to 0 }
+    var bounds: ((Int, Int, Int, Int, Boolean) -> Unit)? = null
+    var lastPayload: ByteArray? = null
+    var constrain: (Int, Int) -> Pair<Int, Int> = { w, h -> w to h }
+        set(value) {
+            field = value
+            requestLayout()
+        }
+
+    init {
+        clipChildren = true
+        clipToPadding = true
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        button?.let { addView(it) }
+    }
+
+    fun attach(content: android.view.View) {
+        if (root === content && content.parent === this) return
+        // A replacement root needs its own first offer, including when the
+        // native view pool reuses the detached object for a new node ID.
+        lastPayload = null
+        root?.let { removeView(it) }
+        (content.parent as? ViewGroup)?.removeView(content)
+        root = content
+        content.isClickable = false
+        content.isFocusable = false
+        if (button != null) content.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        addView(content)
+    }
+
+    private fun insets() = intArrayOf(button?.paddingLeft ?: 0, button?.paddingTop ?: 0,
+        button?.paddingRight ?: 0, button?.paddingBottom ?: 0)
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val padding = insets()
+        button?.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
+            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+        val natural = constrain(maxOf(button?.measuredWidth ?: 0, preferredWidth + padding[0] + padding[2]),
+            maxOf(button?.measuredHeight ?: 0, preferredHeight + padding[1] + padding[3]))
+        setMeasuredDimension(resolveSize(natural.first, widthMeasureSpec), resolveSize(natural.second, heightMeasureSpec))
+        button?.measure(MeasureSpec.makeMeasureSpec(measuredWidth, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(measuredHeight, MeasureSpec.EXACTLY))
+        val w = minOf(preferredWidth, maxOf(0, measuredWidth - padding[0] - padding[2]))
+        val h = minOf(preferredHeight, maxOf(0, measuredHeight - padding[1] - padding[3]))
+        root?.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY))
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        button?.layout(0, 0, width, height)
+        root?.let {
+            val padding = insets()
+            val available = android.graphics.Rect(padding[0], padding[1], maxOf(padding[0], width - padding[2]),
+                maxOf(padding[1], height - padding[3]))
+            val placed = android.graphics.Rect()
+            android.view.Gravity.apply(button?.gravity ?: (android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL),
+                it.measuredWidth, it.measuredHeight, available, placed, layoutDirection)
+            it.layout(placed.left, placed.top, placed.right, placed.bottom)
+        }
+        publishBounds()
+    }
+
+    fun publishBounds() {
+        val (width, height) = rowOffer()
+        val padding = insets()
+        val offerWidth = maxOf(0, width - padding[0] - padding[2])
+        val offerHeight = maxOf(0, height - padding[1] - padding[3])
+        if (offerWidth == 0 || offerHeight == 0) return
+        val w = minOf(root?.width ?: 0, offerWidth)
+        val h = minOf(root?.height ?: 0, offerHeight)
+        bounds?.invoke(offerWidth, offerHeight, w, h, isShown && isAttachedToWindow && w > 0 && h > 0)
+    }
+
+    override fun dispatchDraw(canvas: android.graphics.Canvas) {
+        // MaterialButton raises its native surface during interaction. Keep the
+        // passive content on that same plane, after the control in child order.
+        // The button's own state animator and background remain authoritative.
+        root?.z = button?.z ?: 0f
+        super.dispatchDraw(canvas)
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        publishBounds()
     }
 }

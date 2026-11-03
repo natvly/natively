@@ -1,0 +1,1360 @@
+[
+  {
+    "phase": "initial",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "passive",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          64,
+          64
+        ],
+        "root": 104463655,
+        "control": 0
+      },
+      {
+        "name": "Open profile 0",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 83680212,
+        "control": 166544875
+      }
+    ]
+  },
+  {
+    "phase": "native-light",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "passive",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          64,
+          64
+        ],
+        "root": 104463655,
+        "control": 0
+      },
+      {
+        "name": "Open profile 0",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 83680212,
+        "control": 166544875
+      }
+    ]
+  },
+  {
+    "phase": "native-dark",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "passive",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          64,
+          64
+        ],
+        "root": 104463655,
+        "control": 0
+      },
+      {
+        "name": "Open profile 0",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 83680212,
+        "control": 166544875
+      }
+    ]
+  },
+  {
+    "phase": "decorative-image",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "passive",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          64,
+          64
+        ],
+        "root": 104463655,
+        "control": 0
+      },
+      {
+        "name": "Open profile 0",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 83680212,
+        "control": 166544875
+      }
+    ]
+  },
+  {
+    "phase": "disabled",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 83680212,
+        "control": 166544875
+      },
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 104463655,
+        "control": 151782589
+      }
+    ]
+  },
+  {
+    "phase": "image-selected",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 83680212,
+        "control": 166544875
+      },
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 104463655,
+        "control": 151782589
+      }
+    ]
+  },
+  {
+    "phase": "styled",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 83680212,
+        "control": 166544875
+      },
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 104463655,
+        "control": 151782589
+      }
+    ]
+  },
+  {
+    "phase": "cleared",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 83680212,
+        "control": 166544875
+      },
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 104463655,
+        "control": 151782589
+      }
+    ]
+  },
+  {
+    "phase": "long",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          800,
+          64
+        ],
+        "allocation": [
+          800,
+          64
+        ],
+        "slot": [
+          800,
+          64
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 83680212,
+        "control": 166544875
+      },
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 104463655,
+        "control": 151782589
+      }
+    ]
+  },
+  {
+    "phase": "large-text",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          1170,
+          128
+        ],
+        "allocation": [
+          896,
+          128
+        ],
+        "slot": [
+          896,
+          128
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 83680212,
+        "control": 166544875
+      },
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 104463655,
+        "control": 151782589
+      }
+    ]
+  },
+  {
+    "phase": "rtl",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 83680212,
+        "control": 166544875
+      },
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 104463655,
+        "control": 151782589
+      }
+    ]
+  },
+  {
+    "phase": "narrow",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 83680212,
+        "control": 166544875
+      },
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 104463655,
+        "control": 151782589
+      }
+    ]
+  },
+  {
+    "phase": "search",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 83680212,
+        "control": 166544875
+      },
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 104463655,
+        "control": 151782589
+      }
+    ]
+  },
+  {
+    "phase": "after-close-input",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 83680212,
+        "control": 166544875
+      },
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 104463655,
+        "control": 151782589
+      }
+    ]
+  },
+  {
+    "phase": "restored",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 83680212,
+        "control": 166544875
+      },
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 104463655,
+        "control": 151782589
+      }
+    ]
+  },
+  {
+    "phase": "replacement",
+    "geometry": [
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 69526081,
+        "control": 0
+      },
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 20225592,
+        "control": 237221466
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 49061393,
+        "control": 86508904
+      }
+    ]
+  },
+  {
+    "phase": "ordinary-large",
+    "geometry": [
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 20225592,
+        "control": 198271355
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 267015142,
+        "control": 121049073
+      }
+    ]
+  },
+  {
+    "phase": "ordinary-collapsed",
+    "geometry": [
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 20225592,
+        "control": 198271355
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 267015142,
+        "control": 121049073
+      }
+    ]
+  },
+  {
+    "phase": "overflow-toolbar",
+    "geometry": [
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 20225592,
+        "control": 262753347
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 49061393,
+        "control": 9612281
+      },
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 130509048,
+        "control": 0
+      },
+      {
+        "name": "Person 0 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 98151868,
+        "control": 153274255
+      },
+      {
+        "name": "Person 1 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          0,
+          0
+        ],
+        "slot": [
+          0,
+          0
+        ],
+        "root": 201748805,
+        "control": 186480300
+      },
+      {
+        "name": "Person 2 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          0,
+          0
+        ],
+        "slot": [
+          0,
+          0
+        ],
+        "root": 94335130,
+        "control": 180100981
+      },
+      {
+        "name": "Person 3 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          0,
+          0
+        ],
+        "slot": [
+          0,
+          0
+        ],
+        "root": 172887499,
+        "control": 221068042
+      },
+      {
+        "name": "Person 4 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          0,
+          0
+        ],
+        "slot": [
+          0,
+          0
+        ],
+        "root": 24242600,
+        "control": 133914491
+      },
+      {
+        "name": "Person 5 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          0,
+          0
+        ],
+        "slot": [
+          0,
+          0
+        ],
+        "root": 44162241,
+        "control": 21057944
+      },
+      {
+        "name": "Person 6 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          0,
+          0
+        ],
+        "slot": [
+          0,
+          0
+        ],
+        "root": 242482278,
+        "control": 54279665
+      },
+      {
+        "name": "Person 7 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          0,
+          0
+        ],
+        "slot": [
+          0,
+          0
+        ],
+        "root": 187546535,
+        "control": 82574806
+      }
+    ]
+  },
+  {
+    "phase": "overflow-menu",
+    "geometry": [
+      {
+        "name": "Leading profile",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 20225592,
+        "control": 262753347
+      },
+      {
+        "name": "Open profile 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 49061393,
+        "control": 9612281
+      },
+      {
+        "name": "passive",
+        "preferred": [
+          240,
+          64
+        ],
+        "allocation": [
+          240,
+          64
+        ],
+        "slot": [
+          240,
+          64
+        ],
+        "root": 130509048,
+        "control": 0
+      },
+      {
+        "name": "Person 0 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          64,
+          64
+        ],
+        "slot": [
+          112,
+          112
+        ],
+        "root": 98151868,
+        "control": 153274255
+      },
+      {
+        "name": "Person 1 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          0,
+          0
+        ],
+        "slot": [
+          0,
+          0
+        ],
+        "root": 201748805,
+        "control": 186480300
+      },
+      {
+        "name": "Person 2 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          0,
+          0
+        ],
+        "slot": [
+          0,
+          0
+        ],
+        "root": 94335130,
+        "control": 180100981
+      },
+      {
+        "name": "Person 3 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          0,
+          0
+        ],
+        "slot": [
+          0,
+          0
+        ],
+        "root": 172887499,
+        "control": 221068042
+      },
+      {
+        "name": "Person 4 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          0,
+          0
+        ],
+        "slot": [
+          0,
+          0
+        ],
+        "root": 24242600,
+        "control": 133914491
+      },
+      {
+        "name": "Person 5 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          0,
+          0
+        ],
+        "slot": [
+          0,
+          0
+        ],
+        "root": 44162241,
+        "control": 21057944
+      },
+      {
+        "name": "Person 6 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          0,
+          0
+        ],
+        "slot": [
+          0,
+          0
+        ],
+        "root": 242482278,
+        "control": 54279665
+      },
+      {
+        "name": "Person 7 generation 1",
+        "preferred": [
+          64,
+          64
+        ],
+        "allocation": [
+          0,
+          0
+        ],
+        "slot": [
+          0,
+          0
+        ],
+        "root": 187546535,
+        "control": 82574806
+      }
+    ]
+  }
+]

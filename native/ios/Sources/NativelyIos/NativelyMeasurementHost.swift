@@ -716,7 +716,8 @@ public enum NativelyMeasurementHost {
         "buttonHostedFixedWidth", "buttonHostedFixedHeight"
     ]
 
-    static func hostedButtonConfiguration(_ properties: [String: NativelyValue]) throws -> ButtonConfiguration {
+    static func hostedButtonConfiguration(_ properties: [String: NativelyValue],
+        contentSize: CGSize? = nil) throws -> ButtonConfiguration {
         guard properties["buttonHostedControl"] == .intValue(1) else { throw ButtonFittingError.configuration }
         for axis in ["Width", "Height"] {
             func value(_ name: String, _ fallback: Double) throws -> Double {
@@ -736,8 +737,18 @@ public enum NativelyMeasurementHost {
             throw ButtonFittingError.configuration
         }
         var input = try buttonConfiguration(properties.filter {
-            $0.key != "buttonHostedControl" && $0.key != "buttonHostedGeneric" && !barProperties.contains($0.key) && !hostedBoundsProperties.contains($0.key)
+            $0.key != "buttonHostedControl" && $0.key != "buttonHostedGeneric" && $0.key != "hostedSubtreeRoot" && $0.key != "hostedSubtreeMode" && !barProperties.contains($0.key) && !hostedBoundsProperties.contains($0.key)
         })
+        if let contentSize {
+            guard contentSize.width.isFinite, contentSize.height.isFinite,
+                contentSize.width >= 0, contentSize.height >= 0 else { throw ButtonFittingError.configuration }
+            // Reserve native image geometry without rasterizing the subtree.
+            // UIKit fits this extent under toolbar compression; nominal
+            // configuration insets do not describe that final allocation.
+            input.iconImage = contentSize.width > 0 && contentSize.height > 0
+                ? UIGraphicsImageRenderer(size: contentSize).image { _ in }.withRenderingMode(.alwaysOriginal)
+                : nil
+        }
         input.hosted = true
         if let generic = properties["buttonHostedGeneric"] {
             guard generic == .boolValue(true), input.family == 1 else { throw ButtonFittingError.configuration }
@@ -1847,3 +1858,12 @@ public func nativelySearchResultsReleasePublicationCapability() -> UInt32 { 1 }
 // Independent property capability; measurement envelope versions are unchanged.
 @_cdecl("natively_ios_scroll_keyboard_dismissal_version")
 public func natively_ios_scroll_keyboard_dismissal_version() -> UInt32 { 1 }
+
+@_cdecl("natively_ios_app_bar_subtree_abi_version")
+public func natively_ios_app_bar_subtree_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 1
+    #else
+    return 0
+    #endif
+}

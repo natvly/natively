@@ -78,6 +78,7 @@ void main() {
           if (group.name != nativeSelection) group.name: group,
       };
       const fixtures = {
+        'testAppBarAvatarCompositionInspection': 'app_bar_avatar_main.dart',
         'testManagedAppBarPlainBodyInspection':
             'managed_app_bar_body_acceptance.dart',
         'testManagedAppBarLifecycleInspection':
@@ -91,6 +92,8 @@ void main() {
             'icon_button_app_bar_demo.dart',
       };
       const drivers = {
+        'testAppBarAvatarCompositionInspection':
+            'testNativelyAppBarAvatarComposition',
         'testManagedAppBarPublicInspection':
             'testNativelyManagedAppBarPublicFlow',
         'testIconButtonAppBarPublicInspection':

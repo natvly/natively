@@ -98,4 +98,131 @@ extension NativelyIosHost {
     }
 
 }
+/// Native placement and clipping only. Dart owns every descendant frame.
+final class NativelySubtreeSlot: UIView {
+    let button: UIButton?
+    private(set) weak var content: UIView?
+    var preferred = CGSize.zero {
+        didSet {
+            guard oldValue != preferred else { return }
+            frame.size = intrinsicContentSize
+            invalidateIntrinsicContentSize()
+            setNeedsLayout()
+        }
+    }
+    var properties: [String: NativelyValue] = [:]
+    var containingBar: (() -> UINavigationBar?)?
+    var boundsChanged: ((CGSize, CGSize, Bool) -> Void)?
+    var lastPayload: [UInt8]?
+
+    init(button: UIButton? = nil) {
+        self.button = button
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        clipsToBounds = true
+        isAccessibilityElement = false
+        if let button {
+            // Empty configured buttons have no intrinsic accessible content.
+            // The host supplies the action's name; descendants stay passive.
+            button.isAccessibilityElement = true
+            addSubview(button)
+            accessibilityElements = [button]
+        }
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    private var nativeInsets: UIEdgeInsets {
+        guard let button else { return .zero }
+        if let configuration = button.configuration {
+            let inset = configuration.contentInsets
+            let rtl = button.effectiveUserInterfaceLayoutDirection == .rightToLeft
+            return UIEdgeInsets(top: inset.top, left: rtl ? inset.trailing : inset.leading,
+                bottom: inset.bottom, right: rtl ? inset.leading : inset.trailing)
+        }
+        return button.contentEdgeInsets
+    }
+
+    override var intrinsicContentSize: CGSize {
+        let native = button?.intrinsicContentSize ?? .zero
+        let inset = nativeInsets
+        func dimension(_ axis: String, _ natural: CGFloat) -> CGFloat {
+            func value(_ key: String) -> CGFloat? {
+                if case .doubleValue(let number)? = properties["buttonHosted" + key + axis] { return number }
+                return nil
+            }
+            return min(max(value("Fixed") ?? natural, value("Min") ?? 0), value("Max") ?? .greatestFiniteMagnitude)
+        }
+        return CGSize(width: dimension("Width", max(native.width, preferred.width + inset.left + inset.right)),
+            height: dimension("Height", max(native.height, preferred.height + inset.top + inset.bottom)))
+    }
+
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        let natural = intrinsicContentSize
+        return CGSize(width: min(natural.width, size.width), height: min(natural.height, size.height))
+    }
+
+    func attach(_ root: UIView, decorative: Bool) {
+        // Replacing UIBarButtonItem.customView detaches its previous view even
+        // after that view has been reparented. Attach after the item switch.
+        if let button, button.superview !== self { insertSubview(button, at: 0) }
+        if content !== root || root.superview !== self {
+            // Bounds deduplication belongs to this attachment, not to a prior
+            // root that happened to have the same allocation.
+            lastPayload = nil
+            content?.removeFromSuperview()
+            root.removeFromSuperview()
+            content = root
+            addSubview(root)
+        }
+        root.isUserInteractionEnabled = false
+        root.accessibilityElementsHidden = decorative || button != nil
+    }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard !isHidden, alpha > 0, bounds.contains(point), let button, button.isEnabled else { return nil }
+        return button.hitTest(convert(point, to: button), with: event)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        button?.frame = bounds
+        if let button {
+            button.layoutIfNeeded()
+            // The configured control owns fitting, alignment and native state
+            // changes. Only its empty image's public frame is used; composed
+            // descendants remain ordinary views laid out by Dart.
+            let allocation = (button.imageView?.frame ?? .zero).intersection(bounds)
+            content?.frame = allocation.isNull ? .zero : allocation
+        } else {
+            content?.frame = CGRect(origin: .zero, size: CGSize(
+                width: min(preferred.width, bounds.width), height: min(preferred.height, bounds.height)))
+        }
+        publishBounds()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        publishBounds()
+    }
+
+    func publishBounds() {
+        guard let bar = containingBar?(), bar.bounds.width > 0 else { return }
+        let row = bar.sizeThatFits(CGSize(width: bar.bounds.width, height: 0))
+        // Insets influence the button's preferred fitting size. UIKit can
+        // compress those insets before compressing its image, so subtracting
+        // them here would prematurely constrain Dart's preferred content.
+        let offer = CGSize(width: bar.bounds.width, height: row.height)
+        guard offer.width > 0, offer.height > 0 else { return }
+        let allocation = CGSize(width: min(content?.bounds.width ?? 0, offer.width),
+            height: min(content?.bounds.height ?? 0, offer.height))
+        var visible = window != nil && allocation.width > 0 && allocation.height > 0
+        var ancestor: UIView? = self
+        while let view = ancestor {
+            if view.isHidden || view.alpha == 0 { visible = false }
+            ancestor = view.superview
+        }
+        boundsChanged?(offer, allocation, visible)
+    }
+}
 #endif

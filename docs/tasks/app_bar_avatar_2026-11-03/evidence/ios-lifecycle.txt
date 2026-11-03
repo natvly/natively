@@ -1,0 +1,22 @@
+Managed natively run; iPhone 17 Pro Max iOS 26.4 Simulator.
+Generated fixture only: Toggle enabled -> Toggle enabled reload probe -> restored.
+Screenshot inspection after source reload: new label, two avatars and initial counter.
+No remount on source reload; restart disposes both States and mounts fresh State IDs 1/2.
+Native pointers were not instrumented across this session.
+
+Performing hot reload...
+Reloaded 1 of 202 libraries in 57ms (compile: 8 ms, reload: 32 ms, reassemble: 7 ms).
+flutter: AVATAR update=1 generation=0
+flutter: AVATAR update=2 generation=0
+Performing hot restart...
+flutter: AVATAR dispose=1
+flutter: AVATAR dispose=2
+Restarted application in 73ms.
+flutter: AVATAR mount=1
+flutter: AVATAR mount=2
+flutter: AVATAR update=1 generation=0
+flutter: AVATAR update=2 generation=0
+Performing hot reload...
+Reloaded 1 of 202 libraries in 45ms (compile: 5 ms, reload: 27 ms, reassemble: 5 ms).
+flutter: AVATAR update=1 generation=0
+flutter: AVATAR update=2 generation=0

@@ -20,6 +20,7 @@ class NativeConfiguredButtonContext {
     this.appBarButtonHostingVersion = 0,
     this.staticAppBarMeasurementVersion = 0,
     this.appBarContentVersion = 0,
+    this.appBarSubtreeVersion = 0,
     this.appBarSearchVersion = 0,
     this.appBarSearchPlacementVersion = 0,
     this.appBarSearchEntryVersion = 0,
@@ -41,6 +42,9 @@ class NativeConfiguredButtonContext {
 
   /// Independent subtitle/alignment projection; not OS feature availability.
   final int appBarContentVersion;
+
+  /// Independent native-slot subtree hosting capability (ADR-0045).
+  final int appBarSubtreeVersion;
   final int appBarSearchVersion;
   final int appBarSearchPlacementVersion;
   final int appBarSearchEntryVersion;
@@ -147,6 +151,7 @@ class NativelyMeasurementDecoder {
     int appBarButtonHostingVersion = 0,
     int staticAppBarMeasurementVersion = 0,
     int appBarContentVersion = 0,
+    int appBarSubtreeVersion = 0,
     int appBarSearchVersion = 0,
     int appBarSearchPlacementVersion = 0,
     int appBarSearchEntryVersion = 0,
@@ -164,6 +169,7 @@ class NativelyMeasurementDecoder {
       appBarButtonHostingVersion: appBarButtonHostingVersion,
       staticAppBarMeasurementVersion: staticAppBarMeasurementVersion,
       appBarContentVersion: appBarContentVersion,
+      appBarSubtreeVersion: appBarSubtreeVersion,
       appBarSearchVersion: appBarSearchVersion,
       appBarSearchPlacementVersion: appBarSearchPlacementVersion,
       appBarSearchEntryVersion: appBarSearchEntryVersion,
@@ -292,7 +298,8 @@ class NativelyMeasurementDecoder {
                   version != 15 &&
                   version != 16 &&
                   version != 17 &&
-                  version != 18
+                  version != 18 &&
+                  version != 19
             : (version < 3 ||
                   version > 11 && version != 13 && version != 14))) {
       record.fail('Invalid button response magic/version.');

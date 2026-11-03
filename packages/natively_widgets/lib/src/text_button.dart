@@ -34,6 +34,7 @@ import 'widget_state.dart';
 part 'icon_button.dart';
 part 'app_bar.dart';
 part 'app_bar_search.dart';
+part 'native_subtree_host.dart';
 
 bool _orderedStyleValuesEqual<T>(List<T>? left, List<T>? right) {
   if (identical(left, right)) return true;
@@ -576,7 +577,8 @@ class _ConfiguredButtonElement extends NativeControlElement
 
   bool get _hostedControl =>
       hosted &&
-      (button.iconButton == null ||
+      (_composedContent != null ||
+          button.iconButton == null ||
           button.iconButton!._requiresHostedControl(
             useBarItemAppearance:
                 root.measurementContext?.platform == 1 &&
@@ -753,6 +755,21 @@ class _ConfiguredButtonElement extends NativeControlElement
         candidate is InheritedWidget) {
       return null;
     }
+    if (hosted && button.iconButton != null) {
+      Element? ancestor = parent;
+      var role = 2;
+      while (ancestor != null && ancestor is! _AppBarElement) {
+        if (ancestor is _AppBarSlotElement && ancestor.configuration.role == 0)
+          role = 0;
+        ancestor = ancestor.parent;
+      }
+      return _HostedContentElement(
+        candidate,
+        bar: null,
+        role: role,
+        button: this,
+      );
+    }
     throw UnsupportedError(
       'TextButton content must resolve through non-layout components to Text or an eligible Icon/title pair.',
     );
@@ -771,6 +788,11 @@ class _ConfiguredButtonElement extends NativeControlElement
     }
     return current;
   }
+
+  _HostedContentElement? get _composedContent =>
+      _contentTerminal is _HostedContentElement
+      ? _contentTerminal as _HostedContentElement
+      : null;
 
   _ProjectedTextElement? get _source {
     final terminal = _contentTerminal;
@@ -861,8 +883,10 @@ class _ConfiguredButtonElement extends NativeControlElement
         throw StateError('TextButton has no current projected Text.');
       }
       source.resolveAndPublish();
-    } else if (_iconSource == null) {
-      throw UnsupportedError('IconButton requires an Icon terminal.');
+    } else if (_iconSource == null && _composedContent == null) {
+      throw UnsupportedError(
+        'IconButton requires an Icon terminal or admitted hosted content.',
+      );
     }
     if (_contentTerminal is _NativeIconTitleElement && _iconSource == null) {
       throw UnsupportedError(
@@ -884,6 +908,24 @@ class _ConfiguredButtonElement extends NativeControlElement
       brightness,
       this,
     );
+    if (_composedContent != null) {
+      if (button.iconButton!.tooltip?.trim().isNotEmpty != true) {
+        throw UnsupportedError(
+          'Composed AppBar IconButton requires a nonempty tooltip for accessibility and native overflow.',
+        );
+      }
+      if (button.iconButton!.onLongPress != null) {
+        throw UnsupportedError(
+          'Composed AppBar IconButton.onLongPress has no admitted overflow representation.',
+        );
+      }
+      if (next.properties.containsKey('textColor') ||
+          next.properties.containsKey('buttonIconColor')) {
+        throw UnsupportedError(
+          'Composed AppBar content does not inherit button foreground/tint. Style its Text and decoration explicitly.',
+        );
+      }
+    }
     final barStyle = _hostedBarStyle;
     if (_hostedControl && context.appBarButtonHostingVersion != 1) {
       throw UnsupportedError(
@@ -926,6 +968,10 @@ class _ConfiguredButtonElement extends NativeControlElement
                 'buttonIconColor': NativeValue.color(barStyle.fill!.value),
               if (_hostedControl) ...{
                 ...next.properties,
+                if (_composedContent case final content?) ...{
+                  'hostedSubtreeRoot': NativeValue.int(content.rootId.value),
+                  'hostedSubtreeMode': const NativeValue.int(1),
+                },
                 'buttonHostedControl': const NativeValue.int(1),
                 if (super.control is Button)
                   'buttonHostedGeneric': const NativeValue.bool(true),
@@ -995,7 +1041,8 @@ class _ConfiguredButtonElement extends NativeControlElement
         childConfigurationPending ||
         (button.iconButton == null
             ? source == null || source.dirty || !_owns(source)
-            : _iconSource == null || _iconSource!.dirty) ||
+            : _composedContent == null &&
+                  (_iconSource == null || _iconSource!.dirty)) ||
         _configuration?.request.context != root.measurementContext) {
       throw StateError('TextButton configuration is unresolved.');
     }
@@ -1220,6 +1267,20 @@ class _ButtonConfiguration {
         : iconButton == null
         ? TextButtonTheme.of(element).style
         : IconButtonTheme.of(element).style;
+    final composed = element._composedContent != null;
+    if (composed &&
+        (iosStyle?.foregroundColor != null ||
+            iosStyle?.foregroundStateColors != null ||
+            [localStyle, themeStyle].any(
+              (style) =>
+                  style?.foregroundColor != null ||
+                  style?.iconColor != null ||
+                  style?.textStyle != null,
+            ))) {
+      throw UnsupportedError(
+        'Composed AppBar IconButton does not project ButtonStyle foregroundColor, iconColor or textStyle, including state properties and button themes. Style descendant Text and decoration explicitly; clear the button style entry to restore native defaults.',
+      );
+    }
     if (context.platform == 2 &&
         (localStyle?.shape != null || themeStyle?.shape != null)) {
       throw UnsupportedError(
@@ -1244,7 +1305,8 @@ class _ButtonConfiguration {
     ) => local?.resolve(stateSet) ?? inherited?.resolve(stateSet);
     final baseStyle =
         resolve(localStyle?.textStyle, themeStyle?.textStyle) ??
-        (contentContext.getInheritedWidgetOfExactType<Theme>() == null
+        (composed ||
+                contentContext.getInheritedWidgetOfExactType<Theme>() == null
             ? null
             : Theme.textStyleOf(contentContext)) ??
         const TextStyle();

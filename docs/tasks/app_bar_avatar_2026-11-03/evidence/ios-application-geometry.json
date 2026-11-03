@@ -1,0 +1,1726 @@
+{
+  "sampleCount": 1936,
+  "changedSamples": [
+    {
+      "firstSampleIndex": 0,
+      "sample": {
+        "counter": "",
+        "frames": []
+      }
+    },
+    {
+      "firstSampleIndex": 1,
+      "sample": {
+        "counter": "Activations 0 \u00b7 generation 0",
+        "frames": []
+      }
+    },
+    {
+      "firstSampleIndex": 2,
+      "sample": {
+        "counter": "Activations 0 \u00b7 generation 0",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              32
+            ],
+            "control": "none",
+            "id": 14,
+            "name": "passive",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              36,
+              32
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 0",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 176,
+      "sample": {
+        "counter": "Activations 0 \u00b7 generation 0",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              32
+            ],
+            "control": "none",
+            "id": 14,
+            "name": "passive",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              36,
+              32
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 0",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              46
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 177,
+      "sample": {
+        "counter": "Activations 0 \u00b7 generation 0",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              32
+            ],
+            "control": "none",
+            "id": 14,
+            "name": "passive",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              36,
+              32
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 0",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 244,
+      "sample": {
+        "counter": "Activations 0 \u00b7 generation 0",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              32
+            ],
+            "control": "none",
+            "id": 14,
+            "name": "passive",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              36,
+              32
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 0",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              46
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 245,
+      "sample": {
+        "counter": "Activations 0 \u00b7 generation 0",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              32
+            ],
+            "control": "none",
+            "id": 14,
+            "name": "passive",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              36,
+              32
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 0",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 400,
+      "sample": {
+        "counter": "Activations 1 \u00b7 generation 0",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              32
+            ],
+            "control": "none",
+            "id": 14,
+            "name": "passive",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              36,
+              32
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 0",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 531,
+      "sample": {
+        "counter": "Activations 1 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              32
+            ],
+            "control": "none",
+            "id": 14,
+            "name": "passive",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              36,
+              32
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              46
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 532,
+      "sample": {
+        "counter": "Activations 1 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              32
+            ],
+            "control": "none",
+            "id": 14,
+            "name": "passive",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              36,
+              32
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 565,
+      "sample": {
+        "counter": "Activations 11 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              32
+            ],
+            "control": "none",
+            "id": 14,
+            "name": "passive",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              36,
+              32
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 691,
+      "sample": {
+        "counter": "Activations 11 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 692,
+      "sample": {
+        "counter": "Activations 11 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df100",
+            "id": 51,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 729,
+      "sample": {
+        "counter": "Activations 21 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df100",
+            "id": 51,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1093,
+      "sample": {
+        "counter": "Activations 21 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              248,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              408,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              248,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df100",
+            "id": 51,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1135,
+      "sample": {
+        "counter": "Activations 21 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              248,
+              54
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              366,
+              54
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              248,
+              54
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df100",
+            "id": 51,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1164,
+      "sample": {
+        "counter": "Activations 21 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              248,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              408,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              248,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df100",
+            "id": 51,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1196,
+      "sample": {
+        "counter": "Activations 21 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df100",
+            "id": 51,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1256,
+      "sample": {
+        "counter": "Activations 21 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              46
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df100",
+            "id": 51,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              56,
+              46
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1257,
+      "sample": {
+        "counter": "Activations 21 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df100",
+            "id": 51,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1296,
+      "sample": {
+        "counter": "Activations 21 \u00b7 generation 1",
+        "frames": []
+      }
+    },
+    {
+      "firstSampleIndex": 1297,
+      "sample": {
+        "counter": "Activations 21 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df100",
+            "id": 51,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1366,
+      "sample": {
+        "counter": "Activations 31 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 5,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x00000001032fed80",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df100",
+            "id": 51,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1445,
+      "sample": {
+        "counter": "Activations 31 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df100",
+            "id": 51,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1603,
+      "sample": {
+        "counter": "Activations 31 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010332d180",
+            "id": 19,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff2c0",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df100",
+            "id": 51,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x00000001032ff100",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 62,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x000000010a830c40",
+            "slot": [
+              121,
+              34
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1633,
+      "sample": {
+        "counter": "Activations 31 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 62,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x000000010a830c40",
+            "slot": [
+              121,
+              34
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1658,
+      "sample": {
+        "counter": "Activations 31 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 62,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x000000010a830c40",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              32
+            ],
+            "control": "0x00000001194df800",
+            "id": 69,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x000000010a832680",
+            "slot": [
+              56,
+              46
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              32
+            ],
+            "control": "0x00000001194dce00",
+            "id": 73,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x000000010a832a00",
+            "slot": [
+              56,
+              46
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1659,
+      "sample": {
+        "counter": "Activations 31 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 62,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x000000010a830c40",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df800",
+            "id": 69,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x000000010a832680",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194dce00",
+            "id": 73,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x000000010a832a00",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1685,
+      "sample": {
+        "counter": "Activations 41 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              121,
+              34
+            ],
+            "control": "none",
+            "id": 62,
+            "name": "passive",
+            "preferred": [
+              121,
+              34
+            ],
+            "root": "0x000000010a830c40",
+            "slot": [
+              121,
+              34
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df800",
+            "id": 69,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x000000010a832680",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194dce00",
+            "id": 73,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x000000010a832a00",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1754,
+      "sample": {
+        "counter": "Activations 41 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df800",
+            "id": 69,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x000000010a832680",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194dce00",
+            "id": 73,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x000000010a832a00",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194ddc00",
+            "id": 77,
+            "name": "Person 0 generation 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x000000010ffcb9c0",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010abd1500",
+            "id": 82,
+            "name": "Person 1 generation 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x000000010a833d40",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "firstSampleIndex": 1875,
+      "sample": {
+        "counter": "Activations 51 \u00b7 generation 1",
+        "frames": [
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194df800",
+            "id": 69,
+            "name": "Leading profile",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x000000010a832680",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194dce00",
+            "id": 73,
+            "name": "Open profile 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x000000010a832a00",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x00000001194ddc00",
+            "id": 77,
+            "name": "Person 0 generation 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x000000010ffcb9c0",
+            "slot": [
+              56,
+              36
+            ]
+          },
+          {
+            "allocation": [
+              32,
+              22
+            ],
+            "control": "0x000000010abd1500",
+            "id": 82,
+            "name": "Person 1 generation 1",
+            "preferred": [
+              32,
+              32
+            ],
+            "root": "0x000000010a833d40",
+            "slot": [
+              56,
+              36
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

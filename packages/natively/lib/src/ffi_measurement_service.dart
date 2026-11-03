@@ -31,6 +31,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
       appBarButtonHostingVersion: context.appBarButtonHostingVersion,
       staticAppBarMeasurementVersion: context.staticAppBarMeasurementVersion,
       appBarContentVersion: context.appBarContentVersion,
+      appBarSubtreeVersion: context.appBarSubtreeVersion,
       appBarSearchVersion: context.appBarSearchVersion,
       appBarSearchPlacementVersion: context.appBarSearchPlacementVersion,
       appBarSearchEntryVersion: context.appBarSearchEntryVersion,
@@ -202,6 +203,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
               staticAppBarMeasurementVersion:
                   r.context.staticAppBarMeasurementVersion,
               appBarContentVersion: r.context.appBarContentVersion,
+              appBarSubtreeVersion: r.context.appBarSubtreeVersion,
               appBarSearchVersion: r.context.appBarSearchVersion,
               appBarSearchPlacementVersion:
                   r.context.appBarSearchPlacementVersion,
@@ -213,6 +215,17 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
               searchResultsReleasePublication:
                   r.context.searchResultsReleasePublication,
             ),
+            subtrees: r.subtrees
+                .map(
+                  (s) => NativeAppBarSubtreeSize(
+                    role: s.role,
+                    mode: s.mode,
+                    actionIndex: s.actionIndex,
+                    width: s.width,
+                    height: s.height,
+                  ),
+                )
+                .toList(growable: false),
             width: r.width,
             presentation: r.presentation,
             title: r.title,

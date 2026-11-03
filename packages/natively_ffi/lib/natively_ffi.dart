@@ -39,6 +39,7 @@ export 'src/wire/measurement_encoder.dart'
         NativeMeasurementRequest,
         NativeConfiguredButtonRequest,
         NativeStaticAppBarRequest,
+        NativeAppBarSubtreeSize,
         NativeSystemSymbolRequest,
         NativeMeasurementSpan,
         NativelyMeasurementEncoder;

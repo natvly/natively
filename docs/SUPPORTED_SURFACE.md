@@ -1294,7 +1294,8 @@ Toolbar in logical LTR/RTL order (ADR-0041, 2026-11-02 amendment). Compatible
 icon/up controls retain Toolbar's navigation slot. Medium/large bars pin the
 native row; compact centring uses the remaining Toolbar area. Toolbar-specific
 start insets and search-child animation do not extend to the sibling. This does
-not admit avatars or arbitrary widgets. See the
+not itself admit avatars or arbitrary widgets; the later ADR-0045 section below
+admits its restricted experimental compositions. See the
 [focused implementation and visual evidence](tasks/stage_3_appbar_evidence/android_leading_2026-11-02/implementation-followup.md).
 Android overflow labels resolve current native Expressive menu defaults on initial
 construction and retained light/dark updates. Visible configured-button styles
@@ -1595,3 +1596,46 @@ The additional iOS 27 matched-toolbar keyboard attempt remains failed and
 classified separately from the passing all-entry software-keyboard executions.
 
 Broader search/Phase 15 acceptance remains open. See [implementation evidence](tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-entry-options-2026-10-31/implementation/README.md).
+
+### Experimental AppBar subtree composition — 3 November 2026
+
+Scoped owner approval of [ADR-0045](adr/0045-native-subtree-hosting-for-appbar-composition.md)
+admits passive native-backed leading and standard compact titles, plus passive
+`IconButton.icon`/`selectedIcon` content inside the existing native button in
+leading/actions. No public Avatar/CircleAvatar or host widget is added.
+Image/initials leading, actionable avatars and Row/avatar/name/status titles use
+existing primitives, constraints, State and native descendants. Native controls
+retain placement/input/background feedback; composed foreground does not inherit
+native title/image fading or general tint. Unsupported composed button foreground
+requests (including themed/inactive-state requests) reject before publication.
+Descendants retain supported explicit Text/decoration styling.
+
+Actionable content requires a nonempty tooltip and one primary action. Enabled,
+selected and current callback semantics use existing button/semantic native overflow
+paths. Nested controls/events, onLongPress, standalone arbitrary IconButton content,
+button-provided Icon inheritance, external subtitle with composed title and custom
+expanded/collapsing title combinations are not admitted by this slice. Standard
+custom titles replace the ordinary title/subtitle. Ordinary native expanded titles
+with leading/action avatars retain their existing mapping. Long/large text is
+bounded and clipped, with no newly admitted ellipsis/maxLines API. Matched UIKit
+56×36 toolbar buttons preserve32×32 composed content through their native image
+allocation; nominal insets are not subtracted again. Genuinely smaller parent
+bounds still constrain/clip content. No arbitrary large-title animation.
+
+Independent host capability 1 is mandatory; incompatible hosts reject requested
+composition while ordinary projected bars keep working. Android fitting uses
+intrinsic capability 4 / v19. Existing native facilities define an iOS 16+ / Android 24+
+path without dropping actions. Fresh execution covers Android API24 and36,
+iOS26.4 application input and iOS27.0 native tests, with separate pinned Flutter
+and UIKit/MDC references. iOS16–25 execution remains unverified.
+
+The [implementation/evidence report](tasks/app_bar_avatar_2026-11-03/README.md)
+records native root/control retention across actual VM hot reload and release on
+restart on both platforms, TalkBack traversal/activation/disabled/focus restoration,
+and already-open native overflow. Android refreshes visible rows; UIKit More
+snapshots rows until dismissal/reopen. Current guards prevent stale disabled/removed
+activation. Decorative initials use existing empty Text.semanticsLabel; clearing
+restores native text accessibility. Full VoiceOver and iOS16–25 execution remain
+open. No executable Live Dev consumer exists; production FFI/shared protocol are
+verified. The experimental slice is not fully accepted for commit. Broad AppBar
+composition and Phase15 remain open.

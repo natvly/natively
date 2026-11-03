@@ -326,6 +326,12 @@ class NativelyFfiBindings {
               '${prefix}_app_bar_search_abi_version',
             )
           : null,
+      appBarSubtreeAbiVersion =
+          library.providesSymbol('${prefix}_app_bar_subtree_abi_version')
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_app_bar_subtree_abi_version',
+            )
+          : null,
       appBarContentAbiVersion =
           library.providesSymbol('${prefix}_app_bar_content_abi_version')
           ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
@@ -452,6 +458,7 @@ class NativelyFfiBindings {
   final NativeAbiVersionFn? contentButtonMeasurementAbiVersion;
   final NativeAbiVersionFn? appBarButtonHostingAbiVersion;
   final NativeAbiVersionFn? staticAppBarMeasurementAbiVersion;
+  final NativeAbiVersionFn? appBarSubtreeAbiVersion;
   final NativeAbiVersionFn? appBarContentAbiVersion;
   final NativeAbiVersionFn? appBarSearchAbiVersion;
   final NativeAbiVersionFn? appBarSearchPlacementVersion;

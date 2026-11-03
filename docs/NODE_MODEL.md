@@ -332,3 +332,22 @@ snapshot removal produce deletion mutations. The existing differ creates and
 updates each subtree normally without inventing application-to-route child edges.
 The materializer must populate these declarations from its presentation boundaries;
 there is still one element tree, registry, materializer and mutation pipeline.
+
+## Hosted native slot roots — ADR-0045
+
+An AppBar composed subtree is an ordinary native presentation root, independently
+registered exactly once. It is associated by ID with a frameless leading/action
+item or compact title slot, rather than inserted as a structural AppBar child.
+The slot wrapper is private native implementation. Application Elements mount
+through ordinary reconciliation even before a native offer; native descendants
+are published after the first positive allocation. No zero-size substitute
+layout is performed for the initial reservation. The same Element/LayoutNode
+tree provides preferred and final geometry. Only final local frames materialize.
+
+Compatible keys/types preserve State, root and native control identity. Hidden
+search/overflow representation retains the tree and last valid allocation;
+explicit removal unmounts/unregisters/releases normally. Root attachment changes
+reset native bounds deduplication. No additional navigation or lifecycle owner is
+introduced. Native graph validation rejects duplicate roots, ordinary-parent
+attachment, incompatible role and interactive descendants before effects.
+See [ADR-0045](adr/0045-native-subtree-hosting-for-appbar-composition.md).

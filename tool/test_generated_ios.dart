@@ -312,7 +312,7 @@ Future<void> main(List<String> args) async {
       'test-without-building',
       ...common,
       for (final test in group.tests)
-        '-only-testing:RunnerTests/RunnerTests/$test',
+        '-only-testing:RunnerTests/RunnerTests/$test()',
       '-resultBundlePath',
       bundle,
     ], group.name);
@@ -345,7 +345,7 @@ Future<void> main(List<String> args) async {
           [
             'test-without-building',
             ...driverArguments,
-            '-only-testing:ControlTests/ControlTests/$driver',
+            '-only-testing:ControlTests/ControlTests/$driver()',
             '-resultBundlePath',
             driverBundle,
           ],

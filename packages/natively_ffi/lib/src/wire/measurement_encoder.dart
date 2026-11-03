@@ -100,6 +100,51 @@ class NativeConfiguredButtonRequest {
   final bool iconMirror;
 }
 
+/// Preferred passive content extent for the independently negotiated v19 record.
+class NativeAppBarSubtreeSize {
+  const NativeAppBarSubtreeSize({
+    required this.role,
+    required this.mode,
+    this.actionIndex = 0,
+    required this.width,
+    required this.height,
+  });
+
+  /// 0 leading, 1 compact title, 2 action. Mode: 0 passive, 1 native button.
+  final int role, mode, actionIndex;
+  final double width, height;
+
+  void validate() {
+    if (role < 0 ||
+        role > 2 ||
+        mode < 0 ||
+        mode > 1 ||
+        actionIndex < 0 ||
+        actionIndex > 4095 ||
+        (role != 2 && actionIndex != 0) ||
+        (role == 1 && mode != 0) ||
+        (role == 2 && mode != 1) ||
+        !width.isFinite ||
+        !height.isFinite ||
+        width < 0 ||
+        height < 0) {
+      throw ArgumentError('Invalid AppBar subtree size descriptor.');
+    }
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is NativeAppBarSubtreeSize &&
+      role == other.role &&
+      mode == other.mode &&
+      actionIndex == other.actionIndex &&
+      width == other.width &&
+      height == other.height;
+
+  @override
+  int get hashCode => Object.hash(role, mode, actionIndex, width, height);
+}
+
 /// Independent v12 AppBar record; nested buttons retain their v5 contract.
 class NativeStaticAppBarRequest {
   const NativeStaticAppBarRequest({
@@ -137,6 +182,7 @@ class NativeStaticAppBarRequest {
     this.leadingPresentation = 1,
     this.actionPresentations = const [],
     this.actions = const [],
+    this.subtrees = const [],
   });
 
   final NativeConfiguredButtonContext context;
@@ -169,6 +215,7 @@ class NativeStaticAppBarRequest {
   final List<NativeConfiguredButtonRequest> actions;
   final int leadingPresentation;
   final List<int> actionPresentations;
+  final List<NativeAppBarSubtreeSize> subtrees;
 }
 
 /// Measurement-affecting style metrics for a single span within a [NativeMeasurementRequest].
@@ -372,7 +419,9 @@ class NativelyMeasurementEncoder {
     if (requests.isEmpty || requests.length > 4096) {
       throw ArgumentError('AppBar batch count must be 1...4096.');
     }
-    final version = requests.any((r) => r.searchEntry != 0)
+    final version = requests.any((r) => r.subtrees.isNotEmpty)
+        ? 19
+        : requests.any((r) => r.searchEntry != 0)
         ? 18
         : requests.any((r) => r.searchPlacement == 1)
         ? 17
@@ -400,7 +449,7 @@ class NativelyMeasurementEncoder {
       if (context.platform != 2 ||
           context.mappingVersion != 3 ||
           context.staticAppBarMeasurementVersion < 1 ||
-          context.staticAppBarMeasurementVersion > 3 ||
+          context.staticAppBarMeasurementVersion > 4 ||
           ((request.presentation == 0 || request.presentation == 3) &&
               context.staticAppBarMeasurementVersion < 2) ||
           !request.width.isFinite ||
@@ -513,6 +562,37 @@ class NativelyMeasurementEncoder {
         throw UnsupportedError(
           'Integrated medium/large subtitle-only search is not admitted.',
         );
+      }
+      if (version == 19 &&
+          (context.appBarSubtreeVersion != 1 ||
+              context.staticAppBarMeasurementVersion != 4)) {
+        throw UnsupportedError(
+          'v19 requires subtree hosting 1 and intrinsic capability 4.',
+        );
+      }
+      if (request.subtrees.length > 4098)
+        throw ArgumentError('Too many subtree descriptors.');
+      var previous = -1;
+      for (final subtree in request.subtrees) {
+        subtree.validate();
+        final key = subtree.role * 4096 + subtree.actionIndex;
+        if (key <= previous ||
+            subtree.width * context.density > 0x3fffffff ||
+            subtree.height * context.density > 0x3fffffff ||
+            (subtree.role == 2 &&
+                subtree.actionIndex >= request.actions.length) ||
+            (subtree.role == 0 &&
+                (request.automaticLeading ||
+                    (subtree.mode == 1 && request.leading == null))) ||
+            (subtree.role == 1 &&
+                (request.title.isNotEmpty ||
+                    request.subtitlePresent ||
+                    request.presentation != 0))) {
+          throw ArgumentError(
+            'Inconsistent or unordered AppBar subtree descriptors.',
+          );
+        }
+        previous = key;
       }
       final body = BytesBuilder(copy: false);
       void number(int length, void Function(ByteData) write) {
@@ -687,6 +767,17 @@ class NativelyMeasurementEncoder {
       }
       if (version >= 17) body.add([request.searchPlacement]);
       if (version >= 18) body.add([request.searchEntry]);
+      if (version >= 19) {
+        u32(4 + 20 * request.subtrees.length);
+        u16(1);
+        u16(request.subtrees.length);
+        for (final subtree in request.subtrees) {
+          body.add([subtree.role, subtree.mode]);
+          u16(subtree.actionIndex);
+          f64(subtree.width);
+          f64(subtree.height);
+        }
+      }
       final length = body.length + 4;
       if (length > 1024 * 1024) {
         throw ArgumentError('AppBar record exceeds 1 MiB.');

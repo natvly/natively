@@ -1,0 +1,114 @@
+[
+  {
+    "bar" : "{{0, 0}, {440, 54}}",
+    "button" : "{{0, 0}, {36, 14}}",
+    "buttonNatural" : "{24, 14}",
+    "configurationInsets" : [
+      7,
+      12,
+      7,
+      12
+    ],
+    "contentRect" : "{{0, 0}, {0, 0}}",
+    "imageFrame" : "{{0, 0}, {0, 0}}",
+    "leading" : "{{0, 0}, {36, 0}}",
+    "step" : 0,
+    "title" : "{{0, 0}, {0, 0}}"
+  },
+  {
+    "bar" : "{{0, 0}, {440, 54}}",
+    "button" : "{{0, 0}, {56, 36}}",
+    "buttonNatural" : "{56, 46}",
+    "configurationInsets" : [
+      7,
+      12,
+      7,
+      12
+    ],
+    "contentRect" : "{{0, 0}, {0, 0}}",
+    "imageFrame" : "{{12, 2}, {32, 32}}",
+    "leading" : "{{0, 0}, {36, 32}}",
+    "step" : 1,
+    "title" : "{{0, 0}, {268, 40}}"
+  },
+  {
+    "bar" : "{{0, 0}, {440, 54}}",
+    "button" : "{{0, 0}, {56, 36}}",
+    "buttonNatural" : "{56, 46}",
+    "configurationInsets" : [
+      7,
+      12,
+      7,
+      12
+    ],
+    "contentRect" : "{{0, 0}, {0, 0}}",
+    "imageFrame" : "{{12, 2}, {32, 32}}",
+    "leading" : "{{0, 0}, {36, 32}}",
+    "step" : 2,
+    "title" : "{{0, 0}, {268, 40}}"
+  },
+  {
+    "bar" : "{{0, 0}, {260, 54}}",
+    "button" : "{{0, 0}, {56, 36}}",
+    "buttonNatural" : "{56, 46}",
+    "configurationInsets" : [
+      7,
+      12,
+      7,
+      12
+    ],
+    "contentRect" : "{{0, 0}, {0, 0}}",
+    "imageFrame" : "{{12, 2}, {32, 32}}",
+    "leading" : "{{0, 0}, {36, 32}}",
+    "step" : 3,
+    "title" : "{{0, 0}, {96, 40}}"
+  },
+  {
+    "bar" : "{{0, 0}, {260, 54}}",
+    "button" : "{{0, 0}, {56, 36}}",
+    "buttonNatural" : "{56, 46}",
+    "configurationInsets" : [
+      7,
+      12,
+      7,
+      12
+    ],
+    "contentRect" : "{{0, 0}, {0, 0}}",
+    "imageFrame" : "{{12, 2}, {32, 32}}",
+    "leading" : "{{0, 0}, {36, 32}}",
+    "step" : 4,
+    "title" : "{{0, 0}, {96, 40}}"
+  },
+  {
+    "bar" : "{{0, 0}, {260, 54}}",
+    "button" : "{{0, 0}, {56, 36}}",
+    "buttonNatural" : "{56, 46}",
+    "configurationInsets" : [
+      7,
+      12,
+      7,
+      12
+    ],
+    "contentRect" : "{{0, 0}, {0, 0}}",
+    "imageFrame" : "{{12, 2}, {32, 32}}",
+    "leading" : "{{0, 0}, {40, 36}}",
+    "step" : 5,
+    "title" : "{{0, 0}, {92, 40}}"
+  },
+  {
+    "bar" : "{{0, 0}, {260, 54}}",
+    "button" : "{{0, 0}, {56, 36}}",
+    "buttonNatural" : "{56, 46}",
+    "configurationInsets" : [
+      7,
+      12,
+      7,
+      12
+    ],
+    "contentRect" : "{{0, 0}, {0, 0}}",
+    "imageFrame" : "{{12, 2}, {32, 32}}",
+    "leading" : "{{0, 0}, {40, 36}}",
+    "step" : 6,
+    "title" : "{{0, 0}, {92, 40}}"
+  }
+]

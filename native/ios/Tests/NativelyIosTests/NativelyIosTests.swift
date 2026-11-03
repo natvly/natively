@@ -22,6 +22,37 @@ private final class InteractionScrollView: NativelyScrollView {
     }
 }
 
+/// Deterministic responses exercise the production URLSession image loader.
+private final class AvatarImageProtocol: URLProtocol {
+    private static let lock = NSLock()
+    private static var pending: [String: AvatarImageProtocol] = [:]
+
+    override class func canInit(with request: URLRequest) -> Bool {
+        request.url?.host == "avatar.invalid"
+    }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        Self.lock.lock()
+        Self.pending[request.url!.path] = self
+        Self.lock.unlock()
+    }
+    override func stopLoading() {}
+
+    static func take(_ path: String) -> AvatarImageProtocol? {
+        lock.lock()
+        defer { lock.unlock() }
+        return pending.removeValue(forKey: path)
+    }
+
+    func respond(_ data: Data, status: Int = 200) {
+        let response = HTTPURLResponse(url: request.url!, statusCode: status,
+            httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "image/png"])!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: data)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+}
+
 private final class EnvironmentFixtureView: UIView {
     var fixtureSafeAreaInsets = UIEdgeInsets.zero
 
@@ -135,6 +166,48 @@ final class NativelyIosTests: XCTestCase {
             .setProperty(id: 91, name: "hintText", value: .stringValue("Accepted"))
         ]), .ok)
         XCTAssertEqual(search.properties["hintText"], .stringValue("Accepted"))
+    }
+
+    @MainActor
+    func testHostedPreferredGeometryPublishesWithStatusRemoval() throws {
+        let host = NativelyIosHost()
+        let controller = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        host.rootView = controller.view
+        XCTAssertEqual(host.setPresentationController(controller), .ok)
+        defer { host.reset(); window.isHidden = true }
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        XCTAssertEqual(apply([
+            .createNode(id: 1, viewType: "UIView"), .createNode(id: 2, viewType: "UIView"),
+            .setFrame(id: 1, x: 0, y: 0, width: 100, height: 40),
+            .setFrame(id: 2, x: 0, y: 20, width: 100, height: 20),
+            .setProperty(id: 1, name: "hostedPreferredWidth", value: .doubleValue(100)),
+            .setProperty(id: 1, name: "hostedPreferredHeight", value: .doubleValue(40)),
+            .insertChild(parentId: 1, childId: 2, index: 0)
+        ]), .ok)
+        XCTAssertEqual(host.mountContentRoot(1), .ok)
+        let root = host.nativeView(1)
+        let identity = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+            boundaryNodeId: 1, publicationId: 1, expectedPublishedGeneration: 0, candidateRootId: 0)
+        XCTAssertEqual(host.openPublication(.init(identity: identity, oldRootId: 2, scopeKind: 0)), .ok)
+        XCTAssertEqual(host.stagePublication(.init(identity: identity, revision: 1,
+            requirements: [], mutations: [])), .ok)
+        let removal: [NativelyCommand] = [.removeChild(parentId: 1, childId: 2), .deleteNode(id: 2)]
+        XCTAssertEqual(host.publishPublication(.init(identity: identity, stageRevision: 1,
+            mutationBytes: Data(), mutations: removal + [
+                .setProperty(id: 1, name: "opacity", value: .doubleValue(0.5))
+            ])), .publicationScopeMismatch)
+        XCTAssertNotNil(host.nativeView(2))
+        XCTAssertEqual(host.publishPublication(.init(identity: identity, stageRevision: 1,
+            mutationBytes: Data(), mutations: removal + [
+                .setProperty(id: 1, name: "hostedPreferredHeight", value: .doubleValue(20))
+            ])), .ok)
+        XCTAssertTrue(host.nativeView(1) === root)
+        XCTAssertNil(host.nativeView(2))
     }
 
     func testHiddenSearchCleanupIsReleaseOnlyAndSurvivesReopening() throws {
@@ -1306,6 +1379,24 @@ final class NativelyIosTests: XCTestCase {
         }
     }
 
+    func testEmptyTextSemanticsExcludesDecorativeInitialsAndClears() throws {
+        let host = NativelyIosHost.shared
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        XCTAssertEqual(apply([.createNode(id: 1, viewType: "UILabel"),
+            .setProperty(id: 1, name: "text", value: .stringValue("AB")),
+            .setProperty(id: 1, name: "semanticsLabel", value: .stringValue(""))]), .ok)
+        let label = try XCTUnwrap(host.nativeView(1) as? UILabel)
+        XCTAssertFalse(label.isAccessibilityElement)
+        XCTAssertEqual(apply([.setProperty(id: 1, name: "semanticsLabel", value: .stringValue("Profile"))]), .ok)
+        XCTAssertTrue(label.isAccessibilityElement)
+        XCTAssertEqual(label.accessibilityLabel, "Profile")
+        XCTAssertEqual(apply([.setProperty(id: 1, name: "semanticsLabel", value: .nullValue)]), .ok)
+        XCTAssertTrue(label.isAccessibilityElement)
+        XCTAssertEqual(label.text, "AB")
+    }
+
     /// ADR-0038: labels come only from semanticLabel; an unlabelled symbol leaf
     /// is not an accessibility element and never exposes the symbol name.
     func testIconLeafSymbolAccessibilityComesOnlyFromSemanticsLabel() throws {
@@ -2181,6 +2272,163 @@ final class NativelyIosTests: XCTestCase {
         }
         XCTAssertEqual(updatedView.layer.cornerRadius, 24.0)
         XCTAssertTrue(initialView === updatedView, "UIView instance MUST be preserved across decoration updates")
+    }
+
+    @MainActor
+    func testSubtreeAssociationsRejectMalformedFinalGraphsBeforeEffects() throws {
+        let host = NativelyIosHost.shared
+        host.reset()
+        defer { host.reset() }
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let page = UIViewController()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        window.rootViewController = page
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        host.rootView = page.view
+        XCTAssertEqual(host.setPresentationController(page), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: page.view, epoch: 1, navigator: 9)
+        XCTAssertEqual(apply([.createNode(id: 10, viewType: "UIView")]), .ok)
+        try owner.prepare(.init(action: 1,
+            identity: .init(epoch: 1, navigator: 9, transaction: 1, revision: 0),
+            edits: [.init(kind: 1, index: 0, incoming: .init(lifetime: 1, presentation: 1,
+                root: 10, presenter: 0, kind: 0))]))
+        XCTAssertEqual(apply([
+            .createNode(id: 980, viewType: "AppBar"),
+            .createNode(id: 981, viewType: "UIView"),
+            .createNode(id: 982, viewType: "UILabel"),
+            .insertChild(parentId: 981, childId: 982, index: 0),
+            .registerEvent(id: 981, eventType: "hostedBounds"),
+            .setProperty(id: 980, name: "appBarTitleRoot", value: .intValue(981)),
+            .insertChild(parentId: 10, childId: 980, index: 0),
+        ]), .ok)
+        let root = try XCTUnwrap(host.registry[981])
+        let invalid: [[NativelyCommand]] = [
+            [.setProperty(id: 981, name: "hostedPreferredWidth", value: .doubleValue(32))],
+            [.setProperty(id: 980, name: "appBarTitleSize", value: .intValue(2))],
+            [.setProperty(id: 980, name: "appBarTitle.text", value: .stringValue("Conflict"))],
+            [.setProperty(id: 980, name: "appBarTitleRoot", value: .intValue(999))],
+            [.registerEvent(id: 982, eventType: "onTap")],
+            [.createNode(id: 983, viewType: "AppBar"),
+             .setProperty(id: 983, name: "appBarTitleRoot", value: .intValue(981))],
+            [.setProperty(id: 981, name: "hostedPreferredWidth", value: .doubleValue(.nan)),
+             .setProperty(id: 981, name: "hostedPreferredHeight", value: .doubleValue(32))],
+        ]
+        for commands in invalid {
+            XCTAssertNotEqual(apply([.setFrame(id: 982, x: 7, y: 8, width: 9, height: 10)] + commands), .ok)
+            XCTAssertTrue(host.registry[981] === root)
+            XCTAssertEqual(host.registry[982]?.frame, .zero)
+            XCTAssertNil(host.nativeAppBar(983))
+        }
+        XCTAssertEqual(apply([
+            .setProperty(id: 980, name: "appBarTitleRoot", value: .nullValue),
+            .unregisterEvent(id: 981, eventType: "hostedBounds"),
+            .removeChild(parentId: 981, childId: 982),
+            .deleteNode(id: 982), .deleteNode(id: 981),
+        ]), .ok)
+        XCTAssertNil(root.superview)
+
+        var button = try configuredButtonProperties()
+        button["title"] = .stringValue("")
+        button["buttonFamily"] = .intValue(2)
+        button["buttonMappingVersion"] = .intValue(Int64(natively_ios_content_button_measurement_abi_version() - 2))
+        button["buttonHostedControl"] = .intValue(1)
+        button["hostedSubtreeMode"] = .intValue(1)
+        button["hostedSubtreeRoot"] = .intValue(984)
+        button["semanticsLabel"] = .stringValue("Profile")
+        button["buttonPaddingMode"] = .intValue(0)
+        for edge in ["Left", "Top", "Right", "Bottom"] { button["buttonPadding" + edge] = .doubleValue(0) }
+        button["buttonIconTag"] = .intValue(2)
+        button["buttonIconSelector"] = .stringValue("")
+        button["buttonIconSymbol"] = .stringValue("")
+        button["buttonIconCodePoint"] = .intValue(0)
+        button["buttonIconFontWeight"] = .intValue(0)
+        button["buttonIconSize"] = .doubleValue(0)
+        button["buttonIconGap"] = .doubleValue(0)
+        button["buttonIconPlacement"] = .intValue(0)
+        button["buttonIconMirror"] = .boolValue(false)
+        XCTAssertEqual(apply([
+            .createNode(id: 984, viewType: "UIView"),
+            .registerEvent(id: 984, eventType: "hostedBounds"),
+            .createNode(id: 983, viewType: "AppBarIconButton"),
+        ] + button.map { .setProperty(id: 983, name: $0.key, value: $0.value) } + [
+            .insertChild(parentId: 980, childId: 983, index: 0),
+        ]), .ok)
+        let control = try XCTUnwrap(host.nativeItem(983)?.customView as? NativelySubtreeSlot).button!
+        XCTAssertNil(control.configuration?.image, "Initial reservation has no invented content size")
+        let retainedRoot = host.registry[984]
+        for size: Double in [32, 40, 32] {
+            // Only the presentation root changes: the button itself must still
+            // refresh its native fitting input without changing identity.
+            XCTAssertEqual(apply([
+                .setProperty(id: 984, name: "hostedPreferredWidth", value: .doubleValue(size)),
+                .setProperty(id: 984, name: "hostedPreferredHeight", value: .doubleValue(size)),
+            ]), .ok)
+            XCTAssertTrue(host.registry[984] === retainedRoot)
+            XCTAssertTrue((host.nativeItem(983)?.customView as? NativelySubtreeSlot)?.button === control)
+            XCTAssertEqual(control.configuration?.image?.size, CGSize(width: size, height: size))
+        }
+    }
+
+    @MainActor
+    func testAvatarImageReplacementFailureAndLateRemoval() {
+        XCTAssertTrue(URLProtocol.registerClass(AvatarImageProtocol.self))
+        defer { URLProtocol.unregisterClass(AvatarImageProtocol.self) }
+        let host = NativelyIosHost.shared
+        host.reset()
+        defer { host.reset() }
+        func apply(_ commands: [NativelyCommand]) {
+            XCTAssertEqual(buildBatchBuffer(commands: commands).withUnsafeBytes {
+                host.applyMutations(buffer: $0)
+            }, .ok)
+        }
+        func wait(_ condition: () -> Bool) {
+            let deadline = Date().addingTimeInterval(5)
+            while !condition() && Date() < deadline {
+                RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+            }
+            XCTAssertTrue(condition())
+        }
+        func request(_ path: String) -> AvatarImageProtocol? {
+            var result: AvatarImageProtocol?
+            wait { result = result ?? AvatarImageProtocol.take(path); return result != nil }
+            return result
+        }
+        let pixels = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).image { context in
+            UIColor.blue.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
+        }.pngData()!
+        apply([.createNode(id: 189, viewType: "UIView"),
+            .setFrame(id: 189, x: 0, y: 0, width: 32, height: 32),
+            .setProperty(id: 189, name: "imageUri", value: .stringValue("http://avatar.invalid/slow"))])
+        let view = host.registry[189]!
+        let state = host.getDecorationState(nodeId: 189)!
+        let slow = request("/slow")
+        XCTAssertNil(state.loadedImage)
+        apply([.setProperty(id: 189, name: "imageUri", value: .stringValue("http://avatar.invalid/current"))])
+        request("/current")?.respond(pixels)
+        wait { state.loadedImage != nil }
+        let current = state.loadedImage
+        slow?.respond(Data("invalid stale bytes".utf8))
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        XCTAssertTrue(state.loadedImage === current)
+        XCTAssertNil(state.imageError)
+        XCTAssertTrue(host.registry[189] === view)
+        XCTAssertEqual(view.bounds.size, CGSize(width: 32, height: 32))
+        apply([.setProperty(id: 189, name: "imageUri", value: .stringValue("http://avatar.invalid/failure"))])
+        XCTAssertNil(state.loadedImage)
+        request("/failure")?.respond(Data(), status: 503)
+        wait { state.imageError != nil }
+        XCTAssertTrue(state.imageError!.contains("503"))
+        apply([.setProperty(id: 189, name: "imageUri", value: .stringValue("http://avatar.invalid/removed"))])
+        let removed = request("/removed")
+        apply([.deleteNode(id: 189)])
+        removed?.respond(pixels)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        XCTAssertNil(host.registry[189])
+        XCTAssertNil(state.loadedImage)
     }
 
     func testInvalidMemoryDecorationImageRecordsActionableError() {

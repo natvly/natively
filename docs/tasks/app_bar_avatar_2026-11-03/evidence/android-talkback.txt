@@ -1,0 +1,143 @@
+--------- beginning of main
+I/SEARCH_A11Y(10652): GESTURE EXPLORE 370 150
+I/SEARCH_A11Y(10652): FOCUS Alex Brown/null/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Available/null/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS null/Search/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS null/Open profile 0/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Activations 0 · generation 0/null/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Update content and callback/Update content and callback/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle actionable leading/Toggle actionable leading/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle enabled/Toggle enabled/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle selected/Toggle selected/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle overflow/Toggle overflow/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle long name/Toggle long name/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle image/Toggle image/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Remove or restore avatars/Remove or restore avatars/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Open search/Open search/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle RTL/Toggle RTL/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle dark/Toggle dark/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle larger text/Toggle larger text/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle ordinary title/Toggle ordinary title/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle large ordinary bar/Toggle large ordinary bar/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle native styling/Toggle native styling/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Arm overflow changes/Arm overflow changes/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Arm overflow changes/Arm overflow changes/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Alex Brown/null/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Available/null/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS null/Search/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS null/Open profile 0/true
+I/SEARCH_A11Y(10652): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y(10652): FOCUS null/Open profile 0/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Activations 1 · generation 0/null/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Update content and callback/Update content and callback/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle actionable leading/Toggle actionable leading/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle enabled/Toggle enabled/true
+I/SEARCH_A11Y(10652): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y(10652): FOCUS Toggle enabled/Toggle enabled/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle selected/Toggle selected/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle overflow/Toggle overflow/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle long name/Toggle long name/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle image/Toggle image/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Remove or restore avatars/Remove or restore avatars/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Open search/Open search/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle RTL/Toggle RTL/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle dark/Toggle dark/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle larger text/Toggle larger text/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle ordinary title/Toggle ordinary title/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle large ordinary bar/Toggle large ordinary bar/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle native styling/Toggle native styling/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Arm overflow changes/Arm overflow changes/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Arm overflow changes/Arm overflow changes/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Alex Brown/null/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Available/null/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS null/Search/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS null/Open profile 0/false
+I/SEARCH_A11Y(10652): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y(10652): FOCUS null/Open profile 0/false
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Activations 1 · generation 0/null/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Update content and callback/Update content and callback/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle actionable leading/Toggle actionable leading/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle enabled/Toggle enabled/true
+I/SEARCH_A11Y(10652): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y(10652): FOCUS Toggle enabled/Toggle enabled/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle selected/Toggle selected/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle overflow/Toggle overflow/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle long name/Toggle long name/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Toggle image/Toggle image/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Remove or restore avatars/Remove or restore avatars/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Open search/Open search/true
+I/SEARCH_A11Y(10652): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y(10652): FOCUS Find people/null/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Search people/null/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Close search/Close search/true
+I/SEARCH_A11Y(10652): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y(10652): FOCUS Alex Brown/null/true
+I/SEARCH_A11Y(10652): RESTORED Alex Brown/null/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS Available/null/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS null/Search/true
+I/SEARCH_A11Y(10652): GESTURE RIGHT
+I/SEARCH_A11Y(10652): FOCUS null/Open profile 0/true
+I/SEARCH_A11Y(10652): GESTURE DOUBLE_TAP
+I/SEARCH_A11Y(10652): FOCUS null/Open profile 0/true
+I/SEARCH_A11Y(10652): PASS avatar traversal, decorative exclusion, activation, disable and restoration

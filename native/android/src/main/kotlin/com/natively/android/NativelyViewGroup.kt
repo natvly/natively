@@ -23,6 +23,9 @@ open class NativelyViewGroup @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : ViewGroup(context, attrs, defStyleAttr) {
 
+    internal var hostedPreferredWidth: Double? = null
+    internal var hostedPreferredHeight: Double? = null
+
     private val publicationBlockedChildren = mutableSetOf<View>()
     private var consumingBlockedTouch = false
     private var inputBlocked = false

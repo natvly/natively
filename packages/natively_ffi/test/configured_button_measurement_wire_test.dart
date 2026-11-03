@@ -54,6 +54,23 @@ NativeConfiguredButtonRequest _request(String title) =>
 
 void main() {
   test(
+    'subtree capability is independent, missing and unknown stay explicit',
+    () {
+      for (final version in [null, 0, 1, 2]) {
+        final bindings = _Bindings(3, subtreeVersion: version);
+        final context = FfiMeasurementTransport(
+          bindings: bindings,
+        ).queryButtonContext();
+        expect(context.appBarSubtreeVersion, version ?? 0);
+        expect(context.mappingVersion, 1);
+        expect(context.appBarButtonHostingVersion, 0);
+        expect(context.staticAppBarMeasurementVersion, 0);
+        expect(bindings.observedVersions, [3]);
+      }
+    },
+  );
+
+  test(
     'scroll dismissal capability does not upgrade measurement or button mapping',
     () {
       for (final version in [null, 0, 1, 2]) {
@@ -654,6 +671,10 @@ void main() {
 
 class _Bindings implements NativelyFfiBindings {
   @override
+  int Function()? get appBarSubtreeAbiVersion =>
+      subtreeVersion == null ? null : () => subtreeVersion!;
+
+  @override
   int Function()? get appBarSearchPlacementVersion => null;
 
   @override
@@ -685,6 +706,7 @@ class _Bindings implements NativelyFfiBindings {
     this.styledVersion,
     this.contentVersion,
     this.hostingVersion,
+    this.subtreeVersion,
     this.typographyVersion,
     this.resultsLifecycleVersion,
     this.releaseVersion,
@@ -703,6 +725,7 @@ class _Bindings implements NativelyFfiBindings {
   final int? styledVersion;
   final int? contentVersion;
   final int? hostingVersion;
+  final int? subtreeVersion;
   final int? typographyVersion;
   final int? resultsLifecycleVersion;
   final int? releaseVersion;

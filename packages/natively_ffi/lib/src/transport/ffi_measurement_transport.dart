@@ -122,6 +122,7 @@ class FfiMeasurementTransport {
       ),
       version: version,
       appBarContentVersion: bindings.appBarContentAbiVersion?.call() ?? 0,
+      appBarSubtreeVersion: bindings.appBarSubtreeAbiVersion?.call() ?? 0,
       appBarSearchVersion: bindings.appBarSearchAbiVersion?.call() ?? 0,
       appBarSearchPlacementVersion:
           bindings.appBarSearchPlacementVersion?.call() ?? 0,
@@ -186,7 +187,7 @@ class FfiMeasurementTransport {
     if (requests.isEmpty) return const [];
     final capability = bindings.staticAppBarMeasurementAbiVersion?.call() ?? 0;
     if (capability < 1 ||
-        capability > 3 ||
+        capability > 4 ||
         requests.any(
           (request) =>
               request.context.staticAppBarMeasurementVersion != capability ||
@@ -199,7 +200,9 @@ class FfiMeasurementTransport {
         'Host does not support the requested AppBar intrinsic measurement capability.',
       );
     }
-    final version = requests.any((r) => r.searchEntry != 0)
+    final version = requests.any((r) => r.subtrees.isNotEmpty)
+        ? 19
+        : requests.any((r) => r.searchEntry != 0)
         ? 18
         : requests.any((r) => r.searchPlacement == 1)
         ? 17
@@ -234,6 +237,12 @@ class FfiMeasurementTransport {
     if (version == 18 && bindings.appBarSearchEntryVersion?.call() != 1) {
       throw UnsupportedError(
         'Host does not support AppBar search entry capability 1.',
+      );
+    }
+    if (version == 19 &&
+        (capability != 4 || bindings.appBarSubtreeAbiVersion?.call() != 1)) {
+      throw UnsupportedError(
+        'Host does not support AppBar subtree sizing capability 1.',
       );
     }
     final hasButtons = requests.any(

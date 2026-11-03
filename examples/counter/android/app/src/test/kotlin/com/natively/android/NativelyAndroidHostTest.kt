@@ -27,6 +27,7 @@ import android.text.method.PasswordTransformationMethod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -594,6 +595,55 @@ class NativelyAndroidHostTest {
     @Test
     fun noSlotNonScrollPublicationRejectsEntries() {
         runNoSlotEntryScenario(scrollBoundary = false)
+    }
+
+    @Test
+    fun emptyTextSemanticsExcludesDecorativeInitialsAndClears() {
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(1L, "UILabel"),
+            NativelyCommand.SetProperty(1L, "text", NativelyValue.StringValue("AB")),
+            NativelyCommand.SetProperty(1L, "semanticsLabel", NativelyValue.StringValue("")),
+        ))))
+        val label = host.registry[1L] as TextView
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, label.importantForAccessibility)
+        for (value in listOf(NativelyValue.StringValue("Profile"), NativelyValue.NullValue)) {
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                NativelyCommand.SetProperty(1L, "semanticsLabel", value)))))
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO, label.importantForAccessibility)
+        }
+        assertEquals("AB", label.text.toString())
+    }
+
+    @Test
+    fun hostedPreferredGeometryPublishesWithStatusRemoval() {
+        val activity = Robolectric.buildActivity(androidx.fragment.app.FragmentActivity::class.java)
+            .setup().visible().get()
+        val owner = NativelyAndroidHost(contextProvider = { activity }, mainThreadChecker = { true })
+        val root = NativelyViewGroup(activity)
+        owner.rootView = root
+        activity.setContentView(root)
+        assertEquals(NativelyWireError.OK, owner.applyMutations(buildBatch(listOf(
+            NativelyCommand.CreateNode(1L, "UIView"), NativelyCommand.CreateNode(2L, "UIView"),
+            NativelyCommand.SetFrame(1L, 0.0, 0.0, 100.0, 40.0),
+            NativelyCommand.SetFrame(2L, 0.0, 20.0, 100.0, 20.0),
+            NativelyCommand.SetProperty(1L, "hostedPreferredWidth", NativelyValue.DoubleValue(100.0)),
+            NativelyCommand.SetProperty(1L, "hostedPreferredHeight", NativelyValue.DoubleValue(40.0)),
+            NativelyCommand.InsertChild(1L, 2L, 0),
+        ))))
+        assertEquals(NativelyWireError.OK, owner.mountContentRoot(1L))
+        val retained = owner.registry[1L]
+        val epoch = owner.navigationEpoch
+        assertEquals(NativelyWireError.OK, owner.applyMutations(publicationOpenBatch(epoch = epoch, candidateRootId = 0L)))
+        assertEquals(NativelyWireError.OK, owner.applyMutations(publicationStageBatch(1L, emptyList(), candidateRootId = 0L, epoch = epoch)))
+        val removal = listOf(NativelyCommand.RemoveChild(1L, 2L), NativelyCommand.DeleteNode(2L))
+        assertEquals(NativelyWireError.PUBLICATION_SCOPE_MISMATCH,
+            owner.applyMutations(publicationPublishBatch(removal + NativelyCommand.SetProperty(1L, "opacity", NativelyValue.DoubleValue(0.5)), 0L, epoch)))
+        assertNotNull(owner.registry[2L])
+        assertEquals(NativelyWireError.OK,
+            owner.applyMutations(publicationPublishBatch(removal + NativelyCommand.SetProperty(1L, "hostedPreferredHeight", NativelyValue.DoubleValue(20.0)), 0L, epoch)))
+        assertSame(retained, owner.registry[1L])
+        assertNull(owner.registry[2L])
+        assertEquals(20.0, (retained as NativelyViewGroup).hostedPreferredHeight!!, 0.0)
     }
 
     private fun runNoSlotEntryScenario(scrollBoundary: Boolean) {
@@ -3506,6 +3556,119 @@ class NativelyAndroidHostTest {
         fullBuf.put(payload)
         fullBuf.flip()
         return fullBuf
+    }
+
+    @Test
+    fun subtreeAssociationsRejectMalformedFinalGraphsBeforeEffects() {
+        val initial = listOf(
+            NativelyCommand.CreateNode(980, "AppBar"),
+            NativelyCommand.CreateNode(981, "UIView"),
+            NativelyCommand.CreateNode(982, "UILabel"),
+            NativelyCommand.InsertChild(981, 982, 0),
+            NativelyCommand.RegisterEvent(981, "hostedBounds"),
+            NativelyCommand.SetProperty(980, "appBarTitleRoot", NativelyValue.IntValue(981)))
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(initial)))
+        val root = host.registry.getValue(981)
+        val invalid = listOf(
+            listOf(NativelyCommand.SetProperty(981, "hostedPreferredWidth", NativelyValue.DoubleValue(32.0))),
+            listOf(NativelyCommand.SetProperty(980, "appBarTitleSize", NativelyValue.IntValue(2))),
+            listOf(NativelyCommand.SetProperty(980, "appBarTitle.text", NativelyValue.StringValue("Conflict"))),
+            listOf(NativelyCommand.SetProperty(980, "appBarTitleRoot", NativelyValue.IntValue(999))),
+            listOf(NativelyCommand.RegisterEvent(982, "onTap")),
+            listOf(NativelyCommand.CreateNode(983, "AppBar"),
+                NativelyCommand.SetProperty(983, "appBarTitleRoot", NativelyValue.IntValue(981))),
+            listOf(NativelyCommand.SetProperty(981, "hostedPreferredWidth", NativelyValue.DoubleValue(Double.NaN)),
+                NativelyCommand.SetProperty(981, "hostedPreferredHeight", NativelyValue.DoubleValue(32.0))))
+        for (commands in invalid) {
+            assertNotEquals(NativelyWireError.OK, host.applyMutations(buildBatch(
+                listOf(NativelyCommand.SetFrame(982, 7.0, 8.0, 9.0, 10.0)) + commands)))
+            assertSame(root, host.registry[981])
+            assertEquals(0, host.registry.getValue(982).width)
+            assertNull(host.registry[983])
+        }
+        assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+            NativelyCommand.SetProperty(980, "appBarTitleRoot", NativelyValue.NullValue),
+            NativelyCommand.UnregisterEvent(981, "hostedBounds"),
+            NativelyCommand.RemoveChild(981, 982),
+            NativelyCommand.DeleteNode(982), NativelyCommand.DeleteNode(981)))))
+        assertNull(root.parent)
+    }
+
+    @Test
+    fun avatarImageReplacementFailureAndLateRemovalUseCurrentNode() {
+        val server = java.net.ServerSocket(0, 4, java.net.InetAddress.getLoopbackAddress())
+        val requests = java.util.concurrent.LinkedBlockingQueue<java.net.Socket>()
+        val listener = Thread {
+            try {
+                repeat(4) {
+                    val socket = server.accept()
+                    val reader = socket.getInputStream().bufferedReader()
+                    while (reader.readLine()?.isNotEmpty() == true) { }
+                    requests.put(socket)
+                }
+            } catch (_: java.net.SocketException) { }
+        }.apply { isDaemon = true; start() }
+        val png = java.util.Base64.getDecoder().decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYPj/HwADAgH/5ncLrgAAAABJRU5ErkJggg==")
+        fun response(socket: java.net.Socket, bytes: ByteArray, status: Int = 200) {
+            socket.use {
+                val output = it.getOutputStream()
+                output.write(("HTTP/1.1 $status Result\r\nContent-Type: image/png\r\n" +
+                    "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray())
+                output.write(bytes)
+                output.flush()
+            }
+        }
+        fun await(condition: () -> Boolean) {
+            val deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5)
+            while (!condition() && System.nanoTime() < deadline) {
+                Thread.sleep(10)
+                Shadows.shadowOf(Looper.getMainLooper()).idle()
+            }
+            assertTrue(condition())
+        }
+        fun provider(path: String) {
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                NativelyCommand.SetProperty(189L, "imageUri",
+                    NativelyValue.StringValue("http://127.0.0.1:${server.localPort}/$path"))))))
+        }
+        fun pending() = checkNotNull(requests.poll(5, java.util.concurrent.TimeUnit.SECONDS))
+        try {
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                NativelyCommand.CreateNode(189L, "UIView"),
+                NativelyCommand.SetFrame(189L, 0.0, 0.0, 32.0, 32.0)))))
+            val view = host.registry[189L]
+            provider("slow")
+            val slow = pending()
+            val state = host.getDecorationState(189L)!!
+            assertNull(state.bitmap)
+            provider("current")
+            response(pending(), png)
+            await { state.bitmap != null }
+            val current = state.bitmap
+            response(slow, "stale invalid bytes".toByteArray())
+            Thread.sleep(100)
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+            assertSame(current, state.bitmap)
+            assertNull(state.imageError)
+            assertSame(view, host.registry[189L])
+            provider("failure")
+            assertNull(state.bitmap)
+            response(pending(), byteArrayOf(), 503)
+            await { state.imageError != null }
+            assertTrue(state.imageError!!.contains("503"))
+            provider("removed")
+            val removed = pending()
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(NativelyCommand.DeleteNode(189L)))))
+            response(removed, png)
+            Thread.sleep(100)
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+            assertNull(host.registry[189L])
+            assertNull(state.bitmap)
+        } finally {
+            server.close()
+            listener.join(1000)
+        }
     }
 
     @Test

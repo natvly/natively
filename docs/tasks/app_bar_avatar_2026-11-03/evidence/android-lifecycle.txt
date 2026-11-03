@@ -1,0 +1,24 @@
+Managed natively run; emulator-5554, API 36.
+Generated fixture only: Toggle enabled -> Toggle enabled reload probe -> restored.
+Before source reload: Activations 17; UI hierarchy after reload: counter 17, new label.
+After restart: counter 0; one Open profile 0 accessible control.
+
+Performing hot reload...
+Reloaded 0 libraries in 69ms (compile: 6 ms, reload: 0 ms, reassemble: 11 ms).
+I/flutter ( 7438): AVATAR update=1 generation=0
+I/flutter ( 7438): AVATAR update=2 generation=0
+Performing hot reload...
+Reloaded 1 of 202 libraries in 114ms (compile: 15 ms, reload: 68 ms, reassemble: 12 ms).
+I/flutter ( 7438): AVATAR update=1 generation=0
+I/flutter ( 7438): AVATAR update=2 generation=0
+I/flutter ( 7438): AVATAR update=1 generation=0
+I/flutter ( 7438): AVATAR update=2 generation=0
+I/flutter ( 7438): AVATAR dispose=1
+I/flutter ( 7438): AVATAR dispose=2
+Restarted application in 207ms.
+I/flutter ( 7438): AVATAR mount=1
+I/flutter ( 7438): AVATAR mount=2
+Performing hot reload...
+Reloaded 1 of 202 libraries in 88ms (compile: 7 ms, reload: 54 ms, reassemble: 10 ms).
+I/flutter ( 7438): AVATAR update=1 generation=0
+I/flutter ( 7438): AVATAR update=2 generation=0

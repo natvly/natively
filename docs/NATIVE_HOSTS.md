@@ -460,3 +460,42 @@ standard toolbarHeight remains a developer constraint rather than a default
 metric query. The existing collapsing envelope retains its approved geometry ownership.
 API 37 emulator and generated-project acceptance are scoped evidence, not full
 Expressive migration completion.
+
+## Reusable AppBar subtree slots — ADR-0045
+
+Private slot wrappers attach existing registered native roots to UIKit titleView/
+bar-item customView and Android's corrected leading sibling/Toolbar custom title/
+native IF_ROOM actionView. Dart owns content composition/internal layout. Native
+owns outside fitting, control appearance, pointer tracking, placement and overflow.
+No toolbar replacement, structural native layout algorithm or new navigation
+coordinator is introduced. Existing native configured buttons and event IDs own
+primary activation; passive content never receives another recognizer.
+
+Decorative leading has no invented control/accessibility stop. Button descendants
+are excluded from accessibility in favor of the one nonempty tooltip-named native
+button/menu action. Title text retains its existing native accessibility. Overflow
+is semantic name/enabled/selected/primary activation, not subtree pixels. Multiple
+essential actions, long press and unnamed composed actions reject. Background
+feedback remains native; composed foreground does not automatically inherit native
+image/title fading or tint. Explicit unsupported button foreground requests reject
+before effects; supported background/bounds/border/inset clearing restores native
+defaults. Descendant Text/decoration can be explicitly styled.
+
+Custom title replaces plain title/subtitle, standard/compact only. External subtitle
+and expanded/collapsing custom-title intent reject; ordinary native title collapse
+with leading/action avatars retains the existing mapping. Search hides/restores
+slots without changing State ownership. Teardown uses normal root/event release.
+
+These APIs use existing iOS 16+ / Android API 24+ native facilities and existing button
+fallbacks; no image/action-dropping no-op is introduced. Execution is verified only
+on the runtimes in the [task report](tasks/app_bar_avatar_2026-11-03/README.md).
+Android API24 execution is verified; iOS16–25 remains open. Old host protocol
+rejection is separate. UIKit's nominal configuration insets are not the compressed
+content rectangle. The existing configured button reserves preferred extent with
+an empty native image; the slot uses its public imageView frame intersected with
+control bounds. Matched56×36 toolbar controls retain32×32 content in leading and
+actions. Insufficient parent bounds still constrain content. No offsets or
+foreground effects are synthesized. Android keeps native inset/alignment fitting.
+Already-open Android overflow updates its visible rows. UIKit More keeps a native
+snapshot until dismissal; reopening refreshes it. Both route through current
+existence/enabled/callback checks, so stale disabled/removed actions cannot fire.

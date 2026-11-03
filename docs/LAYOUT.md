@@ -552,3 +552,25 @@ route content-scroll association. No observed bar height becomes a Dart constant
 Only one vertical primary scroll owner, or a non-scrolling body, is admitted.
 Competing or nested horizontal primary scroll compositions fail explicitly.
 Historical stage-1 fixed slots are superseded by ADR-0042's accepted amendments.
+
+## Native slot offers and composed AppBar content — ADR-0045
+
+The native slot owns outside toolbar geometry. Its real compact row supplies a
+finite content offer. UIKit uses the compact row without subtracting nominal
+configuration insets, which can compress during fitting; Android excludes its
+actual native padding. Dart uses existing LayoutNodes under loose offer
+constraints to compute preferred extent.
+Native fitting combines that extent with existing control insets/minima/explicit
+bounds; UIKit/MDC supplies final allocation. Dart lays out the same subtree under
+tight allocated bounds and publishes only final local descendant frames.
+Allocation-only changes do not replace the preferred size with the compressed
+size. Unchanged bounds deduplicate through normal events, without another scheduler.
+
+Initial empty reservation performs no structural child layout until a positive
+offer/allocation. Hidden slots retain last valid layout; concealment is not
+unmount. Route MediaQuery remains route media; slot width is a constraint. Native
+text measurement uses inherited scaling. Long/large text can wrap and clip within
+the finite compact row; no font shrinking, ellipsis or enlarged chrome is implied.
+Fixed-size asynchronous DecorationImage changes replace pixels without changing
+fitting. Layout does not depend on transport or native APIs. See
+[ADR-0045](adr/0045-native-subtree-hosting-for-appbar-composition.md).

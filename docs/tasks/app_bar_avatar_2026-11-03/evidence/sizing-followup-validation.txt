@@ -1,0 +1,117 @@
+
+SOURCE /tmp/avatar-sizing-red.log
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:102: error: -[NativelyIosTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots] : XCTAssertEqual failed: ("(32.0, 22.0)") is not equal to ("(32.0, 32.0)") - Configuration insets are fitting preferences, not the final content rectangle
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:102: error: -[NativelyIosTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots] : XCTAssertEqual failed: ("(32.0, 22.0)") is not equal to ("(32.0, 32.0)") - Configuration insets are fitting preferences, not the final content rectangle
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots]' failed (1.533 seconds).
+Test Suite 'AppBarSubtreeTests' failed at 2026-11-03 13:52:03.560.
+Test Suite 'NativelyIosTests.xctest' failed at 2026-11-03 13:52:03.563.
+Test Suite 'Selected tests' failed at 2026-11-03 13:52:03.563.
+
+SOURCE /tmp/avatar-sizing-green.log
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots]' passed (0.211 seconds).
+Test Suite 'AppBarSubtreeTests' passed at 2026-11-03 13:56:11.832.
+Test Suite 'NativelyIosTests.xctest' passed at 2026-11-03 13:56:11.832.
+Test Suite 'Selected tests' passed at 2026-11-03 13:56:11.832.
+** TEST SUCCEEDED **
+
+SOURCE /tmp/avatar-title-removal-red.log
+00:00 +0 -1: Some tests failed.
+
+SOURCE /tmp/avatar-title-removal-green.log
+00:00 +35: All tests passed!
+
+SOURCE /tmp/avatar-ios-native-final2.log
+Test Suite 'AdaptiveIconTests' passed at 2026-11-03 14:22:10.314.
+Test Suite 'AppBarSubtitleTests' passed at 2026-11-03 14:22:10.413.
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots]' passed (0.297 seconds).
+Test Suite 'AppBarSubtreeTests' passed at 2026-11-03 14:22:10.735.
+Test Suite 'ConfiguredButtonFittingTests' passed at 2026-11-03 14:22:14.222.
+Test Suite 'IngressStoreTests' passed at 2026-11-03 14:22:14.228.
+2026-11-03 14:22:14.299539+0100 xctest[51697:9349775] [xctest] createImageAtIndex:2268: *** ERROR: createImageAtIndex[0] - 'n/a ' - failed to create image [-62]
+2026-11-03 14:22:14.299610+0100 xctest[51697:9349775] [xctest] *** ERROR: CGImageSourceCreateImageAtIndexEx:5380: create image at index failed
+2026-11-03 14:22:14.299682+0100 xctest[51697:9349775] [xctest] CGImageSourceCreateImageAtIndexEx:5414: *** ERROR: CGImageSourceCreateImageAtIndex[0] - 'n/a ' - failed to create image [1]
+Test Suite 'ManagedAssetImageTests' passed at 2026-11-03 14:22:14.314.
+Test Suite 'NativeRecyclingTests' passed at 2026-11-03 14:22:14.354.
+Test Suite 'NativelyAppBarSearchTests' passed at 2026-11-03 14:22:14.643.
+Natively Image Error [node=189] http://avatar.invalid/failure: NetworkImage request failed with HTTP 503 (Content-Type: image/png).
+Test Case '-[NativelyIosTests.NativelyIosTests testEmptyTextSemanticsExcludesDecorativeInitialsAndClears]' passed (0.001 seconds).
+Test Suite 'NativelyIosTests' passed at 2026-11-03 14:22:22.529.
+Test Suite 'NavigationPageTests' passed at 2026-11-03 14:22:43.905.
+Test Suite 'NavigationTransactionTests' passed at 2026-11-03 14:22:43.927.
+Test Suite 'NavigationWireTests' passed at 2026-11-03 14:22:43.939.
+Test Suite 'NativelyIosTests.xctest' passed at 2026-11-03 14:22:43.939.
+Test Suite 'Selected tests' passed at 2026-11-03 14:22:43.941.
+** TEST SUCCEEDED **
+
+SOURCE /tmp/avatar-android-native-final2.log
+BUILD SUCCESSFUL in 30s
+
+SOURCE /tmp/avatar-ios-native-lifecycle2.log
+AVATAR_VM READY roots=["0x0000000103b072c0", "0x0000000103b87480"]
+AVATAR_VM RELOAD_RETAINED roots=["0x0000000103b072c0", "0x0000000103b87480"]
+AVATAR_VM RESTART_RELEASED roots=["0x0000000103b072c0", "0x0000000103b87480"]
+Test Suite 'RunnerTests' passed at 2026-11-03 14:22:05.703.
+Test Suite 'RunnerTests.xctest' passed at 2026-11-03 14:22:05.703.
+Test Suite 'Selected tests' passed at 2026-11-03 14:22:05.704.
+** TEST EXECUTE SUCCEEDED **
+
+SOURCE /tmp/avatar-vm-native-android.log
+Time: 41.713
+OK (1 test)
+
+SOURCE /tmp/avatar-open-overflow-android2.log
+Time: 21.252
+OK (1 test)
+
+SOURCE /tmp/avatar-android24-final-current2.log
+Time: 38.524
+OK (1 test)
+
+SOURCE /tmp/avatar-android36-final-current.log
+Time: 34.36
+OK (1 test)
+
+SOURCE /tmp/avatar-empty-semantics-oracle.log
+00:00 +3: All tests passed!
+TEST-com.natively.android.StaticAppBarMeasurementTest.xml {"errors": "0", "failures": "0", "hostname": "MacBookPro", "name": "com.natively.android.StaticAppBarMeasurementTest", "skipped": "0", "tests": "20", "time": "7.755", "timestamp": "2026-11-03T13:22:04.883Z"}
+TEST-com.natively.android.AppBarSubtreeTest.xml {"errors": "0", "failures": "0", "hostname": "MacBookPro", "name": "com.natively.android.AppBarSubtreeTest", "skipped": "0", "tests": "4", "time": "4.299", "timestamp": "2026-11-03T13:21:49.778Z"}
+TEST-com.natively.android.NativelyAndroidHostTest.xml {"errors": "0", "failures": "0", "hostname": "MacBookPro", "name": "com.natively.android.NativelyAndroidHostTest", "skipped": "0", "tests": "122", "time": "10.692", "timestamp": "2026-11-03T13:21:54.178Z"}
+
+SOURCE /tmp/avatar-ios-sizing-acceptance5.log
+PASS: testAppBarAvatarCompositionInspection-driver (pass=1, fail=0, skip=0)
+PASS: testAppBarAvatarCompositionInspection (pass=1, fail=0, skip=0)
+Acceptance PASS; results: /tmp/avatar-ios-sizing-acceptance5
+
+SOURCE /tmp/avatar-open-overflow-ios3.log
+Test Case '-[ControlTests.ControlTests testNativelyAppBarAvatarOpenOverflow]' passed (42.645 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 42.645 (42.646) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 42.645 (42.647) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 42.645 (42.647) seconds
+** TEST EXECUTE SUCCEEDED **
+
+SOURCE /tmp/avatar-open-overflow-reference.log
+Test Case '-[ControlTests.ControlTests testNativelyAppBarAvatarOpenOverflow]' passed (42.355 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 42.355 (42.356) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 42.355 (42.357) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 42.355 (42.358) seconds
+** TEST EXECUTE SUCCEEDED **
+
+SOURCE /tmp/avatar-open-overflow-android3.log
+Time: 39.276
+OK (1 test)
+
+SOURCE /tmp/avatar-android36-fixture-final2.log
+Time: 33.37
+OK (1 test)
+
+SOURCE /tmp/avatar-tool-inventory-final.log
+00:00 +17: All tests passed!
+
+SOURCE /tmp/avatar-android36-nightmode-final.log
+Time: 35.56
+OK (1 test)
+
+SOURCE /tmp/avatar-android24-nightmode-final.log
+Time: 40.122
+OK (1 test)
+Final production/fixture. Actual light/dark UI_MODE assertions pass on both. API24 uses public UiModeManager, API36 shell; finally restores mode/display. Earlier API24 shell-only theme captures excluded.

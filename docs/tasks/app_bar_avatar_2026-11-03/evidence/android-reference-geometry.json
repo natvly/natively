@@ -1,0 +1,230 @@
+[
+  {
+    "step": 0,
+    "density": 3,
+    "row": [
+      1280,
+      192
+    ],
+    "leadingOffer": [
+      1280,
+      192
+    ],
+    "leading": [
+      0,
+      0
+    ],
+    "titleOffer": [
+      1088,
+      192
+    ],
+    "title": [
+      0,
+      0
+    ],
+    "button": [
+      144,
+      144
+    ],
+    "buttonInsets": [
+      36,
+      36,
+      36,
+      36
+    ],
+    "buttonMinimum": [
+      144,
+      144
+    ]
+  },
+  {
+    "step": 1,
+    "density": 3,
+    "row": [
+      1280,
+      192
+    ],
+    "leadingOffer": [
+      1280,
+      192
+    ],
+    "leading": [
+      96,
+      96
+    ],
+    "titleOffer": [
+      968,
+      192
+    ],
+    "title": [
+      960,
+      120
+    ],
+    "button": [
+      168,
+      168
+    ],
+    "buttonInsets": [
+      36,
+      36,
+      36,
+      36
+    ],
+    "buttonMinimum": [
+      144,
+      144
+    ]
+  },
+  {
+    "step": 2,
+    "density": 3,
+    "row": [
+      1280,
+      192
+    ],
+    "leadingOffer": [
+      1280,
+      192
+    ],
+    "leading": [
+      96,
+      96
+    ],
+    "titleOffer": [
+      968,
+      192
+    ],
+    "title": [
+      960,
+      120
+    ],
+    "button": [
+      168,
+      168
+    ],
+    "buttonInsets": [
+      36,
+      36,
+      36,
+      36
+    ],
+    "buttonMinimum": [
+      144,
+      144
+    ]
+  },
+  {
+    "step": 3,
+    "density": 3,
+    "row": [
+      780,
+      192
+    ],
+    "leadingOffer": [
+      780,
+      192
+    ],
+    "leading": [
+      96,
+      96
+    ],
+    "titleOffer": [
+      468,
+      192
+    ],
+    "title": [
+      468,
+      120
+    ],
+    "button": [
+      168,
+      168
+    ],
+    "buttonInsets": [
+      36,
+      36,
+      36,
+      36
+    ],
+    "buttonMinimum": [
+      144,
+      144
+    ]
+  },
+  {
+    "step": 4,
+    "density": 3,
+    "row": [
+      780,
+      192
+    ],
+    "leadingOffer": [
+      780,
+      192
+    ],
+    "leading": [
+      120,
+      120
+    ],
+    "titleOffer": [
+      444,
+      192
+    ],
+    "title": [
+      300,
+      120
+    ],
+    "button": [
+      168,
+      168
+    ],
+    "buttonInsets": [
+      36,
+      36,
+      36,
+      36
+    ],
+    "buttonMinimum": [
+      144,
+      144
+    ]
+  },
+  {
+    "step": 5,
+    "density": 3,
+    "row": [
+      780,
+      192
+    ],
+    "leadingOffer": [
+      780,
+      192
+    ],
+    "leading": [
+      120,
+      120
+    ],
+    "titleOffer": [
+      444,
+      192
+    ],
+    "title": [
+      300,
+      120
+    ],
+    "button": [
+      168,
+      168
+    ],
+    "buttonInsets": [
+      36,
+      36,
+      36,
+      36
+    ],
+    "buttonMinimum": [
+      144,
+      144
+    ]
+  }
+]

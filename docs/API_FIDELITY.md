@@ -2009,3 +2009,8 @@ text **and styling** have an explicit owner-approved no-op, exposed by the exist
 measurement context's `supportsAppBarSubtitle`; iOS 26+ uses managed compact and
 expanded attributed subtitles. Protocol capability remains independent of OS
 availability. This is not a claim of complete Flutter compatibility.
+
+The ADR-0045 hosted AppBar client is covered by the [complete repeated
+AppBar/IconButton audit](reports/appbar-avatar-api-audit-2026-11-03.md). Its three
+pinned-oracle tests establish only the composition/State/constraint claims named
+there; native fitting and appearance are separate evidence.

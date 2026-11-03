@@ -75,6 +75,8 @@ If a decision needs to change:
 
 - ADR-0039: [Reproducible wireless-debugger toolchain correction](0039-wireless-debugger-runtime-correction.md) (Accepted by owner 2026-10-23; specific CoreDevice tunnel binding and matching discovery, with authentication and origin checks unchanged.)
 
+- ADR-0045: [Reusable native subtree hosting for AppBar composition](0045-native-subtree-hosting-for-appbar-composition.md) (Accepted by scoped owner approval 2026-11-03: independent hosting protocol, passive leading/compact title and passive content in native buttons, with explicit foreground-feedback limitation. Experimental implementation; runtime and acceptance limits remain recorded separately. Phase 15 remains open.)
+
 ## Proposed decisions awaiting review
 
 - ADR-0040: [iOS sheet navigation containment and recovery](0040-sheet-navigation-containment-and-recovery.md) (Accepted, owner 2026-10-23: per-sheet UIKit containment mapping; recovery liveness gate closed under option 2 for the tested iOS 27.0 scope, with recovery liveness on iOS 16–26 recorded as an unverified, accepted exception.)

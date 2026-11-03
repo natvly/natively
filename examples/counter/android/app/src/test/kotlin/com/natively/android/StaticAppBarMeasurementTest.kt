@@ -618,6 +618,41 @@ class StaticAppBarMeasurementTest {
         }
     }
 
+    @Test fun v19SubtreeExtensionUsesExactFramingAndRejectsInvalidGeometryAtomically() {
+        fun composed(): ByteBuffer {
+            val prefix = request(260.0, 0, 1.0, false, search = byteArrayOf(), placement = 0,
+                entry = 0, titleText = "")
+            val bytes = ByteArray(prefix.remaining()).also { prefix.get(it) }
+            val input = ByteBuffer.allocate(bytes.size + 48).order(ByteOrder.LITTLE_ENDIAN)
+            input.put(bytes).putInt(44).putShort(1).putShort(2)
+                .put(0).put(0).putShort(0).putDouble(32.0).putDouble(32.0)
+                .put(1).put(0).putShort(0).putDouble(200.0).putDouble(40.0)
+            input.putInt(4, 19).putInt(12, input.position() - 16).putInt(16, input.position() - 16)
+            input.flip()
+            return input
+        }
+        val valid = composed()
+        val output = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(68L, NativelyMeasurementHost.measureBatch(valid, output, context))
+        assertEquals(19, output.getInt(4))
+        assertEquals(260.0, output.getDouble(28), 0.001)
+        assertTrue(output.getDouble(36) > 0)
+        for (mutate in listOf<(ByteBuffer) -> Unit>(
+            { it.putInt(it.limit() - 48, 45) },
+            { it.putShort(it.limit() - 44, 2) },
+            { it.put(it.limit() - 40, 3) },
+            { it.put(it.limit() - 39, 1) }, // Button leading requires a button record.
+            { it.putDouble(it.limit() - 36, Double.NaN) },
+            { it.putDouble(it.limit() - 28, -1.0) },
+            { it.put(it.limit() - 20, 0) } // Duplicate role/index.
+        )) {
+            val input = composed().also(mutate)
+            val rejected = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
+            assertTrue(NativelyMeasurementHost.measureBatch(input, rejected, context) < 0)
+            assertEquals(0, rejected.position())
+        }
+    }
+
     @Test fun malformedAndStaleRequestsNeverPublishPartialResults() {
         val variants = listOf(
             request(260.0, 1, 1.0, false, serialDelta = 1),

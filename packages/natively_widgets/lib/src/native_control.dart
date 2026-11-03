@@ -127,6 +127,7 @@ abstract class NativeHostElement extends LayoutElement {
   bool get isNativeContainer => true;
 
   /// Native bar items have identity and events, but no Dart layout node.
+  @override
   bool get hasNativeOwnedGeometry => false;
 
   /// Whether navigation owns this view's native parent edge (ADR-0023).
@@ -139,6 +140,11 @@ abstract class NativeHostElement extends LayoutElement {
 
 class NativeControlElement extends NativeHostElement {
   NativeControlElement(NativeControl super.widget);
+
+  /// Native-slot roots reserve identity before their first actual allocation.
+  /// Logical descendants can measure preferred content while their native nodes
+  /// remain absent from the canonical snapshot until final geometry exists.
+  bool get publishesNativeChildren => true;
 
   /// Configured controls reject unresolved input before either materialiser.
   void ensureNativeConfigurationReady() {}
@@ -1327,6 +1333,10 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     'contentHeight',
     'preparedScrollMin',
     'preparedScrollMax',
+    // Presentation-root preferred extents are produced by structural layout,
+    // including when removing a title status line changes intrinsic size.
+    'hostedPreferredWidth',
+    'hostedPreferredHeight',
   };
 
   void _captureCoupledRemovalGeometry(
@@ -2963,6 +2973,18 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     }
   }
 
+  bool _isNativePublished(NativeHostElement element) {
+    for (
+      Element? ancestor = element.parent;
+      ancestor != null;
+      ancestor = ancestor.parent
+    ) {
+      if (ancestor is NativeControlElement && !ancestor.publishesNativeChildren)
+        return false;
+    }
+    return true;
+  }
+
   NativeHostElement? _findNearestNativeAncestor(Element element) {
     Element? current = element.parent;
     while (current != null && current != this) {
@@ -2984,7 +3006,10 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       e.visitChildren(visit);
     }
 
-    container.visitChildren(visit);
+    if (container is! NativeControlElement ||
+        container.publishesNativeChildren) {
+      container.visitChildren(visit);
+    }
     return result;
   }
 
@@ -3087,7 +3112,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     final live = <NativeNodeId, NativeNode>{
       nativeId: _rootNode(children: _immediateNativeChildren(this)),
       for (final element in _controls.values)
-        if (!leasedIds.contains(element.nativeId))
+        if (!leasedIds.contains(element.nativeId) &&
+            _isNativePublished(element))
           element.nativeId: _node(element),
     };
     final restoredParents = <NativeNodeId>{};
@@ -3205,6 +3231,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
         // A leased branch is a frozen native snapshot until exact terminal
         // release; its layout nodes no longer belong to the live content tree.
         if (leasedIds.contains(id)) continue;
+        final registered = _controls[id];
+        if (registered != null && !_isNativePublished(registered)) continue;
         final existing = previous[id];
         if (existing == null) {
           throw StateError(
@@ -3233,8 +3261,18 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       }
 
       final frameChangedNodeIds = changedFrames.keys.toSet();
-      final propertyChangedNodeIds = _properties.difference(leasedIds);
-      final eventChangedNodeIds = _events.difference(leasedIds);
+      final propertyChangedNodeIds = _properties
+          .difference(leasedIds)
+          .where(
+            (id) => _controls[id] == null || _isNativePublished(_controls[id]!),
+          )
+          .toSet();
+      final eventChangedNodeIds = _events
+          .difference(leasedIds)
+          .where(
+            (id) => _controls[id] == null || _isNativePublished(_controls[id]!),
+          )
+          .toSet();
       final ids = {
         ...frameChangedNodeIds,
         ...propertyChangedNodeIds,

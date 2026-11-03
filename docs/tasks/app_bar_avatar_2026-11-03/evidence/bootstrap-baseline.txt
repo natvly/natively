@@ -1,0 +1,102 @@
+Unrelated bootstrap baseline, inspected HEAD f759107.
+Full current suite: /tmp/avatar-bootstrap-final2.log: 132 passed, 2 failed.
+Unchanged HEAD disposable archive: /tmp/avatar-baseline-tests,
+/tmp/avatar-bootstrap-baseline2.log (only the two named tests selected).
+The initial archive omitted the tracked fixture and failed to load; that attempt
+is excluded. Reproduction with the fixture included produced these same failures.
+Command in packages/natively: dart test test/bootstrap_test.dart --name
+"bootstrap retains the published projection when loading restarts before removal publishes"
+
+SOURCE /tmp/avatar-bootstrap-final2.log
+00:00 +41 -1: test/bootstrap_test.dart: bootstrap retains the published projection when loading restarts before removal publishes on platform 1 [E]
+  Expected: throws <Instance of 'StateError'> with `reason`: 'Coupled removal changed retained native structure.'
+    Actual: <Closure: () => void from Function 'drain':.>
+     Which: threw StateError:<Bad state: Unopened replacement must refill the original ordinary slot only.>
+            stack package:natively_widgets/src/native_control.dart 989:23   NativeControlRootElement._normalizeUnopenedSameSlotReplacement.reject
+                  package:natively_widgets/src/native_control.dart 1014:7   NativeControlRootElement._normalizeUnopenedSameSlotReplacement
+                  package:natively_widgets/src/native_control.dart 1109:25  NativeControlRootElement._resolvePublicationBoundary
+                  package:natively_widgets/src/native_control.dart 918:24   NativeControlRootElement.resolvePublicationBoundaries
+                  package:natively/src/bootstrap.dart 730:34                _runApp.<fn>
+                  package:natively_engine/src/materializer.dart 138:25      DelegateNativeTreeMaterializer.materialiseIncremental
+                  package:natively_engine/src/engine.dart 417:40            NativelyEngine._flush
+                  package:natively_engine/src/engine.dart 304:7             NativelyEngine.flush
+                  package:natively_runtime/src/runtime_adapter.dart 119:12  RuntimeSession._flushEngine
+                  package:natively_runtime/src/runtime_adapter.dart 63:9    RuntimeSession.requestFlush.<fn>
+                  test/bootstrap_test.dart 212:9                            _FakeAdapter.drain
+                  package:matcher                                           expect
+                  test/bootstrap_test.dart 2020:9                           main.<fn>
+
+            which has `reason` with value 'Unopened replacement must refill the original ordinary slot only.' which is different.
+                  Expected: Coupled re ...
+                    Actual: Unopened r ...
+                            ^
+
+00:00 +41 -2: test/bootstrap_test.dart: bootstrap retains the published projection when loading restarts before removal publishes on platform 2 [E]
+  Expected: throws <Instance of 'StateError'> with `reason`: 'Coupled removal changed retained native structure.'
+    Actual: <Closure: () => void from Function 'drain':.>
+     Which: threw StateError:<Bad state: Unopened replacement must refill the original ordinary slot only.>
+            stack package:natively_widgets/src/native_control.dart 989:23   NativeControlRootElement._normalizeUnopenedSameSlotReplacement.reject
+                  package:natively_widgets/src/native_control.dart 1014:7   NativeControlRootElement._normalizeUnopenedSameSlotReplacement
+                  package:natively_widgets/src/native_control.dart 1109:25  NativeControlRootElement._resolvePublicationBoundary
+                  package:natively_widgets/src/native_control.dart 918:24   NativeControlRootElement.resolvePublicationBoundaries
+                  package:natively/src/bootstrap.dart 730:34                _runApp.<fn>
+                  package:natively_engine/src/materializer.dart 138:25      DelegateNativeTreeMaterializer.materialiseIncremental
+                  package:natively_engine/src/engine.dart 417:40            NativelyEngine._flush
+                  package:natively_engine/src/engine.dart 304:7             NativelyEngine.flush
+                  package:natively_runtime/src/runtime_adapter.dart 119:12  RuntimeSession._flushEngine
+                  package:natively_runtime/src/runtime_adapter.dart 63:9    RuntimeSession.requestFlush.<fn>
+                  test/bootstrap_test.dart 212:9                            _FakeAdapter.drain
+                  package:matcher                                           expect
+                  test/bootstrap_test.dart 2020:9                           main.<fn>
+
+            which has `reason` with value 'Unopened replacement must refill the original ordinary slot only.' which is different.
+                  Expected: Coupled re ...
+                    Actual: Unopened r ...
+                            ^
+
+SOURCE /tmp/avatar-bootstrap-baseline2.log
+00:00 +0 -1: bootstrap retains the published projection when loading restarts before removal publishes on platform 1 [E]
+  Expected: throws <Instance of 'StateError'> with `reason`: 'Coupled removal changed retained native structure.'
+    Actual: <Closure: () => void from Function 'drain':.>
+     Which: threw StateError:<Bad state: Unopened replacement must refill the original ordinary slot only.>
+            stack package:natively_widgets/src/native_control.dart 982:23   NativeControlRootElement._normalizeUnopenedSameSlotReplacement.reject
+                  package:natively_widgets/src/native_control.dart 1007:7   NativeControlRootElement._normalizeUnopenedSameSlotReplacement
+                  package:natively_widgets/src/native_control.dart 1102:25  NativeControlRootElement._resolvePublicationBoundary
+                  package:natively_widgets/src/native_control.dart 911:24   NativeControlRootElement.resolvePublicationBoundaries
+                  package:natively/src/bootstrap.dart 730:34                _runApp.<fn>
+                  package:natively_engine/src/materializer.dart 138:25      DelegateNativeTreeMaterializer.materialiseIncremental
+                  package:natively_engine/src/engine.dart 417:40            NativelyEngine._flush
+                  package:natively_engine/src/engine.dart 304:7             NativelyEngine.flush
+                  package:natively_runtime/src/runtime_adapter.dart 119:12  RuntimeSession._flushEngine
+                  package:natively_runtime/src/runtime_adapter.dart 63:9    RuntimeSession.requestFlush.<fn>
+                  test/bootstrap_test.dart 212:9                            _FakeAdapter.drain
+                  package:matcher                                           expect
+                  test/bootstrap_test.dart 2017:9                           main.<fn>
+
+            which has `reason` with value 'Unopened replacement must refill the original ordinary slot only.' which is different.
+                  Expected: Coupled re ...
+                    Actual: Unopened r ...
+                            ^
+
+00:00 +0 -2: bootstrap retains the published projection when loading restarts before removal publishes on platform 2 [E]
+  Expected: throws <Instance of 'StateError'> with `reason`: 'Coupled removal changed retained native structure.'
+    Actual: <Closure: () => void from Function 'drain':.>
+     Which: threw StateError:<Bad state: Unopened replacement must refill the original ordinary slot only.>
+            stack package:natively_widgets/src/native_control.dart 982:23   NativeControlRootElement._normalizeUnopenedSameSlotReplacement.reject
+                  package:natively_widgets/src/native_control.dart 1007:7   NativeControlRootElement._normalizeUnopenedSameSlotReplacement
+                  package:natively_widgets/src/native_control.dart 1102:25  NativeControlRootElement._resolvePublicationBoundary
+                  package:natively_widgets/src/native_control.dart 911:24   NativeControlRootElement.resolvePublicationBoundaries
+                  package:natively/src/bootstrap.dart 730:34                _runApp.<fn>
+                  package:natively_engine/src/materializer.dart 138:25      DelegateNativeTreeMaterializer.materialiseIncremental
+                  package:natively_engine/src/engine.dart 417:40            NativelyEngine._flush
+                  package:natively_engine/src/engine.dart 304:7             NativelyEngine.flush
+                  package:natively_runtime/src/runtime_adapter.dart 119:12  RuntimeSession._flushEngine
+                  package:natively_runtime/src/runtime_adapter.dart 63:9    RuntimeSession.requestFlush.<fn>
+                  test/bootstrap_test.dart 212:9                            _FakeAdapter.drain
+                  package:matcher                                           expect
+                  test/bootstrap_test.dart 2017:9                           main.<fn>
+
+            which has `reason` with value 'Unopened replacement must refill the original ordinary slot only.' which is different.
+                  Expected: Coupled re ...
+                    Actual: Unopened r ...
+                            ^

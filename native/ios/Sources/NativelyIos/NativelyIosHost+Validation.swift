@@ -86,6 +86,13 @@ extension NativelyIosHost {
                 if case .boolValue = value { return true }
                 return false
             }
+            if name == "hostedSubtreeRoot" {
+                if case .intValue(let id) = value { return id > 0 }
+                return value == .nullValue
+            }
+            if name == "hostedSubtreeMode" {
+                return value == .nullValue || value == .intValue(0) || value == .intValue(1)
+            }
             if name == "buttonHostedGeneric" {
                 return value == .nullValue || value == .boolValue(true)
             }
@@ -100,13 +107,18 @@ extension NativelyIosHost {
             }
             return NativelyMeasurementHost.validButtonProperty(name, value)
         }
+        if name == "hostedPreferredWidth" || name == "hostedPreferredHeight" {
+            guard viewType == "UIView" else { return false }
+            if case .doubleValue(let size) = value { return size.isFinite && size >= 0 && size <= Double(Int32.max) }
+            return value == .nullValue
+        }
         if viewType == "AppBar" {
             if name == "appBarTitleSize" {
                 if case .nullValue = value { return true }
                 if case .intValue(let size) = value { return (0...2).contains(size) }
                 return false
             }
-            if name == "appBarLeadingId" {
+            if name == "appBarLeadingId" || name == "appBarTitleRoot" {
                 if case .nullValue = value { return true }
                 if case .intValue(let id) = value { return id > 0 }
                 return false

@@ -29,6 +29,7 @@ class ConfiguredButtonMeasurementContext {
     this.appBarButtonHostingVersion = 0,
     this.staticAppBarMeasurementVersion = 0,
     this.appBarContentVersion = 0,
+    this.appBarSubtreeVersion = 0,
     this.appBarSearchVersion = 0,
     this.appBarSearchPlacementVersion = 0,
     this.appBarSearchEntryVersion = 0,
@@ -50,6 +51,9 @@ class ConfiguredButtonMeasurementContext {
 
   /// Independent subtitle/alignment projection; not OS feature availability.
   final int appBarContentVersion;
+
+  /// Independent native-slot subtree hosting capability (ADR-0045).
+  final int appBarSubtreeVersion;
 
   /// Independent adaptive search capability; zero means absent.
   final int appBarSearchVersion;
@@ -119,6 +123,7 @@ class ConfiguredButtonMeasurementContext {
       appBarButtonHostingVersion == other.appBarButtonHostingVersion &&
       staticAppBarMeasurementVersion == other.staticAppBarMeasurementVersion &&
       appBarContentVersion == other.appBarContentVersion &&
+      appBarSubtreeVersion == other.appBarSubtreeVersion &&
       appBarSearchVersion == other.appBarSearchVersion &&
       appBarSearchPlacementVersion == other.appBarSearchPlacementVersion &&
       appBarSearchEntryVersion == other.appBarSearchEntryVersion &&
@@ -144,6 +149,7 @@ class ConfiguredButtonMeasurementContext {
     appBarButtonHostingVersion,
     staticAppBarMeasurementVersion,
     appBarContentVersion,
+    appBarSubtreeVersion,
     appBarSearchVersion,
     appBarSearchPlacementVersion,
     appBarSearchEntryVersion,
@@ -162,6 +168,51 @@ class ConfiguredButtonMeasurementContext {
     osMinorVersion,
     osPatchVersion,
   ]);
+}
+
+/// Preferred passive content extent for the independently negotiated v19 record.
+class AppBarSubtreeSize {
+  const AppBarSubtreeSize({
+    required this.role,
+    required this.mode,
+    this.actionIndex = 0,
+    required this.width,
+    required this.height,
+  });
+
+  /// 0 leading, 1 compact title, 2 action. Mode: 0 passive, 1 native button.
+  final int role, mode, actionIndex;
+  final double width, height;
+
+  void validate() {
+    if (role < 0 ||
+        role > 2 ||
+        mode < 0 ||
+        mode > 1 ||
+        actionIndex < 0 ||
+        actionIndex > 4095 ||
+        (role != 2 && actionIndex != 0) ||
+        (role == 1 && mode != 0) ||
+        (role == 2 && mode != 1) ||
+        !width.isFinite ||
+        !height.isFinite ||
+        width < 0 ||
+        height < 0) {
+      throw ArgumentError('Invalid AppBar subtree size descriptor.');
+    }
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppBarSubtreeSize &&
+      role == other.role &&
+      mode == other.mode &&
+      actionIndex == other.actionIndex &&
+      width == other.width &&
+      height == other.height;
+
+  @override
+  int get hashCode => Object.hash(role, mode, actionIndex, width, height);
 }
 
 /// Content-only native AppBar fitting at a Dart-allocated width (ADR-0042).
@@ -201,7 +252,9 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     this.leadingPresentation = 1,
     List<int>? actionPresentations,
     List<ConfiguredButtonMeasurementRequest> actions = const [],
-  }) : actions = List.unmodifiable(actions),
+    List<AppBarSubtreeSize> subtrees = const [],
+  }) : subtrees = List.unmodifiable(subtrees),
+       actions = List.unmodifiable(actions),
        actionPresentations = List.unmodifiable(
          actionPresentations ?? List.filled(actions.length, 1),
        );
@@ -238,18 +291,47 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
   final List<ConfiguredButtonMeasurementRequest> actions;
   final int leadingPresentation;
   final List<int> actionPresentations;
+  final List<AppBarSubtreeSize> subtrees;
 
   void validate() {
     context.validate();
     if (context.platform != 2 ||
         context.mappingVersion != 3 ||
         context.staticAppBarMeasurementVersion < 1 ||
-        context.staticAppBarMeasurementVersion > 3 ||
+        context.staticAppBarMeasurementVersion > 4 ||
         ((presentation == 0 || presentation == 3) &&
             context.staticAppBarMeasurementVersion < 2)) {
       throw UnsupportedError(
         'Host does not support AppBar intrinsic measurement for this presentation (standard/pinned row require capability v2).',
       );
+    }
+    if (subtrees.isNotEmpty) {
+      if (context.appBarSubtreeVersion != 1 ||
+          context.staticAppBarMeasurementVersion != 4) {
+        throw UnsupportedError(
+          'AppBar subtree sizing requires hosting 1 and intrinsic capability 4.',
+        );
+      }
+      if (subtrees.length > 4098)
+        throw ArgumentError('Too many AppBar subtree descriptors.');
+      var previous = -1;
+      for (final subtree in subtrees) {
+        subtree.validate();
+        final key = subtree.role * 4096 + subtree.actionIndex;
+        if (key <= previous ||
+            subtree.width * context.density > 0x3fffffff ||
+            subtree.height * context.density > 0x3fffffff ||
+            (subtree.role == 2 && subtree.actionIndex >= actions.length) ||
+            (subtree.role == 0 &&
+                (automaticLeading || (subtree.mode == 1 && leading == null))) ||
+            (subtree.role == 1 &&
+                (title.isNotEmpty || subtitlePresent || presentation != 0))) {
+          throw ArgumentError(
+            'Inconsistent or unordered AppBar subtree descriptors.',
+          );
+        }
+        previous = key;
+      }
     }
     if (!width.isFinite ||
         width <= 0 ||
@@ -424,6 +506,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
       searchSize == other.searchSize &&
       searchWeight == other.searchWeight &&
       searchStyle == other.searchStyle &&
+      _listEquals(subtrees, other.subtrees) &&
       automaticLeading == other.automaticLeading &&
       leading == other.leading &&
       leadingPresentation == other.leadingPresentation &&
@@ -469,6 +552,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     searchSize,
     searchWeight,
     searchStyle,
+    Object.hashAll(subtrees),
     automaticLeading,
     leading,
     Object.hashAll(actions),

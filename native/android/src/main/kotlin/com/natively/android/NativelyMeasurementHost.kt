@@ -487,7 +487,7 @@ object NativelyMeasurementHost {
             require(minimum <= maximum)
         }
         val input = buttonConfiguration(context, properties.filterKeys {
-            it != "buttonHostedControl" && it != "buttonHostedGeneric" && it !in hostedBoundsProperties
+            it != "buttonHostedControl" && it != "buttonHostedGeneric" && it != "hostedSubtreeRoot" && it != "hostedSubtreeMode" && it !in hostedBoundsProperties
         })
         return if (properties.containsKey("buttonHostedGeneric")) {
             require(properties["buttonHostedGeneric"] == NativelyValue.BoolValue(true) && input.family == 1)
@@ -924,6 +924,8 @@ object NativelyMeasurementHost {
         catch (_: IllegalStateException) { return -19 }
     }
 
+    private data class SubtreeFit(val role: Int, val mode: Int, val index: Int, val width: Double, val height: Double)
+
     private data class AppBarFit(
         val serial: Long, val density: Double, val resource: String, val locale: String,
         val width: Double, val presentation: Int, val direction: Int, val brightness: Int,
@@ -934,7 +936,7 @@ object NativelyMeasurementHost {
         val subtitle: String? = null, val subtitleDirection: Int = 0,
         val subtitleFamily: String = "", val subtitleSize: Double = 0.0,
         val subtitleWeight: Int = 0, val subtitleStyle: Int = 255,
-        val search: Map<String, NativelyValue>? = null, val searchPlacement: Int = 0, val searchEntry: Int = 0
+        val search: Map<String, NativelyValue>? = null, val searchPlacement: Int = 0, val searchEntry: Int = 0, val subtrees: List<SubtreeFit> = emptyList()
     )
 
     private fun boundedRecord(parent: ByteBuffer): ByteBuffer {
@@ -1050,11 +1052,32 @@ object NativelyMeasurementHost {
         if (searchEntry !in 0..3 || searchPlacement !in 0..1 || (search == null && (searchPlacement != 0 || searchEntry != 0)) ||
             (searchEntry in listOf(0, 2) && searchPlacement == 1 && presentation in 1..2 && title.isEmpty() && !subtitle.isNullOrEmpty()))
             throw ButtonWireFailure(-103)
+        val subtrees = if (version >= 19) {
+            val length = record.int
+            if (length < 4 || length > record.remaining()) throw ButtonWireFailure(-5)
+            if (record.short.toInt() != 1) throw ButtonWireFailure(-103)
+            val count = record.short.toInt() and 65535
+            if (count > 4098 || length != 4 + count * 20 || length != record.remaining() + 4) throw ButtonWireFailure(-5)
+            var previous = -1
+            List(count) {
+                val role = byte(); val mode = byte(); val index = record.short.toInt() and 65535
+                val w = record.double; val h = record.double
+                val order = role * 4096 + index
+                if (role !in 0..2 || mode !in 0..1 || index > 4095 || (role != 2 && index != 0) ||
+                    (role == 1 && (mode != 0 || presentation != 0 || title.isNotEmpty() || subtitle != null)) ||
+                    (role == 2 && (mode != 1 || index >= actions.size)) ||
+                    (role == 0 && ((mode == 0 && leadingMode != 0) || (mode == 1 && leading == null))) ||
+                    order <= previous || !w.isFinite() || !h.isFinite() || w < 0 || h < 0 ||
+                    ceil(w * density) > 0x3fffffff || ceil(h * density) > 0x3fffffff) throw ButtonWireFailure(-103)
+                previous = order
+                SubtreeFit(role, mode, index, w, h)
+            }
+        } else emptyList()
         if (record.hasRemaining()) throw ButtonWireFailure(-15)
         return AppBarFit(serial, density, resource, locale, width, presentation, direction, brightness,
             scale, title, family, fontSize, weight, fontStyle, leadingMode, leading, actions,
             compactAlignment, expandedAlignment, subtitle, subtitleDirection, subtitleFamily,
-            subtitleSize, subtitleWeight, subtitleStyle, search, searchPlacement, searchEntry)
+            subtitleSize, subtitleWeight, subtitleStyle, search, searchPlacement, searchEntry, subtrees)
     }
 
     private fun fitAppBar(context: Context, input: AppBarFit): Pair<Double, Double> {
@@ -1102,6 +1125,28 @@ object NativelyMeasurementHost {
             item.setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_IF_ROOM)
             if (representation == 0) item.icon = icon(fit)
             else item.actionView = control(fit, representation)
+        }
+        input.subtrees.forEach { content ->
+            val fit = if (content.role == 0) input.leading else if (content.role == 2) input.actions[content.index].second else null
+            val existing = if (content.role == 0) fit?.let { control(it, input.leadingMode - 2) }
+                else if (content.role == 2) input.actions[content.index].let { control(it.second, it.first) } else null
+            val slot = NativelySubtreeSlot(bar.context, existing).apply {
+                preferredWidth = ceil(content.width * density).toInt()
+                preferredHeight = ceil(content.height * density).toInt()
+                rowOffer = { bar.slotOfferWidth to bar.compactRowHeight }
+                if (fit != null) constrain = { width, height ->
+                    fun bound(natural: Int, low: Double, high: Double): Int = natural.coerceIn(
+                        ceil(low * density).toInt(), if (high < 0) Int.MAX_VALUE else ceil(high * density).toInt())
+                    bound(width, fit.minWidth, fit.maxWidth) to bound(height, fit.minHeight, fit.maxHeight)
+                }
+                layoutParams = androidx.appcompat.widget.Toolbar.LayoutParams(-2, -2,
+                    android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL)
+            }
+            when (content.role) {
+                0 -> bar.setLeadingControl(slot)
+                1 -> bar.setComposedTitle(slot, input.compactAlignment)
+                2 -> bar.toolbar.menu.findItem(content.index + 1).actionView = slot
+            }
         }
         val title = NativelyAppBar.metricTitle(bar.context, input.title, input.fontSize,
             input.family.ifEmpty { null }, input.weight, input.fontStyle)
@@ -1203,7 +1248,7 @@ object NativelyMeasurementHost {
         }
 
         val version = requestBuffer.int
-        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 && version != 12 && version != 13 && version != 14 && version != 15 && version != 16 && version != 17 && version != 18) {
+        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 && version != 12 && version != 13 && version != 14 && version != 15 && version != 16 && version != 17 && version != 18 && version != 19) {
             return -4L // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
 

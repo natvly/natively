@@ -1375,3 +1375,45 @@ same mutation and whole-batch validation. Native hosts reject invalid values
 before effects; clearing restores manual. ABI 8 framing and measurement records
 are unchanged. UIKit owns interactive progress/cancellation; Android's value 2
 uses the documented immediate-on-drag fallback.
+
+## AppBar native subtree hosting — ADR-0045
+
+The mutation ABI remains 8; no opcode is added. Optional
+`natively_<platform>_app_bar_subtree_abi_version()` returns exactly 1 on the
+implemented iOS/Android hosts (0 on macOS). Missing/unknown capability rejects
+requested composed configuration before publication; ordinary bars retain their
+prior protocol. This is independent of runtime OS availability and search support.
+
+Existing typed SET_PROPERTY carries AppBar `appBarTitleRoot`, frameless item
+`hostedSubtreeRoot` / `hostedSubtreeMode` (0 passive leading, 1 configured button),
+and root `hostedPreferredWidth` / `hostedPreferredHeight`. IDs are positive or
+null to clear; preferred dimensions are a finite nonnegative pair, or both absent
+for the initial reservation. Native validates the complete final association
+graph before effects: unique parentless registered presentation root, correct
+bar/item role, passive descendants, no events/nested native controls, compatible
+title and named primary-action mode. Native clips allocations; Dart enforces
+preferred sizes against native offers. Clear association before releasing root.
+
+Ordinary root event `hostedBounds` is exactly 48 little-endian bytes:
+`u32 format=1; u32 flags; u64 metricContextSerial; f64 offerWidth, offerHeight,
+allocatedWidth, allocatedHeight`. Only flag bit0 (visible) is valid. Offers are
+finite positive; allocations finite nonnegative and at most offers; visible
+allocations are positive. Dart rejects malformed bodies, ignores stale context
+and unregistered roots, and retains last valid allocation while hidden. Event
+bytes are copied within the existing callback lifetime. No synchronous Dart
+layout is called from native fitting. New root attachment resets bounds dedup.
+
+Android static AppBar intrinsic capability 4 uses NATM/NATR v19. The exact v18
+kind-3 prefix is followed by `u32 extensionByteLength`, then `u16 format=1`,
+`u16 count`, then 20-byte descriptors: `u8 role` (leading0/title1/action2),
+`u8 mode` (passive0/button1), `u16 actionIndex` (zero except actions),
+`f64 preferredWidth`, `f64 preferredHeight`. Length is `4+20*count`. Ordered unique
+roles/action indices, matching nested v14 records, valid enums/finite geometry,
+existing record limits and exact exhaustion are mandatory. Empty button projection
+is permitted only with its matching composed descriptor. Kind-3 result shape is
+unchanged and echoes v19. Previous byte fixtures/versions remain unchanged.
+
+See [ADR-0045](adr/0045-native-subtree-hosting-for-appbar-composition.md) and its
+[byte/native/application evidence](tasks/app_bar_avatar_2026-11-03/README.md).
+The platform-neutral model is shared. No executable Live Dev consumer exists;
+no application-level Dev execution is claimed.

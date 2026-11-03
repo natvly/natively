@@ -27,6 +27,7 @@ internal fun isContainerType(type: String): Boolean =
 
 internal fun isValidEventForType(type: String?, eventType: String): Boolean {
     if (type == "AppBarSearch" && eventType in setOf("edit", "submit", "focusChange", "searchActivity", "searchEnvironment", "searchResultsRequired")) return true
+    if (eventType == "hostedBounds" && type == "UIView") return true
     if (eventType == "navigation" && type == "UIView") return true
     if (eventType == "onTap") return true
     if (eventType == "onPressed" && type != null && (isButtonType(type) || type == "AppBar")) return true

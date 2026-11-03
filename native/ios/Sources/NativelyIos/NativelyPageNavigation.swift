@@ -1435,6 +1435,7 @@ private final class NativelyRouteViewController: UIViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        host.refreshHostedSubtreeGeometry()
         let previousGeneration = generation
         if authoritativeGeometry && (transaction.phase > 0 || host.isStagedPublicationNode(transaction.identity.navigator)) {
             publishMetrics()

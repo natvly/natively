@@ -1,0 +1,28 @@
+Actual managed VM source hot reload / restart, 2026-11-03.
+Existing lifecycle routes only; source label changed to Updated content and callback,
+then restored. No native source reload is claimed.
+
+iOS26.4 /tmp/avatar-ios-native-lifecycle2.log
+2026-11-03 14:21:45.759054+0100 Runner[51347:9347830] flutter: AVATAR mount=1
+2026-11-03 14:21:45.762447+0100 Runner[51347:9347830] flutter: AVATAR mount=2
+AVATAR_VM READY roots=["0x0000000103b072c0", "0x0000000103b87480"]
+AVATAR_VM RELOAD_RETAINED roots=["0x0000000103b072c0", "0x0000000103b87480"]
+2026-11-03 14:22:05.347898+0100 Runner[51347:9347830] flutter: AVATAR dispose=1
+2026-11-03 14:22:05.348296+0100 Runner[51347:9347830] flutter: AVATAR dispose=2
+2026-11-03 14:22:05.489260+0100 Runner[51347:9347830] flutter: AVATAR mount=1
+2026-11-03 14:22:05.491572+0100 Runner[51347:9347830] flutter: AVATAR mount=2
+AVATAR_VM RESTART_RELEASED roots=["0x0000000103b072c0", "0x0000000103b87480"]
+Test Case '-[RunnerTests.RunnerTests testAppBarAvatarLifecycleInspection]' passed (19.987 seconds).
+
+AndroidAPI36 /tmp/avatar-vm-native-android.log
+Original native root/control identity hashes observed: [186847519, 170695879].
+Observer asserts same root/control after managed source hot reload.
+After restart, fresh root mounts and old weak root/control references clear
+after GC/finalization, including old listeners.
+Time: 41.713
+OK (1 test)
+
+The iOS run predates the unrelated decorative Text semantics correction; the
+Android native identity run includes it. Both include the sizing/publication fixes.
+Dart State/latest-widget evidence is independently retained in android-lifecycle.txt
+and ios-lifecycle.txt; unit reassembly/reset and application removal tests supplement it.

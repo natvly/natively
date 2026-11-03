@@ -1,0 +1,234 @@
+{
+  "date": "2026-11-03",
+  "baseline": "f759107",
+  "flutterOracle": {
+    "version": "3.47.2",
+    "dart": "3.13.2",
+    "framework": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "passed": 2
+  },
+  "dart": {
+    "widgets": 1109,
+    "layout": 304,
+    "framework": 55,
+    "ffi": 140,
+    "bootstrap": {
+      "passed": 132,
+      "failed": 2,
+      "baselineReproduced": true,
+      "failure": "Search publication error-string mismatch on platform 1 and 2; unchanged HEAD reproduces"
+    }
+  },
+  "androidNative": {
+    "passed": 144,
+    "runtime": "Robolectric API 34",
+    "groups": {
+      "host": 120,
+      "measurement": 20,
+      "slot": 4
+    }
+  },
+  "iosNative": {
+    "passed": 200,
+    "runtime": "iOS 27.0 Simulator",
+    "excluded": "Existing clipboard permission-prompt test"
+  },
+  "androidApplication": {
+    "run": 11,
+    "result": "PASS",
+    "runtime": "Pixel 9 Pro API 36 emulator",
+    "viewportPixels": [
+      1280,
+      2856
+    ],
+    "density": 3,
+    "narrowPixels": [
+      900,
+      2000
+    ],
+    "textScale": [
+      1,
+      2
+    ],
+    "callbacks": [
+      1,
+      11,
+      21,
+      31,
+      41,
+      51
+    ],
+    "input": "real pointer; native overflow Person 7"
+  },
+  "iosApplication": {
+    "run": 9,
+    "result": "PASS observer and XCUITest driver",
+    "runtime": "iPhone 17 Pro Max iOS 26.4 Simulator",
+    "widthPoints": 440,
+    "textScale": [
+      1,
+      2
+    ],
+    "callbacks": [
+      1,
+      11,
+      21,
+      31,
+      41,
+      51
+    ],
+    "input": "XCUITest native button and More/Person 7"
+  },
+  "analysis": {
+    "errors": 0,
+    "warnings": 5,
+    "infos": 39,
+    "scope": "Touched package libraries/tests and separate fixture; historical tmp trees excluded",
+    "exitCode": 2,
+    "meaning": "Dart analyzer warning exit; zero errors, 5 warnings and 39 infos"
+  },
+  "limitations": [
+    "Older iOS 16\u201325 and Android API 24 execution unavailable",
+    "Full assistive technology traversal/focus",
+    "Already-open native overflow updates/removal",
+    "Live Dev consumer execution",
+    "Existing UIKit ordinary title-transition appearance limits"
+  ],
+  "sourceRefresh": "Generated native SDK and RunnerTests refreshed explicitly before final application runs",
+  "protectedFiles": "Owner example/Xcode/unrelated edits preserved; no protected registration needed",
+  "physicalDevices": false,
+  "staged": false,
+  "committed": false,
+  "pushed": false,
+  "phase15": "open",
+  "applicationLifecycle": {
+    "android": "Source hot reload: one library, 114ms, State IDs 1/2 retained, counter 17; restart 207ms, dispose/remount, counter 0",
+    "ios": "Source hot reload: one library, 57ms, State IDs 1/2 retained, changed label visually inspected; restart 73ms, dispose/remount",
+    "limitation": "Native object identity across VM-service reload not instrumented"
+  },
+  "sizingFollowup": {
+    "date": "2026-11-03",
+    "cause": "Nominal UIKit configuration insets incorrectly subtracted from compressed toolbar bounds; tight32x22 constraints distorted ClipOval.",
+    "correction": "Existing configured-button empty image reservation plus public native imageView frame allocation;32x32 inside56x36 in leading/actions.",
+    "flutterOracle": {
+      "passed": 3,
+      "version": "3.47.2",
+      "dart": "3.13.2"
+    },
+    "widgets": 1110,
+    "androidNative": {
+      "passed": 146,
+      "groups": {
+        "host": 122,
+        "measurement": 20,
+        "slots": 4
+      }
+    },
+    "iosNative": {
+      "passed": 203,
+      "runtime": "27.0",
+      "excluded": "Existing clipboard permission-prompt test"
+    },
+    "toolInventory": 17,
+    "iosApplication": {
+      "runtime": "26.4",
+      "selection": "/tmp/avatar-ios-sizing-acceptance5",
+      "observer": 1,
+      "input": 1,
+      "passed": true
+    },
+    "androidApplication": [
+      {
+        "api": 36,
+        "version": "16",
+        "run": "/tmp/avatar-android36-nightmode-final.log",
+        "seconds": 35.56,
+        "passed": true,
+        "themeVerification": "Explicit active UI_MODE_NIGHT_NO/YES assertions; API24 public UiModeManager, API36 shell. Mode and display-size cleanup in finally.",
+        "fixtureBoundary": "Latest production and dedicated fixture."
+      },
+      {
+        "api": 24,
+        "version": "7.0",
+        "run": "/tmp/avatar-android24-nightmode-final.log",
+        "seconds": 40.122,
+        "passed": true,
+        "themeVerification": "Explicit active UI_MODE_NIGHT_NO/YES assertions; API24 public UiModeManager, API36 shell. Mode and display-size cleanup in finally.",
+        "fixtureBoundary": "Latest production and dedicated fixture."
+      }
+    ],
+    "nativeVMLifecycle": {
+      "iosRun": "/tmp/avatar-ios-native-lifecycle2.log",
+      "androidRun": "/tmp/avatar-vm-native-android.log",
+      "passed": true,
+      "contract": "Weak root/control retained after managed source hot reload, old objects released after restart."
+    },
+    "talkBack": {
+      "api": 36,
+      "run": "/tmp/natively-entry-a11y-avatar-result.log",
+      "seconds": 103.743,
+      "passed": true,
+      "scope": "Traversal/title/no decorative initials stop/native activation once/disabled silent/search focus restoration."
+    },
+    "openOverflow": {
+      "android": {
+        "run": "/tmp/avatar-open-overflow-android3.log",
+        "seconds": 39.276,
+        "passed": true,
+        "mapping": "Live rows refresh while open."
+      },
+      "ios": {
+        "run": "/tmp/avatar-open-overflow-ios3.log",
+        "passed": true,
+        "seconds": 42.645,
+        "mapping": "Native visible snapshot until dismissal/reopen; disabled/removed stale callbacks blocked."
+      },
+      "independentUIKit": {
+        "run": "/tmp/avatar-open-overflow-reference.log",
+        "passed": true,
+        "mapping": "Same More snapshot behavior."
+      }
+    },
+    "reused": {
+      "layout": 304,
+      "framework": 55,
+      "ffi": 140,
+      "bootstrap": {
+        "passed": 132,
+        "failed": 2,
+        "baselineReproduced": true
+      }
+    },
+    "remaining": [
+      "Full VoiceOver execution",
+      "iOS16-25 execution: runtimes not installed"
+    ],
+    "absentIntegration": "No executable Live Dev consumer. No execution claimed; production FFI/shared protocol verified.",
+    "verdict": "Experimental implementation authorized for scoped local commit with acceptance gaps open; not full acceptance. Phase15 open."
+  },
+  "evidenceScope": "Top-level results retain the initial implementation run; sizingFollowup supersedes its limitations and records final correction validation.",
+  "packaging": {
+    "date": "2026-11-03",
+    "sourceManifest": "source-manifest.json",
+    "checks": "packaging-validation.md",
+    "artifactManifest": "artifact-manifest.json",
+    "fresh": {
+      "widgets": 1110,
+      "ffi": 140,
+      "measurementService": 6,
+      "cliCreateAndLinkSync": 10,
+      "acceptanceSelection": 17,
+      "flutterOracle": 3,
+      "iosFocused": 10,
+      "androidNative": 146,
+      "bootstrapFile": {
+        "passed": 102,
+        "failed": 2,
+        "samePreviouslyRecordedBaselineFailures": true
+      }
+    },
+    "productionChangedDuringPackaging": false,
+    "physicalDevices": false,
+    "push": false
+  }
+}

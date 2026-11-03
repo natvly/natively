@@ -296,6 +296,7 @@ void main() {
           'NativelyNavigationTransaction.swift',
           'NativelyPageNavigation.swift',
           'NativelyAppBarSearch.swift',
+          'NativelyIosHost+AppBarContent.swift',
         ]) {
           expect(xcodeProject, contains('$source in Sources'));
           expect(

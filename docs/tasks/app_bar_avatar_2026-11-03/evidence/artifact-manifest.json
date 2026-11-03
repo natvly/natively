@@ -1,0 +1,33 @@
+{
+  "algorithm": "sha256",
+  "scope": "Compact evidence files relative to this directory; excludes source-manifest.json and this manifest. Source and protected hashes are independently recorded.",
+  "files": {
+    "README.md": "f39e3bbd838cb82c059d126d4cd9421e5d802cbca5a35b7227b16d2d73321b47",
+    "android-api24-geometry.json": "89396ae3760c7ea94f391be000328a2c8013fd238fd317d301d1f3ce2e2c5cf1",
+    "android-api36-followup-geometry.json": "59dd6a5707bc7b28b588fffdccd8494d0b0bae82d080f61f5d44e0fbbcec13fe",
+    "android-application-geometry.json": "f9fd2be8089423a33c6918d3e2b2775c5c71b9b0d0dcac48f2fce11a8c885bc2",
+    "android-bars.jpg": "e4746f1e297708922483861be0c9c8729d1a16a3171b0333067c9eadb9f34466",
+    "android-lifecycle.txt": "2eb31fdd1841781981164fabca1d1d045799c422871e9a7116adc6598417d995",
+    "android-reference-geometry.json": "f64cadfc2d367815c169026bd3507f23ac8dad383ef723fe2ef0989cc4db42f7",
+    "android-runtime-followup.jpg": "2f2b14ef10c430ce7e41d7609bb15af42d9e8a93d5f066ea7f6dba8ecde19c67",
+    "android-talkback.txt": "c225efb731f6f26aab9e7a786c0c904c70c879a86e1dedec9eefc0a41ca3ca82",
+    "bootstrap-baseline.txt": "a01a18c5c2935bcf5cec429fe0f37ac718ce24dda956364c2fca7c991e032dc7",
+    "ios-application-geometry.json": "d09905c7138c206b0841f6798b0f4d506506820683cd6a5acdc44837f9442754",
+    "ios-bars.jpg": "14bb18d4c0dfbab0e58ac182f89d0960da1074a4f0508e5dada6ce9bf11a3d6d",
+    "ios-lifecycle.txt": "00a2069f9a432a6b41f405986377dd18548e0889fd2edb82d598889d8e73caa7",
+    "ios-matched-fitting.json": "8bcc2c4b37b129e127e3139bf6aae95b738f84a976b78cac91b3017ff43fa39a",
+    "ios-overflow-followup.jpg": "14de6e64078bcf98ec1677f47d3457e28b66daccf3c1cdbabe82a661281bbcd5",
+    "ios-reference-geometry.json": "23af2746e0f3d6ecbf88ecb9f231dca0cb439a489dc0f1ef30b1b395e1a66ab3",
+    "ios-sizing-before-after.jpg": "4565f8bbe93568d0fc91d541f4aed829d4654c203cd27a3eb64d7383f9bcaed8",
+    "ios-sizing-correction-geometry.json": "12227ce220e9644fd53ece023b40ab0c796f8eaa34ff91ef177a9bd11a771431",
+    "ios-title-and-style-followup.jpg": "89d59c8b70710d24e2a817daede6d6be215b4ccba575792794df782ff568370c",
+    "ios-title-reference-followup.jpg": "f6f3b93ce87482463356cc45aa2b84d9e99ff682b852f3dffe76c7be54240a06",
+    "native-reference-comparison.jpg": "d5b5de9d9eccdea3296c2d7cd2028f790059f38656650613c94138fc6fffcea8",
+    "native-vm-lifecycle.txt": "aae6514b93a12aafc6974347c843c77548d48cee31bb335fe2943516665207f8",
+    "packaging-checks.txt": "93f5b35dc6cecd5478d56e676e1ba212e21fd9f88bf462712de3ec316a5fc5ef",
+    "packaging-validation.md": "4f33669c2d6b577cf4740427a1a2057eef9c4d2e4220c790bc4f882ee573955f",
+    "search-overflow.jpg": "bdef251cbc3d09ec9229c8d4ef488e9455ebcbd2c4597a08a43829f6a9450011",
+    "sizing-followup-validation.txt": "0413b81e9beb9eb3ab468eba38b49c64aeaec4c99c8bc444266cb2dccfdbbc41",
+    "validation.json": "00a3b35d712e47be7b23be8a8062d70f4155d5bd4513cd0bb1bcb8c870dd2c36"
+  }
+}

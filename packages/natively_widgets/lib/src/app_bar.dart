@@ -285,6 +285,7 @@ class _AppBarElement extends NativeControlElement {
 
   @override
   Element? scopedChildElement(Widget candidate) {
+    if (candidate is _AppBarSlot) return candidate.createElement();
     if (candidate is _AppBarSearchControl) {
       return candidate.createElement();
     }
@@ -341,9 +342,8 @@ class _AppBarElement extends NativeControlElement {
     }
     final contents = child as _AppBarContentsElement?;
     _AppBarTitleTextElement? label(Element? element, String slot) {
-      while (element is ComponentElement) {
-        element = element.child;
-      }
+      element = _appBarTerminal(element);
+      if (slot == 'title' && element is _HostedContentElement) return null;
       if (element != null && element is! _AppBarTitleTextElement) {
         throw UnsupportedError('AppBar $slot must resolve to plain Text.');
       }
@@ -352,6 +352,18 @@ class _AppBarElement extends NativeControlElement {
       return projected;
     }
 
+    final customTitle = _appBarTerminal(contents?.title);
+    final titleHost = customTitle is _HostedContentElement ? customTitle : null;
+    if (titleHost != null &&
+        (bar.subtitle != null ||
+            bar.titleSize != AppBarTitleSize.standard ||
+            bar.ios?.largeTitleDisplayMode != null ||
+            bar.android?.collapsingSize != null ||
+            bar.android?.expandedTitleAlignment != null)) {
+      throw UnsupportedError(
+        'Composed AppBar titles require standard/compact presentation and no external subtitle or expanded-title intent. Put status Text inside the title composition.',
+      );
+    }
     final projected = label(contents?.title, 'title');
     final subtitle = label(contents?.subtitle, 'subtitle');
     if ((subtitle != null ||
@@ -375,17 +387,19 @@ class _AppBarElement extends NativeControlElement {
         );
       }
     }
-    Element? leading = contents?.leading;
-    while (leading is ComponentElement) {
-      leading = leading.child;
-    }
+    final leading = _appBarTerminal(contents?.leading);
     if (leading != null &&
+        leading is! _HostedContentElement &&
         (leading is! _ConfiguredButtonElement || !leading.hosted)) {
       throw UnsupportedError(
         'AppBar leading must resolve to one supported button.',
       );
     }
-    final leadingItem = leading as _ConfiguredButtonElement?;
+    final leadingId = switch (leading) {
+      _ConfiguredButtonElement() => leading.nativeId,
+      _HostedContentElement() => leading.itemId,
+      _ => null,
+    };
     final groups = bar.ios?.actionGroups;
     if (groups != null) {
       final actions = contents?.actions ?? const <Element>[];
@@ -459,15 +473,17 @@ class _AppBarElement extends NativeControlElement {
         'searchNode': NativeValue.int(element.nativeId.value),
       if (bar.titleSize != AppBarTitleSize.standard)
         'appBarTitleSize': NativeValue.int(bar.titleSize.index),
-      if (leadingItem != null)
-        'appBarLeadingId': NativeValue.int(leadingItem.nativeId.value),
+      if (titleHost != null)
+        'appBarTitleRoot': NativeValue.int(titleHost.rootId.value),
+      if (leadingId != null)
+        'appBarLeadingId': NativeValue.int(leadingId.value),
       if (_iosManaged)
         'appBarAutomaticallyImplyLeading': NativeValue.bool(
           bar.automaticallyImplyLeading,
         ),
       if (!_iosManaged)
         'appBarImpliedUp': NativeValue.bool(
-          leadingItem == null && bar.automaticallyImplyLeading && pageBack,
+          leadingId == null && bar.automaticallyImplyLeading && pageBack,
         ),
       if (_iosManaged && groups != null)
         'appBarIOSActionGroups': NativeValue.string(
@@ -515,13 +531,13 @@ class _AppBarElement extends NativeControlElement {
     final bar = widget as AppBar;
     final contents = child as _AppBarContentsElement;
     _ConfiguredButtonElement? button(Element? element) {
-      while (element is ComponentElement) {
-        element = element.child;
-      }
-      return element as _ConfiguredButtonElement?;
+      element = _appBarTerminal(element);
+      return element is _ConfiguredButtonElement ? element : null;
     }
 
     final leading = button(contents.leading);
+    final passiveLeading = _appBarTerminal(contents.leading);
+    final titleContent = _appBarTerminal(contents.title);
     final actions = contents.actions
         .map(button)
         .cast<_ConfiguredButtonElement>()
@@ -611,6 +627,16 @@ class _AppBarElement extends NativeControlElement {
           (properties['appBarImpliedUp'] as NativeBoolValue?)?.value ?? false,
       leading: leading == null ? null : metrics(leading),
       leadingPresentation: leading == null ? 1 : representation(leading),
+      subtrees: [
+        if (passiveLeading is _HostedContentElement)
+          passiveLeading.descriptor(0),
+        if (leading?._composedContent case final content?)
+          content.descriptor(0),
+        if (titleContent is _HostedContentElement) titleContent.descriptor(0),
+        for (var i = 0; i < actions.length; i++)
+          if (actions[i]._composedContent case final content?)
+            content.descriptor(i),
+      ],
       actions: actions.map(metrics).toList(),
       actionPresentations: actions.map(representation).toList(),
     );
@@ -694,7 +720,13 @@ class _AppBarContentsElement extends Element {
   void performRebuild() {
     final contents = widget as _AppBarContents;
     contents.search?._validateContent();
-    title = updateChild(title, contents.title, 'title');
+    title = updateChild(
+      title,
+      contents.title == null
+          ? null
+          : _AppBarSlot(content: contents.title!, role: 1, bar: bar),
+      'title',
+    );
     subtitle = updateChild(subtitle, contents.subtitle, 'subtitle');
     search = updateChild(
       search,
@@ -702,7 +734,13 @@ class _AppBarContentsElement extends Element {
       'search',
     );
     final previousLeading = leading;
-    leading = updateChild(leading, contents.leading, 'leading');
+    leading = updateChild(
+      leading,
+      contents.leading == null
+          ? null
+          : _AppBarSlot(content: contents.leading!, role: 0, bar: bar),
+      'leading',
+    );
     if (!identical(previousLeading, leading)) {
       bar.root.markNativeStructureChanged();
     }

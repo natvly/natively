@@ -44,6 +44,7 @@ export 'src/intrinsic_measurement.dart'
         IntrinsicMeasurementService,
         MeasurementKey,
         StaticAppBarMeasurementRequest,
+        AppBarSubtreeSize,
         SystemSymbolMeasurementRequest,
         ConfiguredButtonMeasurementContext,
         ConfiguredButtonMeasurementRequest,

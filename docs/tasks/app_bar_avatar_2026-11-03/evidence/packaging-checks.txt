@@ -1,0 +1,40 @@
+Fresh staged-snapshot checks, 2026-11-03. Full logs remain local under /tmp.
+
+adr45-snapshot-widgets.log
+00:06 +1110: All tests passed!
+
+adr45-snapshot-ffi.log
+00:00 +140: All tests passed!
+
+adr45-snapshot-service.log
+00:00 +6: All tests passed!
+
+adr45-snapshot-cli-retry.log
+00:01 +10: All tests passed!
+
+adr45-snapshot-selection.log
+00:00 +17: All tests passed!
+
+adr45-snapshot-oracle.log
+00:00 +3: All tests passed!
+
+adr45-snapshot-ios.log
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.106 (1.110) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.106 (1.112) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.106 (1.114) seconds
+
+adr45-snapshot-ios-followup.log
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.561 (0.566) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.561 (0.567) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.561 (0.568) seconds
+
+adr45-snapshot-android-prepared.log
+BUILD SUCCESSFUL in 22s
+
+adr45-snapshot-bootstrap.log
+  Expected: throws <Instance of 'StateError'> with `reason`: 'Coupled removal changed retained native structure.'
+00:01 +102 -2: Some tests failed.
+
+com.natively.android.StaticAppBarMeasurementTest: tests=20, failures=0, errors=0
+com.natively.android.AppBarSubtreeTest: tests=4, failures=0, errors=0
+com.natively.android.NativelyAndroidHostTest: tests=122, failures=0, errors=0

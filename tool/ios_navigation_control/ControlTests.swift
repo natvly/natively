@@ -2,6 +2,150 @@ import XCTest
 import UIKit
 
 final class ControlTests: XCTestCase {
+    /// Runs with the separate app_bar_avatar_main.dart acceptance fixture.
+    func testNativelyAppBarAvatarComposition() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.activate()
+        XCTAssertTrue(app.buttons["Update content and callback"].waitForExistence(timeout: 30))
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "avatar-" + name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        func count(_ value: Int, _ generation: Int) {
+            XCTAssertTrue(app.staticTexts["Activations \(value) · generation \(generation)"].waitForExistence(timeout: 8))
+        }
+        capture("initial")
+        XCUIDevice.shared.appearance = .light
+        Thread.sleep(forTimeInterval: 1)
+        capture("native-light")
+        XCUIDevice.shared.appearance = .dark
+        Thread.sleep(forTimeInterval: 1)
+        capture("native-dark")
+        app.buttons["Toggle image"].tap()
+        capture("decorative-image")
+        app.buttons["Toggle image"].tap()
+        app.buttons["Open profile 0"].tap()
+        count(1, 0)
+        app.buttons["Update content and callback"].tap()
+        app.buttons["Open profile 1"].tap()
+        count(11, 1)
+        app.buttons["Toggle actionable leading"].tap()
+        app.buttons["Leading profile"].tap()
+        count(21, 1)
+        app.buttons["Toggle enabled"].tap()
+        XCTAssertFalse(app.buttons["Leading profile"].isEnabled)
+        XCTAssertFalse(app.buttons["Open profile 1"].isEnabled)
+        capture("disabled")
+        app.buttons["Toggle enabled"].tap()
+        app.buttons["Toggle selected"].tap()
+        app.buttons["Toggle image"].tap()
+        capture("image-selected")
+        app.buttons["Toggle native styling"].tap()
+        capture("styled")
+        app.buttons["Toggle native styling"].tap()
+        capture("cleared")
+        app.buttons["Toggle larger text"].tap()
+        capture("normal-large")
+        app.buttons["Toggle larger text"].tap()
+        app.buttons["Toggle long name"].tap()
+        capture("long-name")
+        app.buttons["Toggle larger text"].tap()
+        capture("long-large")
+        app.buttons["Toggle larger text"].tap()
+        app.buttons["Toggle long name"].tap()
+        app.buttons["Toggle RTL"].tap()
+        capture("rtl")
+        app.buttons["Toggle RTL"].tap()
+        app.buttons["Open search"].tap()
+        XCTAssertTrue(app.staticTexts["Search people"].waitForExistence(timeout: 8))
+        capture("search")
+        app.buttons["Close search"].tap()
+        XCTAssertTrue(app.buttons["Leading profile"].waitForExistence(timeout: 8))
+        app.buttons["Leading profile"].tap()
+        count(31, 1)
+        capture("restored")
+        app.buttons["Toggle ordinary title"].tap()
+        app.buttons["Toggle large ordinary bar"].tap()
+        Thread.sleep(forTimeInterval: 1)
+        capture("ordinary-large")
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 1)
+        capture("ordinary-collapsed")
+        app.buttons["Toggle large ordinary bar"].tap()
+        app.buttons["Toggle ordinary title"].tap()
+        app.buttons["Remove or restore avatars"].tap()
+        XCTAssertFalse(app.buttons["Leading profile"].exists)
+        XCTAssertFalse(app.buttons["Open profile 1"].exists)
+        app.buttons["Remove or restore avatars"].tap()
+        app.buttons["Open profile 1"].tap()
+        count(41, 1)
+        app.buttons["Toggle overflow"].tap()
+        let more = app.navigationBars.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'more'")).firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 5), "Acquire real UIKit composed-action overflow")
+        capture("overflow-toolbar")
+        more.tap()
+        let person = app.buttons["Person 7 generation 1"]
+        XCTAssertTrue(person.waitForExistence(timeout: 5))
+        XCTAssertTrue(person.isEnabled)
+        capture("overflow-menu")
+        person.tap()
+        count(51, 1)
+    }
+
+    /// The native More menu snapshots its rows until dismissal. Run against the
+    /// isolated avatar fixture and independently constructed UIKit reference.
+    func testNativelyAppBarAvatarOpenOverflow() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["Toggle overflow"].waitForExistence(timeout: 20))
+        app.buttons["Toggle overflow"].tap()
+        app.buttons["Arm overflow changes"].tap()
+        let armed = Date()
+        func waitForPhase(_ phase: Int) {
+            Thread.sleep(forTimeInterval: max(0, Double(phase * 12) + 0.6 - Date().timeIntervalSince(armed)))
+        }
+        let more = app.navigationBars.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'more'")).firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.tap()
+        let old = app.buttons["Person 7 generation 0"]
+        XCTAssertTrue(old.waitForExistence(timeout: 3))
+        waitForPhase(1)
+        XCTAssertTrue(old.exists, "UIKit keeps the visible menu snapshot")
+        old.tap()
+        XCTAssertTrue(app.staticTexts["Activations 0 · generation 1"].waitForExistence(timeout: 3),
+          "visible stale enabled row must not invoke a disabled current action")
+        more.tap()
+        let disabled = app.buttons["Person 7 generation 1"]
+        XCTAssertTrue(disabled.waitForExistence(timeout: 3))
+        XCTAssertFalse(disabled.isEnabled)
+        waitForPhase(2)
+        XCTAssertTrue(disabled.exists)
+        XCTAssertFalse(disabled.isEnabled, "already-open UIKit menu remains a snapshot")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.7)).tap()
+        more.tap()
+        let enabled = app.buttons["Person 7 generation 2"]
+        XCTAssertTrue(enabled.waitForExistence(timeout: 3))
+        XCTAssertTrue(enabled.isEnabled)
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "avatar-open-overflow-refreshed-on-reopen"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        enabled.tap()
+        XCTAssertTrue(app.staticTexts["Activations 1 · generation 2"].waitForExistence(timeout: 3))
+        more.tap()
+        waitForPhase(3)
+        if app.buttons["Person 7 generation 2"].exists {
+            app.buttons["Person 7 generation 2"].tap()
+        }
+        XCTAssertTrue(app.staticTexts["Activations 1 · generation 3"].waitForExistence(timeout: 3),
+          "removed action must not activate from the old native snapshot")
+    }
+
     // Generated acceptance supplies the built app's identity through the
     // scheme. Direct example runs retain their existing counter target.
     private var acceptanceBundleIdentifier: String {

@@ -1,0 +1,506 @@
+import 'dart:typed_data';
+
+import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_foundation/natively_foundation.dart';
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+import 'package:natively_widgets/natively_widgets.dart';
+import 'package:test/test.dart';
+
+class _Measurement extends IntrinsicMeasurementService {
+  @override
+  MeasurementResult measure(MeasurementRequest request) =>
+      MeasurementResult(size: Size(request.content.length * 8, 20));
+
+  @override
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
+      requests.map(measure).toList();
+
+  @override
+  List<MeasurementResult> measureButtonBatch(
+    List<ConfiguredButtonMeasurementRequest> requests,
+  ) =>
+      requests.map((_) => const MeasurementResult(size: Size(48, 48))).toList();
+
+  @override
+  MeasurementResult measureAppBar(StaticAppBarMeasurementRequest request) {
+    request.validate();
+    return MeasurementResult(size: Size(request.width, 64));
+  }
+}
+
+class _Consumer implements MutationConsumer {
+  @override
+  void consume(MutationBatch batch) {}
+}
+
+class _Avatar extends StatefulWidget {
+  const _Avatar({super.key, required this.name});
+
+  final String name;
+  static int mounts = 0, disposals = 0;
+
+  @override
+  State<_Avatar> createState() => _AvatarState();
+}
+
+class _AvatarState extends State<_Avatar> {
+  @override
+  void initState() {
+    super.initState();
+    _Avatar.mounts++;
+  }
+
+  @override
+  void dispose() {
+    _Avatar.disposals++;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 32,
+    height: 32,
+    child: Text(widget.name, semanticsLabel: ''),
+  );
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const _Avatar(name: 'AB'),
+      Flexible(child: Text(name)),
+    ],
+  );
+}
+
+class _StatusHeading extends StatelessWidget {
+  const _StatusHeading({required this.status});
+
+  final bool status;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [const Text('Alex'), if (status) const Text('Available')],
+  );
+}
+
+class _Fixture {
+  _Fixture(AppBar bar, {int capability = 1, this.epoch}) {
+    engine = NativelyEngine(layoutOwner: owner, consumer: _Consumer());
+    root = configuration(bar).createElement()
+      ..assignScheduler(engine.dirtyQueue)
+      ..updateMeasurementContext(
+        ConfiguredButtonMeasurementContext(
+          platform: 2,
+          mappingVersion: 3,
+          metricContextSerial: 7,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'subtree-test',
+          appBarButtonHostingVersion: 1,
+          appBarSubtreeVersion: capability,
+          staticAppBarMeasurementVersion: 4,
+          nativeButtonTypographyVersion: 1,
+          nativeButtonIconMetricsVersion: 1,
+          appBarSearchVersion: 1,
+        ),
+      )
+      ..mount(null, null);
+    engine.rootElement = root;
+    engine.materializer = DelegateNativeTreeMaterializer(
+      root.materialise,
+      materialiseIncrementalCallback: (_, previous) {
+        final snapshot = root.materialiseIncremental(previous);
+        return NativeMaterializationResult(
+          snapshot: snapshot,
+          changeSet: root.changeSet,
+        );
+      },
+    );
+    owner.rootNode = root.layoutNode;
+    owner.stageRootConstraints(BoxConstraints.tight(const Size(400, 800)));
+    engine.flush();
+  }
+
+  final owner = LayoutOwner();
+  final int? epoch;
+  final measurement = _Measurement();
+  late final NativelyEngine engine;
+  late final NativeControlRootElement root;
+
+  NativeControlRoot configuration(AppBar bar) => NativeControlRoot(
+    navigationSessionEpoch: epoch,
+    measurementService: measurement,
+    child: Directionality(
+      textDirection: TextDirection.ltr,
+      child: MediaQuery(
+        data: const MediaQueryData(size: Size(400, 800)),
+        child: Scaffold(appBar: bar, body: const Text('Body')),
+      ),
+    ),
+  );
+
+  NativeNode get hosted => engine.committedSnapshot.nodes.values.singleWhere(
+    (node) => node.eventTypes.contains('hostedBounds'),
+  );
+
+  void bounds({
+    double width = 32,
+    double height = 32,
+    bool visible = true,
+    int serial = 7,
+  }) {
+    final bytes = ByteData(48)
+      ..setUint32(0, 1, Endian.little)
+      ..setUint32(4, visible ? 1 : 0, Endian.little)
+      ..setUint64(8, serial, Endian.little)
+      ..setFloat64(16, 200, Endian.little)
+      ..setFloat64(24, 48, Endian.little)
+      ..setFloat64(32, width, Endian.little)
+      ..setFloat64(40, height, Endian.little);
+    root.dispatchEvent(
+      NativeEventDescriptor(nodeId: hosted.id, eventType: 'hostedBounds'),
+      bytes.buffer.asUint8List(),
+    );
+    engine.flush();
+  }
+
+  void update(AppBar bar) {
+    root.update(configuration(bar));
+    engine.flush();
+  }
+}
+
+void main() {
+  setUp(() {
+    _Avatar.mounts = 0;
+    _Avatar.disposals = 0;
+  });
+
+  test(
+    'empty reservation, preferred-only measurement, allocation and compatible State',
+    () {
+      final fixture = _Fixture(const AppBar(leading: _Avatar(name: 'AB')));
+      final rootId = fixture.hosted.id;
+      expect(
+        _Avatar.mounts,
+        1,
+      ); // Outer component mounts normally; no layout before offer.
+      expect(fixture.hosted.children, isEmpty);
+      expect(fixture.hosted.frame.size, Size.zero);
+      fixture.bounds(width: 0, height: 0, visible: false);
+      expect(fixture.hosted.children, isEmpty);
+      expect(
+        fixture.hosted.properties['hostedPreferredWidth'],
+        const NativeValue.double(32),
+      );
+      fixture.bounds();
+      expect(fixture.hosted.children, hasLength(1));
+      expect(fixture.hosted.frame.size, const Size(32, 32));
+      final textId = fixture.hosted.children.single;
+      fixture.update(const AppBar(leading: _Avatar(name: 'CD')));
+      expect(fixture.hosted.id, rootId);
+      expect(fixture.hosted.children.single, textId);
+      expect(_Avatar.mounts, 1);
+      fixture.bounds(width: 20, height: 32);
+      expect(
+        fixture.hosted.properties['hostedPreferredWidth'],
+        const NativeValue.double(32),
+      );
+      expect(fixture.hosted.frame.size, const Size(20, 32));
+      fixture.bounds(width: 0, height: 0, visible: false);
+      expect(fixture.hosted.frame.size, const Size(20, 32));
+      fixture.update(const AppBar());
+      expect(_Avatar.disposals, 1);
+      expect(fixture.engine.committedSnapshot[rootId], isNull);
+    },
+  );
+
+  test('native button callbacks use the current registration once', () {
+    var first = 0, current = 0;
+    final fixture = _Fixture(
+      AppBar(
+        actions: [
+          IconButton(
+            tooltip: 'Profile',
+            onPressed: () => first++,
+            icon: const _Avatar(name: 'AB'),
+          ),
+        ],
+      ),
+    );
+    fixture.bounds();
+    final id = fixture.engine.committedSnapshot.nodes.values
+        .singleWhere((node) => node.viewType.value == 'AppBarIconButton')
+        .id;
+    fixture.update(
+      AppBar(
+        actions: [
+          IconButton(
+            tooltip: 'Profile',
+            onPressed: () => current++,
+            icon: const _Avatar(name: 'CD'),
+          ),
+        ],
+      ),
+    );
+    fixture.root.dispatchEvent(
+      NativeEventDescriptor(nodeId: id, eventType: 'onPressed'),
+    );
+    expect(first, 0);
+    expect(current, 1);
+    fixture.update(
+      const AppBar(
+        actions: [
+          IconButton(
+            tooltip: 'Profile',
+            onPressed: null,
+            icon: _Avatar(name: 'CD'),
+          ),
+        ],
+      ),
+    );
+    fixture.root.dispatchEvent(
+      NativeEventDescriptor(nodeId: id, eventType: 'onPressed'),
+    );
+    expect(current, 1);
+  });
+
+  test(
+    'rejects unavailable host and unsupported interaction before publication',
+    () {
+      expect(
+        () =>
+            _Fixture(const AppBar(leading: _Avatar(name: 'AB')), capability: 0),
+        throwsUnsupportedError,
+      );
+      expect(
+        () => _Fixture(
+          AppBar(
+            actions: [
+              IconButton(
+                icon: const _Avatar(name: 'AB'),
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+        throwsUnsupportedError,
+      );
+      expect(
+        () => _Fixture(
+          const AppBar(
+            title: SizedBox(width: 32, height: 32),
+            subtitle: Text('External'),
+          ),
+        ),
+        throwsUnsupportedError,
+      );
+    },
+  );
+
+  test('malformed event rejects and stale metric event cannot allocate', () {
+    final fixture = _Fixture(const AppBar(leading: _Avatar(name: 'AB')));
+    expect(
+      () => fixture.root.dispatchEvent(
+        NativeEventDescriptor(
+          nodeId: fixture.hosted.id,
+          eventType: 'hostedBounds',
+        ),
+        Uint8List(47),
+      ),
+      throwsArgumentError,
+    );
+    fixture.bounds(serial: 6);
+    expect(fixture.hosted.frame.size, Size.zero);
+  });
+
+  test('flex title updates before native allocation and after compression', () {
+    final fixture = _Fixture(const AppBar(title: _Heading('Alice')));
+    final id = fixture.hosted.id;
+    fixture.update(const AppBar(title: _Heading('Alice Brown')));
+    fixture.bounds(width: 0, height: 0, visible: false);
+    fixture.update(
+      const AppBar(title: _Heading('Alice Brown with a long name')),
+    );
+    fixture.bounds(width: 80, height: 32);
+    fixture.update(const AppBar(title: _Heading('Alice')));
+    expect(fixture.hosted.id, id);
+    expect(fixture.hosted.frame.size, const Size(80, 32));
+    expect(_Avatar.mounts, 1);
+  });
+
+  test('removing title status publishes its measured preferred geometry', () {
+    final fixture = _Fixture(
+      const AppBar(title: _StatusHeading(status: true)),
+      epoch: 33,
+    );
+    fixture.bounds(width: 72, height: 40);
+    final before = fixture.engine.committedSnapshot;
+    fixture.root.acknowledgePendingMutations(snapshot: before);
+    fixture.update(const AppBar(title: _StatusHeading(status: false)));
+    fixture.root.layoutNode.markNeedsLayout();
+    fixture.engine.flush();
+    final desired = fixture.engine.committedSnapshot;
+    expect(
+      desired[fixture.hosted.id]!.properties['hostedPreferredHeight'],
+      const NativeValue.double(20),
+    );
+    expect(
+      () => fixture.root.resolvePublicationBoundaries(before, desired),
+      returnsNormally,
+    );
+  });
+
+  test('nested controls reject before obtaining a native offer', () {
+    expect(
+      () => _Fixture(
+        AppBar(
+          leading: SizedBox(
+            child: TextButton(onPressed: () {}, child: const Text('Nested')),
+          ),
+        ),
+      ),
+      throwsUnsupportedError,
+    );
+  });
+  test(
+    'keyed actions reorder and reassemble without replacing State or roots',
+    () {
+      final fixture = _Fixture(
+        const AppBar(
+          actions: [
+            IconButton(
+              key: ValueKey('a'),
+              tooltip: 'A',
+              onPressed: null,
+              icon: _Avatar(name: 'A'),
+            ),
+            IconButton(
+              key: ValueKey('b'),
+              tooltip: 'B',
+              onPressed: null,
+              icon: _Avatar(name: 'B'),
+            ),
+          ],
+        ),
+      );
+      Map<String, NativeNodeId> identities() => {
+        for (final node in fixture.engine.committedSnapshot.nodes.values)
+          if (node.viewType.value == 'AppBarIconButton')
+            node.properties['semanticsLabel']!.toString(): node.id,
+      };
+      final before = identities();
+      fixture.update(
+        const AppBar(
+          actions: [
+            IconButton(
+              key: ValueKey('b'),
+              tooltip: 'B',
+              onPressed: null,
+              icon: _Avatar(name: 'B2'),
+            ),
+            IconButton(
+              key: ValueKey('a'),
+              tooltip: 'A',
+              onPressed: null,
+              icon: _Avatar(name: 'A2'),
+            ),
+          ],
+        ),
+      );
+      void reassemble(Element element) {
+        element.markNeedsBuild();
+        element.visitChildren(reassemble);
+      }
+
+      reassemble(fixture.root);
+      fixture.engine.flush();
+      expect(identities(), before);
+      expect(_Avatar.mounts, 2);
+      expect(_Avatar.disposals, 0);
+    },
+  );
+
+  test('event byte fixture and malformed scalars validate before allocation', () {
+    final fixture = _Fixture(const AppBar(leading: _Avatar(name: 'AB')));
+    // LE: format 1, visible 1, serial 7, offer 200x48, allocation 32x32.
+    const hex =
+        '010000000100000007000000000000000000000000006940000000000000484000000000000040400000000000004040';
+    final valid = Uint8List.fromList([
+      for (var i = 0; i < hex.length; i += 2)
+        int.parse(hex.substring(i, i + 2), radix: 16),
+    ]);
+    void dispatch(Uint8List bytes) => fixture.root.dispatchEvent(
+      NativeEventDescriptor(
+        nodeId: fixture.hosted.id,
+        eventType: 'hostedBounds',
+      ),
+      bytes,
+    );
+    for (final offset in [0, 4, 8, 16, 24, 32, 40]) {
+      final bytes = Uint8List.fromList(valid);
+      final data = ByteData.sublistView(bytes);
+      if (offset == 0) {
+        data.setUint32(offset, 2, Endian.little);
+      } else if (offset == 4) {
+        data.setUint32(offset, 3, Endian.little);
+      } else if (offset == 8) {
+        data.setUint64(offset, 0, Endian.little);
+      } else {
+        data.setFloat64(offset, double.nan, Endian.little);
+      }
+      expect(() => dispatch(bytes), throwsArgumentError);
+      expect(fixture.hosted.frame.size, Size.zero);
+    }
+    dispatch(valid);
+    fixture.engine.flush();
+    expect(fixture.hosted.frame.size, const Size(32, 32));
+  });
+
+  test(
+    'rejects inactive foreground requests before any native publication',
+    () {
+      for (final style in [
+        IconButton.styleFrom(disabledForegroundColor: const Color(0xFFFF0000)),
+        ButtonStyle(
+          iconColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.pressed)
+                ? const Color(0xFFFF0000)
+                : null,
+          ),
+        ),
+        const ButtonStyle(
+          textStyle: WidgetStatePropertyAll(
+            TextStyle(color: Color(0xFFFF0000)),
+          ),
+        ),
+      ]) {
+        expect(
+          () => _Fixture(
+            AppBar(
+              actions: [
+                IconButton(
+                  tooltip: 'Profile',
+                  onPressed: () {},
+                  style: style,
+                  icon: const _Avatar(name: 'AB'),
+                ),
+              ],
+            ),
+          ),
+          throwsUnsupportedError,
+        );
+      }
+    },
+  );
+}

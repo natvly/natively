@@ -599,7 +599,7 @@ void main() {
   test(
     'independent capability is required and nested iOS fields are not admitted',
     () {
-      for (final version in [0, 4]) {
+      for (final version in [0, 5]) {
         expect(
           () => encoder.encodeAppBars([
             NativeStaticAppBarRequest(

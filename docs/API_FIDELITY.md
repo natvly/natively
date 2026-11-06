@@ -1635,8 +1635,8 @@ Flutter API verified: pinned `Icon` (14 fields, no `Icon.adaptive`),
 constants).
 Flutter baseline: **3.47.2 / Dart 3.13.2**, revision
 `d3b14c876900e553bc736ca19295fc09e3853e8e`.
-Status: **experimental**. Directional symbols are verified on iOS 27.0 only;
-other iOS versions are an open acceptance gate (see
+Status: **experimental**. Fixed-pair direction is verified on iOS 26.4 and 27.0;
+other releases retain visual acceptance gaps (see
 [ADR-0038](adr/0038-adaptive-native-icons.md#open-acceptance-gate-directional-symbols-on-other-ios-versions)).
 
 | Entry | Classification |
@@ -1644,9 +1644,9 @@ other iOS versions are an open acceptance gate (see
 | `Icon` (default constructor) | Unchanged admitted set (`icon`, `key`, `size`, `color`, `semanticLabel`, `textDirection`, `applyTextScaling`, `fontWeight`). Deferred and not-admitted entries as in the table above. |
 | `Icon.adaptive` | **Natively extension**, not a Flutter API. Admitted now: `key`, `material` (required; becomes `icon`), `sfSymbol` (required), `size`, `color`, `semanticLabel`, `textDirection`, `applyTextScaling`, `fontWeight`. `fill`, `weight`, `grade`, `opticalSize`, `shadows` and `blendMode` are not parameters, so none is silently ignored. |
 | `Icon.sfSymbol` | Natively extension property; null for a plain `Icon`. |
-| `SFSymbol`, `SFSymbols` | Natively extensions naming Apple system symbols. Catalogue-only (private constructor). 6,171 generated public entries with `introducedIn`; unavailable selections fail explicitly. Exclusions and the older-iOS directional gate remain explicit. |
+| `SFSymbol`, `SFSymbols` | Natively extensions naming Apple system symbols. Catalogue-only (private constructor). All 9,524 names in Apple SF Symbols 27.0 (140)'s public release inventory, with own `introducedIn`; includes public aliases, localized/directional forms and usage-conditioned identities. Unavailable selections fail explicitly. The 53 legacy-only candidates lacking release/public-API evidence are individually recorded, not classified as private merely by omission. See the [catalogue contract](../tool/icon_catalogues/README.md). |
 | `fontWeight` | Admitted on both resources: a declared static font face on Android, `UIImage.SymbolWeight` on iOS (100 ultraLight … 900 black; null means 400). Bundled MaterialIcons contains only weight 400; other weights fail explicitly in Dart, without synthetic bolding or fallback. |
-| `textDirection` / `Directionality` | Admitted per icon. A Material glyph keeps `matchTextDirection` mirroring. A directional SF Symbol resolves in Dart to its fixed LTR/RTL variant; nothing is mirrored and the bar and sibling actions are unaffected. |
+| `textDirection` / `Directionality` | Material keeps `matchTextDirection` mirroring. The existing `arrowBackward` pair keeps per-icon Dart selection of fixed LTR/RTL resources. All other SF names remain unchanged; UIKit owns native adaptation. Dart direction cannot uniformly force a variant across native button/bar images and label attachments. No symbol mirroring, bar trait override or sibling reordering is added. This is the owner-approved 2026-11-04 compatibility amendment. |
 | `CupertinoIcons` | **Not admitted.** It is an icon font, not Apple's system symbols. |
 | `Icons.adaptive` / `PlatformAdaptiveIcons` | **Deferred**: unchanged Flutter selection among Material variants, outside this subphase. |
 | `IconButton.icon`, `selectedIcon`, `AppBar.actions` | Unchanged composition. They take any `Icon`, including `Icon.adaptive`, and share one resolution and measurement contract. No `sfSymbol` parameters on consumers. |
@@ -1690,11 +1690,24 @@ unchanged; catalogue expansion adds no constructor parameter to either.
 `SFSymbol.introducedIn` and the generated `SFSymbols` names are intentional
 Natively extensions. The constructor remains private; identity, name, fixed
 variants, `directional`, `resolve`, equality and hash semantics are unchanged.
-All 6,171 public symbols have recorded introduction versions; 3,353 source names
-are explicitly excluded in the generated report. Numeric/keyword identifier
-prefixing is documented in the catalogue README. These names are not claimed to
+The 2026-11-04 catalogue amendment admits all 9,524 public release names and
+accounts for 53 additional legacy-only candidates in the generated report.
+Every admitted name has its own recorded introduction version; all previous
+6,171 identifiers/versions are preserved. Numeric/keyword prefixing and injective
+collision suffixing are documented in the catalogue README. These names are not claimed to
 match Flutter's `CupertinoIcons`. SF-only iOS rendering, explicit independent
 pairing, and native symbol sizing remain intentional deviations.
+
+Re-audit, 2026-11-04: this expands an existing Natively-only catalogue and changes
+the direction promise by explicit owner approval. No Flutter-like constructor
+parameter/property is added or removed. The complete 14-entry `Icon` and existing
+`IconData` classifications above remain: admitted now, deferred and not-admitted
+sets are unchanged. `SFSymbol.directional` still reports a curated Dart pair;
+false permits native adaptation. UIKit owns rendering and container-dependent
+direction; `introducedIn` is metadata, not a runtime capability query. Missing
+native resources retain explicit measurement/mutation rejection with a native
+diagnostic, never an implicit replacement. Apple usage conditions remain required.
+See the [implementation and evidence](tasks/sf_symbols_catalogue_2026-11-04/README.md).
 
 ### IconButton: independent iOS control size (22 October 2026)
 
@@ -2010,8 +2023,9 @@ Subtitle reuses the admitted plain Text/component-wrapper projection, partial
 font/color/direction and native automatic wrapping/truncation. It does not admit
 RichText, arbitrary toolbar content, Text alignment, exact line counts or forced
 newlines. Omitted typography stays native-owned; clearing restores current native
-inputs. Android placement tuning has a documented iOS no-op. iOS 16–25 subtitle
-text **and styling** have an explicit owner-approved no-op, exposed by the existing
+inputs. Android placement tuning has a documented iOS no-op. On supported iOS
+releases before iOS 26, subtitle text **and styling** have an explicit
+owner-approved no-op, exposed by the existing
 measurement context's `supportsAppBarSubtitle`; iOS 26+ uses managed compact and
 expanded attributed subtitles. Protocol capability remains independent of OS
 availability. This is not a claim of complete Flutter compatibility.

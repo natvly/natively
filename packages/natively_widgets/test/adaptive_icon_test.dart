@@ -157,6 +157,42 @@ const _save = Icon.adaptive(
   sfSymbol: SFSymbols.squareAndArrowDown,
 );
 
+class _NativeDirectionSample extends StatelessWidget {
+  const _NativeDirectionSample({
+    required this.symbol,
+    required this.direction,
+    required this.consumer,
+    this.explicit,
+  });
+
+  final SFSymbol symbol;
+  final TextDirection direction;
+  final int consumer;
+  final TextDirection? explicit;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = Icon.adaptive(
+      material: Icons.check,
+      sfSymbol: symbol,
+      textDirection: explicit,
+    );
+
+    return Directionality(
+      textDirection: direction,
+      child: Center(
+        child: switch (consumer) {
+          0 => icon,
+          1 => IconButton(icon: icon, onPressed: () {}),
+          _ => AppBar(
+            actions: [IconButton(icon: icon, onPressed: () {})],
+          ),
+        },
+      ),
+    );
+  }
+}
+
 Widget _directional(TextDirection ambient, {TextDirection? explicit}) =>
     Directionality(
       textDirection: ambient,
@@ -1150,6 +1186,65 @@ void main() {
   );
 
   group('public API', () {
+    test(
+      'native-owned names survive retained direction updates in every path',
+      () {
+        for (final symbol in [
+          SFSymbols.checkmarkBubble,
+          SFSymbols.checkmarkBubbleRtl,
+          SFSymbols.symbol0CircleAr,
+          SFSymbols.personCropCircleFillBadgeQuestionmark,
+        ]) {
+          for (final consumer in [0, 1, 2]) {
+            final type = [
+              'UILabel',
+              'IconButton',
+              'AppBarIconButton',
+            ][consumer];
+            final fixture = _Fixture(
+              _NativeDirectionSample(
+                symbol: symbol,
+                direction: TextDirection.ltr,
+                consumer: consumer,
+              ),
+              _ios,
+            );
+            final id = fixture.nodes(type).single.id;
+
+            for (final direction in [TextDirection.rtl, TextDirection.ltr]) {
+              fixture.update(
+                _NativeDirectionSample(
+                  symbol: symbol,
+                  direction: direction,
+                  explicit: direction == TextDirection.rtl
+                      ? TextDirection.ltr
+                      : TextDirection.rtl,
+                  consumer: consumer,
+                ),
+              );
+              final node = fixture.nodes(type).single;
+              expect(node.id, id);
+              expect(node.properties, isNot(contains('transform')));
+              if (consumer == 0) {
+                expect(
+                  (jsonDecode(_string(node, 'systemSymbol')!) as List).first,
+                  symbol.name,
+                );
+              } else {
+                expect(_string(node, 'buttonIconSymbol'), symbol.name);
+                expect(
+                  (node.properties['buttonIconMirror'] as NativeBoolValue)
+                      .value,
+                  isFalse,
+                );
+              }
+            }
+            fixture.dispose();
+          }
+        }
+      },
+    );
+
     test(
       'SFSymbols names Apple system symbols, with fixed directional forms',
       () {

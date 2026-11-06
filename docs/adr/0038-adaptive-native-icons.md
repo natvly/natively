@@ -5,10 +5,14 @@
   selection. Subsequent owner approvals cover SF Symbols-only iOS icons and
   natural standalone symbol bounds through v6 record kind 2, and exposure of newer symbols with explicit availability errors. This accepts the implementation approach, **not** unverified
   cross-version behaviour. Directional-symbol behaviour is verified on iOS 26.4
-  and 27.0; other versions, including iOS 16–25, remain an **open acceptance
+  and 27.0; other versions, including supported iOS releases before iOS 26, remain an **open acceptance
   gate** (see RTL). The surface stays
   experimental until it is resolved or the owner accepts the limitation.
 - **Date:** 2026-10-21 (revisions 2–4 the same day)
+- **Catalogue amendment (owner, 2026-11-04):** the accepted
+  [complete public catalogue / UIKit direction policy](#accepted-amendment--complete-public-catalogue-and-uikit-direction-2026-11-04)
+  supersedes the earlier admission restriction and uniform fixed-direction promise.
+  The fixed `arrowBackward` pair is retained; other names use native direction.
 - **Supersedes:** revision 1's automatic host-owned mapping (kept below as
   history).
 - **Scope:** Phase 15 Stage 3, adaptive controls: icon content of `Icon`,
@@ -89,8 +93,7 @@ final class SFSymbol {
   const SFSymbol._(this.name, {required this.introducedIn, this.leftToRight, this.rightToLeft});
   final String name;
   final String introducedIn;
-  /// For a symbol Apple designed to follow layout direction: the fixed symbol
-  /// to render in each direction (see RTL). Both null otherwise.
+  /// Optional curated fixed pair. When null, UIKit owns native adaptation.
   final String? leftToRight;
   final String? rightToLeft;
   // value equality and hashCode
@@ -214,13 +217,15 @@ font glyphs.
 - **`Icon` leaf (mutation property):** `fontGlyph` for kind 1 (Android only; the
   iOS host has no such property and rejects it) and `systemSymbol` = JSON
   `[name, pointSize, weight]` for kind 3. A node carries at most one of the two. For kind 3 the name is the already direction-resolved
-  fixed symbol (see RTL), and Dart sends no mirror transform.
+  resource (a curated fixed variant or the selected native-owned name), and
+  Dart sends no mirror transform.
 - **Button and bar-item icon (mutation properties):** `buttonIconTag` admits 3;
   new `buttonIconSymbol` (string, the direction-resolved name). For kind 3 the
   selector and code point are absent, `buttonIconFontWeight` carries the symbol
   weight, and `buttonIconMirror` must be false. The control's existing
   `textDirection` keeps its current meaning (title and layout); it does not
-  steer the icon.
+  uniformly force a native-owned symbol variant. UIKit can adapt the image to
+  native traits independently of this property.
 - **Measurement v6 (`natively_<platform>_content_button_measurement_abi_version`
   = 6, mappingVersion 4):** preserves the v5 button record layout, admits
   `iconTag` 3, and adds the standalone symbol record described below.
@@ -267,19 +272,19 @@ and Android's v5 capability are unchanged.
 
 ## Availability
 
-- **Admission:** public, unrestricted canonical names with recorded introduction
-  versions; localized/alias and unverified directional entries stay excluded.
-  The owner approved exposing symbols newer than the iOS 16 minimum. The
-  original minimum-only admission policy is superseded by that decision.
+- **Admission:** every name in the identified public Apple release inventory,
+  including aliases, localized/directional variants and usage-conditioned names.
+  See the accepted 2026-11-04 amendment. A missing fixed direction pair is not
+  an exclusion. Newer symbols are exposed even above the iOS 16 minimum.
 - **Runtime:** the shared host resolver checks the actual OS version against
   metadata, then requires `UIImage(systemName:)` to succeed. Failure rejects the
   property or measurement request, with an actionable native log; never a
   Material glyph, another symbol, or empty-image fallback.
 
-## Catalogue expansion (implemented 2026-10-21)
+## Catalogue expansion (updated 2026-11-04)
 
 The owner approved exposing newer symbols with explicit availability errors.
-The original three-symbol validation set has been expanded to **6,171 public
+The original three-symbol validation set has been expanded to **9,524 public
 SF Symbols** and **8,825 pinned Flutter Material identities**. The selections
 remain independent; no semantic pairing table exists.
 
@@ -288,16 +293,20 @@ remain independent; no semantic pairing table exists.
 `tool/generate_sf_symbols.dart` generates the Dart catalogue, the native
 availability table, and an exclusion report from the recorded public names and
 version facts in `tool/icon_catalogues/sf_symbols.json`. The snapshot records the
-source macOS build and SHA-256 of the four CoreGlyphs metadata inputs. Import is
-an explicit `--import` operation on macOS. Normal generation and `--check` use
+Apple SF Symbols 27.0 app (build 140), public download digest, source macOS build
+and SHA-256 of app availability/alias inputs and system usage annotations. Import
+is an explicit `--import /path/to/app /path/to/download.dmg` operation on macOS.
+Normal generation and `--check` use
 recorded inputs, so a CI OS update cannot silently change public API. No artwork,
-font outlines, proprietary executable implementation, or restriction prose is
-copied. The generated header carries the provenance hashes.
+font outlines or proprietary executable implementation is copied. Required usage
+conditions are recorded as referent facts and documented with Apple attribution.
 
 Dotted names become lowerCamelCase. Numeric starts use `symbol` (for example,
 `0.circle` becomes `symbol0Circle`); Dart keywords `case` and `return` use
-`symbolCase` and `symbolReturn`. Any other invalid identifier or collision fails
-generation. Entries expose their Apple introduction version as
+`symbolCase` and `symbolReturn`. All Dart reserved words are prefixed. Existing
+6,171 identifiers win collisions; new collisions receive `Name` plus the full
+UTF-8 name's hexadecimal encoding, deterministically. No name is silently lost.
+Entries expose their Apple introduction version as
 `SFSymbol.introducedIn`. These are intentional Natively extensions.
 
 `tool/generate_material_icons.dart` imports the exact pinned Flutter revision
@@ -311,23 +320,22 @@ deferred, not silently emulated.
 
 ### Admission and deferred names
 
-Ordinary canonical unrestricted names use the shared native symbol resource
-path. No per-symbol renderer or UI test is introduced. **3,353 names are
-excluded**, each with one or more reasons in
+All **9,524** names in the public app's release inventory use the shared native
+resource path, including **998 public aliases**. **53 additional legacy-only
+aliases** are absent from that release inventory and have no published iOS
+introduction. They are excluded for that evidence gap, not because aliases are
+disallowed or because they have been established to be private. See
 [the generated exclusion report](../../tool/icon_catalogues/SF_SYMBOL_EXCLUSIONS.md):
-restricted identities, aliases, localized forms, or unverified direction.
-Direction screening includes names containing forward/backward, legacy-flippable
-names, and base names with an explicit `.rtl` counterpart. The screening is
-conservative; it does not assert that every excluded name necessarily mirrors.
+every candidate is accounted for. Apple usage conditions are retained; admission
+is technical API access, not a grant of artwork or trademark rights.
 
 `arrowBackward` remains the one curated direction entry. Its `arrow.left` and
 `arrow.right` resources have direct fixed-variant rendering evidence on iOS
 26.4 and 27.0, despite
-being present in Apple's legacy-flippable list. They are internal transport
-resources, not ordinary public entries. This is an explicit evidence-backed
-exception to the earlier plan's requirement that curated variants be ordinary.
-The iOS 16–25 acceptance gate remains open. No additional direction classes are
-admitted by name-pattern inference.
+being present in Apple's legacy-flippable list. They are now public entries as
+well as transport resources. The visual acceptance gap for supported iOS releases before iOS 26 remains open.
+Other names, including explicit `.rtl` forms, are admitted with UIKit-owned
+direction, without inferring behavior from spelling.
 
 ### Newer-symbol availability
 
@@ -346,17 +354,20 @@ payload. The opaque measurement resource identity is not parsed as an OS API.
 - Deterministic regeneration checks run from recorded inputs on any CI OS.
 - Catalogue tests compare all Material identities and mirror flags, inspect the
   shipped font cmap for every code point, and verify SF admission/availability.
-- One native sweep resolved all **6,173** resources (6,171 public entries plus
+- The historical pre-amendment native sweep resolved all **6,173** resources (6,171 public entries plus
   the fixed arrow variants) on iOS 27.0, comparing intrinsic geometry with direct
   UIKit configuration. Existing shared fitting, wire and RTL tests also pass.
 - Pure version-boundary tests establish rejection before iOS 17 and acceptance
   at/after iOS 17 for a known iOS-17 symbol. They do **not** claim to run iOS 16.
 - Prior hosted leaf/AppBar/IconButton evidence remains applicable to unchanged
-  rendering and transport paths. Catalogue-specific checks are new evidence.
+  rendering and transport paths. The catalogue-wide amendment's fresh sweeps,
+  inventory reconciliation and visual comparisons are recorded in the
+  [2026-11-04 report](../tasks/sf_symbols_catalogue_2026-11-04/README.md).
 
 Apple's [SF Symbols guidance](https://developer.apple.com/design/human-interface-guidelines/sf-symbols)
-identifies OS availability and usage restrictions. Restricted names are excluded;
-no artwork is redistributed. The project's broader public-release licence
+identifies OS availability and usage restrictions. Public names with usage
+conditions are admitted with those conditions and attribution preserved under
+the 2026-11-04 amendment; no artwork is redistributed. The project's broader public-release licence
 choice in [LICENSE_DECISION](../LICENSE_DECISION.md) remains an owner release
 gate, not a licence chosen by this implementation.
 
@@ -439,6 +450,11 @@ item order or sibling actions.
 
 ### Proposed rule: direction resolved at selection, rendered as a fixed live symbol
 
+**Historical general rule, superseded 2026-11-04.** The following fixed-pair
+behavior remains the contract for `arrowBackward`; it is no longer an admission
+requirement or a promise for every symbol. Native-owned names follow the accepted
+catalogue amendment below.
+
 1. A directional catalogue symbol carries its two fixed variants
    (`arrowBackward`: `arrow.left` / `arrow.right`). A non-directional symbol
    carries none and never changes with direction.
@@ -468,7 +484,7 @@ window trait also passes: **48/48 pixel comparisons**, with independently drawn
 expected and wrong variants on each OS. Leaf/button layers and XCUITest bar
 screenshots provide rendering evidence, not merely direction flags.
 
-**iOS 16–25 remain unverified**, as do other untested releases, including iOS
+**Supported iOS releases before iOS 26 remain unverified**, as do other untested releases, including iOS
 27.1. This does not close their gate or complete the subphase. The supported
 minimum stays iOS 16. No production rendering change, rasterisation, trait
 override, mirroring or other compensation was added.
@@ -508,7 +524,7 @@ The remaining gate is limited to:
 - icons whose `sfSymbol` is a directional catalogue entry (today only
   `SFSymbols.arrowBackward`), in all three containers (`Icon` leaf, IconButton,
   AppBar action);
-- untested iOS versions, including iOS 16–25 (26.4 and 27.0 are verified).
+- untested iOS versions, including supported iOS releases before iOS 26 (26.4 and 27.0 are verified).
 
 Non-directional symbols and Android are unaffected.
 
@@ -658,7 +674,8 @@ the subsequent owner decision to expose newer symbols with explicit errors
    font-backed icon fails on iOS.)*
 3. Approve a catalogue-only `SFSymbol` (private constructor, availability and
    directionality checked at admission), or ask for a public `SFSymbol(name)`
-   with runtime-only availability failure.
+   with runtime-only availability failure. *(The catalogue-only model remains;
+   the direction-based admission restriction is superseded 2026-11-04.)*
 4. Approve option A's representation: resource kind 3, the `systemSymbol` and
    `buttonIconSymbol` properties, and measurement v6 (mappingVersion 4) with the
    capability rules above.
@@ -671,7 +688,9 @@ the subsequent owner decision to expose newer symbols with explicit errors
    `Icon.adaptive` as part of implementation.
 7. *(Decided)* Per-icon direction resolved in Dart into a fixed live symbol,
    with no trait overrides and no mirroring on iOS. Cross-version behaviour is
-   an open acceptance gate, not a decision taken here.
+   an open acceptance gate, not a decision taken here. *(Retained for the curated
+   `arrowBackward` pair; the 2026-11-04 amendment admits other names with
+   UIKit-owned direction.)*
 
 8. *(Decided)* Standalone symbols use native intrinsic image bounds. The owner
    approved the natural-bounds amendment and v6 record kind 2; Dart retains
@@ -2031,6 +2050,66 @@ does not imply an isolated bar-item request. The
 [implementation report](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/public-button-separation.md)
 records the failing-before tests, compatibility audit, focused native checks and
 reused visual evidence. No new visual-acceptance or Phase 15 completion claim.
+
+## Accepted amendment — complete public catalogue and UIKit direction (2026-11-04)
+
+**Owner-approved scope:** expose every public UIKit-usable name in a reproducible
+Apple SF Symbols catalogue baseline, including public aliases, directional and
+localized variants and names with usage conditions. This supersedes the earlier
+canonical/unrestricted-only admission rule, the fixed-pair admission gate in
+“Proposed rule: direction resolved at selection”, and the proposed two-symbol
+exception in `tasks/checkmark_bubble_2026-11-04`. Other decisions in this ADR,
+including native sizing, availability errors and the experimental status, remain.
+
+The catalogue baseline must be Apple's publicly distributed SF Symbols app,
+identified by version, build, download URL and content digests. System metadata
+alone does not establish that a name is public. Reconcile the app's published
+name/availability inventory with aliases and any system supplements; account for
+every candidate with admission or a precise exclusion. Missing public-release
+availability or conflicting metadata requires explicit investigation, never an
+invented minimum OS. A name being an alias, localized, directional or restricted
+is not by itself an exclusion. Completeness means this identified inventory is
+reconciled; it does not mean all entries exist on every supported device.
+
+Dart owns explicit resource selection and the existing curated direction pair:
+`arrowBackward` continues to select `arrow.left` / `arrow.right` from
+`Icon.textDirection ?? Directionality`. Preserve those public identifiers and
+availability facts. All other catalogue names travel unchanged. UIKit owns their
+native rendering, localization and automatic direction adaptation. Explicit
+`.rtl`, language/script and fixed-direction names retain UIKit's meaning; do not
+rewrite them to a base name. A null fixed pair means native direction ownership,
+not proof that the symbol is non-directional. `SFSymbol.directional` continues to
+mean “has a Dart-selected fixed pair”, not “can adapt in UIKit”.
+
+For native-owned names, Dart direction is not a promise to force one image form.
+The native image and displaying container determine adaptation. The checkmark
+probe on iOS 26.4 / 27.0 establishes that configured buttons/bar images can follow
+native traits while label text attachments can follow the app/window direction
+without following local label overrides. `semanticContentAttribute` alone is not
+a uniform symbol-direction control. Per-icon Dart changes still retain identity
+and update supported fixed pairs; they do not change bar traits or sibling order
+to force native-owned symbols. No trait override, synthetic mirroring,
+rasterization, replacement artwork or private API is introduced.
+
+Technical availability and permission to use a symbol are separate. Preserve
+Apple's symbol-specific usage conditions (including referent/non-modification
+conditions), provenance and attribution with the catalogue and API documentation.
+Admission grants no trademark or artwork licence. Only names, version facts and
+condition annotations are retained; the OS supplies artwork. The existing native
+resolver checks the recorded minimum and UIKit lookup. An unavailable selection
+fails clearly through the existing measurement/mutation rejection and native log;
+it does not crash deliberately, substitute another glyph or become a silent no-op.
+Applications choose an available resource explicitly. No new fallback decision is
+approved by this amendment.
+
+Verification must independently reconcile the inventory, protect existing names,
+exercise deterministic generation/import and check UIKit resolution across the
+catalogue on available approved runtimes. Representative live-container visual
+comparisons establish behavior classes, not every symbol's appearance. Preserve
+provenance of the 112 checkmark-bubble comparisons and older fixed-arrow evidence.
+Untested older releases remain metadata-only availability / visual evidence gaps.
+Phase 15 remains open. No ABI, renderer, layout or interaction ownership change
+beyond this bounded direction/admission policy is authorized.
 
 ### Configured AppBar glass ownership correction — 4 November 2026
 

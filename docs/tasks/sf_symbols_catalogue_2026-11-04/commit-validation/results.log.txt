@@ -1,0 +1,25 @@
+Scoped staged-snapshot validation, 6 November 2026
+Parent: 832d5dba3f9a4d787f16850f6e18004d089d1444
+Dart: 3.13.5 stable, macos_arm64; locked dependencies resolved offline
+Fresh source checks:
+  Catalogue tests: 8 passed
+  Adaptive-icon / IconButton / AppBar tests: 233 passed
+  Focused analysis: no issues
+  Dart formatting: 6 files, 0 changed
+  Ruby and shell syntax: passed
+  Catalogue --check and actual regeneration: unchanged bytes
+  Previous full declarations preserved: 6171
+  Public names admitted: 9524; individually explained legacy-only exclusions: 53
+  Recorded-fact importer round trips / deterministic generation: passed
+  Reviewed native source/configuration hashes matching snapshot: 17
+  Local Markdown destinations and heading fragments: passed
+  Whitespace and retained evidence/content SHA-256 manifests: passed
+Fresh assertion/integrity checks of reused records (no device runs):
+  iOS 26.4 en: 9184 resolved, 340 unavailable; 192 comparisons passed
+  iOS 26.4 ar: 9184 resolved, 340 unavailable; 192 comparisons passed
+  iOS 27.0 en: 9524 resolved, 0 unavailable; 192 comparisons passed
+  iOS 27.0 ar: 9524 resolved, 0 unavailable; 192 comparisons passed
+  Historical checkmark records: 112 comparisons passed
+  Prior fixed-arrow 48-comparison acceptance: reused linked provenance, not rerun
+Reused binary LC_BUILD_VERSION: IOSSIMULATOR; minos 17.0; sdk 27.0; linker 27037.1
+Current selected Xcode: 27.1 (27A9275), Simulator SDK 27.1; no native build/run

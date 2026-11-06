@@ -860,17 +860,23 @@ coverage or full Flutter Material rendering equivalence is claimed.
 | API | Status | Notes |
 |---|---|---|
 | `Icon.adaptive(material:, sfSymbol:)` | experimental | Natively extension. Renders the Material glyph on Android and a live SF Symbol on iOS, through the `Icon` leaf, `IconButton` and AppBar actions alike. `fontWeight` maps to a declared static font face or `UIImage.SymbolWeight`. Bundled MaterialIcons has only weight 400; other weights fail explicitly before transport. iOS-only symbol weight must be selected separately. |
-| `SFSymbol`, `SFSymbols` | experimental | 6,171 generated entries, with `introducedIn` availability metadata. Newer symbols are exposed and fail explicitly on unsupported devices. Restrictions, aliases, localized forms and unverified direction classes are listed in the [exclusion report](../tool/icon_catalogues/SF_SYMBOL_EXCLUSIONS.md). See [ADR-0038](adr/0038-adaptive-native-icons.md#catalogue-expansion-implemented-2026-10-21). |
+| `SFSymbol`, `SFSymbols` | experimental | All 9,524 public release-inventory names from Apple SF Symbols 27.0 (140), including public aliases, localized/directional variants and usage-conditioned identities. Each retains its own `introducedIn`; unavailable selections reject explicitly. All previous 6,171 names/versions remain. Apple usage conditions are required independently of technical availability. The [reconciliation](../tool/icon_catalogues/SF_SYMBOL_EXCLUSIONS.md) separately records 53 legacy-only candidates without published release availability. See the [public contract](../tool/icon_catalogues/README.md) and [accepted ADR amendment](adr/0038-adaptive-native-icons.md#accepted-amendment--complete-public-catalogue-and-uikit-direction-2026-11-04). |
 | `Icons` catalogue | experimental | All 8,825 pinned Flutter constants, preserving code points and mirror flags, backed by the existing Android font. `Icons.adaptive` remains deferred. |
-| Per-icon direction | experimental | Directional symbols resolve per icon to a fixed variant. **Verified on iOS 26.4 and 27.0** across all three containers, ambient LTR/RTL and both explicit overrides, with native LTR/RTL window traits ([pixel evidence](tasks/stage_3_appbar_evidence/directional_symbols_2026-10-23/README.md)). iOS 16–25 and other untested releases remain an open acceptance gate. |
+| Per-icon direction | experimental | `arrowBackward` preserves per-icon fixed selection, verified on iOS 26.4/27.0 in all three containers ([prior evidence](tasks/stage_3_appbar_evidence/directional_symbols_2026-10-23/README.md)). All other names preserve UIKit-owned native direction; Dart direction cannot force a uniform form across images and text attachments. Explicit variants keep native meaning. See [catalogue evidence](tasks/sf_symbols_catalogue_2026-11-04/README.md). Supported iOS releases before iOS 26 and other untested releases retain visual acceptance gaps; they do not exclude public symbols. |
 | Font-backed `Icon(IconData)` on iOS | unsupported | Every font-backed icon (`Icons.*`, application or package fonts) fails with an actionable error naming `Icon.adaptive`, in `Icon`, `IconButton` and AppBar actions. This is a recorded Flutter deviation. Natively does not bundle or render icon fonts on iOS. `Icon(null)` stays an empty square; Android is unchanged. |
 | `CupertinoIcons` | unsupported | Not admitted; it is an icon font, not system symbols. |
 
 Evidence covers Dart, wire, native unit and hosted iOS/Android AppBar and
 IconButton flows on the iPhone 18 Pro Max (iOS 27.0) and the Pixel 9 Pro Fold
-emulator. The catalogue sweep resolves all 6,173 native resource names (including
-two internal direction variants) on iOS 27.0 and compares geometry against UIKit.
-No other iOS version or physical-device coverage is claimed. Availability errors
+emulator. The original catalogue sweep resolved 6,173 native resources on iOS
+27.0. The [catalogue-wide verification](tasks/sf_symbols_catalogue_2026-11-04/README.md),
+run on 6 November 2026, resolved all 9,524 entries on iOS 27.0 and 9,184 on iOS
+26.4, rejecting the 340 newer entries with no unexpected failures. Its 768
+representative native comparisons passed against direct UIKit across English/Arabic
+launches, retained direction updates and all three image paths. Baseline completeness
+is independent of runtime availability; sampling does not establish every symbol's
+appearance. No physical-device or older-runtime coverage is
+claimed. Availability errors
 retain the existing wire rejection status; the detailed symbol/version diagnostic
 is emitted in the native app log.
 
@@ -1257,8 +1263,9 @@ back gestures and sheet detents/dismissal; Natively does not replay scroll state
 The historical iOS evidence covers 26.4/27.0 suites and touch flows, larger text,
 effective RTL, fresh non-scrolling layout, groups/prominence and sheets. The fresh
 Android checkpoint covers independent default sizing and Fold static/title/collapsing
-flows, including light/dark static bars; it is not a fresh iOS validation claim. iOS 16–25 integration/direction remain unverified. Phase 15 is
-not complete.
+flows, including light/dark static bars; it is not a fresh iOS validation claim.
+Integration/direction on supported iOS releases before iOS 26 remain unverified.
+Phase 15 is not complete.
 
 
 ### Internal status-bar visible preparation (ADR-0043)
@@ -1491,7 +1498,7 @@ for exact tests and limits. Phase 15 remains open.
   labels, Text alignment/semantics overrides, forced newlines and exact line-count
   requests are not admitted. Native controls own automatic wrapping/truncation.
 - Android uses native Toolbar/CTL subtitles. iOS 26+ uses separate native compact
-  and expanded attributed subtitle defaults. On iOS 16–25 **content and styling
+  and expanded attributed subtitle defaults. On supported iOS releases before iOS 26 **content and styling
   are intentionally not displayed**: no prompt, titleView, concatenation or geometry
   change. Query `ConfiguredButtonMeasurementContext.supportsAppBarSubtitle` to adapt.
   Independent host projection capability 1 is required; OS support alone is not
@@ -1571,8 +1578,8 @@ Explicit `AppBarSearchPlacement.appBar` is an experimental Natively extension:
   admitted. Content is forwarded without replacement by a search hint.
 - iOS 26+ requests UIKit integrated search placement and disables bottom-toolbar
   integration for that explicit choice. UIKit chooses inline field versus search
-  button. iOS 16–25 requests the native stacked fallback; execution on those older
-  runtimes remains owner-deferred. Clearing restores automatic placement and
+  button. Supported iOS releases before iOS 26 request the native stacked fallback;
+  execution on those older runtimes remains owner-deferred. Clearing restores automatic placement and
   toolbar integration. No fixed entry position/width is promised.
 
 Explicit appBar intent requires independent `appBarSearchPlacement: 1`; protocol
@@ -1663,7 +1670,8 @@ composition while ordinary projected bars keep working. Android fitting uses
 intrinsic capability 4 / v19. Existing native facilities define an iOS 16+ / Android 24+
 path without dropping actions. Fresh execution covers Android API24 and36,
 iOS26.4 application input and iOS27.0 native tests, with separate pinned Flutter
-and UIKit/MDC references. iOS16–25 execution remains unverified.
+and UIKit/MDC references. Execution on supported iOS releases before iOS 26
+remains unverified.
 
 The [implementation/evidence report](tasks/app_bar_avatar_2026-11-03/README.md)
 records native root/control retention across actual VM hot reload and release on
@@ -1671,8 +1679,8 @@ restart on both platforms, TalkBack traversal/activation/disabled/focus restorat
 and already-open native overflow. Android refreshes visible rows; UIKit More
 snapshots rows until dismissal/reopen. Current guards prevent stale disabled/removed
 activation. Decorative initials use existing empty Text.semanticsLabel; clearing
-restores native text accessibility. Full VoiceOver and iOS16–25 execution remain
-open. No executable Live Dev consumer exists; production FFI/shared protocol are
+restores native text accessibility. Full VoiceOver and execution on supported iOS
+releases before iOS 26 remain open. No executable Live Dev consumer exists; production FFI/shared protocol are
 verified. The experimental slice is not fully accepted for commit. Broad AppBar
 composition and Phase15 remain open.
 

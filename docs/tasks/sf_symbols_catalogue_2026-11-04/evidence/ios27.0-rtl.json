@@ -1,0 +1,1941 @@
+{
+  "failures" : [
+
+  ],
+  "language" : "ar",
+  "os" : "27.0",
+  "osBuild" : "Version 27.0 (Build 24A434)",
+  "records" : [
+    {
+      "directUIKitResolved" : 9524,
+      "kind" : "catalogue",
+      "resolved" : 9524,
+      "total" : 9524,
+      "unavailableByMetadata" : 0,
+      "unexpected" : [
+
+      ]
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "sample" : "checkmark.bubble\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "sample" : "checkmark.bubble.rtl\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "sample" : "arrow.left\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "sample" : "0.circle.ar\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "sample" : "icloud\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "sample" : "arrow.right\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "sample" : "checkmark.bubble\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "sample" : "checkmark.bubble.rtl\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "sample" : "arrow.left\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "sample" : "0.circle.ar\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "sample" : "icloud\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "sample" : "arrow.right\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "sample" : "checkmark.bubble\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "sample" : "checkmark.bubble.rtl\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "sample" : "arrow.left\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "sample" : "0.circle.ar\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "sample" : "icloud\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "sample" : "arrow.right\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "sample" : "checkmark.bubble\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "sample" : "checkmark.bubble.rtl\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "sample" : "arrow.left\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "sample" : "0.circle.ar\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "sample" : "icloud\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/attachment",
+      "traitControl" : false
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/button",
+      "traitControl" : false
+    },
+    {
+      "actual" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "sample" : "arrow.right\/bar",
+      "traitControl" : false
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "71ca7cbf365657cc7e69984744154d252044668744e48d786f7e7a9e50a2898f",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71ca7cbf365657cc7e69984744154d252044668744e48d786f7e7a9e50a2898f",
+      "sample" : "checkmark.bubble\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "dd25d0b5762f62b170927d51b7886ae41ddb43540eae9d4e143db027a595e604",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "dd25d0b5762f62b170927d51b7886ae41ddb43540eae9d4e143db027a595e604",
+      "sample" : "checkmark.bubble\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "sample" : "checkmark.bubble.rtl\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "6e27b3b30889520f1172eecfb3cb74cd41e30dab18d0b6191a4164c828ebe6eb",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "6e27b3b30889520f1172eecfb3cb74cd41e30dab18d0b6191a4164c828ebe6eb",
+      "sample" : "chevron.backward\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "6e27b3b30889520f1172eecfb3cb74cd41e30dab18d0b6191a4164c828ebe6eb",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "6e27b3b30889520f1172eecfb3cb74cd41e30dab18d0b6191a4164c828ebe6eb",
+      "sample" : "chevron.backward\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "sample" : "arrow.left\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "sample" : "0.circle.ar\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "sample" : "icloud\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "sample" : "arrow.right\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "sample" : "checkmark.bubble\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "sample" : "checkmark.bubble.rtl\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "sample" : "arrow.left\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "sample" : "0.circle.ar\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "sample" : "icloud\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "sample" : "arrow.right\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "71ca7cbf365657cc7e69984744154d252044668744e48d786f7e7a9e50a2898f",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71ca7cbf365657cc7e69984744154d252044668744e48d786f7e7a9e50a2898f",
+      "sample" : "checkmark.bubble\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "dd25d0b5762f62b170927d51b7886ae41ddb43540eae9d4e143db027a595e604",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "dd25d0b5762f62b170927d51b7886ae41ddb43540eae9d4e143db027a595e604",
+      "sample" : "checkmark.bubble\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "sample" : "checkmark.bubble.rtl\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "6e27b3b30889520f1172eecfb3cb74cd41e30dab18d0b6191a4164c828ebe6eb",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "6e27b3b30889520f1172eecfb3cb74cd41e30dab18d0b6191a4164c828ebe6eb",
+      "sample" : "chevron.backward\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "6e27b3b30889520f1172eecfb3cb74cd41e30dab18d0b6191a4164c828ebe6eb",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "6e27b3b30889520f1172eecfb3cb74cd41e30dab18d0b6191a4164c828ebe6eb",
+      "sample" : "chevron.backward\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "sample" : "arrow.left\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "sample" : "0.circle.ar\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "sample" : "icloud\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "difference" : 0,
+      "direction" : 1,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "sample" : "arrow.right\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "sample" : "checkmark.bubble\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "edf642aa48efcef59c6b7f9578c85309ee293830f6e4cb326cdd8c3d1b5b509c",
+      "sample" : "checkmark.bubble.rtl\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "71dfd51468f048d77df6ddb72efb44fd03071909a2a41b05df4f4bab57a0bf19",
+      "sample" : "checkmark.bubble.rtl\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bfa94a47cd3892b6cd067a4184ee70d50a768c09221a29bc460127515e4142a9",
+      "sample" : "chevron.backward\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "35deba72e0d405793397952a6659da540d1c300ff8600fd9e0595d1aaea3785e",
+      "sample" : "arrow.left\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "2ce6fcaafc532ab0c56455591cc67199ae015bbc3f1358c8fd7dd2b06f6dbdb2",
+      "sample" : "arrow.left\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "94f61a7adda8d259f47a3b6ab181b12af9faf8fafe28587d2217061e74cbb73c",
+      "sample" : "0.circle.ar\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "33bc086964b021f7f4cd17fdc70d325a9ac19b0c7b1eeae3c74666969c1951ce",
+      "sample" : "0.circle.ar\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "4fc7f3d4d8f62fd4c30e50bf73c27b554c2203eb017463ce5b05647b14486c2a",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "bb0dfa3ac4e37d3682e59e41a416c71a2635937c3199a2ce5cc1c4ca54337661",
+      "sample" : "person.crop.circle.fill.badge.questionmark\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "eec0ffa3374c3dd2c477e22ae6acd96da345b970036b0ff8e35adf6b0450d936",
+      "sample" : "icloud\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "11b1184873a18735c4ebfd9336f5c9f45a9bd60eaee7effb7d59d05dd60e052e",
+      "sample" : "icloud\/bar",
+      "traitControl" : true
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/attachment",
+      "traitControl" : true
+    },
+    {
+      "actual" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "e8090bd4784839550fd950897150af529c21cd6e490d813f3df89dab1bced10b",
+      "sample" : "arrow.right\/button",
+      "traitControl" : true
+    },
+    {
+      "actual" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "difference" : 0,
+      "direction" : 0,
+      "equal" : true,
+      "kind" : "comparison",
+      "reference" : "ea0d86a9ecb0b88b05aacfe12040dea2b11d6959bb6c121147e5cd34e0532987",
+      "sample" : "arrow.right\/bar",
+      "traitControl" : true
+    }
+  ],
+  "windowDirection" : 1
+}

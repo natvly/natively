@@ -106,8 +106,8 @@ public enum NativelyTextStyleResolver {
     }
 
     // ADR-0038: an explicitly selected SF Symbol, resolved by name as a live
-    // template image. Direction is already resolved in Dart (a fixed symbol);
-    // nothing is mirrored or rasterised. An unavailable symbol fails.
+    // template image. Dart selects existing curated pairs; all other names keep
+    // UIKit's adaptation. Nothing is mirrored or rasterised. Unavailability fails.
     struct UnavailableSymbol: Error, CustomStringConvertible {
         let name: String
         let introducedIn: String?

@@ -8,6 +8,25 @@ Every proposed widget or feature must be classified before implementation.
 
 ## Capability classes
 
+### Public SF Symbols catalogue — approved 2026-11-04
+
+The existing native image/attachment projection (Class B) and native button/bar
+controls (Class A) admit every public release name in the identified Apple SF
+Symbols baseline, including public aliases, localized/directional variants and
+usage-conditioned names. UIKit owns rendering and automatic native adaptation.
+Only the existing curated `arrowBackward` pair promises per-icon Dart direction
+selection; lack of another fixed pair cannot exclude a public symbol. Native
+images and text attachments can adapt differently; no container trait override
+or synthetic mirroring is added to equalize them.
+
+No new capability, ABI or renderer is needed. Existing minimum-version validation
+and UIKit lookup reject unavailable selections clearly, without substituting
+another glyph. `introducedIn` records minimum OS metadata, not live capability.
+Apple usage permission remains separate from technical availability. See
+[ADR-0038's accepted amendment](adr/0038-adaptive-native-icons.md#accepted-amendment--complete-public-catalogue-and-uikit-direction-2026-11-04)
+and the [catalogue contract](../tool/icon_catalogues/README.md). Runtime visual
+acceptance gaps remain explicit; the surface is experimental and Phase 15 open.
+
 ### Class A: Native control
 
 Directly represented by a real native platform control.
@@ -184,8 +203,8 @@ A public feature cannot be implemented until:
 
 Experimental Class A/C native content: plain Text subtitle with optional partial
 font/color/direction. Android Toolbar/CTL and iOS 26+ managed compact/expanded
-subtitles own presentation. iOS 16–25 deliberately displays neither subtitle nor
-styling, with no prompt/titleView or geometry change. The existing measurement
+subtitles own presentation. Supported iOS releases before iOS 26 deliberately
+display neither subtitle nor styling, with no prompt/titleView or geometry change. The existing measurement
 context exposes `appBarContentVersion` (independent projection capability 1) and
 `supportsAppBarSubtitle` (protocol plus numeric OS availability). A missing host
 capability is separate from the admitted older-OS no-op.

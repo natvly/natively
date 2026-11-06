@@ -54,6 +54,29 @@ rather than pretending to be `package:flutter/material.dart`.
 
 A future compatibility package may provide a narrower migration layer.
 
+### Native SF Symbols (ADR-0038, approved 2026-11-04)
+
+The experimental `SFSymbols` catalogue is a Natively extension. Every name in its
+identified public Apple release inventory is exposed, including public aliases,
+localized/directional variants and usage-conditioned names. Technical API access
+does not waive Apple's usage conditions. Catalogue completeness is independent
+of availability on a particular device; each constant records its own minimum
+iOS version. See the [catalogue contract](../tool/icon_catalogues/README.md).
+
+UIKit owns symbol drawing and native adaptation. The existing `arrowBackward`
+fixed pair preserves per-icon direction selection; other names travel unchanged.
+`Icon.textDirection` cannot uniformly force a native-owned variant across button
+images, bar items and label text attachments. No synthetic mirroring, private
+lookup, custom artwork or fallback renderer is admitted.
+
+The accepted availability behavior is unchanged: validate the recorded minimum,
+then require UIKit resolution. Failure rejects the measurement/mutation request
+with the existing status and actionable native log. Batch rejection preserves
+committed UI atomically; it is not silent glyph substitution. An application
+selects an available symbol explicitly. Neither a new fallback nor a runtime
+capability API is introduced by catalogue expansion. Older runtime behavior
+without fresh evidence remains a documented verification gap. Phase 15 stays open.
+
 ## Pure Dart packages
 
 Pure Dart packages should work naturally if runtime assumptions are satisfied.
@@ -219,7 +242,7 @@ when the feature is admitted or changed, recording any required amendment.
 
 `AppBar.subtitle` is experimental plain Text secondary content. Android uses
 Toolbar/CollapsingToolbarLayout; iOS 26+ uses both managed compact/expanded
-attributed subtitles. On supported iOS 16–25, **neither subtitle text nor styling
+attributed subtitles. On supported iOS releases before iOS 26, **neither subtitle text nor styling
 is displayed**. This owner-approved content limitation is an intentional no-op,
 not a prompt/titleView fallback. Titles, actions and navigation geometry remain
 unchanged. No exception is thrown solely for this OS boundary.
@@ -232,7 +255,7 @@ AndroidAppBarStyle's nullable compact/expanded alignment fields have a documente
 no-op on iOS. Clearing restores current native Android placement. Wrapping and
 truncation remain native-owned; no exact-line-count or forced-newline API is
 admitted. Availability-branch tests on iOS 26.4/27.0 are not execution evidence for
-iOS 16–25, which remains an explicit validation gap.
+supported iOS releases before iOS 26, which remains an explicit validation gap.
 
 ### Search-entry compatibility — accepted ADR-0044 amendment, 31 October 2026
 

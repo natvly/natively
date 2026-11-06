@@ -1,0 +1,270 @@
+{
+  "os" : "Version 26.4 (Build 23E244)",
+  "records" : [
+    {
+      "available" : true,
+      "direction" : "ltr",
+      "flips" : false,
+      "height" : 37.000000000000007,
+      "name" : "checkmark.bubble",
+      "symbol" : true,
+      "width" : 42.666666666666664
+    },
+    {
+      "available" : true,
+      "direction" : "rtl",
+      "flips" : false,
+      "height" : 37.000000000000007,
+      "name" : "checkmark.bubble",
+      "symbol" : true,
+      "width" : 42.666666666666664
+    },
+    {
+      "available" : true,
+      "direction" : "ltr",
+      "flips" : false,
+      "height" : 37.333333333333336,
+      "name" : "checkmark.bubble.fill",
+      "symbol" : true,
+      "width" : 42.666666666666664
+    },
+    {
+      "available" : true,
+      "direction" : "rtl",
+      "flips" : false,
+      "height" : 37.333333333333336,
+      "name" : "checkmark.bubble.fill",
+      "symbol" : true,
+      "width" : 42.666666666666664
+    },
+    {
+      "available" : true,
+      "direction" : "ltr",
+      "flips" : false,
+      "height" : 37.000000000000007,
+      "name" : "checkmark.bubble.rtl",
+      "symbol" : true,
+      "width" : 42.666666666666664
+    },
+    {
+      "available" : true,
+      "direction" : "rtl",
+      "flips" : false,
+      "height" : 37.000000000000007,
+      "name" : "checkmark.bubble.rtl",
+      "symbol" : true,
+      "width" : 42.666666666666664
+    },
+    {
+      "available" : true,
+      "direction" : "ltr",
+      "flips" : false,
+      "height" : 37.333333333333336,
+      "name" : "checkmark.bubble.fill.rtl",
+      "symbol" : true,
+      "width" : 42.666666666666664
+    },
+    {
+      "available" : true,
+      "direction" : "rtl",
+      "flips" : false,
+      "height" : 37.333333333333336,
+      "name" : "checkmark.bubble.fill.rtl",
+      "symbol" : true,
+      "width" : 42.666666666666664
+    },
+    {
+      "sample" : "checkmark.bubble-trait-ltr-semantic-ltr-label",
+      "semantic" : 3,
+      "sha256" : "232fe935730bc49bd498b1488c251926ef71c6556589e7806cd5a7868bd6b712",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble-trait-ltr-semantic-ltr-button",
+      "semantic" : 3,
+      "sha256" : "eadd1a87a56712ceea134fa4d4038416849a123bfdecf35843939b86f26b037e",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble-trait-ltr-semantic-rtl-label",
+      "semantic" : 4,
+      "sha256" : "232fe935730bc49bd498b1488c251926ef71c6556589e7806cd5a7868bd6b712",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble-trait-ltr-semantic-rtl-button",
+      "semantic" : 4,
+      "sha256" : "eadd1a87a56712ceea134fa4d4038416849a123bfdecf35843939b86f26b037e",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble-trait-rtl-semantic-ltr-label",
+      "semantic" : 3,
+      "sha256" : "232fe935730bc49bd498b1488c251926ef71c6556589e7806cd5a7868bd6b712",
+      "trait" : 1
+    },
+    {
+      "sample" : "checkmark.bubble-trait-rtl-semantic-ltr-button",
+      "semantic" : 3,
+      "sha256" : "430715f5ea7af3d5b364c85fff3b639ed7c65e12088feb8aec059c8ee3e43b60",
+      "trait" : 1
+    },
+    {
+      "sample" : "checkmark.bubble-trait-rtl-semantic-rtl-label",
+      "semantic" : 4,
+      "sha256" : "232fe935730bc49bd498b1488c251926ef71c6556589e7806cd5a7868bd6b712",
+      "trait" : 1
+    },
+    {
+      "sample" : "checkmark.bubble-trait-rtl-semantic-rtl-button",
+      "semantic" : 4,
+      "sha256" : "430715f5ea7af3d5b364c85fff3b639ed7c65e12088feb8aec059c8ee3e43b60",
+      "trait" : 1
+    },
+    {
+      "sample" : "checkmark.bubble.fill-trait-ltr-semantic-ltr-label",
+      "semantic" : 3,
+      "sha256" : "0f0d5bb9e23778df3ccf64fef7906d02caebcd9db250c1e03873c8c51267544e",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble.fill-trait-ltr-semantic-ltr-button",
+      "semantic" : 3,
+      "sha256" : "b5b3cff597abf771f04557e662bdcd1fa9370687aff250e9ed79890b1adb7333",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble.fill-trait-ltr-semantic-rtl-label",
+      "semantic" : 4,
+      "sha256" : "0f0d5bb9e23778df3ccf64fef7906d02caebcd9db250c1e03873c8c51267544e",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble.fill-trait-ltr-semantic-rtl-button",
+      "semantic" : 4,
+      "sha256" : "b5b3cff597abf771f04557e662bdcd1fa9370687aff250e9ed79890b1adb7333",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble.fill-trait-rtl-semantic-ltr-label",
+      "semantic" : 3,
+      "sha256" : "0f0d5bb9e23778df3ccf64fef7906d02caebcd9db250c1e03873c8c51267544e",
+      "trait" : 1
+    },
+    {
+      "sample" : "checkmark.bubble.fill-trait-rtl-semantic-ltr-button",
+      "semantic" : 3,
+      "sha256" : "434b3b1927099979dd750984553c9e149ee3ad3f9d28ae950a58f86eec11d6ef",
+      "trait" : 1
+    },
+    {
+      "sample" : "checkmark.bubble.fill-trait-rtl-semantic-rtl-label",
+      "semantic" : 4,
+      "sha256" : "0f0d5bb9e23778df3ccf64fef7906d02caebcd9db250c1e03873c8c51267544e",
+      "trait" : 1
+    },
+    {
+      "sample" : "checkmark.bubble.fill-trait-rtl-semantic-rtl-button",
+      "semantic" : 4,
+      "sha256" : "434b3b1927099979dd750984553c9e149ee3ad3f9d28ae950a58f86eec11d6ef",
+      "trait" : 1
+    },
+    {
+      "sample" : "checkmark.bubble.rtl-trait-ltr-semantic-ltr-label",
+      "semantic" : 3,
+      "sha256" : "232fe935730bc49bd498b1488c251926ef71c6556589e7806cd5a7868bd6b712",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble.rtl-trait-ltr-semantic-ltr-button",
+      "semantic" : 3,
+      "sha256" : "430715f5ea7af3d5b364c85fff3b639ed7c65e12088feb8aec059c8ee3e43b60",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble.rtl-trait-ltr-semantic-rtl-label",
+      "semantic" : 4,
+      "sha256" : "232fe935730bc49bd498b1488c251926ef71c6556589e7806cd5a7868bd6b712",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble.rtl-trait-ltr-semantic-rtl-button",
+      "semantic" : 4,
+      "sha256" : "430715f5ea7af3d5b364c85fff3b639ed7c65e12088feb8aec059c8ee3e43b60",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble.rtl-trait-rtl-semantic-ltr-label",
+      "semantic" : 3,
+      "sha256" : "232fe935730bc49bd498b1488c251926ef71c6556589e7806cd5a7868bd6b712",
+      "trait" : 1
+    },
+    {
+      "sample" : "checkmark.bubble.rtl-trait-rtl-semantic-ltr-button",
+      "semantic" : 3,
+      "sha256" : "430715f5ea7af3d5b364c85fff3b639ed7c65e12088feb8aec059c8ee3e43b60",
+      "trait" : 1
+    },
+    {
+      "sample" : "checkmark.bubble.rtl-trait-rtl-semantic-rtl-label",
+      "semantic" : 4,
+      "sha256" : "232fe935730bc49bd498b1488c251926ef71c6556589e7806cd5a7868bd6b712",
+      "trait" : 1
+    },
+    {
+      "sample" : "checkmark.bubble.rtl-trait-rtl-semantic-rtl-button",
+      "semantic" : 4,
+      "sha256" : "430715f5ea7af3d5b364c85fff3b639ed7c65e12088feb8aec059c8ee3e43b60",
+      "trait" : 1
+    },
+    {
+      "sample" : "checkmark.bubble.fill.rtl-trait-ltr-semantic-ltr-label",
+      "semantic" : 3,
+      "sha256" : "0f0d5bb9e23778df3ccf64fef7906d02caebcd9db250c1e03873c8c51267544e",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble.fill.rtl-trait-ltr-semantic-ltr-button",
+      "semantic" : 3,
+      "sha256" : "434b3b1927099979dd750984553c9e149ee3ad3f9d28ae950a58f86eec11d6ef",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble.fill.rtl-trait-ltr-semantic-rtl-label",
+      "semantic" : 4,
+      "sha256" : "0f0d5bb9e23778df3ccf64fef7906d02caebcd9db250c1e03873c8c51267544e",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble.fill.rtl-trait-ltr-semantic-rtl-button",
+      "semantic" : 4,
+      "sha256" : "434b3b1927099979dd750984553c9e149ee3ad3f9d28ae950a58f86eec11d6ef",
+      "trait" : 0
+    },
+    {
+      "sample" : "checkmark.bubble.fill.rtl-trait-rtl-semantic-ltr-label",
+      "semantic" : 3,
+      "sha256" : "0f0d5bb9e23778df3ccf64fef7906d02caebcd9db250c1e03873c8c51267544e",
+      "trait" : 1
+    },
+    {
+      "sample" : "checkmark.bubble.fill.rtl-trait-rtl-semantic-ltr-button",
+      "semantic" : 3,
+      "sha256" : "434b3b1927099979dd750984553c9e149ee3ad3f9d28ae950a58f86eec11d6ef",
+      "trait" : 1
+    },
+    {
+      "sample" : "checkmark.bubble.fill.rtl-trait-rtl-semantic-rtl-label",
+      "semantic" : 4,
+      "sha256" : "0f0d5bb9e23778df3ccf64fef7906d02caebcd9db250c1e03873c8c51267544e",
+      "trait" : 1
+    },
+    {
+      "sample" : "checkmark.bubble.fill.rtl-trait-rtl-semantic-rtl-button",
+      "semantic" : 4,
+      "sha256" : "434b3b1927099979dd750984553c9e149ee3ad3f9d28ae950a58f86eec11d6ef",
+      "trait" : 1
+    }
+  ],
+  "windowTrait" : 1
+}

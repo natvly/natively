@@ -1,0 +1,10 @@
+00:00 +0: loading test/tool/sf_symbols_availability_test.dart
+00:00 +0: both catalogues reproduce exactly from recorded inputs
+00:00 +1: SF public entries match admission and availability facts exactly
+00:00 +2: public Apple inventory reconciles independently of admission filters
+00:05 +3: import round trip and generation are deterministic from recorded Apple facts
+00:05 +4: names, reserved words and collisions preserve resources deterministically
+00:05 +5: UIKit-owned names preserve identity for both Dart directions
+00:05 +6: Material catalogue preserves all pinned identities and mirror flags
+00:05 +7: every Material code point has a nonzero glyph in the shipped font
+00:05 +8: All tests passed!

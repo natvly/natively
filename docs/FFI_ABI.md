@@ -439,7 +439,9 @@ response rules are authoritative; it has no composed-content/chrome query.
 the iOS host only; Android stays at 5. v6 keeps the v5 button record layout and admits icon
 resource kind 3 (system symbol). For kind 3:
 
-- the R-byte resource-name field carries the direction-resolved SF Symbol name;
+- the R-byte resource-name field carries the selected SF Symbol name: the
+  existing curated `arrowBackward` fixed variant, or any other public name
+  unchanged with UIKit-owned adaptation (ADR-0038 amendment, 2026-11-04);
 - the u16 weight field carries the symbol weight (100–900, in steps of 100);
 - the selector is empty, and the scalar and mirror are zero;
 - a v5 request with kind 3, or any malformed kind-3 record, is rejected (-103)

@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
+import '../../tool/generate_sf_symbols.dart' as sf;
+
 void main() {
   test('both catalogues reproduce exactly from recorded inputs', () {
     for (final tool in ['generate_material_icons', 'generate_sf_symbols']) {
@@ -41,35 +43,201 @@ void main() {
         if ((record['excluded'] as List).isEmpty)
           record['name']: record['introducedIn'],
     });
-    expect(actual.length, greaterThan(6000));
-    expect(
-      actual.values,
-      contains('27.0'),
-      reason: 'Newer symbols are exposed, not silently excluded',
-    );
-    expect(
-      actual,
-      isNot(contains('icloud')),
-      reason: 'Restricted symbols are not general-purpose entries',
-    );
-    expect(
-      actual,
-      isNot(contains('chevron.backward')),
-      reason: 'Unverified directional symbols stay deferred',
-    );
-    expect(
-      actual,
-      isNot(contains('arrow.left')),
-      reason: 'Legacy flippable variants are transport-only',
-    );
-    expect(
-      actual,
-      isNot(contains('0.circle.ar')),
-      reason: 'Locale variants are not public selections',
-    );
+    expect(actual.length, 9524);
+    expect(actual.values, contains('27.0'));
+    for (final name in [
+      'icloud',
+      'chevron.backward',
+      'arrow.left',
+      '0.circle.ar',
+      'checkmark.bubble',
+      'checkmark.bubble.fill',
+      'checkmark.bubble.rtl',
+      'checkmark.bubble.fill.rtl',
+      'person.crop.circle.fill.badge.questionmark',
+    ]) {
+      expect(actual, contains(name));
+    }
+    expect(SFSymbols.checkmarkBubble.introducedIn, '15.0');
+    expect(SFSymbols.checkmarkBubbleFill.introducedIn, '15.0');
+    expect(SFSymbols.checkmarkBubbleRtl.introducedIn, '17.0');
+    expect(SFSymbols.checkmarkBubbleFillRtl.introducedIn, '17.0');
     expect(SFSymbols.squareAndArrowDown.introducedIn, '13.0');
     expect(SFSymbols.symbol2h.introducedIn, '17.0');
     expect(SFSymbols.arrowBackward.directional, isTrue);
+  });
+
+  test(
+    'public Apple inventory reconciles independently of admission filters',
+    () {
+      final input = jsonDecode(File(sf.snapshotPath).readAsStringSync()) as Map;
+      final source = input['sourceData'] as Map;
+      final entries = (input['entries'] as List).cast<Map<String, dynamic>>();
+      final inventory = (source['symbols'] as Map).keys.toSet();
+      final candidates = {
+        ...inventory,
+        ...(source['aliases'] as Map).keys,
+        ...(source['legacyAliases'] as Map).keys,
+      };
+      expect(inventory.length, 9524);
+      expect(entries.map((e) => e['name']).toSet(), candidates);
+      expect(
+        entries
+            .where((e) => (e['excluded'] as List).isEmpty)
+            .map((e) => e['name'])
+            .toSet(),
+        inventory,
+      );
+      final exclusions = entries
+          .where((e) => (e['excluded'] as List).isNotEmpty)
+          .toList();
+      expect(exclusions.length, 53);
+      for (final entry in exclusions) {
+        expect(entry['introducedIn'], isNull);
+        expect(entry['aliasOf'], isNotNull);
+        expect(entry['excluded'], [sf.legacyOnlyReason]);
+        expect(inventory, isNot(contains(entry['name'])));
+      }
+      final publicAliases = entries.where(
+        (e) => e['aliasOf'] != null && (e['excluded'] as List).isEmpty,
+      );
+      expect(publicAliases.length, 998);
+      expect(
+        entries.singleWhere((e) => e['name'] == 'icloud')['restrictedTo'],
+        ["Apple’s iCloud service"],
+      );
+      expect(
+        entries.singleWhere(
+          (e) => e['name'] == 'person.crop.circle.fill.badge.questionmark',
+        )['aliasOf'],
+        'person.crop.circle.badge.questionmark.fill',
+      );
+    },
+  );
+
+  test(
+    'import round trip and generation are deterministic from recorded Apple facts',
+    () {
+      final input =
+          jsonDecode(File(sf.snapshotPath).readAsStringSync())
+              as Map<String, dynamic>;
+      final entries = (input['entries'] as List).cast<Map<String, dynamic>>();
+      final source = input['sourceData'] as Map<String, dynamic>;
+      expect(sf.importEntries(source, previous: entries), entries);
+      final shuffled = {
+        ...source,
+        'symbols': Map.fromEntries(
+          (source['symbols'] as Map).entries.toList().reversed,
+        ),
+        'aliases': Map.fromEntries(
+          (source['aliases'] as Map).entries.toList().reversed,
+        ),
+      };
+      expect(
+        sf.importEntries(shuffled, previous: entries.reversed.toList()),
+        entries,
+      );
+      for (final output in sf.generate(input).entries) {
+        expect(File(output.key).readAsStringSync(), output.value);
+      }
+      // Frozen from the 6,171 pre-amendment declarations (identifier/name/version).
+      final legacy = entries
+          .where((e) => e['legacyIdentifier'] == true)
+          .toList();
+      expect(legacy.length, 6171);
+      var digest = 0xcbf29ce484222325;
+      for (final entry in legacy) {
+        for (final byte in utf8.encode(
+          '${entry['identifier']}\t${entry['name']}\t${entry['introducedIn']}\n',
+        )) {
+          digest = ((digest ^ byte) * 0x100000001b3).toUnsigned(64);
+        }
+      }
+      expect(digest.toRadixString(16), '-6272449368f828df');
+    },
+  );
+
+  test(
+    'names, reserved words and collisions preserve resources deterministically',
+    () {
+      expect(sf.identifier('0.circle.ar'), 'symbol0CircleAr');
+      expect(sf.identifier('case'), 'symbolCase');
+      expect(sf.identifier('return'), 'symbolReturn');
+      expect(sf.identifier('switch'), 'symbolSwitch');
+      expect(sf.identifier('augment'), 'symbolAugment');
+      expect(sf.identifier('inout'), 'symbolInout');
+      final names = ['a.b', 'aB', '0.circle', 'class', 'a-b'];
+      final retained = {'aB': 'aB'};
+      final ids = sf.assignIdentifiers(names, retained: retained);
+      expect(ids['aB'], 'aB');
+      expect(ids.values.toSet().length, names.length);
+      expect(ids, sf.assignIdentifiers(names.reversed, retained: retained));
+      expect(ids['a.b'], startsWith('aBName'));
+      final source = <String, dynamic>{
+        'symbols': {
+          'arrow.backward': '2020',
+          'example.rtl': '2023',
+          'case': '2019',
+          '0.circle.ar': '2020',
+        },
+        'releases': {'2019': '13.0', '2020': '14.0', '2023': '17.0'},
+        'aliases': {'case': 'example.rtl', 'legacy': 'case'},
+        'legacyAliases': {'legacy': 'case'},
+        'usageRestrictions': {'example.rtl': 'Apple’s example service'},
+      };
+      final records = sf.importEntries(source);
+      expect(records.where((e) => (e['excluded'] as List).isEmpty).length, 4);
+      expect(records.singleWhere((e) => e['name'] == 'case')['restrictedTo'], [
+        'Apple’s example service',
+      ]);
+      expect(
+        records.singleWhere((e) => e['name'] == 'case')['introducedIn'],
+        '13.0',
+        reason: 'Alias keeps its own availability, not the target introduction',
+      );
+      expect(
+        () => sf.importEntries({
+          ...source,
+          'aliases': {'case': 'case'},
+        }),
+        throwsStateError,
+      );
+      expect(
+        () => sf.importEntries({...source, 'releases': <String, dynamic>{}}),
+        throwsStateError,
+      );
+      expect(
+        () => sf.importEntries(
+          source,
+          previous: [
+            {
+              'name': 'removed',
+              'introducedIn': '13.0',
+              'identifier': 'removed',
+              'excluded': <String>[],
+            },
+          ],
+        ),
+        throwsStateError,
+      );
+    },
+  );
+
+  test('UIKit-owned names preserve identity for both Dart directions', () {
+    for (final symbol in [
+      SFSymbols.checkmarkBubble,
+      SFSymbols.checkmarkBubbleFill,
+      SFSymbols.checkmarkBubbleRtl,
+      SFSymbols.symbol0CircleAr,
+      SFSymbols.chevronBackward,
+      SFSymbols.arrowLeft,
+    ]) {
+      expect(symbol.directional, isFalse);
+      expect(symbol.resolve(TextDirection.ltr), symbol.name);
+      expect(symbol.resolve(TextDirection.rtl), symbol.name);
+    }
+    expect(SFSymbols.arrowBackward.resolve(TextDirection.ltr), 'arrow.left');
+    expect(SFSymbols.arrowBackward.resolve(TextDirection.rtl), 'arrow.right');
   });
 
   test('Material catalogue preserves all pinned identities and mirror flags', () {

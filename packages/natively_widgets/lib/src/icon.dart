@@ -73,6 +73,10 @@ class IconData {
 ///
 /// A Natively extension (ADR-0038). Only [SFSymbols] entries exist; each
 /// records its introduction version. Unavailable resources fail on the device.
+/// UIKit owns native drawing and automatic adaptation. Dart direction selects
+/// only an existing curated pair; it cannot uniformly force other names across
+/// native button/bar images and label text attachments. Explicit variants retain
+/// their native meaning. Apple usage conditions apply independently of admission.
 final class SFSymbol {
   const SFSymbol._(
     this.name, {
@@ -88,14 +92,16 @@ final class SFSymbol {
   /// This is descriptive metadata; the native host checks actual availability.
   final String introducedIn;
 
-  /// For a symbol Apple designed to follow layout direction: the fixed symbol
-  /// rendered in each direction. Both are null for a non-directional symbol.
+  /// An existing curated pair selected by Dart for per-icon direction.
+  /// Both null means UIKit owns adaptation; the symbol may still be directional.
   final String? leftToRight;
   final String? rightToLeft;
 
+  /// Whether Dart selects an explicit fixed pair, not whether UIKit can adapt it.
   bool get directional => leftToRight != null;
 
-  /// The fixed symbol to render for [direction].
+  /// Selects the curated fixed pair, or preserves the name for native adaptation.
+  /// Dart direction cannot force a UIKit-owned symbol's form in every container.
   String resolve(TextDirection direction) => !directional
       ? name
       : direction == TextDirection.rtl
@@ -175,8 +181,9 @@ class Icon extends NativeControl {
   ///
   /// [host] is the native host's measurement context (null without a host).
   /// iOS renders SF Symbols only: every font-backed [IconData] fails there,
-  /// whatever its font, and a directional symbol is resolved here to its fixed
-  /// variant. An icon with no [IconData] stays an empty square on both
+  /// whatever its font. Existing curated pairs resolve to fixed variants;
+  /// all other names retain UIKit-owned direction. An icon with no [IconData]
+  /// stays an empty square on both
   /// platforms.
   IconResource? resolveResource(
     BuildContext? context,
@@ -268,7 +275,8 @@ class Icon extends NativeControl {
         'fontGlyph': NativeValue.string(
           jsonEncode([glyph.selector(fontWeight), glyph.codePoint, square]),
         ),
-      // A system symbol is already direction-resolved; only glyphs mirror.
+      // Curated pairs are selected; other symbols retain UIKit adaptation.
+      // Only Material glyphs use Natively mirroring.
       if (glyph != null && mirrored(context)) ...{
         'transform': NativeValue.string(
           Matrix4.diagonal3Values(-1, 1, 1).storage.join(','),

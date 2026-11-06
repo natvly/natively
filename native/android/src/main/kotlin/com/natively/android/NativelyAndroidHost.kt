@@ -1906,57 +1906,8 @@ class NativelyAndroidHost(
         validateOnly: Boolean = false
     ): NativelyWireError {
 
-        val opening = commands.filterIsInstance<NativelyCommand.PublicationOpen>()
-        if (opening.size > 1) return NativelyWireError.INVALID_PUBLICATION
-        opening.singleOrNull()?.let { open ->
-            val error = validatePublicationOpen(open)
-            if (error != NativelyWireError.OK) return error
-        }
-        val heldRoots = publicationHolds.values.flatMap { listOf(it.open.oldRootId) + it.open.additionalExitRootIds } +
-            opening.flatMap { listOf(it.oldRootId) + it.additionalExitRootIds }
-        val heldBoundaries = publicationHolds.keys + opening.map { it.boundaryNodeId }
-        fun blocked(id: Long) = publicationHolds.values.any { hold ->
-            hold.open.boundaryNodeId != publishingBoundary &&
-                (listOf(hold.open.oldRootId) + hold.open.additionalExitRootIds).any { isInOldPublication(id, it) }
-        } || opening.any { open ->
-            (listOf(open.oldRootId) + open.additionalExitRootIds).any { isInOldPublication(id, it) }
-        }
-        for (command in commands) {
-            val affected = when (command) {
-                is NativelyCommand.PublicationOpen, is NativelyCommand.PublicationStage,
-                is NativelyCommand.PublicationPublish, is NativelyCommand.PublicationAbort,
-                is NativelyCommand.PublicationQueryStatus,
-                is NativelyCommand.CreateNode -> emptyList()
-                is NativelyCommand.Navigation -> listOf(command.command.identity.navigator)
-                is NativelyCommand.DeleteNode -> listOf(command.id)
-                is NativelyCommand.InsertChild -> listOf(command.parentId, command.childId)
-                is NativelyCommand.MoveChild -> listOf(command.parentId, command.childId)
-                is NativelyCommand.RemoveChild -> listOf(command.parentId, command.childId)
-                is NativelyCommand.SetFrame -> listOf(command.id)
-                is NativelyCommand.SetProperty -> listOf(command.id)
-                is NativelyCommand.RegisterEvent -> listOf(command.id)
-                is NativelyCommand.UnregisterEvent -> listOf(command.id)
-                is NativelyCommand.ScrollTo -> listOf(command.id)
-                is NativelyCommand.CorrectScrollOffset -> listOf(command.id)
-                is NativelyCommand.EnsureVisible -> listOf(command.id)
-                is NativelyCommand.SearchActive -> listOf(command.id)
-            }
-            if (affected.any(::blocked)) return NativelyWireError.INVALID_PUBLICATION
-            if (stagingBoundary == null && publishingBoundary == null &&
-                affected.any { stagedNodeOwners.containsKey(it) }) {
-                return NativelyWireError.INVALID_PUBLICATION
-            }
-            if (command is NativelyCommand.CreateNode &&
-                stagingBoundary == null &&
-                (publicationHolds.values.any { it.open.candidateRootId == command.id } ||
-                    opening.any { it.candidateRootId == command.id })) {
-                return NativelyWireError.INVALID_PUBLICATION
-            }
-            if (command is NativelyCommand.SetFrame && command.id in heldBoundaries &&
-                command.id != publishingBoundary) {
-                return NativelyWireError.PUBLICATION_GEOMETRY_MISMATCH
-            }
-        }
+        val admission = validatePublicationAdmission(commands, stagingBoundary, publishingBoundary)
+        if (admission != NativelyWireError.OK) return admission
 
         // Shadow state for Phase A validation
         val shadowNodes = HashSet(platformNodes.keys)
@@ -2436,6 +2387,275 @@ class NativelyAndroidHost(
         val preparedItems = HashMap<Long, Pair<NativelyMeasurementHost.ButtonConfiguration, Drawable?>>()
         val itemOrders = HashMap<Long, Map<Long, Int>>()
         val hostedSizes = HashMap<Long, Pair<Double, Double>>()
+        val preparation = prepareDetachedControls(
+            context, shadowNodes, shadowTypes, shadowButtonProperties, shadowEvents,
+            changedButtons, associations, deletedButtonCreations,
+            deletedButtonTypes, leadingItems, shadowChildren, preparedButtons,
+            preparedDeletedCreations, preparedItems, itemOrders, hostedSizes
+        )
+        if (preparation != NativelyWireError.OK) return preparation
+
+        if (validateOnly) return NativelyWireError.OK
+
+        // ---------------------------------------------------------------------
+        // Phase B: Apply mutations to live Android Views (committed)
+        // ---------------------------------------------------------------------
+        val currentDensity = density
+        val scrollBatchNeedsRemap = LinkedHashMap<Long, Boolean>()
+        val editingStateNodes = LinkedHashSet<Long>()
+        val recyclePool = HashMap<String, ArrayDeque<View>>()
+        val liveConfiguredButtons = configuredButtonProperties.keys.toMutableSet()
+        lastMutationBatchCreatedViewCount = 0
+        lastMutationBatchReusedViewCount = 0
+
+        val commandResult = applyCommittedCommands(
+            commands, context, currentDensity, stagingBoundary,
+            preparedButtons, preparedDeletedCreations, liveConfiguredButtons,
+            changedButtons, shadowSearch, scrollBatchNeedsRemap, editingStateNodes, recyclePool
+        )
+        if (commandResult != NativelyWireError.OK) return commandResult
+
+        applyPreparedItemControls(
+            preparedItems, preparedButtons, hostedSizes, shadowButtonProperties, leadingItems
+        )
+
+        subtreeSlots.keys.filter { it !in associations }.toList().forEach { id ->
+            subtreeSlots.remove(id)?.let { slot ->
+                slot.bounds = null
+                (slot.parent as? ViewGroup)?.removeView(slot)
+                slot.root?.let { slot.removeView(it) }
+            }
+        }
+        registry.values.filterIsInstance<NativelyAppBar>().forEach { it.onSlotLayout = null }
+        for ((owner, association) in associations) {
+            val (rootId, mode) = association
+            val entry = platformNodes[owner] as? PlatformNode.NativeItem
+            val control = if (mode == 1) entry?.control else null
+            var slot = subtreeSlots[owner]
+            if (slot == null || slot.button !== control) {
+                slot?.let { old -> (old.parent as? ViewGroup)?.removeView(old) }
+                control?.let { (it.parent as? ViewGroup)?.removeView(it) }
+                slot = NativelySubtreeSlot(context, control)
+                subtreeSlots[owner] = slot
+            }
+            val hostSlot = slot
+            val barId = if (shadowTypes[owner] == "AppBar") owner else shadowParents.getValue(owner)
+            val nativeBar = registry.getValue(barId) as NativelyAppBar
+            nativeBar.onSlotLayout = {
+                associations.keys.filter { ownerId ->
+                    ownerId == barId || shadowParents[ownerId] == barId
+                }.forEach { subtreeSlots[it]?.publishBounds() }
+            }
+            hostSlot.rowOffer = { nativeBar.slotOfferWidth to nativeBar.compactRowHeight }
+            hostSlot.attach(registry.getValue(rootId))
+            if (mode == 0 && entry != null) hostSlot.root!!.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            val preferred = shadowPreferred.getValue(rootId)
+            val w = ceil((preferred[0] ?: 0.0) * density).toInt()
+            val h = ceil((preferred[1] ?: 0.0) * density).toInt()
+            if (hostSlot.preferredWidth != w || hostSlot.preferredHeight != h) {
+                hostSlot.preferredWidth = w; hostSlot.preferredHeight = h
+                hostSlot.requestLayout()
+            }
+            val properties = shadowButtonProperties[owner].orEmpty()
+            hostSlot.constrain = { width, height ->
+                fun bound(axis: String, natural: Int): Int {
+                    fun px(key: String) = (properties[key] as? NativelyValue.DoubleValue)?.value?.let { ceil(it * density).toInt() }
+                    val low = px("buttonHostedMin$axis") ?: 0
+                    val high = px("buttonHostedMax$axis") ?: Int.MAX_VALUE
+                    return (px("buttonHostedFixed$axis") ?: natural).coerceIn(low, high)
+                }
+                bound("Width", width) to bound("Height", height)
+            }
+            hostSlot.layoutParams = Toolbar.LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL)
+            hostSlot.bounds = { offerW, offerH, actualW, actualH, visible ->
+                val metric = NativelyMeasurementHost.currentButtonContext(context)
+                val payload = ByteBuffer.allocate(48).order(ByteOrder.LITTLE_ENDIAN)
+                    .putInt(1).putInt(if (visible) 1 else 0).putLong(metric.serial)
+                    .putDouble(offerW / density.toDouble()).putDouble(offerH / density.toDouble())
+                    .putDouble(actualW / density.toDouble()).putDouble(actualH / density.toDouble()).array()
+                if (!payload.contentEquals(hostSlot.lastPayload)) {
+                    hostSlot.lastPayload = payload
+                    dispatch(rootId, "hostedBounds", payload)
+                    scheduleRuntimeFrame()
+                }
+            }
+        }
+
+        shadowProgress.forEach { (id, p) -> (registry[id] as? NativelyCircularProgress)?.configure(p) }
+
+        applyPreparedAppBars(
+            itemOrders, shadowButtonProperties, changedButtons, associations,
+            preparedItems, shadowEvents, leadingItems
+        )
+
+        associateSearchControls(shadowSearch, shadowParents, changedButtons, commands)
+
+        for ((id, template) in preparedButtons) {
+            val button = eventView(id) as? Button ?: return NativelyWireError.INVALID_PROPERTY_TYPE
+            val properties = shadowButtonProperties[id].orEmpty()
+            if (button !== template && button is MaterialButton && template is MaterialButton) {
+                val previous = configuredButtonProperties[id].orEmpty()
+                val resourceChanged = listOf(
+                    "buttonMetricContext", "buttonResourceIdentity", "buttonDensity",
+                    "buttonLocale", "buttonIconMetricsVersion", "buttonBrightness", "buttonMappingVersion", "buttonTypographyVersion", "buttonFamily", "buttonStyle"
+                ).any { previous[it] != properties[it] }
+
+                NativelyMeasurementHost.applyConfiguredButton(
+                    button, template,
+                    foregroundChanged = previous["textColor"] != properties["textColor"] ||
+                        previous["buttonResolvedForeground"] != properties["buttonResolvedForeground"],
+                    backgroundChanged = previous["buttonBackground"] != properties["buttonBackground"],
+                    overlayChanged = previous["buttonOverlay"] != properties["buttonOverlay"],
+                    resourceChanged = resourceChanged,
+                    contentChanged = resourceChanged || listOf(
+                        "buttonAttributedTitle", "title", "buttonFontSize", "buttonFontWeight",
+                        "buttonFontStyle", "buttonFontFamily", "buttonTextScale"
+                    ).any { previous[it] != properties[it] },
+                    iconChanged = resourceChanged || listOf("buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconSize", "buttonIconGap", "buttonIconPlacement", "buttonIconSizeScale", "buttonIconMirror", "buttonIconColor", "textColor").any { previous[it] != properties[it] },
+                    strokeChanged = listOf("buttonBorderWidth", "buttonBorderColor").any { previous[it] != properties[it] }
+                )
+            }
+            if (button !== template && template !is MaterialButton) {
+                button.text = template.text
+                button.contentDescription = template.contentDescription
+                button.layoutDirection = template.layoutDirection
+                button.isEnabled = template.isEnabled
+            }
+            if (id in hostedSizes) {
+                // Preserve individual fitting/constraints without assigning the
+                // combined toolbar width. Native Toolbar supplies AT_MOST to
+                // a WRAP_CONTENT leading child.
+                button.maxWidth = ceil(hostedSizes.getValue(id).first * density).toInt()
+                val minimum = (properties["buttonHostedMinWidth"] as? NativelyValue.DoubleValue)?.value ?: 0.0
+                button.minWidth = maxOf(template.minWidth, ceil(minimum * density).toInt())
+            }
+            val allowed = (properties["buttonCanRequestFocus"] as? NativelyValue.BoolValue)?.value ?: true
+            button.isFocusable = allowed && button.isEnabled
+            if (!allowed) button.clearFocus()
+            val serial = (properties["buttonFocusRequest"] as? NativelyValue.IntValue)?.value ?: 0L
+            if (serial > 0L && configuredButtonProperties[id]?.get("buttonFocusRequest") != properties["buttonFocusRequest"]) {
+                val acquire = (properties["buttonFocusTarget"] as NativelyValue.BoolValue).value
+                if (acquire && allowed && button.isEnabled) {
+                    button.isFocusableInTouchMode = true
+                    button.requestFocus()
+                } else button.clearFocus()
+            }
+        }
+        configuredButtonProperties.clear()
+        configuredButtonProperties.putAll(shadowButtonProperties)
+
+        // Selection and composing form one editing state. Apply the complete
+        // state once per canonical batch rather than exposing transient mixed
+        // ranges to EditText while individual properties are arriving.
+        for (id in editingStateNodes) {
+            val editor = registry[id] as? NativelyEditText ?: continue
+            val wasProgrammatic = editor.isProgrammaticUpdate
+            editor.isProgrammaticUpdate = true
+            try {
+                editor.applyEditingRanges()
+            } finally {
+                editor.isProgrammaticUpdate = wasProgrammatic
+            }
+        }
+
+        // Reconcile logical -> physical scroll coordinates only after the
+        // complete property batch has landed. This prevents transient command
+        // ordering (for example axis before new content extent) from clamping
+        // away the preserved logical position.
+        for ((id, needsRemap) in scrollBatchNeedsRemap) {
+            (registry[id] as? NativelyScrollView)?.endHostBatchUpdate(needsRemap)
+        }
+
+        // The pool exists only for this canonical mutation transaction. Any
+        // detached object not rebound by a matching CREATE is intentionally
+        // released rather than becoming a persistent cache.
+        for (bucket in recyclePool.values) {
+            for (view in bucket) {
+                recyclableViewDefaults.remove(view)
+            }
+        }
+
+        return NativelyWireError.OK
+    }
+
+    private fun validatePublicationAdmission(
+        commands: List<NativelyCommand>,
+        stagingBoundary: Long?,
+        publishingBoundary: Long?,
+    ): NativelyWireError {
+        val opening = commands.filterIsInstance<NativelyCommand.PublicationOpen>()
+        if (opening.size > 1) return NativelyWireError.INVALID_PUBLICATION
+        opening.singleOrNull()?.let { open ->
+            val error = validatePublicationOpen(open)
+            if (error != NativelyWireError.OK) return error
+        }
+        val heldRoots = publicationHolds.values.flatMap { listOf(it.open.oldRootId) + it.open.additionalExitRootIds } +
+            opening.flatMap { listOf(it.oldRootId) + it.additionalExitRootIds }
+        val heldBoundaries = publicationHolds.keys + opening.map { it.boundaryNodeId }
+        fun blocked(id: Long) = publicationHolds.values.any { hold ->
+            hold.open.boundaryNodeId != publishingBoundary &&
+                (listOf(hold.open.oldRootId) + hold.open.additionalExitRootIds).any { isInOldPublication(id, it) }
+        } || opening.any { open ->
+            (listOf(open.oldRootId) + open.additionalExitRootIds).any { isInOldPublication(id, it) }
+        }
+        for (command in commands) {
+            val affected = when (command) {
+                is NativelyCommand.PublicationOpen, is NativelyCommand.PublicationStage,
+                is NativelyCommand.PublicationPublish, is NativelyCommand.PublicationAbort,
+                is NativelyCommand.PublicationQueryStatus,
+                is NativelyCommand.CreateNode -> emptyList()
+                is NativelyCommand.Navigation -> listOf(command.command.identity.navigator)
+                is NativelyCommand.DeleteNode -> listOf(command.id)
+                is NativelyCommand.InsertChild -> listOf(command.parentId, command.childId)
+                is NativelyCommand.MoveChild -> listOf(command.parentId, command.childId)
+                is NativelyCommand.RemoveChild -> listOf(command.parentId, command.childId)
+                is NativelyCommand.SetFrame -> listOf(command.id)
+                is NativelyCommand.SetProperty -> listOf(command.id)
+                is NativelyCommand.RegisterEvent -> listOf(command.id)
+                is NativelyCommand.UnregisterEvent -> listOf(command.id)
+                is NativelyCommand.ScrollTo -> listOf(command.id)
+                is NativelyCommand.CorrectScrollOffset -> listOf(command.id)
+                is NativelyCommand.EnsureVisible -> listOf(command.id)
+                is NativelyCommand.SearchActive -> listOf(command.id)
+            }
+            if (affected.any(::blocked)) return NativelyWireError.INVALID_PUBLICATION
+            if (stagingBoundary == null && publishingBoundary == null &&
+                affected.any { stagedNodeOwners.containsKey(it) }) {
+                return NativelyWireError.INVALID_PUBLICATION
+            }
+            if (command is NativelyCommand.CreateNode &&
+                stagingBoundary == null &&
+                (publicationHolds.values.any { it.open.candidateRootId == command.id } ||
+                    opening.any { it.candidateRootId == command.id })) {
+                return NativelyWireError.INVALID_PUBLICATION
+            }
+            if (command is NativelyCommand.SetFrame && command.id in heldBoundaries &&
+                command.id != publishingBoundary) {
+                return NativelyWireError.PUBLICATION_GEOMETRY_MISMATCH
+            }
+        }
+
+        return NativelyWireError.OK
+    }
+
+    private fun prepareDetachedControls(
+        context: Context,
+        shadowNodes: Set<Long>,
+        shadowTypes: Map<Long, String>,
+        shadowButtonProperties: Map<Long, Map<String, NativelyValue>>,
+        shadowEvents: Set<EventKey>,
+        changedButtons: Set<Long>,
+        associations: Map<Long, Pair<Long, Int>>,
+        deletedButtonCreations: Map<Int, Map<String, NativelyValue>>,
+        deletedButtonTypes: Map<Int, String?>,
+        leadingItems: Map<Long, Long>,
+        shadowChildren: Map<Long, List<Long>>,
+        preparedButtons: MutableMap<Long, Button>,
+        preparedDeletedCreations: MutableMap<Int, MaterialButton>,
+        preparedItems: MutableMap<Long, Pair<NativelyMeasurementHost.ButtonConfiguration, Drawable?>>,
+        itemOrders: MutableMap<Long, Map<Long, Int>>,
+        hostedSizes: MutableMap<Long, Pair<Double, Double>>,
+    ): NativelyWireError {
         fun prepareItem(id: Long, properties: Map<String, NativelyValue>) {
             if (properties["hostedSubtreeMode"] == NativelyValue.IntValue(0)) return
             if (properties["buttonHostedControl"] == NativelyValue.IntValue(1)) {
@@ -2499,19 +2719,24 @@ class NativelyAndroidHost(
         } catch (error: IllegalStateException) {
             return NativelyWireError.INVALID_PROPERTY_TYPE
         }
-        if (validateOnly) return NativelyWireError.OK
 
-        // ---------------------------------------------------------------------
-        // Phase B: Apply mutations to live Android Views (committed)
-        // ---------------------------------------------------------------------
-        val currentDensity = density
-        val scrollBatchNeedsRemap = LinkedHashMap<Long, Boolean>()
-        val editingStateNodes = LinkedHashSet<Long>()
-        val recyclePool = HashMap<String, ArrayDeque<View>>()
-        val liveConfiguredButtons = configuredButtonProperties.keys.toMutableSet()
-        lastMutationBatchCreatedViewCount = 0
-        lastMutationBatchReusedViewCount = 0
+        return NativelyWireError.OK
+    }
 
+    private fun applyCommittedCommands(
+        commands: List<NativelyCommand>,
+        context: Context,
+        currentDensity: Float,
+        stagingBoundary: Long?,
+        preparedButtons: Map<Long, Button>,
+        preparedDeletedCreations: Map<Int, MaterialButton>,
+        liveConfiguredButtons: MutableSet<Long>,
+        changedButtons: Set<Long>,
+        shadowSearch: Map<Long, Map<String, NativelyValue>>,
+        scrollBatchNeedsRemap: MutableMap<Long, Boolean>,
+        editingStateNodes: MutableSet<Long>,
+        recyclePool: MutableMap<String, ArrayDeque<View>>,
+    ): NativelyWireError {
         for ((commandIndex, cmd) in commands.withIndex()) {
             when (cmd) {
                 is NativelyCommand.PublicationOpen -> applyPublicationOpen(cmd)
@@ -2777,6 +3002,16 @@ class NativelyAndroidHost(
             }
         }
 
+        return NativelyWireError.OK
+    }
+
+    private fun applyPreparedItemControls(
+        preparedItems: Map<Long, Pair<NativelyMeasurementHost.ButtonConfiguration, Drawable?>>,
+        preparedButtons: Map<Long, Button>,
+        hostedSizes: Map<Long, Pair<Double, Double>>,
+        shadowButtonProperties: Map<Long, Map<String, NativelyValue>>,
+        leadingItems: Map<Long, Long>,
+    ) {
         for ((id, input) in preparedItems) {
             val entry = platformNodes.getValue(id) as PlatformNode.NativeItem
             val template = preparedButtons[id]
@@ -2804,71 +3039,17 @@ class NativelyAndroidHost(
                 }
             }
         }
+    }
 
-        subtreeSlots.keys.filter { it !in associations }.toList().forEach { id ->
-            subtreeSlots.remove(id)?.let { slot ->
-                slot.bounds = null
-                (slot.parent as? ViewGroup)?.removeView(slot)
-                slot.root?.let { slot.removeView(it) }
-            }
-        }
-        registry.values.filterIsInstance<NativelyAppBar>().forEach { it.onSlotLayout = null }
-        for ((owner, association) in associations) {
-            val (rootId, mode) = association
-            val entry = platformNodes[owner] as? PlatformNode.NativeItem
-            val control = if (mode == 1) entry?.control else null
-            var slot = subtreeSlots[owner]
-            if (slot == null || slot.button !== control) {
-                slot?.let { old -> (old.parent as? ViewGroup)?.removeView(old) }
-                control?.let { (it.parent as? ViewGroup)?.removeView(it) }
-                slot = NativelySubtreeSlot(context, control)
-                subtreeSlots[owner] = slot
-            }
-            val hostSlot = slot
-            val barId = if (shadowTypes[owner] == "AppBar") owner else shadowParents.getValue(owner)
-            val nativeBar = registry.getValue(barId) as NativelyAppBar
-            nativeBar.onSlotLayout = {
-                associations.keys.filter { ownerId ->
-                    ownerId == barId || shadowParents[ownerId] == barId
-                }.forEach { subtreeSlots[it]?.publishBounds() }
-            }
-            hostSlot.rowOffer = { nativeBar.slotOfferWidth to nativeBar.compactRowHeight }
-            hostSlot.attach(registry.getValue(rootId))
-            if (mode == 0 && entry != null) hostSlot.root!!.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-            val preferred = shadowPreferred.getValue(rootId)
-            val w = ceil((preferred[0] ?: 0.0) * density).toInt()
-            val h = ceil((preferred[1] ?: 0.0) * density).toInt()
-            if (hostSlot.preferredWidth != w || hostSlot.preferredHeight != h) {
-                hostSlot.preferredWidth = w; hostSlot.preferredHeight = h
-                hostSlot.requestLayout()
-            }
-            val properties = shadowButtonProperties[owner].orEmpty()
-            hostSlot.constrain = { width, height ->
-                fun bound(axis: String, natural: Int): Int {
-                    fun px(key: String) = (properties[key] as? NativelyValue.DoubleValue)?.value?.let { ceil(it * density).toInt() }
-                    val low = px("buttonHostedMin$axis") ?: 0
-                    val high = px("buttonHostedMax$axis") ?: Int.MAX_VALUE
-                    return (px("buttonHostedFixed$axis") ?: natural).coerceIn(low, high)
-                }
-                bound("Width", width) to bound("Height", height)
-            }
-            hostSlot.layoutParams = Toolbar.LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL)
-            hostSlot.bounds = { offerW, offerH, actualW, actualH, visible ->
-                val metric = NativelyMeasurementHost.currentButtonContext(context)
-                val payload = ByteBuffer.allocate(48).order(ByteOrder.LITTLE_ENDIAN)
-                    .putInt(1).putInt(if (visible) 1 else 0).putLong(metric.serial)
-                    .putDouble(offerW / density.toDouble()).putDouble(offerH / density.toDouble())
-                    .putDouble(actualW / density.toDouble()).putDouble(actualH / density.toDouble()).array()
-                if (!payload.contentEquals(hostSlot.lastPayload)) {
-                    hostSlot.lastPayload = payload
-                    dispatch(rootId, "hostedBounds", payload)
-                    scheduleRuntimeFrame()
-                }
-            }
-        }
-
-        shadowProgress.forEach { (id, p) -> (registry[id] as? NativelyCircularProgress)?.configure(p) }
-
+    private fun applyPreparedAppBars(
+        itemOrders: Map<Long, Map<Long, Int>>,
+        shadowButtonProperties: Map<Long, Map<String, NativelyValue>>,
+        changedButtons: Set<Long>,
+        associations: Map<Long, Pair<Long, Int>>,
+        preparedItems: Map<Long, Pair<NativelyMeasurementHost.ButtonConfiguration, Drawable?>>,
+        shadowEvents: Set<EventKey>,
+        leadingItems: Map<Long, Long>,
+    ) {
         for ((barId, orders) in itemOrders) {
             val nativeBar = registry.getValue(barId) as NativelyAppBar
             val bar = nativeBar.toolbar
@@ -2953,7 +3134,14 @@ class NativelyAndroidHost(
                     (properties["appBarExpandedTitleAlignment"] as? NativelyValue.IntValue)?.value?.toInt() ?: 0)
             }
         }
+    }
 
+    private fun associateSearchControls(
+        shadowSearch: Map<Long, Map<String, NativelyValue>>,
+        shadowParents: Map<Long, Long>,
+        changedButtons: Set<Long>,
+        commands: List<NativelyCommand>,
+    ) {
         for ((id, properties) in shadowSearch) {
             val search = registry[id] as NativelyAppBarSearch
             val owner = registry[shadowParents[id]] as NativelyAppBar
@@ -2969,93 +3157,6 @@ class NativelyAndroidHost(
         commands.filterIsInstance<NativelyCommand.SearchActive>().forEach {
             (registry[it.id] as? NativelyAppBarSearch)?.setActive(it.active)
         }
-
-        for ((id, template) in preparedButtons) {
-            val button = eventView(id) as? Button ?: return NativelyWireError.INVALID_PROPERTY_TYPE
-            val properties = shadowButtonProperties[id].orEmpty()
-            if (button !== template && button is MaterialButton && template is MaterialButton) {
-                val previous = configuredButtonProperties[id].orEmpty()
-                val resourceChanged = listOf(
-                    "buttonMetricContext", "buttonResourceIdentity", "buttonDensity",
-                    "buttonLocale", "buttonIconMetricsVersion", "buttonBrightness", "buttonMappingVersion", "buttonTypographyVersion", "buttonFamily", "buttonStyle"
-                ).any { previous[it] != properties[it] }
-
-                NativelyMeasurementHost.applyConfiguredButton(
-                    button, template,
-                    foregroundChanged = previous["textColor"] != properties["textColor"] ||
-                        previous["buttonResolvedForeground"] != properties["buttonResolvedForeground"],
-                    backgroundChanged = previous["buttonBackground"] != properties["buttonBackground"],
-                    overlayChanged = previous["buttonOverlay"] != properties["buttonOverlay"],
-                    resourceChanged = resourceChanged,
-                    contentChanged = resourceChanged || listOf(
-                        "buttonAttributedTitle", "title", "buttonFontSize", "buttonFontWeight",
-                        "buttonFontStyle", "buttonFontFamily", "buttonTextScale"
-                    ).any { previous[it] != properties[it] },
-                    iconChanged = resourceChanged || listOf("buttonIconTag", "buttonIconSelector", "buttonIconCodePoint", "buttonIconSize", "buttonIconGap", "buttonIconPlacement", "buttonIconSizeScale", "buttonIconMirror", "buttonIconColor", "textColor").any { previous[it] != properties[it] },
-                    strokeChanged = listOf("buttonBorderWidth", "buttonBorderColor").any { previous[it] != properties[it] }
-                )
-            }
-            if (button !== template && template !is MaterialButton) {
-                button.text = template.text
-                button.contentDescription = template.contentDescription
-                button.layoutDirection = template.layoutDirection
-                button.isEnabled = template.isEnabled
-            }
-            if (id in hostedSizes) {
-                // Preserve individual fitting/constraints without assigning the
-                // combined toolbar width. Native Toolbar supplies AT_MOST to
-                // a WRAP_CONTENT leading child.
-                button.maxWidth = ceil(hostedSizes.getValue(id).first * density).toInt()
-                val minimum = (properties["buttonHostedMinWidth"] as? NativelyValue.DoubleValue)?.value ?: 0.0
-                button.minWidth = maxOf(template.minWidth, ceil(minimum * density).toInt())
-            }
-            val allowed = (properties["buttonCanRequestFocus"] as? NativelyValue.BoolValue)?.value ?: true
-            button.isFocusable = allowed && button.isEnabled
-            if (!allowed) button.clearFocus()
-            val serial = (properties["buttonFocusRequest"] as? NativelyValue.IntValue)?.value ?: 0L
-            if (serial > 0L && configuredButtonProperties[id]?.get("buttonFocusRequest") != properties["buttonFocusRequest"]) {
-                val acquire = (properties["buttonFocusTarget"] as NativelyValue.BoolValue).value
-                if (acquire && allowed && button.isEnabled) {
-                    button.isFocusableInTouchMode = true
-                    button.requestFocus()
-                } else button.clearFocus()
-            }
-        }
-        configuredButtonProperties.clear()
-        configuredButtonProperties.putAll(shadowButtonProperties)
-
-        // Selection and composing form one editing state. Apply the complete
-        // state once per canonical batch rather than exposing transient mixed
-        // ranges to EditText while individual properties are arriving.
-        for (id in editingStateNodes) {
-            val editor = registry[id] as? NativelyEditText ?: continue
-            val wasProgrammatic = editor.isProgrammaticUpdate
-            editor.isProgrammaticUpdate = true
-            try {
-                editor.applyEditingRanges()
-            } finally {
-                editor.isProgrammaticUpdate = wasProgrammatic
-            }
-        }
-
-        // Reconcile logical -> physical scroll coordinates only after the
-        // complete property batch has landed. This prevents transient command
-        // ordering (for example axis before new content extent) from clamping
-        // away the preserved logical position.
-        for ((id, needsRemap) in scrollBatchNeedsRemap) {
-            (registry[id] as? NativelyScrollView)?.endHostBatchUpdate(needsRemap)
-        }
-
-        // The pool exists only for this canonical mutation transaction. Any
-        // detached object not rebound by a matching CREATE is intentionally
-        // released rather than becoming a persistent cache.
-        for (bucket in recyclePool.values) {
-            for (view in bucket) {
-                recyclableViewDefaults.remove(view)
-            }
-        }
-
-        return NativelyWireError.OK
     }
 
     /**

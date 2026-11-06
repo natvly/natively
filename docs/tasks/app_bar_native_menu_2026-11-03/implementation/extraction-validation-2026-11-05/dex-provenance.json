@@ -1,0 +1,65 @@
+{
+  "measured_at_utc": "2026-11-05T13:01:02Z",
+  "artifact": {
+    "path": "/Users/binemmanuel/.codex/tmp/natively-menu-candidate-20261105/extraction_prerequisite/build/app/outputs/flutter-apk/app-debug.apk",
+    "bytes": 94511860,
+    "sha256": "04e244b86c27577b0e0059d556d3d910bd03ada00628edfb7f252d12103113a5"
+  },
+  "base": "f98b218b2deb5e50b9140cb88ce71763717ddd91",
+  "extraction_patch_sha256": "965e25b94240bdb7a42cc1b6d197ff5335c9b9ae9683799d99b2217bf3a0b56e",
+  "prerequisite_source_identity_sha256": "bdb208de29c6d4c7f14e64c92583b858e4fc846eaa0a24761723ffb625260c8b",
+  "host_source_sha256": "79a11958e42314e7032349080ce507c39c8a3f9852714d3ab58f09e8f2829bf7",
+  "fixture_manifest_sha256": "5128ef13955d87548a1fc3b0dff917b501f9d7810b23f5be9571e93d92467bd4",
+  "graph_components_sha256": "80167edb726f3ade71f4db66fe5d57b6dd5cfb4aef461172e9f47bf2fe43bb11",
+  "graph_comparison_sha256": "066646da624910bdac2fbad0453245bc261cda75bc074b7ecd1a648a1fb8f2fa",
+  "graph": "unchanged original extraction dependency graph; no Compose substitution",
+  "tool": {
+    "path": "/Users/binemmanuel/Library/Android/sdk/build-tools/36.0.0/dexdump",
+    "sha256": "9c4addfdb5373f0923e418a64683976922c1ffdd1a3e9673b9cce5a0838e9692"
+  },
+  "dex_files": [
+    {
+      "name": "classes.dex",
+      "bytes": 11485728,
+      "sha256": "c4c4c7f03e9eb7fb9a9eb8163362030af42e2c5d33e02bf0cc8e019e6399f3d9"
+    },
+    {
+      "name": "classes2.dex",
+      "bytes": 516916,
+      "sha256": "738c4c8c22e4d27b505f3dfce1816775bf809529898a6e75432fc745a53952d6"
+    },
+    {
+      "name": "classes3.dex",
+      "bytes": 9288,
+      "sha256": "65df3e9c322a261eaa00be07db3b4096013f5327ef4002734b38bd479f55b9f2"
+    },
+    {
+      "name": "classes4.dex",
+      "bytes": 875696,
+      "sha256": "ea7d2b10d649f681df7fe530bc4671a339e1201281a3f2c85e4cd06a7e71d545"
+    },
+    {
+      "name": "classes5.dex",
+      "bytes": 30508,
+      "sha256": "868f7159fdbf6f0ceb915f3e3d24fb4afa4a872333a8a5eaf48cf9b35ef06108"
+    },
+    {
+      "name": "classes6.dex",
+      "bytes": 1228,
+      "sha256": "308d45916aaf632aa80ff445222f4649707de220cdaaea06f298653544aa779d"
+    },
+    {
+      "name": "classes7.dex",
+      "bytes": 2272212,
+      "sha256": "3b89a949c3f34ef4e42d56e1af688be55a6f494eb64749ef3984f3e0370b4030"
+    }
+  ],
+  "method": {
+    "class": "com.natively.android.NativelyAndroidHost",
+    "name": "applyDecodedMutations",
+    "dex": "classes4.dex",
+    "instruction_units_16_bit": 11245,
+    "registers": 87,
+    "raw_header": "      name          : 'applyDecodedMutations'\n      type          : '(Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Z)Lcom/natively/android/NativelyWireError;'\n      access        : 0x0012 (PRIVATE FINAL)\n      code          -\n      registers     : 87\n      ins           : 5\n      outs          : 17\n      insns size    : 11245 16-bit code units\n      catches       : 39\n        0x0626 - 0x0654\n          Lcom/natively/android/NativelyWireException; -> 0x0bc9\n          Ljava/lang/IllegalArgumentException; -> 0x0bb9\n          Ljava/lang/IllegalStateException; -> 0x0ba9\n        0x0656 - 0x0662\n          Lcom/natively/android/NativelyWireException; -> 0x0681\n          Ljava/lang/IllegalArgumentException; -> 0x0672\n          Ljava/lang/IllegalStateException; -> 0x0663\n        0x0690 - 0x0694\n"
+  }
+}

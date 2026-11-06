@@ -1,0 +1,7 @@
+[
+  {
+    "snapshot": "/Users/binemmanuel/.codex/tmp/natively-menu-candidate-20261105/dependency-validation-20261105/collection-completion/dex",
+    "dex": "classes4.dex",
+    "header": "      name          : 'applyDecodedMutations'\n      type          : '(Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Z)Lcom/natively/android/NativelyWireError;'\n      access        : 0x0012 (PRIVATE FINAL)\n      code          -\n      registers     : 87\n      ins           : 5\n      outs          : 17\n      insns size    : 11245 16-bit code units\n      catches       : 39\n        0x0626 - 0x0654\n          Lcom/natively/android/NativelyWireException; -> 0x0bc9\n          Ljava/lang/IllegalArgumentException; -> 0x0bb9\n          Ljava/lang/IllegalStateException; -> 0x0ba9\n        0x0656 - 0x0662\n          Lcom/natively/android/NativelyWireException; -> 0x0681\n          Ljava/lang/IllegalArgumentException; -> 0x0672\n          Ljava/lang/IllegalStateException; -> 0x0663\n        0x0690 - 0x0694\n"
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "unchanged": true,
+  "baseline_graph_sha256": "80167edb726f3ade71f4db66fe5d57b6dd5cfb4aef461172e9f47bf2fe43bb11",
+  "configurations": {
+    "debugCompileClasspath": {
+      "components": 75,
+      "external_artifacts": 66,
+      "failures": [
+
+      ]
+    },
+    "debugRuntimeClasspath": {
+      "components": 85,
+      "external_artifacts": 74,
+      "failures": [
+
+      ]
+    },
+    "debugUnitTestCompileClasspath": {
+      "components": 108,
+      "external_artifacts": 99,
+      "failures": [
+
+      ]
+    },
+    "debugUnitTestRuntimeClasspath": {
+      "components": 122,
+      "external_artifacts": 111,
+      "failures": [
+
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+    "bytes": 318872,
+    "sha256": "38194232031d10c0483fa5e640907c32e76eeba389227b1360edbd6a201bbe44"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+    "bytes": 105740,
+    "sha256": "b28ae3fb5f5ae098c6ac69f165097a35eb7b7070d0661a420a3ea1b0659a5d56"
+  },
+  {
+    "path": "native/ios/Tests/NativelyIosTests/NavigationPageTests.swift",
+    "bytes": 146998,
+    "sha256": "59c49725c7c04a4d55091bc5a8b4c035ef29d3f6b9bd525974e16fa363eb5454"
+  },
+  {
+    "path": "packages/natively_widgets/lib/src/native_menu.dart",
+    "bytes": 14521,
+    "sha256": "4f3b4b471ebc358151f3a0221ab21198a39b35b8c7fd34ec84e31a27491ff288"
+  },
+  {
+    "path": "docs/adr/0047-appbar-application-native-menus.md",
+    "bytes": 16657,
+    "sha256": "6fcfa0082d246359319e343651d7da68c7d305f67cbd8c33e513b1672212bdf3"
+  },
+  {
+    "path": "docs/SUPPORTED_SURFACE.md",
+    "bytes": 154992,
+    "sha256": "31e6f41ad5bee6093740749166567815beabc8c296917ad7d0b58a737c6a66d8"
+  },
+  {
+    "path": "docs/ROADMAP.md",
+    "bytes": 93123,
+    "sha256": "3f7b1976fb4e66986eb26c89ed0721b8377acef403b6bf394788056f26937ec7"
+  }
+]

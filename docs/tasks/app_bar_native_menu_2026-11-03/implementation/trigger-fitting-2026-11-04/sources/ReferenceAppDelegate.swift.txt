@@ -1,0 +1,112 @@
+// Independent UIKit fitting reference. No Natively imports. Alternatives are probes.
+import UIKit
+@main final class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: "Menu reference", sessionRole: connectingSceneSession.role)
+        config.delegateClass = ReferenceScene.self
+        return config
+    }
+}
+final class ReferenceScene: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        window.overrideUserInterfaceStyle = ProcessInfo.processInfo.arguments.contains("-menu-dark") ? .dark : .light
+        if #available(iOS 26.0, *) { window.rootViewController = UINavigationController(rootViewController: Reference()) }
+        self.window = window
+        window.makeKeyAndVisible()
+    }
+}
+// Only passive avatar placement. UIImage reserves the application's32pt content;
+// the UIButton's intrinsic size alone determines the native fitting reference.
+final class AvatarSlot: UIView {
+    let button: UIButton
+    let avatar = UIView()
+    let initials = UILabel()
+    init(_ button: UIButton) {
+        self.button = button
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        clipsToBounds = true
+        button.isAccessibilityElement = true
+        isAccessibilityElement = false
+        accessibilityElements = [button]
+        frame.size = button.intrinsicContentSize
+        addSubview(button)
+        initials.text = "BE"; initials.textAlignment = .center
+        initials.font = .systemFont(ofSize: 14); initials.textColor = .white
+        avatar.addSubview(initials)
+        avatar.backgroundColor = UIColor(red: 103.0/255.0, green: 80.0/255.0, blue: 164.0/255.0, alpha: 1)
+        avatar.layer.cornerRadius = 16; avatar.clipsToBounds = true
+        avatar.isUserInteractionEnabled = false; avatar.isAccessibilityElement = false
+        addSubview(avatar)
+    }
+    required init?(coder: NSCoder) { fatalError() }
+    override var intrinsicContentSize: CGSize { button.intrinsicContentSize }
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        button.frame = bounds; button.layoutIfNeeded()
+        avatar.frame = (button.imageView?.frame ?? .zero).intersection(bounds)
+        initials.frame = avatar.bounds
+        print("REFERENCE_ALLOCATION button=\(button.bounds) content=\(avatar.frame)")
+    }
+}
+@available(iOS 26.0, *)
+final class Reference: UIViewController {
+    let status = UILabel()
+    var phase = 0
+    var calls = 0
+    var buttons: [UIButton] = []
+    override func viewDidLoad() {
+        super.viewDidLoad(); title = "Matched"; view.backgroundColor = .systemBackground
+        let next = UIButton(type: .system); next.setTitle("Next appearance", for: .normal)
+        next.addAction(UIAction { [weak self] _ in guard let self else { return }; phase = (phase + 1) % 5; update() }, for: .primaryActionTriggered)
+        let stack = UIStackView(arrangedSubviews: [status, next]); stack.axis = .vertical; stack.alignment = .center
+        stack.frame = CGRect(x: 0, y: 120, width: 440, height: 120); view.addSubview(stack)
+        update()
+    }
+    func update() {
+        buttons.removeAll()
+        let icon = UIImage(systemName: "ellipsis", withConfiguration: UIImage.SymbolConfiguration(weight: .regular))!
+        var items: [UIBarButtonItem] = []
+        for index in 0..<4 {
+            let avatar = index >= 2
+            let menu = index % 2 == 0
+            let label = "\(menu ? "Menu" : "Ordinary") \(avatar ? "Avatar" : "Icon")"
+            if phase == 0 && index == 1 {
+                let item = UIBarButtonItem(image: icon, primaryAction: UIAction { _ in })
+                item.accessibilityLabel = label; items.append(item); continue
+            }
+            var config: UIButton.Configuration = (phase == 2 || phase == 3) ? .plain() : .glass()
+            config.image = avatar ? UIGraphicsImageRenderer(size: CGSize(width: 32, height: 32)).image { _ in }.withRenderingMode(.alwaysOriginal) : icon
+            let button = UIButton(configuration: config)
+            button.accessibilityLabel = label
+            if menu {
+                button.menu = UIMenu(children: [
+                    UIAction(title: "Show Completed", state: .off) { [weak self] _ in
+                        self?.calls += 1; self?.status.text = "Reference calls \(self?.calls ?? -1)"
+                    },
+                    UIAction(title: "Export Unavailable", attributes: .disabled) { _ in }
+                ])
+            }
+            button.addAction(UIAction { [weak button] _ in
+                guard menu, let button else { return }
+                button.showsMenuAsPrimaryAction = true
+                button.performPrimaryAction()
+                button.showsMenuAsPrimaryAction = false
+            }, for: .primaryActionTriggered)
+            let item = UIBarButtonItem(customView: avatar ? AvatarSlot(button) : button)
+            item.style = phase == 3 ? .prominent : .plain
+            item.sharesBackground = phase != 3
+            item.hidesSharedBackground = phase != 2 && phase != 3
+            items.append(item); buttons.append(button)
+        }
+        if phase == 2 {
+            navigationItem.trailingItemGroups = [UIBarButtonItemGroup(barButtonItems: items, representativeItem: nil)]
+        } else {
+            navigationItem.trailingItemGroups = items.map { UIBarButtonItemGroup(barButtonItems: [$0], representativeItem: nil) }
+        }
+        status.text = "Reference phase \(phase)"
+    }
+}

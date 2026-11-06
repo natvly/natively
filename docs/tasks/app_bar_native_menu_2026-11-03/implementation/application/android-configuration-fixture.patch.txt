@@ -1,0 +1,11 @@
+Disposable generated MainActivity only, before super.onCreate:
+if (intent.hasExtra("menuFontScale")) {
+    resources.updateConfiguration(Configuration(resources.configuration).apply {
+        fontScale = intent.getFloatExtra("menuFontScale", 1f)
+        uiMode = if (intent.getBooleanExtra("menuDark", false)) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+    }, resources.displayMetrics)
+}
+After setContentView(rootLayout):
+if (intent.getBooleanExtra("menuNarrow", false)) window.setLayout((320 * resources.displayMetrics.density).toInt(), -1)
+Process-local fixture configuration; no production entry point or global emulator setting changed.
+Earlier applyOverrideConfiguration fixture crashed because resources were already accessed; failure retained.

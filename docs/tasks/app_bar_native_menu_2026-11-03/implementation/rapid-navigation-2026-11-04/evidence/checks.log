@@ -1,0 +1,179 @@
+=== counter-valid-26 (9a2dbaa652537aff8b5064d537ffa333b9fdd0ce4ad07d49cb761d80c440c990) ===
+Test Case '-[ControlTests.ControlTests testUnchangedCounterNavigation]' passed (46.223 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.223 (46.224) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.223 (46.225) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 46.223 (46.225) seconds
+** TEST EXECUTE SUCCEEDED **
+
+=== counter-valid-27 (9bb236c110f0f7f5c75e7fa520ecfaaf22f57e276015774b4947872dd2d9fd2f) ===
+Test Case '-[ControlTests.ControlTests testUnchangedCounterNavigation]' passed (42.453 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 42.453 (42.457) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 42.453 (42.458) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 42.453 (42.459) seconds
+** TEST EXECUTE SUCCEEDED **
+
+=== icon-search-26 (90774f48f17ea92850a9f92431c6c2783d0cc5935e9483a079313926f39f9bc2) ===
+Test Case '-[ControlTests.ControlTests testClosedMenusNavigationAndRetention]' passed (45.298 seconds).
+Test Case '-[ControlTests.ControlTests testMenuNavigationCurrentCallbacksAndOpeningTransition]' passed (50.494 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 95.791 (95.793) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 95.791 (95.794) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 95.791 (95.795) seconds
+** TEST EXECUTE SUCCEEDED **
+
+=== icon-search-27 (6b9beec527f403545397aa0ed87323a2dda922e6a196ae0f78b9ffbf4a2b2a7b) ===
+Test Case '-[ControlTests.ControlTests testClosedMenusNavigationAndRetention]' passed (42.424 seconds).
+Test Case '-[ControlTests.ControlTests testMenuNavigationCurrentCallbacksAndOpeningTransition]' passed (57.741 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 100.165 (100.174) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 100.165 (100.187) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 100.165 (100.189) seconds
+** TEST EXECUTE SUCCEEDED **
+
+=== rapid-26 (32985d180df2cd4ef9c6568f91dcbab38bea37ecaf17ee227b18ca42d33ae1a8) ===
+Test Case '-[ControlTests.ControlTests testRapidTransitionContacts]' passed (17.116 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 17.116 (17.117) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 17.116 (17.118) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 17.116 (17.118) seconds
+** TEST EXECUTE SUCCEEDED **
+
+=== rapid-search-27 (a98ec3959909c48a856364ac0746370706ebb557235f6d972241380587d1d35a) ===
+Test Case '-[ControlTests.ControlTests testRapidTransitionContacts]' passed (16.748 seconds).
+Test Case '-[ControlTests.ControlTests testSearchCoexistenceAndAudit]' passed (27.989 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 44.736 (44.741) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 44.736 (44.744) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 44.736 (44.746) seconds
+** TEST EXECUTE SUCCEEDED **
+
+=== resident-prepare-27 (f564fd1780d227c21eaaeebd4c47c2d964dd30fd25d985be322d63898447a111) ===
+Test Case '-[ControlTests.ControlTests testResidentPrepareForReload]' passed (8.976 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 8.976 (8.978) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 8.976 (8.979) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 8.976 (8.980) seconds
+** TEST EXECUTE SUCCEEDED **
+
+=== resident-reload-27 (979b876230d0be5b52c87d18678f510082fa86fb8f8507796c75467613369207) ===
+Test Case '-[ControlTests.ControlTests testResidentAfterReload]' passed (9.141 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 9.141 (9.143) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 9.141 (9.144) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 9.141 (9.144) seconds
+** TEST EXECUTE SUCCEEDED **
+
+=== resident-restart-27 (c5c2eb776a827dc2dd770eee6603c7eb6823bfe6fb688a562df55c4215321149) ===
+Test Case '-[ControlTests.ControlTests testResidentAfterRestart]' passed (5.362 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.362 (5.366) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.362 (5.367) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.362 (5.368) seconds
+** TEST EXECUTE SUCCEEDED **
+
+=== search-audit-corrected-26 (67e72b7f3398698bfc43986d5dcc9c2d78ae711087f0f760a2fe4ec1ee21b656) ===
+Test Case '-[ControlTests.ControlTests testSearchCoexistenceAndAudit]' passed (26.857 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.857 (26.858) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.857 (26.859) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 26.857 (26.859) seconds
+** TEST EXECUTE SUCCEEDED **
+
+=== uikit-attachment-26 (345927b7e2ea927d640b5d0e2e103a2146b71b8133647b5d55acbfecedde41e7) ===
+UIKIT_REFERENCE attachment before=UIEdgeInsets(top: 116.0, left: 0.0, bottom: 86.0, right: 0.0) after=UIEdgeInsets(top: 116.0, left: 0.0, bottom: 86.0, right: 0.0)
+/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/native-reference/Tests/NativelyIosTests/SearchAttachmentReferenceTests.swift:57: error: -[NativelyIosTests.SearchAttachmentReferenceTests testDeferredScrollAttachmentSearchGeometry] : XCTAssertNotEqual failed: ("116.0") is equal to ("116.0") - Reference should reproduce attachment-dependent managed-search geometry
+Test Case '-[NativelyIosTests.SearchAttachmentReferenceTests testDeferredScrollAttachmentSearchGeometry]' failed (1.019 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 1.019 (1.020) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 1.019 (1.020) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 1.019 (1.024) seconds
+** TEST FAILED **
+
+=== readiness-trace-27 (f3942a077919b1193b855f9d958e410be81eed720d0223a699cfc466dd1a87df) ===
+/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/driver/ControlTests.swift:78: error: -[ControlTests.ControlTests testClosedMenusNavigationAndRetention] : XCTAssertTrue failed
+Test Case '-[ControlTests.ControlTests testClosedMenusNavigationAndRetention]' failed (18.234 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 18.234 (18.236) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 18.234 (18.237) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 18.234 (18.238) seconds
+** TEST EXECUTE FAILED **
+
+=== uninstrumented-final-27 (2591b6c60e3e84612f91a9fcde3888b4f17a3a71272d69af53b2b1f9385dbd93) ===
+/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/driver/ControlTests.swift:68: error: -[ControlTests.ControlTests testClosedMenusNavigationAndRetention] : XCTAssertTrue failed
+Test Case '-[ControlTests.ControlTests testClosedMenusNavigationAndRetention]' failed (25.097 seconds).
+/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/driver/ControlTests.swift:68: error: -[ControlTests.ControlTests testMenuNavigationCurrentCallbacksAndOpeningTransition] : XCTAssertTrue failed
+Test Case '-[ControlTests.ControlTests testMenuNavigationCurrentCallbacksAndOpeningTransition]' failed (25.790 seconds).
+/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/driver/ControlTests.swift:68: error: -[ControlTests.ControlTests testRapidTransitionContacts] : XCTAssertTrue failed
+Test Case '-[ControlTests.ControlTests testRapidTransitionContacts]' failed (25.885 seconds).
+/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/driver/ControlTests.swift:68: error: -[ControlTests.ControlTests testSearchCoexistenceAndAudit] : XCTAssertTrue failed
+Test Case '-[ControlTests.ControlTests testSearchCoexistenceAndAudit]' failed (25.973 seconds).
+	 Executed 4 tests, with 4 failures (0 unexpected) in 102.744 (102.753) seconds
+	 Executed 4 tests, with 4 failures (0 unexpected) in 102.744 (102.754) seconds
+	 Executed 4 tests, with 4 failures (0 unexpected) in 102.744 (102.755) seconds
+** TEST EXECUTE FAILED **
+
+=== normal-final-clean-target-build (16188d006abd3dc1c5ccaaca0744078eaea2ec03e55b601f6d5c993bef2a3200) ===
+✓ Built build/ios/iphonesimulator/Runner.app
+
+
+=== uninstrumented-correct-target-27 (2458ed65ea5d5f3270cf196257ead9de39f5efed1d217e8f089a19388773f36c) ===
+Test Case '-[ControlTests.ControlTests testClosedMenusNavigationAndRetention]' passed (45.670 seconds).
+Test Case '-[ControlTests.ControlTests testMenuNavigationCurrentCallbacksAndOpeningTransition]' passed (52.762 seconds).
+Test Case '-[ControlTests.ControlTests testRapidTransitionContacts]' passed (18.168 seconds).
+Test Case '-[ControlTests.ControlTests testSearchCoexistenceAndAudit]' passed (27.862 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 144.462 (144.478) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 144.462 (144.481) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 144.462 (144.484) seconds
+** TEST EXECUTE SUCCEEDED **
+
+=== production-native-regressions-26 (3bb83a1e4b9b6ea8b347445c8023f79fb01121c8474541ed6ddfdf6f018083c7) ===
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets]' passed (0.243 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonRetainedFontAndForegroundClear]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonScaleOnceAndMetricStateInvariance]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testFittingQueryVersusAllocatedNativeGeometry]' passed (0.047 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHeldStyleUpdateRetainsNativeStateAndDisabledForeground]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration]' passed (0.066 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testImplicitTonalAppBarUsesNativeContentFittingAndPreservesExplicitFactories]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeContrastAndFocusEligibilityMetricParity]' passed (0.105 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleRetainedShapeClipAndAccessibilityState]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleV5IndependentExtensionAndClosedFailures]' passed (0.007 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRequiredSelfConstraintsQueryDoesNotAllocateFrame]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedBackgroundReplacementClearingAndExplicitTransparency]' passed (0.768 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedSystemStateAndHeldStyleRenderedParity]' passed (1.606 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing]' passed (0.010 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarWirePreservesExplicitConfigurationFallback]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testStyledV4PaddingParityValidationAndLegacyDispatch]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemBackgroundDefaultsAndForegroundOnlyRenderedParity]' passed (0.781 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemForegroundClearingAndNativeTintInheritance]' passed (0.129 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testTaggedButtonWireContextFittingAndClosedFailures]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV8ControlSizeWireMatchesIndependentUIKit]' passed (0.030 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV9StyleWireMatchesUIKitAndRejectsInvalidSelectors]' passed (0.005 seconds).
+	 Executed 21 tests, with 0 failures (0 unexpected) in 3.827 (3.834) seconds
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedNoBarPushRestoresVisibleBar]' passed (1.143 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresNoBar]' passed (1.016 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresVisibleBar]' passed (1.042 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareActivatesOnlyAfterWholeBatchValidation]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareAdmitsCompletePageHierarchy]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' passed (0.595 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testIncomingChromeIsConfiguredBeforePushIncludingGenuineNoBarPages]' passed (1.499 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testInitialDidShowBeforePreparationBeginSettlesAndAdmitsNextPush]' passed (1.496 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testInvalidWholeBatchDoesNotScheduleUIKitPreparation]' passed (0.057 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testKeyedAppBarGroupsRetainItemsAndRejectConflictingBatches]' passed (0.130 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalAssociationLossRollsBackAndRetiredCompletionCannotStartNextTransaction]' passed (1.684 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalOwnerCloseRetiresPendingCompletion]' passed (1.043 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalRefusedCompletionRollsBackInsteadOfWaitingForever]' passed (1.029 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalTeardownTerminatesPendingHandoff]' passed (1.034 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership]' passed (0.019 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testMenuReopeningKeepsCurrentConfigurationAndCompletionAuthority]' passed (0.019 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testMenuSwitchingKeepsEachOwnersConfigurationAndCompletionAuthority]' passed (0.020 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testMissingContentReadinessRestoresBeforeBeginAndReleasesAfterAcknowledgement]' passed (0.072 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testNavigationEventRegistrationDoesNotInstallGestureHandler]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testPresentationOwnerIsExplicitAndCannotChangeWhileRegistered]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testProductionPagePreparationCommitAndNativePop]' passed (1.488 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion]' passed (1.529 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalDuringOwnedSearchOpeningWaitsForDismissalAndSettlesOnce]' passed (1.538 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion]' passed (1.512 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' passed (1.028 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesCommittedPageBeforeProof]' passed (0.021 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesOnlyMatchingContainerAndReplaysProof]' passed (0.015 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSessionEpochAdvancesAcrossResetAndHostReplacement]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSuffixRemovalRetainsDestinationAndSettlesOnce]' passed (1.516 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testVoiceOverEscapeUsesNativePageSettlement]' passed (0.986 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence]' passed (0.018 seconds).
+	 Executed 31 tests, with 0 failures (0 unexpected) in 21.563 (21.578) seconds
+	 Executed 52 tests, with 0 failures (0 unexpected) in 25.390 (25.413) seconds
+	 Executed 52 tests, with 0 failures (0 unexpected) in 25.390 (25.413) seconds
+** TEST SUCCEEDED **
+
+Pinned Dart focused tests: 00:01 +81: All tests passed!
+Fixture format: 1 file, 0 changes; fixture analysis: No issues found.

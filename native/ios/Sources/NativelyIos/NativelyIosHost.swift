@@ -337,6 +337,9 @@ public final class NativelyIosHost: NSObject {
     private var subtreePreferred: [UInt64: [String: NativelyValue]] = [:]
     #endif
 
+    #if canImport(UIKit)
+    private var menuPresentations: [UInt64: NativelyMenuPresentation] = [:]
+    #endif
     private var configuredButtonProperties: [UInt64: [String: NativelyValue]] = [:]
     private var nodeParents: [UInt64: UInt64] = [:]
     private var recognizers: [EventKey: UIGestureRecognizer] = [:]
@@ -875,7 +878,7 @@ public final class NativelyIosHost: NSObject {
             case .publicationOpen, .publicationStage, .publicationPublish,
                  .publicationAbort, .publicationQueryStatus:
                 return .invalidPublication
-            case .scrollTo, .ensureVisible, .correctScrollOffset, .searchActive:
+            case .scrollTo, .ensureVisible, .correctScrollOffset, .searchActive, .menuActive:
                 return .invalidPublication
             }
             guard ids.allSatisfy(staged) else { return .invalidPublication }
@@ -1845,6 +1848,7 @@ public final class NativelyIosHost: NSObject {
         if let scroll = nativeView(id) as? NativelyScrollView {
             #if canImport(UIKit)
             scroll.endStatusBarScrollToTop()
+            scroll.viewportChanged = nil
             #endif
             scroll.cancelActiveAnimation()
             scroll.delegate = nil
@@ -1979,13 +1983,15 @@ public final class NativelyIosHost: NSObject {
             #if canImport(UIKit)
             // Use UIKit's semantic system button so the title tint remains
             // visible and adapts to the active iOS appearance.
-            return UIButton(type: .system)
+            return NativelyConfiguredButton(type: .system)
             #else
             return UIButton()
             #endif
         case "UIScrollView", "ScrollView":
             #if canImport(UIKit)
-            return NativelyScrollView(frame: .zero)
+            let scroll = NativelyScrollView(frame: .zero)
+            scroll.viewportChanged = { [weak self] in self?.refreshHostedSubtreeGeometry() }
+            return scroll
             #else
             return NativelyScrollView()
             #endif
@@ -3317,7 +3323,7 @@ public final class NativelyIosHost: NSObject {
         }
         #endif
         for (id, properties) in configuredButtonProperties {
-            if types[id] != "AppBarIconButton" && types[id] != "AppBar" {
+            if types[id] != "AppBarIconButton" && types[id] != "AppBar" && properties["buttonFamily"] != nil {
                 types[id] = properties["buttonFamily"] == .intValue(2) ? "IconButton" : "TextButton"
             }
         }
@@ -3438,7 +3444,7 @@ public final class NativelyIosHost: NSObject {
                 case .createNode(let id, _), .deleteNode(let id), .setFrame(let id, _, _, _, _),
                      .setProperty(let id, _, _), .registerEvent(let id, _),
                      .unregisterEvent(let id, _), .scrollTo(let id, _, _, _, _),
-                     .correctScrollOffset(let id, _), .searchActive(let id, _),
+                     .correctScrollOffset(let id, _), .searchActive(let id, _), .menuActive(let id, _, _),
                      .ensureVisible(let id, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _):
                     ids = [id]
                 case .insertChild(let parent, let child, _),
@@ -3532,7 +3538,7 @@ public final class NativelyIosHost: NSObject {
                 if type == "UIView" { shadowPreferred[id] = [:] }
                 if type == "AppBarSearch" { searchProperties[id] = [:] }
                 #endif
-                if ["TextButton", "IconButton", "AppBarIconButton", "AppBar"].contains(type) {
+                if ["UIButton", "TextButton", "IconButton", "AppBarIconButton", "AppBar"].contains(type) {
                     shadowButtonProperties[id] = [:]
                     changedButtons.insert(id)
                     buttonCreations[id] = commandIndex
@@ -3673,7 +3679,7 @@ public final class NativelyIosHost: NSObject {
                     else { searchProperties[id]?[name] = value }
                 }
                 #endif
-                if ["TextButton", "IconButton", "AppBarIconButton", "AppBar"].contains(types[id] ?? "") {
+                if ["UIButton", "TextButton", "IconButton", "AppBarIconButton", "AppBar"].contains(types[id] ?? "") {
                     if case .nullValue = value { shadowButtonProperties[id]?.removeValue(forKey: name) }
                     else { shadowButtonProperties[id]?[name] = value }
                     changedButtons.insert(id)
@@ -3684,7 +3690,7 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard types[id] != "AppBar", (["navigation", "hostedBounds"].contains(eventType) && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
+                guard types[id] != "AppBar", (["navigation", "hostedBounds"].contains(eventType) && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((["nativeMenuSelect", "nativeMenuLifecycle"].contains(eventType) && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? ""))) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -3698,7 +3704,7 @@ public final class NativelyIosHost: NSObject {
                 guard nodes.contains(id) else {
                     return .unknownNodeId
                 }
-                guard types[id] != "AppBar", (["navigation", "hostedBounds"].contains(eventType) && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
+                guard types[id] != "AppBar", (["navigation", "hostedBounds"].contains(eventType) && types[id] == "UIView") || eventType == "onTap" || (eventType == "onPressed" && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || ((["nativeMenuSelect", "nativeMenuLifecycle"].contains(eventType) && ["UIButton", "TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? "")) || (["onLongPress", "buttonPressed", "buttonHover", "buttonFocus"].contains(eventType) && ["TextButton", "IconButton", "AppBarIconButton"].contains(types[id] ?? ""))) || ((eventType == "scroll" || eventType == "scrollAnimationEnd") && (types[id] == "UIScrollView" || types[id] == "ScrollView")) || (["edit", "submit", "focusChange"].contains(eventType) && (types[id] == "UITextField" || types[id] == "NativelyTextView" || types[id] == "AppBarSearch")) || (["searchActivity", "searchEnvironment", "searchResultsRequired"].contains(eventType) && types[id] == "AppBarSearch") else {
                     return .invalidPropertyType
                 }
                 let key = EventKey(nodeId: id, eventType: eventType)
@@ -3721,6 +3727,12 @@ public final class NativelyIosHost: NSObject {
                 if animated && curveId > 4 {
                     return .invalidPropertyType
                 }
+
+            case .menuActive(let id, let owner, _):
+                guard natively_ios_app_bar_menu_abi_version() == 3 else { return .unsupportedViewType }
+                guard !isInsideHeldBranch(id) else { return .invalidPublication }
+                guard nodes.contains(id) else { return .unknownNodeId }
+                guard ["AppBarIconButton", "IconButton", "TextButton", "UIButton"].contains(types[id] ?? ""), owner > 0, owner <= UInt64(Int64.max) else { return .invalidPropertyType }
 
             case .searchActive(let id, _):
                 guard !isInsideHeldBranch(id) else { return .invalidPublication }
@@ -3889,6 +3901,20 @@ public final class NativelyIosHost: NSObject {
             }
         }
 
+        // Contextual background sharing depends on the AppBar slot/group as
+        // well as the button's own properties. Refresh retained controls when
+        // that context changes, using the existing configuration transaction.
+        for id in nodes where types[id] == "AppBarIconButton" {
+            guard let bar = parents[id] else { continue }
+            if bar != nodeParents[id] ||
+                configuredButtonProperties[bar]?["appBarIOSActionGroups"] !=
+                    shadowButtonProperties[bar]?["appBarIOSActionGroups"] ||
+                configuredButtonProperties[bar]?["appBarLeadingId"] !=
+                    shadowButtonProperties[bar]?["appBarLeadingId"] {
+                changedButtons.insert(id)
+            }
+        }
+
         var preparedButtons: [UInt64: (UIButton, NativelyMeasurementHost.ButtonConfiguration)] = [:]
         var preparedDeletedCreations: [Int: UIButton] = [:]
         var associations: [UInt64: (UInt64, Int64)] = [:]
@@ -3922,7 +3948,7 @@ public final class NativelyIosHost: NSObject {
                     properties.keys.allSatisfy({ ["hostedSubtreeRoot", "hostedSubtreeMode", "hostedStatusText"].contains($0) }),
                     !shadowEvents.contains(where: { $0.nodeId == id }) else { return .invalidPropertyType }
             } else {
-                guard mode == 1, properties["hostedStatusText"] == nil, properties["buttonHostedControl"] == .intValue(1),
+                guard mode == 1, properties["hostedStatusText"] == nil, (types[id] == "IconButton" || properties["buttonHostedControl"] == .intValue(1)),
                     case .stringValue(let name)? = properties["semanticsLabel"], !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                     properties["textColor"] == nil, properties["buttonIconColor"] == nil,
                     !properties.keys.contains(where: { $0.hasPrefix("buttonIOSForeground") }),
@@ -3934,6 +3960,7 @@ public final class NativelyIosHost: NSObject {
             }
         }
         guard !shadowEvents.contains(where: { $0.eventType == "hostedBounds" && !claimedRoots.contains($0.nodeId) }) else { return .invalidPropertyType }
+        var preparedMenus: [UInt64: NativelyNativeMenu] = [:]
         var preparedItems: [UInt64: NativelyMeasurementHost.ButtonConfiguration] = [:]
         defer {
             for (id, prepared) in preparedButtons where eventView(id) !== prepared.0 {
@@ -3944,9 +3971,22 @@ public final class NativelyIosHost: NSObject {
             }
         }
         do {
+            for (id, properties) in shadowButtonProperties {
+                let hasEvent = shadowEvents.contains(EventKey(nodeId: id, eventType: "nativeMenuSelect"))
+                if case .stringValue(let encoded)? = properties["menuAnchor"] {
+                    guard ["AppBarIconButton", "IconButton", "TextButton", "UIButton"].contains(types[id] ?? ""), hasEvent,
+                          shadowEvents.contains(EventKey(nodeId: id, eventType: "nativeMenuLifecycle")) else { return .invalidPropertyType }
+                    let menu = try NativelyNativeMenu.parse(encoded,
+                        minimumVersion: types[id] == "AppBarIconButton" ? 2 : 3)
+                    guard menu.owner > 0, properties["enabled"] == .boolValue(menu.enabled) else { return .invalidPropertyType }
+                    preparedMenus[id] = menu
+                } else if hasEvent { return .invalidPropertyType }
+            }
             for id in changedButtons {
+
                 guard let properties = shadowButtonProperties[id] else { return .invalidPropertyType }
-                if types[id] == "AppBar" { continue }
+                let buttonProperties = properties.filter { $0.key != "menuAnchor" }
+                if types[id] == "AppBar" || types[id] == "UIButton" { continue }
                 if types[id] == "AppBarIconButton" {
                     if properties["hostedSubtreeMode"] == .intValue(0) { continue }
                     if properties["buttonHostedControl"] == .intValue(1) {
@@ -3961,7 +4001,7 @@ public final class NativelyIosHost: NSObject {
                             else { height = 0 }
                             contentSize = CGSize(width: width, height: height)
                         } else { contentSize = nil }
-                        let input = try NativelyMeasurementHost.hostedButtonConfiguration(properties,
+                        let input = try NativelyMeasurementHost.hostedButtonConfiguration(buttonProperties,
                             contentSize: contentSize)
                         let button = NativelyMeasurementHost.makeConfiguredButton(input)
                         if case .boolValue(let enabled)? = properties["enabled"] { button.isEnabled = enabled }
@@ -3969,23 +4009,31 @@ public final class NativelyIosHost: NSObject {
                         preparedButtons[id] = (button, input)
                         preparedItems[id] = input
                     } else {
-                        preparedItems[id] = try NativelyMeasurementHost.barItemConfiguration(properties)
+                        preparedItems[id] = try NativelyMeasurementHost.barItemConfiguration(buttonProperties)
                     }
                     continue
                 }
-                let input = try NativelyMeasurementHost.buttonConfiguration(properties)
+                var input = try NativelyMeasurementHost.buttonConfiguration(buttonProperties.filter { !["hostedSubtreeRoot", "hostedSubtreeMode"].contains($0.key) })
+                if let (root, mode) = associations[id], mode == 1 {
+                    let preferred = shadowPreferred[root] ?? [:]
+                    if case .doubleValue(let w)? = preferred["hostedPreferredWidth"],
+                       case .doubleValue(let h)? = preferred["hostedPreferredHeight"], w > 0, h > 0 {
+                        input.iconImage = UIGraphicsImageRenderer(size: CGSize(width: w, height: h)).image { _ in }.withRenderingMode(.alwaysOriginal)
+                    }
+                }
                 let button = NativelyMeasurementHost.makeConfiguredButton(input)
                 if case .boolValue(let enabled)? = properties["enabled"] { button.isEnabled = enabled }
                 NativelyMeasurementHost.configureButton(button, input: input)
                 preparedButtons[id] = (button, input)
             }
             for (creation, properties) in deletedButtonCreations {
-                if deletedButtonTypes[creation] == "AppBar" { continue }
+                let buttonProperties = properties.filter { $0.key != "menuAnchor" }
+                if deletedButtonTypes[creation] == "AppBar" || deletedButtonTypes[creation] == "UIButton" { continue }
                 if deletedButtonTypes[creation] == "AppBarIconButton" {
                     if properties["hostedSubtreeMode"] == .intValue(0) { continue }
                     if properties["buttonHostedControl"] == .intValue(1) {
-                        _ = try NativelyMeasurementHost.hostedButtonConfiguration(properties)
-                    } else { _ = try NativelyMeasurementHost.barItemConfiguration(properties) }
+                        _ = try NativelyMeasurementHost.hostedButtonConfiguration(buttonProperties)
+                    } else { _ = try NativelyMeasurementHost.barItemConfiguration(buttonProperties) }
                     continue
                 }
                 let input = try NativelyMeasurementHost.buttonConfiguration(properties)
@@ -4101,6 +4149,7 @@ public final class NativelyIosHost: NSObject {
                     let search = NativelyAppBarSearch()
                     search.emit = { [weak self, weak search] event, bytes in
                         guard let self, let search, self.nativeView(id) === search else { return }
+                        if event == "searchResultsRequired", bytes.first == 1 { self.dismissApplicationMenus() }
                         self.dispatch(nodeId: id, eventType: event, payload: bytes)
                     }
                     search.environment = { [weak self] view in self?.sampleEnvironment(in: view).encodeRoot() ?? [] }
@@ -4171,6 +4220,10 @@ public final class NativelyIosHost: NSObject {
                 }
 
             case .deleteNode(let id):
+                #if canImport(UIKit)
+                if let item = nativeItem(id) { dismissApplicationMenu(item) }
+                if #available(iOS 16.0, *), let retired = menuPresentations[id] { finishMenu(retired) }
+                #endif
                 cleanupNodeResources(id)
                 if let view = nativeView(id) {
                     view.removeFromSuperview()
@@ -4297,7 +4350,7 @@ public final class NativelyIosHost: NSObject {
                 }
 
             case .setProperty(let id, let name, let value):
-                if changedButtons.contains(id) || liveConfiguredButtons.contains(id) { continue }
+                if name == "menuAnchor" || (types[id] != "UIButton" && (changedButtons.contains(id) || liveConfiguredButtons.contains(id))) { continue }
                 #if canImport(UIKit)
                 if nativeView(id) is NativelyAppBarSearch || name == "hostedPreferredWidth" || name == "hostedPreferredHeight" { continue }
                 #endif
@@ -4351,6 +4404,9 @@ public final class NativelyIosHost: NSObject {
                     // this back to true and request a final remap.
                     scrollBatchNeedsRemap[id] = false
                 }
+
+            case .menuActive:
+                break // Applied after current MenuAnchor associations.
 
             case .searchActive:
                 break // Applied after all associations and editor properties below.
@@ -4428,15 +4484,24 @@ public final class NativelyIosHost: NSObject {
             if item.isSelected != input.selected { item.isSelected = input.selected }
             if item.accessibilityLabel != input.semanticsLabel { item.accessibilityLabel = input.semanticsLabel }
             if #available(iOS 26.0, *) {
-                // Resolved prominent-glass factories, including constructor defaults,
-                // own their background. Semantic bar prominence instead keeps
-                // the bar's background and interaction.
-                let hidesBackground = preparedButtons[id] != nil && [10, 12].contains(input.effectiveIOSAppearance)
+                // Every resolved glass factory owns its background. Isolate these
+                // items below so UIKit honors suppression of the redundant outer
+                // surface. Content-only plain/semantic prominent items keep the bar's.
+                let hidesBackground = preparedButtons[id] != nil && (9...12).contains(input.effectiveIOSAppearance)
                 if item.hidesSharedBackground != hidesBackground { item.hidesSharedBackground = hidesBackground }
                 let shares: Bool
                 if case .boolValue(let value)? = shadowButtonProperties[id]?["buttonIOSBarSharesBackground"] {
                     shares = value
-                } else { shares = true }
+                } else {
+                    // Implicit tonal icons retain their UIButton, but fit as
+                    // toolbar content inside one isolated native surface (T1).
+                    // Explicit action grouping keeps its shared background.
+                    let barId = parents[id] ?? 0
+                    let explicitlyGrouped = preparedGroups[barId] != nil && leadingItems[barId] != id
+                    let isolatedTonal = input.profile == 3 && input.iosAppearance == 0 &&
+                        input.usesToolbarContentOnlyIcon && !explicitlyGrouped
+                    shares = !isolatedTonal
+                }
                 if item.sharesBackground != shares { item.sharesBackground = shares }
                 let style: UIBarButtonItem.Style
                 if case .boolValue(true)? = shadowButtonProperties[id]?["buttonIOSBarProminent"] {
@@ -4448,20 +4513,29 @@ public final class NativelyIosHost: NSObject {
         for id in Array(subtreeSlots.keys) where associations[id] == nil {
             if let slot = subtreeSlots.removeValue(forKey: id) {
                 slot.boundsChanged = nil
+                if slot.body { (slot.button as? NativelyConfiguredButton)?.hostedContentLayout = nil }
                 slot.content?.removeFromSuperview()
                 slot.removeFromSuperview()
             }
-            if let item = nativeItem(id), item.customView is NativelySubtreeSlot { item.customView = nil }
+            if let item = nativeItem(id), let slot = item.customView as? NativelySubtreeSlot {
+                // Removing composed content does not retire its configured
+                // control. Preserve that button and rebind its existing events
+                // while removing only the now-unused content wrapper.
+                rebindHostedEvents(id) {
+                    item.customView = preparedButtons[id] != nil ? slot.button : nil
+                }
+            }
         }
         for (id, association) in associations {
             let (rootId, mode) = association
+            let body = types[id] == "IconButton"
             let button = mode == 1 ? eventView(id) as? UIButton : nil
             let slot: NativelySubtreeSlot
             if let current = subtreeSlots[id], current.button === button { slot = current }
             else {
                 subtreeSlots[id]?.removeFromSuperview()
-                button?.removeFromSuperview()
-                slot = NativelySubtreeSlot(button: button)
+                if !body { button?.removeFromSuperview() }
+                slot = NativelySubtreeSlot(button: button, body: body)
                 subtreeSlots[id] = slot
             }
             slot.properties = shadowButtonProperties[id] ?? [:]
@@ -4471,7 +4545,7 @@ public final class NativelyIosHost: NSObject {
                 return 0
             }
             slot.preferred = CGSize(width: dimension("hostedPreferredWidth"), height: dimension("hostedPreferredHeight"))
-            let barId = types[id] == "AppBar" ? id : parents[id]!
+            let barId = types[id] == "AppBar" ? id : parents[id] ?? 0
             let nativeBar = appBarOwners[barId]?.0.controller.navigationBar
             slot.containingBar = { [weak nativeBar, weak slot] in
                 var ancestor = slot?.superview
@@ -4508,6 +4582,15 @@ public final class NativelyIosHost: NSObject {
                     if #available(iOS 26.0, *) { item.hidesSharedBackground = true }
                 }
             }
+            if body, let button = button as? NativelyConfiguredButton {
+                if slot.superview !== button { button.addSubview(slot) }
+                button.hostedContentLayout = { [weak slot, weak button] in
+                    guard let slot, let button else { return }
+                    slot.frame = button.bounds
+                    slot.setNeedsLayout()
+                }
+                slot.frame = button.bounds
+            }
             slot.attach(nativeView(rootId)!, decorative: false)
             slot.setNeedsLayout()
         }
@@ -4516,7 +4599,15 @@ public final class NativelyIosHost: NSObject {
         }
         subtreePreferred = shadowPreferred.filter { nodes.contains($0.key) }
         refreshHostedSubtreeGeometry()
+        for (id, node) in platformNodes {
+            let item: UIBarButtonItem?
+            if case .item(let value) = node { item = value } else { item = nil }
+            if #available(iOS 16.0, *), item != nil || eventView(id) is NativelyConfiguredButton {
+                configureMenuAnchor(id: id, item: item, descriptor: preparedMenus[id])
+            }
+        }
         for id in changedAppBars {
+
             guard let item = nativeAppBar(id) else { return .invalidPropertyType }
             let titleSize: Int64
             if case .intValue(let value)? = shadowButtonProperties[id]?["appBarTitleSize"] {
@@ -4534,7 +4625,7 @@ public final class NativelyIosHost: NSObject {
             item.setHidesBackButton(!imply, animated: false)
             let actions = (childrenMap[id] ?? []).filter { $0 != leadingItems[id] }.compactMap(nativeItem)
             if #available(iOS 16.0, *), actions.contains(where: { $0.customView != nil }) || leading?.customView != nil {
-                func menuAction(_ action: UIBarButtonItem) -> UIAction {
+                func menuAction(_ action: UIBarButtonItem) -> UIMenuElement {
                     let actionId = platformNodes.first { entry in
                         if case .item(let candidate) = entry.value { return candidate === action }
                         return false
@@ -4695,6 +4786,11 @@ public final class NativelyIosHost: NSObject {
         }
         #endif
         configuredButtonProperties = shadowButtonProperties
+        #if canImport(UIKit)
+        for command in commands {
+            if case .menuActive(let id, let owner, let active) = command, #available(iOS 16.0, *) { setMenuActive(id: id, owner: owner, active: active) }
+        }
+        #endif
 
         // Selection and composing are one logical editing state. Apply them
         // once after every property in the canonical batch has landed so UIKit
@@ -5904,6 +6000,58 @@ public final class NativelyIosHost: NSObject {
 
     // MARK: - Event Registration & Teardown
 
+    #if canImport(UIKit)
+    private func dismissApplicationMenu(_ item: UIBarButtonItem) {
+        if let id = platformNodes.first(where: { entry in
+            if case .item(let candidate) = entry.value { return candidate === item }; return false
+        })?.key, let presentation = menuPresentations[id], #available(iOS 16.0, *) { dismissMenuPresentation(presentation) }
+        let button = (item.customView as? NativelySubtreeSlot)?.button ?? item.customView as? UIButton
+        button?.contextMenuInteraction?.dismissMenu()
+    }
+
+    private func dismissApplicationMenus() {
+        if #available(iOS 16.0, *) {
+            for presentation in menuPresentations.values { dismissMenuPresentation(presentation) }
+        }
+        for node in platformNodes.values {
+            if case .item(let item) = node { dismissApplicationMenu(item) }
+        }
+    }
+
+    private func menuAnchorIsAvailable(_ id: UInt64) -> Bool {
+        guard !isPublicationHeldNode(id), !isStagedPublicationNode(id),
+              configuredButtonProperties[id]?["enabled"] == .boolValue(true) else { return false }
+        if let item = nativeItem(id) {
+            guard item.isEnabled, let barId = nodeParents[id], let bar = nativeAppBar(barId),
+                  pageNavigators.values.contains(where: { $0.controller.navigationBar.topItem === bar && $0.controller.viewIfLoaded?.window != nil }) else { return false }
+            if case .intValue(let searchId)? = configuredButtonProperties[barId]?["searchNode"],
+               let search = nativeView(UInt64(searchId)) as? NativelyAppBarSearch,
+               search.needsOwnerRemovalDismissal { return false }
+            return true
+        }
+        guard let button = eventView(id) as? UIButton, button.isEnabled, let window = button.window else { return false }
+        var visible = button.convert(button.bounds, to: window)
+        var ancestor: UIView? = button
+        while let view = ancestor {
+            if view.isHidden || view.alpha == 0 { return false }
+            if view.clipsToBounds { visible = visible.intersection(view.convert(view.bounds, to: window)) }
+            ancestor = view.superview
+        }
+        return !visible.isNull && !visible.isEmpty && visible.intersects(window.bounds)
+    }
+
+    private func selectNativeMenu(id: UInt64, owner: AnyObject, association: UInt64, token: UInt64) {
+        guard (nativeItem(id) === owner || eventView(id) === owner),
+              menuAnchorIsAvailable(id),
+              case .stringValue(let encoded)? = configuredButtonProperties[id]?["menuAnchor"],
+              let menu = try? NativelyNativeMenu.parse(encoded), menu.owner == association,
+              menu.selectable(token) else { return }
+        var value = token.littleEndian
+        let bytes = withUnsafeBytes(of: &value) { Array($0) }
+        dispatch(nodeId: id, eventType: "nativeMenuSelect", payload: bytes)
+    }
+    #endif
+
     private func eventView(_ id: UInt64) -> UIView? {
         #if canImport(UIKit)
         return nativeView(id) ?? (nativeItem(id)?.customView as? NativelySubtreeSlot)?.button ?? nativeItem(id)?.customView
@@ -5924,6 +6072,7 @@ public final class NativelyIosHost: NSObject {
     private func registerEvent(_ id: UInt64, _ eventType: String) {
         let key = EventKey(nodeId: id, eventType: eventType)
         guard registeredEvents.insert(key).inserted else { return }
+        if eventType == "nativeMenuSelect" || eventType == "nativeMenuLifecycle" { return }
         #if canImport(UIKit)
         if let item = nativeItem(id), item.customView == nil {
             item.target = self
@@ -6105,6 +6254,12 @@ public final class NativelyIosHost: NSObject {
 
     #if canImport(UIKit)
     func refreshHostedSubtreeGeometry() {
+        if #available(iOS 16.0, *) {
+            for (id, presentation) in menuPresentations where !menuAnchorIsAvailable(id) {
+                dismissMenuPresentation(presentation)
+            }
+        }
+
         // UIKit may change ancestor visibility while retaining a hosted leaf.
         // Consume its current state at the existing native layout boundary.
         for progress in registry.values.compactMap({ $0 as? NativelyCircularProgress }) {
@@ -6253,6 +6408,13 @@ public final class NativelyIosHost: NSObject {
 
     /// Resets all host state (views, hierarchy, recognizers, dispatcher).
     public func reset() {
+        #if canImport(UIKit)
+        for id in platformNodes.keys {
+            (eventView(id) as? UIButton)?.contextMenuInteraction?.dismissMenu()
+            (eventView(id) as? UIButton)?.menu = nil
+            nativeItem(id)?.menu = nil
+        }
+        #endif
         s_lazyRangePreparer = nil
         #if canImport(UIKit)
         disposeEnvironmentObservers()
@@ -6296,6 +6458,12 @@ public final class NativelyIosHost: NSObject {
         subtreeSlots.values.forEach { $0.boundsChanged = nil; $0.removeFromSuperview() }
         subtreeSlots.removeAll()
         subtreePreferred.removeAll()
+        #endif
+        #if canImport(UIKit)
+        if #available(iOS 16.0, *) {
+            for presentation in menuPresentations.values { dismissMenuPresentation(presentation) }
+        }
+        menuPresentations.removeAll()
         #endif
         configuredButtonProperties.removeAll()
         for node in platformNodes.values {
@@ -6620,6 +6788,209 @@ final class NativelyCircularProgress: UIActivityIndicatorView {
               [NativelyValue.intValue(0), .intValue(1)].contains(properties["progressBrightness"] ?? .nullValue),
               [NativelyValue.intValue(0), .intValue(1)].contains(properties["progressDirection"] ?? .nullValue)
         else { throw NativelyMeasurementHost.ButtonFittingError.configuration }
+    }
+}
+#endif
+
+#if canImport(UIKit)
+/// One retained native presentation identity. This stores native delegate context,
+/// not application intent; commands are never replayed after native dismissal.
+private final class NativelyMenuPresentation {
+    let id: UInt64
+    let owner: UInt64
+    weak var item: UIBarButtonItem?
+    weak var source: UIView?
+    weak var button: NativelyConfiguredButton?
+    let descriptor: NativelyNativeMenu
+    var interaction: UIInteraction?
+    var editConfiguration: NSObject?
+    var buttonConfiguration: UIContextMenuConfiguration?
+    var requesting = false
+    var observed = false
+    var closing = false
+
+    init(id: UInt64, item: UIBarButtonItem?, source: UIView, button: NativelyConfiguredButton?, descriptor: NativelyNativeMenu) {
+        self.id = id
+        self.owner = descriptor.owner
+        self.item = item
+        self.source = source
+        self.button = button
+        self.descriptor = descriptor
+    }
+}
+
+@available(iOS 16.0, *)
+extension NativelyIosHost: UIEditMenuInteractionDelegate {
+    private func currentMenu(_ id: UInt64) -> NativelyNativeMenu? {
+        guard case .stringValue(let encoded)? = configuredButtonProperties[id]?["menuAnchor"] else { return nil }
+        return try? NativelyNativeMenu.parse(encoded)
+    }
+
+    private func configureMenuAnchor(id: UInt64, item: UIBarButtonItem?, descriptor: NativelyNativeMenu?) {
+        let button = eventView(id) as? NativelyConfiguredButton
+        if let presentation = menuPresentations[id], descriptor?.owner != presentation.owner || descriptor?.canOpen != true {
+            dismissMenuPresentation(presentation)
+        }
+        // Ordinary primary activation stays registered. The native UIMenu is an
+        // association owned by MenuAnchor, never an alternate button callback.
+        item?.menu = nil
+        button?.showsMenuAsPrimaryAction = false
+        button?.menuRequestAllowed = descriptor == nil ? nil : { [weak self] in self?.menuPresentations[id]?.requesting == true }
+        button?.menuConfigured = { [weak self] configuration in
+            guard let presentation = self?.menuPresentations[id], presentation.requesting else { return }
+            presentation.buttonConfiguration = configuration
+            presentation.closing = false
+        }
+        button?.menuDisplayed = { [weak self] configuration in
+            guard let self, let presentation = self.menuPresentations[id], presentation.buttonConfiguration === configuration else { return }
+            self.observeMenu(presentation, open: true)
+        }
+        button?.menuEnding = { [weak self] configuration in
+            guard let presentation = self?.menuPresentations[id], presentation.buttonConfiguration === configuration else { return }
+            presentation.closing = true
+        }
+        button?.menuEnded = { [weak self] configuration in
+            guard let self, let presentation = self.menuPresentations[id], presentation.buttonConfiguration === configuration else { return }
+            self.finishMenu(presentation)
+        }
+        button?.menuAttachmentChanged = { [weak self, weak button] in
+            guard let self, let presentation = self.menuPresentations[id], presentation.source === button, button?.window == nil else { return }
+            self.dismissMenuPresentation(presentation)
+        }
+        if let descriptor, descriptor.canOpen {
+            button?.menu = descriptor.menu { [weak self, weak item, weak button] token in
+                guard let owner = (item as AnyObject?) ?? button else { return }
+                self?.selectNativeMenu(id: id, owner: owner, association: descriptor.owner, token: token)
+            }
+        } else { button?.menu = nil }
+    }
+
+    func setMenuActive(id: UInt64, owner: UInt64, active: Bool) {
+        guard let descriptor = currentMenu(id), descriptor.owner == owner else { return }
+        if !active {
+            if let presentation = menuPresentations[id], presentation.owner == owner { dismissMenuPresentation(presentation) }
+            return
+        }
+        guard descriptor.canOpen, menuAnchorIsAvailable(id) else { return }
+        let item = nativeItem(id)
+        let button = eventView(id) as? NativelyConfiguredButton
+        let visible = button?.window != nil && button?.isHidden == false
+        if visible {
+            // Validate admission before retaining presentation state. The public
+            // mutation path already rejects unavailable menu capability.
+            guard #available(iOS 17.4, *) else { return }
+        }
+        let source: UIView
+        if visible { source = button! }
+        else {
+            guard let barId = nodeParents[id], let bar = nativeAppBar(barId),
+                  let navigationBar = pageNavigators.values.first(where: { $0.controller.navigationBar.topItem === bar })?.controller.navigationBar else { return }
+            source = navigationBar
+        }
+        // Closing records own completion observation, not interactive admission.
+        // A fresh explicit request may reach UIKit while every older modern
+        // button menu is exiting; UIKit decides acceptance (ADR-0047 R2).
+        if !menuPresentations.isEmpty {
+            guard #available(iOS 17.4, *), visible,
+                  menuPresentations.values.allSatisfy({
+                      $0.closing && $0.interaction == nil && $0.buttonConfiguration != nil
+                  }) else { return }
+        }
+        let presentation: NativelyMenuPresentation
+        if let current = menuPresentations[id] {
+            // UIKit may accept fresh intent while the previous exit animation
+            // still owns its completion. Keep that completion authoritative until
+            // UIKit supplies a replacement configuration; never replay a refusal.
+            guard #available(iOS 17.4, *), visible, let button,
+                  current.owner == owner,
+                  current.item === item, current.button === button, current.source === button,
+                  current.interaction == nil, current.closing,
+                  current.buttonConfiguration != nil else { return }
+            presentation = current
+        } else {
+            presentation = NativelyMenuPresentation(id: id, item: item, source: source, button: button, descriptor: descriptor)
+        }
+        menuPresentations[id] = presentation
+        if visible {
+            // Visible triggers have no edit-wrapper fallback. Automatic More
+            // alone uses the separately approved navigation-bar source below.
+            guard #available(iOS 17.4, *), let button else { return }
+            presentation.requesting = true
+            button.showsMenuAsPrimaryAction = true
+            button.performPrimaryAction()
+            button.showsMenuAsPrimaryAction = false
+            presentation.requesting = false
+            // A refusal before configuration is not an observed opening.
+            if presentation.buttonConfiguration == nil { finishMenu(presentation) }
+        } else {
+            let interaction = UIEditMenuInteraction(delegate: self)
+            presentation.interaction = interaction
+            source.addInteraction(interaction)
+            let configuration = UIEditMenuConfiguration(identifier: UUID() as NSUUID,
+                sourcePoint: CGPoint(x: source.bounds.midX, y: source.bounds.maxY))
+            presentation.editConfiguration = configuration
+            interaction.presentEditMenu(with: configuration)
+        }
+    }
+
+    private func observeMenu(_ presentation: NativelyMenuPresentation, open: Bool) {
+        guard menuPresentations[presentation.id] === presentation,
+              currentMenu(presentation.id)?.owner == presentation.owner,
+              (presentation.item != nil ? nativeItem(presentation.id) === presentation.item : eventView(presentation.id) === presentation.button),
+              presentation.observed != open else { return }
+        presentation.observed = open
+        var owner = presentation.owner.littleEndian
+        var bytes = withUnsafeBytes(of: &owner) { Array($0) }
+        bytes.append(open ? 1 : 0)
+        dispatch(nodeId: presentation.id, eventType: "nativeMenuLifecycle", payload: bytes)
+    }
+
+    private func dismissMenuPresentation(_ presentation: NativelyMenuPresentation) {
+        if presentation.closing { return }
+        presentation.closing = true
+        if let interaction = presentation.interaction as? UIEditMenuInteraction { interaction.dismissMenu() }
+        else { presentation.button?.contextMenuInteraction?.dismissMenu() }
+    }
+
+    private func finishMenu(_ presentation: NativelyMenuPresentation) {
+        guard menuPresentations[presentation.id] === presentation else { return }
+        observeMenu(presentation, open: false)
+        if let interaction = presentation.interaction { interaction.view?.removeInteraction(interaction) }
+        menuPresentations.removeValue(forKey: presentation.id)
+    }
+
+    private func presentation(for interaction: UIEditMenuInteraction, configuration: UIEditMenuConfiguration) -> NativelyMenuPresentation? {
+        menuPresentations.values.first { $0.interaction === interaction && $0.editConfiguration === configuration }
+    }
+
+    public func editMenuInteraction(_ interaction: UIEditMenuInteraction, menuFor configuration: UIEditMenuConfiguration,
+        suggestedActions: [UIMenuElement]) -> UIMenu? {
+        guard let presentation = presentation(for: interaction, configuration: configuration) else { return nil }
+        let item = presentation.item
+        let button = presentation.button
+        let title = item?.accessibilityLabel ?? item?.title ?? button?.accessibilityLabel ?? ""
+        let submenu = presentation.descriptor.menu(title: title) { [weak self, weak item, weak button] token in
+            guard let owner = (item as AnyObject?) ?? button else { return }
+            self?.selectNativeMenu(id: presentation.id, owner: owner, association: presentation.owner, token: token)
+        }
+        return UIMenu(children: [submenu])
+    }
+
+    public func editMenuInteraction(_ interaction: UIEditMenuInteraction, targetRectFor configuration: UIEditMenuConfiguration) -> CGRect {
+        presentation(for: interaction, configuration: configuration)?.source?.bounds ?? .zero
+    }
+
+    public func editMenuInteraction(_ interaction: UIEditMenuInteraction, willPresentMenuFor configuration: UIEditMenuConfiguration,
+        animator: any UIEditMenuInteractionAnimating) {
+        guard let presentation = presentation(for: interaction, configuration: configuration) else { return }
+        observeMenu(presentation, open: true)
+    }
+
+    public func editMenuInteraction(_ interaction: UIEditMenuInteraction, willDismissMenuFor configuration: UIEditMenuConfiguration,
+        animator: any UIEditMenuInteractionAnimating) {
+        guard let presentation = presentation(for: interaction, configuration: configuration) else { return }
+        presentation.closing = true
+        animator.addCompletion { [weak self] in self?.finishMenu(presentation) }
     }
 }
 #endif

@@ -1,0 +1,49 @@
+import UIKit
+@main final class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: "Menu reference", sessionRole: connectingSceneSession.role)
+        config.delegateClass = ControlSceneDelegate.self
+        return config
+    }
+}
+final class ControlSceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        window.overrideUserInterfaceStyle = ProcessInfo.processInfo.arguments.contains("-dark") ? .dark : .light
+        window.rootViewController = UINavigationController(rootViewController: MenuReference())
+        self.window = window
+        window.makeKeyAndVisible()
+    }
+}
+final class MenuReference: UIViewController {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "Native Menus"
+        view.backgroundColor = .systemBackground
+        let icon = UIBarButtonItem(image: UIImage(systemName: "ellipsis"), menu: menu())
+        icon.accessibilityLabel = "Task Options"
+        let avatar = UIButton(type: .system)
+        avatar.configuration = .plain()
+        avatar.accessibilityLabel = "Account Status"
+        let content = UILabel(frame: CGRect(x: 0, y: 0, width: 32, height: 32))
+        content.text = "BE"; content.textAlignment = .center
+        content.textColor = .white; content.backgroundColor = UIColor(red: 0.404, green: 0.314, blue: 0.643, alpha: 1)
+        content.layer.cornerRadius = 16; content.clipsToBounds = true
+        content.isUserInteractionEnabled = false
+        avatar.addSubview(content)
+        avatar.widthAnchor.constraint(equalToConstant: 48).isActive = true
+        avatar.heightAnchor.constraint(equalToConstant: 48).isActive = true
+        content.center = CGPoint(x: 24, y: 24)
+        avatar.menu = menu(); avatar.showsMenuAsPrimaryAction = true
+        navigationItem.rightBarButtonItems = [icon, UIBarButtonItem(customView: avatar)]
+    }
+    private func menu() -> UIMenu {
+        UIMenu(children: [
+            UIAction(title: "Show Completed", image: UIImage(systemName: "checkmark"), state: .off) { _ in },
+            UIAction(title: "Account Profile", image: UIImage(systemName: "person")) { _ in },
+            UIAction(title: "Export Unavailable", image: UIImage(systemName: "gearshape"), attributes: .disabled) { _ in }
+        ])
+    }
+}

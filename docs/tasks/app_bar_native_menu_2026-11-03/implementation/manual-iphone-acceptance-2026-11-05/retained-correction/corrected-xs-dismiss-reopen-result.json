@@ -1,0 +1,21 @@
+{
+  "owner_exact_response": "It works",
+  "device": "iPhone XS / iOS18.7.11 (22H384)",
+  "build": "supplemental corrected version4",
+  "accepted": [
+    "Two-finger-scrub dismissal without choosing an action",
+    "Same body-avatar trigger reopens normally"
+  ],
+  "evidence": {
+    "reenabled": 1793898279.676446,
+    "initial_body_avatar_open": 1793898283.70556,
+    "close": 1793899703.158327,
+    "reopen": 1793899727.343417,
+    "selection_callbacks_in_this_interval": 0
+  },
+  "limitations": [
+    "Exact post-dismissal focus announcement not supplied",
+    "No claim of native-reference focus equivalence",
+    "No hardware keyboard result"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "owner_exact_response": "It works fine",
+  "device": "iPhone XS / iOS18.7.11 (22H384)",
+  "build": "supplemental corrected version4 / 622332fc09130bdf482319f86a1a22dd3d8df81a20e348d024a758a4a8b74040",
+  "accepted_owner_observations": [
+    "Body-icon menu opening, selection and dismissal",
+    "Disabled whole body-icon trigger does not open"
+  ],
+  "corroboration": {
+    "body_open": 1793898067.534572,
+    "selection": "1793898073.181974 generation=0 callbackGeneration=0 count=5",
+    "body_close": 1793898073.739941,
+    "disabled_state": 1793898114.059046
+  },
+  "limitations": [
+    "Exact disabled announcement not supplied",
+    "No later disabled opening or callback in retrieved log; the attempt is owner-observed",
+    "Re-enable is not present in this retrieval; restore before next batch",
+    "Earlier unsolicited navigation inputs excluded from requested batch and overlap acceptance"
+  ]
+}

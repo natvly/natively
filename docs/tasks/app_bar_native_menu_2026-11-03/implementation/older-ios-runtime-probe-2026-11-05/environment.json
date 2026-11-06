@@ -1,0 +1,259 @@
+{
+  "captured_at": "2026-11-05T10:09:29Z",
+  "host": {
+    "command": [
+      "sw_vers"
+    ],
+    "status": 0,
+    "stdout": "ProductName:\t\tmacOS\nProductVersion:\t\t27.0.1\nBuildVersion:\t\t26A434\n",
+    "stderr": ""
+  },
+  "selected_xcode": {
+    "command": [
+      "xcode-select",
+      "-p"
+    ],
+    "status": 0,
+    "stdout": "/Applications/Xcode.app/Contents/Developer\n",
+    "stderr": ""
+  },
+  "xcode": {
+    "command": [
+      "xcodebuild",
+      "-version"
+    ],
+    "status": 0,
+    "stdout": "Xcode 27.1\nBuild version 27A9275\n",
+    "stderr": ""
+  },
+  "sdks": {
+    "command": [
+      "xcodebuild",
+      "-showsdks"
+    ],
+    "status": 0,
+    "stdout": "DriverKit SDKs:\n\tDriverKit 27.0                \t-sdk driverkit27.0\n\niOS SDKs:\n\tiOS 27.1                      \t-sdk iphoneos27.1\n\niOS Simulator SDKs:\n\tSimulator - iOS 27.1          \t-sdk iphonesimulator27.1\n\nmacOS SDKs:\n\tmacOS 27.0                    \t-sdk macosx27.0\n\tmacOS 27.0                    \t-sdk macosx27.0\n\ntvOS SDKs:\n\ttvOS 27.0                     \t-sdk appletvos27.0\n\ntvOS Simulator SDKs:\n\tSimulator - tvOS 27.0         \t-sdk appletvsimulator27.0\n\nvisionOS SDKs:\n\tvisionOS 27.0                 \t-sdk xros27.0\n\nvisionOS Simulator SDKs:\n\tSimulator - visionOS 27.0     \t-sdk xrsimulator27.0\n\nwatchOS SDKs:\n\twatchOS 27.0                  \t-sdk watchos27.0\n\nwatchOS Simulator SDKs:\n\tSimulator - watchOS 27.0      \t-sdk watchsimulator27.0\n\n",
+    "stderr": ""
+  },
+  "xcode_app_candidates": [
+    {
+      "path": "/Applications/Xcode.app",
+      "status": 0,
+      "version": "Xcode 27.1\nBuild version 27A9275\n",
+      "stderr": ""
+    }
+  ],
+  "runtimes": [
+    {
+      "name": "iOS 26.4",
+      "identifier": "com.apple.CoreSimulator.SimRuntime.iOS-26-4",
+      "version": "26.4",
+      "buildversion": "23E244",
+      "isAvailable": true
+    },
+    {
+      "name": "iOS 27.0",
+      "identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-0",
+      "version": "27.0",
+      "buildversion": "24A434",
+      "isAvailable": true
+    },
+    {
+      "name": "iOS 27.1",
+      "identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-1",
+      "version": "27.1",
+      "buildversion": "24A94425",
+      "isAvailable": true
+    }
+  ],
+  "devices": {
+    "com.apple.CoreSimulator.SimRuntime.iOS-27-0": [
+      {
+        "name": "iPhone 18 Pro",
+        "udid": "80249288-3E5F-41F3-9166-D8CB03CCF128",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPhone 18 Pro Max",
+        "udid": "394B2939-328F-412D-9199-74C45E9164E6",
+        "state": "Booted",
+        "isAvailable": true
+      },
+      {
+        "name": "iPhone 18 Pro Max",
+        "udid": "D8FE28F2-BE73-44BC-8F9C-68634A180EE5",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPhone 17e",
+        "udid": "3F2A0902-E6BC-4E38-815D-EAFB7B16A32A",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPhone Air",
+        "udid": "6EA2A4B9-0712-4327-B184-D0691C75AD8E",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPhone 17",
+        "udid": "C2812A0F-F464-476D-9EC3-D6D530089F74",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPad Pro 13-inch (M5)",
+        "udid": "86FAB104-C535-45E9-AAFF-51CDB71F134B",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPad Pro 11-inch (M5)",
+        "udid": "70FF951C-1759-4E28-887B-6E90BE59BEFF",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPad mini (A17 Pro)",
+        "udid": "49A2397B-A5BD-4F50-82FC-817A6ED9E370",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPad Air 13-inch (M4)",
+        "udid": "5D776FAC-054B-4528-A77A-E90CA4C9ADF8",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPad Air 11-inch (M4)",
+        "udid": "2BF2BC95-22D8-4249-A36C-BA228BF615A5",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPad (A16)",
+        "udid": "5025BDC0-ED2A-423D-9A2F-6399991433B1",
+        "state": "Shutdown",
+        "isAvailable": true
+      }
+    ],
+    "com.apple.CoreSimulator.SimRuntime.iOS-27-1": [
+      {
+        "name": "iPhone Duo",
+        "udid": "66E4DF7C-75E7-419D-B75F-8AC805B3F549",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPhone Duo",
+        "udid": "5268BBB6-9644-4FDC-84A7-CD3BC93C8C70",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPhone Duo",
+        "udid": "F7B67BFE-32ED-4015-ABBD-50C954A8C70F",
+        "state": "Shutdown",
+        "isAvailable": true
+      }
+    ],
+    "com.apple.CoreSimulator.SimRuntime.iOS-26-4": [
+      {
+        "name": "iPhone 17 Pro",
+        "udid": "18F53B70-F4CB-43B8-98E8-D624D5E1059C",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPhone 17 Pro Max",
+        "udid": "C98FF603-AE01-4A79-B357-B2595944B992",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPhone 17 Pro Max (iOS 26.4)",
+        "udid": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "state": "Booted",
+        "isAvailable": true
+      },
+      {
+        "name": "iPhone 17e",
+        "udid": "DFA97F7A-120B-4225-8C0B-F62C31D8211F",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPhone Air",
+        "udid": "C75A6F92-4844-4CD1-970A-4D93B0B4C21C",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPhone 17",
+        "udid": "8D536F6A-00FF-469D-A1C6-6E1C9BA6D858",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPad Pro 13-inch (M5)",
+        "udid": "F0E369D0-E566-4151-9B7E-93265E89F97D",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPad Pro 11-inch (M5)",
+        "udid": "C3358AF0-E8B4-483A-8DE0-D3EADC03CCDB",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPad mini (A17 Pro)",
+        "udid": "7B8D573C-E4FE-4DCF-B551-9BF7009AEC3C",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPad Air 13-inch (M4)",
+        "udid": "DBB14B91-ED27-4449-BF5F-39902B6B3522",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPad Air 11-inch (M4)",
+        "udid": "A26B21DC-6BF9-4461-8B60-DFD13BD7C062",
+        "state": "Shutdown",
+        "isAvailable": true
+      },
+      {
+        "name": "iPad (A16)",
+        "udid": "50229CF3-79D9-4B58-8942-99211DABCBE8",
+        "state": "Shutdown",
+        "isAvailable": true
+      }
+    ]
+  },
+  "raw_inventory": {
+    "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/environment.json",
+    "sha256": "fe91ea935874c2a2127a9e9c1d55bfab61cf33521dd6e0ad5fc2ce3329e02076"
+  },
+  "inventory_commands": {
+    "runtimes": [
+      "xcrun",
+      "simctl",
+      "list",
+      "runtimes",
+      "--json"
+    ],
+    "devices": [
+      "xcrun",
+      "simctl",
+      "list",
+      "devices",
+      "--json"
+    ]
+  }
+}

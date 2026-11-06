@@ -1,0 +1,440 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -derivedDataPath /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 "-only-testing:ControlTests/ControlTests/testDeferredImmediate" -resultBundlePath /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/disabled-input.xcresult test
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/disabled-input.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'ControlTests' in project 'Control'
+        ➜ Explicit dependency on target 'Control' in project 'Control'
+    Target 'Control' in project 'Control' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 5d434758b147ddd399b9919037043dc9
+Build description path: /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/XCBuildData/5d434758b147ddd399b9919037043dc9.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/Control.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -o /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+
+ProcessInfoPlistFile /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/Control.app/Info.plist /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105
+    builtin-infoPlistUtility /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist -producttype com.apple.product-type.application -genpkginfo /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/Control.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/Control.app/Info.plist
+
+SwiftDriver ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/ModuleCache.noindex -sdk-module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105 -experimental-emit-module-separately -disable-cmo
+
+CopySwiftLibs /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/Control.app (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/Control.app/Control.debug.dylib --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/Control.app/Frameworks --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/Control.app/PlugIns --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/Control.app/SystemExtensions --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/Control.app/Extensions --scan-folder /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/System/Library/Frameworks/Foundation.framework --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/Control.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ ControlTests (in target 'ControlTests' from project 'Control')
+
+SwiftCompile normal arm64 (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105
+
+
+SwiftCompile normal arm64 Compiling\ ControlTests.swift /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/ControlTests.swift (in target 'ControlTests' from project 'Control')
+
+SwiftCompile normal arm64 /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/ControlTests.swift (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105
+    builtin-SwiftPerFileCompile ControlTests.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling ControlTests.swift (in target 'ControlTests' from project 'Control')
+
+SwiftDriver\ Compilation ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/ModuleCache.noindex -sdk-module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105 -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for ControlTests (in target 'ControlTests' from project 'Control')
+
+SwiftDriver\ Compilation\ Requirements ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/ModuleCache.noindex -sdk-module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105 -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.abi.json (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.abi.json /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftsourceinfo (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftsourceinfo /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Ld /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests normal (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -filelist /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -framework Foundation -o /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests
+/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/Control.xcodeproj: ControlTests: ld: warning: building for iOS-simulator-16.0, but linking with dylib '@rpath/XCTest.framework/XCTest' which was built for newer version 17.0
+/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/Control.xcodeproj: ControlTests: ld: warning: building for iOS-simulator-16.0, but linking with dylib '@rpath/libXCTestSwiftSupport.dylib' which was built for newer version 17.0
+/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/Control.xcodeproj: ControlTests: ld: warning: building for iOS-simulator-16.0, but linking with dylib '@rpath/XCUIAutomation.framework/XCUIAutomation' which was built for newer version 17.0
+
+ExtractAppIntentsMetadata (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name ControlTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk --xcode-version 27A9275 --platform-family iOS --deployment-target 16.0 --bundle-identifier com.natively.probe.p1deferred.tests --output /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest --target-triple arm64-apple-ios16.0-simulator --binary-file /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests --dependency-file /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_dependency_info.dat --stringsdata-file /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList --metadata-file-list /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyMetadataFileList --static-metadata-file-list /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-11-05 10:35:56.267 appintentsmetadataprocessor[46362:2728120] Starting appintentsmetadataprocessor export
+2026-11-05 10:35:56.268 appintentsmetadataprocessor[46362:2728120] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+ProcessInfoPlistFile /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Info.plist /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/empty-ControlTests.plist (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105
+    builtin-infoPlistUtility /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/empty-ControlTests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ProductTypeInfoPlistAdditions.plist -o /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Info.plist
+
+CopySwiftLibs /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/PlugIns --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/SystemExtensions --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Extensions --scan-folder /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/System/Library/Frameworks/Foundation.framework --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build/SDKExplicitPrecompiledModules
+
+2026-11-05 10:35:56.408 xcodebuild[46335:2727888] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 10:35:58.252335+0100 ControlTests-Runner[46363:2728282] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-05 10:35:58.959.
+Test Suite 'ControlTests.xctest' started at 2026-11-05 10:35:58.960.
+Test Suite 'ControlTests' started at 2026-11-05 10:35:58.960.
+Test Case '-[ControlTests.ControlTests testDeferredImmediate]' started.
+    t =     0.00s Start Test at 2026-11-05 10:35:58.961
+    t =     0.02s Set Up
+    t =     0.02s Open com.natively.probe.p1deferred
+    t =     0.03s     Launch com.natively.probe.p1deferred
+2026-11-05 10:35:59.063 xcodebuild[46335:2727888] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-05 10:35:59.063 xcodebuild[46335:2727888] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-11-05 10:35:59.088 xcodebuild[46335:2727888] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     0.51s         Setting up automation session
+objc[46363]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x109e90310) and /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10a028398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.36s         Wait for com.natively.probe.p1deferred to idle
+    t =     2.57s Tap "trigger" Button
+    t =     2.57s     Wait for com.natively.probe.p1deferred to idle
+    t =     2.58s     Find the "trigger" Button
+    t =     2.61s     Check for interrupting elements affecting "trigger" Button
+    t =     2.63s     Synthesize event
+    t =     2.92s     Wait for com.natively.probe.p1deferred to idle
+    t =     3.17s Waiting 5.0s for "Completed" MenuItem to exist
+    t =     4.20s     Checking `Expect predicate `existsNoRetry == 1` for object "Completed" MenuItem`
+    t =     4.20s         Checking existence of `"Completed" MenuItem`
+    t =     4.25s Find the Target Application 'com.natively.probe.p1deferred'
+    t =     4.40s Added attachment named 'deferred-immediate-open'
+    t =     4.40s Requesting snapshot of accessibility hierarchy for app with pid 46376
+    t =     4.47s Requesting snapshot of accessibility hierarchy for app with pid 46376
+P1AX deferred-immediate-open
+Attributes: Application, 0x106a93d40, pid: 46376, label: 'Control'
+Element subtree:
+ →Application, 0x106a93d40, pid: 46376, label: 'Control'
+    Window (Main), 0x106a93e80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a480000, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a480140, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a480280, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a4803c0, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a480500, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'P1 deferred root / deferred-immediate'
+              StaticText, 0x10a480640, {{69.0, 73.7}, {301.7, 20.7}}, label: 'P1 deferred root / deferred-immediate'
+            Other, 0x10a480780, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a4808c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a480a00, {{0.0, 0.0}, {440.0, 956.0}}
+                  Button, 0x10a480b40, {{196.3, 276.0}, {47.7, 34.3}}, identifier: 'trigger', label: 'Task options'
+                  StaticText, 0x10a480c80, {{24.0, 490.3}, {392.0, 30.3}}, identifier: 'status', label: 'mode=deferred-immediate callbacks=1 providers=1 selected=0 presented=1 dismissed=0 checked=true'
+            Other, 0x10a480dc0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a480f00, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a481040, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a481180, {{83.8, 325.3}, {273.0, 44.0}}
+          Other, 0x10a4812c0, {{83.8, 325.3}, {281.0, 44.0}}
+            Other, 0x10a481400, {{83.8, 325.3}, {273.0, 44.0}}
+              Other, 0x10a481540, {{87.8, 325.3}, {273.0, 44.0}}
+                CollectionView, 0x10a481680, {{83.8, 325.3}, {281.0, 44.0}}
+                  MenuItem, 0x10a4817c0, {{87.8, 325.3}, {107.3, 44.0}}, label: 'Completed'
+                    Other, 0x10a481900, {{103.8, 338.3}, {75.3, 18.0}}
+                      StaticText, 0x10a481a40, {{103.8, 338.3}, {75.3, 18.0}}, label: 'Completed'
+                  MenuItem, 0x10a481b80, {{195.2, 325.3}, {77.0, 44.0}}, label: 'Export'
+                    Other, 0x10a481cc0, {{211.2, 338.3}, {45.0, 18.0}}
+                      StaticText, 0x10a481e00, {{211.2, 338.3}, {45.0, 18.0}}, label: 'Export'
+                  Other, 0x10a481f40, {{195.2, 325.3}, {1.0, 44.0}}
+                    Other, 0x10a482080, {{195.2, 338.3}, {1.0, 18.0}}
+                  Other, 0x10a4821c0, {{272.2, 325.3}, {1.0, 44.0}}
+                    Other, 0x10a482300, {{272.2, 338.3}, {1.0, 18.0}}
+                  MenuItem, 0x10a482440, {{272.2, 325.3}, {88.7, 44.0}}, label: 'Account'
+                    Other, 0x10a482580, {{288.2, 338.3}, {56.7, 18.0}}
+                      StaticText, 0x10a4826c0, {{288.2, 338.3}, {56.7, 18.0}}, label: 'Account'
+              Button, 0x10a482800, {{52.8, 329.3}, {36.0, 36.0}}, label: 'Back'
+              Button, 0x10a482940, {{360.8, 329.3}, {36.0, 36.0}}, label: 'Forward'
+              Other, 0x10a482a80, {{83.8, 325.3}, {0.0, 0.0}}
+                Other, 0x10a482bc0, {{83.8, 325.3}, {0.0, 0.0}}
+            Other, 0x10a482d00, {{83.8, 325.3}, {281.0, 44.0}}
+              Other, 0x10a482e40, {{83.8, 325.3}, {281.0, 44.0}}
+                Other, 0x10a482f80, {{83.8, 325.3}, {281.0, 44.0}}
+                  Other, 0x10a4830c0, {{83.8, 325.3}, {281.0, 44.0}}
+                    Other, 0x10a483200, {{83.8, 325.3}, {281.0, 44.0}}
+                      Other, 0x10a483340, {{83.8, 325.3}, {281.0, 44.0}}
+                  Other, 0x10a483480, {{83.8, 325.3}, {281.0, 44.0}}
+                    Other, 0x10a4835c0, {{83.8, 325.3}, {281.0, 44.0}}
+Path to element:
+ →Application, 0x106a93d40, pid: 46376, label: 'Control'
+Query chain:
+ →Find: Target Application 'com.natively.probe.p1deferred'
+  Output: {
+    Application, 0x10a483700, pid: 46376, label: 'Control'
+  }
+
+    t =     4.49s Find the "Export" MenuItem
+P1AX disabled Export isEnabled=true
+    t =     4.50s Tap "Export" MenuItem
+    t =     4.50s     Wait for com.natively.probe.p1deferred to idle
+    t =     4.51s     Find the "Export" MenuItem
+    t =     4.52s     Check for interrupting elements affecting "Export" MenuItem
+    t =     4.54s     Synthesize event
+    t =     4.84s     Wait for com.natively.probe.p1deferred to idle
+    t =     5.54s Checking existence of `"Completed" MenuItem`
+    t =     5.57s Find the "status" StaticText
+    t =     5.59s Tap "Completed" MenuItem
+    t =     5.59s     Wait for com.natively.probe.p1deferred to idle
+    t =     5.59s     Find the "Completed" MenuItem
+    t =     5.61s     Check for interrupting elements affecting "Completed" MenuItem
+    t =     5.63s     Synthesize event
+    t =     5.92s     Wait for com.natively.probe.p1deferred to idle
+    t =     6.20s Find the Target Application 'com.natively.probe.p1deferred'
+    t =     6.35s Added attachment named 'deferred-immediate-selected'
+    t =     6.35s Requesting snapshot of accessibility hierarchy for app with pid 46376
+    t =     6.38s Requesting snapshot of accessibility hierarchy for app with pid 46376
+P1AX deferred-immediate-selected
+Attributes: Application, 0x10a63cc80, pid: 46376, label: 'Control'
+Element subtree:
+ →Application, 0x10a63cc80, pid: 46376, label: 'Control'
+    Window (Main), 0x10a63cdc0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a63cf00, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a63d040, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a63d180, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a63d2c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'P1 deferred root / deferred-immediate'
+              StaticText, 0x10a63d400, {{69.0, 73.7}, {301.7, 20.7}}, label: 'P1 deferred root / deferred-immediate'
+            Other, 0x10a63d540, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a63d680, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a63d7c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  Button, 0x10a63d900, {{196.3, 276.0}, {47.7, 34.3}}, identifier: 'trigger', label: 'Task options'
+                  StaticText, 0x10a63da40, {{24.0, 490.3}, {392.0, 30.3}}, identifier: 'status', label: 'mode=deferred-immediate callbacks=1 providers=1 selected=1 presented=1 dismissed=1 checked=false'
+            Other, 0x10a63db80, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a63dcc0, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a63cc80, pid: 46376, label: 'Control'
+Query chain:
+ →Find: Target Application 'com.natively.probe.p1deferred'
+  Output: {
+    Application, 0x10a63c000, pid: 46376, label: 'Control'
+  }
+
+    t =     6.39s Find the "status" StaticText
+    t =     6.40s Tap "trigger" Button
+    t =     6.40s     Wait for com.natively.probe.p1deferred to idle
+    t =     6.40s     Find the "trigger" Button
+    t =     6.41s     Check for interrupting elements affecting "trigger" Button
+    t =     6.42s     Synthesize event
+    t =     6.71s     Wait for com.natively.probe.p1deferred to idle
+    t =     6.92s Waiting 5.0s for "Completed" MenuItem to exist
+    t =     7.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Completed" MenuItem`
+    t =     7.95s         Checking existence of `"Completed" MenuItem`
+    t =     7.99s Find the Target Application 'com.natively.probe.p1deferred'
+    t =     8.15s Added attachment named 'deferred-immediate-reopened'
+    t =     8.15s Requesting snapshot of accessibility hierarchy for app with pid 46376
+    t =     8.23s Requesting snapshot of accessibility hierarchy for app with pid 46376
+P1AX deferred-immediate-reopened
+Attributes: Application, 0x10a63cc80, pid: 46376, label: 'Control'
+Element subtree:
+ →Application, 0x10a63cc80, pid: 46376, label: 'Control'
+    Window (Main), 0x10a63cdc0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a63cf00, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a63d040, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a63d180, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a63db80, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a63dcc0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'P1 deferred root / deferred-immediate'
+              StaticText, 0x10a63d540, {{69.0, 73.7}, {301.7, 20.7}}, label: 'P1 deferred root / deferred-immediate'
+            Other, 0x10a63d680, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a63d7c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a63da40, {{0.0, 0.0}, {440.0, 956.0}}
+                  Button, 0x10a63d900, {{196.3, 276.0}, {47.7, 34.3}}, identifier: 'trigger', label: 'Task options'
+                  StaticText, 0x10a63d2c0, {{24.0, 490.3}, {392.0, 30.3}}, identifier: 'status', label: 'mode=deferred-immediate callbacks=2 providers=2 selected=1 presented=2 dismissed=1 checked=false'
+            Other, 0x10a63d400, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a63c280, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a63c3c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a63c500, {{83.8, 325.3}, {273.0, 44.0}}
+          Other, 0x10a63c640, {{83.8, 325.3}, {281.0, 44.0}}
+            Other, 0x10a63c780, {{83.8, 325.3}, {273.0, 44.0}}
+              Other, 0x10a63c8c0, {{87.8, 325.3}, {273.0, 44.0}}
+                CollectionView, 0x10a63ca00, {{83.8, 325.3}, {281.0, 44.0}}
+                  MenuItem, 0x10a63e800, {{87.8, 325.3}, {107.3, 44.0}}, label: 'Completed'
+                    Other, 0x10a63ea80, {{103.8, 338.3}, {75.3, 18.0}}
+                      StaticText, 0x10a63e940, {{103.8, 338.3}, {75.3, 18.0}}, label: 'Completed'
+                  MenuItem, 0x10a63e300, {{195.2, 325.3}, {77.0, 44.0}}, label: 'Export'
+                    Other, 0x10a63e440, {{211.2, 338.3}, {45.0, 18.0}}
+                      StaticText, 0x10a63ee40, {{211.2, 338.3}, {45.0, 18.0}}, label: 'Export'
+                  Other, 0x10a63ef80, {{195.2, 325.3}, {1.0, 44.0}}
+                    Other, 0x10a63f0c0, {{195.2, 338.3}, {1.0, 18.0}}
+                  Other, 0x10a63f200, {{272.2, 325.3}, {1.0, 44.0}}
+                    Other, 0x10a63f340, {{272.2, 338.3}, {1.0, 18.0}}
+                  MenuItem, 0x10a63f480, {{272.2, 325.3}, {88.7, 44.0}}, label: 'Account'
+                    Other, 0x10a63f5c0, {{288.2, 338.3}, {56.7, 18.0}}
+                      StaticText, 0x10a63f700, {{288.2, 338.3}, {56.7, 18.0}}, label: 'Account'
+              Button, 0x10a63f840, {{52.8, 329.3}, {36.0, 36.0}}, label: 'Back'
+              Button, 0x10a63f980, {{360.8, 329.3}, {36.0, 36.0}}, label: 'Forward'
+              Other, 0x10a63fac0, {{83.8, 325.3}, {0.0, 0.0}}
+                Other, 0x10a63fc00, {{83.8, 325.3}, {0.0, 0.0}}
+            Other, 0x10a63fd40, {{83.8, 325.3}, {281.0, 44.0}}
+              Other, 0x10a63fe80, {{83.8, 325.3}, {281.0, 44.0}}
+                Other, 0x106a93d40, {{83.8, 325.3}, {281.0, 44.0}}
+                  Other, 0x106a93e80, {{83.8, 325.3}, {281.0, 44.0}}
+                    Other, 0x106a93c00, {{83.8, 325.3}, {281.0, 44.0}}
+                      Other, 0x106a930c0, {{83.8, 325.3}, {281.0, 44.0}}
+                  Other, 0x106a93200, {{83.8, 325.3}, {281.0, 44.0}}
+                    Other, 0x106a93340, {{83.8, 325.3}, {281.0, 44.0}}
+Path to element:
+ →Application, 0x10a63cc80, pid: 46376, label: 'Control'
+Query chain:
+ →Find: Target Application 'com.natively.probe.p1deferred'
+  Output: {
+    Application, 0x106a93480, pid: 46376, label: 'Control'
+  }
+
+    t =     8.25s Tap "Account" MenuItem
+    t =     8.25s     Wait for com.natively.probe.p1deferred to idle
+    t =     8.25s     Find the "Account" MenuItem
+    t =     8.27s     Check for interrupting elements affecting "Account" MenuItem
+    t =     8.28s     Synthesize event
+    t =     8.58s     Wait for com.natively.probe.p1deferred to idle
+    t =     9.50s Waiting 5.0s for "Profile" Button to exist
+    t =    10.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Profile" Button`
+    t =    10.53s         Checking existence of `"Profile" Button`
+    t =    10.57s Find the Target Application 'com.natively.probe.p1deferred'
+    t =    10.72s Added attachment named 'deferred-immediate-submenu'
+    t =    10.72s Requesting snapshot of accessibility hierarchy for app with pid 46376
+    t =    10.79s Requesting snapshot of accessibility hierarchy for app with pid 46376
+P1AX deferred-immediate-submenu
+Attributes: Application, 0x10a63cc80, pid: 46376, label: 'Control'
+Element subtree:
+ →Application, 0x10a63cc80, pid: 46376, label: 'Control'
+    Window (Main), 0x10a63cdc0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a63c3c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a63c500, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a63c640, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a63fd40, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a63fe80, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'P1 deferred root / deferred-immediate'
+              StaticText, 0x10a63c780, {{69.0, 73.7}, {301.7, 20.7}}, label: 'P1 deferred root / deferred-immediate'
+            Other, 0x10a63fac0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a63fc00, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a63f980, {{0.0, 0.0}, {440.0, 956.0}}
+                  Button, 0x10a63f840, {{196.3, 276.0}, {47.7, 34.3}}, identifier: 'trigger', label: 'Task options'
+                  StaticText, 0x10a63c8c0, {{24.0, 490.3}, {392.0, 30.3}}, identifier: 'status', label: 'mode=deferred-immediate callbacks=2 providers=2 selected=1 presented=2 dismissed=1 checked=false'
+            Other, 0x10a63ca00, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a63f480, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a63f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a63f700, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a63f200, {{120.0, 324.7}, {250.0, 102.3}}
+            Other, 0x10a63f340, {{120.0, 324.7}, {250.0, 102.3}}
+              Other, 0x10a63ef80, {{120.0, 324.7}, {250.0, 102.3}}
+                Other, 0x10a63f0c0, {{120.0, 324.7}, {250.0, 102.3}}
+                CollectionView, 0x10a63e300, {{120.0, 324.7}, {250.0, 956.0}}
+                  Other, 0x10a63e440, {{120.0, 324.7}, {250.0, 40.3}}
+                    Other, 0x10a63ee40, {{120.0, 324.7}, {250.0, 40.3}}
+                    StaticText, 0x10a63e800, {{148.0, 344.7}, {194.0, 15.7}}, label: 'Account'
+                  Cell, 0x10a63ea80, {{120.0, 375.0}, {250.0, 42.0}}
+                    Button, 0x10a63e940, {{120.0, 375.0}, {250.0, 42.0}}, label: 'Profile'
+                      Image, 0x10a63d040, {{150.7, 387.3}, {18.7, 17.7}}, identifier: 'person', label: 'person'
+                  Other, 0x10a63d180, {{337.0, 354.7}, {30.0, 42.3}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10a63db80, {{364.0, 357.7}, {3.0, 36.3}}
+                  Other, 0x10a63d400, {{182.0, 364.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10a63c280, {{185.0, 391.0}, {182.0, 3.0}}
+                  Other, 0x10a63d680, {{337.0, 354.7}, {30.0, 42.3}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10a63d7c0, {{364.0, 357.7}, {3.0, 36.3}}
+                  Other, 0x10a63da40, {{182.0, 364.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10a63d2c0, {{185.0, 391.0}, {182.0, 3.0}}
+              Other, 0x10a63d900, {{120.0, 324.7}, {250.0, 102.3}}
+                Other, 0x10a63dcc0, {{120.0, 324.7}, {250.0, 102.3}}
+                  Other, 0x10a63d540, {{120.0, 324.7}, {250.0, 102.3}}
+                    Other, 0x10a63cf00, {{120.0, 324.7}, {250.0, 102.3}}
+                      Other, 0x106a93d40, {{120.0, 324.7}, {250.0, 102.3}}
+                        Other, 0x106a93200, {{120.0, 324.7}, {250.0, 44.0}}
+                    Other, 0x106a93340, {{120.0, 324.7}, {250.0, 102.3}}
+                      Other, 0x106a93e80, {{120.0, 324.7}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10a63cc80, pid: 46376, label: 'Control'
+Query chain:
+ →Find: Target Application 'com.natively.probe.p1deferred'
+  Output: {
+    Application, 0x106a93c00, pid: 46376, label: 'Control'
+  }
+
+    t =    10.81s Tap "Profile" Button
+    t =    10.81s     Wait for com.natively.probe.p1deferred to idle
+    t =    10.81s     Find the "Profile" Button
+    t =    10.82s     Check for interrupting elements affecting "Profile" Button
+    t =    10.84s     Synthesize event
+    t =    11.13s     Wait for com.natively.probe.p1deferred to idle
+    t =    12.54s Find the Target Application 'com.natively.probe.p1deferred'
+    t =    12.68s Added attachment named 'deferred-immediate-dismissed'
+    t =    12.68s Requesting snapshot of accessibility hierarchy for app with pid 46376
+    t =    12.70s Requesting snapshot of accessibility hierarchy for app with pid 46376
+P1AX deferred-immediate-dismissed
+Attributes: Application, 0x10a63cc80, pid: 46376, label: 'Control'
+Element subtree:
+ →Application, 0x10a63cc80, pid: 46376, label: 'Control'
+    Window (Main), 0x10a63cdc0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a63f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a63f700, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a63f200, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a63f340, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'P1 deferred root / deferred-immediate'
+              StaticText, 0x10a63d900, {{69.0, 73.7}, {301.7, 20.7}}, label: 'P1 deferred root / deferred-immediate'
+            Other, 0x10a63dcc0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a63d540, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a63cf00, {{0.0, 0.0}, {440.0, 956.0}}
+                  Button, 0x10a63ef80, {{196.3, 276.0}, {47.7, 34.3}}, identifier: 'trigger', label: 'Task options'
+                  StaticText, 0x10a63e300, {{24.0, 490.3}, {392.0, 30.3}}, identifier: 'status', label: 'mode=deferred-immediate callbacks=2 providers=2 selected=1 presented=2 dismissed=2 checked=false'
+            Other, 0x10a63da40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a63d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a63cc80, pid: 46376, label: 'Control'
+Query chain:
+ →Find: Target Application 'com.natively.probe.p1deferred'
+  Output: {
+    Application, 0x10a63c140, pid: 46376, label: 'Control'
+  }
+
+    t =    12.72s Tear Down
+Test Case '-[ControlTests.ControlTests testDeferredImmediate]' passed (12.967 seconds).
+Test Suite 'ControlTests' passed at 2026-11-05 10:36:11.929.
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.967 (12.969) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-05 10:36:11.930.
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.967 (12.970) seconds
+Test Suite 'Selected tests' passed at 2026-11-05 10:36:11.930.
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.967 (12.971) seconds
+2026-11-05 10:36:11.972 xcodebuild[46335:2727888] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 10:36:11.972 xcodebuild[46335:2727888] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 10:36:11.982 xcodebuild[46335:2727888] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 10:36:11.982 xcodebuild[46335:2727888] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 10:36:12.244 xcodebuild[46335:2727888] [MT] IDETestOperationsObserverDebug: 15.945 elapsed -- Testing started completed.
+2026-11-05 10:36:12.244 xcodebuild[46335:2727888] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-05 10:36:12.244 xcodebuild[46335:2727888] [MT] IDETestOperationsObserverDebug: 15.945 sec, +15.945 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/disabled-input.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

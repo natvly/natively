@@ -1,0 +1,15 @@
+objc[40637]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.IfWjJK/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x102bac398) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.IfWjJK/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106878310). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+MATCHED_FRAME light 0 ordinary=(24.0, 66.0, 38.0, 36.0) direct=(78.0, 66.0, 38.0, 36.0)
+MATCHED_FRAME light 1 ordinary=(324.0, 66.0, 38.0, 36.0) direct=(378.0, 66.0, 38.0, 36.0)
+MATCHED_FRAME light 2 ordinary=(24.0, 66.0, 42.0, 36.0) direct=(82.0, 66.0, 42.0, 36.0)
+MATCHED_FRAME light 3 ordinary=(316.0, 66.0, 42.0, 36.0) direct=(374.0, 66.0, 42.0, 36.0)
+MATCHED_FRAME dark 0 ordinary=(24.0, 66.0, 38.0, 36.0) direct=(78.0, 66.0, 38.0, 36.0)
+MATCHED_FRAME dark 1 ordinary=(324.0, 66.0, 38.0, 36.0) direct=(378.0, 66.0, 38.0, 36.0)
+MATCHED_FRAME dark 2 ordinary=(24.0, 66.0, 42.0, 36.0) direct=(82.0, 66.0, 42.0, 36.0)
+MATCHED_FRAME dark 3 ordinary=(316.0, 66.0, 42.0, 36.0) direct=(374.0, 66.0, 42.0, 36.0)
+Test Case '-[ControlTests.ControlTests testDirectToolbar]' passed (147.745 seconds).
+Test Case '-[ControlTests.ControlTests testRetainedSnapshotAndRemoval]' passed (32.450 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 180.195 (180.202) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 180.195 (180.203) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 180.195 (180.204) seconds
+** TEST SUCCEEDED **

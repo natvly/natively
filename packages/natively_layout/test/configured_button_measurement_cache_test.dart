@@ -44,6 +44,40 @@ ConfiguredButtonMeasurementRequest _request({
 );
 
 void main() {
+  test('body preferred dimensions are independent cache inputs', () {
+    const context = ConfiguredButtonMeasurementContext(
+      platform: 1,
+      mappingVersion: 9,
+      metricContextSerial: 7,
+      density: 2,
+      locale: 'en',
+      resourceIdentity: 'r',
+      appBarSubtreeVersion: 2,
+    );
+    ConfiguredButtonMeasurementRequest composed(double width, double height) =>
+        ConfiguredButtonMeasurementRequest(
+          context: context,
+          title: '',
+          family: 2,
+          preferredContentWidth: width,
+          preferredContentHeight: height,
+        );
+    final native = _Service();
+    final service = CachedIntrinsicMeasurementService(delegate: native);
+    final requests = [composed(32, 24), composed(40, 24), composed(32, 30)];
+    service.measureButtonBatch(requests);
+    expect(service.cache.count, 3);
+    expect(native.buttonCalls, 1);
+    service.measureButtonBatch([
+      composed(32, 24),
+      composed(40, 24),
+      composed(32, 30),
+    ]);
+    expect(native.buttonCalls, 1);
+    expect(requests.toSet().length, 3);
+    expect(() => composed(double.infinity, 24).validate(), throwsArgumentError);
+  });
+
   test(
     'disjoint keys preserve legacy height equality and every admitted metric input',
     () {

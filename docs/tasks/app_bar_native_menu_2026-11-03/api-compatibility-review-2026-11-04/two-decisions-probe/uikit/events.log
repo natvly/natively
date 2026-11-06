@@ -1,0 +1,15 @@
+247395.635 trigger callback 1; buttonAttached=true; decline=false
+247395.637 public presentEditMenu; realHostAttached=true
+247395.668 edit willPresent 0ECBC2EC-336B-4B3E-8794-58DE30969B78
+247396.069 edit present completion 0ECBC2EC-336B-4B3E-8794-58DE30969B78
+247400.824 selected checked
+247400.824 edit willDismiss 0ECBC2EC-336B-4B3E-8794-58DE30969B78
+247402.411 edit dismiss completion 0ECBC2EC-336B-4B3E-8794-58DE30969B78
+247408.005 trigger callback 1; buttonAttached=false; decline=true
+247415.438 trigger callback 1; buttonAttached=false; decline=false
+247415.440 public presentEditMenu; realHostAttached=true
+247415.454 edit willPresent 3B12B98E-607F-4D67-8473-48FBAFC7A0A6
+247415.870 edit present completion 3B12B98E-607F-4D67-8473-48FBAFC7A0A6
+247419.887 selected profile
+247419.888 edit willDismiss 3B12B98E-607F-4D67-8473-48FBAFC7A0A6
+247421.477 edit dismiss completion 3B12B98E-607F-4D67-8473-48FBAFC7A0A6

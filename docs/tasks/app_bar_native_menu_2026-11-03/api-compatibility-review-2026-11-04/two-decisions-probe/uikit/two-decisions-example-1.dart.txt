@@ -1,0 +1,48 @@
+class ConditionalOptions extends StatelessWidget {
+  const ConditionalOptions({
+    super.key,
+    required this.enabled,
+    required this.allowOpening,
+    required this.showCompleted,
+    required this.onShowCompletedChanged,
+  });
+
+  final bool enabled;
+  final bool allowOpening;
+  final bool showCompleted;
+  final ValueChanged<bool?> onShowCompletedChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return MenuAnchor(
+      menuChildren: [
+        CheckboxMenuButton(
+          key: const ValueKey('show-completed'),
+          value: showCompleted,
+          onChanged: onShowCompletedChanged,
+          child: const Text('Show Completed'),
+        ),
+        const MenuItemButton(onPressed: null, child: Text('Export…')),
+      ],
+      builder: (context, controller, child) {
+        return IconButton(
+          tooltip: 'Task Options',
+          onPressed: enabled
+              ? () {
+                  if (!allowOpening) return;
+                  if (controller.isOpen) {
+                    controller.close();
+                  } else {
+                    controller.open();
+                  }
+                }
+              : null,
+          icon: const Icon.adaptive(
+            material: Icons.more_vert,
+            sfSymbol: SFSymbols.ellipsis,
+          ),
+        );
+      },
+    );
+  }
+}

@@ -1,0 +1,665 @@
+[
+  {
+    "path": "docs/API_FIDELITY.md",
+    "prerequisite_sha256": "5149f221bd0349a4180dc23c8f89cd4ab3e3c1da292a3c8c827a38ed3ef80529",
+    "candidate_sha256": "8b175894a72309a6be41e3b10c180c7efa677e3c0eccfed96b4baf5fa0d1d463",
+    "hunks": [
+      "@@ -2015,3 +2015,36 @@ The ADR-0045 hosted AppBar client is covered by the [complete repeated"
+    ]
+  },
+  {
+    "path": "docs/COMPATIBILITY.md",
+    "prerequisite_sha256": "b20bbe410faaa3c30245d83799971c2221116e63f492cc449e8c9fd7890979b7",
+    "candidate_sha256": "276ba879e6debf090fb0c517bc2d68a4ff45bc258acf0faaa885932f08c80f20",
+    "hunks": [
+      "@@ -159,6 +159,14 @@ See `docs/API_FIDELITY.md`."
+    ]
+  },
+  {
+    "path": "docs/FFI_ABI.md",
+    "prerequisite_sha256": "d39d313237dd30aa0be8bdac6ddaa094d2fc7330cde088e4ea7756c55c5821c8",
+    "candidate_sha256": "aec930cb5ba14f4e60aeba194f5a261d0fcfa4b88651512c85540624c0e32fff",
+    "hunks": [
+      "@@ -1379,8 +1379,10 @@ uses the documented immediate-on-drag fallback.",
+      "@@ -1466,3 +1468,64 @@ activation event. Native overflow projects disabled, handler-free textual status"
+    ]
+  },
+  {
+    "path": "docs/NATIVE_HOSTS.md",
+    "prerequisite_sha256": "255c48320776b2520b6a1a487c90b4a4804d6d925fe9fbdec51cde6fd1997c21",
+    "candidate_sha256": "39abe5879a3f662aad4c9dc6beb41290ca657a339749dd5e8c41af1ca0c7fe4d",
+    "hunks": [
+      "@@ -312,10 +312,14 @@ UIKit's existing navigation controller enables large titles and each route",
+      "@@ -534,3 +538,31 @@ must not invoke application actions. Actual TalkBack traversal is recorded in th"
+    ]
+  },
+  {
+    "path": "docs/NATIVE_MENUS.md",
+    "prerequisite_sha256": null,
+    "candidate_sha256": "3618846d52c4a093f546ae98dc1eb593245050b0993f5a4e809858dabaa0a6c2",
+    "hunks": [
+      "@@ -0,0 +1,80 @@"
+    ]
+  },
+  {
+    "path": "docs/PLATFORM_CAPABILITIES.md",
+    "prerequisite_sha256": "0b407d27f3156aa7b4a6207a090b1318159f701413a166041c8af9ead6998ca8",
+    "candidate_sha256": "3552177ce045c2de63c7ee52eb839146d589726e6c894662ddf27cc019997454",
+    "hunks": [
+      "@@ -243,3 +243,50 @@ no OS availability boundary within these floors: MDC1.14 is bundled, and both"
+    ]
+  },
+  {
+    "path": "docs/ROADMAP.md",
+    "prerequisite_sha256": "73bfb6356af54e741656af2603aa795a4258fd44ca8ce4f10a269ede67f48592",
+    "candidate_sha256": "0ab5704c82327f1af0aa7f4be8b2612313b5b810010c8823f19f3f88ced890ad",
+    "hunks": [
+      "@@ -1988,3 +1988,96 @@ Exit criteria:"
+    ]
+  },
+  {
+    "path": "docs/SUPPORTED_SURFACE.md",
+    "prerequisite_sha256": "0905c65d123160ad06418a3255fe5fad84a67239cb6100bd931d92fbf00412a7",
+    "candidate_sha256": "4b5d7f621c61c180c2dc37e4b524d1fc81d9c1b3b20c1cf66d0fd4f578277923",
+    "hunks": [
+      "@@ -1079,7 +1079,13 @@ exact composited color parity is not promised.",
+      "@@ -1731,3 +1737,107 @@ progress support or Phase15 completion."
+    ]
+  },
+  {
+    "path": "docs/adr/0038-adaptive-native-icons.md",
+    "prerequisite_sha256": "d46c568689ad9c0eaea54368629445177699a3838eec8bb22573d60bbc568376",
+    "candidate_sha256": "caacc78a97b9ff112346d1cace4a3ca1158a1ffa445f8bda1f2b339a49cca2fb",
+    "hunks": [
+      "@@ -2027,3 +2027,17 @@ does not imply an isolated bar-item request. The"
+    ]
+  },
+  {
+    "path": "docs/adr/0042-native-appbar-large-titles.md",
+    "prerequisite_sha256": "a2ae0a2743659e087607bf9d7ace552af7bd9b1dd2ea989216d4864af6c44397",
+    "candidate_sha256": "dc30408466834cb489242f6aae2db44bbcc81442bf89f6e3d1467466702ed56b",
+    "hunks": [
+      "@@ -1172,6 +1172,16 @@ and [scoped commit review](../tasks/stage_3_appbar_evidence/joint_appbar_audit_2"
+    ]
+  },
+  {
+    "path": "docs/adr/0045-native-subtree-hosting-for-appbar-composition.md",
+    "prerequisite_sha256": "2e5c23ace515f6a0055788b73e8b4600167e739f7369e8759510098c19204e79",
+    "candidate_sha256": "f4c4ea375317637a42645273bde19cf1e4cd73e4e00735b9f453da8bd70f853a",
+    "hunks": [
+      "@@ -12,6 +12,16 @@ fading or tint inheritance. Approval is limited to this slice and does not admit"
+    ]
+  },
+  {
+    "path": "docs/adr/0047-appbar-application-native-menus.md",
+    "prerequisite_sha256": null,
+    "candidate_sha256": "9b4333abdb15c29c930b091b6453077b2e1039a27521f41f62a0d64e194549ed",
+    "hunks": [
+      "@@ -0,0 +1,249 @@"
+    ]
+  },
+  {
+    "path": "examples/counter/android/app/build.gradle.kts",
+    "prerequisite_sha256": "ab04ade4f80858246957922d34eff56072756b53b56093d715f404b472ca3430",
+    "candidate_sha256": "c6b7c83a2a354b72eb0d63610f8225965aa4bee0e25aa8cabf1bc5eed467efa7",
+    "hunks": [
+      "@@ -1,13 +1,15 @@",
+      "@@ -90,6 +92,8 @@ dependencies {"
+    ]
+  },
+  {
+    "path": "examples/counter/android/app/src/test/kotlin/com/natively/android/NativelyAndroidHostTest.kt",
+    "prerequisite_sha256": "4e9f2dc7624f30507b1f649b8fae83841b0617fc2bd37a3b7ef24b8bee7b6503",
+    "candidate_sha256": "b3b381896495bc3dff754cca7eb7ae9c5c73f4d08311684fc422b3abb128f7c0",
+    "hunks": [
+      "@@ -3378,6 +3378,12 @@ class NativelyAndroidHostTest {"
+    ]
+  },
+  {
+    "path": "examples/counter/android/settings.gradle.kts",
+    "prerequisite_sha256": "494f9bfc3c1c88519e20f1d9f0a4727e26777bf8c43ae0036cde0e8490803691",
+    "candidate_sha256": "aa8c6ccfebb5b767be71249059dd7c16f7250cfbff75fe8780bc59a07f4e0b8a",
+    "hunks": [
+      "@@ -25,6 +25,7 @@ plugins {"
+    ]
+  },
+  {
+    "path": "native/android/include/natively_android.h",
+    "prerequisite_sha256": "6339c0a6edc918a8aeb9ce7f70064010c1622b2c994c82f5d7e8f72d9c8e2f52",
+    "candidate_sha256": "3aace4a6fb934b19535b4d36ce4ad3abd366ea44dc032de062accec328e6e073",
+    "hunks": [
+      "@@ -36,6 +36,12 @@ typedef void (*NativelyEventDispatcher)("
+    ]
+  },
+  {
+    "path": "native/android/src/main/cpp/natively_android_jni.cpp",
+    "prerequisite_sha256": "74ab810f63a52a798249159e905418fa0fbd5606e83ee70d7bb6db9a71a5a0b5",
+    "candidate_sha256": "4ccc280894c44feffb98efd10af841c3763257e5793057ba9306b0817b76b62f",
+    "hunks": [
+      "@@ -728,6 +728,8 @@ extern \"C\" __attribute__((visibility(\"default\"))) uint32_t natively_search_resul"
+    ]
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+    "prerequisite_sha256": "79a11958e42314e7032349080ce507c39c8a3f9852714d3ab58f09e8f2829bf7",
+    "candidate_sha256": "c92add600542a3798c5e94727e5c0ce400e7d1db41c8769ff880750e28a5b62d",
+    "hunks": [
+      "@@ -105,7 +105,8 @@ class NativelyAndroidHost(",
+      "@@ -631,7 +632,7 @@ class NativelyAndroidHost(",
+      "@@ -1360,6 +1361,8 @@ class NativelyAndroidHost(",
+      "@@ -1933,7 +1936,7 @@ class NativelyAndroidHost(",
+      "@@ -2047,7 +2050,7 @@ class NativelyAndroidHost(",
+      "@@ -2263,6 +2266,9 @@ class NativelyAndroidHost(",
+      "@@ -2363,14 +2369,14 @@ class NativelyAndroidHost(",
+      "@@ -2384,17 +2390,17 @@ class NativelyAndroidHost(",
+      "@@ -2411,7 +2417,7 @@ class NativelyAndroidHost(",
+      "@@ -2422,7 +2428,15 @@ class NativelyAndroidHost(",
+      "@@ -2430,23 +2444,33 @@ class NativelyAndroidHost(",
+      "@@ -2466,7 +2490,7 @@ class NativelyAndroidHost(",
+      "@@ -2484,7 +2508,7 @@ class NativelyAndroidHost(",
+      "@@ -2511,7 +2535,7 @@ class NativelyAndroidHost(",
+      "@@ -2543,6 +2567,28 @@ class NativelyAndroidHost(",
+      "@@ -2578,66 +2624,7 @@ class NativelyAndroidHost(",
+      "@@ -2646,51 +2633,72 @@ class NativelyAndroidHost(",
+      "@@ -2714,6 +2722,8 @@ class NativelyAndroidHost(",
+      "@@ -2723,6 +2733,8 @@ class NativelyAndroidHost(",
+      "@@ -2732,6 +2744,7 @@ class NativelyAndroidHost(",
+      "@@ -2794,7 +2807,14 @@ class NativelyAndroidHost(",
+      "@@ -2928,7 +2948,7 @@ class NativelyAndroidHost(",
+      "@@ -2984,6 +3004,7 @@ class NativelyAndroidHost(",
+      "@@ -3005,6 +3026,7 @@ class NativelyAndroidHost(",
+      "@@ -3041,8 +3063,10 @@ class NativelyAndroidHost(",
+      "@@ -3056,7 +3080,8 @@ class NativelyAndroidHost(",
+      "@@ -3111,6 +3136,7 @@ class NativelyAndroidHost(",
+      "@@ -3136,6 +3162,7 @@ class NativelyAndroidHost(",
+      "@@ -3159,6 +3186,68 @@ class NativelyAndroidHost(",
+      "@@ -3236,8 +3325,79 @@ class NativelyAndroidHost(",
+      "@@ -3282,7 +3442,9 @@ class NativelyAndroidHost(",
+      "@@ -3381,8 +3543,17 @@ class NativelyAndroidHost(",
+      "@@ -5208,7 +5379,7 @@ class NativelyAndroidHost(",
+      "@@ -5242,6 +5413,8 @@ class NativelyAndroidHost(",
+      "@@ -5266,6 +5439,8 @@ class NativelyAndroidHost(",
+      "@@ -5355,8 +5530,12 @@ class NativelyAndroidHost("
+    ]
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAppBar.kt",
+    "prerequisite_sha256": "67580d9f3671700a9e9f3f4cd37d97c8187a675ac6e64ee9cf00af2ba01d3bb8",
+    "candidate_sha256": "d4e6dc282f1c25f8c612b2fb121ed7554ddbaf37f88c66c7a031caa3352d3722",
+    "hunks": [
+      "@@ -15,6 +15,35 @@ import com.google.android.material.appbar.CollapsingToolbarLayout",
+      "@@ -320,6 +349,8 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay"
+    ]
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyHostValidation.kt",
+    "prerequisite_sha256": "606c44757c1fa2280aaedcd41c07f1c14804a1650567bb4d818a704216c62c56",
+    "candidate_sha256": "b67f3473d6f3f182790f00c28d1b9cfb4ca01124f711f8331935c47e2f1bbf8c",
+    "hunks": [
+      "@@ -28,6 +28,7 @@ internal fun isContainerType(type: String): Boolean ="
+    ]
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt",
+    "prerequisite_sha256": "040de70cce75f6c9d9ce473cb17680ac0bf89e9e46bfca1586c4feaabf2537b8",
+    "candidate_sha256": "d699bc8c4c9d228521b8a70639643a9f72eaa203efaa9c7f589e1c078e305579",
+    "hunks": [
+      "@@ -121,7 +121,8 @@ object NativelyMeasurementHost {",
+      "@@ -186,7 +187,16 @@ object NativelyMeasurementHost {",
+      "@@ -762,6 +772,7 @@ object NativelyMeasurementHost {",
+      "@@ -801,20 +812,25 @@ object NativelyMeasurementHost {",
+      "@@ -1326,7 +1342,7 @@ object NativelyMeasurementHost {",
+      "@@ -1344,7 +1360,7 @@ object NativelyMeasurementHost {"
+    ]
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt",
+    "prerequisite_sha256": null,
+    "candidate_sha256": "6237ae46c00c558a1970e95a7b018eda452562bba8aff77ec0883f430480cf48",
+    "hunks": [
+      "@@ -0,0 +1,261 @@"
+    ]
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyWireDecoder.kt",
+    "prerequisite_sha256": "d448af912c33318f748a8119416350c89860b66ed5bc9adb1e71ff24c59ee7b2",
+    "candidate_sha256": "5636da077c1c695dd8a4b91910305fa4addba768041f7d1cfabba300d176f80e",
+    "hunks": [
+      "@@ -153,6 +153,7 @@ sealed class NativelyCommand {",
+      "@@ -324,6 +325,15 @@ class NativelyWireDecoder {"
+    ]
+  },
+  {
+    "path": "native/android/tests/NativeMenuTest.kt",
+    "prerequisite_sha256": null,
+    "candidate_sha256": "fa2eeec34a4b17c8419004c5e22c142fdee646acf7b3eda2970f99c020e9d1c7",
+    "hunks": [
+      "@@ -0,0 +1,191 @@"
+    ]
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift",
+    "prerequisite_sha256": "f9df9022af00b8f1c9225be96d34e3339d2d93fbdffb6a6120db246c518bc7a8",
+    "candidate_sha256": "0eef344397d29955fa7b9df7ded82c8121fd9cd5fb5ae7366bf1396372d1e8cd",
+    "hunks": [
+      "@@ -101,11 +101,12 @@ extension NativelyIosHost {",
+      "@@ -115,8 +116,9 @@ final class NativelySubtreeSlot: UIView {",
+      "@@ -125,8 +127,10 @@ final class NativelySubtreeSlot: UIView {",
+      "@@ -165,7 +169,7 @@ final class NativelySubtreeSlot: UIView {",
+      "@@ -180,15 +184,16 @@ final class NativelySubtreeSlot: UIView {",
+      "@@ -207,6 +212,14 @@ final class NativelySubtreeSlot: UIView {"
+    ]
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift",
+    "prerequisite_sha256": "88b6b927ad5ef8d7199f8fafdd75681b8a2b4b4e438aa7debdf1367b89ab8691",
+    "candidate_sha256": "e728d2adf60139850f6c06dcb1c094297cbf18f5d5fd6351ceb3c8d75b17daec",
+    "hunks": [
+      "@@ -77,6 +77,17 @@ extension NativelyIosHost {",
+      "@@ -528,3 +539,125 @@ extension NativelyIosHost {"
+    ]
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+    "prerequisite_sha256": "293d54c664092ba7f0b0891f62940913f0140f4dda61b3ae3ec0209805219ef0",
+    "candidate_sha256": "ffcf23144855212f5ec3fbf1cda457c4ed632858a49491f709203679d80cb084",
+    "hunks": [
+      "@@ -337,6 +337,9 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -875,7 +878,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -1845,6 +1848,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -1979,13 +1983,15 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -3317,7 +3323,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -3438,7 +3444,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -3532,7 +3538,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -3673,7 +3679,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -3684,7 +3690,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -3698,7 +3704,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -3722,6 +3728,12 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -3889,6 +3901,20 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -3922,7 +3948,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -3934,6 +3960,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -3944,9 +3971,22 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -3961,7 +4001,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -3969,23 +4009,31 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -4101,6 +4149,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -4171,6 +4220,10 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -4297,7 +4350,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -4352,6 +4405,9 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -4428,15 +4484,24 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -4448,6 +4513,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -4455,13 +4521,14 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -4471,7 +4538,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -4508,6 +4575,15 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -4516,7 +4592,15 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -4534,7 +4618,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -4695,6 +4779,11 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -5904,6 +5993,58 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -5924,6 +6065,7 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -6105,6 +6247,12 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -6253,6 +6401,13 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -6297,6 +6452,12 @@ public final class NativelyIosHost: NSObject {",
+      "@@ -6623,3 +6784,206 @@ final class NativelyCircularProgress: UIActivityIndicatorView {"
+    ]
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+    "prerequisite_sha256": "0f8c18a50d8384f13b46eb9abc01d78533c08e98d3384cf2d24b316652390c67",
+    "candidate_sha256": "b7f70d82bafc9e7f792fdcd7559f67b9c4cfc18f5c71a07a7aafa8e3b3e04c2e",
+    "hunks": [
+      "@@ -10,6 +10,44 @@ import CoreText",
+      "@@ -35,6 +73,7 @@ final class NativelyConfiguredButton: UIButton {",
+      "@@ -74,6 +113,12 @@ final class NativelyConfiguredButton: UIButton {",
+      "@@ -120,6 +165,7 @@ public enum NativelyMeasurementHost {",
+      "@@ -134,9 +180,29 @@ public enum NativelyMeasurementHost {",
+      "@@ -287,6 +353,11 @@ public enum NativelyMeasurementHost {",
+      "@@ -312,6 +383,16 @@ public enum NativelyMeasurementHost {",
+      "@@ -328,7 +409,7 @@ public enum NativelyMeasurementHost {",
+      "@@ -421,6 +502,7 @@ public enum NativelyMeasurementHost {",
+      "@@ -758,6 +840,7 @@ public enum NativelyMeasurementHost {",
+      "@@ -765,6 +848,13 @@ public enum NativelyMeasurementHost {",
+      "@@ -1254,8 +1344,22 @@ public enum NativelyMeasurementHost {",
+      "@@ -1266,7 +1370,7 @@ public enum NativelyMeasurementHost {",
+      "@@ -1490,7 +1594,7 @@ public enum NativelyMeasurementHost {",
+      "@@ -1933,7 +2037,7 @@ public func natively_ios_scroll_keyboard_dismissal_version() -> UInt32 { 1 }",
+      "@@ -1956,3 +2060,12 @@ public func natively_ios_passive_app_bar_actions_abi_version() -> UInt32 {"
+    ]
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyPageNavigation.swift",
+    "prerequisite_sha256": "d50de3a08ff416e51a38a0fae211b90ba155b5f8ef6c363f3e912bbd367da794",
+    "candidate_sha256": "688fd66819d19fd35315df2e05027d74e470dc513de2a3fb762021cfe0d026dd",
+    "hunks": [
+      "@@ -220,12 +220,11 @@ final class NativelyPageNavigation: NSObject, UINavigationControllerDelegate, UI"
+    ]
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyScrolling.swift",
+    "prerequisite_sha256": "e0146348aa663c09dc3c81ee8cbb97bb9a8d698b1fcb39800bc53bbde37dd408",
+    "candidate_sha256": "0f2aab13b0000fa0265a31029ef5e72d504ad17031eff4cdded406fc83677b67",
+    "hunks": [
+      "@@ -186,6 +186,8 @@ private final class NativelyScrollAnimator {",
+      "@@ -786,6 +788,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {",
+      "@@ -849,6 +852,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {"
+    ]
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyWire.swift",
+    "prerequisite_sha256": "8c82f49355c2509f33986b1c51e32bc4d0e6bfb7406070cdc534639cda80bd82",
+    "candidate_sha256": "fa682059b97a5816fdcbe3c4cbfdc78b529e64960ba86620d0fc810064a95906",
+    "hunks": [
+      "@@ -104,6 +104,7 @@ public enum NativelyCommand: Equatable {",
+      "@@ -595,6 +596,15 @@ public final class NativelyWireDecoder {"
+    ]
+  },
+  {
+    "path": "native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift",
+    "prerequisite_sha256": "957c88735bf87c658a1d3139eaae1d8fed37458eda071b193cf41f97366312be",
+    "candidate_sha256": "e8affaf98bfc837610cc4633509b88fe3e024e70578ba3f1719d608051d727e8",
+    "hunks": [
+      "@@ -4,6 +4,78 @@ import UIKit",
+      "@@ -133,7 +205,7 @@ final class AppBarSubtreeTests: XCTestCase {"
+    ]
+  },
+  {
+    "path": "native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift",
+    "prerequisite_sha256": "527a711abc0aa7eeac2f1cc8150062ef2232319474c5f55a394de35af4b875e1",
+    "candidate_sha256": "34427a19f50ff789ba18b49668308af50b4e7a885cff050e9b07acb086e51384",
+    "hunks": [
+      "@@ -4,6 +4,188 @@ import UIKit",
+      "@@ -20,20 +202,40 @@ final class ConfiguredButtonFittingTests: XCTestCase {"
+    ]
+  },
+  {
+    "path": "native/ios/Tests/NativelyIosTests/MenuAvailabilityTests.swift",
+    "prerequisite_sha256": null,
+    "candidate_sha256": "df10031a491fda3300595200a7ef90f66b4debc245e66cafa7c4583b866619c2",
+    "hunks": [
+      "@@ -0,0 +1,37 @@"
+    ]
+  },
+  {
+    "path": "native/ios/Tests/NativelyIosTests/NativeMenuTests.swift",
+    "prerequisite_sha256": null,
+    "candidate_sha256": "093e019c1f818fa0bf0832c6e42ee690e5ce1d649ab0fe359a81c3fb73664d22",
+    "hunks": [
+      "@@ -0,0 +1,67 @@"
+    ]
+  },
+  {
+    "path": "native/ios/Tests/NativelyIosTests/NativelyIosTests.swift",
+    "prerequisite_sha256": "c7d36a44354f2d59ee972ae978cbb873e8ecc8dc40067ab8b1e503e110c211da",
+    "candidate_sha256": "d5cc07e62707fc9fc2f88596f76cd4c01dd8dd3c057c46fb982d488bf3bbd90b",
+    "hunks": [
+      "@@ -1631,11 +1631,400 @@ final class NativelyIosTests: XCTestCase {",
+      "@@ -2372,6 +2761,63 @@ final class NativelyIosTests: XCTestCase {"
+    ]
+  },
+  {
+    "path": "native/ios/Tests/NativelyIosTests/NavigationPageTests.swift",
+    "prerequisite_sha256": "4af6fe8b2228ef82cc5a637c4cf61917eafeb6d1b3b09a4df883d077f6f594e1",
+    "candidate_sha256": "4f0e351ce28471a3e80381ee470a66ec2c4be49c85c989adfab9086b577cb1b1",
+    "hunks": [
+      "@@ -8,7 +8,335 @@ private func receiveNavigation(_ node: UInt64, _ name: UnsafePointer<CChar>?, _",
+      "@@ -102,8 +430,8 @@ final class NavigationPageTests: XCTestCase {",
+      "@@ -136,7 +464,7 @@ final class NavigationPageTests: XCTestCase {",
+      "@@ -161,6 +489,9 @@ final class NavigationPageTests: XCTestCase {",
+      "@@ -370,7 +701,7 @@ final class NavigationPageTests: XCTestCase {",
+      "@@ -567,11 +898,8 @@ final class NavigationPageTests: XCTestCase {",
+      "@@ -683,11 +1011,7 @@ final class NavigationPageTests: XCTestCase {",
+      "@@ -852,9 +1176,16 @@ final class NavigationPageTests: XCTestCase {",
+      "@@ -864,6 +1195,10 @@ final class NavigationPageTests: XCTestCase {"
+    ]
+  },
+  {
+    "path": "native/ios/include/natively_ios.h",
+    "prerequisite_sha256": "9d11647b3d16fc80326c47d53019396d4dff7fb6a58440348cbcd196aa89815d",
+    "candidate_sha256": "902974eee2233e39f53c17dd15b6dc17cb56fe041359936d56fff79dfe246df9",
+    "hunks": [
+      "@@ -51,6 +51,12 @@ void natively_ios_set_lazy_range_preparer(NativelyLazyRangePreparer callback);"
+    ]
+  },
+  {
+    "path": "packages/natively/lib/natively.dart",
+    "prerequisite_sha256": "491d4362c6c62f4a72982ce5e96d307e528458493590ba9f4b08ef2ee25afbfc",
+    "candidate_sha256": "222334fce273754cc3cd08e9efb22870ac820664467da6ec6e6c8b3e4508c306",
+    "hunks": [
+      "@@ -120,6 +120,12 @@ export 'package:natively_widgets/natively_widgets.dart'"
+    ]
+  },
+  {
+    "path": "packages/natively/lib/src/ffi_measurement_service.dart",
+    "prerequisite_sha256": "14ba8eeaee1a4de46187dd3fddba60fe6738449b3ad9adb78ea320edfdbfbef0",
+    "candidate_sha256": "d226a6c0cea05887cbb90528c0d1eb5a34376fbafe96b3d8b95a3f8adbc33b72",
+    "hunks": [
+      "@@ -29,6 +29,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {",
+      "@@ -170,6 +171,8 @@ class FfiMeasurementService extends IntrinsicMeasurementService {",
+      "@@ -246,6 +249,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {"
+    ]
+  },
+  {
+    "path": "packages/natively_cli/test/create_test.dart",
+    "prerequisite_sha256": "3566aa8f1b4d0e801c6a1051e887dde03583ed4c3acc4bea6a668bed45da9a77",
+    "candidate_sha256": "41455221554ac8ee6e92347a1ea0a52f8c88288650341e1b93492b303970db43",
+    "hunks": [
+      "@@ -109,6 +109,37 @@ void main() {"
+    ]
+  },
+  {
+    "path": "packages/natively_engine/test/support/fake_native_host.dart",
+    "prerequisite_sha256": "867a24698c57faa32bea7854938832da79a2b5f6a44d377571db5ef398320cdf",
+    "candidate_sha256": "945364c82e4bee40ab5a1044e2a7e73c3076d75872239397edc1e98e12689fce",
+    "hunks": [
+      "@@ -232,6 +232,9 @@ class FakeNativeHost implements MutationConsumer {"
+    ]
+  },
+  {
+    "path": "packages/natively_ffi/lib/src/transport/bindings.dart",
+    "prerequisite_sha256": "9d86ceec6312788043c842666b458d3601d4c22f36f9a517c15b431091ffce5c",
+    "candidate_sha256": "b762a3746bd424cdb5efa468246c47df9a25a2056b5a49f0f0b29982ca51d2b8",
+    "hunks": [
+      "@@ -340,6 +340,12 @@ class NativelyFfiBindings {",
+      "@@ -475,6 +481,7 @@ class NativelyFfiBindings {"
+    ]
+  },
+  {
+    "path": "packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart",
+    "prerequisite_sha256": "b8195c3732583ae71fd769298d8a947b0fc4846a4991dbafb84550632a63d772",
+    "candidate_sha256": "cd6abfc470ee5d2410b81b5dfab9f46c7a9c129830cbd11f4fef606f8df76340",
+    "hunks": [
+      "@@ -125,6 +125,7 @@ class FfiMeasurementTransport {",
+      "@@ -151,12 +152,32 @@ class FfiMeasurementTransport {",
+      "@@ -246,7 +267,8 @@ class FfiMeasurementTransport {"
+    ]
+  },
+  {
+    "path": "packages/natively_ffi/lib/src/wire/decoder.dart",
+    "prerequisite_sha256": "863183e2688fb4ddfb9804b160f4f29c41d4c34a3387ad8924100a755c92bc51",
+    "candidate_sha256": "2df5857b44afeec5230a47ae09779272536a7f299e52eba67883b8ad2ece8b57",
+    "hunks": [
+      "@@ -674,6 +674,26 @@ class BinaryMutationBatchDecoder {"
+    ]
+  },
+  {
+    "path": "packages/natively_ffi/lib/src/wire/encoder.dart",
+    "prerequisite_sha256": "cd9a1ad9ccf0824186fadcef7b23cee0c01f88edc2d7908a98051bc8c4e90639",
+    "candidate_sha256": "d8e8ee0775153cd16d760111a9ff7adba834eca2fb29f63dd0b7a0e87a208c14",
+    "hunks": [
+      "@@ -389,6 +389,16 @@ class BinaryMutationBatchEncoder {"
+    ]
+  },
+  {
+    "path": "packages/natively_ffi/lib/src/wire/measurement_decoder.dart",
+    "prerequisite_sha256": "9669098eaa0cc778288503a7f1018e2f8c9321832c1697168fdedceb624fdf0a",
+    "candidate_sha256": "21a6e1af15b45a37a7bc56f8a396095f6a6ddb939cd54399bdf4d9acbf7b3a9b",
+    "hunks": [
+      "@@ -18,6 +18,7 @@ class NativeConfiguredButtonContext {",
+      "@@ -38,6 +39,7 @@ class NativeConfiguredButtonContext {",
+      "@@ -154,6 +156,7 @@ class NativelyMeasurementDecoder {",
+      "@@ -174,6 +177,7 @@ class NativelyMeasurementDecoder {",
+      "@@ -321,7 +325,8 @@ class NativelyMeasurementDecoder {"
+    ]
+  },
+  {
+    "path": "packages/natively_ffi/lib/src/wire/measurement_encoder.dart",
+    "prerequisite_sha256": "e83d22d84a640c0763bfe4cebfe718c6852bd8d6816b04777027f274e9377443",
+    "candidate_sha256": "62899ecc5772843a24eaec24ba95a034aeae4e63c59c3dfbda3078b7f3a85973",
+    "hunks": [
+      "@@ -137,6 +137,8 @@ class NativeConfiguredButtonRequest {",
+      "@@ -185,6 +187,8 @@ class NativeConfiguredButtonRequest {",
+      "@@ -729,7 +733,7 @@ class NativelyMeasurementEncoder {",
+      "@@ -1002,7 +1006,9 @@ class NativelyMeasurementEncoder {",
+      "@@ -1015,7 +1021,7 @@ class NativelyMeasurementEncoder {",
+      "@@ -1051,7 +1057,12 @@ class NativelyMeasurementEncoder {",
+      "@@ -1099,6 +1110,28 @@ class NativelyMeasurementEncoder {",
+      "@@ -1110,7 +1143,27 @@ class NativelyMeasurementEncoder {",
+      "@@ -1207,7 +1260,7 @@ class NativelyMeasurementEncoder {",
+      "@@ -1391,7 +1444,8 @@ class NativelyMeasurementEncoder {"
+    ]
+  },
+  {
+    "path": "packages/natively_ffi/lib/src/wire/protocol.dart",
+    "prerequisite_sha256": "480514b855972a3e6c28bc340ab4a114e8a93e4fa8aca3b0be35a687e4e46e21",
+    "candidate_sha256": "9256a055fa68e5bf21fa7c7a827d74f26c4942aaaad0fffaef476626fa984f18",
+    "hunks": [
+      "@@ -51,7 +51,8 @@ enum NativeOpcode {"
+    ]
+  },
+  {
+    "path": "packages/natively_ffi/test/body_subtree_measurement_v23_test.dart",
+    "prerequisite_sha256": null,
+    "candidate_sha256": "238057b0a7ba7926d57d03fa608edfcc98fc9ea51ab68ad94338438b8e9f310b",
+    "hunks": [
+      "@@ -0,0 +1,94 @@"
+    ]
+  },
+  {
+    "path": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+    "prerequisite_sha256": "6ed28f606dd146c5a05cfe9fb9406b372cc79d1da692461d394cf261c54eb915",
+    "candidate_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd",
+    "hunks": [
+      "@@ -53,6 +53,18 @@ NativeConfiguredButtonRequest _request(String title) =>",
+      "@@ -183,6 +195,69 @@ void main() {",
+      "@@ -712,6 +787,7 @@ class _Bindings implements NativelyFfiBindings {",
+      "@@ -731,6 +807,7 @@ class _Bindings implements NativelyFfiBindings {",
+      "@@ -741,6 +818,10 @@ class _Bindings implements NativelyFfiBindings {"
+    ]
+  },
+  {
+    "path": "packages/natively_ffi/test/menu_active_wire_test.dart",
+    "prerequisite_sha256": null,
+    "candidate_sha256": "95f84ddde7594b954ce697aa1f39d163a54245d90842602723687b2882a57872",
+    "hunks": [
+      "@@ -0,0 +1,81 @@"
+    ]
+  },
+  {
+    "path": "packages/natively_layout/lib/src/intrinsic_measurement.dart",
+    "prerequisite_sha256": "273696ddc890dff2f813b8a60477a22628f6c5d6169c87c5459c4401c68a02af",
+    "candidate_sha256": "172f6edff34038db90b4143966804a302b2ea1a8c990bd058ce344d422349745",
+    "hunks": [
+      "@@ -155,6 +155,7 @@ class ConfiguredButtonMeasurementContext {",
+      "@@ -176,6 +177,9 @@ class ConfiguredButtonMeasurementContext {",
+      "@@ -257,6 +261,7 @@ class ConfiguredButtonMeasurementContext {",
+      "@@ -285,6 +290,7 @@ class ConfiguredButtonMeasurementContext {",
+      "@@ -445,7 +451,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {",
+      "@@ -500,7 +506,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {",
+      "@@ -804,6 +810,8 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {",
+      "@@ -852,7 +860,32 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {",
+      "@@ -1046,7 +1079,9 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {",
+      "@@ -1086,6 +1121,8 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {"
+    ]
+  },
+  {
+    "path": "packages/natively_layout/test/configured_button_measurement_cache_test.dart",
+    "prerequisite_sha256": "1f354ba4cff3d8d8a1f21933622a2f34febc920ce7c040f8ac702dc7aa462ad9",
+    "candidate_sha256": "197c16bda158837886f387244b2c7c6e1f16a80ceaa215b1a6ca56e620c3d0ba",
+    "hunks": [
+      "@@ -44,6 +44,40 @@ ConfiguredButtonMeasurementRequest _request({"
+    ]
+  },
+  {
+    "path": "packages/natively_native_model/lib/natively_native_model.dart",
+    "prerequisite_sha256": "7e33e83ced0541edb043a8cf4166b1e831bdc8426a70b4382169d158c589617b",
+    "candidate_sha256": "1f20228db37cf3965dd942ecba4ac68a758f19c4297dfc5d24868c5a33484ed1",
+    "hunks": [
+      "@@ -16,6 +16,7 @@ export 'src/mutation.dart'"
+    ]
+  },
+  {
+    "path": "packages/natively_native_model/lib/src/mutation.dart",
+    "prerequisite_sha256": "77eb097eb0a5fba3e95ffa5b3bef0f886f96fe96bd2eee3fb966eb752a40a9e2",
+    "candidate_sha256": "cd6e4974bc7ade13d51544f2fe6e5d31a821620b332410bf214199d5acda85b9",
+    "hunks": [
+      "@@ -577,3 +577,26 @@ final class SearchActiveMutation extends NativeMutation {"
+    ]
+  },
+  {
+    "path": "packages/natively_widgets/lib/src/icon_button.dart",
+    "prerequisite_sha256": "054eb6dbe9c856b91a7b4c291c24fdf38ca27e3828da94d67af621529fc36867",
+    "candidate_sha256": "127d439806bb190fa1e91c703738fb3b1875ec1380abd757eee4303799baf1bc",
+    "hunks": [
+      "@@ -195,6 +195,9 @@ final class IOSBarItemStyle extends IOSButtonConfiguration {",
+      "@@ -325,6 +328,7 @@ class IconButton extends NativeControl {"
+    ]
+  },
+  {
+    "path": "packages/natively_widgets/lib/src/native_control.dart",
+    "prerequisite_sha256": "0a538504f9a17c52cac15feaa66a14a325d66d4c28fb060ff455249546365830",
+    "candidate_sha256": "fa61931e2a237cb8bf0995c84c82e15fb7fe65c6ae7a9914a66e97d287252ef2",
+    "hunks": [
+      "@@ -2679,6 +2679,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {",
+      "@@ -2889,7 +2890,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {"
+    ]
+  },
+  {
+    "path": "packages/natively_widgets/lib/src/native_menu.dart",
+    "prerequisite_sha256": null,
+    "candidate_sha256": "102797e7ff59004c87b4c1920ea6e67b7692c75d892a9d0e04ec05b65b37b803",
+    "hunks": [
+      "@@ -0,0 +1,607 @@"
+    ]
+  },
+  {
+    "path": "packages/natively_widgets/lib/src/native_subtree_host.dart",
+    "prerequisite_sha256": "90afe4e04cb191698534e522319dd48def53b186029b3acd874ad7ab5f935ef6",
+    "candidate_sha256": "13665b361cc75e7322e0a3c504f7e19a42a4005a4922255af36c367a971ff9ef",
+    "hunks": [
+      "@@ -110,6 +110,7 @@ class _HostedContentElement extends Element {",
+      "@@ -132,7 +133,9 @@ class _HostedContentElement extends Element {",
+      "@@ -202,7 +205,7 @@ class _HostedContentElement extends Element {",
+      "@@ -262,6 +265,7 @@ class _HostedContentElement extends Element {",
+      "@@ -350,6 +354,7 @@ class _HostedRootElement extends NativeControlElement {"
+    ]
+  },
+  {
+    "path": "packages/natively_widgets/lib/src/text_button.dart",
+    "prerequisite_sha256": "149ae3100386231b7c378b327fd2f80f5400617fbe6a0f4ec1c7c4ee97bdc79b",
+    "candidate_sha256": "01a8826641e849895188b01e5c1708df5db0f06f2bec9964797c91054ceee9e7",
+    "hunks": [
+      "@@ -1,4 +1,4 @@",
+      "@@ -7,32 +7,33 @@ import 'package:natively_layout/natively_layout.dart';",
+      "@@ -441,7 +442,11 @@ class _ButtonInputs extends NativeControl {",
+      "@@ -537,6 +542,7 @@ class _ConfiguredButtonElement extends NativeControlElement",
+      "@@ -576,16 +582,22 @@ class _ConfiguredButtonElement extends NativeControlElement",
+      "@@ -649,6 +661,8 @@ class _ConfiguredButtonElement extends NativeControlElement",
+      "@@ -684,6 +698,7 @@ class _ConfiguredButtonElement extends NativeControlElement",
+      "@@ -756,12 +771,14 @@ class _ConfiguredButtonElement extends NativeControlElement",
+      "@@ -858,6 +875,20 @@ class _ConfiguredButtonElement extends NativeControlElement",
+      "@@ -953,12 +984,15 @@ class _ConfiguredButtonElement extends NativeControlElement",
+      "@@ -1033,7 +1067,19 @@ class _ConfiguredButtonElement extends NativeControlElement",
+      "@@ -1141,13 +1187,20 @@ class _ButtonConfiguration {",
+      "@@ -1166,9 +1219,15 @@ class _ButtonConfiguration {",
+      "@@ -1563,7 +1622,9 @@ class _ButtonConfiguration {",
+      "@@ -1729,6 +1790,7 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {",
+      "@@ -1765,7 +1827,26 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {"
+    ]
+  },
+  {
+    "path": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+    "prerequisite_sha256": null,
+    "candidate_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7",
+    "hunks": [
+      "@@ -0,0 +1,1497 @@"
+    ]
+  }
+]

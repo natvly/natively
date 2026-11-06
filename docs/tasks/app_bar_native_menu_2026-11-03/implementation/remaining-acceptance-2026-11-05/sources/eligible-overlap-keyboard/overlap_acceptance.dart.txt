@@ -1,0 +1,6 @@
+import 'navigation_acceptance.dart' as fixture;
+
+void main() {
+  fixture.overlapMode = true;
+  fixture.main();
+}

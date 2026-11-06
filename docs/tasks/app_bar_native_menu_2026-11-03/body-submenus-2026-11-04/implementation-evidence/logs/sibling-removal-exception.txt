@@ -1,0 +1,11 @@
+2026-11-04 19:18:56.693 Df Runner[37483:3abc8] (Flutter) [ERROR:flutter/runtime/dart_vm_initializer.cc(40)] Unhandled Exception: Bad state: Publication boundary already has an admission.
+#0      NativeControlRootElement.prepareIncompatibleChildReplacement.<anonymous closure> (package:natively_widgets/src/native_control.dart:689:11)
+#1      Element.updateChild (package:natively_framework/src/element.dart:341:30)
+#2      Element.updateChildren (package:natively_framework/src/element.dart:481:9)
+#3      MultiChildLayoutElement._updateChildren (package:natively_widgets/src/multi_child_layout_widget.dart:149:20)
+#4      MultiChildLayoutElement.update (package:natively_widgets/src/multi_child_layout_widget.dart:123:30)
+#5      Element.updateChild (package:natively_framework/src/element.dart:357:15)
+#6      ComponentElement.performRebuild (package:natively_framework/src/component_element.dart:52:16)
+#7      Element.rebuild (package:natively_framework/src/element.dart:153:7)
+#8      InheritedElement.update (package:natively_framework/src/inherited_element.dart:55:<…>
+2026-11-04 19:18:56.702 Df Runner[37483:3abc8] [com.apple.UIKit:EventDispatch] Evaluating dispatch of UIEvent: 0x1072c5a00; type: 0; subtype: 0; backing type: 11; tagged context: 0x3427797C; shouldSend: 0; ignoreInteractionEvents: 0, systemGestureStateChange: 1

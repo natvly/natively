@@ -1,0 +1,71 @@
+=== native ===
+1793860182.380350 touch phase=0 xy=(143.66666666666666, 169.0) target=Optional("A top body avatar")
+1793860182.532401 touch phase=3 xy=(143.66666666666666, 169.0) target=Optional("A top body avatar")
+1793860182.533502 button handler label=A top body avatar enabled=true
+1793860182.533780 native dispatch node=17 held=false staged=false registered=true dispatcher=true
+1793860182.550632 menu request id=17 owner=8 active=true
+1793860182.584265 menu display label=A top body avatar config=ObjectIdentifier(0x000000011a751980) button=ObjectIdentifier(0x0000000109416a00)
+1793860182.634273 touch phase=0 xy=(143.66666666666666, 169.0) target=nil
+1793860182.705343 nav prepare NativelyNavigationCommand(action: 1, identity: Runner.NativelyNavigationIdentity(epoch: 2, navigator: 1, transaction: 7, revision: 3), edits: [Runner.NativelyNavigationEdit(kind: 1, index: 1, lifetime: 0, oldPresentation: 0, incoming: Optional(Runner.NativelyNavigationPresentation(lifetime: 3, presentation: 3, root: 103, presenter: 0, kind: 0)))], presentation: 0, generation: 0, outcome: 0, actualRevision: 0)
+1793860182.739657 touch phase=3 xy=(143.66666666666666, 169.0) target=nil
+1793860182.744362 menu willEnd label=A top body avatar config=ObjectIdentifier(0x000000011a751980)
+1793860182.753882 nav event 010002e00000000200000000000000010000000000000007000000000000000300000000000000030000000000000001000000000000004e415445020000000000000000807b400000000000e08d40000000000000084000000000000000000000000000004f400000000000000000000000000000414000000000000000000000000000004f4000000000000000000000000000004140000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000f03f committed=[1] active=7
+1793860182.809601 touch phase=0 xy=(143.66666666666666, 169.0) target=Optional("A top body avatar")
+1793860182.829545 nav event 010002e00000000200000000000000010000000000000007000000000000000300000000000000030000000000000002000000000000004e415445020000000000000000807b400000000000e08d40000000000000084000000000000000000000000000005d400000000000000000000000000080554000000000000000000000000000005d4000000000000000000000000000805540000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000f03f committed=[1] active=7
+1793860182.851962 nav event 010003200000000200000000000000010000000000000007000000000000000300000000000000 committed=[1] active=7
+1793860182.949068 touch phase=3 xy=(143.66666666666666, 169.0) target=nil
+1793860183.000042 touch phase=0 xy=(143.66666666666666, 169.0) target=Optional("B top body avatar")
+1793860183.149155 touch phase=3 xy=(143.66666666666666, 169.0) target=Optional("B top body avatar")
+1793860183.150197 button handler label=B top body avatar enabled=true
+1793860183.150478 native dispatch node=117 held=false staged=false registered=true dispatcher=true
+1793860183.200327 touch phase=0 xy=(143.66666666666666, 169.0) target=Optional("B top body avatar")
+1793860183.365851 touch phase=3 xy=(143.66666666666666, 169.0) target=Optional("B top body avatar")
+1793860183.366710 button handler label=B top body avatar enabled=true
+1793860183.366869 native dispatch node=117 held=false staged=false registered=true dispatcher=true
+1793860183.394906 nav event 010004710000000200000000000000010000000000000007000000000000000300000000000000000400000000000000000000000200010000000000000001000000000000000200000000000000000000000000000000030000000000000003000000000000006700000000000000000000000000000000 committed=[1, 3] active=7
+1793860183.402607 nav event 0100052200000002000000000000000100000000000000070000000000000003000000000000000000 committed=[1, 3] active=nil
+1793860183.414577 touch phase=0 xy=(143.66666666666666, 169.0) target=Optional("B top body avatar")
+1793860183.582524 touch phase=3 xy=(143.66666666666666, 169.0) target=Optional("B top body avatar")
+1793860183.583645 button handler label=B top body avatar enabled=true
+1793860183.583901 native dispatch node=117 held=false staged=false registered=true dispatcher=true
+1793860183.591410 menu request id=117 owner=53 active=true
+1793860183.621615 menu display label=B top body avatar config=ObjectIdentifier(0x0000000109474980) button=ObjectIdentifier(0x000000010d7d9c00)
+1793860183.941572 menu complete config=ObjectIdentifier(0x000000011a751980)
+1793860201.200738 touch phase=0 xy=(213.0, 172.0) target=nil
+1793860201.249071 touch phase=3 xy=(213.0, 172.0) target=nil
+1793860201.255671 menu willEnd label=B top body avatar config=ObjectIdentifier(0x0000000109474980)
+1793860202.440058 menu complete config=ObjectIdentifier(0x0000000109474980)
+
+=== intent ===
+1793860182.535732 callback A top body avatar open
+1793860182.631342 observation A top body avatar open=true state=1 leading=false avatar=false body=false bodyAvatar=true
+1793860182.631699 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=true
+1793860182.631827 intent push A->B state=1 generation=0
+1793860182.754872 mount B state=11
+1793860183.584469 callback B top body avatar open
+1793860183.645479 observation B top body avatar open=true state=11 leading=false avatar=false body=false bodyAvatar=true
+1793860183.645766 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=true, B leading=false, B avatar=false, B body=false, B bodyAvatar=true
+1793860183.942691 observation A top body avatar open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793860183.942914 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=false, B body=false, B bodyAvatar=true
+1793860201.254652 selected B top body avatar generation=0 count=1
+1793860202.440777 observation B top body avatar open=false state=11 leading=false avatar=false body=false bodyAvatar=false
+1793860202.440959 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=false, B body=false, B bodyAvatar=false
+
+=== delivery ===
+1793860182.534203 engine node=NativeNodeId(17) registered=true
+1793860182.535373 eligibility presentation=1 committed=1 transaction=false native=null outgoing=null lifetime=1
+1793860182.535556 root node=NativeNodeId(17) control=true routeEligible=true callback=true
+1793860182.53563 eligibility presentation=1 committed=1 transaction=false native=null outgoing=null lifetime=1
+1793860182.536353 eligibility presentation=1 committed=1 transaction=false native=null outgoing=null lifetime=1
+1793860182.743672 eligibility presentation=1 committed=1 transaction=true native=false outgoing=1 lifetime=1
+1793860183.150702 engine node=NativeNodeId(117) registered=true
+1793860183.150939 root node=NativeNodeId(117) control=true routeEligible=false callback=true
+1793860183.367038 engine node=NativeNodeId(117) registered=true
+1793860183.367206 root node=NativeNodeId(117) control=true routeEligible=false callback=true
+1793860183.584073 engine node=NativeNodeId(117) registered=true
+1793860183.584225 eligibility presentation=3 committed=3 transaction=false native=null outgoing=null lifetime=3
+1793860183.584326 root node=NativeNodeId(117) control=true routeEligible=true callback=true
+1793860183.584396 eligibility presentation=3 committed=3 transaction=false native=null outgoing=null lifetime=3
+1793860183.584561 eligibility presentation=3 committed=3 transaction=false native=null outgoing=null lifetime=3
+1793860201.253818 eligibility presentation=3 committed=3 transaction=false native=null outgoing=null lifetime=3
+1793860201.254528 eligibility presentation=3 committed=3 transaction=false native=null outgoing=null lifetime=3

@@ -1,0 +1,306 @@
+{
+  "date": "2026-11-04",
+  "scope": "Independent probe artifacts and proposal documents; not a production source manifest",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 24504,
+      "sha256": "9102363ccd06f3b0bbc544ca3a348ed5892685a9951ead6df45c8838dc292e33"
+    },
+    {
+      "path": "menu-anchor-adr-proposal.md",
+      "bytes": 20132,
+      "sha256": "572a175540f1e1df7ae6bcd3f514e133c90b6256fa5d1705e4e105df546160b5"
+    },
+    {
+      "path": "menu-anchor-assessment.md",
+      "bytes": 31137,
+      "sha256": "9422210666de413b96b6976b9a9a69a2a3d2eb85e98a1578a4cd5575bad49636"
+    },
+    {
+      "path": "menu-anchor-surface.md",
+      "bytes": 14527,
+      "sha256": "4b72bff45238b39b8f70f8aec257fb5753c9976f221b25604916cd4ecefbf36c"
+    },
+    {
+      "path": "two-decisions-probe/README.md",
+      "bytes": 14294,
+      "sha256": "f2c3317fea3f4b4fd12a94c958b58978cd8f9e5e978307e4e0e7a1aa321a06e7"
+    },
+    {
+      "path": "two-decisions-probe/android/AndroidManifest.xml",
+      "bytes": 510,
+      "sha256": "d25ecf60729c521ae8bf984b93fe267eb0c078343dd35a8bd438841d9528fc24"
+    },
+    {
+      "path": "two-decisions-probe/android/MenuPresenter.kt.txt",
+      "bytes": 7247,
+      "sha256": "0ce668c5e702b06c0ddf54ce162523f4930a2ff07a95e97c3c3ad1a8ff32110d"
+    },
+    {
+      "path": "two-decisions-probe/android/ProbeActivity.kt.txt",
+      "bytes": 2550,
+      "sha256": "d9c9f096f416dd9e6d14f6261800ffed447201b9cd7a873386f6fe23483ccc29"
+    },
+    {
+      "path": "two-decisions-probe/android/app.build.gradle.kts.txt",
+      "bytes": 1616,
+      "sha256": "84650539523beceb1c58c48023fa9916f0ed3aae8e2fb98008b92da941f6b6d3"
+    },
+    {
+      "path": "two-decisions-probe/android/appcompat-1.7.0-menu-action.txt",
+      "bytes": 3007,
+      "sha256": "25bbeb81c318e14d4a7a08218a4b2b9010d71be7196e1ce524c5d0dae222d6db"
+    },
+    {
+      "path": "two-decisions-probe/android/build-summary.log",
+      "bytes": 2185,
+      "sha256": "19afa9fb316badb12f06bc4ba7661fe97717b1609dacc979b2f98fc370a2c1d2"
+    },
+    {
+      "path": "two-decisions-probe/android/gradle.properties.txt",
+      "bytes": 73,
+      "sha256": "559f7c4cdb2db9dc340474d16227215869250b38e4cbce0e2b910dc2e1b7ec2f"
+    },
+    {
+      "path": "two-decisions-probe/android/handoff-back.log",
+      "bytes": 351,
+      "sha256": "f0d7c162c0b14d5552b2c93958e33dd37c8dae563dd09f97f76ed2890638fc6b"
+    },
+    {
+      "path": "two-decisions-probe/android/handoff-back.mp4",
+      "bytes": 221068,
+      "sha256": "5409a6ab93de628dbf0fdbe9f3ee455ab8417076c3c2a9a805e35627f5f8ff03"
+    },
+    {
+      "path": "two-decisions-probe/android/ic_check.xml",
+      "bytes": 288,
+      "sha256": "8538774ed29a11a2514d00445840f6cb8168efe8553e13157d7cbe780956f284"
+    },
+    {
+      "path": "two-decisions-probe/android/selection-decline.log",
+      "bytes": 535,
+      "sha256": "fa58033160262fa8b35abc915a230c52380664cfc3b9bd8a9be2bcff76327505"
+    },
+    {
+      "path": "two-decisions-probe/android/settings.gradle.kts.txt",
+      "bytes": 435,
+      "sha256": "6fb771cccca18d7c281c05608cb31cc2cf4a7883583a1e3f84c9ab45b290605d"
+    },
+    {
+      "path": "two-decisions-probe/android/styles.xml",
+      "bytes": 113,
+      "sha256": "75324c9c3505ef69a9386e24a75b3a376383563c20b32a6896c28cbd0aa25ebb"
+    },
+    {
+      "path": "two-decisions-probe/checks.json",
+      "bytes": 6869,
+      "sha256": "5b0dfc13f93594e58f0311f0bcf3d0dc6ccda910f3ff2fd3f687a379e71af02e"
+    },
+    {
+      "path": "two-decisions-probe/failures/android-early-capture.png",
+      "bytes": 85020,
+      "sha256": "3db71aee252ee942a4dadf2989325fa0097489d6ec7f3987fbf1bbc0ee5ab5ce"
+    },
+    {
+      "path": "two-decisions-probe/failures/final-format-fixture.dart.txt",
+      "bytes": 157,
+      "sha256": "8f7f52a808ff2571d6317d595cd0764537f42ef1ca42fa8233f1c2f1bdd55f22"
+    },
+    {
+      "path": "two-decisions-probe/failures/uikit-initial-query.log",
+      "bytes": 23402,
+      "sha256": "43719386f2a4200aaa78d01b865f568dfc96d1964d2924f88857e96bc56744de"
+    },
+    {
+      "path": "two-decisions-probe/failures/uikit-initial-query.swift.txt",
+      "bytes": 1735,
+      "sha256": "eb677681da1d46a775f8a7cb245dce40305cd0b48c6f67b44f341da220fc3691"
+    },
+    {
+      "path": "two-decisions-probe/failures/uikit-query-attachments-manifest.json",
+      "bytes": 15077,
+      "sha256": "0cece4bfa171811bfdcd5dac7e20f2f6af03468004df2dc356867e75706c5838"
+    },
+    {
+      "path": "two-decisions-probe/failures/uikit-row-query.log",
+      "bytes": 38998,
+      "sha256": "3deee8fc9907c458605987fe152563574205e4a3bb548605870fd9c582decad4"
+    },
+    {
+      "path": "two-decisions-probe/failures/uikit-row-query.swift.txt",
+      "bytes": 1755,
+      "sha256": "a2d9b64d0b116ee6cb0eb968d2e73f82269c6aed9dbf91c3d971a67289934b77"
+    },
+    {
+      "path": "two-decisions-probe/failures/uikit-signature-build.log",
+      "bytes": 83035,
+      "sha256": "f729064fee6c8edb95efcee12b96aaeb74ba51326a33235ea9af64204bebccc2"
+    },
+    {
+      "path": "two-decisions-probe/failures/uikit-signature.swift.txt",
+      "bytes": 4561,
+      "sha256": "86815434e63d965b15d4d9ffae38f551047d49fbc7d39b541b6bae01b532640e"
+    },
+    {
+      "path": "two-decisions-probe/failures/uikit-stale-build-query.log",
+      "bytes": 29844,
+      "sha256": "4f76e5fbe30963db8e33cfe2fa0f79e418a2808dfe969225bd52a4e22856b9b3"
+    },
+    {
+      "path": "two-decisions-probe/images/android-expressive-from-overflow.png",
+      "bytes": 67128,
+      "sha256": "dc15ba2a36e944b615d4ff4a9c93ad7a9987f66391cefb82e46753eeebb48947"
+    },
+    {
+      "path": "two-decisions-probe/images/android-overflow-parent.png",
+      "bytes": 43413,
+      "sha256": "2f2770413130b834927b0aac7fe97975df7a42bcb2aea4d18d94777e205dbb36"
+    },
+    {
+      "path": "two-decisions-probe/images/uikit-flat-large.png",
+      "bytes": 127564,
+      "sha256": "be330094eae8d7637ad184b31f473b530f59fd5798fd819de7b4e07a7b2301f4"
+    },
+    {
+      "path": "two-decisions-probe/images/uikit-inline-large.png",
+      "bytes": 127564,
+      "sha256": "be330094eae8d7637ad184b31f473b530f59fd5798fd819de7b4e07a7b2301f4"
+    },
+    {
+      "path": "two-decisions-probe/images/uikit-nested-parent.png",
+      "bytes": 103009,
+      "sha256": "f454c05201607dd0346970b6f188ba1d62a8cc5b3d417a2fe6c8ed38a3b7122d"
+    },
+    {
+      "path": "two-decisions-probe/images/uikit-nested-rows.png",
+      "bytes": 137470,
+      "sha256": "81c94f48c9142be5f502ebb3a123ca3cb05ac9cef1a4c78d00c03918d942301d"
+    },
+    {
+      "path": "two-decisions-probe/images/uikit-nested-selected.png",
+      "bytes": 85483,
+      "sha256": "61b6d675b307a59248a6f4f0d31ed1b9779e550e9b4b5e5b1f5046f0ec1dd300"
+    },
+    {
+      "path": "two-decisions-probe/images/uikit-overflow-decline.png",
+      "bytes": 93915,
+      "sha256": "5710466e1c95bfb4653faf506c51a8a880a5ae9c6f2c940dc5d7ef061ec1daa0"
+    },
+    {
+      "path": "two-decisions-probe/images/uikit-overflow-handoff.png",
+      "bytes": 111205,
+      "sha256": "6bf548d43368f989e171253a129bf608f095765f5b661f8923bdf710ee7f2f49"
+    },
+    {
+      "path": "two-decisions-probe/images/uikit-overflow-initial.png",
+      "bytes": 93915,
+      "sha256": "5710466e1c95bfb4653faf506c51a8a880a5ae9c6f2c940dc5d7ef061ec1daa0"
+    },
+    {
+      "path": "two-decisions-probe/images/uikit-overflow-parent.png",
+      "bytes": 162058,
+      "sha256": "ce22abb6866dfb2a9835008e5d3ec4e76fed91a605c7b84b4f1eb53928f5e19c"
+    },
+    {
+      "path": "two-decisions-probe/images/uikit-overflow-rows.png",
+      "bytes": 144524,
+      "sha256": "45732e1add8d2d52db1bb21a5ba99c0121a721b46af7302046fc2a1ea4dbff8a"
+    },
+    {
+      "path": "two-decisions-probe/protected-before.json",
+      "bytes": 1465,
+      "sha256": "8cfe6a24d92ce83bf0676b5b91d6b9a3ffe0db5832652d1d6fc443e077c66b05"
+    },
+    {
+      "path": "two-decisions-probe/references/edit-interaction.md",
+      "bytes": 403,
+      "sha256": "3231a972c28ad5472423fdb6d4059b00f3ab908910ec09045d29424311bbcac2"
+    },
+    {
+      "path": "two-decisions-probe/references/perform-primary.md",
+      "bytes": 425,
+      "sha256": "ef251d96b781bfdfb8941d80588269bf28f9b003be0c80042329dad093bb761b"
+    },
+    {
+      "path": "two-decisions-probe/references/present-edit.md",
+      "bytes": 429,
+      "sha256": "5189a09ae395a3573a240c7b4be35d70da9720d5d948729783ca32f493c36c5d"
+    },
+    {
+      "path": "two-decisions-probe/uikit/AppDelegate.swift.txt",
+      "bytes": 4756,
+      "sha256": "5008757ad7997bd86578c24ea04e250dbe2b6fb4659d505a96947933467a0a5b"
+    },
+    {
+      "path": "two-decisions-probe/uikit/Control.xcscheme.xml",
+      "bytes": 2230,
+      "sha256": "16b3547ad82023e04bb92e6891c4180d6ac3fe3118a168fd7655e7b347fdd105"
+    },
+    {
+      "path": "two-decisions-probe/uikit/ControlTests.swift.txt",
+      "bytes": 1745,
+      "sha256": "e4fa0514f23ed6db271bb7931413217e974282f18aaa30428a849fade872b08b"
+    },
+    {
+      "path": "two-decisions-probe/uikit/attachments-manifest.json",
+      "bytes": 4114,
+      "sha256": "98a6582049129baa4ebbbf7e2bafd167c0f4d7cfd91821f10a344697705dd3e2"
+    },
+    {
+      "path": "two-decisions-probe/uikit/build-summary.log",
+      "bytes": 1787,
+      "sha256": "29684df0c33e0182b6fbcc9d8fc34207a681fd7b282655ddba61962acb341e6f"
+    },
+    {
+      "path": "two-decisions-probe/uikit/edit-inline-large.log",
+      "bytes": 1009,
+      "sha256": "66f305bcd1598f0be2a90f80c3943ac6a5c929dc592e2ad532e06279a73fabba"
+    },
+    {
+      "path": "two-decisions-probe/uikit/edit-inline-large.swift.txt",
+      "bytes": 6569,
+      "sha256": "e5f20e9058a81d774748afa79ffaa8aa5f0360022c9b427157b303b66d112872"
+    },
+    {
+      "path": "two-decisions-probe/uikit/events.log",
+      "bytes": 917,
+      "sha256": "8cd7fc4db3c1f53206719c41a0bcc580220967ee6da5c27d300b558befd45788"
+    },
+    {
+      "path": "two-decisions-probe/uikit/menu-anchor-assessment-example-1.dart.txt",
+      "bytes": 2934,
+      "sha256": "3ce8734380762c0e53bcbee98e443bb87e5051ae38bae5bb8b6db23b6584ef69"
+    },
+    {
+      "path": "two-decisions-probe/uikit/menu-anchor-assessment-example-2.dart.txt",
+      "bytes": 144,
+      "sha256": "bc98f2909672546539ca9925fba75f47bba3edee7c2a0c1b018c6e26ed275158"
+    },
+    {
+      "path": "two-decisions-probe/uikit/overflow-handoff-before-query-failure.mp4",
+      "bytes": 3093426,
+      "sha256": "d3b7ad4a82675d962bb7268edd3891c577fbe97acebbbebd99dff3979d998c39"
+    },
+    {
+      "path": "two-decisions-probe/uikit/passing-tests.log",
+      "bytes": 37589,
+      "sha256": "f88751a3ef84bebbd2de394eac336817316565a28c279a1c660cc4564ff45686"
+    },
+    {
+      "path": "two-decisions-probe/uikit/project.pbxproj.txt",
+      "bytes": 15118,
+      "sha256": "523ba9c3c36bbb4f55a049dfd86a1e0ff0ada6c67cd875d3d5985f5b470d71dc"
+    },
+    {
+      "path": "two-decisions-probe/uikit/two-decisions-example-1.dart.txt",
+      "bytes": 1332,
+      "sha256": "3bf5b006ce83fadfb4101d038799ff45cd90e89cf908b21157f5eb3361ba9024"
+    },
+    {
+      "path": "two-decisions.md",
+      "bytes": 22912,
+      "sha256": "7dd8899c3c950cc80a8bb4a917b743c52742db820ea681bd038cbfaf3cd4ff12"
+    }
+  ]
+}

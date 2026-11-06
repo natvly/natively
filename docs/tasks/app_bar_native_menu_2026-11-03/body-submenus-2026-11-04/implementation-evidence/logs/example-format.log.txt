@@ -1,0 +1,3 @@
+Formatted /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/example-format.dart
+Formatted /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/body-format.dart
+Formatted 2 files (2 changed) in 0.02 seconds.

@@ -18,6 +18,7 @@ class NativeConfiguredButtonContext {
     required this.locale,
     required this.resourceIdentity,
     this.appBarButtonHostingVersion = 0,
+    this.appBarMenuVersion = 0,
     this.staticAppBarMeasurementVersion = 0,
     this.appBarContentVersion = 0,
     this.appBarSubtreeVersion = 0,
@@ -38,6 +39,7 @@ class NativeConfiguredButtonContext {
 
   /// Optional AppBar native-control hosting capability; zero means absent.
   final int appBarButtonHostingVersion;
+  final int appBarMenuVersion;
 
   /// Independent static Android AppBar intrinsic capability; zero means absent.
   final int staticAppBarMeasurementVersion;
@@ -154,6 +156,7 @@ class NativelyMeasurementDecoder {
     Uint8List bytes, {
     int version = 3,
     int appBarButtonHostingVersion = 0,
+    int appBarMenuVersion = 0,
     int staticAppBarMeasurementVersion = 0,
     int appBarContentVersion = 0,
     int appBarSubtreeVersion = 0,
@@ -174,6 +177,7 @@ class NativelyMeasurementDecoder {
     if (end != bytes.length) record.fail('Trailing button context bytes.');
     final result = NativeConfiguredButtonContext(
       appBarButtonHostingVersion: appBarButtonHostingVersion,
+      appBarMenuVersion: appBarMenuVersion,
       staticAppBarMeasurementVersion: staticAppBarMeasurementVersion,
       appBarContentVersion: appBarContentVersion,
       appBarSubtreeVersion: appBarSubtreeVersion,
@@ -321,7 +325,8 @@ class NativelyMeasurementDecoder {
                       version != 13 &&
                       version != 14 &&
                       version != 20 &&
-                      version != 22))) {
+                      version != 22 &&
+                      version != 23))) {
       record.fail('Invalid button response magic/version.');
     }
     if (record.u32() != count ||

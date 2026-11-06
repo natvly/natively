@@ -1,0 +1,179 @@
+// Independent public UIKit comparison. Imports no Natively code.
+import UIKit
+func rapidLog(_ value: String) {
+    let line = String(format: "%.6f %@\n", Date().timeIntervalSince1970, value)
+    let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("rapid-native.log")
+    if !FileManager.default.fileExists(atPath: url.path) { FileManager.default.createFile(atPath: url.path, contents: nil) }
+    if let file = try? FileHandle(forWritingTo: url) { file.seekToEndOfFile(); file.write(Data(line.utf8)); try? file.close() }
+}
+final class ControlledButton: UIButton {
+    var requesting = false
+    var current: UIContextMenuConfiguration?
+    func open() {
+        rapidLog("request label=\(accessibilityLabel ?? "")")
+        requesting = true
+        showsMenuAsPrimaryAction = true
+        performPrimaryAction()
+        showsMenuAsPrimaryAction = false
+        requesting = false
+    }
+    override func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
+        rapidLog("configuration label=\(accessibilityLabel ?? "") allowed=\(requesting)")
+        guard requesting else { return nil }
+        let result = super.contextMenuInteraction(interaction, configurationForMenuAtLocation: location)
+        current = result
+        return result
+    }
+    override func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willDisplayMenuFor configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) {
+        super.contextMenuInteraction(interaction, willDisplayMenuFor: configuration, animator: animator)
+        rapidLog("display label=\(accessibilityLabel ?? "") config=\(ObjectIdentifier(configuration))")
+    }
+    override func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willEndFor configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) {
+        super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
+        rapidLog("willEnd label=\(accessibilityLabel ?? "") config=\(ObjectIdentifier(configuration))")
+        let completion = { [weak self] in
+            rapidLog("completion label=\(self?.accessibilityLabel ?? "") config=\(ObjectIdentifier(configuration)) current=\(self?.current === configuration)")
+            if self?.current === configuration { self?.current = nil }
+        }
+        if let animator { animator.addCompletion(completion) } else { completion() }
+    }
+}
+
+@main final class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: "AppBar comparison", sessionRole: session.role)
+        config.delegateClass = ControlSceneDelegate.self
+        return config
+    }
+}
+final class ControlSceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        window.overrideUserInterfaceStyle = ProcessInfo.processInfo.arguments.contains("-menu-light") ? .light : .dark
+        if #available(iOS 26.0, *) { window.rootViewController = UINavigationController(rootViewController: Probe()) }
+        self.window = window
+        window.makeKeyAndVisible()
+    }
+}
+@available(iOS 26.0, *)
+final class Probe: UIViewController {
+    var style = 0
+    var associated = true
+    var selections = 0
+    var dark = true
+    let status = UILabel()
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "AppBar surface pairs"
+        view.backgroundColor = .systemBackground
+        let controls = UIStackView(arrangedSubviews: [status,
+            command("Next appearance") { [weak self] in guard let self else { return }; style = (style + 1) % 8; update() },
+            command("Toggle theme") { [weak self] in guard let self else { return }; dark.toggle(); view.window?.overrideUserInterfaceStyle = dark ? .dark : .light },
+            command("Toggle leading menu") { [weak self] in guard let self else { return }; associated.toggle(); update() }])
+        controls.axis = .vertical
+        controls.frame = CGRect(x: 24, y: 150, width: 392, height: 190)
+        view.addSubview(controls)
+        if ProcessInfo.processInfo.arguments.contains("-rapid") { controls.isHidden = true; rapidBody() } else { update() }
+    }
+
+    private func rapidBody() {
+        let menu: (String) -> UIMenu = { label in UIMenu(children: [UIAction(title: "Select chats") { _ in rapidLog("select label=\(label)") }, UIAction(title: "Read all") { _ in }, UIMenu(title: "Submenu", children: [UIAction(title: "Submenu option") { _ in }])]) }
+        for index in 0..<2 {
+            var config: UIButton.Configuration = index == 0 ? .plain() : .glass()
+            config.buttonSize = .large
+            if index == 0 { config.image = UIImage(systemName: "ellipsis") } else { config.title = "Menu" }
+            let button = ControlledButton(configuration: config)
+            button.accessibilityLabel = "Menu"
+            button.menu = menu("body\(index)")
+            button.addAction(UIAction { [weak button] _ in
+                rapidLog("input body=\(index)")
+                DispatchQueue.main.async { button?.open() }
+            }, for: .primaryActionTriggered)
+            button.sizeToFit()
+            button.center = CGPoint(x: index == 0 ? 172 : 255, y: 434)
+            view.addSubview(button)
+        }
+        let button = ControlledButton(type: .system)
+        button.setImage(UIImage(systemName: "person.crop.circle"), for: .normal)
+        button.accessibilityLabel = "Account"
+        button.menu = menu("bar")
+        button.addAction(UIAction { [weak button] _ in rapidLog("input bar"); DispatchQueue.main.async { button?.open() } }, for: .primaryActionTriggered)
+        button.sizeToFit()
+        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: button)
+        title = "Buttons"
+    }
+
+    private func command(
+_ title: String, action: @escaping () -> Void) -> UIButton {
+        let button = UIButton(type: .system)
+        button.setTitle(title, for: .normal)
+        button.addAction(UIAction { _ in action() }, for: .primaryActionTriggered)
+        return button
+    }
+
+    private func item(_ label: String, menu: Bool) -> UIBarButtonItem {
+        let image = UIImage(systemName: "ellipsis", withConfiguration: UIImage.SymbolConfiguration(weight: .regular))!.withRenderingMode(.alwaysTemplate)
+        let configured = [1, 2, 3].contains(style)
+        let item: UIBarButtonItem
+        if menu || configured || (style == 4 && ProcessInfo.processInfo.arguments.contains("-tonal")) {
+            let button = UIButton(type: .system)
+            if configured {
+                var configuration: UIButton.Configuration = style == 3 ? .plain() : .glass()
+                configuration.image = image
+                button.configuration = configuration
+            } else {
+                button.setImage(style == 5 || style == 6 ? image.withTintColor(.white, renderingMode: .alwaysOriginal) : image, for: .normal)
+                button.tintColor = .label
+            }
+            button.accessibilityLabel = label
+            if menu {
+                button.menu = UIMenu(children: [UIAction(title: "Select action") { [weak self] _ in
+                    guard let self else { return }; selections += 1; updateStatus()
+                }, UIAction(title: "Disabled action", attributes: .disabled) { _ in }])
+                button.addAction(UIAction { [weak button] _ in
+                    guard let button else { return }
+                    button.showsMenuAsPrimaryAction = true
+                    button.performPrimaryAction()
+                    button.showsMenuAsPrimaryAction = false
+                }, for: .primaryActionTriggered)
+            }
+            button.sizeToFit()
+            item = UIBarButtonItem(customView: button)
+        } else {
+            item = UIBarButtonItem(image: image, primaryAction: UIAction { _ in })
+        }
+        item.accessibilityLabel = label
+        item.hidesSharedBackground = style == 1 || style == 2
+        item.sharesBackground = ![4, 5, 6].contains(style)
+        item.style = style == 5 || style == 6 ? .prominent : .plain
+        return item
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        for item in (navigationItem.leftBarButtonItems ?? []) + (navigationItem.rightBarButtonItems ?? []) {
+            if let button = item.customView as? UIButton {
+                rapidLog("geometry style=\(style) label=\(button.accessibilityLabel ?? "") frame=\(button.convert(button.bounds, to: view.window)) image=\(String(describing: button.imageView?.frame)) configured=\(button.configuration != nil)")
+            }
+        }
+    }
+    private func updateStatus()
+ {
+        status.text = "Style \(style); association \(associated); selections \(selections)"
+    }
+
+    func update() {
+        updateStatus()
+        let leading = item("Leading ellipsis", menu: associated)
+        let menu = item("Menu ellipsis", menu: true)
+        let ordinary = item("Ordinary ellipsis", menu: false)
+        navigationItem.leadingItemGroups = [UIBarButtonItemGroup(barButtonItems: [leading], representativeItem: nil)]
+        let isolated = [1, 2, 4, 5, 6].contains(style)
+        navigationItem.trailingItemGroups = isolated
+            ? [menu, ordinary].map { UIBarButtonItemGroup(barButtonItems: [$0], representativeItem: nil) }
+            : [UIBarButtonItemGroup(barButtonItems: [menu, ordinary], representativeItem: nil)]
+    }
+}

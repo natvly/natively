@@ -1,0 +1,14 @@
+{
+  "owner_exact_response": "Works",
+  "device": "iPhone XS / iOS18.7.11 (22H384)",
+  "build": "supplemental corrected version4",
+  "accepted": [
+    "Checked row changes selected announcement after activation and reopening",
+    "Second activation and reopening restores original selected announcement"
+  ],
+  "evidence_kind": "Owner-performed VoiceOver; fixture does not log checkbox boolean",
+  "limitations": [
+    "Exact speech not quoted",
+    "No independent boolean callback trace; do not infer it from open/close"
+  ]
+}

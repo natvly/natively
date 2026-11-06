@@ -1,0 +1,17 @@
+{
+  "original_files": 4759,
+  "turn_start_hash_inventory": "/Users/binemmanuel/.codex/tmp/natively-menu-review-resolution-20261105/start-hashes.json",
+  "turn_start_inventory_sha256": "be5590c4503c76aac08fdb054d10c7bfd24ccc3324bb0c377c842d9eff5ff643",
+  "changed_original_files": [
+    "docs/FFI_ABI.md",
+    "docs/PLATFORM_CAPABILITIES.md",
+    "docs/adr/0047-appbar-application-native-menus.md",
+    "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/adr-before-menu-anchor.md",
+    "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/api-before-menu-anchor.md",
+    "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/task-before-menu-anchor.md",
+    "packages/natively_widgets/test/app_bar_native_menu_test.dart"
+  ],
+  "unexpected_changes": [],
+  "production_native_and_protected_files_unchanged": true,
+  "index_empty": true
+}

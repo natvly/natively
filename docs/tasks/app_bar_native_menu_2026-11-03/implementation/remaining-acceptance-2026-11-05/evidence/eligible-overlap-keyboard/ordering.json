@@ -1,0 +1,52 @@
+[
+  {
+    "case": "body_push",
+    "commit": 1793860183.394906,
+    "settled": 1793860183.402607,
+    "fresh_touch_down": 1793860183.414577,
+    "callback": 1793860183.584469,
+    "display": 1793860183.621615,
+    "older_completion": 1793860183.941572,
+    "verified": true
+  },
+  {
+    "case": "body_return",
+    "commit": 1793860215.905939,
+    "settled": 1793860215.91441,
+    "fresh_touch_down": 1793860215.931949,
+    "callback": 1793860216.067442,
+    "display": 1793860216.096747,
+    "older_completion": 1793860216.591502,
+    "verified": true
+  },
+  {
+    "case": "appbar_push",
+    "commit": 1793860904.510746,
+    "settled": 1793860904.51803,
+    "fresh_touch_down": 1793860904.866338,
+    "callback": 1793860905.034023,
+    "display": 1793860905.06578,
+    "older_completion": 1793860905.18572,
+    "verified": true
+  },
+  {
+    "case": "appbar_return",
+    "commit": 1793861822.318266,
+    "settled": 1793861822.328247,
+    "fresh_touch_down": 1793861822.756025,
+    "callback": 1793861822.906529,
+    "display": 1793861822.93857,
+    "older_completion": 1793861822.991992,
+    "verified": true
+  },
+  {
+    "case": "icon_to_avatar",
+    "commit": 1793862026.000689,
+    "settled": 1793862026.007883,
+    "fresh_touch_down": 1793862026.344891,
+    "callback": 1793862026.512369,
+    "display": 1793862026.54457,
+    "older_completion": 1793862026.685926,
+    "verified": true
+  }
+]

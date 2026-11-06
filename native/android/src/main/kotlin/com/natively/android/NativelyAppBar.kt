@@ -15,6 +15,35 @@ import com.google.android.material.appbar.CollapsingToolbarLayout
  * height and collapse (ADR-0042 stage 2, amendment C).
  */
 internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLayout(context) {
+    private var applicationMenu: NativelyAppBarMenu? = null
+    var applicationMenuOwner: Long? = null
+        private set
+
+    fun openApplicationMenu(owner: Long, anchor: android.view.View, menu: NativelyNativeMenu,
+        dark: Boolean, select: (Long) -> Unit, observe: (Boolean) -> Unit) {
+        if (applicationMenuOwner != null) return
+        applicationMenuOwner = owner
+        (applicationMenu ?: NativelyAppBarMenu(this).also { applicationMenu = it }).open(anchor, menu, dark, select) { open ->
+            if (!open && applicationMenuOwner == owner) applicationMenuOwner = null
+            observe(open)
+        }
+    }
+
+    fun dismissApplicationMenu() {
+        applicationMenu?.dismiss()
+    }
+
+    fun disposeApplicationMenu() {
+        applicationMenu?.dispose()
+        applicationMenu = null
+        applicationMenuOwner = null
+    }
+
+    override fun onDetachedFromWindow() {
+        disposeApplicationMenu()
+        super.onDetachedFromWindow()
+    }
+
     companion object {
         fun create(context: Context): NativelyAppBar {
             val themed = android.view.ContextThemeWrapper(context,
@@ -320,6 +349,8 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
 
     /** The theme the medium/large layout is created under; see [refreshTheme]. */
     private var themeContext: Context = context
+    val applicationMenuDarkTheme: Boolean
+        get() = (themeContext.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
 
     internal val actionIconTint: android.content.res.ColorStateList?
         get() {

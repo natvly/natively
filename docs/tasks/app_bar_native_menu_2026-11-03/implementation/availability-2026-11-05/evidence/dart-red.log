@@ -1,0 +1,17 @@
+00:00 +0: loading test/app_bar_native_menu_test.dart
+00:00 +0: older iOS cannot be admitted by a stale host menu capability
+00:00 +0 -1: older iOS cannot be admitted by a stale host menu capability [E]
+  Expected: throws <Instance of 'UnsupportedError'>
+    Actual: <Closure: () => _Fixture>
+     Which: returned <Instance of '_Fixture'>
+  
+  package:matcher                           expect
+  test/app_bar_native_menu_test.dart 566:9  main.<fn>
+  
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  test/app_bar_native_menu_test.dart: older iOS cannot be admitted by a stale host menu capability
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

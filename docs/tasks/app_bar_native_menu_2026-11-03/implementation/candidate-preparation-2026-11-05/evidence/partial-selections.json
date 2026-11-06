@@ -1,0 +1,30 @@
+[
+  {
+    "path": "docs/API_FIDELITY.md",
+    "selection": "HEAD plus ## MenuAnchor declaration/controller subset to EOF"
+  },
+  {
+    "path": "docs/PLATFORM_CAPABILITIES.md",
+    "selection": "HEAD plus ### Application MenuAnchor to EOF"
+  },
+  {
+    "path": "docs/ROADMAP.md",
+    "selection": "HEAD plus ### Phase15 scoped update — application MenuAnchor to EOF"
+  },
+  {
+    "path": "docs/SUPPORTED_SURFACE.md",
+    "selection": "HEAD plus ## Experimental native MenuAnchor to EOF"
+  },
+  {
+    "path": "docs/adr/0038-adaptive-native-icons.md",
+    "selection": "HEAD plus ### Configured AppBar glass ownership correction to EOF"
+  },
+  {
+    "path": "docs/FFI_ABI.md",
+    "selection": "All menu/subtree hunks; excludes symbol direction hunk"
+  },
+  {
+    "path": "docs/COMPATIBILITY.md",
+    "selection": "Initial menu availability paragraph only"
+  }
+]

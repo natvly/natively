@@ -1,0 +1,101 @@
+
+// Disposable fixture diagnostics: observes public events without handling them.
+final class AcceptanceWindow: UIWindow, UITextFieldDelegate {
+  private var sentinel: UITextField?
+
+  override func sendEvent(_ event: UIEvent) {
+    if let presses = event as? UIPressesEvent {
+      for press in presses.allPresses {
+        diagnosticTrace("key phase=\(press.phase.rawValue) code=\(press.key?.keyCode.rawValue ?? 0) chars=\(press.key?.characters.debugDescription ?? "nil") focus=\(String(describing: UIFocusSystem(for: self)?.focusedItem))")
+      }
+    }
+    if event.type == .touches {
+      for touch in event.allTouches ?? [] where touch.phase == .began || touch.phase == .ended {
+        diagnosticTrace("touch phase=\(touch.phase.rawValue) xy=\(touch.location(in: self)) target=\(String(describing: touch.view?.accessibilityLabel))")
+      }
+    }
+    super.sendEvent(event)
+  }
+
+  func addKeySentinel() {
+    let field = UITextField(frame: CGRect(x: 20, y: 650, width: 260, height: 44))
+    field.borderStyle = .roundedRect
+    field.placeholder = "Key delivery sentinel"
+    field.accessibilityLabel = "Key delivery sentinel"
+    field.autocorrectionType = .no
+    field.autocapitalizationType = .none
+    field.returnKeyType = .done
+    field.delegate = self
+    addSubview(field)
+    sentinel = field
+  }
+
+  func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+    diagnosticTrace("sentinel return text=\(textField.text ?? "")")
+    textField.resignFirstResponder()
+    return true
+  }
+}
+
+final class KeyboardReferenceButton: UIButton {
+  override func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
+    willDisplayMenuFor configuration: UIContextMenuConfiguration,
+    animator: (any UIContextMenuInteractionAnimating)?) {
+    super.contextMenuInteraction(interaction, willDisplayMenuFor: configuration, animator: animator)
+    diagnosticTrace("reference display label=\(accessibilityLabel ?? "") config=\(ObjectIdentifier(configuration))")
+  }
+
+  override func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
+    willEndFor configuration: UIContextMenuConfiguration,
+    animator: (any UIContextMenuInteractionAnimating)?) {
+    super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
+    diagnosticTrace("reference willEnd config=\(ObjectIdentifier(configuration))")
+    animator?.addCompletion { diagnosticTrace("reference complete config=\(ObjectIdentifier(configuration))") }
+  }
+}
+
+// Independent UIKit menus. No framework menu, event or lifecycle code is used.
+final class KeyboardReferenceController: UIViewController {
+  private let status = UILabel()
+  private var selected = 0
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    title = "Keyboard reference"
+    view.backgroundColor = .systemBackground
+    status.frame = CGRect(x: 20, y: 280, width: 360, height: 44)
+    status.text = "Reference selected 0"
+    view.addSubview(status)
+
+    for controlled in [true, false] {
+      var config = UIButton.Configuration.plain()
+      config.image = UIImage(systemName: "ellipsis", withConfiguration: UIImage.SymbolConfiguration(pointSize: 24))
+      let button = KeyboardReferenceButton(configuration: config)
+      button.accessibilityLabel = controlled ? "Reference controlled" : "Reference automatic"
+      button.frame = CGRect(x: controlled ? 0 : 180, y: 201, width: 48, height: 48)
+      let select: UIActionHandler = { [weak self] _ in
+        guard let self else { return }
+        selected += 1
+        status.text = "Reference selected \(selected)"
+        diagnosticTrace("reference selected \(selected)")
+      }
+      button.menu = UIMenu(children: [
+        UIAction(title: "Top icon select", handler: select),
+        UIAction(title: "Checked action", state: .off, handler: select),
+        UIAction(title: "Disabled export", attributes: .disabled, handler: select),
+        UIMenu(title: "More", children: [UIAction(title: "Top icon nested select", handler: select)])
+      ])
+      button.showsMenuAsPrimaryAction = !controlled
+      if controlled {
+        button.addAction(UIAction { [weak button] _ in
+          guard let button else { return }
+          diagnosticTrace("reference explicit open")
+          button.showsMenuAsPrimaryAction = true
+          button.performPrimaryAction()
+          button.showsMenuAsPrimaryAction = false
+        }, for: .primaryActionTriggered)
+      }
+      view.addSubview(button)
+    }
+  }
+}

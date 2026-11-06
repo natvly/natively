@@ -1,0 +1,8 @@
+UIKit 27-r5 probe: light-0-idle; ordinary vs direct menu: ["local x=9.0,y=16.33333333333333,width=19.666666666666668,height=4.0", "local x=9.0,y=16.33333333333333,width=19.666666666666668,height=4.0"]
+UIKit 27-r5 probe: light-1-idle; ordinary vs direct menu: ["local x=9.0,y=16.33333333333333,width=19.666666666666668,height=4.0", "local x=9.0,y=16.33333333333333,width=19.666666666666668,height=4.0"]
+UIKit 27-r5 probe: light-2-idle; ordinary vs direct menu: ["local x=11.0,y=7.333333333333329,width=20.0,height=24.0", "local x=11.0,y=7.333333333333329,width=20.0,height=24.0"]
+UIKit 27-r5 probe: light-3-idle; ordinary vs direct menu: ["local x=11.0,y=7.333333333333329,width=20.0,height=24.0", "local x=11.0,y=7.333333333333329,width=20.0,height=24.0"]
+UIKit 27-r5 probe: dark-0-idle; ordinary vs direct menu: ["local x=9.0,y=16.33333333333333,width=19.666666666666668,height=4.0", "local x=9.0,y=16.33333333333333,width=19.666666666666668,height=4.0"]
+UIKit 27-r5 probe: dark-1-idle; ordinary vs direct menu: ["local x=9.0,y=16.33333333333333,width=19.666666666666668,height=4.0", "local x=9.0,y=16.33333333333333,width=19.666666666666668,height=4.0"]
+UIKit 27-r5 probe: dark-2-idle; ordinary vs direct menu: ["local x=11.0,y=7.333333333333329,width=20.0,height=24.0", "local x=11.0,y=7.333333333333329,width=20.0,height=24.0"]
+UIKit 27-r5 probe: dark-3-idle; ordinary vs direct menu: ["local x=11.0,y=7.333333333333329,width=20.0,height=24.0", "local x=11.0,y=7.333333333333329,width=20.0,height=24.0"]

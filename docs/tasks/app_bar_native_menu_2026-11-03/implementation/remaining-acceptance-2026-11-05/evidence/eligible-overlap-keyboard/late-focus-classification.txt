@@ -1,0 +1,6 @@
+Final provenance correction:
+- natively-up.txt and natively-tab.txt show MainActivity mResumed=false and NativePositionReferenceActivity mResumed=true. They cannot establish Natively Up/Tab behavior.
+- The corresponding comparison sheet is excluded from acceptance. Raw originals and misleading filenames are preserved to explain the failure.
+- android-keyboard-root/current and natively-more/child/selected/escape/focus-restored-v2 records show MainActivity mResumed=true; earlier matched key evidence remains valid.
+- Final adb read-only activity query shows topResumedActivity com.natively.counter/.MainActivity t76. No further input to that session.
+- This is a fixture-target mistake, not a production defect. No assertion is removed to accommodate different behavior.

@@ -1,0 +1,95 @@
+Performing Streamed Install
+Success
+before run=1
+Starting: Intent { cmp=com.example.after/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.after/.MainActivity
+TotalTime: 570
+WaitTime: 573
+Complete
+           TOTAL PSS:    36498            TOTAL RSS:   150816       TOTAL SWAP PSS:      183
+before run=2
+Starting: Intent { cmp=com.example.after/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.after/.MainActivity
+TotalTime: 223
+WaitTime: 227
+Complete
+           TOTAL PSS:    36658            TOTAL RSS:   150928       TOTAL SWAP PSS:      183
+before run=3
+Starting: Intent { cmp=com.example.after/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.after/.MainActivity
+TotalTime: 247
+WaitTime: 255
+Complete
+           TOTAL PSS:    36517            TOTAL RSS:   150672       TOTAL SWAP PSS:      183
+before run=4
+Starting: Intent { cmp=com.example.after/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.after/.MainActivity
+TotalTime: 207
+WaitTime: 212
+Complete
+           TOTAL PSS:    36600            TOTAL RSS:   150736       TOTAL SWAP PSS:      183
+before run=5
+Starting: Intent { cmp=com.example.after/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.after/.MainActivity
+TotalTime: 246
+WaitTime: 248
+Complete
+           TOTAL PSS:    36725            TOTAL RSS:   150928       TOTAL SWAP PSS:      183
+Performing Streamed Install
+Success
+after run=1
+Starting: Intent { cmp=com.example.after/.MainActivity }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.example.after/.MainActivity
+TotalTime: 0
+WaitTime: 11
+Complete
+           TOTAL PSS:    37998            TOTAL RSS:   152064       TOTAL SWAP PSS:      183
+after run=2
+Starting: Intent { cmp=com.example.after/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.after/.MainActivity
+TotalTime: 213
+WaitTime: 231
+Complete
+           TOTAL PSS:    37949            TOTAL RSS:   151968       TOTAL SWAP PSS:      183
+after run=3
+Starting: Intent { cmp=com.example.after/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.after/.MainActivity
+TotalTime: 194
+WaitTime: 199
+Complete
+           TOTAL PSS:    37935            TOTAL RSS:   152064       TOTAL SWAP PSS:      183
+after run=4
+Starting: Intent { cmp=com.example.after/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.after/.MainActivity
+TotalTime: 237
+WaitTime: 244
+Complete
+           TOTAL PSS:    37926            TOTAL RSS:   152016       TOTAL SWAP PSS:      183
+after run=5
+Starting: Intent { cmp=com.example.after/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.after/.MainActivity
+TotalTime: 149
+WaitTime: 149
+Complete
+           TOTAL PSS:    38001            TOTAL RSS:   152112       TOTAL SWAP PSS:      183

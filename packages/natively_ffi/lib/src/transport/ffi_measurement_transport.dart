@@ -125,6 +125,7 @@ class FfiMeasurementTransport {
       circularProgressVersion: bindings.circularProgressAbiVersion?.call() ?? 0,
       passiveAppBarActionsVersion:
           bindings.passiveAppBarActionsAbiVersion?.call() ?? 0,
+      appBarMenuVersion: bindings.appBarMenuAbiVersion?.call() ?? 0,
       appBarSubtreeVersion: bindings.appBarSubtreeAbiVersion?.call() ?? 0,
       appBarSearchVersion: bindings.appBarSearchAbiVersion?.call() ?? 0,
       appBarSearchPlacementVersion:
@@ -151,12 +152,32 @@ class FfiMeasurementTransport {
     List<NativeConfiguredButtonRequest> requests,
   ) {
     if (requests.isEmpty) return const [];
-    final version = requests.any((r) => r.iconMetricsVersion == 1)
+    // NATM envelopes have one version; mixed requests retain their original order.
+    if (requests.any((r) => r.preferredContentWidth != null) &&
+        requests.any((r) => r.preferredContentWidth == null)) {
+      return [
+        for (final request in requests) ...measureButtonBatch([request]),
+      ];
+    }
+    final version = requests.any((r) => r.preferredContentWidth != null)
+        ? 23
+        : requests.any((r) => r.iconMetricsVersion == 1)
         ? 14
         : requests.any((r) => r.typographyVersion == 1)
         ? 13
         : requests.first.context.mappingVersion + 2;
-    _requireButtons(version: version >= 13 ? 5 : version);
+    _requireButtons(
+      version: version == 23
+          ? (requests.first.context.platform == 1 ? 11 : 5)
+          : version >= 13
+          ? 5
+          : version,
+    );
+    if (version == 23 && bindings.appBarSubtreeAbiVersion?.call() != 2) {
+      throw UnsupportedError(
+        'Body-subtree fitting requires native subtree capability 2.',
+      );
+    }
     if (version == 14 &&
         bindings.nativeButtonIconMetricsAbiVersion?.call() != 1) {
       throw UnsupportedError(
@@ -246,7 +267,8 @@ class FfiMeasurementTransport {
       );
     }
     if (version >= 19 &&
-        (capability < 4 || bindings.appBarSubtreeAbiVersion?.call() != 1)) {
+        (capability < 4 ||
+            !const [1, 2].contains(bindings.appBarSubtreeAbiVersion?.call()))) {
       throw UnsupportedError(
         'Host does not support AppBar subtree sizing capability 1.',
       );

@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-04",
+  "approval": "E1-E4, attachment 91067ad3-054e-4317-af64-f83fa1dbac28",
+  "branch": "phase/15-theme-adaptive-design",
+  "status": "experimental, acceptance incomplete, not commit-ready",
+  "fresh": {
+    "widget_tests": 20,
+    "ffi_tests": 27,
+    "measurement_cache_tests": 6,
+    "android_native_unit_tests": 5,
+    "uikit_native_tests_ios27": 31,
+    "scoped_dart_analysis": "No issues, 5 source files",
+    "generated_builds": [
+      "debug APK",
+      "iOS simulator"
+    ],
+    "ios26_application_input_tests": 1,
+    "ios27_application_input_tests": 4,
+    "isolated_failing_before": "Layer cycle/assertion failures; cleanup stalled, sampled then only own xctest runner terminated; exit65"
+  },
+  "baseline": {
+    "flutter": "3.47.2",
+    "dart": "3.13.2",
+    "framework": "d3b14c876900e553bc736ca19295fc09e3853e8e"
+  },
+  "generated_sdk_snapshot": {
+    "files_checked": 20,
+    "differences": [
+      {
+        "file": "packages/natively_widgets/lib/src/native_menu.dart",
+        "inspection": "Public API comments updated after fixture SDK snapshot; inspected diff changes comments only."
+      },
+      {
+        "file": "packages/natively_widgets/lib/src/text_button.dart",
+        "inspection": "Formatter line wrapping only; inspected diff."
+      },
+      {
+        "file": "native/android/src/main/cpp/natively_android_jni.cpp",
+        "inspection": "Normal generated-project JNI package registration com_natively_counter -> dev_natively_bodymenu; inspected diff."
+      }
+    ]
+  },
+  "relative_markdown_links": {
+    "checked": 31,
+    "broken": []
+  },
+  "remaining": [
+    "Actual iOS16-17.3 fallback/direct-opening gate; no authorized installed target",
+    "Android deep selection/Back/accessibility after qemu crash; no target",
+    "Simultaneous sibling owner removal: publication admission integration defect",
+    "Production hierarchy keyboard/VoiceOver/TalkBack and focus restoration",
+    "Route removal, partially clipped/scrolling-while-open, interrupted body rapid reopening",
+    "Real body/hierarchy reload/restart",
+    "OS-light, narrow/edge and matched independent body visual/transition matrix",
+    "Fresh extension release-size/startup/memory measurement"
+  ],
+  "protected_scope": "Counter Dart, sample app, Xcode project and concurrent publication work not edited for E1-E4",
+  "prohibited_actions": "No staging, commits, pushes, Python, new devices, physical-device operations or cross-chat communication"
+}

@@ -1,0 +1,76 @@
+{
+  "historical_utc": "2026-11-05T11:26:09.700Z",
+  "historical_log_sha256": "947cf3a92b30e3f0c789545978378db2ba99b4313270b711e991cf9e2181f3b2",
+  "actual_historical_command": "dart test test/app_bar_native_menu_test.dart test/icon_button_app_bar_test.dart test/button_state_test.dart test/navigation_transaction_commit_test.dart > '/Users/binemmanuel/.codex/tmp/natively-menu-availability-20261105/dart-final.log' 2>&1",
+  "menu_suite": 45,
+  "icon_appbar_suite": 163,
+  "two_file_total": 208,
+  "extra_tests": [
+    {
+      "file": "packages/natively_widgets/test/button_state_test.dart",
+      "name": "setState label toggles and sibling rebuilds retain Button identity",
+      "result": "success",
+      "skipped": false,
+      "source_sha256": "56f484814664e1d68c9276ba54c6ce402b156586332c1ff3df57ff9bd5db1ad3"
+    },
+    {
+      "file": "packages/natively_widgets/test/button_state_test.dart",
+      "name": "enabled transitions retain identity and use one canonical property/event commit",
+      "result": "success",
+      "skipped": false,
+      "source_sha256": "56f484814664e1d68c9276ba54c6ce402b156586332c1ff3df57ff9bd5db1ad3"
+    },
+    {
+      "file": "packages/natively_widgets/test/button_state_test.dart",
+      "name": "Button still requires finite tight constraints",
+      "result": "success",
+      "skipped": false,
+      "source_sha256": "56f484814664e1d68c9276ba54c6ce402b156586332c1ff3df57ff9bd5db1ad3"
+    },
+    {
+      "file": "packages/natively_widgets/test/navigation_transaction_commit_test.dart",
+      "name": "iOS provisional geometry cannot publish ready or begin",
+      "result": "success",
+      "skipped": false,
+      "source_sha256": "d8abedde6dca33e2da6c4e67d77d851f5135cfcefedd5d100e745f94649abf6c"
+    },
+    {
+      "file": "packages/natively_widgets/test/navigation_transaction_commit_test.dart",
+      "name": "content ready precedes begin in the same first-frame batch",
+      "result": "success",
+      "skipped": false,
+      "source_sha256": "d8abedde6dca33e2da6c4e67d77d851f5135cfcefedd5d100e745f94649abf6c"
+    },
+    {
+      "file": "packages/natively_widgets/test/navigation_transaction_commit_test.dart",
+      "name": "superseded content and begin never escape after new metrics",
+      "result": "success",
+      "skipped": false,
+      "source_sha256": "d8abedde6dca33e2da6c4e67d77d851f5135cfcefedd5d100e745f94649abf6c"
+    },
+    {
+      "file": "packages/natively_widgets/test/navigation_transaction_commit_test.dart",
+      "name": "all incoming roots must commit content; pop needs no new metrics",
+      "result": "success",
+      "skipped": false,
+      "source_sha256": "d8abedde6dca33e2da6c4e67d77d851f5135cfcefedd5d100e745f94649abf6c"
+    },
+    {
+      "file": "packages/natively_widgets/test/navigation_transaction_commit_test.dart",
+      "name": "released bindings cannot enqueue commands into the next transaction",
+      "result": "success",
+      "skipped": false,
+      "source_sha256": "d8abedde6dca33e2da6c4e67d77d851f5135cfcefedd5d100e745f94649abf6c"
+    },
+    {
+      "file": "packages/natively_widgets/test/navigation_transaction_commit_test.dart",
+      "name": "native cancellation only acknowledges and does not replay navigation",
+      "result": "success",
+      "skipped": false,
+      "source_sha256": "d8abedde6dca33e2da6c4e67d77d851f5135cfcefedd5d100e745f94649abf6c"
+    }
+  ],
+  "four_file_total": 217,
+  "source_loss": false,
+  "explanation": "The reproduction document omitted two suites from its first command. Hidden loading events are excluded from all counts."
+}

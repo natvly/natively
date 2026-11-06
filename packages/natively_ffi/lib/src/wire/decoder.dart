@@ -674,6 +674,26 @@ class BinaryMutationBatchDecoder {
             );
           }
 
+        case NativeOpcode.menuActive:
+          _requireRemaining(bytes, offset, 17);
+          final id = byteData.getUint64(offset, Endian.little);
+          final owner = byteData.getUint64(offset + 8, Endian.little);
+          final active = byteData.getUint8(offset + 16);
+          if (owner <= 0 || owner > 0x7fffffffffffffff || active > 1) {
+            throw NativelyWireFormatException(
+              'Invalid MENU_ACTIVE owner/flag',
+              offset,
+            );
+          }
+          offset += 17;
+          mutations.add(
+            MenuActiveMutation(
+              id: NativeNodeId(id),
+              owner: owner,
+              active: active == 1,
+            ),
+          );
+
         case NativeOpcode.searchActive:
           _requireRemaining(bytes, offset, 9);
           final id = byteData.getUint64(offset, Endian.little);

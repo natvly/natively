@@ -1,0 +1,26 @@
+[
+  {
+    "path": "examples/counter/lib/icon_button.dart",
+    "start_sha256": "02b9a38d15d69ebea8bd72a55cf6ba3c53af78da9355bdfd9e98b41b4141c8e4",
+    "current_sha256": "6b44c9fc4a1b680bdf6eed925618daae17d0455cf528929357bff17e4391d4cb",
+    "unchanged": false
+  },
+  {
+    "path": "examples/counter/lib/form_page.dart",
+    "start_sha256": "dac34f0fcfd08ba578063afe6c4aa05033fb32fb35718f58917e5f9a56ee2bb8",
+    "current_sha256": "dac34f0fcfd08ba578063afe6c4aa05033fb32fb35718f58917e5f9a56ee2bb8",
+    "unchanged": true
+  },
+  {
+    "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+    "start_sha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+    "current_sha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+    "unchanged": true
+  },
+  {
+    "path": "examples/counter/ios/RunnerTests/RunnerTests.swift",
+    "start_sha256": "c204bbec0aa262b86bfd4eb53b998c6c011579f9f265bc6ed39b22af23f809d7",
+    "current_sha256": "c204bbec0aa262b86bfd4eb53b998c6c011579f9f265bc6ed39b22af23f809d7",
+    "unchanged": true
+  }
+]

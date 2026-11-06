@@ -1,0 +1,57 @@
+--- before/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift
++++ after/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift
+@@ -570,11 +570,8 @@
+             if size != 0 { XCTAssertTrue(owner.controller.navigationBar.prefersLargeTitles) }
+             if #available(iOS 17.0, *) {
+                 XCTAssertEqual(apply(batch([barProperty(11, "appBarDirection", .intValue(0))]), host), .ok)
+-                if size != 0 {
+-                    XCTAssertEqual(owner.controller.traitCollection.layoutDirection, .rightToLeft)
+-                } else {
+-                    XCTAssertFalse(owner.controller.traitOverrides.contains(UITraitLayoutDirection.self))
+-                }
++                XCTAssertEqual(owner.controller.traitCollection.layoutDirection, .rightToLeft,
++                               "Native placement and hit regions share one direction at every title size")
+                 XCTAssertEqual(apply(batch([barProperty(11, "appBarDirection", .intValue(1))]), host), .ok)
+             }
+         }
+@@ -686,11 +683,7 @@
+                 for direction: Int64 in [0, 1] {
+                     XCTAssertEqual(apply(batch([barProperty(11, "appBarDirection", .intValue(direction))]), host), .ok)
+                     if #available(iOS 17.0, *) {
+-                        if titleSize == 2 {
+-                            reference.traitOverrides.layoutDirection = direction == 0 ? .rightToLeft : .leftToRight
+-                        } else {
+-                            reference.traitOverrides.remove(UITraitLayoutDirection.self)
+-                        }
++                        reference.traitOverrides.layoutDirection = direction == 0 ? .rightToLeft : .leftToRight
+                     }
+                     reference.navigationBar.semanticContentAttribute = direction == 0 ? .forceRightToLeft : .forceLeftToRight
+                     owner.controller.view.layoutIfNeeded()
+@@ -855,9 +848,16 @@
+ 
+         owner.configureAppBars([10: 11], directions: [10: 0])
+         XCTAssertEqual(owner.controller.navigationBar.semanticContentAttribute, .forceRightToLeft)
++        if #available(iOS 17.0, *) {
++            XCTAssertEqual(owner.controller.traitCollection.layoutDirection, .rightToLeft,
++                           "Compact bar placement and native hit regions need the same direction")
++        }
+         XCTAssertTrue(host.nativeAppBar(11) === originalItem)
+         owner.configureAppBars([10: 11], directions: [10: 1])
+         XCTAssertEqual(owner.controller.navigationBar.semanticContentAttribute, .forceLeftToRight)
++        if #available(iOS 17.0, *) {
++            XCTAssertEqual(owner.controller.traitCollection.layoutDirection, .leftToRight)
++        }
+         XCTAssertTrue(host.nativeAppBar(11) === originalItem)
+ 
+         // UIKit search temporarily hides route chrome. An unchanged AppBar
+@@ -867,6 +867,10 @@
+         XCTAssertTrue(owner.controller.isNavigationBarHidden,
+                       "Unrelated publication must preserve UIKit-owned search visibility")
+         owner.configureAppBars([:], directions: [:])
++        if #available(iOS 17.0, *) {
++            XCTAssertFalse(owner.controller.traitOverrides.contains(UITraitLayoutDirection.self),
++                           "Removing the directed AppBar restores the inherited native direction")
++        }
+         owner.configureAppBars([10: 11], directions: [10: 1])
+         XCTAssertFalse(owner.controller.isNavigationBarHidden,
+                        "A genuine AppBar attachment still establishes route chrome")

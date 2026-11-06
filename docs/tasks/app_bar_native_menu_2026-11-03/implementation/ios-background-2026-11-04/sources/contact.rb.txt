@@ -1,0 +1,23 @@
+require 'json'
+require 'fileutils'
+ROOT = '/tmp/natively-menu-background-20261104'
+NAMES = %w[default plain filled glass clearGlass prominentGlass prominentClearGlass]
+version = ARGV.fetch(0)
+state = ARGV.fetch(1, 'idle')
+paths = []
+NAMES.each_with_index do |style, row|
+  [['after','light'], ['reference','light'], ['after','dark'], ['reference','dark']].each_with_index do |(kind, theme), col|
+    dir = "#{ROOT}/#{kind == 'reference' ? 'reference-final' : 'after'}#{version}-attachments"
+    entries = JSON.parse(File.read("#{dir}/manifest.json")).flat_map { |x| x['attachments'] }
+    prefix = "#{kind}-#{theme}-#{style}-avatar-#{state}_"
+    entry = entries.find { |x| x['suggestedHumanReadableName'].start_with?(prefix) } or abort prefix
+    path = "#{ROOT}/card-#{version}-#{state}-#{row}-#{col}.png"
+    title = "#{kind == 'after' ? 'Natively' : 'UIKit ref'} #{theme} #{style}"
+    filter = "crop=1320:900:0:135,scale=360:-1,pad=360:270:0:24:color=0x303030,drawtext=text='#{title}':fontsize=14:fontcolor=white:x=5:y=4"
+    system('ffmpeg', '-v','error','-y','-i',"#{dir}/#{entry['exportedFileName']}",'-vf',filter,'-frames:v','1',path) or abort
+    paths << path
+  end
+end
+args = paths.flat_map { |p| ['-i',p] }
+layout = paths.each_index.map { |i| "#{(i % 4)*360}_#{(i/4)*270}" }.join('|')
+system('ffmpeg','-v','error','-y',*args,'-filter_complex',"xstack=inputs=28:layout=#{layout}",'-frames:v','1',"#{ROOT}/comparison-#{version}-#{state}.png") or abort

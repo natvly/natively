@@ -1,0 +1,109 @@
+import XCTest
+final class ControlTests: XCTestCase {
+    func testRapidTripleContacts() {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.menuacceptance")
+        app.launchArguments = ["-menu-light"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Menu Icon"].waitForExistence(timeout: 20))
+        for label in ["Menu Icon", "Menu Avatar"] {
+            let button = app.buttons[label]
+            let anchor = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: button.frame.midX, dy: button.frame.midY))
+            for cycle in 0..<4 {
+            print("CYCLE \(cycle)")
+            anchor.tap()
+            XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 3))
+            print("BURST \(Date().timeIntervalSince1970) \(label)")
+            button.tap(withNumberOfTaps: 3, numberOfTouches: 1)
+            print("BURST FINISHED \(Date().timeIntervalSince1970) \(app.debugDescription)")
+            let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = label; shot.lifetime = .keepAlways; add(shot)
+            if app.buttons["Show Completed"].exists {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.85)).tap()
+                XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 3))
+            }
+            }
+        }
+    }
+    func testRapidCoordinateContacts() {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.menuacceptance")
+        app.launchArguments = ["-menu-light"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Menu Icon"].waitForExistence(timeout: 20))
+        for label in ["Menu Icon", "Menu Avatar"] {
+            let button = app.buttons[label]
+            let anchor = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: button.frame.midX, dy: button.frame.midY))
+            for cycle in 0..<4 {
+            print("CYCLE \(cycle)")
+            anchor.tap()
+            XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 3))
+            print("BURST \(Date().timeIntervalSince1970) \(label)")
+            anchor.doubleTap()
+            anchor.tap()
+            print("BURST FINISHED \(Date().timeIntervalSince1970) \(app.debugDescription)")
+            let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = label; shot.lifetime = .keepAlways; add(shot)
+            if app.buttons["Show Completed"].exists {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.85)).tap()
+                XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 3))
+            }
+            }
+        }
+    }
+
+    func testRapidApplication() {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.menuacceptance")
+        app.launchArguments = ["-menu-light"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Menu Icon"].waitForExistence(timeout: 20))
+        for label in ["Menu Icon", "Menu Avatar"] {
+            let button = app.buttons[label]
+            let anchor = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: button.frame.midX, dy: button.frame.midY))
+            for cycle in 0..<4 {
+                print("RAPID input \(Date().timeIntervalSince1970) \(label) \(cycle)")
+                anchor.tap()
+                XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 2), "\(label) cycle \(cycle)")
+                print("RAPID outside \(Date().timeIntervalSince1970)")
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.85)).tap()
+            }
+            XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 3))
+        }
+        print(app.debugDescription)
+        let shot = XCTAttachment(screenshot: app.screenshot()); shot.lifetime = .keepAlways; add(shot)
+    }
+    func testSelectionControllerAndOwnerRemoval() {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.menuacceptance")
+        app.launchArguments = ["-menu-dark"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Menu Icon"].waitForExistence(timeout: 20))
+        app.buttons["Replace callbacks"].tap()
+        app.buttons["Menu Icon"].tap()
+        XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["Export Unavailable"].isEnabled)
+        app.buttons["Show Completed"].tap()
+        XCTAssertTrue(app.staticTexts["Fit 0 calls 1 generation 1"].waitForExistence(timeout: 3))
+        app.buttons["Menu Icon"].tap()
+        XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 3))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.85)).tap()
+        app.buttons["Programmatic open"].tap()
+        XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 3))
+        app.buttons["Remove menu owner"].tap()
+        XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["Menu Icon"].exists)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "dark-owner-removed"; shot.lifetime = .keepAlways; add(shot)
+    }
+
+    func testAccessibilityElementAudit() throws {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.menuacceptance")
+        app.launchArguments = ["-menu-light"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Menu Icon"].waitForExistence(timeout: 20))
+        app.buttons["Menu Icon"].tap()
+        XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 3))
+        print("MENU AX TREE \(app.debugDescription)")
+        try app.performAccessibilityAudit(for: .elementDetection)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.85)).tap()
+        XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["Menu Icon"].isHittable)
+        XCTAssertTrue(app.buttons["Menu Avatar"].isHittable)
+    }
+
+}

@@ -1,0 +1,130 @@
+{
+  "date": "2026-11-04",
+  "scope": "Assessment/proposal only; no replacement implementation or API admission.",
+  "branch": "phase/15-theme-adaptive-design",
+  "head": "f98b218b2deb5e50b9140cb88ce71763717ddd91",
+  "flutter": {
+    "version": "3.47.2",
+    "dart": "3.13.2",
+    "framework": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "sourceHashes": {
+      "menu_anchor.dart": "b7756dea56e08f4142819ce8428c83834669c018ebcff9e55e338505c49b9e67",
+      "raw_menu_anchor.dart": "50bd002093a9a6f9dcbe682cf280e2d6c07e2bddb8c4f06495ac02d747b3b993"
+    }
+  },
+  "compose": {
+    "artifact": "androidx.compose.material3:material3:1.5.0-beta02",
+    "sourceJarSha256": "124c8c15190772daf273007dbf54524ef4f66e0a4afa9f3c6a25190ca13d0387"
+  },
+  "checks": {
+    "swiftVariants": {
+      "exitCodes": [
+        0,
+        0,
+        0
+      ],
+      "warning": "sysroot platform warning retained in compile logs",
+      "runtimeLimit": "probe run on existing iOS 26.4 only; target compilation is not 17.4 runtime acceptance"
+    },
+    "dartDocumentationFixtures": {
+      "initialParseExit": 65,
+      "cause": "standalone expression placed at file scope",
+      "wrappedFormatExit": 1,
+      "causeOfFormatExit": "one formatting change required",
+      "correctedFinalExit": 0,
+      "files": 2,
+      "productionAnalysisOrConformance": false
+    },
+    "localLinks": {
+      "checkedDocuments": [
+        "menu-anchor-assessment.md",
+        "menu-anchor-surface.md",
+        "menu-anchor-adr-proposal.md",
+        "controller-probe/README.md"
+      ],
+      "missing": [],
+      "initialCheckFailure": "new check-record link tested before this file existed; sequencing corrected"
+    },
+    "protectedCheckpoint": [
+      {
+        "path": "examples/counter/lib/icon_button.dart",
+        "sha256": "d229e7d84050585225a263dc01d317a50fdacaf700dea99c6954644daa9636f6",
+        "unchanged": true
+      },
+      {
+        "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+        "sha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+        "unchanged": true
+      },
+      {
+        "path": "native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt",
+        "sha256": "7eaf22d0821754d3178a29bbd492db45a1d6905397e8dcbf36a7a83070194cd7",
+        "unchanged": true
+      },
+      {
+        "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+        "sha256": "fc70894da8fab017daca388e87792edac7a680fb5e6ee7db3917b633f3648136",
+        "unchanged": true
+      },
+      {
+        "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+        "sha256": "34b6b4cc24f33cc22984315bf7dae5f383b8d232a0776691af56e5a60dbf477f",
+        "unchanged": true
+      },
+      {
+        "path": "packages/natively_widgets/lib/src/icon_button.dart",
+        "sha256": "bb0675dab1cbeef3d9940a2fb0f5eee754d1b889af887ad286076a1b7504dfc3",
+        "unchanged": true
+      },
+      {
+        "path": "packages/natively_widgets/lib/src/text_button.dart",
+        "sha256": "064aaafe5c54eddfab1a685f28f927f066be4cbe9047a6629fa17a32e2328df7",
+        "unchanged": true
+      },
+      {
+        "path": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "sha256": "ea30e7810f0b0ef4bdfeaa60cef31c296292febf750c5bb6a38e014c47f5c8c5",
+        "unchanged": true
+      }
+    ],
+    "frameworkRegressions": "Not run: production code unchanged by this assessment."
+  },
+  "failedEvidence": [
+    "failed-disable-interaction.swift.txt and log: native presentation did not persist",
+    "guarded-button-open.png: initial blank surface, screenshot timing failure",
+    "failed-format-fixture.dart.txt: fixture parse mistake",
+    "stale post-reinstall data-container path: collection failure, corrected via get_app_container"
+  ],
+  "evidenceHashes": {
+    "menu-anchor-assessment.md": "5d0fdec561f25e891df6795444516933731ee0ab7418173082d8b0638c685454",
+    "menu-anchor-surface.md": "b388548eb1076fa8ccd5b1ccbc623b68fa742c292ef4c631e5e659efbf15f72f",
+    "menu-anchor-adr-proposal.md": "15f76b96b1c4a4887542f1004a83ab884a708ec85de2543fb2deae0e4ec7b1d1",
+    "controller-probe/README.md": "e99c218d8b5adbf922b71f7c490b4b1a2397de0d04b0d5f5a7d260b2c87d9352",
+    "controller-probe/Info.plist": "8bd1cda6baa39bbc51262a62e4ea18c7413b35aa3a2ae45618826bf4f1e3cb2c",
+    "controller-probe/button-open.png": "813f4326229e815a363a395ac526743288c0272843dd2966fafb672e3297e767",
+    "controller-probe/button-restored-open.png": "064e8efc74e8c5fa049055e9c3832960e63caf97b420b69c7c9c97a4addf7325",
+    "controller-probe/button-restored.log": "39658a6578c7d9218a04f95f8110aea6d4819056e30b8c06aaa9aba41f24a356",
+    "controller-probe/edit-menu-open.png": "c672ba33c4ca7370388ff7efd3454760ab630e5aa9ca1cb827531464521aa43f",
+    "controller-probe/edit-menu.log": "347879c29a455ccb67e2e0a3d6df57ede406c52f6de8ed46c7d65821f10c3228",
+    "controller-probe/failed-disable-interaction-compile.log": "47210f64f338302c09a6eedca06fd360f1e5126d186147b133b7b46728ef7f65",
+    "controller-probe/failed-disable-interaction.log": "b87bb2c7f6e5de1db822c24904af7a08dd8171658d710ddef5e109f0201c5b3d",
+    "controller-probe/failed-disable-interaction.swift.txt": "13ef3e86659fe2ca7749e4a7fe12e13bf86b66e30ce43fc72c6b7f5a9cdadaf5",
+    "controller-probe/failed-format-fixture.dart.txt": "7b9ae896e05ee293b09184fd86fcbc603168a0cadf735c724506aaf1d3e02e7f",
+    "controller-probe/guarded-button-compile.log": "47210f64f338302c09a6eedca06fd360f1e5126d186147b133b7b46728ef7f65",
+    "controller-probe/guarded-button-open.png": "5f4c990f3af0c66b51bd2492da464a503b276c8a88243e7fefcf302740b86653",
+    "controller-probe/guarded-button.log": "1e533dfe232ba3dbb7aad7d7ddff3a4a8e9b968ccf811261d19f366c27775b30",
+    "controller-probe/guarded-button.swift.txt": "468452d024ea6bd407dba10daa2965355a5388a7d6e2fbcd7e04a3551465ff11",
+    "controller-probe/proposed-example-0.dart.txt": "3ce8734380762c0e53bcbee98e443bb87e5051ae38bae5bb8b6db23b6584ef69",
+    "controller-probe/proposed-example-1.dart.txt": "d9f4f2ffe62aaace36b6735224435b8c200f9d0c500ea5551b7a4075913e5200",
+    "controller-probe/restored-primary-compile.log": "47210f64f338302c09a6eedca06fd360f1e5126d186147b133b7b46728ef7f65",
+    "controller-probe/restored-primary.swift.txt": "cea6daa3bfc33187efebcac3a190955625a0d5f03133874502849be069d26fef"
+  },
+  "limits": [
+    "No new Dart/production-host input acceptance.",
+    "No keyboard/VoiceOver acceptance for replacement.",
+    "No new motion video; lifecycle logs are not visual motion evidence.",
+    "No old-iOS runtime acceptance.",
+    "No production source, protected example, Xcode, dependency, staging, commit or push changes.",
+    "No cross-chat messages."
+  ]
+}

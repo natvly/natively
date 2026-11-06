@@ -137,6 +137,8 @@ class NativeConfiguredButtonRequest {
     this.iconGap = 0,
     this.iconPlacement = 0,
     this.iconMirror = false,
+    this.preferredContentWidth,
+    this.preferredContentHeight,
   });
 
   final NativeConfiguredButtonContext context;
@@ -185,6 +187,8 @@ class NativeConfiguredButtonRequest {
   final double? iconGap;
   final int iconPlacement;
   final bool iconMirror;
+  final double? preferredContentWidth;
+  final double? preferredContentHeight;
 }
 
 /// Preferred passive content extent for the independently negotiated v19 record.
@@ -729,7 +733,7 @@ class NativelyMeasurementEncoder {
         );
       }
       if (version >= 19 &&
-          (context.appBarSubtreeVersion != 1 ||
+          (!const [1, 2].contains(context.appBarSubtreeVersion) ||
               context.staticAppBarMeasurementVersion < 4)) {
         throw UnsupportedError(
           'v19 requires subtree hosting 1 and intrinsic capability 4.',
@@ -1002,7 +1006,9 @@ class NativelyMeasurementEncoder {
   }) {
     final wireVersion =
         version ??
-        (requests.any((r) => r.iconMetricsVersion == 1)
+        (requests.any((r) => r.preferredContentWidth != null)
+            ? 23
+            : requests.any((r) => r.iconMetricsVersion == 1)
             ? 14
             : requests.any((r) => r.typographyVersion == 1)
             ? 13
@@ -1015,7 +1021,7 @@ class NativelyMeasurementEncoder {
     var payload = 0;
     for (final request in requests) {
       request.context.validate();
-      final optional = wireVersion >= 13;
+      final optional = wireVersion == 13 || wireVersion == 14;
       if (wireVersion == 14 &&
               request.context.nativeButtonIconMetricsVersion != 1 ||
           request.iconMetricsVersion != 0 &&
@@ -1051,7 +1057,12 @@ class NativelyMeasurementEncoder {
               (request.context.platform != 1 ||
                   !(request.family == 2 && wireVersion >= 8 ||
                       request.family == 1 && wireVersion >= 11)) ||
-          request.context.mappingVersion != (optional ? 3 : wireVersion - 2) ||
+          request.context.mappingVersion !=
+              (wireVersion == 23
+                  ? (request.context.platform == 1 ? 9 : 3)
+                  : optional
+                  ? 3
+                  : wireVersion - 2) ||
           (request.paddingMode != 0 && request.paddingMode != 1) ||
           (wireVersion == 3 && request.paddingMode != 0) ||
           ![
@@ -1099,6 +1110,28 @@ class NativelyMeasurementEncoder {
           !bounds(request.minHeight, request.maxHeight)) {
         throw ArgumentError('Invalid configured-button fitting input.');
       }
+      if (wireVersion == 23) {
+        final w = request.preferredContentWidth;
+        final h = request.preferredContentHeight;
+        if (w == null ||
+            h == null ||
+            !w.isFinite ||
+            !h.isFinite ||
+            w < 0 ||
+            h < 0 ||
+            w * request.context.density > 0x3fffffff ||
+            h * request.context.density > 0x3fffffff ||
+            request.family != 2 ||
+            request.title.isNotEmpty ||
+            request.titleMode != 0 ||
+            request.spans.isNotEmpty ||
+            request.iconTag != 0) {
+          throw ArgumentError('Invalid body-subtree preferred extent.');
+        }
+      } else if (request.preferredContentWidth != null ||
+          request.preferredContentHeight != null) {
+        throw ArgumentError('Body-subtree fitting requires NATM 23.');
+      }
       final encoded = [
         request.context.resourceIdentity,
         request.context.locale,
@@ -1110,7 +1143,27 @@ class NativelyMeasurementEncoder {
           throw ArgumentError('Button string exceeds u16 UTF-8 length.');
         }
       }
-      final extension = _buttonContent(request, wireVersion);
+      final content = _buttonContent(request, wireVersion);
+      final extension = wireVersion == 23
+          ? (BytesBuilder(copy: false)
+                  ..add(content)
+                  ..add(
+                    (ByteData(16)
+                          ..setFloat64(
+                            0,
+                            request.preferredContentWidth!,
+                            Endian.little,
+                          )
+                          ..setFloat64(
+                            8,
+                            request.preferredContentHeight!,
+                            Endian.little,
+                          ))
+                        .buffer
+                        .asUint8List(),
+                  ))
+                .takeBytes()
+          : content;
       extensions.add(extension);
       strings.add(encoded);
       final recordLength =
@@ -1207,7 +1260,7 @@ class NativelyMeasurementEncoder {
   }
 
   Uint8List _buttonContent(NativeConfiguredButtonRequest request, int version) {
-    final optional = version >= 13;
+    final optional = version == 13 || version == 14;
     final contentVersion = optional ? 5 : version;
     if ((request.iconSize == null || request.iconGap == null) &&
         (request.iconMetricsVersion != 1 || request.iconTag == 0)) {
@@ -1391,7 +1444,8 @@ class NativelyMeasurementEncoder {
             version != 13 &&
             version != 14 &&
             version != 20 &&
-            version != 22) {
+            version != 22 &&
+            version != 23) {
       throw ArgumentError("Unsupported button measurement version.");
     }
     if (count < (version >= 13 ? 1 : 0) ||

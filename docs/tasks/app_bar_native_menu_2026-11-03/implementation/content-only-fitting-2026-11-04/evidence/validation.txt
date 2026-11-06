@@ -1,0 +1,509 @@
+Raw logs and xcresults: /tmp/natively-menu-fitting-followup-20261104
+
+before.log
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:39: error: -[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration] : XCTAssertTrue failed
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:39: error: -[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration] : XCTAssertTrue failed
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:43: error: -[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x115032080> baseStyle=glass macStyle=automatic buttonSize=medium cornerStyle=capsule baseForegroundColor=UIExtendedSRGBColorSpace 1 0 0 1 image=<UIImage:0x1052343c0 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic background=<UIBackgroundConfiguration: 0x1052bd180; Base Style = Custom; cornerRadius = 5.95>>))" - Clearing restores toolbar-owned fitting
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:44: error: -[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration] : XCTAssertEqual failed: ("(34.333333333333336, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:45: error: -[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration] : XCTAssertEqual failed: ("Optional(<UIDynamicCatalogSystemColor: 0x10522dd00; name = systemBlueColor>)") is not equal to ("Optional(UIExtendedSRGBColorSpace 1 0 0 1)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:39: error: -[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration] : XCTAssertTrue failed
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:43: error: -[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x115033480> baseStyle=plain macStyle=automatic buttonSize=medium cornerStyle=dynamic baseForegroundColor=UIExtendedGrayColorSpace 1 1 image=<UIImage:0x105234dc0 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic automaticallyUpdateForSelection background=<UIBackgroundConfiguration: 0x1052bc9a0; Base Style = Custom; cornerRadius = 17>>))" - Clearing restores toolbar-owned fitting
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:44: error: -[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration] : XCTAssertEqual failed: ("(47.666666666666664, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:45: error: -[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration] : XCTAssertEqual failed: ("Optional(<UIDynamicCatalogSystemColor: 0x10522dd00; name = systemBlueColor>)") is not equal to ("Optional(UIExtendedGrayColorSpace 1 1)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:47: error: -[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(__C.UIImageRenderingMode)") - Keep the existing prominent glyph contrast correction
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:39: error: -[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration] : XCTAssertTrue failed
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:43: error: -[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x105233c00> baseStyle=glass macStyle=automatic buttonSize=medium cornerStyle=capsule image=<UIImage:0x1052343c0 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic background=<UIBackgroundConfiguration: 0x1052bd180; Base Style = Custom; cornerRadius = 5.95>>))" - Clearing restores toolbar-owned fitting
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:44: error: -[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration] : XCTAssertEqual failed: ("(34.333333333333336, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:45: error: -[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration] : XCTAssertEqual failed: ("Optional(<UIDynamicCatalogSystemColor: 0x10522dd00; name = systemBlueColor>)") is not equal to ("Optional(<UIDynamicCatalogSystemColor: 0x10522e200; name = labelColor>)")
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration]' failed (1.919 seconds).
+Test Suite 'ConfiguredButtonFittingTests' failed at 2026-11-04 13:20:29.207.
+	 Executed 1 test, with 17 failures (0 unexpected) in 1.919 (1.921) seconds
+Test Suite 'NativelyIosTests.xctest' failed at 2026-11-04 13:20:29.207.
+	 Executed 1 test, with 17 failures (0 unexpected) in 1.919 (1.921) seconds
+Test Suite 'Selected tests' failed at 2026-11-04 13:20:29.208.
+	 Executed 1 test, with 17 failures (0 unexpected) in 1.919 (1.926) seconds
+** TEST FAILED **
+
+avatar-before.log
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:37: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x1067d8280> baseStyle=glass macStyle=automatic buttonSize=medium cornerStyle=capsule image=<UIImage:0x1066346e0 anonymous> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic background=<UIBackgroundConfiguration: 0x1066bc9a0; Base Style = Custom; cornerRadius = 5.95>>))"
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:38: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("(56.0, 56.0)") is not equal to ("(32.0, 32.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:39: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("Optional((12.0, 12.0, 32.0, 32.0))") is not equal to ("Optional((0.0, 0.0, 32.0, 32.0))")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:37: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x1067d9400> baseStyle=glass macStyle=automatic buttonSize=medium cornerStyle=capsule image=<UIImage:0x106634820 anonymous> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic background=<UIBackgroundConfiguration: 0x1066bcb60; Base Style = Custom; cornerRadius = 5.95>>))"
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:38: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("(64.0, 64.0)") is not equal to ("(40.0, 40.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:39: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("Optional((12.0, 12.0, 40.0, 40.0))") is not equal to ("Optional((0.0, 0.0, 40.0, 40.0))")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:37: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x1067d9900> baseStyle=glass macStyle=automatic buttonSize=medium cornerStyle=capsule image=<UIImage:0x106634a00 anonymous> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic background=<UIBackgroundConfiguration: 0x1066bc9a0; Base Style = Custom; cornerRadius = 5.95>>))"
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:38: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("(48.0, 48.0)") is not equal to ("(24.0, 24.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:39: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("Optional((12.0, 12.0, 24.0, 24.0))") is not equal to ("Optional((0.0, 0.0, 24.0, 24.0))")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:37: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x1067d9e00> baseStyle=glass macStyle=automatic buttonSize=medium cornerStyle=capsule image=<UIImage:0x106634c80 anonymous> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic background=<UIBackgroundConfiguration: 0x1066bcb60; Base Style = Custom; cornerRadius = 5.95>>))"
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:38: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("(56.0, 56.0)") is not equal to ("(32.0, 32.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:39: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("Optional((12.0, 12.0, 32.0, 32.0))") is not equal to ("Optional((0.0, 0.0, 32.0, 32.0))")
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership]' failed (0.293 seconds).
+Test Suite 'AppBarSubtreeTests' failed at 2026-11-04 13:20:57.478.
+	 Executed 1 test, with 12 failures (0 unexpected) in 0.293 (0.294) seconds
+Test Suite 'NativelyIosTests.xctest' failed at 2026-11-04 13:20:57.478.
+	 Executed 1 test, with 12 failures (0 unexpected) in 0.293 (0.294) seconds
+Test Suite 'Selected tests' failed at 2026-11-04 13:20:57.478.
+	 Executed 1 test, with 12 failures (0 unexpected) in 0.293 (0.295) seconds
+** TEST FAILED **
+
+avatar-tag0-confirmed-before.log
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:37: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x102a3bc00> baseStyle=glass macStyle=automatic buttonSize=medium cornerStyle=capsule image=<UIImage:0x102a35a40 anonymous> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic background=<UIBackgroundConfiguration: 0x102aa4c40; Base Style = Custom; cornerRadius = 5.95>>))"
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:38: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("(56.0, 56.0)") is not equal to ("(32.0, 32.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:39: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("Optional((12.0, 12.0, 32.0, 32.0))") is not equal to ("Optional((0.0, 0.0, 32.0, 32.0))")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:37: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x10988cb40> baseStyle=glass macStyle=automatic buttonSize=medium cornerStyle=capsule image=<UIImage:0x102a35fe0 anonymous> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic background=<UIBackgroundConfiguration: 0x102aa4b60; Base Style = Custom; cornerRadius = 5.95>>))"
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:38: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("(64.0, 64.0)") is not equal to ("(40.0, 40.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:39: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("Optional((12.0, 12.0, 40.0, 40.0))") is not equal to ("Optional((0.0, 0.0, 40.0, 40.0))")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:37: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x10988d7c0> baseStyle=glass macStyle=automatic buttonSize=medium cornerStyle=capsule image=<UIImage:0x102a36300 anonymous> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic background=<UIBackgroundConfiguration: 0x102aa4e00; Base Style = Custom; cornerRadius = 5.95>>))"
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:38: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("(48.0, 48.0)") is not equal to ("(24.0, 24.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:39: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("Optional((12.0, 12.0, 24.0, 24.0))") is not equal to ("Optional((0.0, 0.0, 24.0, 24.0))")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:37: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x10988e080> baseStyle=glass macStyle=automatic buttonSize=medium cornerStyle=capsule image=<UIImage:0x102a366c0 anonymous> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic background=<UIBackgroundConfiguration: 0x102aa4fc0; Base Style = Custom; cornerRadius = 5.95>>))"
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:38: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("(56.0, 56.0)") is not equal to ("(32.0, 32.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift:39: error: -[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership] : XCTAssertEqual failed: ("Optional((12.0, 12.0, 32.0, 32.0))") is not equal to ("Optional((0.0, 0.0, 32.0, 32.0))")
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership]' failed (0.528 seconds).
+Test Suite 'AppBarSubtreeTests' failed at 2026-11-04 13:28:25.243.
+	 Executed 1 test, with 12 failures (0 unexpected) in 0.528 (0.530) seconds
+Test Suite 'NativelyIosTests.xctest' failed at 2026-11-04 13:28:25.243.
+	 Executed 1 test, with 12 failures (0 unexpected) in 0.528 (0.530) seconds
+Test Suite 'Selected tests' failed at 2026-11-04 13:28:25.243.
+	 Executed 1 test, with 12 failures (0 unexpected) in 0.528 (0.531) seconds
+** TEST FAILED **
+
+after26.log
+	 Executed 18 tests, with 4 failures (0 unexpected) in 3.796 (3.803) seconds
+Test Case '-[NativelyIosTests.NativeMenuTests testAssociationOwnerValidation]' passed (0.033 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testMalformedSnapshotsAreRejected]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testStatesAndOmittedPreferenceUseIndependentUIKitDefaults]' passed (0.001 seconds).
+Test Suite 'NativeMenuTests' passed at 2026-11-04 13:22:03.539.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.036 (0.037) seconds
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:1735: error: -[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups] : XCTAssertEqual failed: ("false") is not equal to ("true") - appearance=nil menu=false
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:1737: error: -[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups] : XCTAssertEqual failed: ("3") is not equal to ("1")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:1735: error: -[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups] : XCTAssertEqual failed: ("false") is not equal to ("true") - appearance=nil menu=true
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:1737: error: -[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups] : XCTAssertEqual failed: ("3") is not equal to ("1")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:1735: error: -[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups] : XCTAssertEqual failed: ("false") is not equal to ("true") - appearance=nil menu=true
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:1737: error: -[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups] : XCTAssertEqual failed: ("3") is not equal to ("1")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:1735: error: -[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups] : XCTAssertEqual failed: ("false") is not equal to ("true") - appearance=nil menu=false
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift:1737: error: -[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups] : XCTAssertEqual failed: ("3") is not equal to ("1")
+Test Case '-[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups]' failed (0.080 seconds).
+Test Suite 'NativelyIosTests' failed at 2026-11-04 13:22:03.619.
+	 Executed 1 test, with 8 failures (0 unexpected) in 0.080 (0.080) seconds
+Test Suite 'NativelyIosTests.xctest' failed at 2026-11-04 13:22:03.619.
+	 Executed 29 tests, with 12 failures (0 unexpected) in 4.154 (4.166) seconds
+Test Suite 'Selected tests' failed at 2026-11-04 13:22:03.620.
+	 Executed 29 tests, with 12 failures (0 unexpected) in 4.154 (4.167) seconds
+** TEST FAILED **
+
+final26.log
+Test Case '-[NativelyIosTests.NavigationPageTests testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership]' passed (0.017 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testMissingContentReadinessRestoresBeforeBeginAndReleasesAfterAcknowledgement]' passed (0.069 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testNavigationEventRegistrationDoesNotInstallGestureHandler]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testPresentationOwnerIsExplicitAndCannotChangeWhileRegistered]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testProductionPagePreparationCommitAndNativePop]' passed (1.484 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion]' passed (1.530 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalDuringOwnedSearchOpeningWaitsForDismissalAndSettlesOnce]' passed (1.538 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion]' passed (1.519 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' passed (1.036 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesCommittedPageBeforeProof]' passed (0.022 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesOnlyMatchingContainerAndReplaysProof]' passed (0.010 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSessionEpochAdvancesAcrossResetAndHostReplacement]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSuffixRemovalRetainsDestinationAndSettlesOnce]' passed (1.490 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testVoiceOverEscapeUsesNativePageSettlement]' passed (0.998 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence]' passed (0.019 seconds).
+Test Suite 'NavigationPageTests' passed at 2026-11-04 13:30:55.347.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 21.353 (21.365) seconds
+Test Suite 'NativelyIosTests.xctest' passed at 2026-11-04 13:30:55.348.
+	 Executed 72 tests, with 0 failures (0 unexpected) in 28.080 (28.113) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 13:30:55.348.
+	 Executed 72 tests, with 0 failures (0 unexpected) in 28.080 (28.114) seconds
+** TEST SUCCEEDED **
+
+final27.log
+Test Case '-[NativelyIosTests.NavigationPageTests testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership]' passed (0.018 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testMissingContentReadinessRestoresBeforeBeginAndReleasesAfterAcknowledgement]' passed (0.066 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testNavigationEventRegistrationDoesNotInstallGestureHandler]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testPresentationOwnerIsExplicitAndCannotChangeWhileRegistered]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testProductionPagePreparationCommitAndNativePop]' passed (1.508 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion]' passed (1.538 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalDuringOwnedSearchOpeningWaitsForDismissalAndSettlesOnce]' passed (1.545 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion]' passed (1.541 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' passed (1.015 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesCommittedPageBeforeProof]' passed (0.016 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesOnlyMatchingContainerAndReplaysProof]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSessionEpochAdvancesAcrossResetAndHostReplacement]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSuffixRemovalRetainsDestinationAndSettlesOnce]' passed (1.497 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testVoiceOverEscapeUsesNativePageSettlement]' passed (0.995 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence]' passed (0.020 seconds).
+Test Suite 'NavigationPageTests' passed at 2026-11-04 13:30:03.251.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 21.527 (21.540) seconds
+Test Suite 'NativelyIosTests.xctest' passed at 2026-11-04 13:30:03.252.
+	 Executed 72 tests, with 0 failures (0 unexpected) in 29.369 (29.401) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 13:30:03.252.
+	 Executed 72 tests, with 0 failures (0 unexpected) in 29.369 (29.402) seconds
+** TEST SUCCEEDED **
+
+host-final26.log
+Test Case '-[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups]' passed (0.427 seconds).
+Test Suite 'NativelyIosTests' passed at 2026-11-04 13:40:02.078.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.427 (0.428) seconds
+Test Suite 'NativelyIosTests.xctest' passed at 2026-11-04 13:40:02.078.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.427 (0.429) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 13:40:02.079.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.427 (0.433) seconds
+** TEST SUCCEEDED **
+
+host-final27.log
+Test Case '-[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups]' passed (0.198 seconds).
+Test Suite 'NativelyIosTests' passed at 2026-11-04 13:34:06.209.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.198 (0.199) seconds
+Test Suite 'NativelyIosTests.xctest' passed at 2026-11-04 13:34:06.209.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.198 (0.199) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 13:34:06.209.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.198 (0.200) seconds
+** TEST SUCCEEDED **
+
+colors-native26.log
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration]' passed (0.070 seconds).
+Test Suite 'ConfiguredButtonFittingTests' passed at 2026-11-04 13:55:46.082.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.070 (0.070) seconds
+Test Suite 'NativelyIosTests.xctest' passed at 2026-11-04 13:55:46.082.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.070 (0.071) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 13:55:46.083.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.070 (0.072) seconds
+** TEST SUCCEEDED **
+
+colors-native27.log
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration]' passed (0.097 seconds).
+Test Suite 'ConfiguredButtonFittingTests' passed at 2026-11-04 13:57:43.295.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.097 (0.098) seconds
+Test Suite 'NativelyIosTests.xctest' passed at 2026-11-04 13:57:43.295.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.097 (0.099) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 13:57:43.295.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.097 (0.102) seconds
+** TEST SUCCEEDED **
+
+application-final26.log
+Ignoring --strip-bitcode because --sign was not passed
+Ignoring --strip-bitcode because --sign was not passed
+Test Case '-[ControlTests.ControlTests testMatchedApplication]' passed (120.920 seconds).
+Test Case '-[ControlTests.ControlTests testRetainedContentAndController]' passed (29.937 seconds).
+Test Suite 'ControlTests' passed at 2026-11-04 13:36:50.837.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 150.857 (150.860) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-04 13:36:50.839.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 150.857 (150.862) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 13:36:50.841.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 150.857 (150.864) seconds
+** TEST SUCCEEDED **
+
+application-final27.log
+Ignoring --strip-bitcode because --sign was not passed
+Ignoring --strip-bitcode because --sign was not passed
+Test Case '-[ControlTests.ControlTests testMatchedApplication]' passed (123.871 seconds).
+Test Case '-[ControlTests.ControlTests testRetainedContentAndController]' passed (31.092 seconds).
+Test Suite 'ControlTests' passed at 2026-11-04 13:37:52.851.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 154.963 (154.967) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-04 13:37:52.852.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 154.963 (154.969) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 13:37:52.853.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 154.963 (154.970) seconds
+** TEST SUCCEEDED **
+
+filled-style26.log
+Ignoring --strip-bitcode because --sign was not passed
+Ignoring --strip-bitcode because --sign was not passed
+Test Case '-[ControlTests.ControlTests testRetainedContentAndController]' passed (28.660 seconds).
+Test Suite 'ControlTests' passed at 2026-11-04 13:54:42.149.
+	 Executed 1 test, with 0 failures (0 unexpected) in 28.660 (28.661) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-04 13:54:42.149.
+	 Executed 1 test, with 0 failures (0 unexpected) in 28.660 (28.662) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 13:54:42.149.
+	 Executed 1 test, with 0 failures (0 unexpected) in 28.660 (28.662) seconds
+** TEST SUCCEEDED **
+
+filled-style27.log
+Ignoring --strip-bitcode because --sign was not passed
+Ignoring --strip-bitcode because --sign was not passed
+Test Case '-[ControlTests.ControlTests testRetainedContentAndController]' passed (30.158 seconds).
+Test Suite 'ControlTests' passed at 2026-11-04 13:54:48.342.
+	 Executed 1 test, with 0 failures (0 unexpected) in 30.158 (30.162) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-04 13:54:48.344.
+	 Executed 1 test, with 0 failures (0 unexpected) in 30.158 (30.164) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 13:54:48.345.
+	 Executed 1 test, with 0 failures (0 unexpected) in 30.158 (30.165) seconds
+** TEST SUCCEEDED **
+
+reference-final26.log
+Ignoring --strip-bitcode because --sign was not passed
+Ignoring --strip-bitcode because --sign was not passed
+2026-11-04 13:31:56.927 xcodebuild[78830:14457661] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-04 13:32:25.643 xcodebuild[78830:14457661] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Test Case '-[ControlTests.ControlTests testNativeReference]' passed (56.124 seconds).
+Test Suite 'ControlTests' passed at 2026-11-04 13:32:52.942.
+	 Executed 1 test, with 0 failures (0 unexpected) in 56.124 (56.128) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-04 13:32:52.943.
+	 Executed 1 test, with 0 failures (0 unexpected) in 56.124 (56.128) seconds
+Test Suite 'All tests' passed at 2026-11-04 13:32:52.943.
+	 Executed 1 test, with 0 failures (0 unexpected) in 56.124 (56.129) seconds
+** TEST SUCCEEDED **
+
+reference-final27.log
+Ignoring --strip-bitcode because --sign was not passed
+Ignoring --strip-bitcode because --sign was not passed
+2026-11-04 13:30:40.526 xcodebuild[77788:14450332] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-04 13:31:09.740 xcodebuild[77788:14450332] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Test Case '-[ControlTests.ControlTests testNativeReference]' passed (58.116 seconds).
+Test Suite 'ControlTests' passed at 2026-11-04 13:31:38.378.
+	 Executed 1 test, with 0 failures (0 unexpected) in 58.116 (58.120) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-04 13:31:38.379.
+	 Executed 1 test, with 0 failures (0 unexpected) in 58.116 (58.121) seconds
+Test Suite 'All tests' passed at 2026-11-04 13:31:38.380.
+	 Executed 1 test, with 0 failures (0 unexpected) in 58.116 (58.123) seconds
+** TEST SUCCEEDED **
+
+reference-matched26.log
+Ignoring --strip-bitcode because --sign was not passed
+Ignoring --strip-bitcode because --sign was not passed
+2026-11-04 13:45:32.057 xcodebuild[92730:14532705] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Test Case '-[ControlTests.ControlTests testMatchedDirectMotion]' passed (14.989 seconds).
+Test Suite 'ControlTests' passed at 2026-11-04 13:45:46.909.
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.989 (14.991) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-04 13:45:46.910.
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.989 (14.992) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 13:45:46.911.
+	 Executed 1 test, with 0 failures (0 unexpected) in 14.989 (14.993) seconds
+** TEST SUCCEEDED **
+
+reference-matched27.log
+Ignoring --strip-bitcode because --sign was not passed
+Ignoring --strip-bitcode because --sign was not passed
+2026-11-04 13:45:31.092 xcodebuild[92731:14532708] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Test Case '-[ControlTests.ControlTests testMatchedDirectMotion]' passed (16.758 seconds).
+Test Suite 'ControlTests' passed at 2026-11-04 13:45:47.735.
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.758 (16.761) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-04 13:45:47.742.
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.758 (16.768) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 13:45:47.744.
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.758 (16.771) seconds
+** TEST SUCCEEDED **
+
+reference-colors26.log
+Ignoring --strip-bitcode because --sign was not passed
+Ignoring --strip-bitcode because --sign was not passed
+2026-11-04 13:57:47.019 xcodebuild[2350:14590585] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Test Case '-[ControlTests.ControlTests testNativeExplicitColors]' passed (5.300 seconds).
+Test Suite 'ControlTests' passed at 2026-11-04 13:57:52.208.
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.300 (5.301) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-04 13:57:52.208.
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.300 (5.301) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 13:57:52.208.
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.300 (5.302) seconds
+** TEST SUCCEEDED **
+
+reference-colors27.log
+Ignoring --strip-bitcode because --sign was not passed
+Ignoring --strip-bitcode because --sign was not passed
+2026-11-04 13:55:50.211 xcodebuild[1460:14582798] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Test Case '-[ControlTests.ControlTests testNativeExplicitColors]' passed (6.650 seconds).
+Test Suite 'ControlTests' passed at 2026-11-04 13:55:56.768.
+	 Executed 1 test, with 0 failures (0 unexpected) in 6.650 (6.653) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-04 13:55:56.769.
+	 Executed 1 test, with 0 failures (0 unexpected) in 6.650 (6.654) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 13:55:56.770.
+	 Executed 1 test, with 0 failures (0 unexpected) in 6.650 (6.655) seconds
+** TEST SUCCEEDED **
+
+android-unit.log
+FAILURE: Build failed with an exception.
+Execution failed for task ':app:testDebugUnitTest'.
+> No tests found for given includes: [*NativeMenuTest](--tests filter)
+
+android-focused.log
+BUILD SUCCESSFUL in 25s
+
+android-descriptor.log
+FAILURE: Build failed with an exception.
+Execution failed for task ':app:compileDebugUnitTestKotlin'.
+
+android-descriptor-final.log
+3 tests completed, 1 failed
+FAILURE: Build failed with an exception.
+Execution failed for task ':app:testDebugUnitTest'.
+
+android-descriptor-current.log
+BUILD SUCCESSFUL in 32s
+
+fixture-analysis-final.log
+No issues found!
+
+app-style-filled-build.log
+Xcode build done.                                            6.1s
+✓ Built build/ios/iphonesimulator/Runner.app
+
+FINAL CORRECTION / INPUT RUNS (diagnostic and fixture failures retained)
+
+direction-native-confirmed-before26.log
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/NavigationPageTests.swift:859: error: -[NativelyIosTests.NavigationPageTests testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership] : XCTAssertEqual failed: ("UITraitEnvironmentLayoutDirection(rawValue: 0)") is not equal to ("UITraitEnvironmentLayoutDirection(rawValue: 1)") - Compact bar placement and native hit regions need the same direction
+Test Case '-[NativelyIosTests.NavigationPageTests testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership]' failed (0.304 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.304 (0.305) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.304 (0.305) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.304 (0.306) seconds
+** TEST FAILED **
+
+directional26.log
+/tmp/natively-menu-geometry-20261104/control/ControlTests.swift:28: error: -[ControlTests.ControlTests testDirectionalAndLargeTextActivation] : XCTAssertTrue failed
+/tmp/natively-menu-geometry-20261104/control/ControlTests.swift:30: error: -[ControlTests.ControlTests testDirectionalAndLargeTextActivation] : Failed to tap "Show Completed" Button: No matches found for Elements matching predicate '"Show Completed" IN identifiers' from input {(
+Test Case '-[ControlTests.ControlTests testDirectionalAndLargeTextActivation]' failed (25.844 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 25.844 (25.845) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 25.844 (25.845) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 25.844 (25.846) seconds
+** TEST FAILED **
+
+directional27.log
+/tmp/natively-menu-geometry-20261104/control/ControlTests.swift:19: error: -[ControlTests.ControlTests testDirectionalAndLargeTextActivation] : XCTAssertTrue failed
+/tmp/natively-menu-geometry-20261104/control/ControlTests.swift:20: error: -[ControlTests.ControlTests testDirectionalAndLargeTextActivation] : Failed to get matching snapshot: No matches found for Elements matching predicate '"Export Unavailable" IN identifiers' from input {(
+Test Case '-[ControlTests.ControlTests testDirectionalAndLargeTextActivation]' failed (22.185 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 22.185 (22.197) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 22.185 (22.198) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 22.185 (22.202) seconds
+** TEST FAILED **
+
+directional-diagnostic27.log
+/tmp/natively-menu-geometry-20261104/control/ControlTests.swift:24: error: -[ControlTests.ControlTests testDirectionalAndLargeTextActivation] : XCTAssertTrue failed
+/tmp/natively-menu-geometry-20261104/control/ControlTests.swift:25: error: -[ControlTests.ControlTests testDirectionalAndLargeTextActivation] : Failed to get matching snapshot: No matches found for Elements matching predicate '"Export Unavailable" IN identifiers' from input {(
+Test Case '-[ControlTests.ControlTests testDirectionalAndLargeTextActivation]' failed (27.049 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 27.049 (27.053) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 27.049 (27.054) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 27.049 (27.054) seconds
+** TEST FAILED **
+
+directional-attempt27.log
+/tmp/natively-menu-geometry-20261104/control/ControlTests.swift:25: error: -[ControlTests.ControlTests testDirectionalAndLargeTextActivation] : XCTAssertTrue failed
+/tmp/natively-menu-geometry-20261104/control/ControlTests.swift:26: error: -[ControlTests.ControlTests testDirectionalAndLargeTextActivation] : Failed to get matching snapshot: No matches found for Elements matching predicate '"Export Unavailable" IN identifiers' from input {(
+Test Case '-[ControlTests.ControlTests testDirectionalAndLargeTextActivation]' failed (25.933 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 25.933 (25.940) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 25.933 (25.941) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 25.933 (25.942) seconds
+** TEST FAILED **
+
+directional-coordinate27.log
+/tmp/natively-menu-geometry-20261104/control/ControlTests.swift:28: error: -[ControlTests.ControlTests testDirectionalAndLargeTextActivation] : XCTAssertTrue failed
+/tmp/natively-menu-geometry-20261104/control/ControlTests.swift:29: error: -[ControlTests.ControlTests testDirectionalAndLargeTextActivation] : Failed to get matching snapshot: No matches found for Elements matching predicate '"Export Unavailable" IN identifiers' from input {(
+Test Case '-[ControlTests.ControlTests testDirectionalAndLargeTextActivation]' failed (27.983 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 27.983 (27.986) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 27.983 (27.988) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 27.983 (27.989) seconds
+** TEST FAILED **
+
+trait-probe27.log
+/tmp/natively-menu-geometry-20261104/control/ControlTests.swift:25: error: -[ControlTests.ControlTests testDirectionalAndLargeTextActivation] : Failed to get matching snapshot: No matches found for Elements matching predicate '"Menu Icon" IN identifiers' from input {(
+Test Case '-[ControlTests.ControlTests testDirectionalAndLargeTextActivation]' failed (20.335 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 20.335 (20.338) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 20.335 (20.339) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 20.335 (20.340) seconds
+** TEST FAILED **
+
+trait-confirm27.log
+/tmp/natively-menu-geometry-20261104/control/ControlTests.swift:32: error: -[ControlTests.ControlTests testDirectionalAndLargeTextActivation] : XCTAssertTrue failed
+/tmp/natively-menu-geometry-20261104/control/ControlTests.swift:34: error: -[ControlTests.ControlTests testDirectionalAndLargeTextActivation] : Failed to tap "Show Completed" Button: No matches found for Elements matching predicate '"Show Completed" IN identifiers' from input {(
+Test Case '-[ControlTests.ControlTests testDirectionalAndLargeTextActivation]' failed (32.165 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 32.165 (32.169) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 32.165 (32.170) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 32.165 (32.171) seconds
+** TEST FAILED **
+
+leading-diagnostic27.log
+/tmp/natively-menu-geometry-20261104/control/ControlTests.swift:33: error: -[ControlTests.ControlTests testDirectionalAndLargeTextActivation] : XCTAssertTrue failed
+/tmp/natively-menu-geometry-20261104/control/ControlTests.swift:35: error: -[ControlTests.ControlTests testDirectionalAndLargeTextActivation] : Failed to tap "Show Completed" Button: No matches found for Elements matching predicate '"Show Completed" IN identifiers' from input {(
+Test Case '-[ControlTests.ControlTests testDirectionalAndLargeTextActivation]' failed (34.671 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 34.671 (34.674) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 34.671 (34.681) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 34.671 (34.682) seconds
+** TEST FAILED **
+
+direction-final26.log
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion]' passed (1.514 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalDuringOwnedSearchOpeningWaitsForDismissalAndSettlesOnce]' passed (1.535 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion]' passed (1.530 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' passed (1.019 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesCommittedPageBeforeProof]' passed (0.018 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesOnlyMatchingContainerAndReplaysProof]' passed (0.007 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSessionEpochAdvancesAcrossResetAndHostReplacement]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSuffixRemovalRetainsDestinationAndSettlesOnce]' passed (1.507 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testVoiceOverEscapeUsesNativePageSettlement]' passed (0.995 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence]' passed (0.019 seconds).
+	 Executed 29 tests, with 7 failures (0 unexpected) in 21.553 (21.565) seconds
+	 Executed 72 tests, with 7 failures (0 unexpected) in 28.393 (28.425) seconds
+	 Executed 72 tests, with 7 failures (0 unexpected) in 28.393 (28.426) seconds
+** TEST FAILED **
+
+native-final-all26.log
+Own stale in-flight run interrupted before final edits. Xcode internal interruption failure; no acceptance claim. Raw log hashed and retained.
+
+native-final-correct26.log
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion]' passed (1.534 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalDuringOwnedSearchOpeningWaitsForDismissalAndSettlesOnce]' passed (1.548 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion]' passed (1.551 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' passed (1.025 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesCommittedPageBeforeProof]' passed (0.019 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesOnlyMatchingContainerAndReplaysProof]' passed (0.007 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSessionEpochAdvancesAcrossResetAndHostReplacement]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSuffixRemovalRetainsDestinationAndSettlesOnce]' passed (1.492 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testVoiceOverEscapeUsesNativePageSettlement]' passed (1.004 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence]' passed (0.020 seconds).
+	 Executed 29 tests, with 0 failures (0 unexpected) in 21.278 (21.291) seconds
+	 Executed 72 tests, with 0 failures (0 unexpected) in 27.553 (27.585) seconds
+	 Executed 72 tests, with 0 failures (0 unexpected) in 27.553 (27.586) seconds
+** TEST SUCCEEDED **
+
+native-final-correct27.log
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion]' passed (1.544 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalDuringOwnedSearchOpeningWaitsForDismissalAndSettlesOnce]' passed (1.538 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion]' passed (1.541 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' passed (1.010 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesCommittedPageBeforeProof]' passed (0.018 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesOnlyMatchingContainerAndReplaysProof]' passed (0.008 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSessionEpochAdvancesAcrossResetAndHostReplacement]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSuffixRemovalRetainsDestinationAndSettlesOnce]' passed (1.469 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testVoiceOverEscapeUsesNativePageSettlement]' passed (0.993 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence]' passed (0.017 seconds).
+	 Executed 29 tests, with 0 failures (0 unexpected) in 21.325 (21.337) seconds
+	 Executed 72 tests, with 0 failures (0 unexpected) in 29.358 (29.391) seconds
+	 Executed 72 tests, with 0 failures (0 unexpected) in 29.358 (29.392) seconds
+** TEST SUCCEEDED **
+
+application-complete26.log
+Test Case '-[ControlTests.ControlTests testDirectionalAndLargeTextActivation]' passed (27.390 seconds).
+Test Case '-[ControlTests.ControlTests testMatchedApplication]' passed (121.630 seconds).
+Test Case '-[ControlTests.ControlTests testRetainedContentAndController]' passed (29.517 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 178.537 (178.553) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 178.537 (178.556) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 178.537 (178.560) seconds
+** TEST SUCCEEDED **
+
+application-complete27.log
+Test Case '-[ControlTests.ControlTests testDirectionalAndLargeTextActivation]' passed (29.620 seconds).
+Test Case '-[ControlTests.ControlTests testMatchedApplication]' passed (122.549 seconds).
+Test Case '-[ControlTests.ControlTests testRetainedContentAndController]' passed (30.730 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 182.899 (182.907) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 182.899 (182.907) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 182.899 (182.908) seconds
+** TEST SUCCEEDED **
+
+reference-direction-final26.log
+Test Case '-[ControlTests.ControlTests testRTLActivation]' passed (17.289 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 17.289 (17.290) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 17.289 (17.291) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 17.289 (17.291) seconds
+** TEST SUCCEEDED **
+
+reference-direction-final27.log
+Test Case '-[ControlTests.ControlTests testRTLActivation]' passed (18.959 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.959 (18.968) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.959 (18.971) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 18.959 (18.977) seconds
+** TEST SUCCEEDED **
+
+app-direction-final-build.log
+Xcode build done.                                           23.4s
+✓ Built build/ios/iphonesimulator/Runner.app
+
+fixture-analysis-current.log
+No issues found!

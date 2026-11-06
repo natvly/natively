@@ -1,0 +1,92 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "F722C1DD-DBB1-4D44-A8B4-CFCF0C81389C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "nested-selected_0_59CF3E78-BE9A-430B-85EE-0039EAED3D79.png",
+        "timestamp" : 1793752259.191
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "126CF948-2C00-4ED7-889D-A6EA9FD4E8BA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "nested-rows_0_0994A51E-24C0-48AB-B84E-477F72016747.png",
+        "timestamp" : 1793752256.098
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "EE6466E3-5F4C-4B0C-B8C2-35A999510B94.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "nested-parent_0_12045640-56F3-48BC-9267-7BFE6C83AEDF.png",
+        "timestamp" : 1793752253.486
+      }
+    ],
+    "testIdentifier" : "ControlTests/testNestedVisible()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testNestedVisible"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "530CCDD2-8357-4786-B5EB-2D129AA928BC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "overflow-decline_0_D2402692-C6C3-4830-BD0B-8E6AC41F6A3B.png",
+        "timestamp" : 1793752266.091
+      }
+    ],
+    "testIdentifier" : "ControlTests/testOverflowDecline()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testOverflowDecline"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "5F735AF5-DBDB-4282-B7BD-948A37AE89DB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "overflow-rows_0_1EF10A86-0C8C-4DB6-A845-3A8CEEFD09F8.png",
+        "timestamp" : 1793752276.169
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "C4C9D89E-9912-49F4-A619-D28167902410.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "overflow-handoff_0_1DAC181F-F191-4EDE-8C70-AE19C2629A71.png",
+        "timestamp" : 1793752273.551
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "8B25FE97-93BA-4047-A3EA-0DAC16FDEA25.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "overflow-parent_0_934D83D9-0AEF-434D-B7A6-E0E705373D99.png",
+        "timestamp" : 1793752271.738
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "501C3E8B-74B4-4174-96DA-33B0C5A4954E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "overflow-initial_0_D3D2D9B0-C5A4-4704-BB53-0F9769166733.png",
+        "timestamp" : 1793752270.187
+      }
+    ],
+    "testIdentifier" : "ControlTests/testOverflowHandoff()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testOverflowHandoff"
+  }
+]

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.NativeMenuTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T20:52:35.506Z" hostname="MacBookPro" time="3.571">
+  <properties/>
+  <testcase name="associationVersionTwoRequiresPositiveOwner" classname="com.natively.android.NativeMenuTest" time="1.694"/>
+  <testcase name="invalidDescriptorsFailBeforePresentation" classname="com.natively.android.NativeMenuTest" time="0.013"/>
+  <testcase name="essentialStatesAndAndroidSizeNoOp" classname="com.natively.android.NativeMenuTest" time="0.011"/>
+  <testcase name="composedBodyV23UsesNativeFittingAndRejectsNoncanonicalContent" classname="com.natively.android.NativeMenuTest" time="1.841"/>
+  <testcase name="hierarchyValidatesWholeTreeAndSelectsOnlyCurrentEnabledLeaves" classname="com.natively.android.NativeMenuTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

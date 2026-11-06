@@ -1,0 +1,19 @@
+{
+  "provenance": "retained-expanded-actual.xcresult and corrected-simulator-navigation-intent.log latest mount only",
+  "mount": "1793894972.069991 mount A state=1",
+  "selection_count": 8,
+  "open_observations": 8,
+  "close_observations": 8,
+  "selection_events": [
+    "1793894978.130643 selected A leading generation=0 callbackGeneration=0 count=1",
+    "1793894984.080162 selected A action generation=0 callbackGeneration=0 count=2",
+    "1793894992.646036 selected A leading generation=0 callbackGeneration=0 count=3",
+    "1793894998.596647 selected A action generation=0 callbackGeneration=0 count=4",
+    "1793895005.579774 selected A top body icon generation=1 callbackGeneration=1 count=5",
+    "1793895012.179399 selected A leading generation=1 callbackGeneration=1 count=6",
+    "1793895018.079441 selected A action generation=1 callbackGeneration=1 count=7",
+    "1793895027.663716 selected A action generation=1 callbackGeneration=1 count=8"
+  ],
+  "snapshot_sha256": "622332fc09130bdf482319f86a1a22dd3d8df81a20e348d024a758a4a8b74040",
+  "physical_voiceover_retest": "Owner reports pass; see corrected-xs-owner-retest-result.json for scope and log limitations"
+}

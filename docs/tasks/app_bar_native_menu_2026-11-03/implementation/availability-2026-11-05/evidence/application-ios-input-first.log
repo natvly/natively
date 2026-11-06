@@ -1,0 +1,1929 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project /Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/driver/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -derivedDataPath /Users/binemmanuel/.codex/tmp/natively-menu-availability-20261105/driver-build -parallel-testing-enabled NO "-only-testing:ControlTests/ControlTests/testBodyMenuPositioningAndAccessibility" "-only-testing:ControlTests/ControlTests/testMenuNavigationCurrentCallbacksAndOpeningTransition" -resultBundlePath /Users/binemmanuel/.codex/tmp/natively-menu-availability-20261105/application-input.xcresult
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-menu-availability-20261105/application-input.xcresult
+
+2026-11-05 12:36:03.558 xcodebuild[34659:3239772] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 12:36:05.391167+0100 ControlTests-Runner[34726:3240088] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-05 12:36:06.310.
+Test Suite 'ControlTests.xctest' started at 2026-11-05 12:36:06.310.
+Test Suite 'ControlTests' started at 2026-11-05 12:36:06.310.
+Test Case '-[ControlTests.ControlTests testBodyMenuPositioningAndAccessibility]' started.
+    t =     0.00s Start Test at 2026-11-05 12:36:06.311
+    t =     0.13s Set Up
+    t =     0.13s Open dev.natively.bodymenu
+    t =     0.14s     Launch dev.natively.bodymenu
+    t =     0.33s         Setting up automation session
+objc[34726]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x107d68310) and /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10871c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     0.93s         Wait for dev.natively.bodymenu to idle
+    t =     3.08s Waiting 20.0s for "Page A" StaticText to exist
+    t =     4.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Page A" StaticText`
+    t =     4.13s         Checking existence of `"Page A" StaticText`
+    t =     4.20s Requesting snapshot of accessibility hierarchy for app with pid 34805
+    t =     4.41s Requesting snapshot of accessibility hierarchy for app with pid 34805
+INPUT_TRACE 1793878570.51332 position-idle Attributes: Application, 0x104a8ef80, pid: 34805, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x104a8ef80, pid: 34805, label: 'Bodymenu'
+    Window (Main), 0x104a8f0c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x104a8f200, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x104a8f340, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x104a8f480, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x104a8f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x104a8f700, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x104a8f840, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x104a8f980, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Button, 0x104a8fac0, {{24.0, 75.0}, {36.0, 18.0}}, label: 'A leading'
+                      StaticText, 0x104a8fc00, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x104a8fd40, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x104a8fe80, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x107bf8000, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 0'
+                    Other, 0x107bf8140, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                      Button, 0x107bf8280, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                        StaticText, 0x107bf83c0, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x107bf8500, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bf8640, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x107bf8780, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x107bf88c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x107bf8a00, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x107bf8b40, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x107bf8c80, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bf8dc0, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bf8f00, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bf9040, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bf9180, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x107bf92c0, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bf9400, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x107bf9540, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bf9680, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bf97c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bf9900, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bf9a40, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bf9b80, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bf9cc0, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bf9e00, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x107bf9f40, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bfa080, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfa1c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x107bfa300, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfa440, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfa580, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bfa6c0, {{0.0, 0.0}, {440.0, 4458.3}}
+                                Button, 0x107bfa800, {{0.0, 116.0}, {48.0, 48.0}}, label: 'Top icon'
+                                Button, 0x107bfa940, {{168.0, 116.0}, {104.0, 48.0}}, label: 'Top text'
+                                  StaticText, 0x107bfaa80, {{193.7, 131.7}, {53.0, 17.0}}, label: 'Top text'
+                                Button, 0x107bfabc0, {{392.0, 116.0}, {48.0, 48.0}}, label: 'Top avatar'
+                                  StaticText, 0x107bfad00, {{408.5, 133.0}, {15.0, 14.0}}, label: 'V3'
+                                Button, 0x107bfae40, {{0.0, 164.0}, {440.0, 29.0}}, label: 'Toggle direction'
+                                  StaticText, 0x107bfaf80, {{167.7, 170.0}, {105.0, 17.0}}, label: 'Toggle direction'
+                                Button, 0x107bfb0c0, {{0.0, 193.0}, {440.0, 29.0}}, label: 'Remove anchors'
+                                  StaticText, 0x107bfb200, {{166.0, 199.0}, {108.0, 17.0}}, label: 'Remove anchors'
+                                StaticText, 0x107bfb340, {{0.0, 222.0}, {440.0, 17.0}}, label: 'Status A state 1 generation 0 selections 0'
+                                Button, 0x107bfb480, {{0.0, 239.0}, {440.0, 29.0}}, label: 'Body push B'
+                                  StaticText, 0x107bfb5c0, {{179.0, 245.0}, {82.0, 17.0}}, label: 'Body push B'
+                                Button, 0x107bfb700, {{0.0, 268.0}, {440.0, 29.0}}, label: 'Push twice'
+                                  StaticText, 0x107bfb840, {{184.7, 274.0}, {71.0, 17.0}}, label: 'Push twice'
+                                Button, 0x107bfb980, {{0.0, 297.0}, {440.0, 29.0}}, label: 'Replace callbacks'
+                                  StaticText, 0x107bfbac0, {{162.0, 303.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                                Button, 0x107bfbc00, {{0.0, 326.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x107bfbd40, {{170.7, 332.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x107bfbe80, {{0.0, 355.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x107bfc000, {{161.0, 361.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x107bfc140, {{0.0, 384.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x107bfc280, {{167.7, 390.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x107bfc3c0, {{0.0, 413.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x107bfc500, {{145.0, 419.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                Button, 0x107bfc640, {{0.0, 442.0}, {440.0, 34.3}}, label: 'A body'
+                                ScrollView, 0x107bfc780, {{0.0, 476.3}, {440.0, 64.0}}
+                                  Other, 0x107bfc8c0, {{0.0, 476.3}, {700.0, 64.0}}
+                                    Button, 0x107bfca00, {{200.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal icon'
+                                    Button, 0x107bfcb40, {{298.0, 484.3}, {104.0, 48.0}}, label: 'Horizontal text'
+                                      StaticText, 0x107bfcc80, {{302.7, 500.0}, {95.0, 17.0}}, label: 'Horizontal text'
+                                    Button, 0x107bfcdc0, {{452.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal avatar'
+                                      StaticText, 0x107bfcf00, {{468.5, 501.3}, {15.0, 14.0}}, label: 'V4'
+                                Button, 0x107bfd040, {{0.0, 940.3}, {48.0, 48.0}}, label: 'Lower icon'
+                                Button, 0x107bfd180, {{168.0, 940.3}, {104.0, 48.0}}, label: 'Lower text'
+                                  StaticText, 0x107bfd2c0, {{186.0, 956.0}, {68.0, 17.0}}, label: 'Lower text'
+                                Button, 0x107bfd400, {{392.0, 940.3}, {48.0, 48.0}}, label: 'Lower avatar'
+                                  StaticText, 0x107bfd540, {{408.5, 957.3}, {15.0, 14.0}}, label: 'V5'
+                                StaticText, 0x107bfd680, {{0.0, 988.3}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x107bfd7c0, {{0.0, 1048.3}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x107bfd900, {{0.0, 1108.3}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x107bfda40, {{0.0, 1168.3}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                  Other, 0x107bfdb80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bfdcc0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x107bfde00, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x107bfdf40, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x107bfe080, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x107bfe1c0, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x107bfe300, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x107bfe440, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x107bfe580, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x107bfe6c0, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x107bfe800, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x107bfe940, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+Path to element:
+ →Application, 0x104a8ef80, pid: 34805, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x107bfea80, pid: 34805, label: 'Bodymenu'
+  }
+
+    t =     4.47s Find the Application 'dev.natively.bodymenu'
+    t =     4.65s Added attachment named 'position-idle'
+    t =     4.65s Tap "Top icon" Button
+    t =     4.65s     Wait for dev.natively.bodymenu to idle
+    t =     4.65s     Find the "Top icon" Button
+    t =     4.69s     Check for interrupting elements affecting "Top icon" Button
+    t =     4.74s     Synthesize event
+    t =     5.04s     Wait for dev.natively.bodymenu to idle
+    t =     5.99s Waiting 4.0s for "Top icon select" Button to exist
+    t =     7.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Top icon select" Button`
+    t =     7.05s         Checking existence of `"Top icon select" Button`
+    t =     7.09s Find the "Disabled export" Button
+    t =     7.13s Requesting snapshot of accessibility hierarchy for app with pid 34805
+    t =     7.36s Requesting snapshot of accessibility hierarchy for app with pid 34805
+INPUT_TRACE 1793878573.438706 position-Top icon Attributes: Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+    Window (Main), 0x107bfdf40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfe080, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfe1c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bfe300, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bfe580, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x107bfe6c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x107bfe800, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x107bfe940, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x107bfe440, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Button, 0x107bfda40, {{24.0, 75.0}, {36.0, 18.0}}, label: 'A leading'
+                      StaticText, 0x107bfd900, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x107bfd7c0, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x107bfd680, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x107bfd400, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 0'
+                    Other, 0x107bfd540, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                      Button, 0x107bfd180, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                        StaticText, 0x107bfd2c0, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x107bfd040, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bfc780, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x107bfc8c0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x107bfcdc0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x107bfcf00, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x107bfcb40, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x107bfcc80, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bfca00, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bfc640, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bfc3c0, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bfc500, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x107bfc140, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bfc280, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x107bfc000, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfebc0, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bfed00, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfee40, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bfef80, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bff0c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bff200, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bff340, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x107bff480, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bffc00, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bffd40, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x107bffe80, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bffac0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bff980, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bff840, {{0.0, 0.0}, {440.0, 4458.3}}
+                                Button, 0x107bff5c0, {{0.0, 116.0}, {48.0, 48.0}}, label: 'Top icon'
+                                Button, 0x107bff700, {{168.0, 116.0}, {104.0, 48.0}}, label: 'Top text'
+                                  StaticText, 0x104a8ef80, {{193.7, 131.7}, {53.0, 17.0}}, label: 'Top text'
+                                Button, 0x104a8f0c0, {{392.0, 116.0}, {48.0, 48.0}}, label: 'Top avatar'
+                                  StaticText, 0x104a8f200, {{408.5, 133.0}, {15.0, 14.0}}, label: 'V3'
+                                Button, 0x104a8f340, {{0.0, 164.0}, {440.0, 29.0}}, label: 'Toggle direction'
+                                  StaticText, 0x104a8f480, {{167.7, 170.0}, {105.0, 17.0}}, label: 'Toggle direction'
+                                Button, 0x104a8f5c0, {{0.0, 193.0}, {440.0, 29.0}}, label: 'Remove anchors'
+                                  StaticText, 0x104a8f700, {{166.0, 199.0}, {108.0, 17.0}}, label: 'Remove anchors'
+                                StaticText, 0x104a8f840, {{0.0, 222.0}, {440.0, 17.0}}, label: 'Status A state 1 generation 0 selections 0'
+                                Button, 0x104a8f980, {{0.0, 239.0}, {440.0, 29.0}}, label: 'Body push B'
+                                  StaticText, 0x104a8fe80, {{179.0, 245.0}, {82.0, 17.0}}, label: 'Body push B'
+                                Button, 0x104a8fd40, {{0.0, 268.0}, {440.0, 29.0}}, label: 'Push twice'
+                                  StaticText, 0x104a8fac0, {{184.7, 274.0}, {71.0, 17.0}}, label: 'Push twice'
+                                Button, 0x104a8fc00, {{0.0, 297.0}, {440.0, 29.0}}, label: 'Replace callbacks'
+                                  StaticText, 0x107bf8000, {{162.0, 303.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                                Button, 0x107bf8140, {{0.0, 326.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x107bf8280, {{170.7, 332.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x107bf83c0, {{0.0, 355.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x107bf8500, {{161.0, 361.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x107bf8640, {{0.0, 384.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x107bf8780, {{167.7, 390.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x107bf88c0, {{0.0, 413.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x107bf8a00, {{145.0, 419.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                Button, 0x107bf8b40, {{0.0, 442.0}, {440.0, 34.3}}, label: 'A body'
+                                ScrollView, 0x107bf8c80, {{0.0, 476.3}, {440.0, 64.0}}
+                                  Other, 0x107bf8dc0, {{0.0, 476.3}, {700.0, 64.0}}
+                                    Button, 0x107bf8f00, {{200.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal icon'
+                                    Button, 0x107bf9040, {{298.0, 484.3}, {104.0, 48.0}}, label: 'Horizontal text'
+                                      StaticText, 0x107bf9180, {{302.7, 500.0}, {95.0, 17.0}}, label: 'Horizontal text'
+                                    Button, 0x107bf92c0, {{452.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal avatar'
+                                      StaticText, 0x107bf9400, {{468.5, 501.3}, {15.0, 14.0}}, label: 'V4'
+                                Button, 0x107bf9540, {{0.0, 940.3}, {48.0, 48.0}}, label: 'Lower icon'
+                                Button, 0x107bf9680, {{168.0, 940.3}, {104.0, 48.0}}, label: 'Lower text'
+                                  StaticText, 0x107bf97c0, {{186.0, 956.0}, {68.0, 17.0}}, label: 'Lower text'
+                                Button, 0x107bf9900, {{392.0, 940.3}, {48.0, 48.0}}, label: 'Lower avatar'
+                                  StaticText, 0x107bf9a40, {{408.5, 957.3}, {15.0, 14.0}}, label: 'V5'
+                                StaticText, 0x107bf9b80, {{0.0, 988.3}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x107bf9cc0, {{0.0, 1048.3}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x107bf9e00, {{0.0, 1108.3}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x107bf9f40, {{0.0, 1168.3}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                  Other, 0x107bfa080, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bfa1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x107bfa300, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x107bfa440, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x107bfa580, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x107bfa6c0, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x107bfa800, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x107bfa940, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x107bfaa80, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x107bfabc0, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x107bfad00, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x107bfae40, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+      Other, 0x107bfaf80, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bfb0c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bfb200, {{8.0, 112.0}, {250.0, 188.0}}
+            Other, 0x107bfb340, {{8.0, 112.0}, {250.0, 188.0}}
+              Other, 0x107bfb480, {{8.0, 112.0}, {250.0, 188.0}}
+                Other, 0x107bfb5c0, {{8.0, 112.0}, {250.0, 188.0}}
+                CollectionView, 0x107bfb700, {{8.0, 112.0}, {250.0, 956.0}}
+                  Cell, 0x107bfb840, {{8.0, 122.0}, {250.0, 42.0}}
+                    Button, 0x107bfb980, {{8.0, 122.0}, {250.0, 42.0}}, label: 'Top icon select'
+                  Cell, 0x107bfbac0, {{8.0, 164.0}, {250.0, 42.0}}
+                    Button, 0x107bfbc00, {{8.0, 164.0}, {250.0, 42.0}}, label: 'Checked action'
+                  Cell, 0x107bfbd40, {{8.0, 206.0}, {250.0, 42.0}}
+                    Button, 0x107bfbe80, {{8.0, 206.0}, {250.0, 42.0}}, label: 'Disabled export', Disabled
+                  Cell, 0x114450000, {{8.0, 248.0}, {250.0, 42.0}}
+                    Button, 0x114450140, {{8.0, 248.0}, {250.0, 42.0}}, label: 'More'
+                      Image, 0x114450280, {{222.3, 262.7}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Other, 0x1144503c0, {{225.0, 142.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x114450500, {{252.0, 145.0}, {3.0, 122.0}}
+                  Other, 0x114450640, {{70.0, 237.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x114450780, {{73.0, 264.0}, {182.0, 3.0}}
+                  Other, 0x1144508c0, {{225.0, 142.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x114450a00, {{252.0, 145.0}, {3.0, 122.0}}
+                  Other, 0x114450b40, {{70.0, 237.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x114450c80, {{73.0, 264.0}, {182.0, 3.0}}
+              Other, 0x114450dc0, {{8.0, 112.0}, {250.0, 188.0}}
+                Other, 0x114450f00, {{8.0, 112.0}, {250.0, 188.0}}
+                  Other, 0x114451040, {{8.0, 112.0}, {250.0, 188.0}}
+                    Other, 0x114451180, {{8.0, 112.0}, {250.0, 188.0}}
+                      Other, 0x1144512c0, {{8.0, 112.0}, {250.0, 188.0}}
+                        Other, 0x114451400, {{8.0, 112.0}, {250.0, 44.0}}
+                    Other, 0x114451540, {{8.0, 112.0}, {250.0, 188.0}}
+                      Other, 0x114451680, {{8.0, 112.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1144517c0, pid: 34805, label: 'Bodymenu'
+  }
+
+    t =     7.43s Find the Application 'dev.natively.bodymenu'
+    t =     7.59s Added attachment named 'position-Top icon'
+    t =     7.59s Tap "More" Button
+    t =     7.59s     Wait for dev.natively.bodymenu to idle
+    t =     7.59s     Find the "More" Button
+    t =     7.63s     Check for interrupting elements affecting "More" Button
+    t =     7.66s     Synthesize event
+    t =     7.96s     Wait for dev.natively.bodymenu to idle
+    t =     9.10s Waiting 3.0s for "Top icon nested select" Button to exist
+    t =    10.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Top icon nested select" Button`
+    t =    10.15s         Checking existence of `"Top icon nested select" Button`
+    t =    10.19s Requesting snapshot of accessibility hierarchy for app with pid 34805
+    t =    10.43s Requesting snapshot of accessibility hierarchy for app with pid 34805
+INPUT_TRACE 1793878576.498952 nested-Top icon Attributes: Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+    Window (Main), 0x107bfdf40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfe1c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfe300, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bfe580, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bfe6c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x107bfe800, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x107bfe940, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x107bfd040, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x107bfc780, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Button, 0x107bfc8c0, {{24.0, 75.0}, {36.0, 18.0}}, label: 'A leading'
+                      StaticText, 0x107bfcdc0, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x107bfcf00, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x107bfcb40, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x107bff840, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 0'
+                    Other, 0x107bff700, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                      Button, 0x107bff5c0, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                        StaticText, 0x107bfc3c0, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x107bff340, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bffe80, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x107bff980, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x107bffac0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x107bffc00, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x107bffd40, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x107bff480, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bfc500, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bfef80, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bff200, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bff0c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x107bfed00, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bfee40, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x107bfc000, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfebc0, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bfc280, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfc140, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bfcc80, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfc640, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfca00, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bfe440, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x107bfd540, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bfd180, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfd2c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x107bfd400, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfd680, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfd7c0, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bfda40, {{0.0, 0.0}, {440.0, 4458.3}}
+                                Button, 0x107bfd900, {{0.0, 116.0}, {48.0, 48.0}}, label: 'Top icon'
+                                Button, 0x107bfe080, {{168.0, 116.0}, {104.0, 48.0}}, label: 'Top text'
+                                  StaticText, 0x104a8fc00, {{193.7, 131.7}, {53.0, 17.0}}, label: 'Top text'
+                                Button, 0x104a8fd40, {{392.0, 116.0}, {48.0, 48.0}}, label: 'Top avatar'
+                                  StaticText, 0x104a8fac0, {{408.5, 133.0}, {15.0, 14.0}}, label: 'V3'
+                                Button, 0x104a8f980, {{0.0, 164.0}, {440.0, 29.0}}, label: 'Toggle direction'
+                                  StaticText, 0x104a8fe80, {{167.7, 170.0}, {105.0, 17.0}}, label: 'Toggle direction'
+                                Button, 0x104a8f840, {{0.0, 193.0}, {440.0, 29.0}}, label: 'Remove anchors'
+                                  StaticText, 0x104a8f5c0, {{166.0, 199.0}, {108.0, 17.0}}, label: 'Remove anchors'
+                                StaticText, 0x104a8f700, {{0.0, 222.0}, {440.0, 17.0}}, label: 'Status A state 1 generation 0 selections 0'
+                                Button, 0x104a8f340, {{0.0, 239.0}, {440.0, 29.0}}, label: 'Body push B'
+                                  StaticText, 0x104a8f480, {{179.0, 245.0}, {82.0, 17.0}}, label: 'Body push B'
+                                Button, 0x104a8f0c0, {{0.0, 268.0}, {440.0, 29.0}}, label: 'Push twice'
+                                  StaticText, 0x104a8f200, {{184.7, 274.0}, {71.0, 17.0}}, label: 'Push twice'
+                                Button, 0x104a8ef80, {{0.0, 297.0}, {440.0, 29.0}}, label: 'Replace callbacks'
+                                  StaticText, 0x114450000, {{162.0, 303.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                                Button, 0x114450140, {{0.0, 326.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x114450280, {{170.7, 332.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x1144503c0, {{0.0, 355.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x114450500, {{161.0, 361.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x114450640, {{0.0, 384.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x114450780, {{167.7, 390.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x1144508c0, {{0.0, 413.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x114450a00, {{145.0, 419.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                Button, 0x114450b40, {{0.0, 442.0}, {440.0, 34.3}}, label: 'A body'
+                                ScrollView, 0x114450c80, {{0.0, 476.3}, {440.0, 64.0}}
+                                  Other, 0x114450dc0, {{0.0, 476.3}, {700.0, 64.0}}
+                                    Button, 0x114450f00, {{200.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal icon'
+                                    Button, 0x114451040, {{298.0, 484.3}, {104.0, 48.0}}, label: 'Horizontal text'
+                                      StaticText, 0x114451180, {{302.7, 500.0}, {95.0, 17.0}}, label: 'Horizontal text'
+                                    Button, 0x1144512c0, {{452.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal avatar'
+                                      StaticText, 0x114451400, {{468.5, 501.3}, {15.0, 14.0}}, label: 'V4'
+                                Button, 0x114451540, {{0.0, 940.3}, {48.0, 48.0}}, label: 'Lower icon'
+                                Button, 0x114451680, {{168.0, 940.3}, {104.0, 48.0}}, label: 'Lower text'
+                                  StaticText, 0x1144517c0, {{186.0, 956.0}, {68.0, 17.0}}, label: 'Lower text'
+                                Button, 0x114451900, {{392.0, 940.3}, {48.0, 48.0}}, label: 'Lower avatar'
+                                  StaticText, 0x114451a40, {{408.5, 957.3}, {15.0, 14.0}}, label: 'V5'
+                                StaticText, 0x114451b80, {{0.0, 988.3}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x114451cc0, {{0.0, 1048.3}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x114451e00, {{0.0, 1108.3}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x114451f40, {{0.0, 1168.3}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                  Other, 0x114452080, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x1144521c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x114452300, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x114452440, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x114452580, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x1144526c0, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x114452800, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x114452940, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x114452a80, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x114452bc0, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x114452d00, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x114452e40, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+      Other, 0x114452f80, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1144530c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x114453200, {{8.0, 112.0}, {250.0, 243.9}}
+            Other, 0x114453340, {{8.0, 231.9}, {250.0, 124.0}}
+              Other, 0x114453480, {{8.0, 231.9}, {250.0, 124.0}}
+                Other, 0x1144535c0, {{8.0, 231.9}, {250.0, 124.0}}
+                CollectionView, 0x114453700, {{8.0, 231.9}, {250.0, 956.0}}
+                  Other, 0x114453840, {{8.0, 231.9}, {250.0, 62.0}}
+                    Other, 0x114453980, {{8.0, 231.9}, {250.0, 62.0}}
+                    Button, 0x114453ac0, {{8.0, 241.9}, {250.0, 42.0}}, label: 'More'
+                      Image, 0x114453c00, {{220.7, 258.3}, {12.7, 9.3}}, identifier: 'chevron.forward', label: 'Forward'
+                    Other, 0x114453d40, {{32.0, 293.9}, {202.0, 1.0}}
+                      Other, 0x114453e80, {{32.0, 293.9}, {202.0, 1.0}}
+                  Cell, 0x107bf8000, {{8.0, 303.9}, {250.0, 42.0}}
+                    Button, 0x107bf8140, {{8.0, 303.9}, {250.0, 42.0}}, label: 'Top icon nested select'
+                  Other, 0x107bf8280, {{225.0, 261.9}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x107bf83c0, {{252.0, 264.9}, {3.0, 122.0}}
+                  Other, 0x107bf8500, {{62.0, 356.9}, {196.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x107bf8640, {{65.0, 383.9}, {190.0, 3.0}}
+                  Other, 0x107bf8780, {{225.0, 261.9}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x107bf88c0, {{252.0, 264.9}, {3.0, 122.0}}
+                  Other, 0x107bf8a00, {{62.0, 356.9}, {196.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x107bf8b40, {{65.0, 383.9}, {190.0, 3.0}}
+              Other, 0x107bf8c80, {{8.0, 231.9}, {250.0, 124.0}}
+                Other, 0x107bf8dc0, {{8.0, 231.9}, {250.0, 124.0}}
+                  Other, 0x107bf8f00, {{8.0, 231.9}, {250.0, 124.0}}
+                    Other, 0x107bf9040, {{8.0, 231.9}, {250.0, 124.0}}
+                      Other, 0x107bf9180, {{8.0, 231.9}, {250.0, 124.0}}
+                        Other, 0x107bf92c0, {{8.0, 231.9}, {250.0, 44.0}}
+                    Other, 0x107bf9400, {{8.0, 231.9}, {250.0, 124.0}}
+                      Other, 0x107bf9540, {{8.0, 231.9}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x107bf9680, pid: 34805, label: 'Bodymenu'
+  }
+
+    t =    10.50s Find the Application 'dev.natively.bodymenu'
+    t =    10.67s Added attachment named 'nested-Top icon'
+    t =    10.67s Tap "Top icon nested select" Button
+    t =    10.67s     Wait for dev.natively.bodymenu to idle
+    t =    10.67s     Find the "Top icon nested select" Button
+    t =    10.71s     Check for interrupting elements affecting "Top icon nested select" Button
+    t =    10.75s     Synthesize event
+    t =    11.04s     Wait for dev.natively.bodymenu to idle
+    t =    12.09s Tap "Top text" Button
+    t =    12.09s     Wait for dev.natively.bodymenu to idle
+    t =    12.10s     Find the "Top text" Button
+    t =    12.13s     Check for interrupting elements affecting "Top text" Button
+    t =    12.16s     Synthesize event
+    t =    12.46s     Wait for dev.natively.bodymenu to idle
+    t =    13.56s Waiting 4.0s for "Top text select" Button to exist
+    t =    14.60s     Checking `Expect predicate `existsNoRetry == 1` for object "Top text select" Button`
+    t =    14.60s         Checking existence of `"Top text select" Button`
+    t =    14.64s Find the "Disabled export" Button
+    t =    14.68s Requesting snapshot of accessibility hierarchy for app with pid 34805
+    t =    14.93s Requesting snapshot of accessibility hierarchy for app with pid 34805
+INPUT_TRACE 1793878580.988795 position-Top text Attributes: Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+    Window (Main), 0x107bfdf40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfe300, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfe580, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bfe6c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bfe800, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x107bfe940, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x107bfd040, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x107bff340, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x107bffe80, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Button, 0x107bff980, {{24.0, 75.0}, {36.0, 18.0}}, label: 'A leading'
+                      StaticText, 0x107bffac0, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x107bffc00, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x107bffd40, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x107bfda40, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 0'
+                    Other, 0x107bfe080, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                      Button, 0x107bfd900, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                        StaticText, 0x107bff200, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x107bfe440, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bfd400, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x107bfd7c0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x107bfd680, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x107bfd180, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x107bfd2c0, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x107bfd540, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bff0c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bfcc80, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bfca00, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bfc640, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x107bfc280, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bfc140, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x107bfc000, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfebc0, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bfee40, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfed00, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bff480, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfef80, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfc500, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bfc780, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x107bff700, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bff5c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfc3c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x107bff840, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfcb40, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfcf00, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bfc8c0, {{0.0, 0.0}, {440.0, 4458.3}}
+                                Button, 0x107bfcdc0, {{0.0, 116.0}, {48.0, 48.0}}, label: 'Top icon'
+                                Button, 0x107bfe1c0, {{168.0, 116.0}, {104.0, 48.0}}, label: 'Top text'
+                                  StaticText, 0x104a8ef80, {{193.7, 131.7}, {53.0, 17.0}}, label: 'Top text'
+                                Button, 0x104a8f0c0, {{392.0, 116.0}, {48.0, 48.0}}, label: 'Top avatar'
+                                  StaticText, 0x104a8f200, {{408.5, 133.0}, {15.0, 14.0}}, label: 'V3'
+                                Button, 0x104a8f340, {{0.0, 164.0}, {440.0, 29.0}}, label: 'Toggle direction'
+                                  StaticText, 0x104a8f480, {{167.7, 170.0}, {105.0, 17.0}}, label: 'Toggle direction'
+                                Button, 0x104a8f700, {{0.0, 193.0}, {440.0, 29.0}}, label: 'Remove anchors'
+                                  StaticText, 0x104a8f840, {{166.0, 199.0}, {108.0, 17.0}}, label: 'Remove anchors'
+                                StaticText, 0x104a8f5c0, {{0.0, 222.0}, {440.0, 17.0}}, label: 'Status A state 1 generation 0 selections 0'
+                                Button, 0x104a8f980, {{0.0, 239.0}, {440.0, 29.0}}, label: 'Body push B'
+                                  StaticText, 0x104a8fe80, {{179.0, 245.0}, {82.0, 17.0}}, label: 'Body push B'
+                                Button, 0x104a8fd40, {{0.0, 268.0}, {440.0, 29.0}}, label: 'Push twice'
+                                  StaticText, 0x104a8fac0, {{184.7, 274.0}, {71.0, 17.0}}, label: 'Push twice'
+                                Button, 0x104a8fc00, {{0.0, 297.0}, {440.0, 29.0}}, label: 'Replace callbacks'
+                                  StaticText, 0x107bf8000, {{162.0, 303.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                                Button, 0x107bf8140, {{0.0, 326.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x107bf8280, {{170.7, 332.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x107bf83c0, {{0.0, 355.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x107bf8500, {{161.0, 361.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x107bf8640, {{0.0, 384.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x107bf8780, {{167.7, 390.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x107bf88c0, {{0.0, 413.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x107bf8a00, {{145.0, 419.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                Button, 0x107bf8b40, {{0.0, 442.0}, {440.0, 34.3}}, label: 'A body'
+                                ScrollView, 0x107bf8c80, {{0.0, 476.3}, {440.0, 64.0}}
+                                  Other, 0x107bf8dc0, {{0.0, 476.3}, {700.0, 64.0}}
+                                    Button, 0x107bf8f00, {{200.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal icon'
+                                    Button, 0x107bf9040, {{298.0, 484.3}, {104.0, 48.0}}, label: 'Horizontal text'
+                                      StaticText, 0x107bf9180, {{302.7, 500.0}, {95.0, 17.0}}, label: 'Horizontal text'
+                                    Button, 0x107bf92c0, {{452.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal avatar'
+                                      StaticText, 0x107bf9400, {{468.5, 501.3}, {15.0, 14.0}}, label: 'V4'
+                                Button, 0x107bf9540, {{0.0, 940.3}, {48.0, 48.0}}, label: 'Lower icon'
+                                Button, 0x107bf9680, {{168.0, 940.3}, {104.0, 48.0}}, label: 'Lower text'
+                                  StaticText, 0x107bf97c0, {{186.0, 956.0}, {68.0, 17.0}}, label: 'Lower text'
+                                Button, 0x107bf9900, {{392.0, 940.3}, {48.0, 48.0}}, label: 'Lower avatar'
+                                  StaticText, 0x107bf9a40, {{408.5, 957.3}, {15.0, 14.0}}, label: 'V5'
+                                StaticText, 0x107bf9b80, {{0.0, 988.3}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x107bf9cc0, {{0.0, 1048.3}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x107bf9e00, {{0.0, 1108.3}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x107bf9f40, {{0.0, 1168.3}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                  Other, 0x107bfa080, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bfa1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x107bfa300, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x107bfa440, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x107bfa580, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x107bfa6c0, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x107bfa800, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x107bfa940, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x107bfaa80, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x107bfabc0, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x107bfad00, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x107bfae40, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+      Other, 0x107bfaf80, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bfb0c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bfb200, {{95.0, 116.0}, {250.0, 188.0}}
+            Other, 0x107bfb340, {{95.0, 116.0}, {250.0, 188.0}}
+              Other, 0x107bfb480, {{95.0, 116.0}, {250.0, 188.0}}
+                Other, 0x107bfb5c0, {{95.0, 116.0}, {250.0, 188.0}}
+                CollectionView, 0x107bfb700, {{95.0, 116.0}, {250.0, 956.0}}
+                  Cell, 0x107bfb840, {{95.0, 126.0}, {250.0, 42.0}}
+                    Button, 0x107bfb980, {{95.0, 126.0}, {250.0, 42.0}}, label: 'Top text select'
+                  Cell, 0x107bfbac0, {{95.0, 168.0}, {250.0, 42.0}}
+                    Button, 0x107bfbc00, {{95.0, 168.0}, {250.0, 42.0}}, label: 'Checked action'
+                  Cell, 0x107bfbd40, {{95.0, 210.0}, {250.0, 42.0}}
+                    Button, 0x107bfbe80, {{95.0, 210.0}, {250.0, 42.0}}, label: 'Disabled export', Disabled
+                  Cell, 0x114454000, {{95.0, 252.0}, {250.0, 42.0}}
+                    Button, 0x114454140, {{95.0, 252.0}, {250.0, 42.0}}, label: 'More'
+                      Image, 0x114454280, {{309.3, 266.7}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Other, 0x1144543c0, {{312.0, 146.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x114454500, {{339.0, 149.0}, {3.0, 122.0}}
+                  Other, 0x114454640, {{157.0, 241.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x114454780, {{160.0, 268.0}, {182.0, 3.0}}
+                  Other, 0x1144548c0, {{312.0, 146.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x114454a00, {{339.0, 149.0}, {3.0, 122.0}}
+                  Other, 0x114454b40, {{157.0, 241.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x114454c80, {{160.0, 268.0}, {182.0, 3.0}}
+              Other, 0x114454dc0, {{95.0, 116.0}, {250.0, 188.0}}
+                Other, 0x114454f00, {{95.0, 116.0}, {250.0, 188.0}}
+                  Other, 0x114455040, {{95.0, 116.0}, {250.0, 188.0}}
+                    Other, 0x114455180, {{95.0, 116.0}, {250.0, 188.0}}
+                      Other, 0x1144552c0, {{95.0, 116.0}, {250.0, 188.0}}
+                        Other, 0x114455400, {{95.0, 116.0}, {250.0, 44.0}}
+                    Other, 0x114455540, {{95.0, 116.0}, {250.0, 188.0}}
+                      Other, 0x114455680, {{95.0, 116.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1144557c0, pid: 34805, label: 'Bodymenu'
+  }
+
+    t =    15.00s Find the Application 'dev.natively.bodymenu'
+    t =    15.16s Added attachment named 'position-Top text'
+    t =    15.16s Tap "More" Button
+    t =    15.16s     Wait for dev.natively.bodymenu to idle
+    t =    15.16s     Find the "More" Button
+    t =    15.20s     Check for interrupting elements affecting "More" Button
+    t =    15.24s     Synthesize event
+    t =    15.53s     Wait for dev.natively.bodymenu to idle
+    t =    16.66s Waiting 3.0s for "Top text nested select" Button to exist
+    t =    17.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Top text nested select" Button`
+    t =    17.73s         Checking existence of `"Top text nested select" Button`
+    t =    17.77s Requesting snapshot of accessibility hierarchy for app with pid 34805
+    t =    18.10s Requesting snapshot of accessibility hierarchy for app with pid 34805
+INPUT_TRACE 1793878584.084763 nested-Top text Attributes: Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+    Window (Main), 0x107bfdf40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfe580, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfe6c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bfe800, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bfe940, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x107bfd040, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x107bff340, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x107bfe440, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x107bfd400, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Button, 0x107bfd7c0, {{24.0, 75.0}, {36.0, 18.0}}, label: 'A leading'
+                      StaticText, 0x107bfd680, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x107bfd180, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x107bfd2c0, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x107bfc8c0, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 0'
+                    Other, 0x107bfe1c0, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                      Button, 0x107bfcdc0, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                        StaticText, 0x107bfca00, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x107bfc780, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bff840, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x107bfcf00, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x107bfcb40, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x107bff5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x107bfc3c0, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x107bff700, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bfc640, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bff480, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bfc500, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bfef80, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x107bfee40, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bfed00, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x107bfc000, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfebc0, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bfc140, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfc280, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bfd540, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfcc80, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bff0c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bffe80, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x107bfe080, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bfd900, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bff200, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x107bfda40, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bffd40, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bffc00, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bff980, {{0.0, 0.0}, {440.0, 4458.3}}
+                                Button, 0x107bffac0, {{0.0, 116.0}, {48.0, 48.0}}, label: 'Top icon'
+                                Button, 0x107bfe300, {{168.0, 116.0}, {104.0, 48.0}}, label: 'Top text'
+                                  StaticText, 0x104a8fc00, {{193.7, 131.7}, {53.0, 17.0}}, label: 'Top text'
+                                Button, 0x104a8fd40, {{392.0, 116.0}, {48.0, 48.0}}, label: 'Top avatar'
+                                  StaticText, 0x104a8fac0, {{408.5, 133.0}, {15.0, 14.0}}, label: 'V3'
+                                Button, 0x104a8f980, {{0.0, 164.0}, {440.0, 29.0}}, label: 'Toggle direction'
+                                  StaticText, 0x104a8fe80, {{167.7, 170.0}, {105.0, 17.0}}, label: 'Toggle direction'
+                                Button, 0x104a8f5c0, {{0.0, 193.0}, {440.0, 29.0}}, label: 'Remove anchors'
+                                  StaticText, 0x104a8f700, {{166.0, 199.0}, {108.0, 17.0}}, label: 'Remove anchors'
+                                StaticText, 0x104a8f840, {{0.0, 222.0}, {440.0, 17.0}}, label: 'Status A state 1 generation 0 selections 0'
+                                Button, 0x104a8f340, {{0.0, 239.0}, {440.0, 29.0}}, label: 'Body push B'
+                                  StaticText, 0x104a8f480, {{179.0, 245.0}, {82.0, 17.0}}, label: 'Body push B'
+                                Button, 0x104a8f0c0, {{0.0, 268.0}, {440.0, 29.0}}, label: 'Push twice'
+                                  StaticText, 0x104a8f200, {{184.7, 274.0}, {71.0, 17.0}}, label: 'Push twice'
+                                Button, 0x104a8ef80, {{0.0, 297.0}, {440.0, 29.0}}, label: 'Replace callbacks'
+                                  StaticText, 0x114454000, {{162.0, 303.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                                Button, 0x114454140, {{0.0, 326.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x114454280, {{170.7, 332.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x1144543c0, {{0.0, 355.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x114454500, {{161.0, 361.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x114454640, {{0.0, 384.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x114454780, {{167.7, 390.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x1144548c0, {{0.0, 413.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x114454a00, {{145.0, 419.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                Button, 0x114454b40, {{0.0, 442.0}, {440.0, 34.3}}, label: 'A body'
+                                ScrollView, 0x114454c80, {{0.0, 476.3}, {440.0, 64.0}}
+                                  Other, 0x114454dc0, {{0.0, 476.3}, {700.0, 64.0}}
+                                    Button, 0x114454f00, {{200.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal icon'
+                                    Button, 0x114455040, {{298.0, 484.3}, {104.0, 48.0}}, label: 'Horizontal text'
+                                      StaticText, 0x114455180, {{302.7, 500.0}, {95.0, 17.0}}, label: 'Horizontal text'
+                                    Button, 0x1144552c0, {{452.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal avatar'
+                                      StaticText, 0x114455400, {{468.5, 501.3}, {15.0, 14.0}}, label: 'V4'
+                                Button, 0x114455540, {{0.0, 940.3}, {48.0, 48.0}}, label: 'Lower icon'
+                                Button, 0x114455680, {{168.0, 940.3}, {104.0, 48.0}}, label: 'Lower text'
+                                  StaticText, 0x1144557c0, {{186.0, 956.0}, {68.0, 17.0}}, label: 'Lower text'
+                                Button, 0x114455900, {{392.0, 940.3}, {48.0, 48.0}}, label: 'Lower avatar'
+                                  StaticText, 0x114455a40, {{408.5, 957.3}, {15.0, 14.0}}, label: 'V5'
+                                StaticText, 0x114455b80, {{0.0, 988.3}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x114455cc0, {{0.0, 1048.3}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x114455e00, {{0.0, 1108.3}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x114455f40, {{0.0, 1168.3}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                  Other, 0x114456080, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x1144561c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x114456300, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x114456440, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x114456580, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x1144566c0, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x114456800, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x114456940, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x114456a80, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x114456bc0, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x114456d00, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x114456e40, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+      Other, 0x114456f80, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1144570c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x114457200, {{95.0, 116.0}, {250.0, 243.9}}
+            Other, 0x114457340, {{95.0, 235.9}, {250.0, 124.0}}
+              Other, 0x114457480, {{95.0, 235.9}, {250.0, 124.0}}
+                Other, 0x1144575c0, {{95.0, 235.9}, {250.0, 124.0}}
+                CollectionView, 0x114457700, {{95.0, 235.9}, {250.0, 956.0}}
+                  Other, 0x114457840, {{95.0, 235.9}, {250.0, 62.0}}
+                    Other, 0x114457980, {{95.0, 235.9}, {250.0, 62.0}}
+                    Button, 0x114457ac0, {{95.0, 245.9}, {250.0, 42.0}}, label: 'More'
+                      Image, 0x114457c00, {{307.7, 262.3}, {12.7, 9.3}}, identifier: 'chevron.forward', label: 'Forward'
+                    Other, 0x114457d40, {{119.0, 297.9}, {202.0, 1.0}}
+                      Other, 0x114457e80, {{119.0, 297.9}, {202.0, 1.0}}
+                  Cell, 0x107bf8000, {{95.0, 307.9}, {250.0, 42.0}}
+                    Button, 0x107bf8140, {{95.0, 307.9}, {250.0, 42.0}}, label: 'Top text nested select'
+                  Other, 0x107bf8280, {{312.0, 265.9}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x107bf83c0, {{339.0, 268.9}, {3.0, 122.0}}
+                  Other, 0x107bf8500, {{95.0, 360.9}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x107bf8640, {{98.0, 387.9}, {244.0, 3.0}}
+                  Other, 0x107bf8780, {{312.0, 265.9}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x107bf88c0, {{339.0, 268.9}, {3.0, 122.0}}
+                  Other, 0x107bf8a00, {{95.0, 360.9}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x107bf8b40, {{98.0, 387.9}, {244.0, 3.0}}
+              Other, 0x107bf8c80, {{95.0, 235.9}, {250.0, 124.0}}
+                Other, 0x107bf8dc0, {{95.0, 235.9}, {250.0, 124.0}}
+                  Other, 0x107bf8f00, {{95.0, 235.9}, {250.0, 124.0}}
+                    Other, 0x107bf9040, {{95.0, 235.9}, {250.0, 124.0}}
+                      Other, 0x107bf9180, {{95.0, 235.9}, {250.0, 124.0}}
+                        Other, 0x107bf92c0, {{95.0, 235.9}, {250.0, 44.0}}
+                    Other, 0x107bf9400, {{95.0, 235.9}, {250.0, 124.0}}
+                      Other, 0x107bf9540, {{95.0, 235.9}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x107bf9680, pid: 34805, label: 'Bodymenu'
+  }
+
+    t =    18.17s Find the Application 'dev.natively.bodymenu'
+    t =    18.35s Added attachment named 'nested-Top text'
+    t =    18.35s Tap "Top text nested select" Button
+    t =    18.35s     Wait for dev.natively.bodymenu to idle
+    t =    18.36s     Find the "Top text nested select" Button
+    t =    18.39s     Check for interrupting elements affecting "Top text nested select" Button
+    t =    18.43s     Synthesize event
+    t =    18.73s     Wait for dev.natively.bodymenu to idle
+    t =    20.13s Tap "Top avatar" Button
+    t =    20.13s     Wait for dev.natively.bodymenu to idle
+    t =    20.13s     Find the "Top avatar" Button
+    t =    20.17s     Check for interrupting elements affecting "Top avatar" Button
+    t =    20.20s     Synthesize event
+    t =    20.50s     Wait for dev.natively.bodymenu to idle
+    t =    21.40s Waiting 4.0s for "Top avatar select" Button to exist
+    t =    22.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Top avatar select" Button`
+    t =    22.46s         Checking existence of `"Top avatar select" Button`
+    t =    22.51s Find the "Disabled export" Button
+    t =    22.55s Requesting snapshot of accessibility hierarchy for app with pid 34805
+    t =    22.82s Requesting snapshot of accessibility hierarchy for app with pid 34805
+INPUT_TRACE 1793878588.859005 position-Top avatar Attributes: Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+    Window (Main), 0x107bfdf40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfe6c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfe800, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bfe940, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bfd040, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x107bff340, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x107bfe440, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x107bfc780, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x107bff840, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Button, 0x107bfcf00, {{24.0, 75.0}, {36.0, 18.0}}, label: 'A leading'
+                      StaticText, 0x107bfcb40, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x107bff5c0, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x107bfc3c0, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x107bff980, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 0'
+                    Other, 0x107bfe300, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                      Button, 0x107bffac0, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                        StaticText, 0x107bfc500, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x107bffe80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bfda40, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x107bffc00, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x107bffd40, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x107bfd900, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x107bff200, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x107bfe080, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bfef80, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bfd540, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bff0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bfcc80, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x107bfc140, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bfc280, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x107bfc000, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfebc0, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bfed00, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfee40, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bff700, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bff480, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfc640, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bfd400, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x107bfe1c0, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bfcdc0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfca00, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x107bfc8c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfd2c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfd180, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bfd7c0, {{0.0, 0.0}, {440.0, 4458.3}}
+                                Button, 0x107bfd680, {{0.0, 116.0}, {48.0, 48.0}}, label: 'Top icon'
+                                Button, 0x107bfe580, {{168.0, 116.0}, {104.0, 48.0}}, label: 'Top text'
+                                  StaticText, 0x104a8ef80, {{193.7, 131.7}, {53.0, 17.0}}, label: 'Top text'
+                                Button, 0x104a8f0c0, {{392.0, 116.0}, {48.0, 48.0}}, label: 'Top avatar'
+                                  StaticText, 0x104a8f200, {{408.5, 133.0}, {15.0, 14.0}}, label: 'V3'
+                                Button, 0x104a8f340, {{0.0, 164.0}, {440.0, 29.0}}, label: 'Toggle direction'
+                                  StaticText, 0x104a8f480, {{167.7, 170.0}, {105.0, 17.0}}, label: 'Toggle direction'
+                                Button, 0x104a8f840, {{0.0, 193.0}, {440.0, 29.0}}, label: 'Remove anchors'
+                                  StaticText, 0x104a8f5c0, {{166.0, 199.0}, {108.0, 17.0}}, label: 'Remove anchors'
+                                StaticText, 0x104a8f700, {{0.0, 222.0}, {440.0, 17.0}}, label: 'Status A state 1 generation 0 selections 0'
+                                Button, 0x104a8f980, {{0.0, 239.0}, {440.0, 29.0}}, label: 'Body push B'
+                                  StaticText, 0x104a8fe80, {{179.0, 245.0}, {82.0, 17.0}}, label: 'Body push B'
+                                Button, 0x104a8fd40, {{0.0, 268.0}, {440.0, 29.0}}, label: 'Push twice'
+                                  StaticText, 0x104a8fac0, {{184.7, 274.0}, {71.0, 17.0}}, label: 'Push twice'
+                                Button, 0x104a8fc00, {{0.0, 297.0}, {440.0, 29.0}}, label: 'Replace callbacks'
+                                  StaticText, 0x107bf8000, {{162.0, 303.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                                Button, 0x107bf8140, {{0.0, 326.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x107bf8280, {{170.7, 332.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x107bf83c0, {{0.0, 355.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x107bf8500, {{161.0, 361.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x107bf8640, {{0.0, 384.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x107bf8780, {{167.7, 390.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x107bf88c0, {{0.0, 413.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x107bf8a00, {{145.0, 419.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                Button, 0x107bf8b40, {{0.0, 442.0}, {440.0, 34.3}}, label: 'A body'
+                                ScrollView, 0x107bf8c80, {{0.0, 476.3}, {440.0, 64.0}}
+                                  Other, 0x107bf8dc0, {{0.0, 476.3}, {700.0, 64.0}}
+                                    Button, 0x107bf8f00, {{200.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal icon'
+                                    Button, 0x107bf9040, {{298.0, 484.3}, {104.0, 48.0}}, label: 'Horizontal text'
+                                      StaticText, 0x107bf9180, {{302.7, 500.0}, {95.0, 17.0}}, label: 'Horizontal text'
+                                    Button, 0x107bf92c0, {{452.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal avatar'
+                                      StaticText, 0x107bf9400, {{468.5, 501.3}, {15.0, 14.0}}, label: 'V4'
+                                Button, 0x107bf9540, {{0.0, 940.3}, {48.0, 48.0}}, label: 'Lower icon'
+                                Button, 0x107bf9680, {{168.0, 940.3}, {104.0, 48.0}}, label: 'Lower text'
+                                  StaticText, 0x107bf97c0, {{186.0, 956.0}, {68.0, 17.0}}, label: 'Lower text'
+                                Button, 0x107bf9900, {{392.0, 940.3}, {48.0, 48.0}}, label: 'Lower avatar'
+                                  StaticText, 0x107bf9a40, {{408.5, 957.3}, {15.0, 14.0}}, label: 'V5'
+                                StaticText, 0x107bf9b80, {{0.0, 988.3}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x107bf9cc0, {{0.0, 1048.3}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x107bf9e00, {{0.0, 1108.3}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x107bf9f40, {{0.0, 1168.3}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                  Other, 0x107bfa080, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bfa1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x107bfa300, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x107bfa440, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x107bfa580, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x107bfa6c0, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x107bfa800, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x107bfa940, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x107bfaa80, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x107bfabc0, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x107bfad00, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x107bfae40, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+      Other, 0x107bfaf80, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bfb0c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bfb200, {{182.0, 111.0}, {250.0, 188.0}}
+            Other, 0x107bfb340, {{182.0, 111.0}, {250.0, 188.0}}
+              Other, 0x107bfb480, {{182.0, 111.0}, {250.0, 188.0}}
+                Other, 0x107bfb5c0, {{182.0, 111.0}, {250.0, 188.0}}
+                CollectionView, 0x107bfb700, {{182.0, 111.0}, {250.0, 956.0}}
+                  Cell, 0x107bfb840, {{182.0, 121.0}, {250.0, 42.0}}
+                    Button, 0x107bfb980, {{182.0, 121.0}, {250.0, 42.0}}, label: 'Top avatar select'
+                  Cell, 0x107bfbac0, {{182.0, 163.0}, {250.0, 42.0}}
+                    Button, 0x107bfbc00, {{182.0, 163.0}, {250.0, 42.0}}, label: 'Checked action'
+                  Cell, 0x107bfbd40, {{182.0, 205.0}, {250.0, 42.0}}
+                    Button, 0x107bfbe80, {{182.0, 205.0}, {250.0, 42.0}}, label: 'Disabled export', Disabled
+                  Cell, 0x114450000, {{182.0, 247.0}, {250.0, 42.0}}
+                    Button, 0x114450140, {{182.0, 247.0}, {250.0, 42.0}}, label: 'More'
+                      Image, 0x114450280, {{396.3, 261.7}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Other, 0x1144503c0, {{399.0, 141.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x114450500, {{426.0, 144.0}, {3.0, 122.0}}
+                  Other, 0x114450640, {{244.0, 236.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x114450780, {{247.0, 263.0}, {182.0, 3.0}}
+                  Other, 0x1144508c0, {{399.0, 141.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x114450a00, {{426.0, 144.0}, {3.0, 122.0}}
+                  Other, 0x114450b40, {{244.0, 236.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x114450c80, {{247.0, 263.0}, {182.0, 3.0}}
+              Other, 0x114450dc0, {{182.0, 111.0}, {250.0, 188.0}}
+                Other, 0x114450f00, {{182.0, 111.0}, {250.0, 188.0}}
+                  Other, 0x114451040, {{182.0, 111.0}, {250.0, 188.0}}
+                    Other, 0x114451180, {{182.0, 111.0}, {250.0, 188.0}}
+                      Other, 0x1144512c0, {{182.0, 111.0}, {250.0, 188.0}}
+                        Other, 0x114451400, {{182.0, 111.0}, {250.0, 44.0}}
+                    Other, 0x114451540, {{182.0, 111.0}, {250.0, 188.0}}
+                      Other, 0x114451680, {{182.0, 111.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1144517c0, pid: 34805, label: 'Bodymenu'
+  }
+
+    t =    22.89s Find the Application 'dev.natively.bodymenu'
+    t =    23.07s Added attachment named 'position-Top avatar'
+    t =    23.07s Tap "More" Button
+    t =    23.07s     Wait for dev.natively.bodymenu to idle
+    t =    23.07s     Find the "More" Button
+    t =    23.11s     Check for interrupting elements affecting "More" Button
+    t =    23.15s     Synthesize event
+    t =    23.44s     Wait for dev.natively.bodymenu to idle
+    t =    24.57s Waiting 3.0s for "Top avatar nested select" Button to exist
+    t =    25.61s     Checking `Expect predicate `existsNoRetry == 1` for object "Top avatar nested select" Button`
+    t =    25.61s         Checking existence of `"Top avatar nested select" Button`
+    t =    25.66s Requesting snapshot of accessibility hierarchy for app with pid 34805
+    t =    25.93s Requesting snapshot of accessibility hierarchy for app with pid 34805
+INPUT_TRACE 1793878591.969317 nested-Top avatar Attributes: Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+    Window (Main), 0x107bfdf40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfe800, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfe940, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bfd040, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bff340, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x107bfe440, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x107bfc780, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x107bffe80, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x107bfda40, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Button, 0x107bffc00, {{24.0, 75.0}, {36.0, 18.0}}, label: 'A leading'
+                      StaticText, 0x107bffd40, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x107bfd900, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x107bff200, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x107bfd7c0, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 0'
+                    Other, 0x107bfe580, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                      Button, 0x107bfd680, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                        StaticText, 0x107bff0c0, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x107bfd400, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bfc8c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x107bfd180, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x107bfd2c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x107bfcdc0, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x107bfca00, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x107bfe1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bfcc80, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bff700, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bfc640, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bff480, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x107bfed00, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bfee40, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x107bfc000, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfebc0, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bfc280, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfc140, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bfe080, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfd540, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfef80, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bff840, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x107bfe300, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bffac0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfc500, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x107bff980, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfc3c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bff5c0, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bfcf00, {{0.0, 0.0}, {440.0, 4458.3}}
+                                Button, 0x107bfcb40, {{0.0, 116.0}, {48.0, 48.0}}, label: 'Top icon'
+                                Button, 0x107bfe6c0, {{168.0, 116.0}, {104.0, 48.0}}, label: 'Top text'
+                                  StaticText, 0x104a8fc00, {{193.7, 131.7}, {53.0, 17.0}}, label: 'Top text'
+                                Button, 0x104a8fd40, {{392.0, 116.0}, {48.0, 48.0}}, label: 'Top avatar'
+                                  StaticText, 0x104a8fac0, {{408.5, 133.0}, {15.0, 14.0}}, label: 'V3'
+                                Button, 0x104a8f980, {{0.0, 164.0}, {440.0, 29.0}}, label: 'Toggle direction'
+                                  StaticText, 0x104a8fe80, {{167.7, 170.0}, {105.0, 17.0}}, label: 'Toggle direction'
+                                Button, 0x104a8f700, {{0.0, 193.0}, {440.0, 29.0}}, label: 'Remove anchors'
+                                  StaticText, 0x104a8f840, {{166.0, 199.0}, {108.0, 17.0}}, label: 'Remove anchors'
+                                StaticText, 0x104a8f5c0, {{0.0, 222.0}, {440.0, 17.0}}, label: 'Status A state 1 generation 0 selections 0'
+                                Button, 0x104a8f340, {{0.0, 239.0}, {440.0, 29.0}}, label: 'Body push B'
+                                  StaticText, 0x104a8f480, {{179.0, 245.0}, {82.0, 17.0}}, label: 'Body push B'
+                                Button, 0x104a8f0c0, {{0.0, 268.0}, {440.0, 29.0}}, label: 'Push twice'
+                                  StaticText, 0x104a8f200, {{184.7, 274.0}, {71.0, 17.0}}, label: 'Push twice'
+                                Button, 0x104a8ef80, {{0.0, 297.0}, {440.0, 29.0}}, label: 'Replace callbacks'
+                                  StaticText, 0x114450000, {{162.0, 303.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                                Button, 0x114450140, {{0.0, 326.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x114450280, {{170.7, 332.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x1144503c0, {{0.0, 355.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x114450500, {{161.0, 361.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x114450640, {{0.0, 384.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x114450780, {{167.7, 390.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x1144508c0, {{0.0, 413.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x114450a00, {{145.0, 419.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                Button, 0x114450b40, {{0.0, 442.0}, {440.0, 34.3}}, label: 'A body'
+                                ScrollView, 0x114450c80, {{0.0, 476.3}, {440.0, 64.0}}
+                                  Other, 0x114450dc0, {{0.0, 476.3}, {700.0, 64.0}}
+                                    Button, 0x114450f00, {{200.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal icon'
+                                    Button, 0x114451040, {{298.0, 484.3}, {104.0, 48.0}}, label: 'Horizontal text'
+                                      StaticText, 0x114451180, {{302.7, 500.0}, {95.0, 17.0}}, label: 'Horizontal text'
+                                    Button, 0x1144512c0, {{452.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal avatar'
+                                      StaticText, 0x114451400, {{468.5, 501.3}, {15.0, 14.0}}, label: 'V4'
+                                Button, 0x114451540, {{0.0, 940.3}, {48.0, 48.0}}, label: 'Lower icon'
+                                Button, 0x114451680, {{168.0, 940.3}, {104.0, 48.0}}, label: 'Lower text'
+                                  StaticText, 0x1144517c0, {{186.0, 956.0}, {68.0, 17.0}}, label: 'Lower text'
+                                Button, 0x114451900, {{392.0, 940.3}, {48.0, 48.0}}, label: 'Lower avatar'
+                                  StaticText, 0x114451a40, {{408.5, 957.3}, {15.0, 14.0}}, label: 'V5'
+                                StaticText, 0x114451b80, {{0.0, 988.3}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x114451cc0, {{0.0, 1048.3}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x114451e00, {{0.0, 1108.3}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x114451f40, {{0.0, 1168.3}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                  Other, 0x114452080, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x1144521c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x114452300, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x114452440, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x114452580, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x1144526c0, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x114452800, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x114452940, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x114452a80, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x114452bc0, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x114452d00, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x114452e40, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+      Other, 0x114452f80, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1144530c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x114453200, {{182.0, 111.0}, {250.0, 243.9}}
+            Other, 0x114453340, {{182.0, 230.9}, {250.0, 124.0}}
+              Other, 0x114453480, {{182.0, 230.9}, {250.0, 124.0}}
+                Other, 0x1144535c0, {{182.0, 230.9}, {250.0, 124.0}}
+                CollectionView, 0x114453700, {{182.0, 230.9}, {250.0, 956.0}}
+                  Other, 0x114453840, {{182.0, 230.9}, {250.0, 62.0}}
+                    Other, 0x114453980, {{182.0, 230.9}, {250.0, 62.0}}
+                    Button, 0x114453ac0, {{182.0, 240.9}, {250.0, 42.0}}, label: 'More'
+                      Image, 0x114453c00, {{394.7, 257.3}, {12.7, 9.3}}, identifier: 'chevron.forward', label: 'Forward'
+                    Other, 0x114453d40, {{206.0, 292.9}, {202.0, 1.0}}
+                      Other, 0x114453e80, {{206.0, 292.9}, {202.0, 1.0}}
+                  Cell, 0x107bf8000, {{182.0, 302.9}, {250.0, 42.0}}
+                    Button, 0x107bf8140, {{182.0, 302.9}, {250.0, 42.0}}, label: 'Top avatar nested select'
+                  Other, 0x107bf8280, {{399.0, 260.9}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x107bf83c0, {{426.0, 263.9}, {3.0, 122.0}}
+                  Other, 0x107bf8500, {{182.0, 355.9}, {196.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x107bf8640, {{185.0, 382.9}, {190.0, 3.0}}
+                  Other, 0x107bf8780, {{399.0, 260.9}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x107bf88c0, {{426.0, 263.9}, {3.0, 122.0}}
+                  Other, 0x107bf8a00, {{182.0, 355.9}, {196.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x107bf8b40, {{185.0, 382.9}, {190.0, 3.0}}
+              Other, 0x107bf8c80, {{182.0, 230.9}, {250.0, 124.0}}
+                Other, 0x107bf8dc0, {{182.0, 230.9}, {250.0, 124.0}}
+                  Other, 0x107bf8f00, {{182.0, 230.9}, {250.0, 124.0}}
+                    Other, 0x107bf9040, {{182.0, 230.9}, {250.0, 124.0}}
+                      Other, 0x107bf9180, {{182.0, 230.9}, {250.0, 124.0}}
+                        Other, 0x107bf92c0, {{182.0, 230.9}, {250.0, 44.0}}
+                    Other, 0x107bf9400, {{182.0, 230.9}, {250.0, 124.0}}
+                      Other, 0x107bf9540, {{182.0, 230.9}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x107bf9680, pid: 34805, label: 'Bodymenu'
+  }
+
+    t =    25.99s Find the Application 'dev.natively.bodymenu'
+    t =    26.17s Added attachment named 'nested-Top avatar'
+    t =    26.17s Tap "Top avatar nested select" Button
+    t =    26.17s     Wait for dev.natively.bodymenu to idle
+    t =    26.18s     Find the "Top avatar nested select" Button
+    t =    26.21s     Check for interrupting elements affecting "Top avatar nested select" Button
+    t =    26.25s     Synthesize event
+    t =    26.54s     Wait for dev.natively.bodymenu to idle
+    t =    27.60s Tap "Toggle direction" Button
+    t =    27.60s     Wait for dev.natively.bodymenu to idle
+    t =    27.60s     Find the "Toggle direction" Button
+    t =    27.64s     Check for interrupting elements affecting "Toggle direction" Button
+    t =    27.67s     Synthesize event
+    t =    27.97s     Wait for dev.natively.bodymenu to idle
+    t =    28.24s Tap "Top text" Button
+    t =    28.24s     Wait for dev.natively.bodymenu to idle
+    t =    28.25s     Find the "Top text" Button
+    t =    28.28s     Check for interrupting elements affecting "Top text" Button
+    t =    28.32s     Synthesize event
+    t =    28.61s     Wait for dev.natively.bodymenu to idle
+    t =    29.73s Waiting 3.0s for "Top text select" Button to exist
+    t =    30.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Top text select" Button`
+    t =    30.76s         Checking existence of `"Top text select" Button`
+    t =    30.80s Requesting snapshot of accessibility hierarchy for app with pid 34805
+    t =    31.05s Requesting snapshot of accessibility hierarchy for app with pid 34805
+INPUT_TRACE 1793878597.108951 position-rtl-text Attributes: Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+    Window (Main), 0x107bfdf40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfe940, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfd040, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bff340, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bfe440, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x107bfc780, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x107bffe80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x107bfd400, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x107bfc8c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Button, 0x107bfd180, {{380.0, 75.0}, {36.0, 18.0}}, label: 'A leading'
+                      StaticText, 0x107bfd2c0, {{380.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x107bfcdc0, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x107bfca00, {{80.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x107bfcf00, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 0'
+                    Other, 0x107bfe6c0, {{24.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                      Button, 0x107bfcb40, {{24.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                        StaticText, 0x107bfc640, {{24.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x107bff840, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bff980, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x107bff5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x107bfc3c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x107bffac0, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x107bfc500, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x107bfe300, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bff480, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bfe080, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bfef80, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bfd540, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x107bfc280, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bfc140, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x107bfc000, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfebc0, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bfee40, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfed00, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bfe1c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bff700, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bfcc80, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bfda40, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x107bfe580, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfd680, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x107bff0c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bfd7c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bff200, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x107bfd900, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                              Other, 0x107bffc00, {{0.0, 0.0}, {440.0, 4458.3}}
+                                Button, 0x107bffd40, {{392.0, 116.0}, {48.0, 48.0}}, label: 'Top icon'
+                                Button, 0x107bfe800, {{168.0, 116.0}, {104.0, 48.0}}, label: 'Top text'
+                                  StaticText, 0x104a8ef80, {{193.7, 131.7}, {53.0, 17.0}}, label: 'Top text'
+                                Button, 0x104a8f0c0, {{0.0, 116.0}, {48.0, 48.0}}, label: 'Top avatar'
+                                  StaticText, 0x104a8f200, {{16.5, 133.0}, {15.0, 14.0}}, label: 'V3'
+                                Button, 0x104a8f340, {{0.0, 164.0}, {440.0, 29.0}}, label: 'Toggle direction'
+                                  StaticText, 0x104a8f480, {{167.7, 170.0}, {105.0, 17.0}}, label: 'Toggle direction'
+                                Button, 0x104a8f5c0, {{0.0, 193.0}, {440.0, 29.0}}, label: 'Remove anchors'
+                                  StaticText, 0x104a8f700, {{166.0, 199.0}, {108.0, 17.0}}, label: 'Remove anchors'
+                                StaticText, 0x104a8f840, {{0.0, 222.0}, {440.0, 17.0}}, label: 'Status A state 1 generation 0 selections 0'
+                                Button, 0x104a8f980, {{0.0, 239.0}, {440.0, 29.0}}, label: 'Body push B'
+                                  StaticText, 0x104a8fe80, {{179.0, 245.0}, {82.0, 17.0}}, label: 'Body push B'
+                                Button, 0x104a8fd40, {{0.0, 268.0}, {440.0, 29.0}}, label: 'Push twice'
+                                  StaticText, 0x104a8fac0, {{184.7, 274.0}, {71.0, 17.0}}, label: 'Push twice'
+                                Button, 0x104a8fc00, {{0.0, 297.0}, {440.0, 29.0}}, label: 'Replace callbacks'
+                                  StaticText, 0x107bf8000, {{162.0, 303.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                                Button, 0x107bf8140, {{0.0, 326.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x107bf8280, {{170.7, 332.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x107bf83c0, {{0.0, 355.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x107bf8500, {{161.0, 361.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x107bf8640, {{0.0, 384.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x107bf8780, {{167.7, 390.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x107bf88c0, {{0.0, 413.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x107bf8a00, {{145.0, 419.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                Button, 0x107bf8b40, {{0.0, 442.0}, {440.0, 34.3}}, label: 'A body'
+                                ScrollView, 0x107bf8c80, {{0.0, 476.3}, {440.0, 64.0}}
+                                  Other, 0x107bf8dc0, {{-260.0, 476.3}, {700.0, 64.0}}
+                                    Button, 0x107bf8f00, {{192.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal icon'
+                                    Button, 0x107bf9040, {{38.0, 484.3}, {104.0, 48.0}}, label: 'Horizontal text'
+                                      StaticText, 0x107bf9180, {{42.7, 500.0}, {95.0, 17.0}}, label: 'Horizontal text'
+                                    Button, 0x107bf92c0, {{-60.0, 484.3}, {48.0, 48.0}}, label: 'Horizontal avatar'
+                                      StaticText, 0x107bf9400, {{-43.5, 501.3}, {15.0, 14.0}}, label: 'V4'
+                                Button, 0x107bf9540, {{392.0, 940.3}, {48.0, 48.0}}, label: 'Lower icon'
+                                Button, 0x107bf9680, {{168.0, 940.3}, {104.0, 48.0}}, label: 'Lower text'
+                                  StaticText, 0x107bf97c0, {{186.0, 956.0}, {68.0, 17.0}}, label: 'Lower text'
+                                Button, 0x107bf9900, {{0.0, 940.3}, {48.0, 48.0}}, label: 'Lower avatar'
+                                  StaticText, 0x107bf9a40, {{16.5, 957.3}, {15.0, 14.0}}, label: 'V5'
+                                StaticText, 0x107bf9b80, {{0.0, 988.3}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x107bf9cc0, {{0.0, 1048.3}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x107bf9e00, {{0.0, 1108.3}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x107bf9f40, {{0.0, 1168.3}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                  Other, 0x107bfa080, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bfa1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x107bfa300, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x107bfa440, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x107bfa580, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x107bfa6c0, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x107bfa800, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x107bfa940, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x107bfaa80, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x107bfabc0, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x107bfad00, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x107bfae40, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+      Other, 0x107bfaf80, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bfb0c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bfb200, {{95.0, 116.0}, {250.0, 188.0}}
+            Other, 0x107bfb340, {{95.0, 116.0}, {250.0, 188.0}}
+              Other, 0x107bfb480, {{95.0, 116.0}, {250.0, 188.0}}
+                Other, 0x107bfb5c0, {{95.0, 116.0}, {250.0, 188.0}}
+                CollectionView, 0x107bfb700, {{95.0, 116.0}, {250.0, 956.0}}
+                  Cell, 0x107bfb840, {{95.0, 126.0}, {250.0, 42.0}}
+                    Button, 0x107bfb980, {{95.0, 126.0}, {250.0, 42.0}}, label: 'Top text select'
+                  Cell, 0x107bfbac0, {{95.0, 168.0}, {250.0, 42.0}}
+                    Button, 0x107bfbc00, {{95.0, 168.0}, {250.0, 42.0}}, label: 'Checked action'
+                  Cell, 0x107bfbd40, {{95.0, 210.0}, {250.0, 42.0}}
+                    Button, 0x107bfbe80, {{95.0, 210.0}, {250.0, 42.0}}, label: 'Disabled export', Disabled
+                  Cell, 0x114454000, {{95.0, 252.0}, {250.0, 42.0}}
+                    Button, 0x114454140, {{95.0, 252.0}, {250.0, 42.0}}, label: 'More'
+                      Image, 0x114454280, {{309.3, 266.7}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Other, 0x1144543c0, {{312.0, 146.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x114454500, {{339.0, 149.0}, {3.0, 122.0}}
+                  Other, 0x114454640, {{157.0, 241.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x114454780, {{160.0, 268.0}, {182.0, 3.0}}
+                  Other, 0x1144548c0, {{312.0, 146.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x114454a00, {{339.0, 149.0}, {3.0, 122.0}}
+                  Other, 0x114454b40, {{157.0, 241.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x114454c80, {{160.0, 268.0}, {182.0, 3.0}}
+              Other, 0x114454dc0, {{95.0, 116.0}, {250.0, 188.0}}
+                Other, 0x114454f00, {{95.0, 116.0}, {250.0, 188.0}}
+                  Other, 0x114455040, {{95.0, 116.0}, {250.0, 188.0}}
+                    Other, 0x114455180, {{95.0, 116.0}, {250.0, 188.0}}
+                      Other, 0x1144552c0, {{95.0, 116.0}, {250.0, 188.0}}
+                        Other, 0x114455400, {{95.0, 116.0}, {250.0, 44.0}}
+                    Other, 0x114455540, {{95.0, 116.0}, {250.0, 188.0}}
+                      Other, 0x114455680, {{95.0, 116.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1144557c0, pid: 34805, label: 'Bodymenu'
+  }
+
+    t =    31.12s Find the Application 'dev.natively.bodymenu'
+    t =    31.29s Added attachment named 'position-rtl-text'
+    t =    31.29s Tap "Top text select" Button
+    t =    31.29s     Wait for dev.natively.bodymenu to idle
+    t =    31.30s     Find the "Top text select" Button
+    t =    31.34s     Check for interrupting elements affecting "Top text select" Button
+    t =    31.37s     Synthesize event
+    t =    31.67s     Wait for dev.natively.bodymenu to idle
+    t =    33.06s Tap "Toggle direction" Button
+    t =    33.06s     Wait for dev.natively.bodymenu to idle
+    t =    33.06s     Find the "Toggle direction" Button
+    t =    33.10s     Check for interrupting elements affecting "Toggle direction" Button
+    t =    33.13s     Synthesize event
+    t =    33.43s     Wait for dev.natively.bodymenu to idle
+    t =    33.71s Swipe up ScrollView (First Match)
+    t =    33.71s     Wait for dev.natively.bodymenu to idle
+    t =    33.72s     Find the ScrollView (First Match)
+    t =    33.74s     Check for interrupting elements affecting ScrollView
+    t =    33.78s     Synthesize event
+    t =    34.24s     Wait for dev.natively.bodymenu to idle
+    t =    36.34s Requesting snapshot of accessibility hierarchy for app with pid 34805
+    t =    36.51s Requesting snapshot of accessibility hierarchy for app with pid 34805
+INPUT_TRACE 1793878602.647783 position-after-vertical-scroll Attributes: Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+    Window (Main), 0x107bfdf40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfd040, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bff340, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bfe440, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x107bfc780, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x107bffe80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x107bfd400, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x107bff840, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Button, 0x107bff980, {{24.0, 75.0}, {36.0, 18.0}}, label: 'A leading'
+                      StaticText, 0x107bff5c0, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x107bfc3c0, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x107bffac0, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x107bfc500, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 0'
+                    Other, 0x107bffc00, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                      Button, 0x107bfe800, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                        StaticText, 0x107bffd40, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x107bfef80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bfda40, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x107bfd900, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x107bff0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x107bff200, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x107bfd7c0, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x107bfe580, {{0.0, -681.0}, {440.0, 4494.3}}
+                                Button, 0x107bfd680, {{0.0, -355.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x107bfd540, {{170.7, -349.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x107bfe1c0, {{0.0, -326.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x107bfcc80, {{161.0, -320.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x107bff700, {{0.0, -297.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x107bfee40, {{167.7, -291.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x107bfed00, {{0.0, -268.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x107bfc000, {{145.0, -262.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                Button, 0x107bfebc0, {{0.0, -239.0}, {440.0, 34.3}}, label: 'A body'
+                                ScrollView, 0x107bfc140, {{0.0, -204.7}, {440.0, 64.0}}
+                                  Other, 0x107bfc280, {{0.0, -204.7}, {700.0, 64.0}}
+                                    Button, 0x107bfe300, {{200.0, -196.7}, {48.0, 48.0}}, label: 'Horizontal icon'
+                                    Button, 0x107bfe080, {{298.0, -196.7}, {104.0, 48.0}}, label: 'Horizontal text'
+                                      StaticText, 0x107bff480, {{302.7, -181.0}, {95.0, 17.0}}, label: 'Horizontal text'
+                                    Button, 0x107bfc8c0, {{452.0, -196.7}, {48.0, 48.0}}, label: 'Horizontal avatar'
+                                      StaticText, 0x107bfe6c0, {{468.5, -179.7}, {15.0, 14.0}}, label: 'V4'
+                                Button, 0x107bfcb40, {{0.0, 259.3}, {48.0, 48.0}}, label: 'Lower icon'
+                                Button, 0x107bfc640, {{168.0, 259.3}, {104.0, 48.0}}, label: 'Lower text'
+                                  StaticText, 0x107bfcf00, {{186.0, 275.0}, {68.0, 17.0}}, label: 'Lower text'
+                                Button, 0x107bfca00, {{392.0, 259.3}, {48.0, 48.0}}, label: 'Lower avatar'
+                                  StaticText, 0x107bfcdc0, {{408.5, 276.3}, {15.0, 14.0}}, label: 'V5'
+                                StaticText, 0x107bfd180, {{0.0, 307.3}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x107bfd2c0, {{0.0, 367.3}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x107bfe940, {{0.0, 427.3}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x104a8fc00, {{0.0, 487.3}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                                StaticText, 0x104a8fd40, {{0.0, 547.3}, {440.0, 60.0}}, label: 'Scroll A row 4'
+                                StaticText, 0x104a8fac0, {{0.0, 607.3}, {440.0, 60.0}}, label: 'Scroll A row 5'
+                                StaticText, 0x104a8f980, {{0.0, 667.3}, {440.0, 60.0}}, label: 'Scroll A row 6'
+                                StaticText, 0x104a8fe80, {{0.0, 727.3}, {440.0, 60.0}}, label: 'Scroll A row 7'
+                                StaticText, 0x104a8f840, {{0.0, 787.3}, {440.0, 60.0}}, label: 'Scroll A row 8'
+                                StaticText, 0x104a8f5c0, {{0.0, 847.3}, {440.0, 60.0}}, label: 'Scroll A row 9'
+                                StaticText, 0x104a8f700, {{0.0, 907.3}, {440.0, 60.0}}, label: 'Scroll A row 10'
+                                StaticText, 0x104a8f340, {{0.0, 967.3}, {440.0, 60.0}}, label: 'Scroll A row 11'
+                                StaticText, 0x104a8f480, {{0.0, 1027.3}, {440.0, 60.0}}, label: 'Scroll A row 12'
+                                StaticText, 0x104a8f0c0, {{0.0, 1087.3}, {440.0, 60.0}}, label: 'Scroll A row 13'
+                                StaticText, 0x104a8f200, {{0.0, 1147.3}, {440.0, 60.0}}, label: 'Scroll A row 14'
+                              Other, 0x104a8ef80, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x114454000, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x114454140, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x114454280, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x1144543c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x114454500, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x114454640, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x114454780, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x1144548c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x114454a00, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x114454b40, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x114454c80, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x114454dc0, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x114454f00, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x114455040, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x114455180, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x1144552c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x114455400, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x114455540, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x114455680, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x1144557c0, {{0.0, 815.2}, {440.0, 140.8}}
+                  Other, 0x114455900, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x114455a40, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x114455b80, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x114455cc0, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x114455e00, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x114455f40, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x114456080, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x1144561c0, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x114456300, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x114456440, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x114456580, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x1144566c0, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+Path to element:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x114456800, pid: 34805, label: 'Bodymenu'
+  }
+
+    t =    36.57s Find the Application 'dev.natively.bodymenu'
+    t =    36.74s Added attachment named 'position-after-vertical-scroll'
+    t =    36.74s Find the "Lower avatar" Button
+    t =    36.78s Tap "Lower avatar" Button
+    t =    36.78s     Wait for dev.natively.bodymenu to idle
+    t =    36.78s     Find the "Lower avatar" Button
+    t =    36.82s     Check for interrupting elements affecting "Lower avatar" Button
+    t =    36.85s     Synthesize event
+    t =    37.15s     Wait for dev.natively.bodymenu to idle
+    t =    38.04s Waiting 3.0s for "Lower avatar select" Button to exist
+    t =    39.09s     Checking `Expect predicate `existsNoRetry == 1` for object "Lower avatar select" Button`
+    t =    39.09s         Checking existence of `"Lower avatar select" Button`
+    t =    39.13s Requesting snapshot of accessibility hierarchy for app with pid 34805
+    t =    39.35s Requesting snapshot of accessibility hierarchy for app with pid 34805
+INPUT_TRACE 1793878605.438395 position-lower-avatar-scrolled Attributes: Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+    Window (Main), 0x107bfdf40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfd040, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bff340, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bfe440, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bfc780, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x107bffe80, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x107bfd400, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x107bfef80, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x107bfda40, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Button, 0x107bfd900, {{24.0, 75.0}, {36.0, 18.0}}, label: 'A leading'
+                      StaticText, 0x107bff0c0, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x107bff200, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x107bfd7c0, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x107bfe580, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 0'
+                    Other, 0x107bfe940, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                      Button, 0x107bfd2c0, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                        StaticText, 0x107bfd180, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x107bfca00, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bfcdc0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x107bfc640, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x107bfcf00, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x107bfcb40, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x107bfc140, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x107bfc280, {{0.0, -681.0}, {440.0, 4494.3}}
+                                Button, 0x107bfc8c0, {{0.0, -355.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x107bfe6c0, {{170.7, -349.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x107bfe080, {{0.0, -326.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x107bff480, {{161.0, -320.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x107bfe300, {{0.0, -297.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x107bfebc0, {{167.7, -291.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x107bfed00, {{0.0, -268.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x107bfc000, {{145.0, -262.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                Button, 0x107bff700, {{0.0, -239.0}, {440.0, 34.3}}, label: 'A body'
+                                ScrollView, 0x107bfee40, {{0.0, -204.7}, {440.0, 64.0}}
+                                  Other, 0x107bfe1c0, {{0.0, -204.7}, {700.0, 64.0}}
+                                    Button, 0x107bfcc80, {{200.0, -196.7}, {48.0, 48.0}}, label: 'Horizontal icon'
+                                    Button, 0x107bfd680, {{298.0, -196.7}, {104.0, 48.0}}, label: 'Horizontal text'
+                                      StaticText, 0x107bfd540, {{302.7, -181.0}, {95.0, 17.0}}, label: 'Horizontal text'
+                                    Button, 0x107bff840, {{452.0, -196.7}, {48.0, 48.0}}, label: 'Horizontal avatar'
+                                      StaticText, 0x107bffc00, {{468.5, -179.7}, {15.0, 14.0}}, label: 'V4'
+                                Button, 0x107bfe800, {{0.0, 259.3}, {48.0, 48.0}}, label: 'Lower icon'
+                                Button, 0x107bffd40, {{168.0, 259.3}, {104.0, 48.0}}, label: 'Lower text'
+                                  StaticText, 0x107bfc500, {{186.0, 275.0}, {68.0, 17.0}}, label: 'Lower text'
+                                Button, 0x107bffac0, {{392.0, 259.3}, {48.0, 48.0}}, label: 'Lower avatar'
+                                  StaticText, 0x107bfc3c0, {{408.5, 276.3}, {15.0, 14.0}}, label: 'V5'
+                                StaticText, 0x107bff980, {{0.0, 307.3}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x107bff5c0, {{0.0, 367.3}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x104a8ef80, {{0.0, 427.3}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x104a8f200, {{0.0, 487.3}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                                StaticText, 0x104a8f0c0, {{0.0, 547.3}, {440.0, 60.0}}, label: 'Scroll A row 4'
+                                StaticText, 0x104a8f480, {{0.0, 607.3}, {440.0, 60.0}}, label: 'Scroll A row 5'
+                                StaticText, 0x104a8f340, {{0.0, 667.3}, {440.0, 60.0}}, label: 'Scroll A row 6'
+                                StaticText, 0x104a8f700, {{0.0, 727.3}, {440.0, 60.0}}, label: 'Scroll A row 7'
+                                StaticText, 0x104a8f5c0, {{0.0, 787.3}, {440.0, 60.0}}, label: 'Scroll A row 8'
+                                StaticText, 0x104a8f840, {{0.0, 847.3}, {440.0, 60.0}}, label: 'Scroll A row 9'
+                                StaticText, 0x104a8fe80, {{0.0, 907.3}, {440.0, 60.0}}, label: 'Scroll A row 10'
+                                StaticText, 0x104a8f980, {{0.0, 967.3}, {440.0, 60.0}}, label: 'Scroll A row 11'
+                                StaticText, 0x104a8fac0, {{0.0, 1027.3}, {440.0, 60.0}}, label: 'Scroll A row 12'
+                                StaticText, 0x104a8fd40, {{0.0, 1087.3}, {440.0, 60.0}}, label: 'Scroll A row 13'
+                                StaticText, 0x104a8fc00, {{0.0, 1147.3}, {440.0, 60.0}}, label: 'Scroll A row 14'
+                              Other, 0x114454000, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x114454140, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x114454280, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x1144543c0, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x114454500, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x114454640, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x114454780, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x1144548c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x114454a00, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x114454b40, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x114454c80, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x114454dc0, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x114454f00, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x114455040, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x114455180, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x1144552c0, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x114455400, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x114455540, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x114455680, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x1144557c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x114455900, {{0.0, 815.2}, {440.0, 140.8}}
+                  Other, 0x114455a40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x114455b80, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x114455cc0, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x114455e00, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x114455f40, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x114456080, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x1144561c0, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x114456300, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x114456440, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x114456580, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x1144566c0, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x114456800, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+      Other, 0x114456940, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x114456a80, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x114456bc0, {{182.0, 253.3}, {250.0, 188.0}}
+            Other, 0x114456d00, {{182.0, 253.3}, {250.0, 188.0}}
+              Other, 0x114456e40, {{182.0, 253.3}, {250.0, 188.0}}
+                Other, 0x114456f80, {{182.0, 253.3}, {250.0, 188.0}}
+                CollectionView, 0x1144570c0, {{182.0, 253.3}, {250.0, 956.0}}
+                  Cell, 0x114457200, {{182.0, 263.3}, {250.0, 42.0}}
+                    Button, 0x114457340, {{182.0, 263.3}, {250.0, 42.0}}, label: 'Lower avatar select'
+                  Cell, 0x114457480, {{182.0, 305.3}, {250.0, 42.0}}
+                    Button, 0x1144575c0, {{182.0, 305.3}, {250.0, 42.0}}, label: 'Checked action'
+                  Cell, 0x114457700, {{182.0, 347.3}, {250.0, 42.0}}
+                    Button, 0x114457840, {{182.0, 347.3}, {250.0, 42.0}}, label: 'Disabled export', Disabled
+                  Cell, 0x114457980, {{182.0, 389.3}, {250.0, 42.0}}
+                    Button, 0x114457ac0, {{182.0, 389.3}, {250.0, 42.0}}, label: 'More'
+                      Image, 0x114457c00, {{396.3, 404.0}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Other, 0x114457d40, {{399.0, 283.3}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x114457e80, {{426.0, 286.3}, {3.0, 122.0}}
+                  Other, 0x107bf8000, {{244.0, 378.3}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x107bf8140, {{247.0, 405.3}, {182.0, 3.0}}
+                  Other, 0x107bf8280, {{399.0, 283.3}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x107bf83c0, {{426.0, 286.3}, {3.0, 122.0}}
+                  Other, 0x107bf8500, {{244.0, 378.3}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x107bf8640, {{247.0, 405.3}, {182.0, 3.0}}
+              Other, 0x107bf8780, {{182.0, 253.3}, {250.0, 188.0}}
+                Other, 0x107bf88c0, {{182.0, 253.3}, {250.0, 188.0}}
+                  Other, 0x107bf8a00, {{182.0, 253.3}, {250.0, 188.0}}
+                    Other, 0x107bf8b40, {{182.0, 253.3}, {250.0, 188.0}}
+                      Other, 0x107bf8c80, {{182.0, 253.3}, {250.0, 188.0}}
+                        Other, 0x107bf8dc0, {{182.0, 253.3}, {250.0, 44.0}}
+                    Other, 0x107bf8f00, {{182.0, 253.3}, {250.0, 188.0}}
+                      Other, 0x107bf9040, {{182.0, 253.3}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x107bf9180, pid: 34805, label: 'Bodymenu'
+  }
+
+    t =    39.42s Find the Application 'dev.natively.bodymenu'
+    t =    39.58s Added attachment named 'position-lower-avatar-scrolled'
+    t =    39.58s Tap "Lower avatar select" Button
+    t =    39.59s     Wait for dev.natively.bodymenu to idle
+    t =    39.59s     Find the "Lower avatar select" Button
+    t =    39.63s     Check for interrupting elements affecting "Lower avatar select" Button
+    t =    39.66s     Synthesize event
+    t =    39.96s     Wait for dev.natively.bodymenu to idle
+    t =    41.01s Tap "A avatar" Button
+    t =    41.01s     Wait for dev.natively.bodymenu to idle
+    t =    41.02s     Find the "A avatar" Button
+    t =    41.05s     Check for interrupting elements affecting "A avatar" Button
+    t =    41.09s     Synthesize event
+    t =    41.41s     Wait for dev.natively.bodymenu to idle
+    t =    42.29s Waiting 3.0s for "A avatar select" Button to exist
+    t =    43.33s     Checking `Expect predicate `existsNoRetry == 1` for object "A avatar select" Button`
+    t =    43.33s         Checking existence of `"A avatar select" Button`
+    t =    43.37s Requesting snapshot of accessibility hierarchy for app with pid 34805
+    t =    43.60s Requesting snapshot of accessibility hierarchy for app with pid 34805
+INPUT_TRACE 1793878609.675264 position-appbar-action-after-scroll Attributes: Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+    Window (Main), 0x107bfdf40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bff340, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfe440, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bfc780, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bffe80, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x107bfd400, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x107bfef80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x107bfca00, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x107bfcdc0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Button, 0x107bfc640, {{24.0, 75.0}, {36.0, 18.0}}, label: 'A leading'
+                      StaticText, 0x107bfcf00, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x107bfcb40, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x107bfc140, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x107bfc280, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 0'
+                    Other, 0x107bff5c0, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                      Button, 0x107bff980, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                        StaticText, 0x107bffac0, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x107bfc3c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bffd40, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x107bfc500, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x107bfe800, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x107bfee40, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x107bfe1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x107bff840, {{0.0, -681.0}, {440.0, 4494.3}}
+                                Button, 0x107bffc00, {{0.0, -355.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x107bfd680, {{170.7, -349.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x107bfd540, {{0.0, -326.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x107bfcc80, {{161.0, -320.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x107bff700, {{0.0, -297.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x107bfed00, {{167.7, -291.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x107bfc000, {{0.0, -268.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x107bfe300, {{145.0, -262.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                Button, 0x107bfebc0, {{0.0, -239.0}, {440.0, 34.3}}, label: 'A body'
+                                ScrollView, 0x107bfe080, {{0.0, -204.7}, {440.0, 64.0}}
+                                  Other, 0x107bff480, {{0.0, -204.7}, {700.0, 64.0}}
+                                    Button, 0x107bfc8c0, {{200.0, -196.7}, {48.0, 48.0}}, label: 'Horizontal icon'
+                                    Button, 0x107bfe6c0, {{298.0, -196.7}, {104.0, 48.0}}, label: 'Horizontal text'
+                                      StaticText, 0x107bfda40, {{302.7, -181.0}, {95.0, 17.0}}, label: 'Horizontal text'
+                                    Button, 0x107bfe940, {{452.0, -196.7}, {48.0, 48.0}}, label: 'Horizontal avatar'
+                                      StaticText, 0x107bfd2c0, {{468.5, -179.7}, {15.0, 14.0}}, label: 'V4'
+                                Button, 0x107bfd180, {{0.0, 259.3}, {48.0, 48.0}}, label: 'Lower icon'
+                                Button, 0x107bfe580, {{168.0, 259.3}, {104.0, 48.0}}, label: 'Lower text'
+                                  StaticText, 0x107bfd7c0, {{186.0, 275.0}, {68.0, 17.0}}, label: 'Lower text'
+                                Button, 0x107bff200, {{392.0, 259.3}, {48.0, 48.0}}, label: 'Lower avatar'
+                                  StaticText, 0x107bfd900, {{408.5, 276.3}, {15.0, 14.0}}, label: 'V5'
+                                StaticText, 0x107bff0c0, {{0.0, 307.3}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x107bfd040, {{0.0, 367.3}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x104a8fc00, {{0.0, 427.3}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x104a8fd40, {{0.0, 487.3}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                                StaticText, 0x104a8fac0, {{0.0, 547.3}, {440.0, 60.0}}, label: 'Scroll A row 4'
+                                StaticText, 0x104a8f980, {{0.0, 607.3}, {440.0, 60.0}}, label: 'Scroll A row 5'
+                                StaticText, 0x104a8fe80, {{0.0, 667.3}, {440.0, 60.0}}, label: 'Scroll A row 6'
+                                StaticText, 0x104a8f840, {{0.0, 727.3}, {440.0, 60.0}}, label: 'Scroll A row 7'
+                                StaticText, 0x104a8f5c0, {{0.0, 787.3}, {440.0, 60.0}}, label: 'Scroll A row 8'
+                                StaticText, 0x104a8f700, {{0.0, 847.3}, {440.0, 60.0}}, label: 'Scroll A row 9'
+                                StaticText, 0x104a8f340, {{0.0, 907.3}, {440.0, 60.0}}, label: 'Scroll A row 10'
+                                StaticText, 0x104a8f480, {{0.0, 967.3}, {440.0, 60.0}}, label: 'Scroll A row 11'
+                                StaticText, 0x104a8f0c0, {{0.0, 1027.3}, {440.0, 60.0}}, label: 'Scroll A row 12'
+                                StaticText, 0x104a8f200, {{0.0, 1087.3}, {440.0, 60.0}}, label: 'Scroll A row 13'
+                                StaticText, 0x104a8ef80, {{0.0, 1147.3}, {440.0, 60.0}}, label: 'Scroll A row 14'
+                              Other, 0x107bf8000, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bf8140, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bf8280, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x107bf83c0, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x107bf8500, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x107bf8640, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bf8780, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x107bf88c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bf8a00, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bf8b40, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bf8c80, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x107bf8dc0, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bf8f00, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x107bf9040, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x107bf9180, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x107bf92c0, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x107bf9400, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bf9540, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x107bf9680, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bf97c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x107bf9900, {{0.0, 815.2}, {440.0, 140.8}}
+                  Other, 0x107bf9a40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bf9b80, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x107bf9cc0, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x107bf9e00, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x107bf9f40, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x107bfa080, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x107bfa1c0, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x107bfa300, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x107bfa440, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x107bfa580, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x107bfa6c0, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x107bfa800, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+      Other, 0x107bfa940, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bfaa80, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bfabc0, {{177.0, 62.0}, {250.0, 230.0}}
+            Other, 0x107bfad00, {{177.0, 62.0}, {250.0, 230.0}}
+              Other, 0x107bfae40, {{177.0, 62.0}, {250.0, 230.0}}
+                Other, 0x107bfaf80, {{177.0, 62.0}, {250.0, 230.0}}
+                CollectionView, 0x107bfb0c0, {{177.0, 62.0}, {250.0, 956.0}}
+                  Cell, 0x107bfb200, {{177.0, 72.0}, {250.0, 42.0}}
+                    Button, 0x107bfb340, {{177.0, 72.0}, {250.0, 42.0}}, label: 'A avatar select'
+                  Cell, 0x107bfb480, {{177.0, 114.0}, {250.0, 42.0}}
+                    Button, 0x107bfb5c0, {{177.0, 114.0}, {250.0, 42.0}}, label: 'A avatar navigate'
+                  Cell, 0x107bfb700, {{177.0, 156.0}, {250.0, 42.0}}
+                    Button, 0x107bfb840, {{177.0, 156.0}, {250.0, 42.0}}, label: 'A avatar checked'
+                  Cell, 0x107bfb980, {{177.0, 198.0}, {250.0, 42.0}}
+                    Button, 0x107bfbac0, {{177.0, 198.0}, {250.0, 42.0}}, label: 'Disabled export', Disabled
+                  Cell, 0x107bfbc00, {{177.0, 240.0}, {250.0, 42.0}}
+                    Button, 0x107bfbd40, {{177.0, 240.0}, {250.0, 42.0}}, label: 'A avatar More'
+                      Image, 0x107bfbe80, {{391.3, 254.7}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Other, 0x114450000, {{394.0, 92.0}, {30.0, 170.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x114450140, {{421.0, 95.0}, {3.0, 164.0}}
+                  Other, 0x114450280, {{239.0, 229.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1144503c0, {{242.0, 256.0}, {182.0, 3.0}}
+                  Other, 0x114450500, {{394.0, 92.0}, {30.0, 170.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x114450640, {{421.0, 95.0}, {3.0, 164.0}}
+                  Other, 0x114450780, {{239.0, 229.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1144508c0, {{242.0, 256.0}, {182.0, 3.0}}
+              Other, 0x114450a00, {{177.0, 62.0}, {250.0, 230.0}}
+                Other, 0x114450b40, {{177.0, 62.0}, {250.0, 230.0}}
+                  Other, 0x114450c80, {{177.0, 62.0}, {250.0, 230.0}}
+                    Other, 0x114450dc0, {{177.0, 62.0}, {250.0, 230.0}}
+                      Other, 0x114450f00, {{177.0, 62.0}, {250.0, 230.0}}
+                        Other, 0x114451040, {{177.0, 62.0}, {250.0, 44.0}}
+                    Other, 0x114451180, {{177.0, 62.0}, {250.0, 230.0}}
+                      Other, 0x1144512c0, {{177.0, 62.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x114451400, pid: 34805, label: 'Bodymenu'
+  }
+
+    t =    43.67s Find the Application 'dev.natively.bodymenu'
+    t =    43.83s Added attachment named 'position-appbar-action-after-scroll'
+    t =    43.83s Tap "A avatar select" Button
+    t =    43.83s     Wait for dev.natively.bodymenu to idle
+    t =    43.83s     Find the "A avatar select" Button
+    t =    43.87s     Check for interrupting elements affecting "A avatar select" Button
+    t =    43.91s     Synthesize event
+    t =    44.21s     Wait for dev.natively.bodymenu to idle
+    t =    45.28s Tap "A leading" Button
+    t =    45.28s     Wait for dev.natively.bodymenu to idle
+    t =    45.28s     Find the "A leading" Button
+    t =    45.32s     Check for interrupting elements affecting "A leading" Button
+    t =    45.35s     Synthesize event
+    t =    45.66s     Wait for dev.natively.bodymenu to idle
+    t =    46.54s Waiting 3.0s for "A leading select" Button to exist
+    t =    47.60s     Checking `Expect predicate `existsNoRetry == 1` for object "A leading select" Button`
+    t =    47.60s         Checking existence of `"A leading select" Button`
+    t =    47.64s Requesting snapshot of accessibility hierarchy for app with pid 34805
+    t =    47.88s Requesting snapshot of accessibility hierarchy for app with pid 34805
+INPUT_TRACE 1793878613.952954 position-appbar-leading-after-scroll Attributes: Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+    Window (Main), 0x107bfdf40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfe440, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x107bfc780, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x107bffe80, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x107bfd400, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x107bfef80, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x107bfca00, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x107bfc3c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x107bffd40, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Button, 0x107bfc500, {{24.0, 75.0}, {36.0, 18.0}}, label: 'A leading'
+                      StaticText, 0x107bfe800, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x107bfee40, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x107bfe1c0, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x107bff840, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 1'
+                    Other, 0x107bfd040, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                      Button, 0x107bff0c0, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A avatar'
+                        StaticText, 0x107bff200, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x107bfd900, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x107bfe580, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x107bfd7c0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x107bfd180, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x107bfe080, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x107bff480, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x107bfe940, {{0.0, -681.0}, {440.0, 4498.3}}
+                                Button, 0x107bfd2c0, {{0.0, -268.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x107bfe6c0, {{145.0, -262.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                Button, 0x107bfda40, {{0.0, -239.0}, {440.0, 34.3}}, label: 'A body'
+                                ScrollView, 0x107bfc8c0, {{0.0, -204.7}, {440.0, 64.0}}
+                                  Other, 0x107bfebc0, {{0.0, -204.7}, {700.0, 64.0}}
+                                    Button, 0x107bfc000, {{200.0, -196.7}, {48.0, 48.0}}, label: 'Horizontal icon'
+                                    Button, 0x107bfe300, {{298.0, -196.7}, {104.0, 48.0}}, label: 'Horizontal text'
+                                      StaticText, 0x107bff700, {{302.7, -181.0}, {95.0, 17.0}}, label: 'Horizontal text'
+                                    Button, 0x107bfed00, {{452.0, -196.7}, {48.0, 48.0}}, label: 'Horizontal avatar'
+                                      StaticText, 0x107bfd540, {{468.5, -179.7}, {15.0, 14.0}}, label: 'V4'
+                                Button, 0x107bfcc80, {{0.0, 259.3}, {48.0, 48.0}}, label: 'Lower icon'
+                                Button, 0x107bffc00, {{168.0, 259.3}, {104.0, 48.0}}, label: 'Lower text'
+                                  StaticText, 0x107bfd680, {{186.0, 275.0}, {68.0, 17.0}}, label: 'Lower text'
+                                Button, 0x107bfcdc0, {{392.0, 259.3}, {48.0, 48.0}}, label: 'Lower avatar'
+                                  StaticText, 0x107bff5c0, {{408.5, 276.3}, {15.0, 14.0}}, label: 'V5'
+                                StaticText, 0x107bff980, {{0.0, 307.3}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x107bffac0, {{0.0, 367.3}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x107bfc280, {{0.0, 427.3}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x107bfc140, {{0.0, 487.3}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                                StaticText, 0x107bfcb40, {{0.0, 547.3}, {440.0, 60.0}}, label: 'Scroll A row 4'
+                                StaticText, 0x107bfc640, {{0.0, 607.3}, {440.0, 60.0}}, label: 'Scroll A row 5'
+                                StaticText, 0x107bfcf00, {{0.0, 667.3}, {440.0, 60.0}}, label: 'Scroll A row 6'
+                                StaticText, 0x107bff340, {{0.0, 727.3}, {440.0, 60.0}}, label: 'Scroll A row 7'
+                                StaticText, 0x104a8ef80, {{0.0, 787.3}, {440.0, 60.0}}, label: 'Scroll A row 8'
+                                StaticText, 0x104a8f200, {{0.0, 847.3}, {440.0, 60.0}}, label: 'Scroll A row 9'
+                                StaticText, 0x104a8f0c0, {{0.0, 907.3}, {440.0, 60.0}}, label: 'Scroll A row 10'
+                                StaticText, 0x104a8f480, {{0.0, 967.3}, {440.0, 60.0}}, label: 'Scroll A row 11'
+                                StaticText, 0x104a8f340, {{0.0, 1027.3}, {440.0, 60.0}}, label: 'Scroll A row 12'
+                                StaticText, 0x104a8f700, {{0.0, 1087.3}, {440.0, 60.0}}, label: 'Scroll A row 13'
+                                StaticText, 0x104a8f5c0, {{0.0, 1147.3}, {440.0, 60.0}}, label: 'Scroll A row 14'
+                                StaticText, 0x104a8f840, {{0.0, 1207.3}, {440.0, 60.0}}, label: 'Scroll A row 15'
+                              Other, 0x104a8fe80, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x104a8f980, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x104a8fac0, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x104a8fd40, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x104a8fc00, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x114450000, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x114450140, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x114450280, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x1144503c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x114450500, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x114450640, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x114450780, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x1144508c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x114450a00, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x114450b40, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x114450c80, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x114450dc0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x114450f00, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x114451040, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x114451180, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x1144512c0, {{0.0, 815.2}, {440.0, 140.8}}
+                  Other, 0x114451400, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x114451540, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x114451680, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x1144517c0, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x114451900, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x114451a40, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x114451b80, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x114451cc0, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x114451e00, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x114451f40, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x114452080, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x1144521c0, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+      Other, 0x114452300, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x114452440, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x114452580, {{13.7, 62.0}, {250.0, 230.0}}
+            Other, 0x1144526c0, {{13.7, 62.0}, {250.0, 230.0}}
+              Other, 0x114452800, {{13.7, 62.0}, {250.0, 230.0}}
+                Other, 0x114452940, {{13.7, 62.0}, {250.0, 230.0}}
+                CollectionView, 0x114452a80, {{13.7, 62.0}, {250.0, 956.0}}
+                  Cell, 0x114452bc0, {{13.7, 72.0}, {250.0, 42.0}}
+                    Button, 0x114452d00, {{13.7, 72.0}, {250.0, 42.0}}, label: 'A leading select'
+                  Cell, 0x114452e40, {{13.7, 114.0}, {250.0, 42.0}}
+                    Button, 0x114452f80, {{13.7, 114.0}, {250.0, 42.0}}, label: 'A leading navigate'
+                  Cell, 0x1144530c0, {{13.7, 156.0}, {250.0, 42.0}}
+                    Button, 0x114453200, {{13.7, 156.0}, {250.0, 42.0}}, label: 'A leading checked'
+                  Cell, 0x114453340, {{13.7, 198.0}, {250.0, 42.0}}
+                    Button, 0x114453480, {{13.7, 198.0}, {250.0, 42.0}}, label: 'Disabled export', Disabled
+                  Cell, 0x1144535c0, {{13.7, 240.0}, {250.0, 42.0}}
+                    Button, 0x114453700, {{13.7, 240.0}, {250.0, 42.0}}, label: 'A leading More'
+                      Image, 0x114453840, {{228.0, 254.7}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Other, 0x114453980, {{230.7, 92.0}, {30.0, 170.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x114453ac0, {{257.7, 95.0}, {3.0, 164.0}}
+                  Other, 0x114453c00, {{75.7, 229.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x114453d40, {{78.7, 256.0}, {182.0, 3.0}}
+                  Other, 0x114453e80, {{230.7, 92.0}, {30.0, 170.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x114454000, {{257.7, 95.0}, {3.0, 164.0}}
+                  Other, 0x114454140, {{75.7, 229.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x114454280, {{78.7, 256.0}, {182.0, 3.0}}
+              Other, 0x1144543c0, {{13.7, 62.0}, {250.0, 230.0}}
+                Other, 0x114454500, {{13.7, 62.0}, {250.0, 230.0}}
+                  Other, 0x114454640, {{13.7, 62.0}, {250.0, 230.0}}
+                    Other, 0x114454780, {{13.7, 62.0}, {250.0, 230.0}}
+                      Other, 0x1144548c0, {{13.7, 62.0}, {250.0, 230.0}}
+                        Other, 0x114454a00, {{13.7, 62.0}, {250.0, 44.0}}
+                    Other, 0x114454b40, {{13.7, 62.0}, {250.0, 230.0}}
+                      Other, 0x114454c80, {{13.7, 62.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x107bfde00, pid: 34805, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x114454dc0, pid: 34805, label: 'Bodymenu'
+  }
+
+    t =    47.95s Find the Application 'dev.natively.bodymenu'
+    t =    48.11s Added attachment named 'position-appbar-leading-after-scroll'
+    t =    48.11s Tap "A leading select" Button
+    t =    48.11s     Wait for dev.natively.bodymenu to idle
+    t =    48.11s     Find the "A leading select" Button
+    t =    48.15s     Check for interrupting elements affecting "A leading select" Button
+    t =    48.18s     Synthesize event
+    t =    48.48s     Wait for dev.natively.bodymenu to idle
+    t =    49.55s Tear Down
+Test Case '-[ControlTests.ControlTests testBodyMenuPositioningAndAccessibility]' passed (50.038 seconds).
+Test Case '-[ControlTests.ControlTests testMenuNavigationCurrentCallbacksAndOpeningTransition]' started.
+    t =     0.00s Start Test at 2026-11-05 12:36:56.350
+    t =     0.02s Set Up
+    t =     0.02s Open dev.natively.bodymenu
+    t =     0.03s     Launch dev.natively.bodymenu
+    t =     0.03s         Terminate dev.natively.bodymenu:34805
+    t =     1.21s         Setting up automation session
+    t =     1.84s         Wait for dev.natively.bodymenu to idle
+    t =     3.65s Waiting 20.0s for "Page A" StaticText to exist
+    t =     4.69s     Checking `Expect predicate `existsNoRetry == 1` for object "Page A" StaticText`
+    t =     4.70s         Checking existence of `"Page A" StaticText`
+    t =     4.77s Tap "Replace callbacks" Button
+    t =     4.77s     Wait for dev.natively.bodymenu to idle
+    t =     4.78s     Find the "Replace callbacks" Button
+    t =     4.81s     Check for interrupting elements affecting "Replace callbacks" Button
+    t =     4.85s     Synthesize event
+    t =     5.15s     Wait for dev.natively.bodymenu to idle
+    t =     5.43s Tap "A leading" Button
+    t =     5.43s     Wait for dev.natively.bodymenu to idle
+    t =     5.43s     Find the "A leading" Button
+    t =     5.47s     Check for interrupting elements affecting "A leading" Button
+    t =     5.51s     Synthesize event
+    t =     5.81s     Wait for dev.natively.bodymenu to idle
+    t =     6.76s Waiting 5.0s for "A leading More" Button to exist
+    t =     7.80s     Checking `Expect predicate `existsNoRetry == 1` for object "A leading More" Button`
+    t =     7.80s         Checking existence of `"A leading More" Button`
+    t =     7.85s Find the "Disabled export" Button
+    t =     7.88s Tap "A leading More" Button
+    t =     7.88s     Wait for dev.natively.bodymenu to idle
+    t =     7.89s     Find the "A leading More" Button
+    t =     7.92s     Check for interrupting elements affecting "A leading More" Button
+    t =     7.96s     Synthesize event
+    t =     8.25s     Wait for dev.natively.bodymenu to idle
+    t =     9.42s Tap "A leading nested navigate" Button
+    t =     9.42s     Wait for dev.natively.bodymenu to idle
+    t =     9.43s     Find the "A leading nested navigate" Button
+    t =     9.47s     Check for interrupting elements affecting "A leading nested navigate" Button
+    t =     9.50s     Synthesize event
+    t =     9.80s     Wait for dev.natively.bodymenu to idle
+    t =    10.79s Waiting 10.0s for "Page B" StaticText to exist
+    t =    11.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Page B" StaticText`
+    t =    11.81s         Checking existence of `"Page B" StaticText`
+    t =    11.84s Tap "B avatar" Button
+    t =    11.84s     Wait for dev.natively.bodymenu to idle
+    t =    11.85s     Find the "B avatar" Button
+    t =    11.88s     Check for interrupting elements affecting "B avatar" Button
+    t =    11.92s     Synthesize event
+    t =    12.22s     Wait for dev.natively.bodymenu to idle
+    t =    13.15s Waiting 5.0s for "B avatar select" Button to exist
+    t =    14.17s     Checking `Expect predicate `existsNoRetry == 1` for object "B avatar select" Button`
+    t =    14.18s         Checking existence of `"B avatar select" Button`
+    t =    14.22s Tap "B avatar select" Button
+    t =    14.22s     Wait for dev.natively.bodymenu to idle
+    t =    14.22s     Find the "B avatar select" Button
+    t =    14.25s     Check for interrupting elements affecting "B avatar select" Button
+    t =    14.29s     Synthesize event
+    t =    14.58s     Wait for dev.natively.bodymenu to idle
+    t =    15.64s Waiting 5.0s for "Status B state 3 generation 0 selections 1" StaticText to exist
+    t =    16.68s     Checking `Expect predicate `existsNoRetry == 1` for object "Status B state 3 generation 0 selections 1" StaticText`
+    t =    16.69s         Checking existence of `"Status B state 3 generation 0 selections 1" StaticText`
+    t =    16.72s         Capturing element debug description
+    t =    17.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Status B state 3 generation 0 selections 1" StaticText`
+    t =    17.65s         Checking existence of `"Status B state 3 generation 0 selections 1" StaticText`
+    t =    17.68s         Capturing element debug description
+    t =    18.72s     Checking `Expect predicate `existsNoRetry == 1` for object "Status B state 3 generation 0 selections 1" StaticText`
+    t =    18.72s         Checking existence of `"Status B state 3 generation 0 selections 1" StaticText`
+    t =    18.77s         Capturing element debug description
+    t =    19.69s     Checking `Expect predicate `existsNoRetry == 1` for object "Status B state 3 generation 0 selections 1" StaticText`
+    t =    19.70s         Checking existence of `"Status B state 3 generation 0 selections 1" StaticText`
+    t =    19.73s         Capturing element debug description
+    t =    20.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Status B state 3 generation 0 selections 1" StaticText`
+    t =    20.65s         Checking existence of `"Status B state 3 generation 0 selections 1" StaticText`
+    t =    20.68s         Capturing element debug description
+    t =    20.68s     Checking existence of `"Status B state 3 generation 0 selections 1" StaticText`
+    t =    20.72s Collecting debug information to assist test failure triage
+    t =    20.72s     Requesting snapshot of accessibility hierarchy for app with pid 36334
+/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/driver/ControlTests.swift:134: error: -[ControlTests.ControlTests testMenuNavigationCurrentCallbacksAndOpeningTransition] : XCTAssertTrue failed
+    t =    21.08s Tear Down
+Test Case '-[ControlTests.ControlTests testMenuNavigationCurrentCallbacksAndOpeningTransition]' failed (21.318 seconds).
+Test Suite 'ControlTests' failed at 2026-11-05 12:37:17.668.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 71.357 (71.358) seconds
+Test Suite 'ControlTests.xctest' failed at 2026-11-05 12:37:17.669.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 71.357 (71.359) seconds
+Test Suite 'Selected tests' failed at 2026-11-05 12:37:17.670.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 71.357 (71.360) seconds
+2026-11-05 12:37:17.701 xcodebuild[34659:3239772] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 12:37:17.701 xcodebuild[34659:3239772] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 12:37:36.655 xcodebuild[34659:3239772] [MT] IDETestOperationsObserverDebug: 93.337 elapsed -- Testing started completed.
+2026-11-05 12:37:36.655 xcodebuild[34659:3239772] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-05 12:37:36.655 xcodebuild[34659:3239772] [MT] IDETestOperationsObserverDebug: 93.337 sec, +93.337 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-menu-availability-20261105/application-input.xcresult
+
+Failing tests:
+	ControlTests.testMenuNavigationCurrentCallbacksAndOpeningTransition()
+
+** TEST EXECUTE FAILED **
+
+Testing started

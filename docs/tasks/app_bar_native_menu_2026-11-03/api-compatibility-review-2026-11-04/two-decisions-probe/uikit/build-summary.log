@@ -1,0 +1,12 @@
+SwiftCompile normal arm64 Compiling\ AppDelegate.swift /tmp/natively-menu-two-decisions-20261104/handoff/AppDelegate.swift (in target 'Control' from project 'Control')
+SwiftCompile normal arm64 /tmp/natively-menu-two-decisions-20261104/handoff/AppDelegate.swift (in target 'Control' from project 'Control')
+SwiftCompile normal arm64 (in target 'Control' from project 'Control')
+SwiftCompile normal arm64 (in target 'ControlTests' from project 'Control')
+SwiftCompile normal arm64 Compiling\ ControlTests.swift /tmp/natively-menu-two-decisions-20261104/handoff/ControlTests.swift (in target 'ControlTests' from project 'Control')
+SwiftCompile normal arm64 /tmp/natively-menu-two-decisions-20261104/handoff/ControlTests.swift (in target 'ControlTests' from project 'Control')
+2026-11-04 01:30:35.354 appintentsmetadataprocessor[63671:12381672] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+/tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj: ControlTests: ld: warning: building for iOS-simulator-16.0, but linking with dylib '@rpath/XCTest.framework/XCTest' which was built for newer version 17.0
+/tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj: ControlTests: ld: warning: building for iOS-simulator-16.0, but linking with dylib '@rpath/libXCTestSwiftSupport.dylib' which was built for newer version 17.0
+/tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj: ControlTests: ld: warning: building for iOS-simulator-16.0, but linking with dylib '@rpath/XCUIAutomation.framework/XCUIAutomation' which was built for newer version 17.0
+2026-11-04 01:30:35.639 appintentsmetadataprocessor[63677:12381706] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+** TEST BUILD SUCCEEDED **

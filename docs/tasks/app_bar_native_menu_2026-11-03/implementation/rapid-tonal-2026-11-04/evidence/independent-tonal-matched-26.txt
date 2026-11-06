@@ -1,0 +1,16 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project driver/Control.xcodeproj -scheme Control -destination id=21D1D23A-4F67-45D6-8002-4522F9BC3403 -parallel-testing-enabled NO -derivedDataPath driver-build-unique -resultBundlePath independent-tonal-matched-26.xcresult "-only-testing:ControlTests/ControlTests/testIndependentTonalMapping"
+PAINT Leading ellipsis dark=true pixels=132x132 painted=1587 method=paint-union
+PAINT Menu ellipsis dark=true pixels=132x132 painted=1587 method=paint-union
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=1587 method=paint-union
+PAINT Leading ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+PAINT Menu ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+PAINT Ordinary ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+Test Case '-[ControlTests.ControlTests testIndependentTonalMapping]' passed (25.925 seconds).
+Test Suite 'ControlTests' passed at 2026-11-04 21:25:34.943.
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.925 (25.926) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-04 21:25:34.944.
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.925 (25.927) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 21:25:34.944.
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.925 (25.928) seconds
+** TEST SUCCEEDED **

@@ -1,0 +1,7 @@
+final disabledExample = const IconButton(
+  onPressed: null,
+  icon: Icon.adaptive(
+    material: Icons.more_vert,
+    sfSymbol: SFSymbols.ellipsis,
+  ),
+);

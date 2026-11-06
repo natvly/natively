@@ -1,0 +1,315 @@
+import 'dart:io';
+
+import 'package:natively/natively.dart';
+import 'package:natively_widgets/natively_widgets.dart';
+
+void trace(String value) {
+  File('${Directory.systemTemp.path}/navigation-intent.log').writeAsStringSync(
+    '${DateTime.now().microsecondsSinceEpoch / 1000000} $value\n',
+    mode: FileMode.append,
+  );
+}
+
+int nextState = 0;
+MenuController? retiredController;
+
+void main() => runApp(
+  NativeApp.router(
+    router: Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute(
+          path: '/',
+          builder: (context, state) => const NavigationPage(name: 'A'),
+        ),
+      ],
+    ),
+  ),
+);
+
+class NavigationPage extends StatefulWidget {
+  const NavigationPage({required this.name, super.key});
+
+  final String name;
+
+  @override
+  State<NavigationPage> createState() => _NavigationPageState();
+}
+
+class _NavigationPageState extends State<NavigationPage> {
+  final identity = ++nextState;
+  final scroll = ScrollController();
+  final leadingMenu = MenuController();
+  final avatarMenu = MenuController();
+  final bodyMenu = MenuController();
+  final search = AppBarSearchController();
+  int generation = 0;
+  int selections = 0;
+  bool checked = false;
+  bool enabled = true;
+  bool openingPush = false;
+
+  String get name => widget.name;
+  String get next => name == 'A'
+      ? 'B'
+      : name == 'B'
+      ? 'C'
+      : 'D';
+
+  void push(String target) {
+    trace('intent push $name->$target state=$identity generation=$generation');
+    Navigator.push(
+      context,
+      NativePageRoute<void>(
+        settings: RouteSettings(name: target),
+        builder: (context) => NavigationPage(name: target),
+      ),
+    ).then(
+      (_) => trace('result $name<-$target state=$identity'),
+      onError: (Object error) => trace('error $error'),
+    );
+  }
+
+  void selected(String source) {
+    trace(
+      'selected $name $source generation=$generation count=${selections + 1}',
+    );
+    setState(() => selections++);
+  }
+
+  void observe(String source, bool open) {
+    trace('observation $name $source open=$open state=$identity');
+    if (open && openingPush) {
+      openingPush = false;
+      push(next);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    trace('mount $name state=$identity');
+  }
+
+  @override
+  void dispose() {
+    trace('dispose $name state=$identity');
+    retiredController = bodyMenu;
+    scroll.dispose();
+    search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text('Page $name'),
+      subtitle: Text(
+        'State $identity generation $generation selections $selections',
+      ),
+      leading: name == 'A'
+          ? _MenuTrigger(
+              name: '$name leading',
+              controller: leadingMenu,
+              enabled: enabled,
+              checked: checked,
+              onChanged: (value) => setState(() => checked = value ?? false),
+              onSelected: () => selected('leading'),
+              onNavigate: () => push(next),
+              onOpen: () => observe('leading', true),
+              onClose: () => observe('leading', false),
+            )
+          : null,
+      search: AppBarSearch(
+        controller: search,
+        entry: AppBarSearchEntry.icon,
+        hintText: 'Search $name',
+        resultsBuilder: (context, query) =>
+            Center(child: Text('Results $name $query')),
+      ),
+      actions: [
+        IconButton(
+          onPressed: () => push(next),
+          tooltip: 'Push $next',
+          icon: const Icon.adaptive(
+            sfSymbol: SFSymbols.plus,
+            material: Icons.add,
+          ),
+        ),
+        _MenuTrigger(
+          name: '$name avatar',
+          controller: avatarMenu,
+          enabled: enabled,
+          avatar: true,
+          checked: checked,
+          onChanged: (value) => setState(() => checked = value ?? false),
+          onSelected: () => selected('avatar'),
+          onNavigate: () => push(next),
+          onOpen: () => observe('avatar', true),
+          onClose: () => observe('avatar', false),
+        ),
+      ],
+    ),
+    body: ListView(
+      controller: scroll,
+      children: [
+        Text(
+          'Status $name state $identity generation $generation selections $selections',
+        ),
+        TextButton(onPressed: () => push(next), child: Text('Body push $next')),
+        TextButton(
+          onPressed: () {
+            push(next);
+            push('${next}2');
+          },
+          child: const Text('Push twice'),
+        ),
+        TextButton(
+          onPressed: () => setState(() => generation++),
+          child: const Text('Replace callbacks'),
+        ),
+        TextButton(
+          onPressed: () => setState(() => enabled = !enabled),
+          child: const Text('Toggle enabled'),
+        ),
+        TextButton(
+          onPressed: () {
+            openingPush = true;
+            trace('arm opening push $name');
+          },
+          child: const Text('Arm opening push'),
+        ),
+        TextButton(
+          onPressed: () => trace(
+            'retention $name state=$identity generation=$generation offset=${scroll.offset}',
+          ),
+          child: const Text('Inspect retained'),
+        ),
+        TextButton(
+          onPressed: () {
+            try {
+              retiredController?.open();
+              trace('stale unexpected open');
+            } on StateError {
+              trace('stale detached rejected');
+            }
+          },
+          child: const Text('Probe retired controller'),
+        ),
+        _MenuTrigger(
+          name: '$name body',
+          controller: bodyMenu,
+          enabled: enabled,
+          checked: checked,
+          onChanged: (value) => setState(() => checked = value ?? false),
+          onSelected: () => selected('body'),
+          onNavigate: () {
+            bodyMenu.close();
+            push(next);
+          },
+          onOpen: () => observe('body', true),
+          onClose: () => observe('body', false),
+        ),
+        for (var index = 0; index < 60; index++)
+          SizedBox(height: 60, child: Text('Scroll $name row $index')),
+      ],
+    ),
+  );
+}
+
+class _MenuTrigger extends StatelessWidget {
+  const _MenuTrigger({
+    required this.name,
+    required this.controller,
+    required this.enabled,
+    required this.checked,
+    required this.onChanged,
+    required this.onSelected,
+    required this.onNavigate,
+    required this.onOpen,
+    required this.onClose,
+    this.avatar = false,
+  });
+
+  final String name;
+  final MenuController controller;
+  final bool enabled;
+  final bool checked;
+  final void Function(bool?) onChanged;
+  final VoidCallback onSelected;
+  final VoidCallback onNavigate;
+  final VoidCallback onOpen;
+  final VoidCallback onClose;
+  final bool avatar;
+
+  @override
+  Widget build(BuildContext context) => MenuAnchor(
+    controller: controller,
+    onOpen: onOpen,
+    onClose: onClose,
+    menuChildren: [
+      MenuItemButton(onPressed: onSelected, child: Text('$name select')),
+      MenuItemButton(onPressed: onNavigate, child: Text('$name navigate')),
+      CheckboxMenuButton(
+        value: checked,
+        onChanged: onChanged,
+        child: Text('$name checked'),
+      ),
+      const MenuItemButton(onPressed: null, child: Text('Disabled export')),
+      SubmenuButton(
+        menuChildren: [
+          MenuItemButton(
+            onPressed: onNavigate,
+            child: Text('$name nested navigate'),
+          ),
+          MenuItemButton(
+            onPressed: onSelected,
+            child: Text('$name nested select'),
+          ),
+        ],
+        child: Text('$name More'),
+      ),
+    ],
+    builder: (context, menu, child) => IconButton.filledTonal(
+      tooltip: name,
+      onPressed: enabled
+          ? () {
+              trace('callback $name open');
+              menu.open();
+            }
+          : null,
+      icon: avatar
+          ? const _Avatar()
+          : const Icon.adaptive(
+              sfSymbol: SFSymbols.ellipsis,
+              material: Icons.more_horiz,
+            ),
+    ),
+  );
+}
+
+class _Avatar extends StatefulWidget {
+  const _Avatar();
+
+  @override
+  State<_Avatar> createState() => _AvatarState();
+}
+
+class _AvatarState extends State<_Avatar> {
+  final identity = ++nextState;
+
+  @override
+  Widget build(BuildContext context) => ClipOval(
+    child: Container(
+      width: 32,
+      height: 32,
+      color: const Color(0xff2155aa),
+      child: Center(
+        child: Text(
+          'V$identity',
+          style: const TextStyle(color: Colors.white, fontSize: 11),
+        ),
+      ),
+    ),
+  );
+}

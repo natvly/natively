@@ -1,0 +1,33 @@
+name: menu_acceptance
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: ^3.12.0
+dependencies:
+  natively: any
+  natively_widgets: any
+dependency_overrides:
+  natively:
+    path: natively_sdk/packages/natively
+  natively_engine:
+    path: natively_sdk/packages/natively_engine
+  natively_ffi:
+    path: natively_sdk/packages/natively_ffi
+  natively_foundation:
+    path: natively_sdk/packages/natively_foundation
+  natively_framework:
+    path: natively_sdk/packages/natively_framework
+  natively_geometry:
+    path: natively_sdk/packages/natively_geometry
+  natively_layout:
+    path: natively_sdk/packages/natively_layout
+  natively_native_model:
+    path: natively_sdk/packages/natively_native_model
+  natively_runtime:
+    path: natively_sdk/packages/natively_runtime
+  natively_widgets:
+    path: natively_sdk/packages/natively_widgets
+
+natively:
+  assets:
+    - assets/

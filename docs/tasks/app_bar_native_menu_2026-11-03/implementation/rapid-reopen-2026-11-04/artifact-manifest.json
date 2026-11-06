@@ -1,0 +1,317 @@
+[
+  {
+    "path": "README.md",
+    "bytes": 20490,
+    "sha256": "c01e99a5fd90a8b336d2d016deaaf466e5ed4f6520f7eef2d5bf7e8b2ad62edd"
+  },
+  {
+    "path": "evidence/android-ax-before.txt",
+    "bytes": 3692,
+    "sha256": "35cacd54fea8a3997801f8f148e7407c3cf84eaa2bd130e98660d7cbc41c4fe9"
+  },
+  {
+    "path": "evidence/android-ax-enabled.txt",
+    "bytes": 4783,
+    "sha256": "5013fb7006b44e8e5bc81c15f09c20a45cdf312e2c80d852a3b223b481f50f37"
+  },
+  {
+    "path": "evidence/android-ax-restored.txt",
+    "bytes": 3794,
+    "sha256": "1906678c9cf014e7660a9ef7396b0bc00d9eb80e9abd62c4569d5afc167a0723"
+  },
+  {
+    "path": "evidence/android-guard-input.log",
+    "bytes": 543,
+    "sha256": "681884b2d94ca9b615ef682de5daffd5d33a5ca8cbde053164c92760d7d87ec2"
+  },
+  {
+    "path": "evidence/android-overflow-comparison.png",
+    "bytes": 61518,
+    "sha256": "3aba03a4b11b0c43ca05d36d9158cd4dc3f4edab4600921667b6b3cc6212018e"
+  },
+  {
+    "path": "evidence/android-reload-input.log",
+    "bytes": 448,
+    "sha256": "5f04ec913fa5e273d096c4788482a0dbf7822bcc99bb021e0f3d8e787fc47ad5"
+  },
+  {
+    "path": "evidence/android-restart-input.log",
+    "bytes": 593,
+    "sha256": "731b22144d3807136691312e14618c4c071987137cd6ec7ed2dad69c01b1a196"
+  },
+  {
+    "path": "evidence/android-snapshot-app-current.log",
+    "bytes": 3072,
+    "sha256": "6bb95ee2e9a71351114ce88a3d212ff4b90f3ecf4fee2e684b4265d9df014eb1"
+  },
+  {
+    "path": "evidence/android-snapshot-app-input.log",
+    "bytes": 3183,
+    "sha256": "da0bdf7b9b7adf4283f233fbc39103fe1da9be48d1046f99ff7532f1aafe03c6"
+  },
+  {
+    "path": "evidence/android-snapshot-app-reopen.log",
+    "bytes": 1529,
+    "sha256": "e553aad16d82f68c3e124c307abc2b22cb896ebbf317499436ae759d6898cfe6"
+  },
+  {
+    "path": "evidence/android-snapshot-application.log",
+    "bytes": 12664,
+    "sha256": "4a6d9b5779f47ae7ed97cf3b8885f9763a92689a8921026f376c8b58d9c739ed"
+  },
+  {
+    "path": "evidence/android-snapshot-resident.log",
+    "bytes": 11708,
+    "sha256": "3ca1d70395ebef860af172de53168dea017dbdbcba0dc17f8cb00de24745b808"
+  },
+  {
+    "path": "evidence/android-snapshot.png",
+    "bytes": 43112,
+    "sha256": "77a721b94a36e02e6a2cde2ce0fb7419ec3e6a687f54eb7e923090e8c8d525fa"
+  },
+  {
+    "path": "evidence/android-talkback-events.log",
+    "bytes": 1325,
+    "sha256": "0c4df8969e42cb8cd55703dcbcc6f5e71a51fdb7164bf71b509760f999189b87"
+  },
+  {
+    "path": "evidence/application-before.mp4",
+    "bytes": 152561,
+    "sha256": "8953279427e68669ba0d4b3a64aaf6a08f33db8140bf154425d644944ff50b45"
+  },
+  {
+    "path": "evidence/application-r1-coordinate27-summary.log",
+    "bytes": 558,
+    "sha256": "805e18e457930e7af64874bf4d186a930d49bb6f8f64b246967828dd849083b0"
+  },
+  {
+    "path": "evidence/application-r1-triple26-summary.log",
+    "bytes": 119,
+    "sha256": "6b5a32041e266eed4085bda55dd01cc3bedff0048f5a0942735bcb729476db20"
+  },
+  {
+    "path": "evidence/application-r1-triple27-summary.log",
+    "bytes": 116,
+    "sha256": "363532691a8d0945583c6eee4e841f7589d4b2d70ec45db8dd39cfd14f060166"
+  },
+  {
+    "path": "evidence/application-untraced26-summary.log",
+    "bytes": 551,
+    "sha256": "49cce2bace1644de6300fb4c05732bd91668c60700e47af71a887b6799ac5aee"
+  },
+  {
+    "path": "evidence/application-xs-authorized-summary.log",
+    "bytes": 1016,
+    "sha256": "ff3bb79433b343952f528d672cd6d2eb76ba3d38944b134e1db4d39d7f334d46"
+  },
+  {
+    "path": "evidence/application-xs-release-summary.log",
+    "bytes": 556,
+    "sha256": "635b182d5d635a8eb26191d9361edb2226f54e4adcc371b37d17c387eb9ea02d"
+  },
+  {
+    "path": "evidence/avatar26-sheet.png",
+    "bytes": 210352,
+    "sha256": "96424705dfa8565c3cfaa13a9c4f42a7add00903964d05d4c0110053d4ed3d05"
+  },
+  {
+    "path": "evidence/coordinate27-small.png",
+    "bytes": 42314,
+    "sha256": "dbce7fa8a608714386d3b603860d2c78da2d79e65f0a52d92f48145b9a9f20b2"
+  },
+  {
+    "path": "evidence/dart-analysis.log",
+    "bytes": 47,
+    "sha256": "605d6de7cbdc0592265d15a0d07a33794b00b05326d5c22a60460bb8eaa67761"
+  },
+  {
+    "path": "evidence/dart-menu.log",
+    "bytes": 1204,
+    "sha256": "c3f7258f5bace093fa2f46e7d6b280e2d4cb4d9762912d2ea35a10f55dc64585"
+  },
+  {
+    "path": "evidence/disposable-trial-avatar.mp4",
+    "bytes": 300489,
+    "sha256": "a864a045635fbbe2c20b8a87ae196a33402472ecd68f6183a9ebf0865ecc93d1"
+  },
+  {
+    "path": "evidence/icon26-sheet.png",
+    "bytes": 231217,
+    "sha256": "5fc78c489a6d749038b9c2192528e8d19bccfb0cc20c8769ed42bb918126ad5c"
+  },
+  {
+    "path": "evidence/native-after-summary.log",
+    "bytes": 162,
+    "sha256": "1b79d575301d457ea2722c88b621126cec8dda8fcf1851eee90dcdb6529b3ba2"
+  },
+  {
+    "path": "evidence/native-before-owner-summary.log",
+    "bytes": 1457,
+    "sha256": "4812ce1cd1ca8734707e0c915b7f25aeec9f4fecb151c6e4dd88555f2eb4e71b"
+  },
+  {
+    "path": "evidence/native-focused26-summary.log",
+    "bytes": 8450,
+    "sha256": "bb5e45f2e06d86e384b01aa0f75e8e92dc480e5c5c4939f995b03432910c003f"
+  },
+  {
+    "path": "evidence/native-focused27-summary.log",
+    "bytes": 3457,
+    "sha256": "3ea328cbd0f62600e6827001da04215f76f52d17b5e258252dabe19690ed54ad"
+  },
+  {
+    "path": "evidence/protected-files.json",
+    "bytes": 467,
+    "sha256": "f8a337855088d237299c3bb9742519c7e6ece391b4ddcb39bbfa6634e5359905"
+  },
+  {
+    "path": "evidence/r1-avatar26.mp4",
+    "bytes": 126050,
+    "sha256": "ea398e02d1ddf3ff0084328e4328d0cfa80659e6e1f9aa2cc54ed1dc221cd452"
+  },
+  {
+    "path": "evidence/r1-coordinate27-rapid-dart.log",
+    "bytes": 2394,
+    "sha256": "d4b3485d92f6be5a43dac089b45ddca6ac0f163c5b2b7822eaa8ef1b4aa83b93"
+  },
+  {
+    "path": "evidence/r1-coordinate27-rapid-native.log",
+    "bytes": 8499,
+    "sha256": "dcb1b244c1a80b5ba09c00da8a6451aa5bd5df2b41382a557d15ecff5c2c4032"
+  },
+  {
+    "path": "evidence/r1-icon26.mp4",
+    "bytes": 137504,
+    "sha256": "9668d35936663e2b61556f2a4f365ad4d3e09a1f9f457af5993c286af561e60e"
+  },
+  {
+    "path": "evidence/r1-native-increment.patch",
+    "bytes": 4357,
+    "sha256": "54bf3cd7dd128018dfae86485e6609c847d78ba84493bf62fc189f6be5a41247"
+  },
+  {
+    "path": "evidence/r1-reference26.mp4",
+    "bytes": 85189,
+    "sha256": "cf7ea408c6583b75d8ef69038e6d1e33c0578090daffce32f639a63cd8347371"
+  },
+  {
+    "path": "evidence/r1-triple26-rapid-dart.log",
+    "bytes": 1779,
+    "sha256": "acc06b127e2ef7180ddb6abd7b58d050b3ad2f66fcf23b9853fc2acd88fc8282"
+  },
+  {
+    "path": "evidence/r1-triple26-rapid-native.log",
+    "bytes": 6800,
+    "sha256": "589e519235de64b5b95850f9335fbcb172f77233bc073c5e857b16d9058eb6f2"
+  },
+  {
+    "path": "evidence/raw-log-manifest.json",
+    "bytes": 25370,
+    "sha256": "36c84a164b370e57d42e1a71a1acb689ffc175e2de51a133f5a1c275c64a3c16"
+  },
+  {
+    "path": "evidence/received-before.log",
+    "bytes": 842,
+    "sha256": "1732fd2998e8025e9ada1c84f7334002a4e6de758a4aee5ac2c28c96e6a22c12"
+  },
+  {
+    "path": "evidence/reference-deferred26.log",
+    "bytes": 1288,
+    "sha256": "44ae16a6dca79fdfce6540507bcc6e2157451c4583b42ce1f5ec1047e9258a6e"
+  },
+  {
+    "path": "evidence/reference-r1-triple26-native.log",
+    "bytes": 5152,
+    "sha256": "06151b2260c2467ee203e2c414ca557c1fdf37bf7a1d89d618873da7c29b6be6"
+  },
+  {
+    "path": "evidence/reference-triple26-summary.log",
+    "bytes": 119,
+    "sha256": "f6941031cf34797345d22be728dc2fa0cefa2cccedf5f33db63043ab0c7c69eb"
+  },
+  {
+    "path": "evidence/reference26-sheet.png",
+    "bytes": 163896,
+    "sha256": "a00081a216316c9575d492b8fce2345ad38d30b410d34ab3c1923d9c6819f96e"
+  },
+  {
+    "path": "evidence/retained-disposable-trial.log",
+    "bytes": 4055,
+    "sha256": "7b7e87aa0d57f6a789d9dc05ac163a5c6234d118b9e70843bbb7d112313fe1b7"
+  },
+  {
+    "path": "evidence/trial-dart.log",
+    "bytes": 1354,
+    "sha256": "0b3420983461e3a5dedb14999cad3ad306723a155765ec75f2832c54da93179b"
+  },
+  {
+    "path": "evidence/xs-idle-small.png",
+    "bytes": 50446,
+    "sha256": "f58eab3d6a2bfb0ef6e5ff8b088c9731b6e6faf085195ed944fb9d82c9ba13f5"
+  },
+  {
+    "path": "lifecycle-decision.md",
+    "bytes": 10703,
+    "sha256": "4cb375d011ed838fe27281790a0b0b3d0c0d01ec5c87c048ba6a13ad455b266c"
+  },
+  {
+    "path": "prepare.rb",
+    "bytes": 3265,
+    "sha256": "7f6cba3c103ac6e126aa43f5b57fa64257f85cd42bc3eb92db218f8fb02f28a7"
+  },
+  {
+    "path": "rapid-input.swift.txt",
+    "bytes": 2509,
+    "sha256": "22410bef0ef8cc0e3de4c107fb1b1c25fbb741264f2109066a19b206e0ed62d2"
+  },
+  {
+    "path": "reference.swift.txt",
+    "bytes": 10432,
+    "sha256": "af52cb7e466cb767a2301a64690d437d183b452c4663b275393f9bdd13cb27ec"
+  },
+  {
+    "path": "reproduce.md",
+    "bytes": 7053,
+    "sha256": "793779822f4704a63aa419d703a34072a01b5102c04e45ff4dbb1de889bb4e81"
+  },
+  {
+    "path": "source-manifest.json",
+    "bytes": 1198,
+    "sha256": "3c30e5d2623560d3aeec80b83705255d6f6fc09241f93e8fd39a4c5612137b70"
+  },
+  {
+    "path": "sources/android-input.rb",
+    "bytes": 1561,
+    "sha256": "0aca92aaf9b56913ac1880fd725d79c19e6f4a9281320e182952c4b74742d4c5"
+  },
+  {
+    "path": "sources/application.dart.txt",
+    "bytes": 15080,
+    "sha256": "6c5a1b95d9c213d8f51cf3c65f1dcf9d1f7df6eb0665b19ac95e9273c58729cc"
+  },
+  {
+    "path": "sources/independent-reference-current.swift.txt",
+    "bytes": 10432,
+    "sha256": "af52cb7e466cb767a2301a64690d437d183b452c4663b275393f9bdd13cb27ec"
+  },
+  {
+    "path": "sources/rapid-input-current.swift.txt",
+    "bytes": 5983,
+    "sha256": "6f36963b339aa66a50519b4049cab818006bae90bf7d3373488bf4fe026f7391"
+  },
+  {
+    "path": "sources/snapshot-fixture.dart.txt",
+    "bytes": 15109,
+    "sha256": "943485a2ecb5be2b00a65b02c5d29738929a2acbb6c32328ab6069b2e228857b"
+  },
+  {
+    "path": "sources/trace-application.rb",
+    "bytes": 3556,
+    "sha256": "2fc4efa5cd09ef6322c71fb3953e7fe030315831304d9430702b608a67f14cda"
+  },
+  {
+    "path": "trial-retained.rb",
+    "bytes": 1722,
+    "sha256": "056a49f7f808e60b2486f5e98f17157cebe61b6ee606821570f7968d3df8288d"
+  }
+]

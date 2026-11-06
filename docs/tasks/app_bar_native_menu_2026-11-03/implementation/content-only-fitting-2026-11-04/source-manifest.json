@@ -1,0 +1,45 @@
+{
+  "branch": "phase/15-theme-adaptive-design",
+  "head": "f98b218b2deb5e50b9140cb88ce71763717ddd91",
+  "note": "Dirty shared checkout; hashes scope current source, not ownership of all edits. Counter Dart changed concurrently and was never edited/restored by this task. Xcode protected starting hash unchanged. Generated SDK two production files match.",
+  "owned": [
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "sha256": "dea08215a2aead9d6d8aa5cf5f89aa46e9938857aa1e607dd66a09e108bc8863"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyPageNavigation.swift",
+      "sha256": "688fd66819d19fd35315df2e05027d74e470dc513de2a3fb762021cfe0d026dd"
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift",
+      "sha256": "e82312ecb2a911e9ca789bfb1d5c045fda8a17f7e7fc569e5781ea89dff7d457"
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift",
+      "sha256": "b62ae6808aa29ef5f58fb8cf064b38526b5faed983e7362e883cc838ecae82b6"
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/NavigationPageTests.swift",
+      "sha256": "7a59306ec6607d5119c06973173a07fe126415981a183a7daf3481a7b620cfc7"
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/NativelyIosTests.swift",
+      "sha256": "f57c8f27332c9bfa17593594fc607698f48077d2076e068b09f4114b104e2edf"
+    }
+  ],
+  "protectedAtFinalInspection": [
+    {
+      "path": "examples/counter/lib/icon_button.dart",
+      "sha256": "458d006eace4d30e9128487a23df1bf62d4ea04f50c8a10bb7c2d4fe0778afce"
+    },
+    {
+      "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+      "sha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea"
+    }
+  ],
+  "avatarAsset": {
+    "path": "/tmp/natively-menu-geometry-20261104/application/assets/avatar.jpg",
+    "sha256": "d0ed6b4672fb39ebb3c5a57f88b333a91dc4aa221e774cb9d45d98b7450383c3"
+  }
+}

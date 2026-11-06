@@ -1,0 +1,16 @@
+1793801927.505333 input Menu Icon
+1793801927.520085 command id=5 active=true held=0
+1793801927.520601 configuration allowed=true label=Menu Icon
+1793801927.550828 display ObjectIdentifier(0x000000010990f8e0)
+1793801929.956364 willEnd ObjectIdentifier(0x000000010990f8e0)
+1793801929.988804 input Menu Icon
+1793801930.006397 command id=5 active=true held=1
+1793801931.162594 completion ObjectIdentifier(0x000000010990f8e0)
+1793801931.162979 finish 5 current=true
+1793801931.805258 input Menu Avatar
+1793801931.812464 command id=7 active=true held=0
+1793801931.813024 configuration allowed=true label=Menu Avatar
+1793801931.832095 display ObjectIdentifier(0x000000010990e8b0)
+1793801934.208484 willEnd ObjectIdentifier(0x000000010990e8b0)
+1793801935.412468 completion ObjectIdentifier(0x000000010990e8b0)
+1793801935.412768 finish 7 current=true

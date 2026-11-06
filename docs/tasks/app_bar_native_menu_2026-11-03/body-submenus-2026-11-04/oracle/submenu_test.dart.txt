@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('pinned constructor defaults', () {
+    const submenu = SubmenuButton(menuChildren: [], child: Text('Empty'));
+    expect(submenu.menuChildren, isEmpty);
+    expect(submenu.clipBehavior, Clip.hardEdge);
+    expect(submenu.hoverOpenDelay, Duration.zero);
+    expect(submenu.animated, false);
+    expect(submenu.useRootOverlay, false);
+    expect(submenu.controller, isNull);
+    expect(submenu.onOpen, isNull);
+    expect(submenu.onClose, isNull);
+    expect(
+      const IconButton(onPressed: null, icon: Icon(Icons.more_vert)).onPressed,
+      isNull,
+    );
+  });
+
+  testWidgets('body nested menu and closeChildren', (tester) async {
+    final root = MenuController();
+    final child = MenuController();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MenuAnchor(
+            controller: root,
+            menuChildren: [
+              SubmenuButton(
+                controller: child,
+                menuChildren: [
+                  CheckboxMenuButton(
+                    value: true,
+                    onChanged: null,
+                    child: const Text('Notifications'),
+                  ),
+                  const MenuItemButton(onPressed: null, child: Text('Export…')),
+                ],
+                child: const Text('Options'),
+              ),
+              const SubmenuButton(menuChildren: [], child: Text('Empty')),
+            ],
+            builder: (context, controller, child) => IconButton(
+              tooltip: 'Body options',
+              onPressed: controller.open,
+              icon: const Icon(Icons.more_vert),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip('Body options'));
+    await tester.pumpAndSettle();
+    expect(root.isOpen, true);
+    await tester.tap(find.text('Options'));
+    await tester.pumpAndSettle();
+    expect(child.isOpen, true);
+    expect(find.text('Notifications'), findsOneWidget);
+    root.closeChildren();
+    await tester.pumpAndSettle();
+    expect(child.isOpen, false);
+    expect(root.isOpen, true);
+    root.close();
+    await tester.pumpAndSettle();
+    expect(root.isOpen, false);
+  });
+}

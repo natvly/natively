@@ -2027,3 +2027,17 @@ does not imply an isolated bar-item request. The
 [implementation report](../tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/public-button-separation.md)
 records the failing-before tests, compatibility audit, focused native checks and
 reused visual evidence. No new visual-acceptance or Phase 15 completion claim.
+
+### Configured AppBar glass ownership correction — 4 November 2026
+
+The existing outer-background suppression and singleton grouping apply to
+**all resolved glass factories**: glass, prominentGlass, clearGlass and
+prominentClearGlass. Restricting suppression to the two prominent factories
+left a redundant toolbar capsule around default configured menu buttons and
+composed avatars. MenuAnchor does not change this policy. Plain content and
+semantic filled toolbar prominence retain their bar-owned surfaces; decorative
+avatar content and native button feedback remain intact. No public API, ABI or
+new styling mechanism is introduced.
+
+[Focused failing-before tests, real application input and matched UIKit references](../tasks/app_bar_native_menu_2026-11-03/implementation/ios-background-2026-11-04/README.md)
+record the exact coverage and limitations.

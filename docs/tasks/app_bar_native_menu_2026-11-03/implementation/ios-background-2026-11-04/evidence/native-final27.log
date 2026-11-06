@@ -1,0 +1,272 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -scheme NativelyIos -destination id=394B2939-328F-412D-9199-74C45E9164E6 -parallel-testing-enabled NO -derivedDataPath /tmp/natively-menu-background-20261104/native-build "-only-testing:NativelyIosTests/NavigationPageTests" "-only-testing:NativelyIosTests/NativeMenuTests" "-only-testing:NativelyIosTests/NativelyIosTests/testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups" "-only-testing:NativelyIosTests/NativelyIosTests/testAppBarMenuMetadataDoesNotChangeButtonAppearanceParsing" -resultBundlePath /tmp/natively-menu-background-20261104/native-final27.xcresult test
+
+Resolve Package Graph
+2026-11-04 10:14:20.912 xcodebuild[85549:13814237] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+
+
+Resolved source packages:
+  NativelyIos: /Users/binemmanuel/Projects/natively (antigravity)/native/ios
+
+Writing result bundle at path:
+	/tmp/natively-menu-background-20261104/native-final27.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (3 targets)
+    Target 'NativelyIos-product' in project 'NativelyIos'
+        ➜ Explicit dependency on target 'NativelyIos' in project 'NativelyIos'
+    Target 'NativelyIosTests-product' in project 'NativelyIos'
+        ➜ Explicit dependency on target 'NativelyIos' in project 'NativelyIos'
+    Target 'NativelyIos' in project 'NativelyIos' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 0700b1ae72a047317282bdfeedf8784e
+Build description path: /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/XCBuildData/0700b1ae72a047317282bdfeedf8784e.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk /tmp/natively-menu-background-20261104/native-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -o /tmp/natively-menu-background-20261104/native-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+
+ProcessInfoPlistFile /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework/Info.plist /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/empty-NativelyIos.plist (in target 'NativelyIos-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-infoPlistUtility /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/empty-NativelyIos.plist -producttype com.apple.product-type.framework -expandbuildsettings -format binary -platform iphonesimulator -o /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework/Info.plist
+
+ProcessInfoPlistFile /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Info.plist /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/empty-NativelyIosTests.plist (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-infoPlistUtility /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/empty-NativelyIosTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -o /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Info.plist
+
+CopySwiftLibs /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/NativelyIosTests --scan-folder /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Frameworks --scan-folder /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/PlugIns --scan-folder /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/SystemExtensions --scan-folder /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+PruneExplicitPrecompiledModules /tmp/natively-menu-background-20261104/native-build/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+2026-11-04 10:14:21.651 xcodebuild[85549:13814237] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+Test Suite 'Selected tests' started at 2026-11-04 10:14:22.589.
+Test Suite 'NativelyIosTests.xctest' started at 2026-11-04 10:14:22.591.
+Test Suite 'NativeMenuTests' started at 2026-11-04 10:14:22.591.
+Test Case '-[NativelyIosTests.NativeMenuTests testAssociationOwnerValidation]' started.
+Test Case '-[NativelyIosTests.NativeMenuTests testAssociationOwnerValidation]' passed (0.031 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testMalformedSnapshotsAreRejected]' started.
+Test Case '-[NativelyIosTests.NativeMenuTests testMalformedSnapshotsAreRejected]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testStatesAndOmittedPreferenceUseIndependentUIKitDefaults]' started.
+Test Case '-[NativelyIosTests.NativeMenuTests testStatesAndOmittedPreferenceUseIndependentUIKitDefaults]' passed (0.001 seconds).
+Test Suite 'NativeMenuTests' passed at 2026-11-04 10:14:22.628.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.034 (0.037) seconds
+Test Suite 'NativelyIosTests' started at 2026-11-04 10:14:22.629.
+Test Case '-[NativelyIosTests.NativelyIosTests testAppBarMenuMetadataDoesNotChangeButtonAppearanceParsing]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testAppBarMenuMetadataDoesNotChangeButtonAppearanceParsing]' passed (0.119 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups]' passed (0.071 seconds).
+Test Suite 'NativelyIosTests' passed at 2026-11-04 10:14:22.820.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.190 (0.191) seconds
+Test Suite 'NavigationPageTests' started at 2026-11-04 10:14:22.820.
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedNoBarPushRestoresVisibleBar]' started.
+2026-11-04 10:14:22.825337+0100 xctest[85725:13814622] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-11-04 10:14:22.865941+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:22.870863+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:22.928358+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:23.912330+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:23.917179+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedNoBarPushRestoresVisibleBar]' passed (1.101 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresNoBar]' started.
+2026-11-04 10:14:23.926845+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:23.936431+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:23.940697+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:24.933609+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:24.938591+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresNoBar]' passed (1.021 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresVisibleBar]' started.
+2026-11-04 10:14:24.949704+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:24.958609+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:24.968648+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:25.449728+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:25.929852+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:25.932371+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresVisibleBar]' passed (0.991 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareActivatesOnlyAfterWholeBatchValidation]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareActivatesOnlyAfterWholeBatchValidation]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareAdmitsCompletePageHierarchy]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareAdmitsCompletePageHierarchy]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' started.
+2026-11-04 10:14:25.957862+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:25.983171+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' passed (0.472 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testIncomingChromeIsConfiguredBeforePushIncludingGenuineNoBarPages]' started.
+2026-11-04 10:14:26.427468+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:26.432961+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:26.441506+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testIncomingChromeIsConfiguredBeforePushIncludingGenuineNoBarPages]' passed (1.536 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testInitialDidShowBeforePreparationBeginSettlesAndAdmitsNextPush]' started.
+2026-11-04 10:14:27.960697+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:27.971018+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:27.973589+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:28.485513+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:28.498005+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:28.986702+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:28.991538+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testInitialDidShowBeforePreparationBeginSettlesAndAdmitsNextPush]' passed (1.548 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testInvalidWholeBatchDoesNotScheduleUIKitPreparation]' started.
+2026-11-04 10:14:29.505318+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testInvalidWholeBatchDoesNotScheduleUIKitPreparation]' passed (0.059 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testKeyedAppBarGroupsRetainItemsAndRejectConflictingBatches]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testKeyedAppBarGroupsRetainItemsAndRejectConflictingBatches]' passed (0.210 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalAssociationLossRollsBackAndRetiredCompletionCannotStartNextTransaction]' started.
+2026-11-04 10:14:29.786458+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:29.788496+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:29.794375+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:29.798637+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:30.283642+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:30.816296+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:30.837328+0100 xctest[85725:13814622] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:14:30.863898+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:30.874725+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalAssociationLossRollsBackAndRetiredCompletionCannotStartNextTransaction]' passed (1.588 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalOwnerCloseRetiresPendingCompletion]' started.
+2026-11-04 10:14:31.368739+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:31.378067+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:31.380603+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:31.875347+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:32.374174+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:32.382331+0100 xctest[85725:13814622] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:14:32.406022+0100 xctest[85725:13814622] [Assert] Inconsistent state handled when removing old search controller. Investigate if repro steps are available. Otherwise, ignore.
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalOwnerCloseRetiresPendingCompletion]' passed (1.046 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalRefusedCompletionRollsBackInsteadOfWaitingForever]' started.
+2026-11-04 10:14:32.418751+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:32.427127+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:32.430180+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:32.924054+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:33.428601+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:33.434079+0100 xctest[85725:13814622] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:14:33.454064+0100 xctest[85725:13814622] [Assert] Inconsistent state handled when removing old search controller. Investigate if repro steps are available. Otherwise, ignore.
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalRefusedCompletionRollsBackInsteadOfWaitingForever]' passed (1.047 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalTeardownTerminatesPendingHandoff]' started.
+2026-11-04 10:14:33.465159+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:33.475411+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:33.478470+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:33.986914+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:34.476680+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:34.481662+0100 xctest[85725:13814622] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:14:34.489184+0100 xctest[85725:13814622] [Assert] Inconsistent state handled when removing old search controller. Investigate if repro steps are available. Otherwise, ignore.
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalTeardownTerminatesPendingHandoff]' passed (1.036 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership]' started.
+2026-11-04 10:14:34.501552+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership]' passed (0.019 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testMissingContentReadinessRestoresBeforeBeginAndReleasesAfterAcknowledgement]' started.
+2026-11-04 10:14:34.520495+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testMissingContentReadinessRestoresBeforeBeginAndReleasesAfterAcknowledgement]' passed (0.074 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testNavigationEventRegistrationDoesNotInstallGestureHandler]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testNavigationEventRegistrationDoesNotInstallGestureHandler]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testPresentationOwnerIsExplicitAndCannotChangeWhileRegistered]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testPresentationOwnerIsExplicitAndCannotChangeWhileRegistered]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testProductionPagePreparationCommitAndNativePop]' started.
+2026-11-04 10:14:34.606090+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:34.611869+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:34.614629+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:35.099680+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:35.574941+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:35.576072+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:35.581223+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testProductionPagePreparationCommitAndNativePop]' passed (1.468 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion]' started.
+2026-11-04 10:14:36.069218+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:36.078134+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:36.080511+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:36.569653+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:37.096172+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:37.167783+0100 xctest[85725:13814622] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:14:37.262454+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:37.306535+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion]' passed (1.725 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalDuringOwnedSearchOpeningWaitsForDismissalAndSettlesOnce]' started.
+2026-11-04 10:14:37.796695+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:37.804224+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:37.806875+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:38.298047+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:38.790988+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:38.796763+0100 xctest[85725:13814622] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:14:38.813816+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:38.819946+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalDuringOwnedSearchOpeningWaitsForDismissalAndSettlesOnce]' passed (1.520 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion]' started.
+2026-11-04 10:14:39.315122+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:39.323221+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:39.325419+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:39.818947+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:40.310361+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:40.316029+0100 xctest[85725:13814622] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:14:40.333999+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:40.340157+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion]' passed (1.530 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' started.
+2026-11-04 10:14:40.845103+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:40.854797+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:40.864732+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:41.355895+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' passed (1.010 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesCommittedPageBeforeProof]' started.
+2026-11-04 10:14:41.858544+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesCommittedPageBeforeProof]' passed (0.019 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesOnlyMatchingContainerAndReplaysProof]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesOnlyMatchingContainerAndReplaysProof]' passed (0.007 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSessionEpochAdvancesAcrossResetAndHostReplacement]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testSessionEpochAdvancesAcrossResetAndHostReplacement]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSuffixRemovalRetainsDestinationAndSettlesOnce]' started.
+2026-11-04 10:14:41.886362+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:41.894926+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:41.899736+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:42.398728+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:42.884052+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:42.885992+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testSuffixRemovalRetainsDestinationAndSettlesOnce]' passed (1.509 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testVoiceOverEscapeUsesNativePageSettlement]' started.
+2026-11-04 10:14:43.506050+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:43.507544+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:43.511149+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+2026-11-04 10:14:44.001080+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testVoiceOverEscapeUsesNativePageSettlement]' passed (1.095 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence]' started.
+2026-11-04 10:14:44.489764+0100 xctest[85725:13814622] [API] cannot add handler to 0 from 0 - dropping
+Test Case '-[NativelyIosTests.NavigationPageTests testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence]' passed (0.018 seconds).
+Test Suite 'NavigationPageTests' passed at 2026-11-04 10:14:44.501.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 21.667 (21.682) seconds
+Test Suite 'NativelyIosTests.xctest' passed at 2026-11-04 10:14:44.502.
+	 Executed 34 tests, with 0 failures (0 unexpected) in 21.891 (21.911) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 10:14:44.502.
+	 Executed 34 tests, with 0 failures (0 unexpected) in 21.891 (21.913) seconds
+2026-11-04 10:14:44.515 xcodebuild[85549:13814237] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:14:44.515 xcodebuild[85549:13814237] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:14:44.516 xcodebuild[85549:13814237] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:14:44.781 xcodebuild[85549:13814237] [MT] IDETestOperationsObserverDebug: 23.170 elapsed -- Testing started completed.
+2026-11-04 10:14:44.781 xcodebuild[85549:13814237] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-04 10:14:44.781 xcodebuild[85549:13814237] [MT] IDETestOperationsObserverDebug: 23.170 sec, +23.170 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-menu-background-20261104/native-final27.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

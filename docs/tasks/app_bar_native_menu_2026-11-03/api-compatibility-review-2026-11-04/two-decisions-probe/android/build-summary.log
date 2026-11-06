@@ -1,0 +1,45 @@
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preExpressiveDebugBuild UP-TO-DATE
+> Task :app:mergeExpressiveDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateExpressiveDebugBuildConfig
+> Task :app:generateExpressiveDebugResources
+> Task :app:packageExpressiveDebugResources
+> Task :app:processExpressiveDebugNavigationResources
+> Task :app:generateExpressiveDebugAssets UP-TO-DATE
+> Task :app:javaPreCompileExpressiveDebug
+> Task :app:parseExpressiveDebugLocalResources
+> Task :app:mergeExpressiveDebugAssets
+> Task :app:compressExpressiveDebugAssets
+> Task :app:desugarExpressiveDebugFileDependencies
+> Task :app:generateExpressiveDebugRFile
+> Task :app:checkExpressiveDebugAarMetadata
+> Task :app:mapExpressiveDebugSourceSetPaths
+> Task :app:compileExpressiveDebugNavigationResources
+> Task :app:createExpressiveDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksExpressiveDebug
+> Task :app:processExpressiveDebugMainManifest
+> Task :app:processExpressiveDebugManifest
+> Task :app:mergeExpressiveDebugJniLibFolders
+> Task :app:validateSigningExpressiveDebug
+> Task :app:writeExpressiveDebugAppMetadata
+> Task :app:mergeExpressiveDebugNativeLibs
+> Task :app:writeExpressiveDebugSigningConfigVersions
+> Task :app:checkExpressiveDebugDuplicateClasses
+> Task :app:stripExpressiveDebugDebugSymbols
+> Task :app:processExpressiveDebugManifestForPackage
+> Task :app:mergeLibDexExpressiveDebug
+> Task :app:mergeExpressiveDebugResources
+> Task :app:processExpressiveDebugResources
+> Task :app:mergeExtDexExpressiveDebug
+> Task :app:compileExpressiveDebugKotlin
+w: file:///private/tmp/natively-menu-two-decisions-20261104/android/app/src/main/java/org/natively/assessment/menu/ProbeActivity.kt:23:86 'val systemWindowInsetTop: Int' is deprecated. Deprecated in Java.
+> Task :app:compileExpressiveDebugJavaWithJavac
+> Task :app:dexBuilderExpressiveDebug
+> Task :app:processExpressiveDebugJavaRes
+> Task :app:mergeExpressiveDebugGlobalSynthetics
+> Task :app:mergeProjectDexExpressiveDebug
+> Task :app:mergeExpressiveDebugJavaResource
+> Task :app:packageExpressiveDebug
+> Task :app:createExpressiveDebugApkListingFileRedirect
+> Task :app:assembleExpressiveDebug
+BUILD SUCCESSFUL in 12s

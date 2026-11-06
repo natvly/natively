@@ -1,0 +1,174 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project /Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/driver/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=394B2939-328F-412D-9199-74C45E9164E6" -derivedDataPath /Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/fixture-driver-build -parallel-testing-enabled NO "-only-testing:ControlTests/ControlTests/testIndependentNativeMovingMenu" -resultBundlePath /Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/native-moving27.xcresult
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/native-moving27.xcresult
+
+2026-11-05 01:14:50.251 xcodebuild[23156:1609498] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 01:14:52.127440+0100 ControlTests-Runner[23185:1609740] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-05 01:14:55.950.
+Test Suite 'ControlTests.xctest' started at 2026-11-05 01:14:55.951.
+Test Suite 'ControlTests' started at 2026-11-05 01:14:55.951.
+Test Case '-[ControlTests.ControlTests testIndependentNativeMovingMenu]' started.
+    t =     0.01s Start Test at 2026-11-05 01:14:55.961
+    t =     0.07s Set Up
+    t =     0.08s Open dev.natively.bodymenu
+    t =     0.08s     Launch dev.natively.bodymenu
+    t =     0.12s         Setting up automation session
+objc[23185]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.8FHHyq/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x109c94398) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.8FHHyq/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x109dcc310). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     2.47s         Wait for dev.natively.bodymenu to idle
+    t =     4.00s Waiting 10.0s for "Native moving icon" Button to exist
+    t =     5.10s     Checking `Expect predicate `existsNoRetry == 1` for object "Native moving icon" Button`
+    t =     5.10s         Checking existence of `"Native moving icon" Button`
+    t =     5.19s Find the "Native moving icon" Button
+    t =     5.20s Tap "Native moving icon" Button
+    t =     5.20s     Wait for dev.natively.bodymenu to idle
+    t =     5.20s     Find the "Native moving icon" Button
+    t =     5.21s     Check for interrupting elements affecting "Native moving icon" Button
+    t =     5.26s     Synthesize event
+    t =     5.65s     Wait for dev.natively.bodymenu to idle
+    t =     6.53s Waiting 4.0s for "Current action" Button to exist
+    t =     7.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Current action" Button`
+    t =     7.62s         Checking existence of `"Current action" Button`
+    t =     7.66s Requesting snapshot of accessibility hierarchy for app with pid 23229
+    t =     7.73s Requesting snapshot of accessibility hierarchy for app with pid 23229
+INPUT_TRACE 1793837703.6079679 independent-native-menu-source-moved Attributes: Application, 0x10988cdc0, pid: 23229, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10988cdc0, pid: 23229, label: 'Bodymenu'
+    Window (Main), 0x10988de00, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10988df40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10988e1c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10988e080, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10988e300, {{0.0, 0.0}, {440.0, 956.0}}
+            StaticText, 0x10988e580, {{100.0, 269.0}, {300.0, 48.0}}, label: 'Original native frame'
+            Button, 0x10988e440, {{0.0, 389.0}, {48.0, 48.0}}, label: 'Native moving icon'
+      Other, 0x10988e6c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10988e940, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10988ea80, {{8.0, 387.7}, {250.0, 104.0}}
+            Other, 0x10988ed00, {{8.0, 387.7}, {250.0, 104.0}}
+              Other, 0x10988ebc0, {{8.0, 387.7}, {250.0, 104.0}}
+                Other, 0x10988ee40, {{8.0, 387.7}, {250.0, 104.0}}
+                CollectionView, 0x10988ef80, {{8.0, 387.7}, {250.0, 956.0}}
+                  Cell, 0x10988f200, {{8.0, 397.7}, {250.0, 42.0}}
+                    Button, 0x10988f0c0, {{8.0, 397.7}, {250.0, 42.0}}, label: 'Current action'
+                  Cell, 0x10988f340, {{8.0, 439.7}, {250.0, 42.0}}
+                    Button, 0x10988f5c0, {{8.0, 439.7}, {250.0, 42.0}}, label: 'Stable action'
+                  Other, 0x10988f700, {{225.0, 417.7}, {30.0, 44.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10988f480, {{252.0, 420.7}, {3.0, 38.0}}
+                  Other, 0x10988f840, {{62.0, 428.7}, {196.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10988fac0, {{65.0, 455.7}, {190.0, 3.0}}
+                  Other, 0x10988fc00, {{225.0, 417.7}, {30.0, 44.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10988f980, {{252.0, 420.7}, {3.0, 38.0}}
+                  Other, 0x10988fd40, {{62.0, 428.7}, {196.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10988fe80, {{65.0, 455.7}, {190.0, 3.0}}
+              Other, 0x10988c640, {{8.0, 387.7}, {250.0, 104.0}}
+                Other, 0x10988cb40, {{8.0, 387.7}, {250.0, 104.0}}
+                  Other, 0x106a8fac0, {{8.0, 387.7}, {250.0, 104.0}}
+                    Other, 0x106a8fd40, {{8.0, 387.7}, {250.0, 104.0}}
+                      Other, 0x106a8fc00, {{8.0, 387.7}, {250.0, 104.0}}
+                        Other, 0x106a8d400, {{8.0, 387.7}, {250.0, 44.0}}
+                    Other, 0x106a8d540, {{8.0, 387.7}, {250.0, 104.0}}
+                      Other, 0x106a8f200, {{8.0, 387.7}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10988cdc0, pid: 23229, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106a8f480, pid: 23229, label: 'Bodymenu'
+  }
+
+    t =     7.74s Find the Application 'dev.natively.bodymenu'
+    t =     7.87s Added attachment named 'independent-native-menu-source-moved'
+    t =     7.87s Tap "Stable action" Button
+    t =     7.87s     Wait for dev.natively.bodymenu to idle
+    t =     7.87s     Find the "Stable action" Button
+    t =     7.88s     Check for interrupting elements affecting "Stable action" Button
+    t =     7.89s     Synthesize event
+    t =     8.19s     Wait for dev.natively.bodymenu to idle
+    t =     9.22s Find the "Native moving icon" Button
+    t =     9.23s Tap "Native moving icon" Button
+    t =     9.23s     Wait for dev.natively.bodymenu to idle
+    t =     9.23s     Find the "Native moving icon" Button
+    t =     9.24s     Check for interrupting elements affecting "Native moving icon" Button
+    t =     9.25s     Synthesize event
+    t =     9.54s     Wait for dev.natively.bodymenu to idle
+    t =    10.36s Waiting 4.0s for "Current action" Button to exist
+    t =    11.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Current action" Button`
+    t =    11.44s         Checking existence of `"Current action" Button`
+    t =    11.46s Requesting snapshot of accessibility hierarchy for app with pid 23229
+    t =    11.52s Requesting snapshot of accessibility hierarchy for app with pid 23229
+INPUT_TRACE 1793837707.4102159 independent-native-menu-reopened Attributes: Application, 0x10988ed00, pid: 23229, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10988ed00, pid: 23229, label: 'Bodymenu'
+    Window (Main), 0x10988cdc0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10988de00, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10988e6c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10988e940, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10988ea80, {{0.0, 0.0}, {440.0, 956.0}}
+            StaticText, 0x10988c640, {{100.0, 269.0}, {300.0, 48.0}}, label: 'Original native frame'
+            Button, 0x10988cb40, {{0.0, 389.0}, {48.0, 48.0}}, label: 'Native moving icon'
+      Other, 0x10988ebc0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10988ef80, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10988fd40, {{8.0, 385.3}, {250.0, 104.0}}
+            Other, 0x10988fe80, {{8.0, 385.3}, {250.0, 104.0}}
+              Other, 0x10988fc00, {{8.0, 385.3}, {250.0, 104.0}}
+                Other, 0x10988f980, {{8.0, 385.3}, {250.0, 104.0}}
+                CollectionView, 0x10988f840, {{8.0, 385.3}, {250.0, 956.0}}
+                  Cell, 0x10988fac0, {{8.0, 395.3}, {250.0, 42.0}}
+                    Button, 0x10988f700, {{8.0, 395.3}, {250.0, 42.0}}, label: 'Current action'
+                  Cell, 0x10988f480, {{8.0, 437.3}, {250.0, 42.0}}
+                    Button, 0x10988f340, {{8.0, 437.3}, {250.0, 42.0}}, label: 'Stable action'
+                  Other, 0x10988f5c0, {{225.0, 415.3}, {30.0, 44.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10988f200, {{252.0, 418.3}, {3.0, 38.0}}
+                  Other, 0x10988f0c0, {{62.0, 426.3}, {196.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10988ee40, {{65.0, 453.3}, {190.0, 3.0}}
+                  Other, 0x10988e1c0, {{225.0, 415.3}, {30.0, 44.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10988e080, {{252.0, 418.3}, {3.0, 38.0}}
+                  Other, 0x10988e300, {{62.0, 426.3}, {196.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10988e440, {{65.0, 453.3}, {190.0, 3.0}}
+              Other, 0x10988e580, {{8.0, 385.3}, {250.0, 104.0}}
+                Other, 0x10988df40, {{8.0, 385.3}, {250.0, 104.0}}
+                  Other, 0x106a8fac0, {{8.0, 385.3}, {250.0, 104.0}}
+                    Other, 0x106a8d540, {{8.0, 385.3}, {250.0, 104.0}}
+                      Other, 0x106a8f200, {{8.0, 385.3}, {250.0, 104.0}}
+                        Other, 0x106a8fd40, {{8.0, 385.3}, {250.0, 44.0}}
+                    Other, 0x106a8fc00, {{8.0, 385.3}, {250.0, 104.0}}
+                      Other, 0x106a8d400, {{8.0, 385.3}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10988ed00, pid: 23229, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106a8f480, pid: 23229, label: 'Bodymenu'
+  }
+
+    t =    11.54s Find the Application 'dev.natively.bodymenu'
+    t =    11.65s Added attachment named 'independent-native-menu-reopened'
+    t =    11.65s Tap "Stable action" Button
+    t =    11.65s     Wait for dev.natively.bodymenu to idle
+    t =    11.66s     Find the "Stable action" Button
+    t =    11.67s     Check for interrupting elements affecting "Stable action" Button
+    t =    11.68s     Synthesize event
+    t =    11.97s     Wait for dev.natively.bodymenu to idle
+    t =    13.00s Tear Down
+Test Case '-[ControlTests.ControlTests testIndependentNativeMovingMenu]' passed (13.382 seconds).
+Test Suite 'ControlTests' passed at 2026-11-05 01:15:09.343.
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.382 (13.392) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-05 01:15:09.345.
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.382 (13.394) seconds
+Test Suite 'Selected tests' passed at 2026-11-05 01:15:09.347.
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.382 (13.397) seconds
+2026-11-05 01:15:09.380 xcodebuild[23156:1609498] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 01:15:09.381 xcodebuild[23156:1609498] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 01:15:09.381 xcodebuild[23156:1609498] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 01:15:09.662 xcodebuild[23156:1609498] [MT] IDETestOperationsObserverDebug: 19.525 elapsed -- Testing started completed.
+2026-11-05 01:15:09.662 xcodebuild[23156:1609498] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-05 01:15:09.662 xcodebuild[23156:1609498] [MT] IDETestOperationsObserverDebug: 19.525 sec, +19.525 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/native-moving27.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

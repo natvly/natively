@@ -1,0 +1,90 @@
+import 'dart:io';
+import 'package:natively/natively.dart';
+
+void main() => runApp(
+  NativeApp.router(
+    router: Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute(
+          path: '/',
+          builder: (context, state) => const KeyboardPage(),
+        ),
+      ],
+    ),
+  ),
+);
+
+class KeyboardPage extends StatefulWidget {
+  const KeyboardPage({super.key});
+  @override
+  State<KeyboardPage> createState() => _KeyboardPageState();
+}
+
+class _KeyboardPageState extends State<KeyboardPage> {
+  bool checked = false;
+  int selected = 0;
+  void select(String value) {
+    File('${Directory.systemTemp.path}/keyboard-intent.log').writeAsStringSync(
+      '${DateTime.now().microsecondsSinceEpoch / 1000000} selected=$value count=${++selected}\n',
+      mode: FileMode.append,
+    );
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Keyboard acceptance')),
+    body: ListView(
+      children: [
+        Text('Selected $selected'),
+        SizedBox(height: 180),
+        Row(
+          children: [
+            SizedBox(
+              width: 48,
+              height: 48,
+              child: MenuAnchor(
+                menuChildren: [
+                  MenuItemButton(
+                    onPressed: () => select('Select'),
+                    child: const Text('Select'),
+                  ),
+                  CheckboxMenuButton(
+                    value: checked,
+                    onChanged: (value) {
+                      checked = value ?? false;
+                      select('Checked');
+                    },
+                    child: const Text('Checked'),
+                  ),
+                  const MenuItemButton(
+                    onPressed: null,
+                    child: Text('Disabled'),
+                  ),
+                  SubmenuButton(
+                    menuChildren: [
+                      MenuItemButton(
+                        onPressed: () => select('Nested select'),
+                        child: const Text('Nested select'),
+                      ),
+                    ],
+                    child: const Text('More'),
+                  ),
+                ],
+                builder: (context, controller, child) => IconButton(
+                  tooltip: 'Keyboard menu',
+                  onPressed: controller.open,
+                  icon: const Icon.adaptive(
+                    material: Icons.more_horiz,
+                    sfSymbol: SFSymbols.ellipsis,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+}

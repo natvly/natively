@@ -1,0 +1,95 @@
+import UIKit
+func record(_ message: String) {
+    let line = String(format: "%.3f %@\n", ProcessInfo.processInfo.systemUptime, message)
+    let url = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Documents/events.log")
+    if !FileManager.default.fileExists(atPath: url.path) { FileManager.default.createFile(atPath: url.path, contents: nil) }
+    if let file = try? FileHandle(forWritingTo: url) { file.seekToEndOfFile(); file.write(Data(line.utf8)); try? file.close() }
+}
+final class ProbeButton: UIButton {
+    override func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willDisplayMenuFor configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) {
+        super.contextMenuInteraction(interaction, willDisplayMenuFor: configuration, animator: animator)
+        record("button willDisplay held=\(isHeld)")
+        animator?.addCompletion { record("button display completion held=\(self.isHeld)") }
+    }
+    override func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willEndFor configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) {
+        super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
+        record("button willEnd held=\(isHeld)")
+        animator?.addCompletion { record("button end completion held=\(self.isHeld)") }
+    }
+}
+@main final class App: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: "Probe", sessionRole: connectingSceneSession.role)
+        config.delegateClass = Scene.self
+        return config
+    }
+}
+final class Scene: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        let window = UIWindow(windowScene: scene as! UIWindowScene)
+        window.rootViewController = UINavigationController(rootViewController: Probe())
+        self.window = window
+        window.makeKeyAndVisible()
+    }
+}
+final class Probe: UIViewController, UIEditMenuInteractionDelegate {
+    let button = ProbeButton(type: .system)
+    var interaction: UIEditMenuInteraction!
+    let edit = ProcessInfo.processInfo.arguments.contains("-edit")
+    var calls = 0
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = edit ? "Edit menu alternative — PROBE" : "UIButton controller — PROBE"
+        view.backgroundColor = .systemBackground
+        button.configuration = .plain()
+        button.setImage(UIImage(systemName: "ellipsis"), for: .normal)
+        button.accessibilityLabel = "Task options"
+        button.addAction(UIAction { [weak self] _ in
+            guard let self else { return }; self.calls += 1; record("ordinary callback \(self.calls)")
+            DispatchQueue.main.async { self.open() }
+        }, for: .touchUpInside)
+        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: button)
+        interaction = UIEditMenuInteraction(delegate: self)
+        if edit { button.addInteraction(interaction) }
+    }
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        func after(_ time: Double, _ action: @escaping () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + time, execute: action) }
+        after(1) { record("ordinary activation request"); self.button.sendActions(for: .touchUpInside) }
+        after(2) { record("settled held=\(self.button.isHeld) callbacks=\(self.calls)") }
+        after(4) { record("close request"); self.close() }
+        after(4.05) { record("repeat close"); self.close() }
+        after(5) { record("open request"); self.open() }
+        after(5.02) { record("interrupted close"); self.close() }
+        after(6) { record("open again"); self.open() }
+        after(9) { record("remove owner; dismiss first"); self.close(); self.navigationItem.rightBarButtonItem = nil }
+        after(10) { record("reattach same button"); self.navigationItem.rightBarButtonItem = UIBarButtonItem(customView: self.button) }
+        after(11) { self.open() }
+        after(14) { record("disable owner; dismiss"); self.button.isEnabled = false; self.close() }
+        after(15) { record("final held=\(self.button.isHeld) callbacks=\(self.calls)") }
+    }
+    func menu() -> UIMenu {
+        UIMenu(children: [
+            UIAction(title: "Show Completed", image: UIImage(systemName: "checkmark"), state: .on) { _ in record("selected checked") },
+            UIAction(title: "Profile", image: UIImage(systemName: "person")) { _ in record("selected profile") },
+            UIAction(title: "Export…", image: UIImage(systemName: "square.and.arrow.up"), attributes: .disabled) { _ in record("ERROR selected disabled") }
+        ])
+    }
+    func open() {
+        guard button.isEnabled, button.window != nil else { record("rejected unavailable owner"); return }
+        if edit { interaction.presentEditMenu(with: UIEditMenuConfiguration(identifier: nil, sourcePoint: CGPoint(x: button.bounds.midX, y: button.bounds.maxY))) }
+        else {
+            button.menu = menu()
+            button.showsMenuAsPrimaryAction = true
+            button.performPrimaryAction()
+            button.showsMenuAsPrimaryAction = false
+            record("restored ordinary activation held=\(button.isHeld)")
+        }
+    }
+    func close() { if edit { interaction.dismissMenu() } else { button.contextMenuInteraction?.dismissMenu() } }
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction, menuFor configuration: UIEditMenuConfiguration, suggestedActions: [UIMenuElement]) -> UIMenu? { menu() }
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction, targetRectFor configuration: UIEditMenuConfiguration) -> CGRect { button.bounds }
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction, willPresentMenuFor configuration: UIEditMenuConfiguration, animator: any UIEditMenuInteractionAnimating) { record("edit willPresent"); animator.addCompletion { record("edit present completion") } }
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction, willDismissMenuFor configuration: UIEditMenuConfiguration, animator: any UIEditMenuInteractionAnimating) { record("edit willDismiss"); animator.addCompletion { record("edit dismiss completion") } }
+}

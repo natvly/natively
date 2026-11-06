@@ -1,0 +1,146 @@
+import 'dart:io';
+import 'package:natively/natively.dart';
+import 'package:natively_widgets/natively_widgets.dart';
+
+void trace(String value) =>
+    File('${Directory.systemTemp.path}/movement-intent.log').writeAsStringSync(
+      '${DateTime.now().microsecondsSinceEpoch / 1000000} $value\n',
+      mode: FileMode.append,
+    );
+void main() => runApp(
+  NativeApp.router(
+    router: Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute(
+          path: '/',
+          builder: (context, state) => const MovementPage(),
+        ),
+      ],
+    ),
+  ),
+);
+
+class MovementPage extends StatefulWidget {
+  const MovementPage({super.key});
+  @override
+  State<MovementPage> createState() => _MovementPageState();
+}
+
+class _MovementPageState extends State<MovementPage> {
+  String mode = 'none';
+  bool moved = false, present = true, rowPresent = true, rowEnabled = true;
+  int selected = 0, opened = 0, closed = 0;
+
+  void arm(String value) => setState(() {
+    mode = value;
+    moved = false;
+    present = true;
+    rowPresent = true;
+    rowEnabled = true;
+  });
+
+  void didOpen() {
+    trace('open mode=$mode count=${++opened}');
+    setState(() {
+      if (mode == 'move') moved = true;
+      if (mode == 'remove') present = false;
+      if (mode == 'disable row') rowEnabled = false;
+      if (mode == 'remove row') rowPresent = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Movement acceptance')),
+    body: ListView(
+      children: [
+        for (final value in ['move', 'remove', 'disable row', 'remove row'])
+          TextButton(onPressed: () => arm(value), child: Text('Arm $value')),
+        Text('Mode $mode selected $selected opens $opened closes $closed'),
+        SizedBox(height: moved ? 140 : 20),
+        if (present)
+          SizedBox(
+            height: 48,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (final kind in ['icon', 'text', 'avatar'])
+                  SizedBox(
+                    width: kind == 'text' ? 104 : 48,
+                    height: 48,
+                    child: MovingTrigger(
+                      kind: kind,
+                      rowPresent: rowPresent,
+                      rowEnabled: rowEnabled,
+                      onOpen: didOpen,
+                      onClose: () {
+                        trace('close mode=$mode count=${++closed}');
+                        setState(() {});
+                      },
+                      onSelected: () {
+                        trace('selected mode=$mode count=${++selected}');
+                        setState(() {});
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+class MovingTrigger extends StatelessWidget {
+  const MovingTrigger({
+    required this.kind,
+    required this.rowPresent,
+    required this.rowEnabled,
+    required this.onOpen,
+    required this.onClose,
+    required this.onSelected,
+    super.key,
+  });
+  final String kind;
+  final bool rowPresent, rowEnabled;
+  final VoidCallback onOpen, onClose, onSelected;
+  @override
+  Widget build(BuildContext context) => MenuAnchor(
+    onOpen: onOpen,
+    onClose: onClose,
+    menuChildren: [
+      if (rowPresent)
+        MenuItemButton(
+          key: const ValueKey('current'),
+          onPressed: rowEnabled ? onSelected : null,
+          child: const Text('Current action'),
+        ),
+      MenuItemButton(onPressed: onSelected, child: const Text('Stable action')),
+    ],
+    builder: (context, menu, child) => kind == 'text'
+        ? TextButton(onPressed: menu.open, child: const Text('Move text'))
+        : IconButton(
+            tooltip: 'Move $kind',
+            onPressed: menu.open,
+            icon: kind == 'avatar'
+                ? ClipOval(
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      color: Color(0xff2155aa),
+                      child: Center(
+                        child: Text(
+                          'AV',
+                          style: TextStyle(color: Colors.white, fontSize: 11),
+                        ),
+                      ),
+                    ),
+                  )
+                : const Icon.adaptive(
+                    material: Icons.more_vert,
+                    sfSymbol: SFSymbols.ellipsis,
+                  ),
+          ),
+  );
+}

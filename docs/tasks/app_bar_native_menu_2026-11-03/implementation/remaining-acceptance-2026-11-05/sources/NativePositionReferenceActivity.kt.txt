@@ -1,0 +1,79 @@
+package dev.natively.bodymenu
+
+import android.os.Bundle
+import android.graphics.*
+import android.graphics.drawable.BitmapDrawable
+import android.view.ContextThemeWrapper
+import androidx.fragment.app.FragmentActivity
+import androidx.core.view.WindowCompat
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.*
+import androidx.compose.ui.viewinterop.AndroidView
+import com.google.android.material.button.MaterialButton
+
+/** Independent native reference. No Natively presenter or coordinate conversion. */
+class NativePositionReferenceActivity : FragmentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val dark = intent.getBooleanExtra("dark", true)
+        val x = intent.getIntExtra("x", 421)
+        val y = intent.getIntExtra("y", 1233)
+        val configuration = android.content.res.Configuration(resources.configuration).apply {
+            uiMode = (uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                (if (dark) android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_NO)
+        }
+        val themed = ContextThemeWrapper(createConfigurationContext(configuration),
+            com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar)
+        val font = Typeface.createFromAsset(assets, "natively_assets/packages/natively_widgets/assets/MaterialIcons-Regular.otf")
+        fun glyph(code: Int): Bitmap {
+            val bitmap = Bitmap.createBitmap(72, 72, Bitmap.Config.ARGB_8888)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = font; textSize = 72f; color = Color.WHITE; textAlign = Paint.Align.CENTER }
+            val metrics = paint.fontMetrics
+            Canvas(bitmap).drawText(String(Character.toChars(code)), 36f, 36f - (metrics.ascent + metrics.descent) / 2, paint)
+            return bitmap
+        }
+        setContentView(ComposeView(this).apply {
+            setContent {
+                MaterialExpressiveTheme(colorScheme = if (dark) darkColorScheme() else expressiveLightColorScheme()) {
+                    var open by remember { mutableStateOf(false) }
+                    Surface(Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxSize()) {
+                            Box(Modifier.offset { IntOffset(x, y) }.size(48.dp).onGloballyPositioned {
+                                android.util.Log.i("NATIVE_REFERENCE", "anchor=${it.positionInWindow()} size=${it.size}")
+                            }) {
+                                AndroidView(modifier = Modifier.fillMaxSize(), factory = {
+                                    MaterialButton(themed, null, com.google.android.material.R.attr.materialIconButtonStyle).apply {
+                                        text = ""; icon = BitmapDrawable(resources, glyph(0xe404)); iconSize = 72; iconPadding = 0
+                                        contentDescription = "Native reference menu"
+                                        setOnClickListener { open = true }
+                                    }
+                                })
+                                val native = MenuDefaults.rememberDropdownMenuPopupPositionProvider(MenuAnchorPosition.Below)
+                                DropdownMenuPopup(open, { open = false }, popupPositionProvider = native) {
+                                    DropdownMenuGroup(MenuDefaults.groupShape(0, 1), modifier = Modifier.verticalScroll(rememberScrollState())) {
+                                        listOf("Select chats", "Read all").forEachIndexed { index, label ->
+                                            DropdownMenuItem(onClick = { open = false }, text = { Text(label) },
+                                                shape = MenuDefaults.itemShape(index, 2).shape,
+                                                leadingIcon = { Icon(BitmapPainter(glyph(if (index == 0) 0xe159 else 0xf639).asImageBitmap()), null, Modifier.size(MenuDefaults.LeadingIconSize)) })
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        })
+    }
+}

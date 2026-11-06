@@ -1,0 +1,28 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/driver/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -parallel-testing-enabled NO -derivedDataPath /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/driver-build-final2 "-only-testing:ControlTests/ControlTests/testApplicationTonalAfter" "-only-testing:ControlTests/ControlTests/testApplicationRapidAcrossSlotsAndLiveAvatar" -resultBundlePath /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/app-after-aligned-26.xcresult
+/Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/driver/ControlTests.swift:176: error: -[ControlTests.ControlTests testApplicationRapidAcrossSlotsAndLiveAvatar] : XCTAssertFalse failed
+Test Case '-[ControlTests.ControlTests testApplicationRapidAcrossSlotsAndLiveAvatar]' failed (72.659 seconds).
+PAINT Leading ellipsis dark=true pixels=132x132 painted=1587 method=paint-union
+PAINT Menu ellipsis dark=true pixels=132x132 painted=1587 method=paint-union
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=1587 method=paint-union
+PAINT Leading ellipsis dark=true pixels=132x132 painted=1587 method=paint-union
+PAINT Leading ellipsis dark=true pixels=132x132 painted=1587 method=paint-union
+PAINT Menu ellipsis dark=true pixels=132x132 painted=1587 method=paint-union
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=1587 method=paint-union
+PAINT Leading ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+PAINT Menu ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+PAINT Ordinary ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+PAINT Leading ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+PAINT Leading ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+PAINT Menu ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+PAINT Ordinary ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+PAINT Leading ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+PAINT Menu ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+PAINT Ordinary ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+Test Case '-[ControlTests.ControlTests testApplicationTonalAfter]' passed (49.328 seconds).
+Test Suite 'ControlTests' failed at 2026-11-04 22:07:26.319.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 121.988 (121.990) seconds
+Test Suite 'ControlTests.xctest' failed at 2026-11-04 22:07:26.320.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 121.988 (121.991) seconds
+Test Suite 'Selected tests' failed at 2026-11-04 22:07:26.320.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 121.988 (121.992) seconds

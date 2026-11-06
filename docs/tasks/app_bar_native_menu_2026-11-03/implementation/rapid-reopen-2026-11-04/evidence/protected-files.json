@@ -1,0 +1,12 @@
+[
+  {
+    "path": "examples/counter/lib/icon_button.dart",
+    "before": "85973486e0b9eb5a7acec5e574a8f8aaad23792eb7639516f6193829cf81953b",
+    "after": "85973486e0b9eb5a7acec5e574a8f8aaad23792eb7639516f6193829cf81953b"
+  },
+  {
+    "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+    "before": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+    "after": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea"
+  }
+]

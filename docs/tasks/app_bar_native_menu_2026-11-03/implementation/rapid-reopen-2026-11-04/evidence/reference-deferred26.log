@@ -1,0 +1,24 @@
+1793801511.453298 input Menu Icon
+1793801511.456126 request held=false
+1793801511.457022 configuration allowed=true
+1793801511.482850 display ObjectIdentifier(0x0000000105e59570)
+1793801513.892455 willEnd ObjectIdentifier(0x0000000105e59570)
+1793801513.936043 input Menu Icon
+1793801513.937305 request held=true
+1793801513.937765 configuration allowed=true
+1793801513.948897 display ObjectIdentifier(0x0000000105ea8310)
+1793801514.993511 completion ObjectIdentifier(0x0000000105e59570) current=false
+1793801515.570911 willEnd ObjectIdentifier(0x0000000105ea8310)
+1793801516.776313 completion ObjectIdentifier(0x0000000105ea8310) current=true
+1793801518.136029 input Menu Avatar
+1793801518.136975 request held=false
+1793801518.137290 configuration allowed=true
+1793801518.147775 display ObjectIdentifier(0x00000001095afc60)
+1793801520.539204 willEnd ObjectIdentifier(0x00000001095afc60)
+1793801520.586460 input Menu Avatar
+1793801520.587922 request held=true
+1793801520.588192 configuration allowed=true
+1793801520.598731 display ObjectIdentifier(0x00000001095ae370)
+1793801521.643652 completion ObjectIdentifier(0x00000001095afc60) current=false
+1793801522.204006 willEnd ObjectIdentifier(0x00000001095ae370)
+1793801523.409337 completion ObjectIdentifier(0x00000001095ae370) current=true

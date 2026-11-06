@@ -1,0 +1,71 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "C879F128-8BAD-400A-A3ED-7DF75C8256DC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "fallback-submenu_0_E6B6391E-7D76-456F-9732-4F85BAB5A07F.png",
+        "timestamp" : 1793778574.527
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "6DBE1DAD-1BBC-4715-9A68-D2BE0B3512D7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "fallback-wrapper_0_5614EB59-D84C-46D1-AA55-F18B92807D4F.png",
+        "timestamp" : 1793778571.822
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "E18CFF06-B2D1-4C2C-831F-68155698DE6F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "automatic-overflow-parent-open_0_65C40834-8F43-409E-B579-E2BD915FCD89.png",
+        "timestamp" : 1793778568.716
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "AF80E479-1FE2-46C5-8A6E-586AEFF7FD32.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "automatic-overflow-parent-closed_0_15907D19-BCFB-4806-81EA-873EBFD36A64.png",
+        "timestamp" : 1793778565.976
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "E7FA0DC6-6DDE-4EF6-ABB3-4B49876B2865.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "controller-close-visible-after_0_3BC94689-ED05-4D31-A15F-E3D9B5B612C0.png",
+        "timestamp" : 1793778563.811
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "6D8401A5-08E7-4808-8E15-8DBC45FF48D2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "controller-close-visible-before_0_5A9998F1-8200-42E1-AAC0-08FC65B35D7F.png",
+        "timestamp" : 1793778558.316
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "7AC46485-B7C5-4E6B-8D9D-DB6010F99E54.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "callback-declined_0_8BF68809-9BC4-4CE3-A5B5-196144709A82.png",
+        "timestamp" : 1793778550.32
+      }
+    ],
+    "testIdentifier" : "ControlTests/testAnchorControllerAndOverflow()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testAnchorControllerAndOverflow"
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "owner_exact_response": "It works",
+  "preceding_owner_response": "Works",
+  "device": "iPhone XS / iOS18.7.11 (22H384)",
+  "build": "supplemental corrected version4",
+  "accepted": [
+    "Action icon discovery/opening/selection/dismissal",
+    "Exactly one logged callback in the confirmed selected opening, using the replacement generation"
+  ],
+  "evidence": {
+    "open_callback": 1793900446.754389,
+    "open_observation": 1793900446.779683,
+    "selection": 1793900454.299584,
+    "selection_count": 6,
+    "application_generation": 1,
+    "callback_generation": 1,
+    "close": 1793900454.85819
+  },
+  "limitations": [
+    "The earlier retrieval ended before this selected opening; preserve it as incomplete rather than a failure",
+    "Later reopening is separate and is not another selection",
+    "Intervening unsolicited navigation inputs excluded from acceptance",
+    "Exact speech/focus not reported"
+  ]
+}

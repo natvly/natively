@@ -312,10 +312,14 @@ UIKit's existing navigation controller enables large titles and each route
 selects `.always` (medium/large) or `.never` (standard). Sheet controllers use
 the same mapping. Native title appearance and content-scroll association own
 collapse; no scroll offset replay or custom title positioning is introduced.
-On iOS 17+ an expanded route's direction is applied at its navigation-controller
-trait boundary because UIKit can place the expanded title in the content scroll
-view. Standard routes remove that override and retain their existing semantic
-behavior. Runtime evidence covers iOS 26.4 and 27.0, not older versions.
+On iOS 17+ an explicitly directed AppBar applies that direction at the existing
+navigation-controller trait boundary for compact and expanded bars. Semantic
+placement alone can leave compact toolbar hit regions in the opposite direction
+after retained updates. Expanded titles can also live in the content scroll view.
+Clearing the directed AppBar removes the override and restores native inheritance.
+The [MenuAnchor fitting follow-up](tasks/app_bar_native_menu_2026-11-03/implementation/content-only-fitting-2026-11-04/README.md)
+records failed-before pointer input and matched native geometry. Runtime evidence
+covers iOS 26.4 and 27.0, not older versions.
 
 Android retains one Toolbar and its MenuItems inside a native AppBar leaf.
 Expanded mode wraps it in MDC 1.14 Expressive medium/large
@@ -534,3 +538,31 @@ must not invoke application actions. Actual TalkBack traversal is recorded in th
 UIKit exposes disabled rows in the simulator AX tree; full physical VoiceOver
 acceptance remains open. If readable disabled status fails there, admission requires
 a bounded owner decision rather than an enabled fake item or custom menu.
+
+## Body MenuAnchor and native submenus — ADR-0047 E1–E4
+
+The existing menu owner now accepts actual registered body controls as well as
+retained bar items. No surrogate anchor, synthetic click, second presenter or
+navigation coordinator is introduced. Android reuses NativelyAppBarMenu under the
+root ViewGroup/lifecycle; official Material3 beta02 DropdownMenuPopup and nested
+native popups own geometry, edge avoidance, animation, focus and dismissal. Child
+popups are focusable, matching the approved independent keyboard probe. Automatic
+overflow remains AppCompat. UIKit reuses NativelyMenuPresentation, the retained
+UIButton/UIMenu association and public primary-action path with R1 authority.
+The initial feature is admitted only on iOS17.4+ (capability3); iOS16–17.3
+reports0 while the framework minimum remains16. The visible edit-wrapper fallback
+is removed. Native prevalidation refuses unavailable declarations/commands before
+effects; applications select an alternative through the existing root capability
+snapshot. Automatic overflow and its separately approved More presentation path
+remain unchanged. See [the public boundary](NATIVE_MENUS.md).
+
+Live body avatars reuse NativelySubtreeSlot and current configured-button fitting.
+Dart owns the finite outer allocation and descendant frames; native image/content
+allocation supplies the local offer. Preferred content changes cannot resize the
+body outer frame behind Dart. The passive overlay does not intercept input or
+enumerate its ancestor button as an accessibility child. AppBar contextual fitting
+and redundant-background suppression/grouping stay in their existing owners.
+Recursive descriptors are validated before effects. Open native snapshots may
+persist; current leaf/ancestor authority rejects removed or disabled actions.
+Root lifecycle observations do not expose child navigation. Native scroll/clip,
+attachment, route publication and reset owners handle availability/teardown.

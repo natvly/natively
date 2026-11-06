@@ -1,0 +1,61 @@
+#if canImport(UIKit)
+import UIKit
+import XCTest
+
+/// Independent public UIKit reference; no Natively types or host calls.
+private final class SearchAttachmentPage: UIViewController {
+    let scroll = UIScrollView()
+    var attachmentInsets: (UIEdgeInsets, UIEdgeInsets)?
+    var deferAttachment = false
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "Search attachment"
+        view.backgroundColor = .systemBackground
+        navigationItem.largeTitleDisplayMode = .never
+        navigationItem.searchController = UISearchController(searchResultsController: UIViewController())
+        if #available(iOS 26.0, *) {
+            navigationItem.preferredSearchBarPlacement = .automatic
+            navigationItem.searchBarPlacementAllowsToolbarIntegration = true
+        }
+        scroll.frame = view.bounds
+        scroll.contentSize = CGSize(width: view.bounds.width, height: 4000)
+        scroll.contentInsetAdjustmentBehavior = .automatic
+        setContentScrollView(scroll, for: .top)
+        if !deferAttachment { view.addSubview(scroll) }
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        guard deferAttachment else { return }
+        navigationController?.view.layoutIfNeeded()
+        view.layoutIfNeeded()
+        let before = view.safeAreaInsets
+        view.addSubview(scroll)
+        attachmentInsets = (before, view.safeAreaInsets)
+    }
+}
+
+final class SearchAttachmentReferenceTests: XCTestCase {
+    func testDeferredScrollAttachmentSearchGeometry() throws {
+        let source = SearchAttachmentPage()
+        let navigation = UINavigationController(rootViewController: source)
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = navigation
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        navigation.view.layoutIfNeeded()
+        let destination = SearchAttachmentPage()
+        destination.deferAttachment = true
+        navigation.pushViewController(destination, animated: true)
+        let limit = Date().addingTimeInterval(4)
+        while destination.attachmentInsets == nil && Date() < limit {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+        }
+        let pair = try XCTUnwrap(destination.attachmentInsets)
+        print("UIKIT_REFERENCE attachment before=\(pair.0) after=\(pair.1)")
+        XCTAssertNotEqual(pair.0.top, pair.1.top,
+                          "Reference should reproduce attachment-dependent managed-search geometry")
+    }
+}
+#endif

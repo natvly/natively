@@ -1,0 +1,101 @@
+import XCTest
+final class ControlTests: XCTestCase {
+    private let names = ["default", "plain", "filled", "glass", "clearGlass", "prominentGlass", "prominentClearGlass"]
+
+    private func capture(_ app: XCUIApplication, _ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+        print("SURFACE_FRAME \(name) \(Date().timeIntervalSince1970)")
+    }
+
+    private func exercise(_ app: XCUIApplication, name: String) {
+        for label in ["Task Options", "Account Status"] {
+            let trigger = app.buttons[label].firstMatch
+            XCTAssertTrue(trigger.waitForExistence(timeout: 20), label)
+            XCTAssertTrue(trigger.isEnabled)
+            let prefix = name + (label == "Task Options" ? "-icon" : "-avatar")
+            capture(app, prefix + "-idle")
+            print("SURFACE_PRESS \(prefix) \(Date().timeIntervalSince1970)")
+            trigger.press(forDuration: 0.35)
+            XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 5))
+            XCTAssertFalse(app.buttons["Export Unavailable"].isEnabled)
+            capture(app, prefix + "-menu")
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.8)).tap()
+            XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 8))
+            capture(app, prefix + "-dismissed")
+        }
+    }
+
+    func testBeforeDefault() {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.menuacceptance")
+        for theme in ["light", "dark"] {
+            app.terminate()
+            app.launchArguments = ["-menu-" + theme]
+            app.launch()
+            exercise(app, name: "before-" + theme + "-default")
+        }
+    }
+
+    func testProductionMatrix() {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.menuacceptance")
+        for theme in ["light", "dark"] {
+            app.terminate()
+            app.launchArguments = ["-menu-" + theme]
+            app.launch()
+            for name in names {
+                XCTAssertTrue(app.staticTexts["Appearance " + name].waitForExistence(timeout: 10))
+                exercise(app, name: "after-" + theme + "-" + name)
+                app.buttons["Next appearance"].tap()
+            }
+            // Cycling clears explicit styling back to native constructor defaults.
+            XCTAssertTrue(app.staticTexts["Appearance default"].exists)
+            app.buttons["Toggle association"].tap()
+            app.buttons["Task Options"].tap()
+            XCTAssertFalse(app.buttons["Show Completed"].exists)
+            capture(app, theme + "-association-removed")
+            app.buttons["Toggle association"].tap()
+            app.buttons["Replace callbacks"].tap()
+            app.buttons["Account Status"].tap()
+            app.buttons["Show Completed"].tap()
+            XCTAssertTrue(app.staticTexts["Calls 1 generation 1 checked true"].waitForExistence(timeout: 5))
+            app.buttons["Toggle enabled"].tap()
+            XCTAssertFalse(app.buttons["Task Options"].isEnabled)
+            XCTAssertFalse(app.buttons["Account Status"].isEnabled)
+            capture(app, theme + "-disabled")
+            app.buttons["Toggle enabled"].tap()
+            app.buttons["Next appearance"].tap()
+            exercise(app, name: theme + "-decorative-avatar-plain")
+            for _ in 0..<4 { app.buttons["Next appearance"].tap() }
+            app.buttons["Toggle fill"].tap()
+            exercise(app, name: theme + "-explicit-green-fill")
+            app.buttons["Toggle fill"].tap()
+            capture(app, theme + "-fill-cleared")
+        }
+    }
+
+    func testReferenceMatrix() {
+        let app = XCUIApplication()
+        for theme in ["light", "dark"] {
+            app.terminate()
+            app.launchArguments = ["-menu-" + theme]
+            app.launch()
+            for name in names {
+                XCTAssertTrue(app.staticTexts["Appearance " + name].waitForExistence(timeout: 10))
+                exercise(app, name: "reference-" + theme + "-" + name)
+                app.buttons["Next appearance"].tap()
+            }
+        }
+    }
+
+    func testReferenceDefault() {
+        let app = XCUIApplication()
+        for theme in ["light", "dark"] {
+            app.terminate()
+            app.launchArguments = ["-menu-" + theme]
+            app.launch()
+            exercise(app, name: "allocation-reference-" + theme + "-default")
+        }
+    }
+}

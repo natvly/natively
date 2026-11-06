@@ -1,0 +1,4 @@
+965e25b94240bdb7a42cc1b6d197ff5335c9b9ae9683799d99b2217bf3a0b56e  ../00-android-extraction.patch
+5a311c5e27adaade3fd9fb636a2d3348d46acd0eaa9eb201645305898cb78dcb  ../01-menu-source.patch
+9a82a400c2ead698fd0aafbcbe0ec17e008acdcf88d6da1525793df275ef3746  ../02-menu-evidence.tar.gz
+69e75167b58f0a138e1bb1396a580672fc97583628da500c9692c741b870b40b  ../candidate-manifest.json

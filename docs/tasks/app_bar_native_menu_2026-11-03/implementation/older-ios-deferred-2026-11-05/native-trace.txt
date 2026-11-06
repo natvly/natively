@@ -1,0 +1,95 @@
+1793871194.968285 deferred-immediate launch os=26.4
+1793871196.353946 deferred-immediate callback authorized=false
+1793871199.4398642 deferred-async launch os=26.4
+1793871200.703765 deferred-async callback authorized=true
+1793871200.7129378 deferred-async menuFor
+1793871200.714494 deferred-async provider called
+1793871200.762722 deferred-async willPresent
+1793871200.793676 deferred-async provider completing
+1793871201.175764 deferred-async presented
+1793871211.375404 deferred-immediate launch os=26.4
+1793871212.6538181 deferred-immediate callback authorized=true
+1793871212.66438 deferred-immediate menuFor
+1793871212.6654382 deferred-immediate provider called
+1793871212.665834 deferred-immediate provider completing
+1793871212.684202 deferred-immediate willPresent
+1793871213.087508 deferred-immediate presented
+1793871223.00985 eager launch os=26.4
+1793871224.287319 eager callback authorized=true
+1793871224.298722 eager menuFor
+1793871224.31987 eager willPresent
+1793871224.727479 eager presented
+1793871293.223206 deferred-immediate launch os=26.4
+1793871294.520778 deferred-immediate callback authorized=false
+1793871297.481296 deferred-async launch os=26.4
+1793871298.754293 deferred-async callback authorized=true
+1793871298.765006 deferred-async menuFor
+1793871298.766056 deferred-async provider called
+1793871298.787761 deferred-async willPresent
+1793871298.812021 deferred-async provider completing
+1793871299.1961951 deferred-async presented
+1793871300.854922 deferred-async selected Completed current=1
+1793871300.8556361 deferred-async willDismiss
+1793871301.3223271 deferred-async dismissed
+1793871301.6541839 deferred-async callback authorized=true
+1793871301.655303 deferred-async menuFor
+1793871301.6555061 deferred-async provider called
+1793871301.6614718 deferred-async willPresent
+1793871301.6804562 deferred-async provider completing
+1793871302.065346 deferred-async presented
+1793871306.2315822 deferred-async selected Profile
+1793871306.232297 deferred-async willDismiss
+1793871307.830045 deferred-async dismissed
+1793871310.563774 deferred-immediate launch os=26.4
+1793871311.8543792 deferred-immediate callback authorized=true
+1793871311.865659 deferred-immediate menuFor
+1793871311.8667321 deferred-immediate provider called
+1793871311.867147 deferred-immediate provider completing
+1793871311.886255 deferred-immediate willPresent
+1793871312.2922602 deferred-immediate presented
+1793871313.7547932 deferred-immediate selected Completed current=1
+1793871313.7554932 deferred-immediate willDismiss
+1793871314.228683 deferred-immediate dismissed
+1793871314.554261 deferred-immediate callback authorized=true
+1793871314.555325 deferred-immediate menuFor
+1793871314.555533 deferred-immediate provider called
+1793871314.555838 deferred-immediate provider completing
+1793871314.5658522 deferred-immediate willPresent
+1793871314.95828 deferred-immediate presented
+1793871318.9411469 deferred-immediate selected Profile
+1793871318.941865 deferred-immediate willDismiss
+1793871320.529623 deferred-immediate dismissed
+1793871323.223984 eager launch os=26.4
+1793871324.5043511 eager callback authorized=true
+1793871324.513145 eager menuFor
+1793871324.5314 eager willPresent
+1793871324.9349031 eager presented
+1793871326.388344 eager selected Completed current=1
+1793871326.388974 eager willDismiss
+1793871326.863052 eager dismissed
+1793871327.187602 eager callback authorized=true
+1793871327.188705 eager menuFor
+1793871327.199271 eager willPresent
+1793871327.593524 eager presented
+1793871331.557612 eager selected Profile
+1793871331.558244 eager willDismiss
+1793871333.146411 eager dismissed
+1793871360.3867102 deferred-immediate launch os=26.4
+1793871361.68789 deferred-immediate callback authorized=true
+1793871361.699053 deferred-immediate menuFor
+1793871361.700093 deferred-immediate provider called
+1793871361.700513 deferred-immediate provider completing
+1793871361.719398 deferred-immediate willPresent
+1793871362.124443 deferred-immediate presented
+1793871364.688294 deferred-immediate selected Completed current=1
+1793871364.688923 deferred-immediate willDismiss
+1793871365.152061 deferred-immediate dismissed
+1793871365.47104 deferred-immediate callback authorized=true
+1793871365.471992 deferred-immediate menuFor
+1793871365.472206 deferred-immediate provider called
+1793871365.472481 deferred-immediate provider completing
+1793871365.481933 deferred-immediate willPresent
+1793871365.875276 deferred-immediate presented
+1793871369.896439 deferred-immediate selected Profile
+1793871369.89708 deferred-immediate willDismiss
+1793871371.496908 deferred-immediate dismissed

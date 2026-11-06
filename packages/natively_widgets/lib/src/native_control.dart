@@ -2679,6 +2679,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     ScrollToMutation(:final id) => id,
     CorrectScrollOffsetMutation(:final id) => id,
     SearchActiveMutation(:final id) => id,
+    MenuActiveMutation(:final id) => id,
     EnsureVisibleMutation(:final id) => id,
     SetPropertyMutation(:final id) => id,
     _ => null,
@@ -2889,7 +2890,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     // ownership at delivery time.
     if ((descriptor.eventType == 'onPressed' ||
             descriptor.eventType == 'onTap' ||
-            descriptor.eventType == 'onLongPress') &&
+            descriptor.eventType == 'onLongPress' ||
+            descriptor.eventType == 'nativeMenuSelect') &&
         !NavigationActivity.acceptsNativeAction(control)) {
       return;
     }

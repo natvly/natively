@@ -1,0 +1,13 @@
+Resolving dependencies...
+Downloading packages...
+! natively 0.1.0 from path natively_sdk/packages/natively (overridden)
+! natively_engine 0.1.0 from path natively_sdk/packages/natively_engine (overridden)
+! natively_ffi 0.1.0 from path natively_sdk/packages/natively_ffi (overridden)
+! natively_foundation 0.1.0 from path natively_sdk/packages/natively_foundation (overridden)
+! natively_framework 0.1.0 from path natively_sdk/packages/natively_framework (overridden)
+! natively_geometry 0.1.0 from path natively_sdk/packages/natively_geometry (overridden)
+! natively_layout 0.1.0 from path natively_sdk/packages/natively_layout (overridden)
+! natively_native_model 0.1.0 from path natively_sdk/packages/natively_native_model (overridden)
+! natively_runtime 0.1.0 from path natively_sdk/packages/natively_runtime (overridden)
+! natively_widgets 0.1.0 from path natively_sdk/packages/natively_widgets (overridden)
+Got dependencies!

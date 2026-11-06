@@ -1,0 +1,340 @@
+{
+  "createdAt": "2026-11-04T19:43:43.711Z",
+  "branch": "phase/15-theme-adaptive-design",
+  "scope": "AppBar semantic fitting correction; body anchors excluded from application fixture",
+  "production": [
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/packages/natively_widgets/lib/src/text_button.dart",
+      "bytes": 69291,
+      "sha256": "01a8826641e849895188b01e5c1708df5db0f06f2bec9964797c91054ceee9e7"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "bytes": 107536,
+      "sha256": "dd68b435d55987752aa426fa7344126905a018b03b0afd9f071d62b09eab34b2"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/packages/natively_widgets/test/app_bar_native_menu_test.dart",
+      "bytes": 33839,
+      "sha256": "f4a97eb26ffcc629513b067afcacb68cee3fea348bfc1dfb6222fb27e0d7ccc5"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift",
+      "bytes": 58378,
+      "sha256": "1f733d926effbb8aeb2e9d784d0be8f28b18f56149569ac9398af84da1604977"
+    }
+  ],
+  "generatedSdk": [
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/bodymenu/natively_sdk/packages/natively_widgets/lib/src/text_button.dart",
+      "bytes": 69291,
+      "sha256": "01a8826641e849895188b01e5c1708df5db0f06f2bec9964797c91054ceee9e7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/bodymenu/natively_sdk/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "bytes": 107536,
+      "sha256": "dd68b435d55987752aa426fa7344126905a018b03b0afd9f071d62b09eab34b2"
+    }
+  ],
+  "applicationBinary": {
+    "path": "/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/bodymenu/build/ios/iphonesimulator/Runner.app/Runner",
+    "bytes": 89296,
+    "sha256": "ddd8c63ce2941436d9d2dbdf47d40f02c8169285369acaa7bedaddfa37497d4b"
+  },
+  "retained": [
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/README.md",
+      "bytes": 13364,
+      "sha256": "e5a1f2ad67208e6f98a99eedc47632e904b271e162a7a71cae5467e46cfed80a"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/reproduce.md",
+      "bytes": 7855,
+      "sha256": "5c33419662c91c2ff8e8e01345a622301e45a3ca752a855cc4805a2cfd83f8d9"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/sources/Control.xcscheme.txt",
+      "bytes": 2230,
+      "sha256": "16b3547ad82023e04bb92e6891c4180d6ac3fe3118a168fd7655e7b347fdd105"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/sources/ControlTests.swift.txt",
+      "bytes": 8493,
+      "sha256": "819286073b73792bde3792ffd5e20ff8212ca4dc970cf1432fc3fb923662f058"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/sources/IndependentUIKit.swift.txt",
+      "bytes": 5048,
+      "sha256": "a26ed26ee2a8c591616bd4eca54b91806b01865135dcefc30d4fe2944a173698"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/sources/SceneDelegate.swift.txt",
+      "bytes": 2733,
+      "sha256": "6166f61e58e088f5bbf1c14b147ae4ca51e4768f5a95d943a88b390a4ee3cbfa"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/sources/main.dart.txt",
+      "bytes": 3930,
+      "sha256": "e7c30573fe4bec351ad43fbc306ef040ece849b0afd71ea7ac8bc12f8869886c"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/sources/measure-before-union.swift.txt",
+      "bytes": 1329,
+      "sha256": "c80819788bfaee70e137717cde7416ae7ec76318342e2b4cce3464a1ecc85650"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/sources/probe-project.pbxproj.txt",
+      "bytes": 15122,
+      "sha256": "ebd3d2e132103d04136426f87e44990cf7820f8299c68bd9a94f08d86fb552b3"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/sources/retained-panels.swift.txt",
+      "bytes": 8178,
+      "sha256": "03ba5326cde69f39de757482107f71543a9f35c78a1586bb02737b9d6f54f0b2"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/evidence/checks.txt",
+      "bytes": 105017,
+      "sha256": "4c66831f6e85f21873399ea5e4cdbc0c81b8e801e67d258c6e477be50f94c678"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/evidence/configured-tonal.png",
+      "bytes": 512375,
+      "sha256": "4435a14d1d75fe44f3d4bf30b97288d4ed970d77a0751dcd522ab1f7dcb97fac"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/evidence/direct-menu-dismissal.png",
+      "bytes": 1146681,
+      "sha256": "deead251037de78597626affc771202cd68c247768309e47dbd95f92a6c8b2d0"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/evidence/matched-semantic-bar.png",
+      "bytes": 893849,
+      "sha256": "2c006918b3705f618240b3174688a3dbacb9b03e8c2a3dce2c55a77f6ce919de"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/evidence/painted-before.txt",
+      "bytes": 1035,
+      "sha256": "f8f4145dfd291c017339e7c3bbba0cfb6fd1c6660d1628c2183d06d2ef71c40e"
+    },
+    {
+      "path": "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_native_menu_2026-11-03/implementation/appbar-surface-regression-2026-11-04/evidence/painted-bounds.jsonl",
+      "bytes": 17828,
+      "sha256": "03ce9e30e0b0aff5b95547fdec9c13167da7cfae1bd023b51c046cd5ac2a6026"
+    }
+  ],
+  "externalLogs": [
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/widget-failing-before.log",
+      "bytes": 732,
+      "sha256": "2ef40f048dc3660be627b58a956f4397d5e7962e019dae36b240e5cbc4a90513"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/native-failing-before-corrected-fixture.log",
+      "bytes": 61149,
+      "sha256": "cbbbf0244cae6eff9dcaaac5760ef0dba9d63476fd1a6c26e4c4a31f68157148"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/widget-final-corrected-path.log",
+      "bytes": 22046,
+      "sha256": "75514a9f8165b740ad40eea80c939c4c9e29e5be7921aa785484f2399804e5da"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/widget-analysis.log",
+      "bytes": 78,
+      "sha256": "ca57257a23efac547fc1df90d820cd39f47b9a9ace1f56034a2ca1eb299dea4f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/fixture-analysis-final-scoped.log",
+      "bytes": 40,
+      "sha256": "dc99d5a5c3ee907bc3b3400fee36fde380e60aa815e85575fd477961ecc06531"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/native-final-preserved-26.log",
+      "bytes": 111343,
+      "sha256": "7436d5d1971a67a3b29759ba29a8e9e31955629a631b55aba15cbc5d28a1399e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/native-final-preserved-27.log",
+      "bytes": 109631,
+      "sha256": "57920d7537b1ad7585ab4aef7cf3f5ccb027e343c8e8e667f59ca58c6820b910"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/application-build-preserved-final.log",
+      "bytes": 479,
+      "sha256": "ac4c7e2372f964d2b6948b3f689ce7387ecfe5f1dc321603a3c7ca516dacc952"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/application-final-26.log",
+      "bytes": 204279,
+      "sha256": "a2ed8a2658878f634baef110c6e0886ac1ddf97044ebe7710490bf97335b54f1"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/application-paint-final-27.log",
+      "bytes": 262075,
+      "sha256": "f518926f35f17d4121463b553654ff5ba9f4d30102add96f9ce263c1da2bd570"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/application-paint-refined-26.log",
+      "bytes": 114558,
+      "sha256": "06a5f998304033c0e7c57580034b0627d78af439540c1b0b0e134f076360436e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/reference-26.log",
+      "bytes": 203535,
+      "sha256": "e3fa7c36455cc367669d932c3cb8459b6ee1cee57b9cfcb449af08548eb70055"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/native-failing-before.log",
+      "bytes": 37948,
+      "sha256": "1dbcfcfa9e2f0422d2aaf17baca52e93fc556e3c24d46922bc89ddce25027ba4"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/native-styling-final-26.log",
+      "bytes": 174136,
+      "sha256": "4cf936054d2da43ff0336aeda4e86ba00a712fa71a05e625ab93c1b082ebe465"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/native-styling-final-27.log",
+      "bytes": 110390,
+      "sha256": "9bcdfd71ef7644f51f94e98f6aac64b7827d4a7b5a3a11e12f94e98e7fb1a398"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/widget-final.log",
+      "bytes": 4309,
+      "sha256": "49a093a2b6b61d490eb00fdd4aee52de4414fbfbb12bd26dda327237b2b754c9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/appbar-after-27.log",
+      "bytes": 276839,
+      "sha256": "1a0633466aa73029f000834dae54ec5c6597cc3b49f47f4355b6d497ff285eff"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/application-final-27.log",
+      "bytes": 207115,
+      "sha256": "57b4ef2a5b4d1058dac3a7c379e97301b6e07909302c0b239473c73f6998a614"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/fixture-analysis-final.log",
+      "bytes": 2945,
+      "sha256": "4f332ead0ebd02e90f7263305145e4f396df0d7e60d94453d1450a13acf41e30"
+    }
+  ],
+  "completedResultInfo": [
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/application-final-26.xcresult/Info.plist",
+      "bytes": 776,
+      "sha256": "d0d014190bb7622279427a1bcf759facf0fe44bef6651731bcd6c0e325c73733"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/application-paint-final-27.xcresult/Info.plist",
+      "bytes": 776,
+      "sha256": "51c66916aab7671c1fb1fc45245841d931535439179272e9864dc8ba8e4484bd"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/application-paint-refined-26.xcresult/Info.plist",
+      "bytes": 776,
+      "sha256": "43b470e5c57715b8099328cf1191de69c6463219ee5f97f9617d49c2505a3cf6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/reference-26.xcresult/Info.plist",
+      "bytes": 776,
+      "sha256": "4aa36ebd8984bf39cd0b251ca3e951b722fc756f781d304d4fb08c00a04bc53d"
+    }
+  ],
+  "measuredImages": [
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-refined-26/66D9A796-D4C9-4404-9B6A-71A37FC1A57C.png",
+      "bytes": 92744,
+      "sha256": "ec3fcb91d7e46f914ecd33bff3bae6c44b9adcf5773b7bf8b5b401029eede41a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-refined-26/F5F78284-738F-46A6-9E9A-366F3521B16C.png",
+      "bytes": 95551,
+      "sha256": "dda2a1b2f1c526e21e6c9b4267bb79c4acbb7a07cdb0350270e2508b61ca2d1a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-refined-26/A285FF6A-55DB-4C2F-BF74-7B0DE79CDE54.png",
+      "bytes": 117899,
+      "sha256": "29b961a090d5d8ac37805f426a5e3c55d494fb648cee899e9c1f0c105b24a580"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-refined-26/0E6274DB-CCF0-4DEC-8F40-216160C01E6C.png",
+      "bytes": 122179,
+      "sha256": "3af518a2b41ea76a04a9c26543b9a4d71f4d6afcbb2344a103bcaed41a10cd85"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-final-27/BD2E0C6D-811B-497A-A6DD-B8036D5D7736.png",
+      "bytes": 91689,
+      "sha256": "c694402b42dcab1faa78c23e683b6d3f4029f91308ad24942b8363bf6a0df724"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-final-27/DD625EB3-0FB5-4BE9-ACA0-FC572EF9E610.png",
+      "bytes": 93506,
+      "sha256": "f919753a4fff84931991b892ed5bca4dbd0652c8ce33243be5505ecdb3d68513"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-final-27/CDC6A0D6-F42E-4BCD-9706-7665027F2712.png",
+      "bytes": 107665,
+      "sha256": "a70a0d9685da58a0c3db6a28c58b0f77a316536ca7a8546b8d11d1c9c21a140e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-final-27/A039FAF4-539D-47EA-8091-A0B4DEAD9B7C.png",
+      "bytes": 108973,
+      "sha256": "106ea7406f7e33fa13c060aa630e93b03d235aae68fe8f5a028c55d5580a4734"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-refined-26/B03F63A8-B600-474B-8BD0-218AE9D2D57F.png",
+      "bytes": 102594,
+      "sha256": "9d8ee7a1668188a34b9ed5bed259f04a69ab60d74e3128c72c4dd39e666c1890"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-refined-26/4683794F-9428-4D38-95D4-2683F8ABAACD.png",
+      "bytes": 102758,
+      "sha256": "85348868dc05aebf1803a9a76f7874921140aa4baebc7d05b5d16171ff8b5836"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-refined-26/226AE2F3-56C5-4F40-BEED-C8CF04623A40.png",
+      "bytes": 122771,
+      "sha256": "96afac791afa7d6bcb3799b4c8024d2c00c529d63a7e93fb28712c80476602aa"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-refined-26/D2135B3B-3DEC-4080-8CE5-1C37EB393C99.png",
+      "bytes": 125346,
+      "sha256": "6a875b7efff21472835094682dce5210adee54dd0599d2ed43f273d70d39dd5e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-final-27/42C1028E-A06B-44BA-9166-8E55778CD2DB.png",
+      "bytes": 103172,
+      "sha256": "21746faf513f7f5809eb5d81a1817281781706af07b78e7ee807382a7d75f793"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-final-27/7D7C6C8B-BE5E-4452-B9DA-EFD63DA8B937.png",
+      "bytes": 103373,
+      "sha256": "6e307d60b3e50b6ff21872322ef04dd8da3d404161364d633704c1464c6371db"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-final-27/3DCB59BA-0BAF-42DC-9456-B1354BC2959D.png",
+      "bytes": 115614,
+      "sha256": "7228bf5dda3ad565b3d683f79e5b7d59a5398be71889383b43be0fa62231f967"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/attachments-paint-final-27/CE979457-30BF-459E-BF05-59B9AAF6071A.png",
+      "bytes": 115322,
+      "sha256": "3b28603334724f268345c1dae5f5e83585a4c89da45fe7583e18f00d5303cd48"
+    }
+  ],
+  "beforeImages": [
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/style-4-true.png",
+      "bytes": 94532,
+      "sha256": "7583ea974005320e5c8c1acaabb1c42eb38a9d25bea79ae75c2313cea669fe13"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/style-1-true.png",
+      "bytes": 91232,
+      "sha256": "93d664df6db7212473f50db351b7f0919e910e0b198eb74290f0edadcae37f2f"
+    }
+  ],
+  "incompleteResult": "application-final-27.xcresult has no Info.plist; raw failure log retained; not a completed acceptance result"
+}

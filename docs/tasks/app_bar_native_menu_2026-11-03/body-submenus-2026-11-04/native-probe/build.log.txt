@@ -1,0 +1,49 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.3.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preExpressiveDebugBuild UP-TO-DATE
+> Task :app:mergeExpressiveDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateExpressiveDebugBuildConfig UP-TO-DATE
+> Task :app:generateExpressiveDebugResources UP-TO-DATE
+> Task :app:packageExpressiveDebugResources UP-TO-DATE
+> Task :app:processExpressiveDebugNavigationResources UP-TO-DATE
+> Task :app:parseExpressiveDebugLocalResources UP-TO-DATE
+> Task :app:generateExpressiveDebugRFile UP-TO-DATE
+> Task :app:javaPreCompileExpressiveDebug UP-TO-DATE
+> Task :app:generateExpressiveDebugAssets UP-TO-DATE
+> Task :app:mergeExpressiveDebugAssets UP-TO-DATE
+> Task :app:compressExpressiveDebugAssets UP-TO-DATE
+> Task :app:desugarExpressiveDebugFileDependencies UP-TO-DATE
+> Task :app:checkExpressiveDebugAarMetadata UP-TO-DATE
+> Task :app:mapExpressiveDebugSourceSetPaths UP-TO-DATE
+> Task :app:compileExpressiveDebugNavigationResources UP-TO-DATE
+> Task :app:mergeExpressiveDebugResources UP-TO-DATE
+> Task :app:createExpressiveDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksExpressiveDebug UP-TO-DATE
+> Task :app:processExpressiveDebugMainManifest UP-TO-DATE
+> Task :app:processExpressiveDebugManifest UP-TO-DATE
+> Task :app:processExpressiveDebugManifestForPackage UP-TO-DATE
+> Task :app:processExpressiveDebugResources UP-TO-DATE
+> Task :app:checkExpressiveDebugDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexExpressiveDebug UP-TO-DATE
+> Task :app:mergeLibDexExpressiveDebug UP-TO-DATE
+> Task :app:mergeExpressiveDebugJniLibFolders UP-TO-DATE
+> Task :app:mergeExpressiveDebugNativeLibs UP-TO-DATE
+> Task :app:stripExpressiveDebugDebugSymbols UP-TO-DATE
+> Task :app:validateSigningExpressiveDebug UP-TO-DATE
+> Task :app:writeExpressiveDebugAppMetadata UP-TO-DATE
+> Task :app:writeExpressiveDebugSigningConfigVersions UP-TO-DATE
+> Task :app:compileExpressiveDebugKotlin
+> Task :app:compileExpressiveDebugJavaWithJavac UP-TO-DATE
+> Task :app:dexBuilderExpressiveDebug
+> Task :app:mergeExpressiveDebugGlobalSynthetics UP-TO-DATE
+> Task :app:processExpressiveDebugJavaRes UP-TO-DATE
+> Task :app:mergeExpressiveDebugJavaResource UP-TO-DATE
+> Task :app:mergeProjectDexExpressiveDebug
+> Task :app:packageExpressiveDebug
+> Task :app:createExpressiveDebugApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleExpressiveDebug
+
+BUILD SUCCESSFUL in 11s
+38 actionable tasks: 4 executed, 34 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.3.1/userguide/configuration_cache_enabling.html

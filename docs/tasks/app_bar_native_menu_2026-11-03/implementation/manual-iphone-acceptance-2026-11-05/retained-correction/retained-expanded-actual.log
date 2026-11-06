@@ -1,0 +1,909 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/binemmanuel/.codex/tmp/natively-menu-candidate-20261105/manual-iphone-acceptance-20261105/retained-correction/driver-build/Build/Products/Control_iphonesimulator27.1-arm64.xctestrun -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 "-only-testing:ControlTests/ControlTests/testRetainedIconAvatarMenu" -resultBundlePath ../retained-expanded-actual.xcresult
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-menu-candidate-20261105/manual-iphone-acceptance-20261105/retained-correction/retained-expanded-actual.xcresult
+
+2026-11-05 17:09:28.725 xcodebuild[77389:4459617] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 17:09:29.483103+0100 ControlTests-Runner[77527:4459867] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-05 17:09:30.003.
+Test Suite 'ControlTests.xctest' started at 2026-11-05 17:09:30.003.
+Test Suite 'ControlTests' started at 2026-11-05 17:09:30.004.
+Test Case '-[ControlTests.ControlTests testRetainedIconAvatarMenu]' started.
+    t =     0.00s Start Test at 2026-11-05 17:09:30.004
+    t =     0.02s Set Up
+    t =     0.02s Open dev.natively.bodymenu
+    t =     0.02s     Launch dev.natively.bodymenu
+    t =     0.02s         Terminate dev.natively.bodymenu:74383
+objc[77527]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x105f18310) and /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x111368398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.19s         Setting up automation session
+    t =     1.78s         Wait for dev.natively.bodymenu to idle
+    t =     3.00s Waiting 30.0s for "A leading icon" Button to exist
+    t =     4.04s     Checking `Expect predicate `existsNoRetry == 1` for object "A leading icon" Button`
+    t =     4.04s         Checking existence of `"A leading icon" Button`
+    t =     4.11s Requesting snapshot of accessibility hierarchy for app with pid 77594
+    t =     4.29s Requesting snapshot of accessibility hierarchy for app with pid 77594
+TRACE 1793894974.114246 initial-icon Attributes: Application, 0x102a9ad00, pid: 77594, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x102a9ad00, pid: 77594, label: 'Bodymenu'
+    Window (Main), 0x102a9ae40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x102a9af80, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x102a9b0c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x102a9b200, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x102a9b340, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x102a9b480, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x102a9b5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x102a9b700, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Button, 0x102a9b840, {{24.0, 75.0}, {36.0, 18.0}}, label: 'A leading icon'
+                      StaticText, 0x102a9b980, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x102a9bac0, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x102a9bc00, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x102a9bd40, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 0'
+                    Other, 0x102a9be80, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A action avatar'
+                      Button, 0x105bac000, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A action avatar'
+                        StaticText, 0x105bac140, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x105bac280, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x105bac3c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x105bac500, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x105bac640, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x105bac780, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x105bac8c0, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x105baca00, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x105bacb40, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x105bacc80, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x105bacdc0, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x105bacf00, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x105bad040, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x105bad180, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x105bad2c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bad400, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x105bad540, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bad680, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x105bad7c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bad900, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bada40, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x105badb80, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x105badcc0, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x105bade00, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x105badf40, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x105bae080, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x105bae1c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x105bae300, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x105bae440, {{0.0, 0.0}, {440.0, 4374.0}}
+                                Button, 0x105bae580, {{0.0, 116.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x105bae6c0, {{161.0, 122.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x105bae800, {{0.0, 145.0}, {96.0, 48.0}}, label: 'A top body icon'
+                                Button, 0x105bae940, {{96.0, 145.0}, {96.0, 48.0}}, label: 'A top body avatar'
+                                  StaticText, 0x105baea80, {{136.5, 162.0}, {15.0, 14.0}}, label: 'V3'
+                                Button, 0x105baebc0, {{0.0, 193.0}, {440.0, 29.0}}, label: 'Swap AppBar icon and avatar'
+                                  StaticText, 0x105baed00, {{125.0, 199.0}, {190.0, 17.0}}, label: 'Swap AppBar icon and avatar'
+                                Button, 0x105baee40, {{0.0, 222.0}, {440.0, 29.0}}, label: 'Toggle direction'
+                                  StaticText, 0x105baef80, {{167.7, 228.0}, {105.0, 17.0}}, label: 'Toggle direction'
+                                Button, 0x105baf0c0, {{0.0, 251.0}, {440.0, 29.0}}, label: 'Remove anchors'
+                                  StaticText, 0x105baf200, {{166.0, 257.0}, {108.0, 17.0}}, label: 'Remove anchors'
+                                StaticText, 0x105baf340, {{0.0, 280.0}, {440.0, 17.0}}, label: 'Status A state 1 generation 0 selections 0'
+                                Button, 0x105baf480, {{0.0, 297.0}, {440.0, 29.0}}, label: 'Body push B'
+                                  StaticText, 0x105baf5c0, {{179.0, 303.0}, {82.0, 17.0}}, label: 'Body push B'
+                                Button, 0x105baf700, {{0.0, 326.0}, {440.0, 29.0}}, label: 'Push twice'
+                                  StaticText, 0x105baf840, {{184.7, 332.0}, {71.0, 17.0}}, label: 'Push twice'
+                                Button, 0x105baf980, {{0.0, 355.0}, {440.0, 29.0}}, label: 'Replace callbacks'
+                                  StaticText, 0x105bafac0, {{162.0, 361.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                                Button, 0x105bafc00, {{0.0, 384.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x105bafd40, {{170.7, 390.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x105bafe80, {{0.0, 413.0}, {440.0, 29.0}}, label: 'Unused ordinary arm'
+                                  StaticText, 0x105bb0000, {{152.0, 419.0}, {136.0, 17.0}}, label: 'Unused ordinary arm'
+                                Button, 0x105bb0140, {{0.0, 442.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x105bb0280, {{167.7, 448.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x105bb03c0, {{0.0, 471.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x105bb0500, {{145.0, 477.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                StaticText, 0x105bb0640, {{0.0, 900.0}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x105bb0780, {{0.0, 960.0}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x105bb08c0, {{0.0, 1020.0}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x105bb0a00, {{0.0, 1080.0}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                                StaticText, 0x105bb0b40, {{0.0, 1140.0}, {440.0, 60.0}}, label: 'Scroll A row 4'
+                                StaticText, 0x105bb0c80, {{0.0, 1200.0}, {440.0, 60.0}}, label: 'Scroll A row 5'
+                  Other, 0x105bb0dc0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x105bb0f00, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x105bb1040, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x105bb1180, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x105bb12c0, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x105bb1400, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x105bb1540, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x105bb1680, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x105bb17c0, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x105bb1900, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x105bb1a40, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x105bb1b80, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+Path to element:
+ →Application, 0x102a9ad00, pid: 77594, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x105bb1cc0, pid: 77594, label: 'Bodymenu'
+  }
+
+    t =     4.34s Find the Application 'dev.natively.bodymenu'
+    t =     4.51s Added attachment named 'initial-icon'
+    t =     4.51s Waiting 4.0s for "A leading icon" Button to exist
+    t =     5.54s     Checking `Expect predicate `existsNoRetry == 1` for object "A leading icon" Button`
+    t =     5.54s         Checking existence of `"A leading icon" Button`
+    t =     5.58s Tap "A leading icon" Button
+    t =     5.58s     Wait for dev.natively.bodymenu to idle
+    t =     5.59s     Find the "A leading icon" Button
+    t =     5.62s     Check for interrupting elements affecting "A leading icon" Button
+    t =     5.65s     Synthesize event
+    t =     5.96s     Wait for dev.natively.bodymenu to idle
+    t =     6.87s Waiting 4.0s for "A leading icon select" Button to exist
+    t =     7.91s     Checking `Expect predicate `existsNoRetry == 1` for object "A leading icon select" Button`
+    t =     7.91s         Checking existence of `"A leading icon select" Button`
+    t =     7.96s Tap "A leading icon select" Button
+    t =     7.96s     Wait for dev.natively.bodymenu to idle
+    t =     7.96s     Find the "A leading icon select" Button
+    t =     8.00s     Check for interrupting elements affecting "A leading icon select" Button
+    t =     8.03s     Synthesize event
+    t =     8.32s     Wait for dev.natively.bodymenu to idle
+    t =     9.39s Waiting 4.0s for StaticText (First Match) to exist
+    t =    10.43s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    10.43s         Checking existence of `StaticText (First Match)`
+    t =    10.46s Waiting 4.0s for "A action avatar" Button to exist
+    t =    11.50s     Checking `Expect predicate `existsNoRetry == 1` for object "A action avatar" Button`
+    t =    11.50s         Checking existence of `"A action avatar" Button`
+    t =    11.54s Tap "A action avatar" Button
+    t =    11.54s     Wait for dev.natively.bodymenu to idle
+    t =    11.55s     Find the "A action avatar" Button
+    t =    11.58s     Check for interrupting elements affecting "A action avatar" Button
+    t =    11.62s     Synthesize event
+    t =    11.92s     Wait for dev.natively.bodymenu to idle
+    t =    12.81s Waiting 4.0s for "A action avatar select" Button to exist
+    t =    13.85s     Checking `Expect predicate `existsNoRetry == 1` for object "A action avatar select" Button`
+    t =    13.86s         Checking existence of `"A action avatar select" Button`
+    t =    13.90s Tap "A action avatar select" Button
+    t =    13.90s     Wait for dev.natively.bodymenu to idle
+    t =    13.91s     Find the "A action avatar select" Button
+    t =    13.94s     Check for interrupting elements affecting "A action avatar select" Button
+    t =    13.98s     Synthesize event
+    t =    14.27s     Wait for dev.natively.bodymenu to idle
+    t =    15.35s Waiting 4.0s for StaticText (First Match) to exist
+    t =    16.39s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    16.39s         Checking existence of `StaticText (First Match)`
+    t =    16.42s Tap "Swap AppBar icon and avatar" Button
+    t =    16.42s     Wait for dev.natively.bodymenu to idle
+    t =    16.42s     Find the "Swap AppBar icon and avatar" Button
+    t =    16.46s     Check for interrupting elements affecting "Swap AppBar icon and avatar" Button
+    t =    16.49s     Synthesize event
+    t =    16.79s     Wait for dev.natively.bodymenu to idle
+    t =    17.07s Waiting 4.0s for "A leading avatar" Button to exist
+    t =    18.12s     Checking `Expect predicate `existsNoRetry == 1` for object "A leading avatar" Button`
+    t =    18.12s         Checking existence of `"A leading avatar" Button`
+    t =    18.17s Requesting snapshot of accessibility hierarchy for app with pid 77594
+    t =    18.35s Requesting snapshot of accessibility hierarchy for app with pid 77594
+TRACE 1793894988.174819 retained-avatar Attributes: Application, 0x105bb1180, pid: 77594, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x105bb1180, pid: 77594, label: 'Bodymenu'
+    Window (Main), 0x105bb12c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x105bb1400, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x105bb1540, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x105bb17c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x105bb1900, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x105bb1a40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x105bb1b80, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x105bb1680, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Other, 0x105bb0c80, {{24.0, 68.0}, {36.0, 32.0}}, label: 'A leading avatar'
+                      Button, 0x105bb0b40, {{24.0, 68.0}, {36.0, 32.0}}, label: 'A leading avatar'
+                        StaticText, 0x105bb0a00, {{24.0, 68.0}, {0.0, 0.0}}
+                    StaticText, 0x105bb08c0, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x105bb0780, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x105bb0640, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 2'
+                    Button, 0x105bb03c0, {{380.0, 75.0}, {36.0, 18.0}}, label: 'A action icon'
+                      StaticText, 0x105bb0500, {{380.0, 75.0}, {0.0, 0.0}}
+                  Other, 0x105bb0140, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x105bb0280, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x105bb0000, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x105bb1e00, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x105bb1f40, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x105bb2080, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x105bb21c0, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x105bb2300, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x105bb2440, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x105bb2580, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x105bb3200, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x105bb3340, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x105bb3480, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x105bb35c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb3700, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x105bb3840, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb3d40, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x105bb3e80, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb3980, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb3c00, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x105bb3ac0, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x105bb26c0, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x105bb2e40, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x105bb2f80, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x105bb30c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x105bb2d00, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x105bb2bc0, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x105bb2a80, {{0.0, 0.0}, {440.0, 4374.0}}
+                                Button, 0x105bb2800, {{0.0, 116.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x105bb2940, {{161.0, 122.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x102a9ad00, {{0.0, 145.0}, {96.0, 48.0}}, label: 'A top body icon'
+                                Button, 0x102a9ae40, {{96.0, 145.0}, {96.0, 48.0}}, label: 'A top body avatar'
+                                  StaticText, 0x102a9af80, {{136.5, 162.0}, {15.0, 14.0}}, label: 'V3'
+                                Button, 0x102a9b0c0, {{0.0, 193.0}, {440.0, 29.0}}, label: 'Swap AppBar icon and avatar'
+                                  StaticText, 0x102a9b200, {{125.0, 199.0}, {190.0, 17.0}}, label: 'Swap AppBar icon and avatar'
+                                Button, 0x102a9b340, {{0.0, 222.0}, {440.0, 29.0}}, label: 'Toggle direction'
+                                  StaticText, 0x102a9b480, {{167.7, 228.0}, {105.0, 17.0}}, label: 'Toggle direction'
+                                Button, 0x102a9b5c0, {{0.0, 251.0}, {440.0, 29.0}}, label: 'Remove anchors'
+                                  StaticText, 0x102a9b700, {{166.0, 257.0}, {108.0, 17.0}}, label: 'Remove anchors'
+                                StaticText, 0x102a9be80, {{0.0, 280.0}, {440.0, 17.0}}, label: 'Status A state 1 generation 0 selections 2'
+                                Button, 0x102a9bd40, {{0.0, 297.0}, {440.0, 29.0}}, label: 'Body push B'
+                                  StaticText, 0x102a9bc00, {{179.0, 303.0}, {82.0, 17.0}}, label: 'Body push B'
+                                Button, 0x102a9bac0, {{0.0, 326.0}, {440.0, 29.0}}, label: 'Push twice'
+                                  StaticText, 0x102a9b840, {{184.7, 332.0}, {71.0, 17.0}}, label: 'Push twice'
+                                Button, 0x102a9b980, {{0.0, 355.0}, {440.0, 29.0}}, label: 'Replace callbacks'
+                                  StaticText, 0x105bac000, {{162.0, 361.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                                Button, 0x105bac140, {{0.0, 384.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x105bac280, {{170.7, 390.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x105bac3c0, {{0.0, 413.0}, {440.0, 29.0}}, label: 'Unused ordinary arm'
+                                  StaticText, 0x105bac500, {{152.0, 419.0}, {136.0, 17.0}}, label: 'Unused ordinary arm'
+                                Button, 0x105bac640, {{0.0, 442.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x105bac780, {{167.7, 448.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x105bac8c0, {{0.0, 471.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x105baca00, {{145.0, 477.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                StaticText, 0x105bacb40, {{0.0, 900.0}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x105bacc80, {{0.0, 960.0}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x105bacdc0, {{0.0, 1020.0}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x105bacf00, {{0.0, 1080.0}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                                StaticText, 0x105bad040, {{0.0, 1140.0}, {440.0, 60.0}}, label: 'Scroll A row 4'
+                                StaticText, 0x105bad180, {{0.0, 1200.0}, {440.0, 60.0}}, label: 'Scroll A row 5'
+                  Other, 0x105bad2c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x105bad400, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x105bad540, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x105bad680, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x105bad7c0, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x105bad900, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x105bada40, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x105badb80, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x105badcc0, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x105bade00, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x105badf40, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x105bae080, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+Path to element:
+ →Application, 0x105bb1180, pid: 77594, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x105bae1c0, pid: 77594, label: 'Bodymenu'
+  }
+
+    t =    18.40s Find the Application 'dev.natively.bodymenu'
+    t =    18.56s Added attachment named 'retained-avatar'
+    t =    18.56s Waiting 4.0s for "A leading avatar" Button to exist
+    t =    19.61s     Checking `Expect predicate `existsNoRetry == 1` for object "A leading avatar" Button`
+    t =    19.61s         Checking existence of `"A leading avatar" Button`
+    t =    19.65s Tap "A leading avatar" Button
+    t =    19.65s     Wait for dev.natively.bodymenu to idle
+    t =    19.66s     Find the "A leading avatar" Button
+    t =    19.69s     Check for interrupting elements affecting "A leading avatar" Button
+    t =    19.72s     Synthesize event
+    t =    20.03s     Wait for dev.natively.bodymenu to idle
+    t =    20.91s Waiting 4.0s for "A leading avatar select" Button to exist
+    t =    21.95s     Checking `Expect predicate `existsNoRetry == 1` for object "A leading avatar select" Button`
+    t =    21.96s         Checking existence of `"A leading avatar select" Button`
+    t =    22.01s Requesting snapshot of accessibility hierarchy for app with pid 77594
+    t =    22.25s Requesting snapshot of accessibility hierarchy for app with pid 77594
+TRACE 1793894992.0122051 retained-avatar-open Attributes: Application, 0x105bb0000, pid: 77594, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x105bb0000, pid: 77594, label: 'Bodymenu'
+    Window (Main), 0x105bb1e00, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x105bb1f40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x105bb2080, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x105bb2a80, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x105bb2800, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x105bb2940, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x105bb2580, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x105bb3ac0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x105bb30c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Other, 0x105bb2bc0, {{24.0, 68.0}, {36.0, 32.0}}, label: 'A leading avatar'
+                      Button, 0x105bb2d00, {{24.0, 68.0}, {36.0, 32.0}}, label: 'A leading avatar'
+                        StaticText, 0x105bb2e40, {{24.0, 68.0}, {0.0, 0.0}}
+                    StaticText, 0x105bb2f80, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x105bb26c0, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x105bb3200, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 2'
+                    Button, 0x105bb3e80, {{380.0, 75.0}, {36.0, 18.0}}, label: 'A action icon'
+                      StaticText, 0x105bb3c00, {{380.0, 75.0}, {0.0, 0.0}}
+                  Other, 0x105bb3980, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x105bb3840, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x105bb3d40, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x105bb35c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x105bb3700, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x105bb3480, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x105bb3340, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x105bb21c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x105bb2440, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x105bb2300, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x105bb1680, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x105bb03c0, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x105bb0500, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x105bb0640, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb0780, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x105bb08c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb0c80, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x105bb0b40, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb0a00, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x102a9b980, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x102a9bac0, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x102a9b840, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x102a9bd40, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x102a9bc00, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x102a9be80, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x102a9b5c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x102a9b700, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x102a9b340, {{0.0, 0.0}, {440.0, 4374.0}}
+                                Button, 0x102a9b480, {{0.0, 116.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x102a9b0c0, {{161.0, 122.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x102a9b200, {{0.0, 145.0}, {96.0, 48.0}}, label: 'A top body icon'
+                                Button, 0x102a9ae40, {{96.0, 145.0}, {96.0, 48.0}}, label: 'A top body avatar'
+                                  StaticText, 0x102a9af80, {{136.5, 162.0}, {15.0, 14.0}}, label: 'V3'
+                                Button, 0x102a9ad00, {{0.0, 193.0}, {440.0, 29.0}}, label: 'Swap AppBar icon and avatar'
+                                  StaticText, 0x105bac000, {{125.0, 199.0}, {190.0, 17.0}}, label: 'Swap AppBar icon and avatar'
+                                Button, 0x105bac140, {{0.0, 222.0}, {440.0, 29.0}}, label: 'Toggle direction'
+                                  StaticText, 0x105bac280, {{167.7, 228.0}, {105.0, 17.0}}, label: 'Toggle direction'
+                                Button, 0x105bac3c0, {{0.0, 251.0}, {440.0, 29.0}}, label: 'Remove anchors'
+                                  StaticText, 0x105bac500, {{166.0, 257.0}, {108.0, 17.0}}, label: 'Remove anchors'
+                                StaticText, 0x105bac640, {{0.0, 280.0}, {440.0, 17.0}}, label: 'Status A state 1 generation 0 selections 2'
+                                Button, 0x105bac780, {{0.0, 297.0}, {440.0, 29.0}}, label: 'Body push B'
+                                  StaticText, 0x105bac8c0, {{179.0, 303.0}, {82.0, 17.0}}, label: 'Body push B'
+                                Button, 0x105baca00, {{0.0, 326.0}, {440.0, 29.0}}, label: 'Push twice'
+                                  StaticText, 0x105bacb40, {{184.7, 332.0}, {71.0, 17.0}}, label: 'Push twice'
+                                Button, 0x105bacc80, {{0.0, 355.0}, {440.0, 29.0}}, label: 'Replace callbacks'
+                                  StaticText, 0x105bacdc0, {{162.0, 361.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                                Button, 0x105bacf00, {{0.0, 384.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x105bad040, {{170.7, 390.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x105bad180, {{0.0, 413.0}, {440.0, 29.0}}, label: 'Unused ordinary arm'
+                                  StaticText, 0x105bad2c0, {{152.0, 419.0}, {136.0, 17.0}}, label: 'Unused ordinary arm'
+                                Button, 0x105bad400, {{0.0, 442.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x105bad540, {{167.7, 448.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x105bad680, {{0.0, 471.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x105bad7c0, {{145.0, 477.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                StaticText, 0x105bad900, {{0.0, 900.0}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x105bada40, {{0.0, 960.0}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x105badb80, {{0.0, 1020.0}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x105badcc0, {{0.0, 1080.0}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                                StaticText, 0x105bade00, {{0.0, 1140.0}, {440.0, 60.0}}, label: 'Scroll A row 4'
+                                StaticText, 0x105badf40, {{0.0, 1200.0}, {440.0, 60.0}}, label: 'Scroll A row 5'
+                  Other, 0x105bae080, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x105bae1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x105bae300, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x105bae440, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x105bae580, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x105bae6c0, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x105bae800, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x105bae940, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x105baea80, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x105baebc0, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x105baed00, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x105baee40, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+      Other, 0x105baef80, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x105baf0c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x105baf200, {{15.0, 62.0}, {250.0, 230.0}}
+            Other, 0x105baf340, {{15.0, 62.0}, {250.0, 230.0}}
+              Other, 0x105baf480, {{15.0, 62.0}, {250.0, 230.0}}
+                Other, 0x105baf5c0, {{15.0, 62.0}, {250.0, 230.0}}
+                CollectionView, 0x105baf700, {{15.0, 62.0}, {250.0, 956.0}}
+                  Cell, 0x105baf840, {{15.0, 72.0}, {250.0, 42.0}}
+                    Button, 0x105baf980, {{15.0, 72.0}, {250.0, 42.0}}, label: 'A leading avatar select'
+                  Cell, 0x105bafac0, {{15.0, 114.0}, {250.0, 42.0}}
+                    Button, 0x105bafc00, {{15.0, 114.0}, {250.0, 42.0}}, label: 'A leading avatar navigate'
+                  Cell, 0x105bafd40, {{15.0, 156.0}, {250.0, 42.0}}
+                    Button, 0x105bafe80, {{15.0, 156.0}, {250.0, 42.0}}, label: 'A leading avatar checked'
+                  Cell, 0x111b68000, {{15.0, 198.0}, {250.0, 42.0}}
+                    Button, 0x111b68140, {{15.0, 198.0}, {250.0, 42.0}}, label: 'Disabled export', Disabled
+                  Cell, 0x111b68280, {{15.0, 240.0}, {250.0, 42.0}}
+                    Button, 0x111b683c0, {{15.0, 240.0}, {250.0, 42.0}}, label: 'A leading avatar More'
+                      Image, 0x111b68500, {{229.3, 254.7}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Other, 0x111b68640, {{232.0, 92.0}, {30.0, 170.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x111b68780, {{259.0, 95.0}, {3.0, 164.0}}
+                  Other, 0x111b688c0, {{77.0, 229.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x111b68a00, {{80.0, 256.0}, {182.0, 3.0}}
+                  Other, 0x111b68b40, {{232.0, 92.0}, {30.0, 170.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x111b68c80, {{259.0, 95.0}, {3.0, 164.0}}
+                  Other, 0x111b68dc0, {{77.0, 229.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x111b68f00, {{80.0, 256.0}, {182.0, 3.0}}
+              Other, 0x111b69040, {{15.0, 62.0}, {250.0, 230.0}}
+                Other, 0x111b69180, {{15.0, 62.0}, {250.0, 230.0}}
+                  Other, 0x111b692c0, {{15.0, 62.0}, {250.0, 230.0}}
+                    Other, 0x111b69400, {{15.0, 62.0}, {250.0, 230.0}}
+                      Other, 0x111b69540, {{15.0, 62.0}, {250.0, 230.0}}
+                        Other, 0x111b69680, {{15.0, 62.0}, {250.0, 44.0}}
+                    Other, 0x111b697c0, {{15.0, 62.0}, {250.0, 230.0}}
+                      Other, 0x111b69900, {{15.0, 62.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x105bb0000, pid: 77594, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x111b69a40, pid: 77594, label: 'Bodymenu'
+  }
+
+    t =    22.31s Find the Application 'dev.natively.bodymenu'
+    t =    22.48s Added attachment named 'retained-avatar-open'
+    t =    22.48s Tap "A leading avatar select" Button
+    t =    22.48s     Wait for dev.natively.bodymenu to idle
+    t =    22.48s     Find the "A leading avatar select" Button
+    t =    22.51s     Check for interrupting elements affecting "A leading avatar select" Button
+    t =    22.55s     Synthesize event
+    t =    22.84s     Wait for dev.natively.bodymenu to idle
+    t =    23.91s Waiting 4.0s for StaticText (First Match) to exist
+    t =    24.96s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    24.96s         Checking existence of `StaticText (First Match)`
+    t =    24.98s Waiting 4.0s for "A action icon" Button to exist
+    t =    26.02s     Checking `Expect predicate `existsNoRetry == 1` for object "A action icon" Button`
+    t =    26.03s         Checking existence of `"A action icon" Button`
+    t =    26.06s Tap "A action icon" Button
+    t =    26.06s     Wait for dev.natively.bodymenu to idle
+    t =    26.07s     Find the "A action icon" Button
+    t =    26.10s     Check for interrupting elements affecting "A action icon" Button
+    t =    26.13s     Synthesize event
+    t =    26.44s     Wait for dev.natively.bodymenu to idle
+    t =    27.33s Waiting 4.0s for "A action icon select" Button to exist
+    t =    28.37s     Checking `Expect predicate `existsNoRetry == 1` for object "A action icon select" Button`
+    t =    28.37s         Checking existence of `"A action icon select" Button`
+    t =    28.41s Tap "A action icon select" Button
+    t =    28.41s     Wait for dev.natively.bodymenu to idle
+    t =    28.42s     Find the "A action icon select" Button
+    t =    28.46s     Check for interrupting elements affecting "A action icon select" Button
+    t =    28.49s     Synthesize event
+    t =    28.78s     Wait for dev.natively.bodymenu to idle
+    t =    29.86s Waiting 4.0s for StaticText (First Match) to exist
+    t =    30.90s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    30.90s         Checking existence of `StaticText (First Match)`
+    t =    30.93s Requesting snapshot of accessibility hierarchy for app with pid 77594
+    t =    31.12s Requesting snapshot of accessibility hierarchy for app with pid 77594
+TRACE 1793895000.93046 retained-avatar-selected Attributes: Application, 0x105bb1180, pid: 77594, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x105bb1180, pid: 77594, label: 'Bodymenu'
+    Window (Main), 0x105bb12c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x105bb1400, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x105bb1540, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x105bb17c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x105bb1900, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x105bb1a40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x105bb1b80, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x105bb0140, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Other, 0x105bb0280, {{24.0, 68.0}, {36.0, 32.0}}, label: 'A leading avatar'
+                      Button, 0x105bb0000, {{24.0, 68.0}, {36.0, 32.0}}, label: 'A leading avatar'
+                        StaticText, 0x105bb1e00, {{24.0, 68.0}, {0.0, 0.0}}
+                    StaticText, 0x105bb2080, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x105bb2a80, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x105bb2800, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 0 selections 4'
+                    Button, 0x105bb2940, {{380.0, 75.0}, {36.0, 18.0}}, label: 'A action icon'
+                      StaticText, 0x105bb2580, {{380.0, 75.0}, {0.0, 0.0}}
+                  Other, 0x105bb3ac0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x105bb3980, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x105bb3840, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x105bb3d40, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x105bb35c0, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x105bb3700, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x105bb3480, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x105bb2300, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x105bb1680, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x105bb0b40, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x105bb0a00, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x105bb08c0, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x105bb0c80, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x105bb0640, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb0780, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x105bb0500, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb03c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x105bb3340, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb2440, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb21c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x105bb30c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x105bb3e80, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x105bb3c00, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x105bb3200, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x105bb26c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x105bb2f80, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x105bb2bc0, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x105bb2d00, {{0.0, 0.0}, {440.0, 4374.0}}
+                                Button, 0x105bb2e40, {{0.0, 116.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x105bb1f40, {{161.0, 122.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x102a9b340, {{0.0, 145.0}, {96.0, 48.0}}, label: 'A top body icon'
+                                Button, 0x102a9ad00, {{96.0, 145.0}, {96.0, 48.0}}, label: 'A top body avatar'
+                                  StaticText, 0x102a9ae40, {{136.5, 162.0}, {15.0, 14.0}}, label: 'V3'
+                                Button, 0x102a9af80, {{0.0, 193.0}, {440.0, 29.0}}, label: 'Swap AppBar icon and avatar'
+                                  StaticText, 0x102a9b200, {{125.0, 199.0}, {190.0, 17.0}}, label: 'Swap AppBar icon and avatar'
+                                Button, 0x102a9b480, {{0.0, 222.0}, {440.0, 29.0}}, label: 'Toggle direction'
+                                  StaticText, 0x102a9b0c0, {{167.7, 228.0}, {105.0, 17.0}}, label: 'Toggle direction'
+                                Button, 0x102a9bac0, {{0.0, 251.0}, {440.0, 29.0}}, label: 'Remove anchors'
+                                  StaticText, 0x102a9be80, {{166.0, 257.0}, {108.0, 17.0}}, label: 'Remove anchors'
+                                StaticText, 0x102a9b700, {{0.0, 280.0}, {440.0, 17.0}}, label: 'Status A state 1 generation 0 selections 4'
+                                Button, 0x102a9b5c0, {{0.0, 297.0}, {440.0, 29.0}}, label: 'Body push B'
+                                  StaticText, 0x102a9bd40, {{179.0, 303.0}, {82.0, 17.0}}, label: 'Body push B'
+                                Button, 0x102a9bc00, {{0.0, 326.0}, {440.0, 29.0}}, label: 'Push twice'
+                                  StaticText, 0x102a9b840, {{184.7, 332.0}, {71.0, 17.0}}, label: 'Push twice'
+                                Button, 0x102a9b980, {{0.0, 355.0}, {440.0, 29.0}}, label: 'Replace callbacks'
+                                  StaticText, 0x111b68000, {{162.0, 361.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                                Button, 0x111b68140, {{0.0, 384.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x111b68280, {{170.7, 390.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x111b683c0, {{0.0, 413.0}, {440.0, 29.0}}, label: 'Unused ordinary arm'
+                                  StaticText, 0x111b68500, {{152.0, 419.0}, {136.0, 17.0}}, label: 'Unused ordinary arm'
+                                Button, 0x111b68640, {{0.0, 442.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x111b68780, {{167.7, 448.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x111b688c0, {{0.0, 471.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x111b68a00, {{145.0, 477.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                StaticText, 0x111b68b40, {{0.0, 900.0}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x111b68c80, {{0.0, 960.0}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x111b68dc0, {{0.0, 1020.0}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x111b68f00, {{0.0, 1080.0}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                                StaticText, 0x111b69040, {{0.0, 1140.0}, {440.0, 60.0}}, label: 'Scroll A row 4'
+                                StaticText, 0x111b69180, {{0.0, 1200.0}, {440.0, 60.0}}, label: 'Scroll A row 5'
+                  Other, 0x111b692c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x111b69400, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x111b69540, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x111b69680, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x111b697c0, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x111b69900, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x111b69a40, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x111b69b80, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x111b69cc0, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x111b69e00, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x111b69f40, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x111b6a080, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+Path to element:
+ →Application, 0x105bb1180, pid: 77594, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x111b6a1c0, pid: 77594, label: 'Bodymenu'
+  }
+
+    t =    31.18s Find the Application 'dev.natively.bodymenu'
+    t =    31.34s Added attachment named 'retained-avatar-selected'
+    t =    31.34s Tap "Replace callbacks" Button
+    t =    31.34s     Wait for dev.natively.bodymenu to idle
+    t =    31.34s     Find the "Replace callbacks" Button
+    t =    31.37s     Check for interrupting elements affecting "Replace callbacks" Button
+    t =    31.41s     Synthesize event
+    t =    31.70s     Wait for dev.natively.bodymenu to idle
+    t =    31.99s Waiting 4.0s for "A top body icon" Button to exist
+    t =    33.03s     Checking `Expect predicate `existsNoRetry == 1` for object "A top body icon" Button`
+    t =    33.03s         Checking existence of `"A top body icon" Button`
+    t =    33.07s Tap "A top body icon" Button
+    t =    33.07s     Wait for dev.natively.bodymenu to idle
+    t =    33.07s     Find the "A top body icon" Button
+    t =    33.11s     Check for interrupting elements affecting "A top body icon" Button
+    t =    33.14s     Synthesize event
+    t =    33.43s     Wait for dev.natively.bodymenu to idle
+    t =    34.33s Waiting 4.0s for "A top body icon select" Button to exist
+    t =    35.37s     Checking `Expect predicate `existsNoRetry == 1` for object "A top body icon select" Button`
+    t =    35.37s         Checking existence of `"A top body icon select" Button`
+    t =    35.41s Tap "A top body icon select" Button
+    t =    35.41s     Wait for dev.natively.bodymenu to idle
+    t =    35.41s     Find the "A top body icon select" Button
+    t =    35.45s     Check for interrupting elements affecting "A top body icon select" Button
+    t =    35.48s     Synthesize event
+    t =    35.77s     Wait for dev.natively.bodymenu to idle
+    t =    36.85s Waiting 4.0s for StaticText (First Match) to exist
+    t =    37.89s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    37.89s         Checking existence of `StaticText (First Match)`
+    t =    37.92s Tap "Swap AppBar icon and avatar" Button
+    t =    37.92s     Wait for dev.natively.bodymenu to idle
+    t =    37.92s     Find the "Swap AppBar icon and avatar" Button
+    t =    37.96s     Check for interrupting elements affecting "Swap AppBar icon and avatar" Button
+    t =    38.00s     Synthesize event
+    t =    38.29s     Wait for dev.natively.bodymenu to idle
+    t =    38.57s Waiting 4.0s for "A leading icon" Button to exist
+    t =    39.60s     Checking `Expect predicate `existsNoRetry == 1` for object "A leading icon" Button`
+    t =    39.60s         Checking existence of `"A leading icon" Button`
+    t =    39.65s Tap "A leading icon" Button
+    t =    39.65s     Wait for dev.natively.bodymenu to idle
+    t =    39.65s     Find the "A leading icon" Button
+    t =    39.69s     Check for interrupting elements affecting "A leading icon" Button
+    t =    39.72s     Synthesize event
+    t =    40.02s     Wait for dev.natively.bodymenu to idle
+    t =    40.91s Waiting 4.0s for "A leading icon select" Button to exist
+    t =    41.95s     Checking `Expect predicate `existsNoRetry == 1` for object "A leading icon select" Button`
+    t =    41.95s         Checking existence of `"A leading icon select" Button`
+    t =    41.99s Tap "A leading icon select" Button
+    t =    41.99s     Wait for dev.natively.bodymenu to idle
+    t =    41.99s     Find the "A leading icon select" Button
+    t =    42.02s     Check for interrupting elements affecting "A leading icon select" Button
+    t =    42.06s     Synthesize event
+    t =    42.36s     Wait for dev.natively.bodymenu to idle
+    t =    43.45s Waiting 4.0s for StaticText (First Match) to exist
+    t =    44.48s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    44.48s         Checking existence of `StaticText (First Match)`
+    t =    44.50s Waiting 4.0s for "A action avatar" Button to exist
+    t =    45.54s     Checking `Expect predicate `existsNoRetry == 1` for object "A action avatar" Button`
+    t =    45.54s         Checking existence of `"A action avatar" Button`
+    t =    45.58s Tap "A action avatar" Button
+    t =    45.58s     Wait for dev.natively.bodymenu to idle
+    t =    45.58s     Find the "A action avatar" Button
+    t =    45.61s     Check for interrupting elements affecting "A action avatar" Button
+    t =    45.64s     Synthesize event
+    t =    45.95s     Wait for dev.natively.bodymenu to idle
+    t =    46.83s Waiting 4.0s for "A action avatar select" Button to exist
+    t =    47.86s     Checking `Expect predicate `existsNoRetry == 1` for object "A action avatar select" Button`
+    t =    47.86s         Checking existence of `"A action avatar select" Button`
+    t =    47.90s Tap "A action avatar select" Button
+    t =    47.90s     Wait for dev.natively.bodymenu to idle
+    t =    47.90s     Find the "A action avatar select" Button
+    t =    47.94s     Check for interrupting elements affecting "A action avatar select" Button
+    t =    47.97s     Synthesize event
+    t =    48.27s     Wait for dev.natively.bodymenu to idle
+    t =    49.35s Waiting 4.0s for StaticText (First Match) to exist
+    t =    50.38s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    50.38s         Checking existence of `StaticText (First Match)`
+    t =    50.40s Requesting snapshot of accessibility hierarchy for app with pid 77594
+    t =    50.73s Requesting snapshot of accessibility hierarchy for app with pid 77594
+TRACE 1793895020.407824 both-slots-restored Attributes: Application, 0x105bb3840, pid: 77594, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x105bb3840, pid: 77594, label: 'Bodymenu'
+    Window (Main), 0x105bb3d40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x105bb35c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x105bb3700, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x105bb2d00, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x105bb2e40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x105bb1f40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x105bb0b40, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x105bb30c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Button, 0x105bb26c0, {{24.0, 75.0}, {36.0, 18.0}}, label: 'A leading icon'
+                      StaticText, 0x105bb1180, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x105bb12c0, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x105bb1400, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x105bb1540, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 1 selections 7'
+                    Other, 0x105bb17c0, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A action avatar'
+                      Button, 0x105bb1900, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A action avatar'
+                        StaticText, 0x105bb1a40, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x105bb1b80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x105bb3ac0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x105bb3980, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x105bb2bc0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x105bb2f80, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x105bb3c00, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x105bb3200, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x105bb3e80, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x105bb0a00, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x105bb3340, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x105bb21c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x105bb2440, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x105bb0500, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x105bb03c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb0640, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x105bb0780, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb0c80, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x105bb08c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb3480, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb1680, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x105bb2300, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x105bb0140, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x105bb2940, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x105bb2580, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x105bb2800, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x105bb2a80, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x105bb2080, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x105bb0280, {{0.0, 0.0}, {440.0, 4374.0}}
+                                Button, 0x105bb0000, {{0.0, 116.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x105bb1e00, {{161.0, 122.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x102a9b980, {{0.0, 145.0}, {96.0, 48.0}}, label: 'A top body icon'
+                                Button, 0x102a9bc00, {{96.0, 145.0}, {96.0, 48.0}}, label: 'A top body avatar'
+                                  StaticText, 0x102a9b840, {{136.5, 162.0}, {15.0, 14.0}}, label: 'V3'
+                                Button, 0x102a9b5c0, {{0.0, 193.0}, {440.0, 29.0}}, label: 'Swap AppBar icon and avatar'
+                                  StaticText, 0x102a9bd40, {{125.0, 199.0}, {190.0, 17.0}}, label: 'Swap AppBar icon and avatar'
+                                Button, 0x102a9b700, {{0.0, 222.0}, {440.0, 29.0}}, label: 'Toggle direction'
+                                  StaticText, 0x102a9bac0, {{167.7, 228.0}, {105.0, 17.0}}, label: 'Toggle direction'
+                                Button, 0x102a9be80, {{0.0, 251.0}, {440.0, 29.0}}, label: 'Remove anchors'
+                                  StaticText, 0x102a9b480, {{166.0, 257.0}, {108.0, 17.0}}, label: 'Remove anchors'
+                                StaticText, 0x102a9b0c0, {{0.0, 280.0}, {440.0, 17.0}}, label: 'Status A state 1 generation 1 selections 7'
+                                Button, 0x102a9af80, {{0.0, 297.0}, {440.0, 29.0}}, label: 'Body push B'
+                                  StaticText, 0x102a9b200, {{179.0, 303.0}, {82.0, 17.0}}, label: 'Body push B'
+                                Button, 0x102a9ad00, {{0.0, 326.0}, {440.0, 29.0}}, label: 'Push twice'
+                                  StaticText, 0x102a9ae40, {{184.7, 332.0}, {71.0, 17.0}}, label: 'Push twice'
+                                Button, 0x102a9b340, {{0.0, 355.0}, {440.0, 29.0}}, label: 'Replace callbacks'
+                                  StaticText, 0x111b68000, {{162.0, 361.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                                Button, 0x111b68140, {{0.0, 384.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x111b68280, {{170.7, 390.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x111b683c0, {{0.0, 413.0}, {440.0, 29.0}}, label: 'Unused ordinary arm'
+                                  StaticText, 0x111b68500, {{152.0, 419.0}, {136.0, 17.0}}, label: 'Unused ordinary arm'
+                                Button, 0x111b68640, {{0.0, 442.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x111b68780, {{167.7, 448.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x111b688c0, {{0.0, 471.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x111b68a00, {{145.0, 477.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                StaticText, 0x111b68b40, {{0.0, 900.0}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x111b68c80, {{0.0, 960.0}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x111b68dc0, {{0.0, 1020.0}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x111b68f00, {{0.0, 1080.0}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                                StaticText, 0x111b69040, {{0.0, 1140.0}, {440.0, 60.0}}, label: 'Scroll A row 4'
+                                StaticText, 0x111b69180, {{0.0, 1200.0}, {440.0, 60.0}}, label: 'Scroll A row 5'
+                  Other, 0x111b692c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x111b69400, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x111b69540, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x111b69680, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x111b697c0, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x111b69900, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x111b69a40, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x111b69b80, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x111b69cc0, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x111b69e00, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x111b69f40, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x111b6a080, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+Path to element:
+ →Application, 0x105bb3840, pid: 77594, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x111b6a1c0, pid: 77594, label: 'Bodymenu'
+  }
+
+    t =    50.81s Find the Application 'dev.natively.bodymenu'
+    t =    51.02s Added attachment named 'both-slots-restored'
+    t =    51.02s Tap "Toggle enabled" Button
+    t =    51.02s     Wait for dev.natively.bodymenu to idle
+    t =    51.13s     Find the "Toggle enabled" Button
+    t =    51.34s     Check for interrupting elements affecting "Toggle enabled" Button
+    t =    51.44s     Synthesize event
+    t =    51.75s     Wait for dev.natively.bodymenu to idle
+    t =    52.04s Find the "A leading icon" Button
+    t =    52.07s Find the "A action avatar" Button
+    t =    52.10s Find the "A top body icon" Button
+    t =    52.13s Find the "A top body avatar" Button
+    t =    52.16s Tap "A leading icon" Button
+    t =    52.16s     Wait for dev.natively.bodymenu to idle
+    t =    52.17s     Find the "A leading icon" Button
+    t =    52.20s     Check for interrupting elements affecting "A leading icon" Button
+    t =    52.23s     Synthesize event
+    t =    52.54s     Wait for dev.natively.bodymenu to idle
+    t =    53.36s Checking existence of `"A leading icon select" Button`
+    t =    53.39s Tap "Toggle enabled" Button
+    t =    53.39s     Wait for dev.natively.bodymenu to idle
+    t =    53.39s     Find the "Toggle enabled" Button
+    t =    53.43s     Check for interrupting elements affecting "Toggle enabled" Button
+    t =    53.46s     Synthesize event
+    t =    53.76s     Wait for dev.natively.bodymenu to idle
+    t =    54.04s Waiting 4.0s for "A action avatar" Button to exist
+    t =    55.08s     Checking `Expect predicate `existsNoRetry == 1` for object "A action avatar" Button`
+    t =    55.08s         Checking existence of `"A action avatar" Button`
+    t =    55.12s Tap "A action avatar" Button
+    t =    55.12s     Wait for dev.natively.bodymenu to idle
+    t =    55.13s     Find the "A action avatar" Button
+    t =    55.16s     Check for interrupting elements affecting "A action avatar" Button
+    t =    55.19s     Synthesize event
+    t =    55.49s     Wait for dev.natively.bodymenu to idle
+    t =    56.38s Waiting 4.0s for "A action avatar select" Button to exist
+    t =    57.43s     Checking `Expect predicate `existsNoRetry == 1` for object "A action avatar select" Button`
+    t =    57.43s         Checking existence of `"A action avatar select" Button`
+    t =    57.48s Tap "A action avatar select" Button
+    t =    57.48s     Wait for dev.natively.bodymenu to idle
+    t =    57.49s     Find the "A action avatar select" Button
+    t =    57.52s     Check for interrupting elements affecting "A action avatar select" Button
+    t =    57.56s     Synthesize event
+    t =    57.85s     Wait for dev.natively.bodymenu to idle
+    t =    58.93s Waiting 4.0s for StaticText (First Match) to exist
+    t =    59.97s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    59.97s         Checking existence of `StaticText (First Match)`
+    t =    60.00s Requesting snapshot of accessibility hierarchy for app with pid 77594
+    t =    60.18s Requesting snapshot of accessibility hierarchy for app with pid 77594
+TRACE 1793895030.00313 restored-after-disabled Attributes: Application, 0x105bb3980, pid: 77594, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x105bb3980, pid: 77594, label: 'Bodymenu'
+    Window (Main), 0x105bb2bc0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x105bb2f80, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x105bb3c00, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x105bb0280, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x105bb0000, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x105bb1e00, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x105bb3340, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x105bb2300, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Page A'
+                    Button, 0x105bb2800, {{24.0, 75.0}, {36.0, 18.0}}, label: 'A leading icon'
+                      StaticText, 0x105bb3840, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x105bb3d40, {{195.0, 68.0}, {50.0, 18.0}}, label: 'Page A'
+                    Button, 0x105bb35c0, {{324.0, 66.0}, {36.0, 36.0}}, label: 'Push B'
+                    StaticText, 0x105bb3700, {{132.3, 86.0}, {175.3, 14.0}}, label: 'State 1 generation 1 selections 8'
+                    Other, 0x105bb2d00, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A action avatar'
+                      Button, 0x105bb2e40, {{380.0, 68.0}, {36.0, 32.0}}, label: 'A action avatar'
+                        StaticText, 0x105bb1f40, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x105bb0b40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x105bb1b80, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x105bb3ac0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x105bb2080, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x105bb2a80, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x105bb2940, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x105bb2580, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x105bb0140, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x105bb21c0, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x105bb08c0, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x105bb1680, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Image, 0x105bb3480, {{-120.0, -166.0}, {680.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x105bb0780, {{0.0, 0.0}, {440.0, 106.0}}
+                                  Other, 0x105bb0c80, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb03c0, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x105bb0640, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb0500, {{0.0, 0.0}, {440.0, 170.8}}
+                                  Other, 0x105bb2440, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb3200, {{0.0, 0.0}, {440.0, 170.8}}
+                                    Other, 0x105bb0a00, {{0.0, 0.0}, {440.0, 170.8}}
+                                Other, 0x105bb3e80, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Image, 0x105bb30c0, {{-120.0, 820.0}, {680.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x105bb17c0, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x105bb1900, {{0.0, 815.2}, {440.0, 140.8}}
+                                  Other, 0x105bb1a40, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x105bb1540, {{0.0, 815.2}, {440.0, 140.8}}
+                                    Other, 0x105bb1400, {{0.0, 815.2}, {440.0, 140.8}}
+                              Other, 0x105bb12c0, {{0.0, 0.0}, {440.0, 4374.0}}
+                                Button, 0x105bb26c0, {{0.0, 116.0}, {440.0, 29.0}}, label: 'Arm opening push'
+                                  StaticText, 0x105bb1180, {{161.0, 122.0}, {118.0, 17.0}}, label: 'Arm opening push'
+                                Button, 0x102a9b340, {{0.0, 145.0}, {96.0, 48.0}}, label: 'A top body icon'
+                                Button, 0x102a9ad00, {{96.0, 145.0}, {96.0, 48.0}}, label: 'A top body avatar'
+                                  StaticText, 0x102a9ae40, {{136.5, 162.0}, {15.0, 14.0}}, label: 'V3'
+                                Button, 0x102a9af80, {{0.0, 193.0}, {440.0, 29.0}}, label: 'Swap AppBar icon and avatar'
+                                  StaticText, 0x102a9b200, {{125.0, 199.0}, {190.0, 17.0}}, label: 'Swap AppBar icon and avatar'
+                                Button, 0x102a9b0c0, {{0.0, 222.0}, {440.0, 29.0}}, label: 'Toggle direction'
+                                  StaticText, 0x102a9be80, {{167.7, 228.0}, {105.0, 17.0}}, label: 'Toggle direction'
+                                Button, 0x102a9b480, {{0.0, 251.0}, {440.0, 29.0}}, label: 'Remove anchors'
+                                  StaticText, 0x102a9b700, {{166.0, 257.0}, {108.0, 17.0}}, label: 'Remove anchors'
+                                StaticText, 0x102a9bac0, {{0.0, 280.0}, {440.0, 17.0}}, label: 'Status A state 1 generation 1 selections 8'
+                                Button, 0x102a9b5c0, {{0.0, 297.0}, {440.0, 29.0}}, label: 'Body push B'
+                                  StaticText, 0x102a9bd40, {{179.0, 303.0}, {82.0, 17.0}}, label: 'Body push B'
+                                Button, 0x102a9bc00, {{0.0, 326.0}, {440.0, 29.0}}, label: 'Push twice'
+                                  StaticText, 0x102a9b840, {{184.7, 332.0}, {71.0, 17.0}}, label: 'Push twice'
+                                Button, 0x102a9b980, {{0.0, 355.0}, {440.0, 29.0}}, label: 'Replace callbacks'
+                                  StaticText, 0x111b68000, {{162.0, 361.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                                Button, 0x111b68140, {{0.0, 384.0}, {440.0, 29.0}}, label: 'Toggle enabled'
+                                  StaticText, 0x111b68280, {{170.7, 390.0}, {99.0, 17.0}}, label: 'Toggle enabled'
+                                Button, 0x111b683c0, {{0.0, 413.0}, {440.0, 29.0}}, label: 'Unused ordinary arm'
+                                  StaticText, 0x111b68500, {{152.0, 419.0}, {136.0, 17.0}}, label: 'Unused ordinary arm'
+                                Button, 0x111b68640, {{0.0, 442.0}, {440.0, 29.0}}, label: 'Inspect retained'
+                                  StaticText, 0x111b68780, {{167.7, 448.0}, {105.0, 17.0}}, label: 'Inspect retained'
+                                Button, 0x111b688c0, {{0.0, 471.0}, {440.0, 29.0}}, label: 'Probe retired controller'
+                                  StaticText, 0x111b68a00, {{145.0, 477.0}, {150.0, 17.0}}, label: 'Probe retired controller'
+                                StaticText, 0x111b68b40, {{0.0, 900.0}, {440.0, 60.0}}, label: 'Scroll A row 0'
+                                StaticText, 0x111b68c80, {{0.0, 960.0}, {440.0, 60.0}}, label: 'Scroll A row 1'
+                                StaticText, 0x111b68dc0, {{0.0, 1020.0}, {440.0, 60.0}}, label: 'Scroll A row 2'
+                                StaticText, 0x111b68f00, {{0.0, 1080.0}, {440.0, 60.0}}, label: 'Scroll A row 3'
+                                StaticText, 0x111b69040, {{0.0, 1140.0}, {440.0, 60.0}}, label: 'Scroll A row 4'
+                                StaticText, 0x111b69180, {{0.0, 1200.0}, {440.0, 60.0}}, label: 'Scroll A row 5'
+                  Other, 0x111b692c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x111b69400, {{0.0, 0.0}, {440.0, 956.0}}
+                      Toolbar, 0x111b69540, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                        Other, 0x111b69680, {{194.3, 880.0}, {51.7, 48.0}}
+                          Other, 0x111b697c0, {{194.3, 880.0}, {51.7, 48.0}}
+                            Other, 0x111b69900, {{194.3, 880.0}, {0.0, 0.0}}
+                              Other, 0x111b69a40, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x111b69b80, {{194.3, 880.0}, {51.7, 48.0}}
+                                Other, 0x111b69cc0, {{194.3, 880.0}, {51.7, 48.0}}
+                                  Other, 0x111b69e00, {{199.3, 885.0}, {41.7, 38.0}}
+                                    Other, 0x111b69f40, {{199.3, 885.0}, {41.7, 38.0}}
+                                      Button, 0x111b6a080, {{199.3, 885.0}, {41.7, 38.0}}, label: 'Search'
+Path to element:
+ →Application, 0x105bb3980, pid: 77594, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x111b6a1c0, pid: 77594, label: 'Bodymenu'
+  }
+
+    t =    60.24s Find the Application 'dev.natively.bodymenu'
+    t =    60.40s Added attachment named 'restored-after-disabled'
+    t =    60.40s Tear Down
+Test Case '-[ControlTests.ControlTests testRetainedIconAvatarMenu]' passed (60.657 seconds).
+Test Suite 'ControlTests' passed at 2026-11-05 17:10:30.661.
+	 Executed 1 test, with 0 failures (0 unexpected) in 60.657 (60.658) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-05 17:10:30.661.
+	 Executed 1 test, with 0 failures (0 unexpected) in 60.657 (60.658) seconds
+Test Suite 'Selected tests' passed at 2026-11-05 17:10:30.662.
+	 Executed 1 test, with 0 failures (0 unexpected) in 60.657 (60.659) seconds
+2026-11-05 17:10:30.693 xcodebuild[77389:4459617] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 17:10:30.693 xcodebuild[77389:4459617] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 17:10:30.960 xcodebuild[77389:4459617] [MT] IDETestOperationsObserverDebug: 62.353 elapsed -- Testing started completed.
+2026-11-05 17:10:30.960 xcodebuild[77389:4459617] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-05 17:10:30.960 xcodebuild[77389:4459617] [MT] IDETestOperationsObserverDebug: 62.353 sec, +62.353 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-menu-candidate-20261105/manual-iphone-acceptance-20261105/retained-correction/retained-expanded-actual.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

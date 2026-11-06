@@ -1,0 +1,48 @@
+{
+  "base": "f98b218b2deb5e50b9140cb88ce71763717ddd91",
+  "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+  "base_sha256": "a160687ec70f064e2306356fe9900e7f704af612301f0c6b9105b63f2aa8a3a3",
+  "prerequisite_sha256": "79a11958e42314e7032349080ce507c39c8a3f9852714d3ab58f09e8f2829bf7",
+  "patch_sha256": "965e25b94240bdb7a42cc1b6d197ff5335c9b9ae9683799d99b2217bf3a0b56e",
+  "hunks": [
+    "@@ -1906,57 +1906,8 @@ class NativelyAndroidHost(",
+    "@@ -2436,6 +2387,275 @@ class NativelyAndroidHost(",
+    "@@ -2499,19 +2719,24 @@ class NativelyAndroidHost(",
+    "@@ -2777,6 +3002,16 @@ class NativelyAndroidHost(",
+    "@@ -2804,71 +3039,17 @@ class NativelyAndroidHost(",
+    "@@ -2953,7 +3134,14 @@ class NativelyAndroidHost(",
+    "@@ -2969,93 +3157,6 @@ class NativelyAndroidHost("
+  ],
+  "helpers": [
+    {
+      "name": "validatePublicationAdmission",
+      "unchanged_body_sha256": "36fce303c35adaf89bfac22872a56a36186f9fe7f5c9065fba005cbcee9aca4c",
+      "lines": 51
+    },
+    {
+      "name": "prepareDetachedControls",
+      "unchanged_body_sha256": "40c2193f8bfd4104eff57ad7ebad745ca1501107034e05aaa10f1dec30e42b7d",
+      "lines": 63
+    },
+    {
+      "name": "applyCommittedCommands",
+      "unchanged_body_sha256": "a2a3bb731f3224da833dbda263eb2bf8e3263d439b0539b39cf69c5091fb75d5",
+      "lines": 264
+    },
+    {
+      "name": "applyPreparedItemControls",
+      "unchanged_body_sha256": "2ab1fe80566216da250761a21e975111463669d516ce876cd984c975abce2983",
+      "lines": 27
+    },
+    {
+      "name": "applyPreparedAppBars",
+      "unchanged_body_sha256": "7b9516b81830fc7ec504ff8644a612039e1edeb06076c4c1c03edf67e76a9546",
+      "lines": 84
+    },
+    {
+      "name": "associateSearchControls",
+      "unchanged_body_sha256": "d91618c056be9b6f85106cd777b7716ed103fbaefbb51d92218888851d28f310",
+      "lines": 15
+    }
+  ]
+}

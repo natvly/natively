@@ -1,0 +1,1639 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project driver/Control.xcodeproj -scheme Control -destination id=394B2939-328F-412D-9199-74C45E9164E6 -parallel-testing-enabled NO -derivedDataPath ios-driver -resultBundlePath input-27-observed.xcresult
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/input-27-observed.xcresult
+
+2026-11-04 19:14:37.796 xcodebuild[33553:214679] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 19:14:41.017566+0100 ControlTests-Runner[33610:214935] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-11-04 19:14:47.828.
+Test Suite 'ControlTests.xctest' started at 2026-11-04 19:14:47.831.
+Test Suite 'ControlTests' started at 2026-11-04 19:14:47.831.
+Test Case '-[ControlTests.ControlTests testBodyHierarchy]' started.
+    t =     0.01s Start Test at 2026-11-04 19:14:47.840
+    t =     0.08s Set Up
+    t =     0.08s Open dev.natively.bodymenu
+    t =     0.08s     Launch dev.natively.bodymenu
+    t =     0.19s         Setting up automation session
+objc[33610]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.8FHHyq/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10a964398) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.8FHHyq/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10abbc310). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     2.52s         Wait for dev.natively.bodymenu to idle
+    t =     4.85s Waiting 25.0s for "Task options" Button to exist
+    t =     5.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Task options" Button`
+    t =     5.88s         Checking existence of `"Task options" Button`
+    t =     5.98s Requesting snapshot of accessibility hierarchy for app with pid 33948
+    t =     6.08s Requesting snapshot of accessibility hierarchy for app with pid 33948
+BODY AX light-idle: Attributes: Application, 0x1077f8c80, pid: 33948, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x1077f8c80, pid: 33948, label: 'Bodymenu'
+    Window (Main), 0x1077f8f00, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1077f9180, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1077f8dc0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1077f92c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x1077f97c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1077f9b80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1077f9a40, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x1077f9cc0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Body menus'
+                    StaticText, 0x1077f9e00, {{170.7, 73.7}, {98.7, 20.7}}, label: 'Body menus'
+                    Button, 0x1077fa1c0, {{328.0, 75.0}, {36.0, 18.0}}, label: 'Bar options'
+                      StaticText, 0x1077fa300, {{328.0, 75.0}, {0.0, 0.0}}
+                    Other, 0x1077f9f40, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                      Button, 0x1077fa440, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                        StaticText, 0x1077fa6c0, {{380.0, 66.0}, {0.0, 0.0}}
+                  Other, 0x1077fa800, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x1077fa080, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x1077fa940, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x1077fabc0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x1077fad00, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x1077faa80, {{86.5, 116.0}, {267.0, 17.0}}, label: 'Selections 0; checked false; generation 0'
+                            StaticText, 0x1077fae40, {{112.5, 133.0}, {215.0, 17.0}}, label: 'Roots open 0; owners visible true'
+                            Button, 0x1077fb0c0, {{175.5, 150.0}, {89.0, 29.0}}, label: 'Toggle theme'
+                              StaticText, 0x1077fb200, {{175.5, 156.0}, {89.0, 17.0}}, label: 'Toggle theme'
+                            Button, 0x1077faf80, {{162.0, 179.0}, {116.0, 29.0}}, label: 'Replace callbacks'
+                              StaticText, 0x1077fb340, {{162.0, 185.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                            Button, 0x1077fb5c0, {{183.5, 208.0}, {73.0, 29.0}}, label: 'Toggle RTL'
+                              StaticText, 0x1077fb700, {{183.5, 214.0}, {73.0, 17.0}}, label: 'Toggle RTL'
+                            Button, 0x1077fb480, {{166.0, 237.0}, {108.0, 29.0}}, label: 'Toggle large text'
+                              StaticText, 0x1077fb840, {{166.0, 243.0}, {108.0, 17.0}}, label: 'Toggle large text'
+                            Button, 0x1077fbac0, {{154.5, 266.0}, {131.0, 29.0}}, label: 'Toggle body owners'
+                              StaticText, 0x1077fbc00, {{154.5, 272.0}, {131.0, 17.0}}, label: 'Toggle body owners'
+                            Button, 0x1077fb980, {{150.0, 295.0}, {140.0, 29.0}}, label: 'Toggle whole triggers'
+                              StaticText, 0x1077fbd40, {{150.0, 301.0}, {140.0, 17.0}}, label: 'Toggle whole triggers'
+                            Button, 0x1077fbe80, {{146.5, 324.0}, {147.0, 29.0}}, label: 'Toggle Options branch'
+                              StaticText, 0x1077f8500, {{146.5, 330.0}, {147.0, 17.0}}, label: 'Toggle Options branch'
+                            Button, 0x1077fa580, {{161.5, 353.0}, {117.0, 29.0}}, label: 'Update live avatar'
+                              StaticText, 0x1076ab200, {{161.5, 359.0}, {117.0, 17.0}}, label: 'Update live avatar'
+                            Button, 0x1076ab480, {{202.8, 382.0}, {34.3, 34.3}}, label: 'Task options'
+                            Button, 0x1076ab5c0, {{167.0, 416.3}, {106.0, 29.0}}, label: 'Account options'
+                              StaticText, 0x1076ab840, {{167.0, 422.3}, {106.0, 17.0}}, label: 'Account options'
+                            Button, 0x1076ab980, {{192.0, 445.3}, {56.0, 56.0}}, label: 'Avatar options'
+                              StaticText, 0x1076ab700, {{211.0, 464.8}, {18.0, 17.0}}
+                            Button, 0x1076a88c0, {{202.8, 501.3}, {34.3, 34.3}}, label: 'Ordinary disabled button', Disabled
+                  Toolbar, 0x1076a9040, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10bdb8000, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x1077f8c80, pid: 33948, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10bdb8140, pid: 33948, label: 'Bodymenu'
+  }
+
+    t =     6.10s Find the Application 'dev.natively.bodymenu'
+    t =     6.26s Added attachment named 'light-idle'
+    t =     6.26s Find the "Ordinary disabled button" Button
+    t =     6.28s Find the "Task options" Button
+    t =     6.30s Tap "Task options" Button
+    t =     6.30s     Wait for dev.natively.bodymenu to idle
+    t =     6.30s     Find the "Task options" Button
+    t =     6.32s     Check for interrupting elements affecting "Task options" Button
+    t =     6.37s     Synthesize event
+    t =     6.70s     Wait for dev.natively.bodymenu to idle
+    t =     7.58s Waiting 4.0s for "Options" Button to exist
+    t =     8.63s     Checking `Expect predicate `existsNoRetry == 1` for object "Options" Button`
+    t =     8.63s         Checking existence of `"Options" Button`
+    t =     8.67s Find the "Unavailable" Button
+    t =     8.69s Requesting snapshot of accessibility hierarchy for app with pid 33948
+    t =     8.83s Requesting snapshot of accessibility hierarchy for app with pid 33948
+BODY AX Task options-root: Attributes: Application, 0x10bdb97c0, pid: 33948, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10bdb97c0, pid: 33948, label: 'Bodymenu'
+    Window (Main), 0x10bdb8000, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdb8280, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdb83c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10bdb8500, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10bdb8640, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10bdb8780, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10bdb88c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10bdb8a00, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10bdbb840, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Body menus'
+                    StaticText, 0x10bdbb980, {{170.7, 73.7}, {98.7, 20.7}}, label: 'Body menus'
+                    Button, 0x10bdb9400, {{328.0, 75.0}, {36.0, 18.0}}, label: 'Bar options'
+                      StaticText, 0x10bdb9540, {{328.0, 75.0}, {0.0, 0.0}}
+                    Other, 0x10bdb9680, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                      Button, 0x10bdba580, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                        StaticText, 0x10bdba1c0, {{380.0, 66.0}, {0.0, 0.0}}
+                  Other, 0x10bdba300, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10bdb9f40, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10bdba080, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10bdb9cc0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10bdb9e00, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10bdb9b80, {{86.5, 116.0}, {267.0, 17.0}}, label: 'Selections 0; checked false; generation 0'
+                            StaticText, 0x10bdb9a40, {{113.5, 133.0}, {213.0, 17.0}}, label: 'Roots open 1; owners visible true'
+                            Button, 0x10bdb8b40, {{175.5, 150.0}, {89.0, 29.0}}, label: 'Toggle theme'
+                              StaticText, 0x10bdb9040, {{175.5, 156.0}, {89.0, 17.0}}, label: 'Toggle theme'
+                            Button, 0x10bdb9180, {{162.0, 179.0}, {116.0, 29.0}}, label: 'Replace callbacks'
+                              StaticText, 0x10bdb92c0, {{162.0, 185.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                            Button, 0x10bdb8dc0, {{183.5, 208.0}, {73.0, 29.0}}, label: 'Toggle RTL'
+                              StaticText, 0x10bdb8f00, {{183.5, 214.0}, {73.0, 17.0}}, label: 'Toggle RTL'
+                            Button, 0x10bdb8c80, {{166.0, 237.0}, {108.0, 29.0}}, label: 'Toggle large text'
+                              StaticText, 0x10bdbbac0, {{166.0, 243.0}, {108.0, 17.0}}, label: 'Toggle large text'
+                            Button, 0x10bdbbc00, {{154.5, 266.0}, {131.0, 29.0}}, label: 'Toggle body owners'
+                              StaticText, 0x10bdbbd40, {{154.5, 272.0}, {131.0, 17.0}}, label: 'Toggle body owners'
+                            Button, 0x10bdbbe80, {{150.0, 295.0}, {140.0, 29.0}}, label: 'Toggle whole triggers'
+                              StaticText, 0x1076a9040, {{150.0, 301.0}, {140.0, 17.0}}, label: 'Toggle whole triggers'
+                            Button, 0x1076a88c0, {{146.5, 324.0}, {147.0, 29.0}}, label: 'Toggle Options branch'
+                              StaticText, 0x1076ab980, {{146.5, 330.0}, {147.0, 17.0}}, label: 'Toggle Options branch'
+                            Button, 0x1076ab700, {{161.5, 353.0}, {117.0, 29.0}}, label: 'Update live avatar'
+                              StaticText, 0x1076ab5c0, {{161.5, 359.0}, {117.0, 17.0}}, label: 'Update live avatar'
+                            Button, 0x1076ab840, {{202.8, 382.0}, {34.3, 34.3}}, label: 'Task options'
+                            Button, 0x1076ab480, {{167.0, 416.3}, {106.0, 29.0}}, label: 'Account options'
+                              StaticText, 0x1076ab200, {{167.0, 422.3}, {106.0, 17.0}}, label: 'Account options'
+                            Button, 0x1077f8c80, {{192.0, 445.3}, {56.0, 56.0}}, label: 'Avatar options'
+                              StaticText, 0x1077f8f00, {{211.0, 464.8}, {18.0, 17.0}}
+                            Button, 0x1077f9180, {{202.8, 501.3}, {34.3, 34.3}}, label: 'Ordinary disabled button', Disabled
+                  Toolbar, 0x1077f8dc0, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1077f92c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1077f97c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1077f9b80, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1077f9a40, {{95.0, 380.0}, {250.0, 146.0}}
+            Other, 0x1077fa800, {{95.0, 380.0}, {250.0, 146.0}}
+              Other, 0x1077fa080, {{95.0, 380.0}, {250.0, 146.0}}
+                Other, 0x1077fa940, {{95.0, 380.0}, {250.0, 146.0}}
+                CollectionView, 0x1077fabc0, {{95.0, 380.0}, {250.0, 956.0}}
+                  Cell, 0x1077fad00, {{95.0, 390.0}, {250.0, 42.0}}
+                    Button, 0x1077fa580, {{95.0, 390.0}, {250.0, 42.0}}, label: 'Options'
+                      Image, 0x1077fbe80, {{309.3, 404.7}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Cell, 0x1077f8500, {{95.0, 432.0}, {250.0, 42.0}}
+                    Button, 0x1077fb980, {{95.0, 432.0}, {250.0, 42.0}}, label: 'Profile'
+                  Cell, 0x1077fbd40, {{95.0, 474.0}, {250.0, 42.0}}
+                    Button, 0x1077fbac0, {{95.0, 474.0}, {250.0, 42.0}}, label: 'Unavailable', Disabled
+                  Other, 0x1077fbc00, {{312.0, 410.0}, {30.0, 86.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1077fb480, {{339.0, 413.0}, {3.0, 80.0}}
+                  Other, 0x1077fb840, {{95.0, 463.0}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1077fb5c0, {{98.0, 490.0}, {244.0, 3.0}}
+                  Other, 0x1077fb700, {{312.0, 410.0}, {30.0, 86.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1077faf80, {{339.0, 413.0}, {3.0, 80.0}}
+                  Other, 0x1077fb340, {{95.0, 463.0}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1077fb0c0, {{98.0, 490.0}, {244.0, 3.0}}
+              Other, 0x1077fb200, {{95.0, 380.0}, {250.0, 146.0}}
+                Other, 0x1077fae40, {{95.0, 380.0}, {250.0, 146.0}}
+                  Other, 0x1077faa80, {{95.0, 380.0}, {250.0, 146.0}}
+                    Other, 0x1077f9cc0, {{95.0, 380.0}, {250.0, 146.0}}
+                      Other, 0x1077f9f40, {{95.0, 380.0}, {250.0, 146.0}}
+                        Other, 0x1077fa440, {{95.0, 380.0}, {250.0, 44.0}}
+                    Other, 0x1077fa6c0, {{95.0, 380.0}, {250.0, 146.0}}
+                      Other, 0x1077fa1c0, {{95.0, 380.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10bdb97c0, pid: 33948, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1077fa300, pid: 33948, label: 'Bodymenu'
+  }
+
+    t =     8.87s Find the Application 'dev.natively.bodymenu'
+    t =     9.02s Added attachment named 'Task options-root'
+    t =     9.02s Tap "Options" Button
+    t =     9.02s     Wait for dev.natively.bodymenu to idle
+    t =     9.02s     Find the "Options" Button
+    t =     9.04s     Check for interrupting elements affecting "Options" Button
+    t =     9.06s     Synthesize event
+    t =     9.36s     Wait for dev.natively.bodymenu to idle
+    t =    10.50s Waiting 3.0s for "More options" Button to exist
+    t =    11.54s     Checking `Expect predicate `existsNoRetry == 1` for object "More options" Button`
+    t =    11.54s         Checking existence of `"More options" Button`
+    t =    11.58s Tap "More options" Button
+    t =    11.58s     Wait for dev.natively.bodymenu to idle
+    t =    11.58s     Find the "More options" Button
+    t =    11.61s     Check for interrupting elements affecting "More options" Button
+    t =    11.63s     Synthesize event
+    t =    11.92s     Wait for dev.natively.bodymenu to idle
+    t =    13.07s Waiting 3.0s for "Show Completed" Button to exist
+    t =    14.10s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    14.10s         Checking existence of `"Show Completed" Button`
+    t =    14.13s Find the "Export unavailable" Button
+    t =    14.15s Requesting snapshot of accessibility hierarchy for app with pid 33948
+    t =    14.30s Requesting snapshot of accessibility hierarchy for app with pid 33948
+BODY AX Task options-deep: Attributes: Application, 0x1077f97c0, pid: 33948, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x1077f97c0, pid: 33948, label: 'Bodymenu'
+    Window (Main), 0x1077f9b80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1077f9a40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1077fa800, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1077fb200, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1077fae40, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x1077faa80, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1077fa6c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1077fa1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x1077f9cc0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Body menus'
+                    StaticText, 0x1077f9f40, {{170.7, 73.7}, {98.7, 20.7}}, label: 'Body menus'
+                    Button, 0x1077fa440, {{328.0, 75.0}, {36.0, 18.0}}, label: 'Bar options'
+                      StaticText, 0x1077fa080, {{328.0, 75.0}, {0.0, 0.0}}
+                    Other, 0x1077fabc0, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                      Button, 0x1077fb340, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                        StaticText, 0x1077fb0c0, {{380.0, 66.0}, {0.0, 0.0}}
+                  Other, 0x1077fb700, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x1077faf80, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x1077fb840, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x1077fb5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x1077fbc00, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x1077fb480, {{86.5, 116.0}, {267.0, 17.0}}, label: 'Selections 0; checked false; generation 0'
+                            StaticText, 0x1077fbd40, {{113.5, 133.0}, {213.0, 17.0}}, label: 'Roots open 1; owners visible true'
+                            Button, 0x1077fbac0, {{175.5, 150.0}, {89.0, 29.0}}, label: 'Toggle theme'
+                              StaticText, 0x1077f8500, {{175.5, 156.0}, {89.0, 17.0}}, label: 'Toggle theme'
+                            Button, 0x1077fb980, {{162.0, 179.0}, {116.0, 29.0}}, label: 'Replace callbacks'
+                              StaticText, 0x1077fad00, {{162.0, 185.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                            Button, 0x1077fa580, {{183.5, 208.0}, {73.0, 29.0}}, label: 'Toggle RTL'
+                              StaticText, 0x1077fbe80, {{183.5, 214.0}, {73.0, 17.0}}, label: 'Toggle RTL'
+                            Button, 0x1077fa940, {{166.0, 237.0}, {108.0, 29.0}}, label: 'Toggle large text'
+                              StaticText, 0x1077f8dc0, {{166.0, 243.0}, {108.0, 17.0}}, label: 'Toggle large text'
+                            Button, 0x1077f92c0, {{154.5, 266.0}, {131.0, 29.0}}, label: 'Toggle body owners'
+                              StaticText, 0x1077f9180, {{154.5, 272.0}, {131.0, 17.0}}, label: 'Toggle body owners'
+                            Button, 0x1077f8c80, {{150.0, 295.0}, {140.0, 29.0}}, label: 'Toggle whole triggers'
+                              StaticText, 0x1077f8f00, {{150.0, 301.0}, {140.0, 17.0}}, label: 'Toggle whole triggers'
+                            Button, 0x1077f9e00, {{146.5, 324.0}, {147.0, 29.0}}, label: 'Toggle Options branch'
+                              StaticText, 0x1076ab480, {{146.5, 330.0}, {147.0, 17.0}}, label: 'Toggle Options branch'
+                            Button, 0x1076ab200, {{161.5, 353.0}, {117.0, 29.0}}, label: 'Update live avatar'
+                              StaticText, 0x1076ab840, {{161.5, 359.0}, {117.0, 17.0}}, label: 'Update live avatar'
+                            Button, 0x1076ab700, {{202.8, 382.0}, {34.3, 34.3}}, label: 'Task options'
+                            Button, 0x1076ab5c0, {{167.0, 416.3}, {106.0, 29.0}}, label: 'Account options'
+                              StaticText, 0x1076a88c0, {{167.0, 422.3}, {106.0, 17.0}}, label: 'Account options'
+                            Button, 0x1076ab980, {{192.0, 445.3}, {56.0, 56.0}}, label: 'Avatar options'
+                              StaticText, 0x1076a9040, {{211.0, 464.8}, {18.0, 17.0}}
+                            Button, 0x10bdb97c0, {{202.8, 501.3}, {34.3, 34.3}}, label: 'Ordinary disabled button', Disabled
+                  Toolbar, 0x10bdb8000, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10bdb83c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdb8500, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10bdb8640, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10bdb8780, {{95.0, 380.0}, {250.0, 235.8}}
+            Other, 0x10bdb88c0, {{95.0, 449.8}, {250.0, 166.0}}
+              Other, 0x10bdb8a00, {{95.0, 449.8}, {250.0, 166.0}}
+                Other, 0x10bdba300, {{95.0, 449.8}, {250.0, 166.0}}
+                CollectionView, 0x10bdb9f40, {{95.0, 449.8}, {250.0, 956.0}}
+                  Other, 0x10bdba080, {{95.0, 449.8}, {250.0, 62.0}}
+                    Other, 0x10bdb9cc0, {{95.0, 449.8}, {250.0, 62.0}}
+                    Button, 0x10bdb9e00, {{95.0, 459.8}, {250.0, 42.0}}, label: 'More options'
+                      Image, 0x10bdbbe80, {{307.7, 476.2}, {12.7, 9.3}}, identifier: 'chevron.forward', label: 'Forward'
+                    Other, 0x10bdbbc00, {{119.0, 511.8}, {202.0, 1.0}}
+                      Other, 0x10bdbbd40, {{119.0, 511.8}, {202.0, 1.0}}
+                  Cell, 0x10bdb8c80, {{95.0, 521.8}, {250.0, 42.0}}
+                    Button, 0x10bdbbac0, {{95.0, 521.8}, {250.0, 42.0}}, label: 'Show Completed'
+                  Cell, 0x10bdb8dc0, {{95.0, 563.8}, {250.0, 42.0}}
+                    Button, 0x10bdb8f00, {{95.0, 563.8}, {250.0, 42.0}}, label: 'Export unavailable', Disabled
+                  Other, 0x10bdb9180, {{312.0, 479.8}, {30.0, 81.6}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10bdb92c0, {{339.0, 482.8}, {3.0, 75.7}}
+                  Other, 0x10bdb8b40, {{95.0, 528.5}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10bdb9040, {{98.0, 555.5}, {244.0, 3.0}}
+                  Other, 0x10bdb9a40, {{312.0, 479.8}, {30.0, 81.6}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10bdb9b80, {{339.0, 482.8}, {3.0, 75.7}}
+                  Other, 0x10bdbb840, {{95.0, 528.5}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10bdb9680, {{98.0, 555.5}, {244.0, 3.0}}
+              Other, 0x10bdba580, {{95.0, 449.8}, {250.0, 166.0}}
+                Other, 0x10bdba1c0, {{95.0, 449.8}, {250.0, 166.0}}
+                  Other, 0x10bdb9400, {{95.0, 449.8}, {250.0, 166.0}}
+                    Other, 0x10bdb9540, {{95.0, 449.8}, {250.0, 166.0}}
+                      Other, 0x10bdbb980, {{95.0, 449.8}, {250.0, 166.0}}
+                        Other, 0x10bdb8280, {{95.0, 449.8}, {250.0, 44.0}}
+                    Other, 0x10bdb8140, {{95.0, 449.8}, {250.0, 166.0}}
+                      Other, 0x10b594000, {{95.0, 449.8}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x1077f97c0, pid: 33948, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10b594140, pid: 33948, label: 'Bodymenu'
+  }
+
+    t =    14.34s Find the Application 'dev.natively.bodymenu'
+    t =    14.49s Added attachment named 'Task options-deep'
+    t =    14.49s Tap "Show Completed" Button
+    t =    14.49s     Wait for dev.natively.bodymenu to idle
+    t =    14.49s     Find the "Show Completed" Button
+    t =    14.52s     Check for interrupting elements affecting "Show Completed" Button
+    t =    14.54s     Synthesize event
+    t =    14.83s     Wait for dev.natively.bodymenu to idle
+    t =    15.88s Waiting 4.0s for "Show Completed" Button to not exist
+    t =    16.91s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    16.91s         Checking existence of `"Show Completed" Button`
+    t =    16.94s Waiting 6.0s for "Roots open 0; owners visible true" StaticText to exist
+    t =    17.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Roots open 0; owners visible true" StaticText`
+    t =    17.98s         Checking existence of `"Roots open 0; owners visible true" StaticText`
+    t =    18.01s Find the "Account options" Button
+    t =    18.03s Tap "Account options" Button
+    t =    18.03s     Wait for dev.natively.bodymenu to idle
+    t =    18.04s     Find the "Account options" Button
+    t =    18.06s     Check for interrupting elements affecting "Account options" Button
+    t =    18.08s     Synthesize event
+    t =    18.37s     Wait for dev.natively.bodymenu to idle
+    t =    19.48s Waiting 4.0s for "Options" Button to exist
+    t =    20.50s     Checking `Expect predicate `existsNoRetry == 1` for object "Options" Button`
+    t =    20.51s         Checking existence of `"Options" Button`
+    t =    20.55s Find the "Unavailable" Button
+    t =    20.58s Requesting snapshot of accessibility hierarchy for app with pid 33948
+    t =    20.73s Requesting snapshot of accessibility hierarchy for app with pid 33948
+BODY AX Account options-root: Attributes: Application, 0x1077f9e00, pid: 33948, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x1077f9e00, pid: 33948, label: 'Bodymenu'
+    Window (Main), 0x1077f97c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1077f9b80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1077fa800, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1077fb200, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1077fae40, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x1077faa80, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1077fa6c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1077fa1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x1077fb700, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Body menus'
+                    StaticText, 0x1077faf80, {{170.7, 73.7}, {98.7, 20.7}}, label: 'Body menus'
+                    Button, 0x1077fb840, {{328.0, 75.0}, {36.0, 18.0}}, label: 'Bar options'
+                      StaticText, 0x1077fb5c0, {{328.0, 75.0}, {0.0, 0.0}}
+                    Other, 0x1077fbc00, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                      Button, 0x1077f9cc0, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                        StaticText, 0x1077fabc0, {{380.0, 66.0}, {0.0, 0.0}}
+                  Other, 0x1077fb340, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x1077fb0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x1077fa440, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x1077fa080, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x1077f9f40, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x1077f9a40, {{90.0, 116.0}, {260.0, 17.0}}, label: 'Selections 1; checked true; generation 0'
+                            StaticText, 0x10bdbb480, {{113.5, 133.0}, {213.0, 17.0}}, label: 'Roots open 1; owners visible true'
+                            Button, 0x10bdbb5c0, {{175.5, 150.0}, {89.0, 29.0}}, label: 'Toggle theme'
+                              StaticText, 0x10bdbb200, {{175.5, 156.0}, {89.0, 17.0}}, label: 'Toggle theme'
+                            Button, 0x10bdbb340, {{162.0, 179.0}, {116.0, 29.0}}, label: 'Replace callbacks'
+                              StaticText, 0x10bdbb0c0, {{162.0, 185.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                            Button, 0x10bdbae40, {{183.5, 208.0}, {73.0, 29.0}}, label: 'Toggle RTL'
+                              StaticText, 0x10bdbaf80, {{183.5, 214.0}, {73.0, 17.0}}, label: 'Toggle RTL'
+                            Button, 0x10bdbabc0, {{166.0, 237.0}, {108.0, 29.0}}, label: 'Toggle large text'
+                              StaticText, 0x10bdbad00, {{166.0, 243.0}, {108.0, 17.0}}, label: 'Toggle large text'
+                            Button, 0x10bdba940, {{154.5, 266.0}, {131.0, 29.0}}, label: 'Toggle body owners'
+                              StaticText, 0x10bdbaa80, {{154.5, 272.0}, {131.0, 17.0}}, label: 'Toggle body owners'
+                            Button, 0x10bdba6c0, {{150.0, 295.0}, {140.0, 29.0}}, label: 'Toggle whole triggers'
+                              StaticText, 0x10bdba800, {{150.0, 301.0}, {140.0, 17.0}}, label: 'Toggle whole triggers'
+                            Button, 0x10bdba440, {{146.5, 324.0}, {147.0, 29.0}}, label: 'Toggle Options branch'
+                              StaticText, 0x10bdb8500, {{146.5, 330.0}, {147.0, 17.0}}, label: 'Toggle Options branch'
+                            Button, 0x10bdb8640, {{161.5, 353.0}, {117.0, 29.0}}, label: 'Update live avatar'
+                              StaticText, 0x10bdb8780, {{161.5, 359.0}, {117.0, 17.0}}, label: 'Update live avatar'
+                            Button, 0x10bdb88c0, {{202.8, 382.0}, {34.3, 34.3}}, label: 'Task options'
+                            Button, 0x10bdba580, {{167.0, 416.3}, {106.0, 29.0}}, label: 'Account options'
+                              StaticText, 0x10bdba1c0, {{167.0, 422.3}, {106.0, 17.0}}, label: 'Account options'
+                            Button, 0x10bdb9400, {{192.0, 445.3}, {56.0, 56.0}}, label: 'Avatar options'
+                              StaticText, 0x10bdb8140, {{211.0, 464.8}, {18.0, 17.0}}
+                            Button, 0x10bdb9540, {{202.8, 501.3}, {34.3, 34.3}}, label: 'Ordinary disabled button', Disabled
+                  Toolbar, 0x10bdbb980, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10bdb8280, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdb8a00, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10bdb9f40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10bdbb840, {{95.0, 416.3}, {250.0, 146.0}}
+            Other, 0x10bdb9680, {{95.0, 416.3}, {250.0, 146.0}}
+              Other, 0x10bdb9a40, {{95.0, 416.3}, {250.0, 146.0}}
+                Other, 0x10bdb9b80, {{95.0, 416.3}, {250.0, 146.0}}
+                CollectionView, 0x10bdb8b40, {{95.0, 416.3}, {250.0, 956.0}}
+                  Cell, 0x10bdb9040, {{95.0, 426.3}, {250.0, 42.0}}
+                    Button, 0x10bdb9180, {{95.0, 426.3}, {250.0, 42.0}}, label: 'Options'
+                      Image, 0x10bdb92c0, {{309.3, 441.0}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Cell, 0x10bdb8dc0, {{95.0, 468.3}, {250.0, 42.0}}
+                    Button, 0x10bdb8f00, {{95.0, 468.3}, {250.0, 42.0}}, label: 'Profile'
+                  Cell, 0x10bdb8c80, {{95.0, 510.3}, {250.0, 42.0}}
+                    Button, 0x10bdbbac0, {{95.0, 510.3}, {250.0, 42.0}}, label: 'Unavailable', Disabled
+                  Other, 0x10bdba080, {{312.0, 446.3}, {30.0, 86.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10bdbbc00, {{339.0, 449.3}, {3.0, 80.0}}
+                  Other, 0x10bdbbd40, {{95.0, 499.3}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10bdb9e00, {{98.0, 526.3}, {244.0, 3.0}}
+                  Other, 0x10bdbbe80, {{312.0, 446.3}, {30.0, 86.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10bdb9cc0, {{339.0, 449.3}, {3.0, 80.0}}
+                  Other, 0x10bdba300, {{95.0, 499.3}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10bdb8000, {{98.0, 526.3}, {244.0, 3.0}}
+              Other, 0x10bdb83c0, {{95.0, 416.3}, {250.0, 146.0}}
+                Other, 0x10bdb97c0, {{95.0, 416.3}, {250.0, 146.0}}
+                  Other, 0x1076ab980, {{95.0, 416.3}, {250.0, 146.0}}
+                    Other, 0x1076a9040, {{95.0, 416.3}, {250.0, 146.0}}
+                      Other, 0x1076ab5c0, {{95.0, 416.3}, {250.0, 146.0}}
+                        Other, 0x1076a88c0, {{95.0, 416.3}, {250.0, 44.0}}
+                    Other, 0x1076ab700, {{95.0, 416.3}, {250.0, 146.0}}
+                      Other, 0x1076ab200, {{95.0, 416.3}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x1077f9e00, pid: 33948, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1076ab840, pid: 33948, label: 'Bodymenu'
+  }
+
+    t =    20.77s Find the Application 'dev.natively.bodymenu'
+    t =    20.92s Added attachment named 'Account options-root'
+    t =    20.92s Tap "Options" Button
+    t =    20.92s     Wait for dev.natively.bodymenu to idle
+    t =    20.92s     Find the "Options" Button
+    t =    20.94s     Check for interrupting elements affecting "Options" Button
+    t =    20.96s     Synthesize event
+    t =    21.26s     Wait for dev.natively.bodymenu to idle
+    t =    22.40s Waiting 3.0s for "More options" Button to exist
+    t =    23.43s     Checking `Expect predicate `existsNoRetry == 1` for object "More options" Button`
+    t =    23.44s         Checking existence of `"More options" Button`
+    t =    23.48s Tap "More options" Button
+    t =    23.48s     Wait for dev.natively.bodymenu to idle
+    t =    23.49s     Find the "More options" Button
+    t =    23.51s     Check for interrupting elements affecting "More options" Button
+    t =    23.53s     Synthesize event
+    t =    23.83s     Wait for dev.natively.bodymenu to idle
+    t =    24.98s Waiting 3.0s for "Show Completed" Button to exist
+    t =    26.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    26.02s         Checking existence of `"Show Completed" Button`
+    t =    26.06s Find the "Export unavailable" Button
+    t =    26.08s Requesting snapshot of accessibility hierarchy for app with pid 33948
+    t =    26.23s Requesting snapshot of accessibility hierarchy for app with pid 33948
+BODY AX Account options-deep: Attributes: Application, 0x10bdb8a00, pid: 33948, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10bdb8a00, pid: 33948, label: 'Bodymenu'
+    Window (Main), 0x10bdb9f40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdbb840, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdb9680, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10bdb83c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10bdb97c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10bdb9a40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10bdb8b40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10bdba300, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10bdb8000, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Body menus'
+                    StaticText, 0x10bdbbe80, {{170.7, 73.7}, {98.7, 20.7}}, label: 'Body menus'
+                    Button, 0x10bdb9cc0, {{328.0, 75.0}, {36.0, 18.0}}, label: 'Bar options'
+                      StaticText, 0x10bdbbd40, {{328.0, 75.0}, {0.0, 0.0}}
+                    Other, 0x10bdb9e00, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                      Button, 0x10bdba080, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                        StaticText, 0x10bdbbc00, {{380.0, 66.0}, {0.0, 0.0}}
+                  Other, 0x10bdb8c80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10bdbbac0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10bdb8dc0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10bdb8f00, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10bdb9040, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10bdb9180, {{90.0, 116.0}, {260.0, 17.0}}, label: 'Selections 1; checked true; generation 0'
+                            StaticText, 0x10bdb92c0, {{113.5, 133.0}, {213.0, 17.0}}, label: 'Roots open 1; owners visible true'
+                            Button, 0x10bdb9b80, {{175.5, 150.0}, {89.0, 29.0}}, label: 'Toggle theme'
+                              StaticText, 0x10bdbb980, {{175.5, 156.0}, {89.0, 17.0}}, label: 'Toggle theme'
+                            Button, 0x10bdb8280, {{162.0, 179.0}, {116.0, 29.0}}, label: 'Replace callbacks'
+                              StaticText, 0x10bdb9540, {{162.0, 185.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                            Button, 0x10bdb9400, {{183.5, 208.0}, {73.0, 29.0}}, label: 'Toggle RTL'
+                              StaticText, 0x10bdb8140, {{183.5, 214.0}, {73.0, 17.0}}, label: 'Toggle RTL'
+                            Button, 0x10bdba580, {{166.0, 237.0}, {108.0, 29.0}}, label: 'Toggle large text'
+                              StaticText, 0x10bdba1c0, {{166.0, 243.0}, {108.0, 17.0}}, label: 'Toggle large text'
+                            Button, 0x10bdb88c0, {{154.5, 266.0}, {131.0, 29.0}}, label: 'Toggle body owners'
+                              StaticText, 0x10bdb8640, {{154.5, 272.0}, {131.0, 17.0}}, label: 'Toggle body owners'
+                            Button, 0x10bdb8780, {{150.0, 295.0}, {140.0, 29.0}}, label: 'Toggle whole triggers'
+                              StaticText, 0x10bdba440, {{150.0, 301.0}, {140.0, 17.0}}, label: 'Toggle whole triggers'
+                            Button, 0x10bdb8500, {{146.5, 324.0}, {147.0, 29.0}}, label: 'Toggle Options branch'
+                              StaticText, 0x10bdba6c0, {{146.5, 330.0}, {147.0, 17.0}}, label: 'Toggle Options branch'
+                            Button, 0x10bdba800, {{161.5, 353.0}, {117.0, 29.0}}, label: 'Update live avatar'
+                              StaticText, 0x10bdba940, {{161.5, 359.0}, {117.0, 17.0}}, label: 'Update live avatar'
+                            Button, 0x10bdbaa80, {{202.8, 382.0}, {34.3, 34.3}}, label: 'Task options'
+                            Button, 0x10bdbabc0, {{167.0, 416.3}, {106.0, 29.0}}, label: 'Account options'
+                              StaticText, 0x10bdbad00, {{167.0, 422.3}, {106.0, 17.0}}, label: 'Account options'
+                            Button, 0x10bdbae40, {{192.0, 445.3}, {56.0, 56.0}}, label: 'Avatar options'
+                              StaticText, 0x10bdbaf80, {{211.0, 464.8}, {18.0, 17.0}}
+                            Button, 0x10bdbb340, {{202.8, 501.3}, {34.3, 34.3}}, label: 'Ordinary disabled button', Disabled
+                  Toolbar, 0x10bdbb0c0, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10bdbb5c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdbb200, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10bdbb480, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1076ab980, {{95.0, 416.3}, {250.0, 235.8}}
+            Other, 0x1076ab700, {{95.0, 486.2}, {250.0, 166.0}}
+              Other, 0x1076ab200, {{95.0, 486.2}, {250.0, 166.0}}
+                Other, 0x1076a9040, {{95.0, 486.2}, {250.0, 166.0}}
+                CollectionView, 0x1076ab5c0, {{95.0, 486.2}, {250.0, 956.0}}
+                  Other, 0x1076a88c0, {{95.0, 486.2}, {250.0, 62.0}}
+                    Other, 0x1076ab480, {{95.0, 486.2}, {250.0, 62.0}}
+                    Button, 0x1077f9e00, {{95.0, 496.2}, {250.0, 42.0}}, label: 'More options'
+                      Image, 0x1077f97c0, {{307.7, 512.5}, {12.7, 9.3}}, identifier: 'chevron.forward', label: 'Forward'
+                    Other, 0x1077fa800, {{119.0, 548.2}, {202.0, 1.0}}
+                      Other, 0x1077fb200, {{119.0, 548.2}, {202.0, 1.0}}
+                  Cell, 0x1077fae40, {{95.0, 558.2}, {250.0, 42.0}}
+                    Button, 0x1077faa80, {{95.0, 558.2}, {250.0, 42.0}}, label: 'Show Completed', Selected
+                      Image, 0x1077fa6c0, {{116.0, 573.2}, {13.3, 12.3}}, identifier: 'checkmark', label: 'selected'
+                  Cell, 0x1077fa1c0, {{95.0, 600.2}, {250.0, 42.0}}
+                    Button, 0x1077fb340, {{95.0, 600.2}, {250.0, 42.0}}, label: 'Export unavailable', Disabled
+                  Other, 0x1077fb0c0, {{312.0, 516.2}, {30.0, 81.6}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1077fa440, {{339.0, 519.1}, {3.0, 75.7}}
+                  Other, 0x1077fa080, {{95.0, 564.8}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1077f9f40, {{98.0, 591.8}, {244.0, 3.0}}
+                  Other, 0x1077f9a40, {{312.0, 516.2}, {30.0, 81.6}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1077fb700, {{339.0, 519.1}, {3.0, 75.7}}
+                  Other, 0x1077fbc00, {{95.0, 564.8}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1077f9cc0, {{98.0, 591.8}, {244.0, 3.0}}
+              Other, 0x1077fabc0, {{95.0, 486.2}, {250.0, 166.0}}
+                Other, 0x1077fb840, {{95.0, 486.2}, {250.0, 166.0}}
+                  Other, 0x1077fb5c0, {{95.0, 486.2}, {250.0, 166.0}}
+                    Other, 0x1077faf80, {{95.0, 486.2}, {250.0, 166.0}}
+                      Other, 0x1077f9b80, {{95.0, 486.2}, {250.0, 166.0}}
+                        Other, 0x1077fa300, {{95.0, 486.2}, {250.0, 44.0}}
+                    Other, 0x10b594000, {{95.0, 486.2}, {250.0, 166.0}}
+                      Other, 0x10b594140, {{95.0, 486.2}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10bdb8a00, pid: 33948, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10b594280, pid: 33948, label: 'Bodymenu'
+  }
+
+    t =    26.27s Find the Application 'dev.natively.bodymenu'
+    t =    26.42s Added attachment named 'Account options-deep'
+    t =    26.42s Tap "Show Completed" Button
+    t =    26.42s     Wait for dev.natively.bodymenu to idle
+    t =    26.43s     Find the "Show Completed" Button
+    t =    26.45s     Check for interrupting elements affecting "Show Completed" Button
+    t =    26.47s     Synthesize event
+    t =    26.77s     Wait for dev.natively.bodymenu to idle
+    t =    28.18s Waiting 4.0s for "Show Completed" Button to not exist
+    t =    29.22s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    29.22s         Checking existence of `"Show Completed" Button`
+    t =    29.24s Waiting 6.0s for "Roots open 0; owners visible true" StaticText to exist
+    t =    30.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Roots open 0; owners visible true" StaticText`
+    t =    30.28s         Checking existence of `"Roots open 0; owners visible true" StaticText`
+    t =    30.29s Find the "Avatar options" Button
+    t =    30.31s Tap "Avatar options" Button
+    t =    30.31s     Wait for dev.natively.bodymenu to idle
+    t =    30.31s     Find the "Avatar options" Button
+    t =    30.33s     Check for interrupting elements affecting "Avatar options" Button
+    t =    30.35s     Synthesize event
+    t =    30.64s     Wait for dev.natively.bodymenu to idle
+    t =    31.45s Waiting 4.0s for "Options" Button to exist
+    t =    32.50s     Checking `Expect predicate `existsNoRetry == 1` for object "Options" Button`
+    t =    32.50s         Checking existence of `"Options" Button`
+    t =    32.53s Find the "Unavailable" Button
+    t =    32.55s Requesting snapshot of accessibility hierarchy for app with pid 33948
+    t =    32.70s Requesting snapshot of accessibility hierarchy for app with pid 33948
+BODY AX Avatar options-root: Attributes: Application, 0x1077fb480, pid: 33948, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x1077fb480, pid: 33948, label: 'Bodymenu'
+    Window (Main), 0x1077f8c80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1077f8f00, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1077f92c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1077f9180, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1077fa940, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x1077f8dc0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1077fa580, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1077fbe80, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x1077fb980, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Body menus'
+                    StaticText, 0x1077fad00, {{170.7, 73.7}, {98.7, 20.7}}, label: 'Body menus'
+                    Button, 0x1077fbac0, {{328.0, 75.0}, {36.0, 18.0}}, label: 'Bar options'
+                      StaticText, 0x1077f8500, {{328.0, 75.0}, {0.0, 0.0}}
+                    Other, 0x1077fbd40, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                      Button, 0x1077fa1c0, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                        StaticText, 0x1077fb340, {{380.0, 66.0}, {0.0, 0.0}}
+                  Other, 0x1077fae40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x1077faa80, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x1077fa6c0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x1077fa800, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x1077fb200, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x1077f9e00, {{87.0, 116.0}, {266.0, 17.0}}, label: 'Selections 2; checked false; generation 0'
+                            StaticText, 0x1077f97c0, {{113.5, 133.0}, {213.0, 17.0}}, label: 'Roots open 1; owners visible true'
+                            Button, 0x1076ab980, {{175.5, 150.0}, {89.0, 29.0}}, label: 'Toggle theme'
+                              StaticText, 0x1076ab700, {{175.5, 156.0}, {89.0, 17.0}}, label: 'Toggle theme'
+                            Button, 0x1076ab200, {{162.0, 179.0}, {116.0, 29.0}}, label: 'Replace callbacks'
+                              StaticText, 0x1076ab5c0, {{162.0, 185.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                            Button, 0x1076a88c0, {{183.5, 208.0}, {73.0, 29.0}}, label: 'Toggle RTL'
+                              StaticText, 0x1076ab480, {{183.5, 214.0}, {73.0, 17.0}}, label: 'Toggle RTL'
+                            Button, 0x1076a9040, {{166.0, 237.0}, {108.0, 29.0}}, label: 'Toggle large text'
+                              StaticText, 0x10bdb8a00, {{166.0, 243.0}, {108.0, 17.0}}, label: 'Toggle large text'
+                            Button, 0x10bdb9f40, {{154.5, 266.0}, {131.0, 29.0}}, label: 'Toggle body owners'
+                              StaticText, 0x10bdbb200, {{154.5, 272.0}, {131.0, 17.0}}, label: 'Toggle body owners'
+                            Button, 0x10bdbb480, {{150.0, 295.0}, {140.0, 29.0}}, label: 'Toggle whole triggers'
+                              StaticText, 0x10bdb9680, {{150.0, 301.0}, {140.0, 17.0}}, label: 'Toggle whole triggers'
+                            Button, 0x10bdb83c0, {{146.5, 324.0}, {147.0, 29.0}}, label: 'Toggle Options branch'
+                              StaticText, 0x10bdb97c0, {{146.5, 330.0}, {147.0, 17.0}}, label: 'Toggle Options branch'
+                            Button, 0x10bdb9a40, {{161.5, 353.0}, {117.0, 29.0}}, label: 'Update live avatar'
+                              StaticText, 0x10bdb8b40, {{161.5, 359.0}, {117.0, 17.0}}, label: 'Update live avatar'
+                            Button, 0x10bdba300, {{202.8, 382.0}, {34.3, 34.3}}, label: 'Task options'
+                            Button, 0x10bdbb0c0, {{167.0, 416.3}, {106.0, 29.0}}, label: 'Account options'
+                              StaticText, 0x10bdbb5c0, {{167.0, 422.3}, {106.0, 17.0}}, label: 'Account options'
+                            Button, 0x10bdb8c80, {{192.0, 445.3}, {56.0, 56.0}}, label: 'Avatar options'
+                              StaticText, 0x10bdbbac0, {{211.0, 464.8}, {18.0, 17.0}}
+                            Button, 0x10bdb8dc0, {{202.8, 501.3}, {34.3, 34.3}}, label: 'Ordinary disabled button', Disabled
+                  Toolbar, 0x10bdb8f00, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10bdb9040, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdbb340, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10bdbae40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10bdbaf80, {{95.3, 440.0}, {250.0, 146.0}}
+            Other, 0x10bdbabc0, {{95.3, 440.0}, {250.0, 146.0}}
+              Other, 0x10bdbad00, {{95.3, 440.0}, {250.0, 146.0}}
+                Other, 0x10bdbaa80, {{95.3, 440.0}, {250.0, 146.0}}
+                CollectionView, 0x10bdba800, {{95.3, 440.0}, {250.0, 956.0}}
+                  Cell, 0x10bdba940, {{95.3, 450.0}, {250.0, 42.0}}
+                    Button, 0x10bdb8500, {{95.3, 450.0}, {250.0, 42.0}}, label: 'Options'
+                      Image, 0x10bdba6c0, {{309.7, 464.7}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Cell, 0x10bdb8780, {{95.3, 492.0}, {250.0, 42.0}}
+                    Button, 0x10bdba440, {{95.3, 492.0}, {250.0, 42.0}}, label: 'Profile'
+                  Cell, 0x10bdb88c0, {{95.3, 534.0}, {250.0, 42.0}}
+                    Button, 0x10bdb8640, {{95.3, 534.0}, {250.0, 42.0}}, label: 'Unavailable', Disabled
+                  Other, 0x10bdba580, {{312.3, 470.0}, {30.0, 86.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10bdba1c0, {{339.3, 473.0}, {3.0, 80.0}}
+                  Other, 0x10bdb9400, {{95.3, 523.0}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10bdb8140, {{98.3, 550.0}, {244.0, 3.0}}
+                  Other, 0x10bdb8280, {{312.3, 470.0}, {30.0, 86.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10bdb9540, {{339.3, 473.0}, {3.0, 80.0}}
+                  Other, 0x10bdb9b80, {{95.3, 523.0}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10bdbb980, {{98.3, 550.0}, {244.0, 3.0}}
+              Other, 0x10bdb92c0, {{95.3, 440.0}, {250.0, 146.0}}
+                Other, 0x10bdb9180, {{95.3, 440.0}, {250.0, 146.0}}
+                  Other, 0x10bdb8000, {{95.3, 440.0}, {250.0, 146.0}}
+                    Other, 0x10bdb9e00, {{95.3, 440.0}, {250.0, 146.0}}
+                      Other, 0x10bdba080, {{95.3, 440.0}, {250.0, 146.0}}
+                        Other, 0x10bdbbc00, {{95.3, 440.0}, {250.0, 44.0}}
+                    Other, 0x10bdb9cc0, {{95.3, 440.0}, {250.0, 146.0}}
+                      Other, 0x10bdbbd40, {{95.3, 440.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x1077fb480, pid: 33948, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10bdbbe80, pid: 33948, label: 'Bodymenu'
+  }
+
+    t =    32.73s Find the Application 'dev.natively.bodymenu'
+    t =    32.89s Added attachment named 'Avatar options-root'
+    t =    32.89s Tap "Options" Button
+    t =    32.89s     Wait for dev.natively.bodymenu to idle
+    t =    32.90s     Find the "Options" Button
+    t =    32.92s     Check for interrupting elements affecting "Options" Button
+    t =    32.95s     Synthesize event
+    t =    33.25s     Wait for dev.natively.bodymenu to idle
+    t =    34.40s Waiting 3.0s for "More options" Button to exist
+    t =    35.44s     Checking `Expect predicate `existsNoRetry == 1` for object "More options" Button`
+    t =    35.45s         Checking existence of `"More options" Button`
+    t =    35.48s Tap "More options" Button
+    t =    35.48s     Wait for dev.natively.bodymenu to idle
+    t =    35.49s     Find the "More options" Button
+    t =    35.51s     Check for interrupting elements affecting "More options" Button
+    t =    35.54s     Synthesize event
+    t =    35.83s     Wait for dev.natively.bodymenu to idle
+    t =    36.96s Waiting 3.0s for "Show Completed" Button to exist
+    t =    38.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    38.01s         Checking existence of `"Show Completed" Button`
+    t =    38.04s Find the "Export unavailable" Button
+    t =    38.06s Requesting snapshot of accessibility hierarchy for app with pid 33948
+    t =    38.21s Requesting snapshot of accessibility hierarchy for app with pid 33948
+BODY AX Avatar options-deep: Attributes: Application, 0x10bdbb340, pid: 33948, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10bdbb340, pid: 33948, label: 'Bodymenu'
+    Window (Main), 0x10bdbae40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdbaf80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdbabc0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10bdb92c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10bdb9180, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10bdb8000, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10bdb9cc0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10bdbbd40, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10bdb9e00, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Body menus'
+                    StaticText, 0x10bdba080, {{170.7, 73.7}, {98.7, 20.7}}, label: 'Body menus'
+                    Button, 0x10bdbbc00, {{328.0, 75.0}, {36.0, 18.0}}, label: 'Bar options'
+                      StaticText, 0x10bdbad00, {{328.0, 75.0}, {0.0, 0.0}}
+                    Other, 0x10bdba800, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                      Button, 0x10bdb9b80, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                        StaticText, 0x10bdbb980, {{380.0, 66.0}, {0.0, 0.0}}
+                  Other, 0x10bdb8280, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10bdb9540, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10bdb9400, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10bdb8140, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10bdba580, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10bdba1c0, {{87.0, 116.0}, {266.0, 17.0}}, label: 'Selections 2; checked false; generation 0'
+                            StaticText, 0x10bdb88c0, {{113.5, 133.0}, {213.0, 17.0}}, label: 'Roots open 1; owners visible true'
+                            Button, 0x10bdb8640, {{175.5, 150.0}, {89.0, 29.0}}, label: 'Toggle theme'
+                              StaticText, 0x10bdb8780, {{175.5, 156.0}, {89.0, 17.0}}, label: 'Toggle theme'
+                            Button, 0x10bdba440, {{162.0, 179.0}, {116.0, 29.0}}, label: 'Replace callbacks'
+                              StaticText, 0x10bdba940, {{162.0, 185.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                            Button, 0x10bdb8500, {{183.5, 208.0}, {73.0, 29.0}}, label: 'Toggle RTL'
+                              StaticText, 0x10bdba6c0, {{183.5, 214.0}, {73.0, 17.0}}, label: 'Toggle RTL'
+                            Button, 0x10bdbaa80, {{166.0, 237.0}, {108.0, 29.0}}, label: 'Toggle large text'
+                              StaticText, 0x10bdb8f00, {{166.0, 243.0}, {108.0, 17.0}}, label: 'Toggle large text'
+                            Button, 0x10bdb9040, {{154.5, 266.0}, {131.0, 29.0}}, label: 'Toggle body owners'
+                              StaticText, 0x10bdb8dc0, {{154.5, 272.0}, {131.0, 17.0}}, label: 'Toggle body owners'
+                            Button, 0x10bdb8c80, {{150.0, 295.0}, {140.0, 29.0}}, label: 'Toggle whole triggers'
+                              StaticText, 0x10bdbbac0, {{150.0, 301.0}, {140.0, 17.0}}, label: 'Toggle whole triggers'
+                            Button, 0x10bdbb0c0, {{146.5, 324.0}, {147.0, 29.0}}, label: 'Toggle Options branch'
+                              StaticText, 0x10bdbb5c0, {{146.5, 330.0}, {147.0, 17.0}}, label: 'Toggle Options branch'
+                            Button, 0x10bdba300, {{161.5, 353.0}, {117.0, 29.0}}, label: 'Update live avatar'
+                              StaticText, 0x10bdb9a40, {{161.5, 359.0}, {117.0, 17.0}}, label: 'Update live avatar'
+                            Button, 0x10bdb8b40, {{202.8, 382.0}, {34.3, 34.3}}, label: 'Task options'
+                            Button, 0x10bdb83c0, {{167.0, 416.3}, {106.0, 29.0}}, label: 'Account options'
+                              StaticText, 0x10bdb97c0, {{167.0, 422.3}, {106.0, 17.0}}, label: 'Account options'
+                            Button, 0x10bdbb480, {{192.0, 445.3}, {56.0, 56.0}}, label: 'Avatar options'
+                              StaticText, 0x10bdb9680, {{211.0, 464.8}, {18.0, 17.0}}
+                            Button, 0x10bdb9f40, {{202.8, 501.3}, {34.3, 34.3}}, label: 'Ordinary disabled button', Disabled
+                  Toolbar, 0x10bdbb200, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10bdb8a00, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdbb840, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1077fb480, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1077f8c80, {{95.3, 440.0}, {250.0, 235.8}}
+            Other, 0x1077f92c0, {{95.3, 509.8}, {250.0, 166.0}}
+              Other, 0x1077f9180, {{95.3, 509.8}, {250.0, 166.0}}
+                Other, 0x1077fa940, {{95.3, 509.8}, {250.0, 166.0}}
+                CollectionView, 0x1077f8dc0, {{95.3, 509.8}, {250.0, 956.0}}
+                  Other, 0x1077fa580, {{95.3, 509.8}, {250.0, 62.0}}
+                    Other, 0x1077fbe80, {{95.3, 509.8}, {250.0, 62.0}}
+                    Button, 0x1077fae40, {{95.3, 519.8}, {250.0, 42.0}}, label: 'More options'
+                      Image, 0x1077faa80, {{308.0, 536.2}, {12.7, 9.3}}, identifier: 'chevron.forward', label: 'Forward'
+                    Other, 0x1077fa6c0, {{119.3, 571.8}, {202.0, 1.0}}
+                      Other, 0x1077fa800, {{119.3, 571.8}, {202.0, 1.0}}
+                  Cell, 0x1077fb200, {{95.3, 581.8}, {250.0, 42.0}}
+                    Button, 0x1077f97c0, {{95.3, 581.8}, {250.0, 42.0}}, label: 'Show Completed'
+                  Cell, 0x1077f9e00, {{95.3, 623.8}, {250.0, 42.0}}
+                    Button, 0x1077fb980, {{95.3, 623.8}, {250.0, 42.0}}, label: 'Export unavailable', Disabled
+                  Other, 0x1077fbd40, {{312.3, 539.8}, {30.0, 81.6}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1077fa1c0, {{339.3, 542.8}, {3.0, 75.7}}
+                  Other, 0x1077fb340, {{95.3, 588.5}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1077fbac0, {{98.3, 615.5}, {244.0, 3.0}}
+                  Other, 0x1077f8500, {{312.3, 539.8}, {30.0, 81.6}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1077fad00, {{339.3, 542.8}, {3.0, 75.7}}
+                  Other, 0x1077f8f00, {{95.3, 588.5}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1076a9040, {{98.3, 615.5}, {244.0, 3.0}}
+              Other, 0x1076a88c0, {{95.3, 509.8}, {250.0, 166.0}}
+                Other, 0x1076ab480, {{95.3, 509.8}, {250.0, 166.0}}
+                  Other, 0x1076ab200, {{95.3, 509.8}, {250.0, 166.0}}
+                    Other, 0x1076ab5c0, {{95.3, 509.8}, {250.0, 166.0}}
+                      Other, 0x1076ab980, {{95.3, 509.8}, {250.0, 166.0}}
+                        Other, 0x1076ab700, {{95.3, 509.8}, {250.0, 44.0}}
+                    Other, 0x1076ab840, {{95.3, 509.8}, {250.0, 166.0}}
+                      Other, 0x10b594000, {{95.3, 509.8}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10bdbb340, pid: 33948, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10b594140, pid: 33948, label: 'Bodymenu'
+  }
+
+    t =    38.24s Find the Application 'dev.natively.bodymenu'
+    t =    38.40s Added attachment named 'Avatar options-deep'
+    t =    38.40s Tap "Show Completed" Button
+    t =    38.40s     Wait for dev.natively.bodymenu to idle
+    t =    38.41s     Find the "Show Completed" Button
+    t =    38.43s     Check for interrupting elements affecting "Show Completed" Button
+    t =    38.45s     Synthesize event
+    t =    38.75s     Wait for dev.natively.bodymenu to idle
+    t =    39.78s Waiting 4.0s for "Show Completed" Button to not exist
+    t =    40.81s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    40.81s         Checking existence of `"Show Completed" Button`
+    t =    40.83s Waiting 6.0s for "Roots open 0; owners visible true" StaticText to exist
+    t =    41.88s     Checking `Expect predicate `existsNoRetry == 1` for object "Roots open 0; owners visible true" StaticText`
+    t =    41.88s         Checking existence of `"Roots open 0; owners visible true" StaticText`
+    t =    41.90s Find the "Bar options" Button
+    t =    41.92s Tap "Bar options" Button
+    t =    41.92s     Wait for dev.natively.bodymenu to idle
+    t =    41.92s     Find the "Bar options" Button
+    t =    41.94s     Check for interrupting elements affecting "Bar options" Button
+    t =    41.96s     Synthesize event
+    t =    42.26s     Wait for dev.natively.bodymenu to idle
+    t =    43.05s Waiting 4.0s for "Options" Button to exist
+    t =    44.09s     Checking `Expect predicate `existsNoRetry == 1` for object "Options" Button`
+    t =    44.09s         Checking existence of `"Options" Button`
+    t =    44.13s Find the "Unavailable" Button
+    t =    44.15s Requesting snapshot of accessibility hierarchy for app with pid 33948
+    t =    44.28s Requesting snapshot of accessibility hierarchy for app with pid 33948
+BODY AX Bar options-root: Attributes: Application, 0x10bdbb200, pid: 33948, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10bdbb200, pid: 33948, label: 'Bodymenu'
+    Window (Main), 0x10bdbb340, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdbae40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdbb840, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10bdbabc0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10bdb92c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10bdb9180, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10bdb8000, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10bdb9cc0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10bdbbd40, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Body menus'
+                    StaticText, 0x10bdb97c0, {{170.7, 73.7}, {98.7, 20.7}}, label: 'Body menus'
+                  Other, 0x10bdb8b40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10bdba300, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10bdb9a40, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10bdbb0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10bdbb5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10bdb8c80, {{89.0, 116.0}, {262.0, 17.0}}, label: 'Selections 3; checked true; generation 0'
+                            StaticText, 0x10bdbbac0, {{113.5, 133.0}, {213.0, 17.0}}, label: 'Roots open 1; owners visible true'
+                            Button, 0x10bdb9040, {{175.5, 150.0}, {89.0, 29.0}}, label: 'Toggle theme'
+                              StaticText, 0x10bdb8dc0, {{175.5, 156.0}, {89.0, 17.0}}, label: 'Toggle theme'
+                            Button, 0x10bdbaa80, {{162.0, 179.0}, {116.0, 29.0}}, label: 'Replace callbacks'
+                              StaticText, 0x10bdb8f00, {{162.0, 185.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                            Button, 0x10bdb8500, {{183.5, 208.0}, {73.0, 29.0}}, label: 'Toggle RTL'
+                              StaticText, 0x10bdba6c0, {{183.5, 214.0}, {73.0, 17.0}}, label: 'Toggle RTL'
+                            Button, 0x10bdba440, {{166.0, 237.0}, {108.0, 29.0}}, label: 'Toggle large text'
+                              StaticText, 0x10bdba940, {{166.0, 243.0}, {108.0, 17.0}}, label: 'Toggle large text'
+                            Button, 0x10bdb8640, {{154.5, 266.0}, {131.0, 29.0}}, label: 'Toggle body owners'
+                              StaticText, 0x10bdb8780, {{154.5, 272.0}, {131.0, 17.0}}, label: 'Toggle body owners'
+                            Button, 0x10bdb88c0, {{150.0, 295.0}, {140.0, 29.0}}, label: 'Toggle whole triggers'
+                              StaticText, 0x10bdba1c0, {{150.0, 301.0}, {140.0, 17.0}}, label: 'Toggle whole triggers'
+                            Button, 0x10bdb9e00, {{146.5, 324.0}, {147.0, 29.0}}, label: 'Toggle Options branch'
+                              StaticText, 0x10bdba800, {{146.5, 330.0}, {147.0, 17.0}}, label: 'Toggle Options branch'
+                            Button, 0x10bdb9b80, {{161.5, 353.0}, {117.0, 29.0}}, label: 'Update live avatar'
+                              StaticText, 0x10bdbb980, {{161.5, 359.0}, {117.0, 17.0}}, label: 'Update live avatar'
+                            Button, 0x10bdbbc00, {{202.8, 382.0}, {34.3, 34.3}}, label: 'Task options'
+                            Button, 0x10bdbad00, {{167.0, 416.3}, {106.0, 29.0}}, label: 'Account options'
+                              StaticText, 0x10bdba080, {{167.0, 422.3}, {106.0, 17.0}}, label: 'Account options'
+                            Button, 0x10bdbaf80, {{192.0, 445.3}, {56.0, 56.0}}, label: 'Avatar options'
+                              StaticText, 0x1076a88c0, {{211.0, 464.8}, {18.0, 17.0}}
+                            Button, 0x1076ab480, {{202.8, 501.3}, {34.3, 34.3}}, label: 'Ordinary disabled button', Disabled
+                  Toolbar, 0x1076ab200, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1076ab840, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1076ab5c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1076ab980, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1076ab700, {{171.7, 62.0}, {250.0, 146.0}}
+            Other, 0x1076a9040, {{171.7, 62.0}, {250.0, 146.0}}
+              Other, 0x1077fabc0, {{171.7, 62.0}, {250.0, 146.0}}
+                Other, 0x1077fb840, {{171.7, 62.0}, {250.0, 146.0}}
+                CollectionView, 0x1077fb5c0, {{171.7, 62.0}, {250.0, 956.0}}
+                  Cell, 0x1077faf80, {{171.7, 72.0}, {250.0, 42.0}}
+                    Button, 0x1077f9b80, {{171.7, 72.0}, {250.0, 42.0}}, label: 'Options'
+                      Image, 0x1077fa300, {{386.0, 86.7}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Cell, 0x1077fbc00, {{171.7, 114.0}, {250.0, 42.0}}
+                    Button, 0x1077f9cc0, {{171.7, 114.0}, {250.0, 42.0}}, label: 'Profile'
+                  Cell, 0x1077f9a40, {{171.7, 156.0}, {250.0, 42.0}}
+                    Button, 0x1077fb700, {{171.7, 156.0}, {250.0, 42.0}}, label: 'Unavailable', Disabled
+                  Other, 0x1077fa080, {{388.7, 92.0}, {30.0, 86.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1077f9f40, {{415.7, 95.0}, {3.0, 80.0}}
+                  Other, 0x1077fb0c0, {{171.7, 145.0}, {206.3, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1077fa440, {{174.7, 172.0}, {200.3, 3.0}}
+                  Other, 0x1077fb480, {{388.7, 92.0}, {30.0, 86.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1077f8c80, {{415.7, 95.0}, {3.0, 80.0}}
+                  Other, 0x1077f92c0, {{171.7, 145.0}, {206.3, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1077f9180, {{174.7, 172.0}, {200.3, 3.0}}
+              Other, 0x1077f8dc0, {{171.7, 62.0}, {250.0, 146.0}}
+                Other, 0x1077f8f00, {{171.7, 62.0}, {250.0, 146.0}}
+                  Other, 0x1077f8500, {{171.7, 62.0}, {250.0, 146.0}}
+                    Other, 0x1077fad00, {{171.7, 62.0}, {250.0, 146.0}}
+                      Other, 0x1077fb340, {{171.7, 62.0}, {250.0, 146.0}}
+                        Other, 0x1077fbac0, {{171.7, 62.0}, {250.0, 44.0}}
+                    Other, 0x1077fbd40, {{171.7, 62.0}, {250.0, 146.0}}
+                      Other, 0x1077fa1c0, {{171.7, 62.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10bdbb200, pid: 33948, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1077f9e00, pid: 33948, label: 'Bodymenu'
+  }
+
+    t =    44.31s Find the Application 'dev.natively.bodymenu'
+    t =    44.46s Added attachment named 'Bar options-root'
+    t =    44.46s Tap "Options" Button
+    t =    44.46s     Wait for dev.natively.bodymenu to idle
+    t =    44.46s     Find the "Options" Button
+    t =    44.48s     Check for interrupting elements affecting "Options" Button
+    t =    44.50s     Synthesize event
+    t =    44.80s     Wait for dev.natively.bodymenu to idle
+    t =    45.92s Waiting 3.0s for "More options" Button to exist
+    t =    46.96s     Checking `Expect predicate `existsNoRetry == 1` for object "More options" Button`
+    t =    46.97s         Checking existence of `"More options" Button`
+    t =    46.99s Tap "More options" Button
+    t =    46.99s     Wait for dev.natively.bodymenu to idle
+    t =    47.00s     Find the "More options" Button
+    t =    47.02s     Check for interrupting elements affecting "More options" Button
+    t =    47.04s     Synthesize event
+    t =    47.34s     Wait for dev.natively.bodymenu to idle
+    t =    48.48s Waiting 3.0s for "Show Completed" Button to exist
+    t =    49.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    49.52s         Checking existence of `"Show Completed" Button`
+    t =    49.55s Find the "Export unavailable" Button
+    t =    49.57s Requesting snapshot of accessibility hierarchy for app with pid 33948
+    t =    49.71s Requesting snapshot of accessibility hierarchy for app with pid 33948
+BODY AX Bar options-deep: Attributes: Application, 0x10bdbb200, pid: 33948, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10bdbb200, pid: 33948, label: 'Bodymenu'
+    Window (Main), 0x10bdbb340, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdbb840, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdbabc0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10bdb92c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10bdb9180, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10bdb8000, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10bdb9cc0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10bdb8b40, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10bdba300, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Body menus'
+                    StaticText, 0x10bdb9a40, {{170.7, 73.7}, {98.7, 20.7}}, label: 'Body menus'
+                  Other, 0x10bdbb0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10bdbb5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10bdbaf80, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10bdbad00, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10bdba080, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10bdbbc00, {{89.0, 116.0}, {262.0, 17.0}}, label: 'Selections 3; checked true; generation 0'
+                            StaticText, 0x10bdb9b80, {{113.5, 133.0}, {213.0, 17.0}}, label: 'Roots open 1; owners visible true'
+                            Button, 0x10bdbb980, {{175.5, 150.0}, {89.0, 29.0}}, label: 'Toggle theme'
+                              StaticText, 0x10bdb9e00, {{175.5, 156.0}, {89.0, 17.0}}, label: 'Toggle theme'
+                            Button, 0x10bdba800, {{162.0, 179.0}, {116.0, 29.0}}, label: 'Replace callbacks'
+                              StaticText, 0x10bdb88c0, {{162.0, 185.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                            Button, 0x10bdba1c0, {{183.5, 208.0}, {73.0, 29.0}}, label: 'Toggle RTL'
+                              StaticText, 0x10bdb8640, {{183.5, 214.0}, {73.0, 17.0}}, label: 'Toggle RTL'
+                            Button, 0x10bdb8780, {{166.0, 237.0}, {108.0, 29.0}}, label: 'Toggle large text'
+                              StaticText, 0x10bdba440, {{166.0, 243.0}, {108.0, 17.0}}, label: 'Toggle large text'
+                            Button, 0x10bdba940, {{154.5, 266.0}, {131.0, 29.0}}, label: 'Toggle body owners'
+                              StaticText, 0x10bdb8500, {{154.5, 272.0}, {131.0, 17.0}}, label: 'Toggle body owners'
+                            Button, 0x10bdba6c0, {{150.0, 295.0}, {140.0, 29.0}}, label: 'Toggle whole triggers'
+                              StaticText, 0x10bdbaa80, {{150.0, 301.0}, {140.0, 17.0}}, label: 'Toggle whole triggers'
+                            Button, 0x10bdb8f00, {{146.5, 324.0}, {147.0, 29.0}}, label: 'Toggle Options branch'
+                              StaticText, 0x10bdb9040, {{146.5, 330.0}, {147.0, 17.0}}, label: 'Toggle Options branch'
+                            Button, 0x10bdb8dc0, {{161.5, 353.0}, {117.0, 29.0}}, label: 'Update live avatar'
+                              StaticText, 0x10bdbbac0, {{161.5, 359.0}, {117.0, 17.0}}, label: 'Update live avatar'
+                            Button, 0x10bdb8c80, {{202.8, 382.0}, {34.3, 34.3}}, label: 'Task options'
+                            Button, 0x10bdbbd40, {{167.0, 416.3}, {106.0, 29.0}}, label: 'Account options'
+                              StaticText, 0x10bdb97c0, {{167.0, 422.3}, {106.0, 17.0}}, label: 'Account options'
+                            Button, 0x10bdbae40, {{192.0, 445.3}, {56.0, 56.0}}, label: 'Avatar options'
+                              StaticText, 0x1076ab5c0, {{211.0, 464.8}, {18.0, 17.0}}
+                            Button, 0x1076ab980, {{202.8, 501.3}, {34.3, 34.3}}, label: 'Ordinary disabled button', Disabled
+                  Toolbar, 0x1076ab700, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1076a9040, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1076ab200, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1076ab840, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1076ab480, {{171.7, 62.0}, {250.0, 235.8}}
+            Other, 0x1076a88c0, {{171.7, 131.8}, {250.0, 166.0}}
+              Other, 0x1077f8dc0, {{171.7, 131.8}, {250.0, 166.0}}
+                Other, 0x1077f8f00, {{171.7, 131.8}, {250.0, 166.0}}
+                CollectionView, 0x1077f8500, {{171.7, 131.8}, {250.0, 956.0}}
+                  Other, 0x1077fbd40, {{171.7, 131.8}, {250.0, 62.0}}
+                    Other, 0x1077fa1c0, {{171.7, 131.8}, {250.0, 62.0}}
+                    Button, 0x1077fad00, {{171.7, 141.8}, {250.0, 42.0}}, label: 'More options'
+                      Image, 0x1077fb340, {{384.3, 158.2}, {12.7, 9.3}}, identifier: 'chevron.forward', label: 'Forward'
+                    Other, 0x1077fbac0, {{195.7, 193.8}, {202.0, 1.0}}
+                      Other, 0x1077fabc0, {{195.7, 193.8}, {202.0, 1.0}}
+                  Cell, 0x1077fb5c0, {{171.7, 203.8}, {250.0, 42.0}}
+                    Button, 0x1077f92c0, {{171.7, 203.8}, {250.0, 42.0}}, label: 'Show Completed', Selected
+                      Image, 0x1077f9180, {{192.7, 218.8}, {13.3, 12.3}}, identifier: 'checkmark', label: 'selected'
+                  Cell, 0x1077fb480, {{171.7, 245.8}, {250.0, 42.0}}
+                    Button, 0x1077f8c80, {{171.7, 245.8}, {250.0, 42.0}}, label: 'Export unavailable', Disabled
+                  Other, 0x1077fb0c0, {{388.7, 161.8}, {30.0, 81.6}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1077fa440, {{415.7, 164.8}, {3.0, 75.7}}
+                  Other, 0x1077fa080, {{171.7, 210.5}, {206.3, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1077f9f40, {{174.7, 237.5}, {200.3, 3.0}}
+                  Other, 0x1077f9a40, {{388.7, 161.8}, {30.0, 81.6}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1077fb700, {{415.7, 164.8}, {3.0, 75.7}}
+                  Other, 0x1077fbc00, {{171.7, 210.5}, {206.3, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1077f9cc0, {{174.7, 237.5}, {200.3, 3.0}}
+              Other, 0x1077faf80, {{171.7, 131.8}, {250.0, 166.0}}
+                Other, 0x1077f9b80, {{171.7, 131.8}, {250.0, 166.0}}
+                  Other, 0x1077fa300, {{171.7, 131.8}, {250.0, 166.0}}
+                    Other, 0x1077fb840, {{171.7, 131.8}, {250.0, 166.0}}
+                      Other, 0x1077f9e00, {{171.7, 131.8}, {250.0, 166.0}}
+                        Other, 0x1077fb980, {{171.7, 131.8}, {250.0, 44.0}}
+                    Other, 0x1077f97c0, {{171.7, 131.8}, {250.0, 166.0}}
+                      Other, 0x1077fa580, {{171.7, 131.8}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10bdbb200, pid: 33948, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1077fa6c0, pid: 33948, label: 'Bodymenu'
+  }
+
+    t =    49.73s Find the Application 'dev.natively.bodymenu'
+    t =    49.89s Added attachment named 'Bar options-deep'
+    t =    49.89s Tap "Show Completed" Button
+    t =    49.89s     Wait for dev.natively.bodymenu to idle
+    t =    49.89s     Find the "Show Completed" Button
+    t =    49.91s     Check for interrupting elements affecting "Show Completed" Button
+    t =    49.93s     Synthesize event
+    t =    50.23s     Wait for dev.natively.bodymenu to idle
+    t =    51.26s Waiting 4.0s for "Show Completed" Button to not exist
+    t =    52.29s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    52.29s         Checking existence of `"Show Completed" Button`
+    t =    52.32s Waiting 6.0s for "Roots open 0; owners visible true" StaticText to exist
+    t =    53.35s     Checking `Expect predicate `existsNoRetry == 1` for object "Roots open 0; owners visible true" StaticText`
+    t =    53.35s         Checking existence of `"Roots open 0; owners visible true" StaticText`
+    t =    53.38s Find the "Bar avatar" Button
+    t =    53.40s Tap "Bar avatar" Button
+    t =    53.40s     Wait for dev.natively.bodymenu to idle
+    t =    53.41s     Find the "Bar avatar" Button
+    t =    53.42s     Check for interrupting elements affecting "Bar avatar" Button
+    t =    53.44s     Synthesize event
+    t =    53.74s     Wait for dev.natively.bodymenu to idle
+    t =    54.53s Waiting 4.0s for "Options" Button to exist
+    t =    55.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Options" Button`
+    t =    55.57s         Checking existence of `"Options" Button`
+    t =    55.61s Find the "Unavailable" Button
+    t =    55.63s Requesting snapshot of accessibility hierarchy for app with pid 33948
+    t =    55.76s Requesting snapshot of accessibility hierarchy for app with pid 33948
+BODY AX Bar avatar-root: Attributes: Application, 0x10bdbb200, pid: 33948, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10bdbb200, pid: 33948, label: 'Bodymenu'
+    Window (Main), 0x10bdb8a00, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdb8280, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdb9540, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10bdb9400, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10bdb8140, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10bdba580, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10bdb9f40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10bdbb480, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10bdb9680, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Body menus'
+                    StaticText, 0x10bdb83c0, {{170.7, 73.7}, {98.7, 20.7}}, label: 'Body menus'
+                  Other, 0x10bdba080, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10bdbae40, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10bdbbd40, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10bdb97c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10bdb8c80, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10bdb8dc0, {{86.5, 116.0}, {267.0, 17.0}}, label: 'Selections 4; checked false; generation 0'
+                            StaticText, 0x10bdbbac0, {{113.5, 133.0}, {213.0, 17.0}}, label: 'Roots open 1; owners visible true'
+                            Button, 0x10bdb8f00, {{175.5, 150.0}, {89.0, 29.0}}, label: 'Toggle theme'
+                              StaticText, 0x10bdb9040, {{175.5, 156.0}, {89.0, 17.0}}, label: 'Toggle theme'
+                            Button, 0x10bdba6c0, {{162.0, 179.0}, {116.0, 29.0}}, label: 'Replace callbacks'
+                              StaticText, 0x10bdbaa80, {{162.0, 185.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                            Button, 0x10bdba940, {{183.5, 208.0}, {73.0, 29.0}}, label: 'Toggle RTL'
+                              StaticText, 0x10bdb8500, {{183.5, 214.0}, {73.0, 17.0}}, label: 'Toggle RTL'
+                            Button, 0x10bdb8780, {{166.0, 237.0}, {108.0, 29.0}}, label: 'Toggle large text'
+                              StaticText, 0x10bdba440, {{166.0, 243.0}, {108.0, 17.0}}, label: 'Toggle large text'
+                            Button, 0x10bdba1c0, {{154.5, 266.0}, {131.0, 29.0}}, label: 'Toggle body owners'
+                              StaticText, 0x10bdb8640, {{154.5, 272.0}, {131.0, 17.0}}, label: 'Toggle body owners'
+                            Button, 0x10bdba800, {{150.0, 295.0}, {140.0, 29.0}}, label: 'Toggle whole triggers'
+                              StaticText, 0x10bdb88c0, {{150.0, 301.0}, {140.0, 17.0}}, label: 'Toggle whole triggers'
+                            Button, 0x10bdbb980, {{146.5, 324.0}, {147.0, 29.0}}, label: 'Toggle Options branch'
+                              StaticText, 0x10bdb9e00, {{146.5, 330.0}, {147.0, 17.0}}, label: 'Toggle Options branch'
+                            Button, 0x10bdb9b80, {{161.5, 353.0}, {117.0, 29.0}}, label: 'Update live avatar'
+                              StaticText, 0x10bdbbc00, {{161.5, 359.0}, {117.0, 17.0}}, label: 'Update live avatar'
+                            Button, 0x10bdba300, {{202.8, 382.0}, {34.3, 34.3}}, label: 'Task options'
+                            Button, 0x10bdb9a40, {{167.0, 416.3}, {106.0, 29.0}}, label: 'Account options'
+                              StaticText, 0x10bdbb840, {{167.0, 422.3}, {106.0, 17.0}}, label: 'Account options'
+                            Button, 0x1076ab200, {{192.0, 445.3}, {56.0, 56.0}}, label: 'Avatar options'
+                              StaticText, 0x1076ab840, {{211.0, 464.8}, {18.0, 17.0}}
+                            Button, 0x1076ab480, {{202.8, 501.3}, {34.3, 34.3}}, label: 'Ordinary disabled button', Disabled
+                  Toolbar, 0x1076a88c0, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1076ab700, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1076a9040, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1076ab980, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1076ab5c0, {{173.0, 62.0}, {250.0, 146.0}}
+            Other, 0x1077faf80, {{173.0, 62.0}, {250.0, 146.0}}
+              Other, 0x1077f9b80, {{173.0, 62.0}, {250.0, 146.0}}
+                Other, 0x1077fa300, {{173.0, 62.0}, {250.0, 146.0}}
+                CollectionView, 0x1077f97c0, {{173.0, 62.0}, {250.0, 956.0}}
+                  Cell, 0x1077fa580, {{173.0, 72.0}, {250.0, 42.0}}
+                    Button, 0x1077fb840, {{173.0, 72.0}, {250.0, 42.0}}, label: 'Options'
+                      Image, 0x1077f9e00, {{387.3, 86.7}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Cell, 0x1077fb980, {{173.0, 114.0}, {250.0, 42.0}}
+                    Button, 0x1077f8dc0, {{173.0, 114.0}, {250.0, 42.0}}, label: 'Profile'
+                  Cell, 0x1077f8500, {{173.0, 156.0}, {250.0, 42.0}}
+                    Button, 0x1077fbc00, {{173.0, 156.0}, {250.0, 42.0}}, label: 'Unavailable', Disabled
+                  Other, 0x1077f9cc0, {{390.0, 92.0}, {30.0, 86.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1077f9a40, {{417.0, 95.0}, {3.0, 80.0}}
+                  Other, 0x1077fb700, {{173.0, 145.0}, {205.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1077fa080, {{176.0, 172.0}, {199.0, 3.0}}
+                  Other, 0x1077f9f40, {{390.0, 92.0}, {30.0, 86.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1077fb0c0, {{417.0, 95.0}, {3.0, 80.0}}
+                  Other, 0x1077fa440, {{173.0, 145.0}, {205.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1077fb480, {{176.0, 172.0}, {199.0, 3.0}}
+              Other, 0x1077f8c80, {{173.0, 62.0}, {250.0, 146.0}}
+                Other, 0x1077fb5c0, {{173.0, 62.0}, {250.0, 146.0}}
+                  Other, 0x1077f92c0, {{173.0, 62.0}, {250.0, 146.0}}
+                    Other, 0x1077f9180, {{173.0, 62.0}, {250.0, 146.0}}
+                      Other, 0x1077fbd40, {{173.0, 62.0}, {250.0, 146.0}}
+                        Other, 0x1077fbac0, {{173.0, 62.0}, {250.0, 44.0}}
+                    Other, 0x1077fabc0, {{173.0, 62.0}, {250.0, 146.0}}
+                      Other, 0x1077fad00, {{173.0, 62.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10bdbb200, pid: 33948, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1077fb340, pid: 33948, label: 'Bodymenu'
+  }
+
+    t =    55.78s Find the Application 'dev.natively.bodymenu'
+    t =    55.94s Added attachment named 'Bar avatar-root'
+    t =    55.94s Tap "Options" Button
+    t =    55.94s     Wait for dev.natively.bodymenu to idle
+    t =    55.95s     Find the "Options" Button
+    t =    55.97s     Check for interrupting elements affecting "Options" Button
+    t =    55.99s     Synthesize event
+    t =    56.28s     Wait for dev.natively.bodymenu to idle
+    t =    57.42s Waiting 3.0s for "More options" Button to exist
+    t =    58.47s     Checking `Expect predicate `existsNoRetry == 1` for object "More options" Button`
+    t =    58.48s         Checking existence of `"More options" Button`
+    t =    58.50s Tap "More options" Button
+    t =    58.50s     Wait for dev.natively.bodymenu to idle
+    t =    58.50s     Find the "More options" Button
+    t =    58.52s     Check for interrupting elements affecting "More options" Button
+    t =    58.54s     Synthesize event
+    t =    58.84s     Wait for dev.natively.bodymenu to idle
+    t =    59.98s Waiting 3.0s for "Show Completed" Button to exist
+    t =    61.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    61.00s         Checking existence of `"Show Completed" Button`
+    t =    61.03s Find the "Export unavailable" Button
+    t =    61.05s Requesting snapshot of accessibility hierarchy for app with pid 33948
+    t =    61.21s Requesting snapshot of accessibility hierarchy for app with pid 33948
+BODY AX Bar avatar-deep: Attributes: Application, 0x10bdbb200, pid: 33948, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10bdbb200, pid: 33948, label: 'Bodymenu'
+    Window (Main), 0x10bdb8a00, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdb9540, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdb9400, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10bdb8140, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10bdba580, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10bdb9f40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10bdbb480, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10bdba080, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10bdbae40, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Body menus'
+                    StaticText, 0x10bdbbd40, {{170.7, 73.7}, {98.7, 20.7}}, label: 'Body menus'
+                  Other, 0x10bdb97c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10bdb8c80, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10bdb9a40, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10bdbb840, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10bdba300, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10bdb9b80, {{86.5, 116.0}, {267.0, 17.0}}, label: 'Selections 4; checked false; generation 0'
+                            StaticText, 0x10bdbbc00, {{113.5, 133.0}, {213.0, 17.0}}, label: 'Roots open 1; owners visible true'
+                            Button, 0x10bdbb980, {{175.5, 150.0}, {89.0, 29.0}}, label: 'Toggle theme'
+                              StaticText, 0x10bdb9e00, {{175.5, 156.0}, {89.0, 17.0}}, label: 'Toggle theme'
+                            Button, 0x10bdba800, {{162.0, 179.0}, {116.0, 29.0}}, label: 'Replace callbacks'
+                              StaticText, 0x10bdb88c0, {{162.0, 185.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                            Button, 0x10bdba1c0, {{183.5, 208.0}, {73.0, 29.0}}, label: 'Toggle RTL'
+                              StaticText, 0x10bdb8640, {{183.5, 214.0}, {73.0, 17.0}}, label: 'Toggle RTL'
+                            Button, 0x10bdb8780, {{166.0, 237.0}, {108.0, 29.0}}, label: 'Toggle large text'
+                              StaticText, 0x10bdba440, {{166.0, 243.0}, {108.0, 17.0}}, label: 'Toggle large text'
+                            Button, 0x10bdba940, {{154.5, 266.0}, {131.0, 29.0}}, label: 'Toggle body owners'
+                              StaticText, 0x10bdb8500, {{154.5, 272.0}, {131.0, 17.0}}, label: 'Toggle body owners'
+                            Button, 0x10bdba6c0, {{150.0, 295.0}, {140.0, 29.0}}, label: 'Toggle whole triggers'
+                              StaticText, 0x10bdbaa80, {{150.0, 301.0}, {140.0, 17.0}}, label: 'Toggle whole triggers'
+                            Button, 0x10bdb8f00, {{146.5, 324.0}, {147.0, 29.0}}, label: 'Toggle Options branch'
+                              StaticText, 0x10bdb9040, {{146.5, 330.0}, {147.0, 17.0}}, label: 'Toggle Options branch'
+                            Button, 0x10bdbbac0, {{161.5, 353.0}, {117.0, 29.0}}, label: 'Update live avatar'
+                              StaticText, 0x10bdb8dc0, {{161.5, 359.0}, {117.0, 17.0}}, label: 'Update live avatar'
+                            Button, 0x10bdb9680, {{202.8, 382.0}, {34.3, 34.3}}, label: 'Task options'
+                            Button, 0x10bdb83c0, {{167.0, 416.3}, {106.0, 29.0}}, label: 'Account options'
+                              StaticText, 0x10bdb8280, {{167.0, 422.3}, {106.0, 17.0}}, label: 'Account options'
+                            Button, 0x1076a9040, {{192.0, 445.3}, {56.0, 56.0}}, label: 'Avatar options'
+                              StaticText, 0x1076ab980, {{211.0, 464.8}, {18.0, 17.0}}
+                            Button, 0x1076ab5c0, {{202.8, 501.3}, {34.3, 34.3}}, label: 'Ordinary disabled button', Disabled
+                  Toolbar, 0x1076a88c0, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1076ab700, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1076ab480, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1076ab200, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1076ab840, {{173.0, 62.0}, {250.0, 235.8}}
+            Other, 0x1077faf80, {{173.0, 131.8}, {250.0, 166.0}}
+              Other, 0x1077f8c80, {{173.0, 131.8}, {250.0, 166.0}}
+                Other, 0x1077fb5c0, {{173.0, 131.8}, {250.0, 166.0}}
+                CollectionView, 0x1077f92c0, {{173.0, 131.8}, {250.0, 956.0}}
+                  Other, 0x1077fabc0, {{173.0, 131.8}, {250.0, 62.0}}
+                    Other, 0x1077fad00, {{173.0, 131.8}, {250.0, 62.0}}
+                    Button, 0x1077f9180, {{173.0, 141.8}, {250.0, 42.0}}, label: 'More options'
+                      Image, 0x1077fbd40, {{385.7, 158.2}, {12.7, 9.3}}, identifier: 'chevron.forward', label: 'Forward'
+                    Other, 0x1077fbac0, {{197.0, 193.8}, {202.0, 1.0}}
+                      Other, 0x1077f9b80, {{197.0, 193.8}, {202.0, 1.0}}
+                  Cell, 0x1077f97c0, {{173.0, 203.8}, {250.0, 42.0}}
+                    Button, 0x1077fa440, {{173.0, 203.8}, {250.0, 42.0}}, label: 'Show Completed'
+                  Cell, 0x1077fb480, {{173.0, 245.8}, {250.0, 42.0}}
+                    Button, 0x1077f9f40, {{173.0, 245.8}, {250.0, 42.0}}, label: 'Export unavailable', Disabled
+                  Other, 0x1077fb0c0, {{390.0, 161.8}, {30.0, 81.6}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1077fb700, {{417.0, 164.8}, {3.0, 75.7}}
+                  Other, 0x1077fa080, {{173.0, 210.5}, {205.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1077f9cc0, {{176.0, 237.5}, {199.0, 3.0}}
+                  Other, 0x1077f9a40, {{390.0, 161.8}, {30.0, 81.6}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1077f8500, {{417.0, 164.8}, {3.0, 75.7}}
+                  Other, 0x1077fbc00, {{173.0, 210.5}, {205.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1077fb980, {{176.0, 237.5}, {199.0, 3.0}}
+              Other, 0x1077f8dc0, {{173.0, 131.8}, {250.0, 166.0}}
+                Other, 0x1077fa580, {{173.0, 131.8}, {250.0, 166.0}}
+                  Other, 0x1077fb840, {{173.0, 131.8}, {250.0, 166.0}}
+                    Other, 0x1077f9e00, {{173.0, 131.8}, {250.0, 166.0}}
+                      Other, 0x1077fa300, {{173.0, 131.8}, {250.0, 166.0}}
+                        Other, 0x1077fb340, {{173.0, 131.8}, {250.0, 44.0}}
+                    Other, 0x1077fa1c0, {{173.0, 131.8}, {250.0, 166.0}}
+                      Other, 0x1077fa6c0, {{173.0, 131.8}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10bdbb200, pid: 33948, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1077fa800, pid: 33948, label: 'Bodymenu'
+  }
+
+    t =    61.24s Find the Application 'dev.natively.bodymenu'
+    t =    61.41s Added attachment named 'Bar avatar-deep'
+    t =    61.41s Tap "Show Completed" Button
+    t =    61.41s     Wait for dev.natively.bodymenu to idle
+    t =    61.41s     Find the "Show Completed" Button
+    t =    61.43s     Check for interrupting elements affecting "Show Completed" Button
+    t =    61.46s     Synthesize event
+    t =    61.76s     Wait for dev.natively.bodymenu to idle
+    t =    62.80s Waiting 4.0s for "Show Completed" Button to not exist
+    t =    63.81s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    63.81s         Checking existence of `"Show Completed" Button`
+    t =    63.83s Waiting 6.0s for "Roots open 0; owners visible true" StaticText to exist
+    t =    64.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Roots open 0; owners visible true" StaticText`
+    t =    64.87s         Checking existence of `"Roots open 0; owners visible true" StaticText`
+    t =    64.91s Checking existence of `"Selections 5; checked true; generation 0" StaticText`
+    t =    64.92s Tap "Replace callbacks" Button
+    t =    64.92s     Wait for dev.natively.bodymenu to idle
+    t =    64.93s     Find the "Replace callbacks" Button
+    t =    64.95s     Check for interrupting elements affecting "Replace callbacks" Button
+    t =    64.97s     Synthesize event
+    t =    65.27s     Wait for dev.natively.bodymenu to idle
+    t =    65.54s Tap "Update live avatar" Button
+    t =    65.54s     Wait for dev.natively.bodymenu to idle
+    t =    65.54s     Find the "Update live avatar" Button
+    t =    65.56s     Check for interrupting elements affecting "Update live avatar" Button
+    t =    65.58s     Synthesize event
+    t =    65.88s     Wait for dev.natively.bodymenu to idle
+    t =    66.15s Tap "Avatar options" Button
+    t =    66.15s     Wait for dev.natively.bodymenu to idle
+    t =    66.15s     Find the "Avatar options" Button
+    t =    66.17s     Check for interrupting elements affecting "Avatar options" Button
+    t =    66.19s     Synthesize event
+    t =    66.49s     Wait for dev.natively.bodymenu to idle
+    t =    67.30s Waiting 3.0s for "Profile" Button to exist
+    t =    68.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Profile" Button`
+    t =    68.34s         Checking existence of `"Profile" Button`
+    t =    68.37s Tap "Profile" Button
+    t =    68.37s     Wait for dev.natively.bodymenu to idle
+    t =    68.37s     Find the "Profile" Button
+    t =    68.39s     Check for interrupting elements affecting "Profile" Button
+    t =    68.42s     Synthesize event
+    t =    68.71s     Wait for dev.natively.bodymenu to idle
+    t =    69.75s Waiting 4.0s for "Selections 6; checked true; generation 1" StaticText to exist
+    t =    70.78s     Checking `Expect predicate `existsNoRetry == 1` for object "Selections 6; checked true; generation 1" StaticText`
+    t =    70.78s         Checking existence of `"Selections 6; checked true; generation 1" StaticText`
+    t =    70.80s Tap "Toggle whole triggers" Button
+    t =    70.80s     Wait for dev.natively.bodymenu to idle
+    t =    70.81s     Find the "Toggle whole triggers" Button
+    t =    70.82s     Check for interrupting elements affecting "Toggle whole triggers" Button
+    t =    70.85s     Synthesize event
+    t =    71.14s     Wait for dev.natively.bodymenu to idle
+    t =    71.42s Find the "Task options" Button
+    t =    71.44s Find the "Account options" Button
+    t =    71.47s Find the "Avatar options" Button
+    t =    71.49s Find the "Bar options" Button
+    t =    71.50s Find the "Bar avatar" Button
+    t =    71.52s Tap "Toggle whole triggers" Button
+    t =    71.52s     Wait for dev.natively.bodymenu to idle
+    t =    71.52s     Find the "Toggle whole triggers" Button
+    t =    71.54s     Check for interrupting elements affecting "Toggle whole triggers" Button
+    t =    71.56s     Synthesize event
+    t =    71.85s     Wait for dev.natively.bodymenu to idle
+    t =    72.13s Tap "Toggle theme" Button
+    t =    72.13s     Wait for dev.natively.bodymenu to idle
+    t =    72.14s     Find the "Toggle theme" Button
+    t =    72.16s     Check for interrupting elements affecting "Toggle theme" Button
+    t =    72.18s     Synthesize event
+    t =    72.47s     Wait for dev.natively.bodymenu to idle
+    t =    72.76s Requesting snapshot of accessibility hierarchy for app with pid 33948
+    t =    72.87s Requesting snapshot of accessibility hierarchy for app with pid 33948
+BODY AX dark-idle: Attributes: Application, 0x10bdbb340, pid: 33948, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10bdbb340, pid: 33948, label: 'Bodymenu'
+    Window (Main), 0x10bdbabc0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdb92c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10bdb9180, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10bdb8000, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10bdb9cc0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10bdb8b40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10bdbb0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10bdbb5c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Body menus'
+                    StaticText, 0x10bdbaf80, {{170.7, 73.7}, {98.7, 20.7}}, label: 'Body menus'
+                    Button, 0x10bdbad00, {{328.0, 75.0}, {36.0, 18.0}}, label: 'Bar options'
+                      StaticText, 0x10bdbb200, {{328.0, 75.0}, {0.0, 0.0}}
+                    Other, 0x10bdb8a00, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                      Button, 0x10bdb9400, {{380.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                        StaticText, 0x10bdb8140, {{380.0, 66.0}, {0.0, 0.0}}
+                  Other, 0x10bdba580, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10bdb9f40, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10bdbb480, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10bdba080, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10bdb97c0, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10bdb8c80, {{90.0, 116.0}, {260.0, 17.0}}, label: 'Selections 6; checked true; generation 1'
+                            StaticText, 0x10bdb9a40, {{112.5, 133.0}, {215.0, 17.0}}, label: 'Roots open 0; owners visible true'
+                            Button, 0x10bdbb840, {{175.5, 150.0}, {89.0, 29.0}}, label: 'Toggle theme'
+                              StaticText, 0x10bdba300, {{175.5, 156.0}, {89.0, 17.0}}, label: 'Toggle theme'
+                            Button, 0x10bdb83c0, {{162.0, 179.0}, {116.0, 29.0}}, label: 'Replace callbacks'
+                              StaticText, 0x10bdb8280, {{162.0, 185.0}, {116.0, 17.0}}, label: 'Replace callbacks'
+                            Button, 0x10bdb9680, {{183.5, 208.0}, {73.0, 29.0}}, label: 'Toggle RTL'
+                              StaticText, 0x10bdbbac0, {{183.5, 214.0}, {73.0, 17.0}}, label: 'Toggle RTL'
+                            Button, 0x10bdb8dc0, {{166.0, 237.0}, {108.0, 29.0}}, label: 'Toggle large text'
+                              StaticText, 0x10bdb8f00, {{166.0, 243.0}, {108.0, 17.0}}, label: 'Toggle large text'
+                            Button, 0x10bdb9040, {{154.5, 266.0}, {131.0, 29.0}}, label: 'Toggle body owners'
+                              StaticText, 0x10bdba6c0, {{154.5, 272.0}, {131.0, 17.0}}, label: 'Toggle body owners'
+                            Button, 0x10bdbaa80, {{150.0, 295.0}, {140.0, 29.0}}, label: 'Toggle whole triggers'
+                              StaticText, 0x10bdba940, {{150.0, 301.0}, {140.0, 17.0}}, label: 'Toggle whole triggers'
+                            Button, 0x10bdb8500, {{146.5, 324.0}, {147.0, 29.0}}, label: 'Toggle Options branch'
+                              StaticText, 0x10bdb8780, {{146.5, 330.0}, {147.0, 17.0}}, label: 'Toggle Options branch'
+                            Button, 0x10bdba440, {{161.5, 353.0}, {117.0, 29.0}}, label: 'Update live avatar'
+                              StaticText, 0x10bdba1c0, {{161.5, 359.0}, {117.0, 17.0}}, label: 'Update live avatar'
+                            Button, 0x10bdb8640, {{202.8, 382.0}, {34.3, 34.3}}, label: 'Task options'
+                            Button, 0x10bdba800, {{167.0, 416.3}, {106.0, 29.0}}, label: 'Account options'
+                              StaticText, 0x10bdb88c0, {{167.0, 422.3}, {106.0, 17.0}}, label: 'Account options'
+                            Button, 0x10bdbb980, {{192.0, 445.3}, {56.0, 56.0}}, label: 'Avatar options'
+                              StaticText, 0x10bdb9e00, {{211.0, 464.8}, {18.0, 17.0}}
+                            Button, 0x10bdbbc00, {{202.8, 501.3}, {34.3, 34.3}}, label: 'Ordinary disabled button', Disabled
+                  Toolbar, 0x10bdb9b80, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10bdbae40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10bdbb340, pid: 33948, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10bdbbe80, pid: 33948, label: 'Bodymenu'
+  }
+
+    t =    72.90s Find the Application 'dev.natively.bodymenu'
+    t =    73.05s Added attachment named 'dark-idle'
+    t =    73.05s Tap "Toggle RTL" Button
+    t =    73.05s     Wait for dev.natively.bodymenu to idle
+    t =    73.06s     Find the "Toggle RTL" Button
+    t =    73.07s     Check for interrupting elements affecting "Toggle RTL" Button
+    t =    73.09s     Synthesize event
+    t =    73.39s     Wait for dev.natively.bodymenu to idle
+    t =    73.66s Tap "Toggle large text" Button
+    t =    73.66s     Wait for dev.natively.bodymenu to idle
+    t =    73.67s     Find the "Toggle large text" Button
+    t =    73.70s     Check for interrupting elements affecting "Toggle large text" Button
+    t =    73.72s     Synthesize event
+    t =    74.02s     Wait for dev.natively.bodymenu to idle
+    t =    74.30s Requesting snapshot of accessibility hierarchy for app with pid 33948
+    t =    74.41s Requesting snapshot of accessibility hierarchy for app with pid 33948
+BODY AX rtl-large-idle: Attributes: Application, 0x1077fae40, pid: 33948, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x1077fae40, pid: 33948, label: 'Bodymenu'
+    Window (Main), 0x1077fa1c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1077fa6c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1077f9e00, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1077fa300, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x1077fb340, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1077fa940, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1077fa800, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x1077faa80, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Body menus'
+                    StaticText, 0x1077fad00, {{170.7, 73.7}, {98.7, 20.7}}, label: 'Body menus'
+                    Button, 0x1077fb5c0, {{76.0, 75.0}, {36.0, 18.0}}, label: 'Bar options'
+                      StaticText, 0x1077fbd40, {{76.0, 75.0}, {0.0, 0.0}}
+                    Other, 0x1077f9b80, {{24.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                      Button, 0x1077f9180, {{24.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                        StaticText, 0x1077fabc0, {{24.0, 66.0}, {0.0, 0.0}}
+                  Other, 0x1077fbac0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x1077f97c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x1077fa440, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x1077fb480, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x1077f9f40, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x1077fb0c0, {{4.5, 116.0}, {431.0, 31.0}}, label: 'Selections 6; checked true; generation 1'
+                            StaticText, 0x1077fb700, {{41.0, 147.0}, {358.0, 31.0}}, label: 'Roots open 0; owners visible true'
+                            Button, 0x1077fa080, {{146.5, 178.0}, {147.0, 43.0}}, label: 'Toggle theme'
+                              StaticText, 0x1077f9cc0, {{146.5, 184.0}, {147.0, 31.0}}, label: 'Toggle theme'
+                            Button, 0x1077f9a40, {{122.5, 221.0}, {195.0, 43.0}}, label: 'Replace callbacks'
+                              StaticText, 0x1077f8500, {{122.5, 227.0}, {195.0, 31.0}}, label: 'Replace callbacks'
+                            Button, 0x1077fbc00, {{159.0, 264.0}, {122.0, 43.0}}, label: 'Toggle RTL'
+                              StaticText, 0x1077fb980, {{159.0, 270.0}, {122.0, 31.0}}, label: 'Toggle RTL'
+                            Button, 0x1077f92c0, {{131.0, 307.0}, {178.0, 43.0}}, label: 'Toggle large text'
+                              StaticText, 0x1077f8c80, {{131.0, 313.0}, {178.0, 31.0}}, label: 'Toggle large text'
+                            Button, 0x1077f8dc0, {{111.0, 350.0}, {218.0, 43.0}}, label: 'Toggle body owners'
+                              StaticText, 0x1077fa580, {{111.0, 356.0}, {218.0, 31.0}}, label: 'Toggle body owners'
+                            Button, 0x1077fb840, {{104.0, 393.0}, {232.0, 43.0}}, label: 'Toggle whole triggers'
+                              StaticText, 0x1077faf80, {{104.0, 399.0}, {232.0, 31.0}}, label: 'Toggle whole triggers'
+                            Button, 0x1077f8f00, {{97.5, 436.0}, {245.0, 43.0}}, label: 'Toggle Options branch'
+                              StaticText, 0x1077fbe80, {{97.5, 442.0}, {245.0, 31.0}}, label: 'Toggle Options branch'
+                            Button, 0x10bdbb340, {{122.5, 479.0}, {195.0, 43.0}}, label: 'Update live avatar'
+                              StaticText, 0x10bdbabc0, {{122.5, 485.0}, {195.0, 31.0}}, label: 'Update live avatar'
+                            Button, 0x10bdb92c0, {{202.8, 522.0}, {34.3, 34.3}}, label: 'Task options'
+                            Button, 0x10bdb9180, {{131.0, 556.3}, {178.0, 43.0}}, label: 'Account options'
+                              StaticText, 0x10bdb8000, {{131.0, 562.3}, {178.0, 31.0}}, label: 'Account options'
+                            Button, 0x10bdb9cc0, {{192.0, 599.3}, {56.0, 56.0}}, label: 'Avatar options'
+                              StaticText, 0x10bdb8b40, {{204.5, 611.8}, {31.0, 31.0}}
+                            Button, 0x10bdbb0c0, {{202.8, 655.3}, {34.3, 34.3}}, label: 'Ordinary disabled button', Disabled
+                  Toolbar, 0x10bdb9b80, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10bdbae40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x1077fae40, pid: 33948, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10bdba580, pid: 33948, label: 'Bodymenu'
+  }
+
+    t =    74.44s Find the Application 'dev.natively.bodymenu'
+    t =    74.59s Added attachment named 'rtl-large-idle'
+    t =    74.59s Tap "Avatar options" Button
+    t =    74.59s     Wait for dev.natively.bodymenu to idle
+    t =    74.59s     Find the "Avatar options" Button
+    t =    74.61s     Check for interrupting elements affecting "Avatar options" Button
+    t =    74.63s     Synthesize event
+    t =    74.92s     Wait for dev.natively.bodymenu to idle
+    t =    75.71s Waiting 3.0s for "Options" Button to exist
+    t =    76.76s     Checking `Expect predicate `existsNoRetry == 1` for object "Options" Button`
+    t =    76.77s         Checking existence of `"Options" Button`
+    t =    76.79s Requesting snapshot of accessibility hierarchy for app with pid 33948
+    t =    76.99s Requesting snapshot of accessibility hierarchy for app with pid 33948
+BODY AX rtl-large-avatar-root: Attributes: Application, 0x1077fae40, pid: 33948, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x1077fae40, pid: 33948, label: 'Bodymenu'
+    Window (Main), 0x1077fa1c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1077fa6c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1077f9e00, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1077fa300, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1077fb340, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x1077fa940, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1077fa800, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1077fbac0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x1077f97c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Body menus'
+                    StaticText, 0x1077fa440, {{170.7, 73.7}, {98.7, 20.7}}, label: 'Body menus'
+                    Button, 0x1077fb480, {{76.0, 75.0}, {36.0, 18.0}}, label: 'Bar options'
+                      StaticText, 0x1077f9f40, {{76.0, 75.0}, {0.0, 0.0}}
+                    Other, 0x1077f8f00, {{24.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                      Button, 0x1077fbe80, {{24.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                        StaticText, 0x1077fb840, {{24.0, 66.0}, {0.0, 0.0}}
+                  Other, 0x1077faf80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x1077f8dc0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x1077fa580, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x1077f92c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x1077f8c80, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x1077fbc00, {{4.5, 116.0}, {431.0, 31.0}}, label: 'Selections 6; checked true; generation 1'
+                            StaticText, 0x1077fb980, {{43.0, 147.0}, {354.0, 31.0}}, label: 'Roots open 1; owners visible true'
+                            Button, 0x1077f9a40, {{146.5, 178.0}, {147.0, 43.0}}, label: 'Toggle theme'
+                              StaticText, 0x1077f8500, {{146.5, 184.0}, {147.0, 31.0}}, label: 'Toggle theme'
+                            Button, 0x1077fa080, {{122.5, 221.0}, {195.0, 43.0}}, label: 'Replace callbacks'
+                              StaticText, 0x1077f9cc0, {{122.5, 227.0}, {195.0, 31.0}}, label: 'Replace callbacks'
+                            Button, 0x1077fb700, {{159.0, 264.0}, {122.0, 43.0}}, label: 'Toggle RTL'
+                              StaticText, 0x1077fb0c0, {{159.0, 270.0}, {122.0, 31.0}}, label: 'Toggle RTL'
+                            Button, 0x1077faa80, {{131.0, 307.0}, {178.0, 43.0}}, label: 'Toggle large text'
+                              StaticText, 0x1077f9b80, {{131.0, 313.0}, {178.0, 31.0}}, label: 'Toggle large text'
+                            Button, 0x1077f9180, {{111.0, 350.0}, {218.0, 43.0}}, label: 'Toggle body owners'
+                              StaticText, 0x1077fabc0, {{111.0, 356.0}, {218.0, 31.0}}, label: 'Toggle body owners'
+                            Button, 0x1077fb5c0, {{104.0, 393.0}, {232.0, 43.0}}, label: 'Toggle whole triggers'
+                              StaticText, 0x1077fbd40, {{104.0, 399.0}, {232.0, 31.0}}, label: 'Toggle whole triggers'
+                            Button, 0x1077fad00, {{97.5, 436.0}, {245.0, 43.0}}, label: 'Toggle Options branch'
+                              StaticText, 0x1077fb200, {{97.5, 442.0}, {245.0, 31.0}}, label: 'Toggle Options branch'
+                            Button, 0x1076ab5c0, {{122.5, 479.0}, {195.0, 43.0}}, label: 'Update live avatar'
+                              StaticText, 0x1076a88c0, {{122.5, 485.0}, {195.0, 31.0}}, label: 'Update live avatar'
+                            Button, 0x1076ab200, {{202.8, 522.0}, {34.3, 34.3}}, label: 'Task options'
+                            Button, 0x1076ab840, {{131.0, 556.3}, {178.0, 43.0}}, label: 'Account options'
+                              StaticText, 0x1076ab480, {{131.0, 562.3}, {178.0, 31.0}}, label: 'Account options'
+                            Button, 0x1076ab980, {{192.0, 599.3}, {56.0, 56.0}}, label: 'Avatar options'
+                              StaticText, 0x1076a9040, {{204.5, 611.8}, {31.0, 31.0}}
+                            Button, 0x10bdb9b80, {{202.8, 655.3}, {34.3, 34.3}}, label: 'Ordinary disabled button', Disabled
+                  Toolbar, 0x10bdbae40, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10bdbb0c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10bdb9cc0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10bdb8b40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10bdb9180, {{95.0, 515.7}, {250.0, 146.0}}
+            Other, 0x10bdb8000, {{95.0, 515.7}, {250.0, 146.0}}
+              Other, 0x10bdb92c0, {{95.0, 515.7}, {250.0, 146.0}}
+                Other, 0x10bdbb340, {{95.0, 515.7}, {250.0, 146.0}}
+                CollectionView, 0x10bdbabc0, {{95.0, 515.7}, {250.0, 956.0}}
+                  Cell, 0x10bdba580, {{95.0, 525.7}, {250.0, 42.0}}
+                    Button, 0x10bdb9f40, {{95.0, 525.7}, {250.0, 42.0}}, label: 'Unavailable', Disabled
+                  Cell, 0x10bdbb480, {{95.0, 567.7}, {250.0, 42.0}}
+                    Button, 0x10bdba080, {{95.0, 567.7}, {250.0, 42.0}}, label: 'Profile'
+                  Cell, 0x10bdb97c0, {{95.0, 609.7}, {250.0, 42.0}}
+                    Button, 0x10bdbbc00, {{95.0, 609.7}, {250.0, 42.0}}, label: 'Options'
+                      Image, 0x10bdbb980, {{309.3, 624.3}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Other, 0x10bdb9e00, {{312.0, 545.7}, {30.0, 86.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10bdbaa80, {{339.0, 548.7}, {3.0, 80.0}}
+                  Other, 0x10bdba940, {{95.0, 598.7}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10bdb9040, {{98.0, 625.7}, {244.0, 3.0}}
+                  Other, 0x10bdba6c0, {{312.0, 545.7}, {30.0, 86.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10bdb8dc0, {{339.0, 548.7}, {3.0, 80.0}}
+                  Other, 0x10bdb9540, {{95.0, 598.7}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10bdbbe80, {{98.0, 625.7}, {244.0, 3.0}}
+              Other, 0x10bdbbd40, {{95.0, 515.7}, {250.0, 146.0}}
+                Other, 0x10bdbb200, {{95.0, 515.7}, {250.0, 146.0}}
+                  Other, 0x10bdbaf80, {{95.0, 515.7}, {250.0, 146.0}}
+                    Other, 0x10bdb8140, {{95.0, 515.7}, {250.0, 146.0}}
+                      Other, 0x10bdbad00, {{95.0, 515.7}, {250.0, 146.0}}
+                        Other, 0x10bdb8a00, {{95.0, 515.7}, {250.0, 44.0}}
+                    Other, 0x10bdb9400, {{95.0, 515.7}, {250.0, 146.0}}
+                      Other, 0x10bdb8c80, {{95.0, 515.7}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x1077fae40, pid: 33948, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10bdbb5c0, pid: 33948, label: 'Bodymenu'
+  }
+
+    t =    77.03s Find the Application 'dev.natively.bodymenu'
+    t =    77.19s Added attachment named 'rtl-large-avatar-root'
+    t =    77.19s Tap Application 'dev.natively.bodymenu'[0.96, 0.88]
+    t =    77.19s     Wait for dev.natively.bodymenu to idle
+    t =    77.20s     Find the Application 'dev.natively.bodymenu'
+    t =    77.21s     Check for interrupting elements affecting "Bodymenu" Application
+    t =    77.24s     Synthesize event
+    t =    77.24s         Find the Application 'dev.natively.bodymenu'
+    t =    77.26s         Find the Application 'dev.natively.bodymenu'
+    t =    77.28s         Find the Application 'dev.natively.bodymenu'
+    t =    77.59s     Wait for dev.natively.bodymenu to idle
+    t =    78.67s Waiting 4.0s for "Options" Button to not exist
+    t =    79.70s     Checking `Expect predicate `existsNoRetry == 0` for object "Options" Button`
+    t =    79.70s         Checking existence of `"Options" Button`
+    t =    79.73s Waiting 6.0s for "Roots open 0; owners visible true" StaticText to exist
+    t =    80.77s     Checking `Expect predicate `existsNoRetry == 1` for object "Roots open 0; owners visible true" StaticText`
+    t =    80.78s         Checking existence of `"Roots open 0; owners visible true" StaticText`
+    t =    80.81s Tap "Toggle body owners" Button
+    t =    80.81s     Wait for dev.natively.bodymenu to idle
+    t =    80.82s     Find the "Toggle body owners" Button
+    t =    80.84s     Check for interrupting elements affecting "Toggle body owners" Button
+    t =    80.86s     Synthesize event
+    t =    81.16s     Wait for dev.natively.bodymenu to idle
+    t =    81.44s Waiting 6.0s for "Roots open 0; owners visible false" StaticText to exist
+    t =    82.47s     Checking `Expect predicate `existsNoRetry == 1` for object "Roots open 0; owners visible false" StaticText`
+    t =    82.48s         Checking existence of `"Roots open 0; owners visible false" StaticText`
+    t =    82.49s         Capturing element debug description
+    t =    83.52s     Checking `Expect predicate `existsNoRetry == 1` for object "Roots open 0; owners visible false" StaticText`
+    t =    83.52s         Checking existence of `"Roots open 0; owners visible false" StaticText`
+    t =    83.55s         Capturing element debug description
+    t =    84.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Roots open 0; owners visible false" StaticText`
+    t =    84.46s         Checking existence of `"Roots open 0; owners visible false" StaticText`
+    t =    84.49s         Capturing element debug description
+    t =    85.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Roots open 0; owners visible false" StaticText`
+    t =    85.52s         Checking existence of `"Roots open 0; owners visible false" StaticText`
+    t =    85.53s         Capturing element debug description
+    t =    86.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Roots open 0; owners visible false" StaticText`
+    t =    86.45s         Checking existence of `"Roots open 0; owners visible false" StaticText`
+    t =    86.48s         Capturing element debug description
+    t =    87.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Roots open 0; owners visible false" StaticText`
+    t =    87.44s         Checking existence of `"Roots open 0; owners visible false" StaticText`
+    t =    87.46s         Capturing element debug description
+    t =    87.46s     Checking existence of `"Roots open 0; owners visible false" StaticText`
+    t =    87.48s Collecting debug information to assist test failure triage
+    t =    87.48s     Requesting snapshot of accessibility hierarchy for app with pid 33948
+/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/driver/ControlTests.swift:55: error: -[ControlTests.ControlTests testBodyHierarchy] : XCTAssertTrue failed
+    t =    87.58s Waiting 6.0s for "Task options" Button to not exist
+    t =    88.67s     Checking `Expect predicate `existsNoRetry == 0` for object "Task options" Button`
+    t =    88.67s         Checking existence of `"Task options" Button`
+    t =    88.69s         Capturing element debug description
+    t =    89.60s     Checking `Expect predicate `existsNoRetry == 0` for object "Task options" Button`
+    t =    89.60s         Checking existence of `"Task options" Button`
+    t =    89.62s         Capturing element debug description
+    t =    90.67s     Checking `Expect predicate `existsNoRetry == 0` for object "Task options" Button`
+    t =    90.67s         Checking existence of `"Task options" Button`
+    t =    90.69s         Capturing element debug description
+    t =    91.65s     Checking `Expect predicate `existsNoRetry == 0` for object "Task options" Button`
+    t =    91.65s         Checking existence of `"Task options" Button`
+    t =    91.67s         Capturing element debug description
+    t =    92.67s     Checking `Expect predicate `existsNoRetry == 0` for object "Task options" Button`
+    t =    92.67s         Checking existence of `"Task options" Button`
+    t =    92.69s         Capturing element debug description
+    t =    93.58s     Checking `Expect predicate `existsNoRetry == 0` for object "Task options" Button`
+    t =    93.58s         Checking existence of `"Task options" Button`
+    t =    93.60s         Capturing element debug description
+    t =    93.60s     Checking existence of `"Task options" Button`
+    t =    93.62s Collecting debug information to assist test failure triage
+    t =    93.62s     Requesting snapshot of accessibility hierarchy for app with pid 33948
+/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/driver/ControlTests.swift:56: error: -[ControlTests.ControlTests testBodyHierarchy] : XCTAssertTrue failed
+    t =    93.65s Requesting snapshot of accessibility hierarchy for app with pid 33948
+    t =    93.74s Requesting snapshot of accessibility hierarchy for app with pid 33948
+BODY AX owners-removed: Attributes: Application, 0x10b5952c0, pid: 33948, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10b5952c0, pid: 33948, label: 'Bodymenu'
+    Window (Main), 0x10b595400, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10b595540, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10b595680, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10b5957c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10b595900, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10b595a40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10b595b80, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10b595cc0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Body menus'
+                    StaticText, 0x10b595e00, {{170.7, 73.7}, {98.7, 20.7}}, label: 'Body menus'
+                    Button, 0x10b595f40, {{76.0, 75.0}, {36.0, 18.0}}, label: 'Bar options'
+                      StaticText, 0x10b596080, {{76.0, 75.0}, {0.0, 0.0}}
+                    Other, 0x10b5961c0, {{24.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                      Button, 0x10b596300, {{24.0, 66.0}, {36.0, 36.0}}, label: 'Bar avatar'
+                        StaticText, 0x10b596440, {{24.0, 66.0}, {0.0, 0.0}}
+                  Other, 0x10b596580, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10b5966c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10b596800, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10b596940, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10b596a80, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10b596bc0, {{4.5, 116.0}, {431.0, 31.0}}, label: 'Selections 6; checked true; generation 1'
+                            StaticText, 0x10b596d00, {{41.0, 147.0}, {358.0, 31.0}}, label: 'Roots open 0; owners visible true'
+                            Button, 0x10b596e40, {{146.5, 178.0}, {147.0, 43.0}}, label: 'Toggle theme'
+                              StaticText, 0x10b596f80, {{146.5, 184.0}, {147.0, 31.0}}, label: 'Toggle theme'
+                            Button, 0x10b5970c0, {{122.5, 221.0}, {195.0, 43.0}}, label: 'Replace callbacks'
+                              StaticText, 0x10b597200, {{122.5, 227.0}, {195.0, 31.0}}, label: 'Replace callbacks'
+                            Button, 0x10b597340, {{159.0, 264.0}, {122.0, 43.0}}, label: 'Toggle RTL'
+                              StaticText, 0x10b597480, {{159.0, 270.0}, {122.0, 31.0}}, label: 'Toggle RTL'
+                            Button, 0x10b5975c0, {{131.0, 307.0}, {178.0, 43.0}}, label: 'Toggle large text'
+                              StaticText, 0x10b597700, {{131.0, 313.0}, {178.0, 31.0}}, label: 'Toggle large text'
+                            Button, 0x10b597840, {{111.0, 350.0}, {218.0, 43.0}}, label: 'Toggle body owners'
+                              StaticText, 0x10b597980, {{111.0, 356.0}, {218.0, 31.0}}, label: 'Toggle body owners'
+                            Button, 0x10b597ac0, {{104.0, 393.0}, {232.0, 43.0}}, label: 'Toggle whole triggers'
+                              StaticText, 0x10b597c00, {{104.0, 399.0}, {232.0, 31.0}}, label: 'Toggle whole triggers'
+                            Button, 0x10b597d40, {{97.5, 436.0}, {245.0, 43.0}}, label: 'Toggle Options branch'
+                              StaticText, 0x10b597e80, {{97.5, 442.0}, {245.0, 31.0}}, label: 'Toggle Options branch'
+                            Button, 0x10bdbaf80, {{122.5, 479.0}, {195.0, 43.0}}, label: 'Update live avatar'
+                              StaticText, 0x10bdb9400, {{122.5, 485.0}, {195.0, 31.0}}, label: 'Update live avatar'
+                            Button, 0x10bdb8c80, {{202.8, 522.0}, {34.3, 34.3}}, label: 'Task options'
+                            Button, 0x10bdb8140, {{131.0, 556.3}, {178.0, 43.0}}, label: 'Account options'
+                              StaticText, 0x10bdbad00, {{131.0, 562.3}, {178.0, 31.0}}, label: 'Account options'
+                            Button, 0x10bdb8a00, {{192.0, 599.3}, {56.0, 56.0}}, label: 'Avatar options'
+                              StaticText, 0x10bdb92c0, {{204.5, 611.8}, {31.0, 31.0}}
+                            Button, 0x10bdbabc0, {{202.8, 655.3}, {34.3, 34.3}}, label: 'Ordinary disabled button', Disabled
+                  Toolbar, 0x10bdb9540, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10bdbbe80, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10b5952c0, pid: 33948, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10bdb9e00, pid: 33948, label: 'Bodymenu'
+  }
+
+    t =    93.77s Find the Application 'dev.natively.bodymenu'
+    t =    93.91s Added attachment named 'owners-removed'
+    t =    93.92s Tear Down
+Test Case '-[ControlTests.ControlTests testBodyHierarchy]' failed (94.172 seconds).
+Test Suite 'ControlTests' failed at 2026-11-04 19:16:22.013.
+	 Executed 1 test, with 2 failures (0 unexpected) in 94.172 (94.182) seconds
+Test Suite 'ControlTests.xctest' failed at 2026-11-04 19:16:22.019.
+	 Executed 1 test, with 2 failures (0 unexpected) in 94.172 (94.188) seconds
+Test Suite 'All tests' failed at 2026-11-04 19:16:22.019.
+	 Executed 1 test, with 2 failures (0 unexpected) in 94.172 (94.191) seconds
+2026-11-04 19:16:22.065 xcodebuild[33553:214679] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 19:16:22.065 xcodebuild[33553:214679] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 19:16:22.066 xcodebuild[33553:214679] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 19:16:52.668 xcodebuild[33553:214679] [MT] IDETestOperationsObserverDebug: 135.019 elapsed -- Testing started completed.
+2026-11-04 19:16:52.668 xcodebuild[33553:214679] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-04 19:16:52.668 xcodebuild[33553:214679] [MT] IDETestOperationsObserverDebug: 135.019 sec, +135.019 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/input-27-observed.xcresult
+
+Failing tests:
+	ControlTests.testBodyHierarchy()
+	ControlTests.testBodyHierarchy()
+
+** TEST EXECUTE FAILED **
+
+Testing started

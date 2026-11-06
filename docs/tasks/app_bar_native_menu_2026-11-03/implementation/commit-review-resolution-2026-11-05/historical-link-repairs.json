@@ -1,0 +1,152 @@
+{
+  "date": "2026-11-05",
+  "policy": "Only relocated link targets changed. Historical decisions remain unchanged; byte-identical pre-repair files retained as inactive .md.txt snapshots.",
+  "snapshots": [
+    {
+      "source": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/adr-before-menu-anchor.md",
+      "snapshot": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/commit-review-resolution-2026-11-05/historical-snapshots/adr-before-menu-anchor.md.txt",
+      "sha256": "fd89fa6ab492cf0349a2cb2af1bd4c110186feb68375539a9192ae1974c496bc",
+      "bytes": 27928
+    },
+    {
+      "source": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/api-before-menu-anchor.md",
+      "snapshot": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/commit-review-resolution-2026-11-05/historical-snapshots/api-before-menu-anchor.md.txt",
+      "sha256": "a22bd5631766c7563e52cb786a8f618ded1d9bdf88ca9fd04f6ab1a24688fc04",
+      "bytes": 4221
+    },
+    {
+      "source": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/task-before-menu-anchor.md",
+      "snapshot": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/commit-review-resolution-2026-11-05/historical-snapshots/task-before-menu-anchor.md.txt",
+      "sha256": "450a74ade09e1ba3d252a0a6137e3a3c8dc854d1601a48b8930b90d6daccfc86",
+      "bytes": 16988
+    }
+  ],
+  "repairs": [
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/adr-before-menu-anchor.md",
+      "line": 26,
+      "before": "../tasks/app_bar_native_menu_2026-11-03/README.md",
+      "after": "../../README.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/adr-before-menu-anchor.md",
+      "line": 49,
+      "before": "../tasks/app_bar_native_menu_2026-11-03/api-audit.md",
+      "after": "../../api-audit.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/adr-before-menu-anchor.md",
+      "line": 144,
+      "before": "../tasks/app_bar_native_menu_2026-11-03/proposed-api.md",
+      "after": "../../proposed-api.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/adr-before-menu-anchor.md",
+      "line": 332,
+      "before": "../tasks/app_bar_native_menu_2026-11-03/README.md",
+      "after": "../../README.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/adr-before-menu-anchor.md",
+      "line": 347,
+      "before": "../tasks/app_bar_native_menu_compose_assessment_2026-11-03/proposed-adr-amendment.md",
+      "after": "../../../app_bar_native_menu_compose_assessment_2026-11-03/proposed-adr-amendment.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/adr-before-menu-anchor.md",
+      "line": 378,
+      "before": "../tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/menu-anchor-adr-proposal.md",
+      "after": "../../api-compatibility-review-2026-11-04/menu-anchor-adr-proposal.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/adr-before-menu-anchor.md",
+      "line": 380,
+      "before": "../tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/menu-anchor-surface.md",
+      "after": "../../api-compatibility-review-2026-11-04/menu-anchor-surface.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/api-before-menu-anchor.md",
+      "line": 8,
+      "before": "implementation/application/main.dart.txt",
+      "after": "../application/main.dart.txt"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/api-before-menu-anchor.md",
+      "line": 9,
+      "before": "api-audit.md",
+      "after": "../../api-audit.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/task-before-menu-anchor.md",
+      "line": 8,
+      "before": "implementation/README.md",
+      "after": "../README.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/task-before-menu-anchor.md",
+      "line": 21,
+      "before": "../../adr/0047-appbar-application-native-menus.md",
+      "after": "../../../../adr/0047-appbar-application-native-menus.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/task-before-menu-anchor.md",
+      "line": 24,
+      "before": "api-audit.md",
+      "after": "../../api-audit.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/task-before-menu-anchor.md",
+      "line": 27,
+      "before": "proposed-api.md",
+      "after": "../../proposed-api.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/task-before-menu-anchor.md",
+      "line": 30,
+      "before": "../../adr/0047-appbar-application-native-menus.md#owner-approved-compose-amendment--2026-11-03",
+      "after": "adr-before-menu-anchor.md#owner-approved-compose-amendment--2026-11-03"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/task-before-menu-anchor.md",
+      "line": 42,
+      "before": "../app_bar_avatar_2026-11-03/README.md",
+      "after": "../../../app_bar_avatar_2026-11-03/README.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/task-before-menu-anchor.md",
+      "line": 43,
+      "before": "../app_bar_avatar_2026-11-03/reference/README.md",
+      "after": "../../../app_bar_avatar_2026-11-03/reference/README.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/task-before-menu-anchor.md",
+      "line": 44,
+      "before": "../stage_3_appbar_evidence/android_leading_2026-11-02/overflow-followup.md",
+      "after": "../../../stage_3_appbar_evidence/android_leading_2026-11-02/overflow-followup.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/task-before-menu-anchor.md",
+      "line": 46,
+      "before": "../app_bar_composition_2026-11-03/oracle/metadata.json",
+      "after": "../../../app_bar_composition_2026-11-03/oracle/metadata.json"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/task-before-menu-anchor.md",
+      "line": 58,
+      "before": "../app_bar_native_menu_compose_assessment_2026-11-03/README.md",
+      "after": "../../../app_bar_native_menu_compose_assessment_2026-11-03/README.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/task-before-menu-anchor.md",
+      "line": 172,
+      "before": "implementation/README.md",
+      "after": "../README.md"
+    },
+    {
+      "file": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/history/task-before-menu-anchor.md",
+      "line": 177,
+      "before": "evidence/proposal-checks.json",
+      "after": "../../evidence/proposal-checks.json"
+    }
+  ]
+}

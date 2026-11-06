@@ -186,6 +186,8 @@ private final class NativelyScrollAnimator {
 
 public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public let contentContainer = UIView()
+    // Native viewport changes can conceal a mounted MenuAnchor without Dart input.
+    var viewportChanged: (() -> Void)?
     public var onScroll: ((Double) -> Void)?
     public var onScrollAnimationEnd: ((Double) -> Void)?
     var prepareVisibleRange: ((Double, Double, Double, Double, Double) -> Int32)?
@@ -786,6 +788,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     #if canImport(UIKit)
     public override func layoutSubviews() {
         super.layoutSubviews()
+        viewportChanged?()
         // UIScrollView may lay out while contentOffset changes during an active
         // native gesture. Reapplying currentLogical on every layout pass can
         // fight the user's physical scroll. Only remap when viewport size
@@ -849,6 +852,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     public func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        viewportChanged?()
         if applyingPreparedGate || applyingHostMapping { return }
 
         let requested = currentLogicalOffset()

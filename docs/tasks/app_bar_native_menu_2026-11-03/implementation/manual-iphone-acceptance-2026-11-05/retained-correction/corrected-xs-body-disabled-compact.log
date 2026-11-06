@@ -1,0 +1,8 @@
+1793898067.505226 callback A top body icon open
+1793898067.534572 observation A top body icon open=true state=1 leading=false avatar=false body=true bodyAvatar=false
+1793898067.534956 all controllers A leading=false, A avatar=false, A body=true, A bodyAvatar=false
+1793898073.181974 selected A top body icon generation=0 callbackGeneration=0 count=5
+1793898073.199278 fixture build A state=1 swapped=false enabled=true generation=0
+1793898073.739941 observation A top body icon open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793898073.741501 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false
+1793898114.059046 fixture build A state=1 swapped=false enabled=false generation=0

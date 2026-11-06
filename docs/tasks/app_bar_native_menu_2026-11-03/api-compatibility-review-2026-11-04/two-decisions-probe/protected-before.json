@@ -1,0 +1,38 @@
+[
+  {
+    "path": "examples/counter/lib/icon_button.dart",
+    "sha256": "d229e7d84050585225a263dc01d317a50fdacaf700dea99c6954644daa9636f6"
+  },
+  {
+    "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+    "sha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt",
+    "sha256": "7eaf22d0821754d3178a29bbd492db45a1d6905397e8dcbf36a7a83070194cd7"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+    "sha256": "9be436046cd1b1ff532ef2c0e22602ae21dc94db9135982e6151faf427b8573a"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+    "sha256": "fc70894da8fab017daca388e87792edac7a680fb5e6ee7db3917b633f3648136"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+    "sha256": "34b6b4cc24f33cc22984315bf7dae5f383b8d232a0776691af56e5a60dbf477f"
+  },
+  {
+    "path": "packages/natively_widgets/lib/src/icon_button.dart",
+    "sha256": "bb0675dab1cbeef3d9940a2fb0f5eee754d1b889af887ad286076a1b7504dfc3"
+  },
+  {
+    "path": "packages/natively_widgets/lib/src/text_button.dart",
+    "sha256": "064aaafe5c54eddfab1a685f28f927f066be4cbe9047a6629fa17a32e2328df7"
+  },
+  {
+    "path": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+    "sha256": "ea30e7810f0b0ef4bdfeaa60cef31c296292febf750c5bb6a38e014c47f5c8c5"
+  }
+]

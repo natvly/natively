@@ -1,0 +1,50 @@
+{
+  "kind": "Earlier independent native hierarchy, not TalkBack speech acceptance",
+  "capturedAt": "2026-11-03T22:06:07.039Z",
+  "sourceXmlSha256": "097e7540d5e8b5e01da234b2635ac09fa051ea20d8254e6cf928af2f2be4e8f3",
+  "runtimeApi": 36,
+  "officialComponent": "Material3 1.5.0-beta02",
+  "harness": "Earlier revision before final theme/instrumentation changes; original APK hash unavailable",
+  "access": "Retained snapshot read only; no further access to occupied UiAutomation endpoint",
+  "rows": [
+    {
+      "class": "android.view.View",
+      "checkable": "true",
+      "checked": "false",
+      "enabled": "true",
+      "clickable": "true",
+      "focusable": "true",
+      "focused": "false",
+      "bounds": "[720,342][1244,510]",
+      "labels": [
+        "Profile"
+      ]
+    },
+    {
+      "class": "android.view.View",
+      "checkable": "true",
+      "checked": "true",
+      "enabled": "true",
+      "clickable": "true",
+      "focusable": "true",
+      "focused": "false",
+      "bounds": "[720,510][1244,678]",
+      "labels": [
+        "Notifications"
+      ]
+    },
+    {
+      "class": "android.view.View",
+      "checkable": "true",
+      "checked": "false",
+      "enabled": "false",
+      "clickable": "true",
+      "focusable": "false",
+      "focused": "false",
+      "bounds": "[720,678][1244,846]",
+      "labels": [
+        "Unavailable"
+      ]
+    }
+  ]
+}

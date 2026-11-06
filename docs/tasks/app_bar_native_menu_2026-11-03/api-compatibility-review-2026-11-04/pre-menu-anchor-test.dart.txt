@@ -1,0 +1,391 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_foundation/natively_foundation.dart';
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+import 'package:natively_widgets/natively_widgets.dart';
+import 'package:test/test.dart';
+
+class _Measurement extends IntrinsicMeasurementService {
+  @override
+  MeasurementResult measure(MeasurementRequest request) =>
+      const MeasurementResult(size: Size(40, 20));
+
+  @override
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
+      requests.map(measure).toList();
+
+  @override
+  List<MeasurementResult> measureButtonBatch(
+    List<ConfiguredButtonMeasurementRequest> requests,
+  ) =>
+      requests.map((_) => const MeasurementResult(size: Size(48, 48))).toList();
+
+  @override
+  MeasurementResult measureAppBar(StaticAppBarMeasurementRequest request) =>
+      MeasurementResult(size: Size(request.width, 64));
+}
+
+class _Consumer implements MutationConsumer {
+  @override
+  void consume(MutationBatch batch) {}
+}
+
+class _Fixture {
+  _Fixture(Widget child, {int platform = 2, int capability = 1}) {
+    engine = NativelyEngine(layoutOwner: owner, consumer: _Consumer());
+    root = config(child).createElement()
+      ..assignScheduler(engine.dirtyQueue)
+      ..updateMeasurementContext(
+        ConfiguredButtonMeasurementContext(
+          platform: platform,
+          mappingVersion: platform == 2 ? 3 : 9,
+          osMajorVersion: platform == 2 ? 36 : 27,
+          osMinorVersion: 0,
+          osPatchVersion: 0,
+          metricContextSerial: 7,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'menu-test',
+          appBarMenuVersion: capability,
+          appBarButtonHostingVersion: 1,
+          appBarSubtreeVersion: 1,
+          staticAppBarMeasurementVersion: 4,
+          nativeButtonTypographyVersion: 1,
+          nativeButtonIconMetricsVersion: 1,
+        ),
+      )
+      ..mount(null, null);
+    engine.rootElement = root;
+    engine.materializer = DelegateNativeTreeMaterializer(
+      root.materialise,
+      materialiseIncrementalCallback: (_, previous) =>
+          NativeMaterializationResult(
+            snapshot: root.materialiseIncremental(previous),
+            changeSet: root.changeSet,
+          ),
+    );
+    owner.rootNode = root.layoutNode;
+    owner.stageRootConstraints(BoxConstraints.tight(const Size(400, 800)));
+    engine.flush();
+  }
+
+  final owner = LayoutOwner();
+  final measurement = _Measurement();
+  late final NativelyEngine engine;
+  late final NativeControlRootElement root;
+
+  NativeControlRoot config(Widget child) => NativeControlRoot(
+    measurementService: measurement,
+    child: Directionality(
+      textDirection: TextDirection.ltr,
+      child: MediaQuery(
+        data: const MediaQueryData(size: Size(400, 800)),
+        child: child,
+      ),
+    ),
+  );
+
+  NativeNode get trigger => engine.committedSnapshot.nodes.values.singleWhere(
+    (n) => n.viewType.value == 'AppBarIconButton',
+  );
+  Map<String, dynamic> get descriptor =>
+      jsonDecode((trigger.properties['nativeMenu'] as NativeStringValue).value)
+          as Map<String, dynamic>;
+  String get token => (descriptor['items'] as List).first['token'] as String;
+
+  void select(String token) => root.dispatchEvent(
+    NativeEventDescriptor(nodeId: trigger.id, eventType: 'nativeMenuSelect'),
+    (ByteData(8)..setUint64(0, int.parse(token, radix: 16), Endian.little))
+        .buffer
+        .asUint8List(),
+  );
+
+  void update(Widget child) {
+    root.update(config(child));
+    engine.flush();
+  }
+}
+
+Widget _bar(
+  List<NativeMenuItem> items, {
+  bool enabled = true,
+  bool avatar = false,
+  IOSNativeMenuElementSize? size,
+}) => Scaffold(
+  appBar: AppBar(
+    title: const Text('Menus'),
+    actions: [
+      IconButton(
+        key: const ValueKey('trigger'),
+        tooltip: 'Account',
+        onPressed: null,
+        nativeMenu: NativeMenu(
+          items: items,
+          enabled: enabled,
+          iosPreferredElementSize: size,
+        ),
+        icon: avatar
+            ? const _Avatar()
+            : const Icon.adaptive(
+                material: Icons.more_vert,
+                sfSymbol: SFSymbols.ellipsis,
+              ),
+      ),
+    ],
+  ),
+  body: const Text('Body'),
+);
+
+class _Avatar extends StatefulWidget {
+  const _Avatar();
+  static int mounts = 0;
+  @override
+  State<_Avatar> createState() => _AvatarState();
+}
+
+class _AvatarState extends State<_Avatar> {
+  @override
+  void initState() {
+    super.initState();
+    _Avatar.mounts++;
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(
+    width: 32,
+    height: 32,
+    child: Text('AB', semanticsLabel: ''),
+  );
+}
+
+void main() {
+  test(
+    'current callback once; reorder retains membership; removal/re-add cannot reuse stale action',
+    () {
+      var first = 0, current = 0;
+      final fixture = _Fixture(
+        _bar([
+          NativeMenuItem(id: 'a', label: 'First', onSelected: () => first++),
+        ]),
+      );
+      final id = fixture.trigger.id;
+      final token = fixture.token;
+      fixture.select(token);
+      expect(first, 1);
+      fixture.update(
+        _bar([
+          NativeMenuItem(
+            id: 'a',
+            label: 'Current',
+            checked: true,
+            onSelected: () => current++,
+          ),
+        ]),
+      );
+      expect(fixture.trigger.id, id);
+      expect(fixture.token, token);
+      fixture.select(token);
+      expect((first, current), (1, 1));
+      fixture.update(_bar([]));
+      fixture.select(token);
+      expect(current, 1);
+      expect(
+        fixture.trigger.properties['enabled'],
+        const NativeValue.bool(false),
+      );
+      fixture.update(
+        _bar([
+          NativeMenuItem(id: 'a', label: 'Again', onSelected: () => current++),
+        ]),
+      );
+      expect(fixture.token, isNot(token));
+      fixture.select(token);
+      expect(current, 1);
+      fixture.select(fixture.token);
+      expect(current, 2);
+    },
+  );
+
+  test(
+    'disabled row, null callback, disabled owner and clearing are inert',
+    () {
+      var calls = 0;
+      final fixture = _Fixture(
+        _bar([
+          NativeMenuItem(
+            id: 'a',
+            label: 'Disabled',
+            enabled: false,
+            onSelected: () => calls++,
+          ),
+        ]),
+      );
+      final token = fixture.token;
+      expect(
+        fixture.trigger.properties['enabled'],
+        const NativeValue.bool(true),
+      );
+      fixture.select(token);
+      fixture.update(
+        _bar([const NativeMenuItem(id: 'a', label: 'No callback')]),
+      );
+      fixture.select(token);
+      fixture.update(
+        _bar([
+          NativeMenuItem(
+            id: 'a',
+            label: 'Owner disabled',
+            onSelected: () => calls++,
+          ),
+        ], enabled: false),
+      );
+      fixture.select(token);
+      expect(calls, 0);
+      final id = fixture.trigger.id;
+      fixture.update(
+        Scaffold(
+          appBar: AppBar(
+            actions: [
+              IconButton(
+                key: const ValueKey('trigger'),
+                tooltip: 'Account',
+                onPressed: () => calls++,
+                icon: const Icon(Icons.more_vert),
+              ),
+            ],
+          ),
+          body: const Text('Body'),
+        ),
+      );
+      expect(fixture.trigger.id, id);
+      expect(fixture.trigger.properties.containsKey('nativeMenu'), false);
+      expect(fixture.trigger.eventTypes, contains('onPressed'));
+      expect(fixture.trigger.eventTypes, isNot(contains('nativeMenuSelect')));
+    },
+  );
+
+  test('invalid membership and malformed event fail clearly', () {
+    expect(
+      () => _Fixture(_bar([const NativeMenuItem(id: '', label: 'Bad')])),
+      throwsArgumentError,
+    );
+    expect(
+      () => _Fixture(
+        _bar([
+          const NativeMenuItem(id: 'a', label: 'One'),
+          const NativeMenuItem(id: 'a', label: 'Two'),
+        ]),
+      ),
+      throwsArgumentError,
+    );
+    final fixture = _Fixture(
+      _bar([const NativeMenuItem(id: 'a', label: 'One')]),
+    );
+    expect(
+      () => fixture.root.dispatchEvent(
+        NativeEventDescriptor(
+          nodeId: fixture.trigger.id,
+          eventType: 'nativeMenuSelect',
+        ),
+        Uint8List(7),
+      ),
+      throwsFormatException,
+    );
+    expect(() => fixture.select('0000000000000000'), throwsFormatException);
+  });
+
+  test(
+    'capability, context and competing callbacks reject before publication',
+    () {
+      expect(() => _Fixture(_bar([]), capability: 0), throwsUnsupportedError);
+      expect(
+        () => _Fixture(
+          const IconButton(
+            tooltip: 'Menu',
+            onPressed: null,
+            nativeMenu: NativeMenu(items: []),
+            icon: Icon(Icons.more_vert),
+          ),
+        ),
+        throwsUnsupportedError,
+      );
+      expect(
+        () => _Fixture(
+          Scaffold(
+            appBar: AppBar(
+              actions: [
+                IconButton(
+                  tooltip: 'Menu',
+                  onPressed: () {},
+                  nativeMenu: const NativeMenu(items: []),
+                  icon: const Icon(Icons.more_vert),
+                ),
+              ],
+            ),
+          ),
+        ),
+        throwsArgumentError,
+      );
+    },
+  );
+
+  test(
+    'UIKit size validation and native clearing; Android size is a no-op preference',
+    () {
+      expect(
+        () => _Fixture(
+          _bar([
+            const NativeMenuItem(id: 'a', label: 'One'),
+          ], size: IOSNativeMenuElementSize.small),
+          platform: 1,
+        ),
+        throwsArgumentError,
+      );
+      final fixture = _Fixture(
+        _bar([
+          const NativeMenuItem(
+            id: 'a',
+            label: 'One',
+            sfSymbol: SFSymbols.person,
+          ),
+        ], size: IOSNativeMenuElementSize.small),
+        platform: 1,
+      );
+      expect(fixture.descriptor['iosPreferredElementSize'], 1);
+      expect((fixture.descriptor['items'] as List).first['icon'], {
+        'kind': 'symbol',
+        'name': 'person',
+      });
+      fixture.update(
+        _bar([
+          const NativeMenuItem(
+            id: 'a',
+            label: 'One',
+            sfSymbol: SFSymbols.person,
+          ),
+        ]),
+      );
+      expect(fixture.descriptor['iosPreferredElementSize'], null);
+    },
+  );
+
+  test(
+    'composed avatar keeps compatible State and native owner across menu updates',
+    () {
+      _Avatar.mounts = 0;
+      final fixture = _Fixture(
+        _bar([const NativeMenuItem(id: 'a', label: 'One')], avatar: true),
+      );
+      final id = fixture.trigger.id;
+      fixture.update(
+        _bar([const NativeMenuItem(id: 'b', label: 'Two')], avatar: true),
+      );
+      expect(fixture.trigger.id, id);
+      expect(_Avatar.mounts, 1);
+    },
+  );
+}

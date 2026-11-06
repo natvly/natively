@@ -28,6 +28,7 @@ internal fun isContainerType(type: String): Boolean =
 internal fun isValidEventForType(type: String?, eventType: String): Boolean {
     if (type == "NativeCircularProgress") return false
     if (type == "AppBarSearch" && eventType in setOf("edit", "submit", "focusChange", "searchActivity", "searchEnvironment", "searchResultsRequired")) return true
+    if (eventType in setOf("nativeMenuSelect", "nativeMenuLifecycle") && type in setOf("AppBarIconButton", "IconButton", "TextButton", "UIButton")) return true
     if (eventType == "hostedBounds" && type == "UIView") return true
     if (eventType == "navigation" && type == "UIView") return true
     if (eventType == "onTap") return true

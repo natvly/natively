@@ -1,0 +1,30 @@
+import XCTest
+final class ControlTests: XCTestCase {
+    private func capture(_ app: XCUIApplication, _ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = name; shot.lifetime = .keepAlways; add(shot)
+        print("MENUAX \(name) \(app.debugDescription)")
+    }
+    func testNestedVisible() {
+        let app = XCUIApplication(); app.launch(); app.buttons["Task options trigger"].tap()
+        capture(app, "nested-parent")
+        XCTAssertTrue(app.buttons["Task options rows"].waitForExistence(timeout: 5))
+        app.buttons["Task options rows"].tap(); capture(app, "nested-rows")
+        XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Export…"].isEnabled)
+        app.buttons["Show Completed"].tap(); capture(app, "nested-selected")
+    }
+    func testOverflowHandoff() {
+        let app = XCUIApplication(); app.launchArguments = ["-overflow"]; app.launch(); capture(app, "overflow-initial")
+        app.buttons["More"].tap(); capture(app, "overflow-parent")
+        app.buttons["Task options trigger"].tap(); capture(app, "overflow-handoff")
+        XCTAssertTrue(app.buttons["Task options rows"].waitForExistence(timeout: 5))
+        app.buttons["Task options rows"].tap(); capture(app, "overflow-rows")
+        XCTAssertFalse(app.buttons["Export…"].isEnabled)
+        app.buttons["Profile"].tap()
+    }
+    func testOverflowDecline() {
+        let app = XCUIApplication(); app.launchArguments = ["-overflow", "-decline"]; app.launch()
+        app.buttons["More"].tap(); app.buttons["Task options trigger"].tap(); capture(app, "overflow-decline")
+        XCTAssertFalse(app.buttons["Task options rows"].exists)
+    }
+}

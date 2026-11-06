@@ -1,0 +1,26 @@
+import XCTest
+final class ControlTests: XCTestCase {
+    private func capture(_ app: XCUIApplication, _ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = name; shot.lifetime = .keepAlways; add(shot)
+    }
+    func testNativeReference() {
+        let app = XCUIApplication()
+        for theme in ["light", "dark"] {
+            app.terminate(); app.launchArguments = ["-menu-" + theme]; app.launch()
+            XCTAssertTrue(app.buttons["Menu Avatar"].waitForExistence(timeout: 10))
+            for phase in 0..<5 {
+                for label in ["Menu Icon", "Ordinary Icon", "Menu Avatar", "Ordinary Avatar"] { print("REFERENCE_FRAME \(theme) \(phase) \(label) \(app.buttons[label].firstMatch.frame)") }
+                capture(app, "reference-\(theme)-\(phase)-idle")
+                for label in ["Menu Icon", "Menu Avatar"] {
+                    app.buttons[label].firstMatch.press(forDuration: 0.35)
+                    XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 5))
+                    capture(app, "reference-\(theme)-\(phase)-\(label)-open")
+                    app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.85)).tap()
+                    XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 5))
+                }
+                capture(app, "reference-\(theme)-\(phase)-dismissed")
+                app.buttons["Next appearance"].tap()
+            }
+        }
+    }
+}

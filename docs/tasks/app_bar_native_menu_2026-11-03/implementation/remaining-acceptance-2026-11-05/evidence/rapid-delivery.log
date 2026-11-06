@@ -1,0 +1,25 @@
+1793834224.216485 engine node=NativeNodeId(18) registered=true
+1793834224.21701 eligibility presentation=1 committed=1 transaction=false native=null outgoing=null lifetime=1
+1793834224.217186 root node=NativeNodeId(18) control=true routeEligible=true callback=true
+1793834224.217281 eligibility presentation=1 committed=1 transaction=false native=null outgoing=null lifetime=1
+1793834224.849747 engine node=NativeNodeId(8) registered=true
+1793834224.849907 eligibility presentation=1 committed=1 transaction=false native=null outgoing=null lifetime=1
+1793834224.850025 root node=NativeNodeId(8) control=true routeEligible=true callback=true
+1793834224.8501 eligibility presentation=1 committed=1 transaction=false native=null outgoing=null lifetime=1
+1793834224.918588 engine node=NativeNodeId(8) registered=true
+1793834224.918743 eligibility presentation=1 committed=1 transaction=true native=false outgoing=1 lifetime=1
+1793834224.91887 root node=NativeNodeId(8) control=true routeEligible=false callback=true
+1793834224.918941 eligibility presentation=1 committed=1 transaction=true native=false outgoing=1 lifetime=1
+1793834228.199973 engine node=NativeNodeId(8) registered=true
+1793834228.200201 eligibility presentation=1 committed=1 transaction=false native=null outgoing=null lifetime=1
+1793834228.200349 root node=NativeNodeId(8) control=true routeEligible=true callback=true
+1793834228.200421 eligibility presentation=1 committed=1 transaction=false native=null outgoing=null lifetime=1
+1793834229.049893 engine node=NativeNodeId(7) registered=true
+1793834229.050095 root node=NativeNodeId(7) control=true routeEligible=false callback=true
+1793834230.899865 engine node=NativeNodeId(9) registered=true
+1793834230.900037 eligibility presentation=1 committed=1 transaction=false native=null outgoing=null lifetime=1
+1793834230.90015 root node=NativeNodeId(9) control=true routeEligible=true callback=true
+1793834230.900229 eligibility presentation=1 committed=1 transaction=false native=null outgoing=null lifetime=1
+1793834230.900695 eligibility presentation=1 committed=1 transaction=false native=null outgoing=null lifetime=1
+1793834232.202384 eligibility presentation=1 committed=1 transaction=false native=null outgoing=null lifetime=1
+1793834232.202948 eligibility presentation=1 committed=1 transaction=false native=null outgoing=null lifetime=1

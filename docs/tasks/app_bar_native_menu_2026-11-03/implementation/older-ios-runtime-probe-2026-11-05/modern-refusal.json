@@ -1,0 +1,14 @@
+{
+  "command": [
+    "bash",
+    "docs/tasks/app_bar_native_menu_2026-11-03/implementation/older-ios-runtime-probe-2026-11-05/reproduce.sh",
+    "run",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/must-not-exist-modern",
+    "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+    "testDirectRootGate"
+  ],
+  "status": 1,
+  "stdout": "",
+  "stderr": "Actual iOS16–17.3 required; modern substitute refused\n",
+  "output_not_created": true
+}

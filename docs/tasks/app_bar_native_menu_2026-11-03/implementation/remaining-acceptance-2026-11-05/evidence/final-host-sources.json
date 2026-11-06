@@ -1,0 +1,30 @@
+{
+  "native/ios/Sources/NativelyIos/NativelyIosHost.swift": {
+    "repository": "00334f68d0431d17ae887c7a32c2ce61be1735b1ae153a5a84cbfe1b0ca70156",
+    "built_copy": "00334f68d0431d17ae887c7a32c2ce61be1735b1ae153a5a84cbfe1b0ca70156"
+  },
+  "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift": {
+    "repository": "ad7dc029767fa2d986b2ed2d313faf1911c17408044ffa37593d835f250d6dfc",
+    "built_copy": "ad7dc029767fa2d986b2ed2d313faf1911c17408044ffa37593d835f250d6dfc"
+  },
+  "native/ios/Sources/NativelyIos/NativelyPageNavigation.swift": {
+    "repository": "688fd66819d19fd35315df2e05027d74e470dc513de2a3fb762021cfe0d026dd",
+    "built_copy": "688fd66819d19fd35315df2e05027d74e470dc513de2a3fb762021cfe0d026dd"
+  },
+  "packages/natively_engine/lib/src/engine.dart": {
+    "repository": "733d854e9e5b9e6fd2d67175e282a07ea4c8b9e588058336197bc81eba4b49e4",
+    "built_copy": "733d854e9e5b9e6fd2d67175e282a07ea4c8b9e588058336197bc81eba4b49e4"
+  },
+  "packages/natively_widgets/lib/src/native_control.dart": {
+    "repository": "582e4c4f706dadd0655e93246c3e78771d37e707acfca3948d392cf53dd96f0d",
+    "built_copy": "582e4c4f706dadd0655e93246c3e78771d37e707acfca3948d392cf53dd96f0d"
+  },
+  "packages/natively_widgets/lib/src/navigation/mounted_host.dart": {
+    "repository": "c5d314965136322a03cd5c8feacc94c6a2edaa0c151bd14696ff78f7011fbe44",
+    "built_copy": "c5d314965136322a03cd5c8feacc94c6a2edaa0c151bd14696ff78f7011fbe44"
+  },
+  "native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt": {
+    "repository": "6237ae46c00c558a1970e95a7b018eda452562bba8aff77ec0883f430480cf48",
+    "built_copy": "6237ae46c00c558a1970e95a7b018eda452562bba8aff77ec0883f430480cf48"
+  }
+}

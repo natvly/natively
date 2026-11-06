@@ -1,0 +1,22 @@
+--------- beginning of main
+I/flutter (23583): The Dart VM service is listening on http://127.0.0.1:37167/49Ztuolz5lU=/
+I/flutter (23583): Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+I/flutter (23583): MENUAVATAR init
+I/flutter (23583): MENUTRIGGER icon decline=false
+I/flutter (23583): MENULIFE icon true
+I/flutter (23583): MENUSELECT generation=0
+I/flutter (23583): MENUAPP generation=0 calls=1 checked=true enabled=true removed=false clear=false owner=true
+I/flutter (23583): MENULIFE icon false
+I/flutter (23583): MENUTRIGGER icon decline=false
+I/flutter (23583): MENULIFE icon true
+I/flutter (23583): MENULIFE icon false
+I/flutter (23583): MENUTRIGGER icon decline=false
+I/flutter (23583): MENULIFE icon true
+I/flutter (23583): MENUAPP generation=1 calls=1 checked=true enabled=true removed=false clear=false owner=true
+I/flutter (23583): MENUSELECT generation=1
+I/flutter (23583): MENUAPP generation=1 calls=2 checked=false enabled=true removed=false clear=false owner=true
+I/flutter (23583): MENULIFE icon false
+I/flutter (23583): MENUTRIGGER icon decline=false
+I/flutter (23583): MENULIFE icon true
+I/flutter (23583): MENUAPP generation=1 calls=2 checked=false enabled=true removed=false clear=false owner=false
+I/flutter (23583): MENUAVATAR dispose

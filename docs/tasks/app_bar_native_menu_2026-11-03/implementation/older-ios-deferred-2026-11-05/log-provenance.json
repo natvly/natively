@@ -1,0 +1,16 @@
+[
+  {
+    "original": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/corrected-query.log",
+    "original_sha256": "d8259917113f1b1d90e6ece9ab9e60b5e3fa1a30bdd1d28bd87038a774c80c95",
+    "retained": "logs/native-disabled-ax-diagnostic.log.txt",
+    "retained_sha256": "514c8ce0b8be6132454766e1f0e5c0b3d69c5d5f2eface95d9abd1f6ef08c332",
+    "transformation": "Remove ASCII spaces/tabs at line endings only; preserve all other bytes."
+  },
+  {
+    "original": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/disabled-input.log",
+    "original_sha256": "43d9148bcff941e7dc183d3f847df1ad06af465b6a655ec2297ca2a6531f2346",
+    "retained": "logs/native-disabled-input.log.txt",
+    "retained_sha256": "78d137e958f35ae32b67e6521eb5af5d11d9361528f6eae87d349f0b240641bb",
+    "transformation": "Remove ASCII spaces/tabs at line endings only; preserve all other bytes."
+  }
+]

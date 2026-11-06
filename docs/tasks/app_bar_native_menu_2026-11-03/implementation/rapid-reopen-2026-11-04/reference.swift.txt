@@ -1,0 +1,181 @@
+// Independent UIKit fitting reference. No Natively imports. Alternatives are probes.
+import UIKit
+func rapidLog(_ event: String) {
+    let line = String(format: "%.6f %@\n", Date().timeIntervalSince1970, event)
+    let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("rapid-native.log")
+    if !FileManager.default.fileExists(atPath: url.path) { FileManager.default.createFile(atPath: url.path, contents: nil) }
+    if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(Data(line.utf8)); try? h.close() }
+}
+
+
+final class ControlledButton: UIButton {
+    var requesting = false
+    var current: UIContextMenuConfiguration?
+    func open() {
+        rapidLog("request held=\(current != nil)")
+        requesting = true
+        showsMenuAsPrimaryAction = true
+        performPrimaryAction()
+        showsMenuAsPrimaryAction = false
+        requesting = false
+    }
+    override func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
+        rapidLog("configuration allowed=\(requesting)")
+        guard requesting else { return nil }
+        let result = super.contextMenuInteraction(interaction, configurationForMenuAtLocation: location)
+        current = result
+        return result
+    }
+    override func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willDisplayMenuFor configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) {
+        super.contextMenuInteraction(interaction, willDisplayMenuFor: configuration, animator: animator)
+        rapidLog("display \(ObjectIdentifier(configuration))")
+    }
+    override func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willEndFor configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) {
+        super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
+        rapidLog("willEnd \(ObjectIdentifier(configuration))")
+        let complete = { [weak self] in
+            rapidLog("completion \(ObjectIdentifier(configuration)) current=\(self?.current === configuration)")
+            if self?.current === configuration { self?.current = nil }
+        }
+        if let animator { animator.addCompletion(complete) } else { complete() }
+    }
+}
+@main final class
+ AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: "Menu reference", sessionRole: connectingSceneSession.role)
+        config.delegateClass = ReferenceScene.self
+        return config
+    }
+}
+final class ReferenceScene: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        window.overrideUserInterfaceStyle = ProcessInfo.processInfo.arguments.contains("-menu-dark") ? .dark : .light
+        if #available(iOS 26.0, *) { window.rootViewController = UINavigationController(rootViewController: Reference()) }
+        self.window = window
+        window.makeKeyAndVisible()
+    }
+}
+// Only passive avatar placement. UIImage reserves the application's32pt content;
+// the UIButton's intrinsic size alone determines the native fitting reference.
+final class AvatarSlot: UIView {
+    let button: UIButton
+    let avatar = UIView()
+    let initials = UILabel()
+    init(_ button: UIButton) {
+        self.button = button
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        clipsToBounds = true
+        button.isAccessibilityElement = true
+        isAccessibilityElement = false
+        accessibilityElements = [button]
+        frame.size = button.intrinsicContentSize
+        addSubview(button)
+        initials.text = "BE"; initials.textAlignment = .center
+        initials.font = .systemFont(ofSize: 14); initials.textColor = .white
+        avatar.addSubview(initials)
+        avatar.backgroundColor = UIColor(red: 103.0/255.0, green: 80.0/255.0, blue: 164.0/255.0, alpha: 1)
+        avatar.layer.cornerRadius = 16; avatar.clipsToBounds = true
+        avatar.isUserInteractionEnabled = false; avatar.isAccessibilityElement = false
+        addSubview(avatar)
+    }
+    required init?(coder: NSCoder) { fatalError() }
+    override var intrinsicContentSize: CGSize { button.intrinsicContentSize }
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        button.frame = bounds; button.layoutIfNeeded()
+        avatar.frame = (button.imageView?.frame ?? .zero).intersection(bounds)
+        initials.frame = avatar.bounds
+        print("REFERENCE_ALLOCATION button=\(button.bounds) content=\(avatar.frame)")
+    }
+}
+@available(iOS 26.0, *)
+final class Reference: UIViewController {
+    let status = UILabel()
+    var phase = ProcessInfo.processInfo.arguments.contains("-menu-colors") ? 7 : 5
+    var calls = 0
+    var buttons: [UIButton] = []
+    override func viewDidLoad() {
+        super.viewDidLoad(); title = "Matched"; view.backgroundColor = .systemBackground
+        let next = UIButton(type: .system); next.setTitle("Next appearance", for: .normal)
+        next.addAction(UIAction { [weak self] _ in guard let self else { return }; phase = phase >= 7 ? (phase == 7 ? 8 : 7) : (phase + 1) % 7; update() }, for: .primaryActionTriggered)
+        let rtl = UIButton(type: .system); rtl.setTitle("Toggle RTL", for: .normal)
+        rtl.addAction(UIAction { [weak self] _ in
+            guard let nav = self?.navigationController else { return }
+            nav.view.semanticContentAttribute = .forceRightToLeft
+            nav.navigationBar.semanticContentAttribute = .forceRightToLeft
+            nav.traitOverrides.layoutDirection = .rightToLeft
+            self?.buttons.forEach { $0.semanticContentAttribute = .forceRightToLeft }
+        }, for: .primaryActionTriggered)
+        let program = UIButton(type: .system); program.setTitle("Programmatic open", for: .normal)
+        program.addAction(UIAction { [weak self] _ in
+            guard let button = self?.buttons.first else { return }
+            button.showsMenuAsPrimaryAction = true; button.performPrimaryAction(); button.showsMenuAsPrimaryAction = false
+        }, for: .primaryActionTriggered)
+        let stack = UIStackView(arrangedSubviews: [status, next, rtl, program]); stack.axis = .vertical; stack.alignment = .center
+        stack.frame = CGRect(x: 0, y: 120, width: 440, height: 180); view.addSubview(stack)
+        update()
+    }
+    func update() {
+        buttons.removeAll()
+        let icon = UIImage(systemName: "ellipsis", withConfiguration: UIImage.SymbolConfiguration(weight: .regular))!
+        var items: [UIBarButtonItem] = []
+        for index in 0..<4 {
+            let avatar = index >= 2
+            let menu = index % 2 == 0
+            let label = "\(menu ? "Menu" : "Ordinary") \(avatar ? "Avatar" : "Icon")"
+            if (phase == 0 || (phase == 5 || phase == 6)) && index == 1 {
+                let item = UIBarButtonItem(image: icon, primaryAction: UIAction { _ in })
+                item.style = phase == 6 ? .prominent : .plain
+                item.accessibilityLabel = label; items.append(item); continue
+            }
+            var config: UIButton.Configuration = phase == 8 ? .filled() : (phase == 2 || phase == 3) ? .plain() : .glass()
+            if phase >= 7 {
+                config.baseForegroundColor = avatar ? nil : UIColor(red: 0, green: 128.0/255, blue: 0, alpha: 1)
+                config.baseBackgroundColor = UIColor(red: 1, green: 204.0/255, blue: 0, alpha: 1)
+            }
+            config.image = avatar ? UIGraphicsImageRenderer(size: CGSize(width: 32, height: 32)).image { _ in }.withRenderingMode(.alwaysOriginal) : icon
+            let button: UIButton
+            if phase == 5 || phase == 6 {
+                button = ControlledButton(type: .system)
+                button.setImage(phase == 6 ? config.image?.withTintColor(.white, renderingMode: .alwaysOriginal) : config.image, for: .normal)
+                button.tintColor = phase == 6 ? .white : .label
+                button.sizeToFit()
+            } else {
+                button = ControlledButton(configuration: config)
+            }
+            button.accessibilityLabel = label
+            if menu {
+                button.menu = UIMenu(children: [
+                    UIAction(title: "Show Completed", state: .off) { [weak self] _ in
+                        self?.calls += 1; self?.status.text = "Reference calls \(self?.calls ?? -1)"
+                    },
+                    UIAction(title: "Remove menu owner") { _ in },
+                    UIAction(title: "Export Unavailable", attributes: .disabled) { _ in }
+                ])
+            }
+            button.addAction(UIAction { [weak button] _ in
+                guard menu, let button else { return }
+                rapidLog("input \(button.accessibilityLabel ?? "")"); DispatchQueue.main.async { (button as? ControlledButton)?.open() }
+            }, for: .primaryActionTriggered)
+            let item = UIBarButtonItem(customView: avatar ? AvatarSlot(button) : button)
+            item.style = (phase == 3 || phase == 6) ? .prominent : .plain
+            item.sharesBackground = phase != 3 && phase != 6
+            item.hidesSharedBackground = phase == 7 || (phase != 2 && phase != 3 && phase < 5)
+            if phase >= 7 { item.tintColor = avatar ? nil : config.baseForegroundColor }
+            items.append(item); buttons.append(button)
+        }
+        if phase == 2 || phase == 5 || phase == 8 {
+            let group = UIBarButtonItemGroup(barButtonItems: items, representativeItem: nil)
+            group.menuRepresentation = UIMenu(options: .displayInline, children: items.map { UIAction(title: $0.accessibilityLabel ?? "") { _ in } })
+            navigationItem.trailingItemGroups = [group]
+        } else {
+            navigationItem.trailingItemGroups = items.map { UIBarButtonItemGroup(barButtonItems: [$0], representativeItem: nil) }
+        }
+        status.text = "Reference phase \(phase)"
+    }
+}

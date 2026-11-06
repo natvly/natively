@@ -1,0 +1,18 @@
+{
+  "existing_files_compared": 4808,
+  "changed_or_removed_existing_files": [],
+  "index_unchanged": true,
+  "branch": "phase/15-theme-adaptive-design",
+  "android_host": {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+    "sha256": "c92add600542a3798c5e94727e5c0ce400e7d1db41c8769ff880750e28a5b62d",
+    "baseline_sha256": "c92add600542a3798c5e94727e5c0ce400e7d1db41c8769ff880750e28a5b62d",
+    "runtime_validation": "Not performed; independent UIKit fixture only."
+  },
+  "snapshot": {
+    "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/before.json",
+    "sha256": "7a225e64b5051d821bdcefe8cff7ae4338f2991d0ac392fee2b09f7e4626e315"
+  },
+  "same_existing_simulator_ids_before_after": true,
+  "simulator_count": 27
+}

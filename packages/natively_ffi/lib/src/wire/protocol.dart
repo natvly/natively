@@ -51,7 +51,8 @@ enum NativeOpcode {
   /// Shifts a native scroll container's current offset, preserving momentum.
   correctScrollOffset(0x0E, 'CORRECT_SCROLL_OFFSET'),
 
-  searchActive(0x0F, 'SEARCH_ACTIVE');
+  searchActive(0x0F, 'SEARCH_ACTIVE'),
+  menuActive(0x10, 'MENU_ACTIVE');
 
   const NativeOpcode(this.code, this.wireName);
 

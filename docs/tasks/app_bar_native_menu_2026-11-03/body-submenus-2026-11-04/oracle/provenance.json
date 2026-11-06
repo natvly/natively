@@ -1,0 +1,9 @@
+{
+  "flutter_version": "3.47.2",
+  "dart_version": "3.13.2",
+  "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+  "fixture_schema_version": 1,
+  "generation_date": "2026-11-04",
+  "purpose": "Independent Flutter semantics; not a Natively conformance pass",
+  "result": "2 tests passed"
+}

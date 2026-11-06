@@ -1,0 +1,144 @@
+--- native/ios/Sources/NativelyIos/NativelyIosHost.swift	2026-11-04 21:41:31
++++ /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/application/natively_sdk/native/ios/Sources/NativelyIos/NativelyIosHost.swift	2026-11-04 22:02:28
+@@ -6211,7 +6211,7 @@
+         else if recognizer.state == .ended || recognizer.state == .cancelled { button.stateEvent?("buttonHover", false) }
+     }
+ 
+-    @objc private func handleButtonTap(_ sender: UIButton) {
++    @objc private func handleButtonTap(_ sender: UIButton) { diagnosticTrace("input label=\(sender.accessibilityLabel ?? "")")
+         guard let pair = platformNodes.first(where: {
+                   if case .view(let view) = $0.value { return view === sender }
+                   if case .item(let item) = $0.value {
+@@ -6857,7 +6857,7 @@
+         } else { button?.menu = nil }
+     }
+ 
+-    func setMenuActive(id: UInt64, owner: UInt64, active: Bool) {
++    func setMenuActive(id: UInt64, owner: UInt64, active: Bool) { diagnosticTrace("command id=\(id) owner=\(owner) active=\(active) held=\(menuPresentations.map { "\($0.key):closing=\($0.value.closing):observed=\($0.value.observed)" })")
+         guard let descriptor = currentMenu(id), descriptor.owner == owner else { return }
+         if !active {
+             if let presentation = menuPresentations[id], presentation.owner == owner { dismissMenuPresentation(presentation) }
+@@ -6936,7 +6936,7 @@
+         else { presentation.button?.contextMenuInteraction?.dismissMenu() }
+     }
+ 
+-    private func finishMenu(_ presentation: NativelyMenuPresentation) {
++    private func finishMenu(_ presentation: NativelyMenuPresentation) { diagnosticTrace("finish id=\(presentation.id) current=\(menuPresentations[presentation.id] === presentation)")
+         guard menuPresentations[presentation.id] === presentation else { return }
+         observeMenu(presentation, open: false)
+         if let interaction = presentation.interaction { interaction.view?.removeInteraction(interaction) }
+--- native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift	2026-11-04 21:37:31
++++ /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/application/natively_sdk/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift	2026-11-04 22:02:28
+@@ -2,6 +2,13 @@
+ import CoreGraphics
+ #if canImport(UIKit)
+ import UIKit
++func diagnosticTrace(_ value: String) {
++    let line = String(format: "%.6f %@\n", Date().timeIntervalSince1970, value)
++    let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("rapid-native.log")
++    if !FileManager.default.fileExists(atPath: url.path) { FileManager.default.createFile(atPath: url.path, contents: nil) }
++    if let file = try? FileHandle(forWritingTo: url) { file.seekToEndOfFile(); file.write(Data(line.utf8)); try? file.close() }
++}
++
+ #else
+ import CoreText
+ #endif
+@@ -25,7 +32,7 @@
+ 
+     override func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
+         configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
+-        if let menuRequestAllowed, !menuRequestAllowed() { return nil }
++        diagnosticTrace("configuration label=\(accessibilityLabel ?? "") allowed=\(menuRequestAllowed?() ?? true)"); if let menuRequestAllowed, !menuRequestAllowed() { return nil }
+         let configuration = super.contextMenuInteraction(interaction, configurationForMenuAtLocation: location)
+         if let configuration { menuConfigured?(configuration) }
+         return configuration
+@@ -35,7 +42,7 @@
+         willDisplayMenuFor configuration: UIContextMenuConfiguration,
+         animator: (any UIContextMenuInteractionAnimating)?) {
+         super.contextMenuInteraction(interaction, willDisplayMenuFor: configuration, animator: animator)
+-        menuDisplayed?(configuration)
++        diagnosticTrace("display label=\(accessibilityLabel ?? "") config=\(ObjectIdentifier(configuration))"); menuDisplayed?(configuration)
+     }
+ 
+     override func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
+@@ -43,8 +50,8 @@
+         animator: (any UIContextMenuInteractionAnimating)?) {
+         super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
+         menuEnding?(configuration)
+-        let ended = menuEnded
+-        if let animator { animator.addCompletion { ended?(configuration) } }
++        diagnosticTrace("willEnd label=\(accessibilityLabel ?? "") config=\(ObjectIdentifier(configuration))"); let ended = menuEnded
++        if let animator { animator.addCompletion { diagnosticTrace("completion config=\(ObjectIdentifier(configuration))"); ended?(configuration) } }
+         else { ended?(configuration) }
+     }
+ 
+@@ -74,6 +81,8 @@
+         super.layoutSubviews()
+         if stadiumShape { layer.cornerRadius = min(bounds.width, bounds.height) / 2 }
+         hostedContentLayout?()
++        diagnosticTrace("geometry label=\(accessibilityLabel ?? "") object=\(ObjectIdentifier(self)) frame=\(frame) bounds=\(bounds) intrinsic=\(intrinsicContentSize) image=\(imageView?.frame ?? .zero) config=\(configuration != nil)")
++
+     }
+ 
+     override var canBecomeFocused: Bool { permitsFocus && isEnabled && super.canBecomeFocused }
+--- packages/natively_widgets/lib/src/native_menu.dart	2026-11-04 21:56:11
++++ /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/application/natively_sdk/packages/natively_widgets/lib/src/native_menu.dart	2026-11-04 21:14:16
+@@ -52,10 +52,6 @@
+ /// On UIKit 17.4+, a fresh request after dismissal starts may immediately reopen
+ /// the same retained button. UIKit decides acceptance. If accepted before the
+ /// old completion, observation stays open without another onOpen/onClose pair.
+-/// A different visible button may request opening once every earlier button menu
+-/// is dismissing. Each controller remains open until its own matching completion;
+-/// exit and entry observations may overlap. Older completions cannot close a newer
+-/// presentation on either owner. An interactive menu still blocks another owner.
+ class MenuController {
+   _MenuAnchorScopeElement? _attachment;
+   bool _open = false;
+@@ -358,7 +354,7 @@
+     _owner = ++_nextOwner;
+   }
+ 
+-  void _request(bool active) {
++  void _request(bool active) { diagnosticTrace("request active=$active id=${_button?.nativeId} owner=$_owner isOpen=${_controller?.isOpen}");
+     final button = _button;
+     if (button == null || !button.isActive || !isActive) return;
+     if (active &&
+@@ -558,7 +554,7 @@
+       throw const FormatException('Invalid menu owner.');
+     }
+     if (!isActive || owner != _owner || _controller == null) return;
+-    final open = payload[8] == 1;
++    final open = payload[8] == 1; diagnosticTrace("observe id=${_button?.nativeId} owner=$owner open=$open");
+     if (_controller!._open == open) return;
+     _controller!._open = open;
+     scope.state.observed();
+--- packages/natively_widgets/lib/src/text_button.dart	2026-11-04 20:19:33
++++ /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/application/natively_sdk/packages/natively_widgets/lib/src/text_button.dart	2026-11-04 21:23:04
+@@ -1,6 +1,8 @@
+ import 'dart:convert' show utf8, jsonEncode;
+ import 'dart:typed_data';
++import 'dart:io' as diagnosticIo;
+ 
++
+ import 'package:natively_foundation/natively_foundation.dart';
+ import 'package:natively_framework/natively_framework.dart';
+ import 'package:natively_layout/natively_layout.dart';
+@@ -38,6 +40,9 @@
+ part 'app_bar_search.dart';
+ part 'native_subtree_host.dart';
+ 
++void diagnosticTrace(String value) { try { diagnosticIo.File('${diagnosticIo.Directory.systemTemp.path}/rapid-dart.log').writeAsStringSync('${DateTime.now().microsecondsSinceEpoch / 1000000} $value\n', mode: diagnosticIo.FileMode.append); } catch (_) {} }
++
++
+ bool _orderedStyleValuesEqual<T>(List<T>? left, List<T>? right) {
+   if (identical(left, right)) return true;
+   if (left == null || right == null || left.length != right.length) {
+@@ -660,7 +665,7 @@
+ 
+   @override
+   Map<String, Function> get callbacks => {
+-    ...button.callbacks,
++    ...button.callbacks.map((key, callback) => MapEntry(key, key == "onPressed" ? () { diagnosticTrace("callback id=$nativeId enabled=${button.enabled}"); callback(); } : callback)),
+     if (_menuAnchor != null) 'nativeMenuSelect': _menuAnchor!._select,
+     if (_menuAnchor != null) 'nativeMenuLifecycle': _menuAnchor!._observe,
+     if (!_genericButton && (!hosted || _hostedControl))

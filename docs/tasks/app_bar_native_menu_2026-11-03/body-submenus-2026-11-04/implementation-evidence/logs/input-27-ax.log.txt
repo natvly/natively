@@ -1,0 +1,78 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project driver/Control.xcodeproj -scheme Control -destination id=394B2939-328F-412D-9199-74C45E9164E6 -parallel-testing-enabled NO -derivedDataPath ios-driver "-only-testing:ControlTests/ControlTests/testBodyAccessibilityDescriptionsAndTraits" -resultBundlePath input-27-ax.xcresult
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/input-27-ax.xcresult
+
+2026-11-04 19:41:12.058 xcodebuild[49669:328279] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 19:41:13.249806+0100 ControlTests-Runner[49698:328447] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-04 19:41:16.036.
+Test Suite 'ControlTests.xctest' started at 2026-11-04 19:41:16.037.
+Test Suite 'ControlTests' started at 2026-11-04 19:41:16.037.
+Test Case '-[ControlTests.ControlTests testBodyAccessibilityDescriptionsAndTraits]' started.
+    t =     0.00s Start Test at 2026-11-04 19:41:16.039
+    t =     0.02s Set Up
+    t =     0.03s Open dev.natively.bodymenu
+    t =     0.03s     Launch dev.natively.bodymenu
+    t =     0.03s         Terminate dev.natively.bodymenu:48182
+objc[49698]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.8FHHyq/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1081a0398) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.8FHHyq/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1082d8310). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.08s         Setting up automation session
+    t =     3.28s         Wait for dev.natively.bodymenu to idle
+    t =     5.08s Waiting 25.0s for "Avatar options" Button to exist
+    t =     6.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Avatar options" Button`
+    t =     6.13s         Checking existence of `"Avatar options" Button`
+    t =     6.86s Tap "Avatar options" Button
+    t =     6.86s     Wait for dev.natively.bodymenu to idle
+    t =     6.86s     Find the "Avatar options" Button
+    t =     6.87s     Check for interrupting elements affecting "Avatar options" Button
+    t =     6.89s     Synthesize event
+    t =     7.18s     Wait for dev.natively.bodymenu to idle
+    t =     8.00s Waiting 4.0s for "Options" Button to exist
+    t =     9.03s     Checking `Expect predicate `existsNoRetry == 1` for object "Options" Button`
+    t =     9.04s         Checking existence of `"Options" Button`
+    t =     9.06s Tap "Options" Button
+    t =     9.06s     Wait for dev.natively.bodymenu to idle
+    t =     9.07s     Find the "Options" Button
+    t =     9.08s     Check for interrupting elements affecting "Options" Button
+    t =     9.10s     Synthesize event
+    t =     9.40s     Wait for dev.natively.bodymenu to idle
+    t =    10.54s Tap "More options" Button
+    t =    10.54s     Wait for dev.natively.bodymenu to idle
+    t =    10.54s     Find the "More options" Button
+    t =    10.56s     Check for interrupting elements affecting "More options" Button
+    t =    10.58s     Synthesize event
+    t =    10.87s     Wait for dev.natively.bodymenu to idle
+    t =    12.02s Waiting 4.0s for "Show Completed" Button to exist
+    t =    13.06s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    13.06s         Checking existence of `"Show Completed" Button`
+    t =    13.55s Tap "Show Completed" Button
+    t =    13.55s     Wait for dev.natively.bodymenu to idle
+    t =    13.55s     Find the "Show Completed" Button
+    t =    13.57s     Check for interrupting elements affecting "Show Completed" Button
+    t =    13.59s     Synthesize event
+    t =    13.88s     Wait for dev.natively.bodymenu to idle
+    t =    14.91s Waiting 4.0s for "Selections 1; checked true; generation 0" StaticText to exist
+    t =    15.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Selections 1; checked true; generation 0" StaticText`
+    t =    15.95s         Checking existence of `"Selections 1; checked true; generation 0" StaticText`
+    t =    15.97s Tear Down
+Test Case '-[ControlTests.ControlTests testBodyAccessibilityDescriptionsAndTraits]' passed (16.193 seconds).
+Test Suite 'ControlTests' passed at 2026-11-04 19:41:32.233.
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.193 (16.196) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-04 19:41:32.238.
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.193 (16.201) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 19:41:32.241.
+	 Executed 1 test, with 0 failures (0 unexpected) in 16.193 (16.204) seconds
+2026-11-04 19:41:32.282 xcodebuild[49669:328279] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 19:41:32.282 xcodebuild[49669:328279] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 19:41:32.282 xcodebuild[49669:328279] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 19:41:32.548 xcodebuild[49669:328279] [MT] IDETestOperationsObserverDebug: 20.537 elapsed -- Testing started completed.
+2026-11-04 19:41:32.548 xcodebuild[49669:328279] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-04 19:41:32.548 xcodebuild[49669:328279] [MT] IDETestOperationsObserverDebug: 20.537 sec, +20.537 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/input-27-ax.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

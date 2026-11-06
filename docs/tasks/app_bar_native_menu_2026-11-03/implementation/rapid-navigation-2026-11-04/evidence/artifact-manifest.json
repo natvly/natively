@@ -1,0 +1,586 @@
+{
+  "external_workspace": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104",
+  "raw_results": [
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/production-native-regressions-26.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/resident-prepare-27.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uninstrumented-final-27.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/order-trace-27.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/order-diagnostic-27.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uninstrumented-correct-target-27.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/search-audit-corrected-26.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/navigation-27.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/readiness-trace-27.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/rapid-search-27.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uikit-attachment-26.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/resident-restart-27.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/resident-reload-27.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/counter-27.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/counter-26.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/rapid-26.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/search-audit-26.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/counter-hit-27.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uikit-reference-baseline-26.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/counter-valid-27.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/counter-valid-26.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/begin-diagnostic-27.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/icon-search-26.xcresult",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/icon-search-27.xcresult"
+  ],
+  "artifacts": [
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/begin-diagnostic-27.log",
+      "bytes": 7650,
+      "sha256": "00d34b833a2f646830f69e0ff060d13d1077d1d6f04230fcf8badeafaafdb02d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/begin-diagnostic-traces/navigation-dart.log",
+      "bytes": 1011,
+      "sha256": "8e07d0b348f500952d7dc87bf8242eb5926f86ed2866d5b26218a8dbf545f737"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/begin-diagnostic-traces/navigation-intent.log",
+      "bytes": 2665,
+      "sha256": "01a7c9c668e565175c8a9a880e842d943e0528fbc3941058796a5e0e792e1bd9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/begin-diagnostic-traces/navigation-native.log",
+      "bytes": 113284,
+      "sha256": "71ceaeac54c193cc600cf315bfbe164ab578bbe70c0aa5f8a94e0c4c77b4d738"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/begin-runtime.log",
+      "bytes": 257848,
+      "sha256": "e30c951216cfdee8558e956fb6fa41c3e90a9105bb1639a25c29fe92400b7ed0"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/checkout-start.json",
+      "bytes": 3882,
+      "sha256": "443107c177f53d309d66d147a32657f09c1a46406a232e93d417a564bf37e545"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/counter-26.log",
+      "bytes": 25970,
+      "sha256": "c9ff10c1e25a5ed2772c4a12df4f6d09b1d2eeae7dafe73c272875b563002869"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/counter-27.log",
+      "bytes": 24723,
+      "sha256": "feee4348679f9dd41eb6f772706d5c7590920da94a1b9e168926883549277825"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/counter-hit-27.log",
+      "bytes": 24953,
+      "sha256": "023ab280f1914f43edf33abe3c71ed6815741dea32e46372aad9920ad2727289"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/counter-valid-26-traces/navigation-dart.log",
+      "bytes": 651,
+      "sha256": "6a0b840f541bdd379bca03209f470db87c9c4a10eb8faa8c2b4988c4f4b64665"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/counter-valid-26-traces/navigation-native.log",
+      "bytes": 97799,
+      "sha256": "61feb3fed73b15109acac36f0b671e11167c7957eefcf846b0a62e9e027f76d0"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/counter-valid-26.log",
+      "bytes": 76535,
+      "sha256": "9a2dbaa652537aff8b5064d537ffa333b9fdd0ce4ad07d49cb761d80c440c990"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/counter-valid-27-traces/navigation-dart.log",
+      "bytes": 533,
+      "sha256": "f99e75d3a5edfcb92d888184b9bc52153d6d41b975f77adefb451dc49229e7e7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/counter-valid-27-traces/navigation-native.log",
+      "bytes": 89932,
+      "sha256": "a46e946657c2b87b4613696f7c97cfb7a36510a9ed95fd95f01fb26e24f127be"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/counter-valid-27.log",
+      "bytes": 73463,
+      "sha256": "9bb236c110f0f7f5c75e7fa520ecfaaf22f57e276015774b4947872dd2d9fd2f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/counter-valid-build.log",
+      "bytes": 480,
+      "sha256": "262edb9ed2c2e6262f16d064cdbba129ad9fbe7333c9ad1838ac8d383b9c6274"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/dart-focused.log",
+      "bytes": 9406,
+      "sha256": "6f6dd989c1a56b44abb86f82ec7b9286362340b8e04edef10e89fe6161758820"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/diagnostic-runtime-errors.log",
+      "bytes": 1166,
+      "sha256": "3db318af1034c24393341b1870f4a8cbfd4a4d689c0986dfc82789c1c9a60d86"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/driver-build-fixed.log",
+      "bytes": 66649,
+      "sha256": "78b086382fd85e976ab5e7ed6d93310948eb02698d671177a5b7350bc73f0e9b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/driver-build.log",
+      "bytes": 83029,
+      "sha256": "c7e4464f3b8a93417c3a0ba8c31e04e0b3f3e08074a2c70a9f559aa9f7772ef3"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/fixture-begin-diagnostic-build.log",
+      "bytes": 480,
+      "sha256": "6f3c26aeed5e7510bddd0dffa66b79a026fd5bafafb265c43d633b5b69be0974"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/fixture-build.log",
+      "bytes": 480,
+      "sha256": "871de047de853ad24b721701eb07bc0c20e92616172c42ee6384756a96150984"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/fixture-driver-build.log",
+      "bytes": 118037,
+      "sha256": "60afbcbdc557478acd378109627edef835c10f9a7bce181c0fb57c145a6db0ea"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/fixture-icon-search-build.log",
+      "bytes": 480,
+      "sha256": "d4efc4a87d184b8c5a6d66b270a5bee757debfab91b2aa9e910a3c40f214bc39"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/fixture-order-diagnostic-build.log",
+      "bytes": 480,
+      "sha256": "33e06f4ad3f4cf4f599f1ba605a293f49213f0fa40a0727007b4e4193bc87fb6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/fixture-readiness-build.log",
+      "bytes": 752,
+      "sha256": "bdb210329f2e0efe19d265bd8011f72ca14c8457519dbe1ca50f08aaeff612f9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/fixture-readiness-fixed-build.log",
+      "bytes": 480,
+      "sha256": "fc1dc8ae27511610d139705ede8e057cd883c3d4500b04b5f4104270a68071e8"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/fixture-runtime.log",
+      "bytes": 223293,
+      "sha256": "c98893af7a850b7628102c75530882080c8309f065042f62c309437cf3a608e3"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/fixture-valid-build.log",
+      "bytes": 480,
+      "sha256": "b030e7e34fd9a36dfbad72e0c1770f3781bf789b66a6d8099717a3d18e822d5a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/icon-search-26-traces/navigation-dart.log",
+      "bytes": 2084,
+      "sha256": "109d119b3d26f2044b312f34dfab42e0510b3034faa7397ec60c467db1d8cfe8"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/icon-search-26-traces/navigation-intent.log",
+      "bytes": 3717,
+      "sha256": "29042eca93d5038ca5da033a19beb1bf97287d97e8991092717107e3f3c33fd3"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/icon-search-26-traces/navigation-native.log",
+      "bytes": 230181,
+      "sha256": "5a66821bd2e50ae031ffa8c2592896f0f5ac64ed4928739b1ee5a2c2f6d358cc"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/icon-search-26.log",
+      "bytes": 96228,
+      "sha256": "90774f48f17ea92850a9f92431c6c2783d0cc5935e9483a079313926f39f9bc2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/icon-search-27.log",
+      "bytes": 85829,
+      "sha256": "6b9beec527f403545397aa0ed87323a2dda922e6a196ae0f78b9ffbf4a2b2a7b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/icon-search-traces/navigation-dart.log",
+      "bytes": 2741,
+      "sha256": "95f2004efff05d59e0c85c6cec7b1bd19642db22ce82b2fb797e2fd17a9cab0c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/icon-search-traces/navigation-intent.log",
+      "bytes": 7665,
+      "sha256": "8f448db4cfd26d2e0019ed69d408c8a4b409d59e232af564af7de02ff713bc18"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/icon-search-traces/navigation-native.log",
+      "bytes": 292596,
+      "sha256": "a43c3303ee4fd6f47e29e954b1768e67216d82e8188582f7d8a98b915ceb9b16"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/instrumentation-sources/NativelyIosHost.swift.txt",
+      "bytes": 324268,
+      "sha256": "520e23946434886c7f26d276057c37d53353f1ce059acfb593de8ee106edf9ad"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/instrumentation-sources/NativelyMeasurementHost.swift.txt",
+      "bytes": 108414,
+      "sha256": "b0ddb2fcde4565a2e3db00857b16bca0d08595c1d73581125d126a0ee1e0a187"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/instrumentation-sources/NativelyPageNavigation.swift.txt",
+      "bytes": 83468,
+      "sha256": "13fb38ca6c03fc84329495c1910685396358c24eb46fedd4a4002893fc001677"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/instrumentation-sources/SceneDelegate.swift.txt",
+      "bytes": 3410,
+      "sha256": "12d592e099f5e423a2c8f1dbe05de906473cdcb13d1d27b51d308d33e3ba806a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/instrumentation-sources/text_button.dart.txt",
+      "bytes": 69746,
+      "sha256": "d0544f30a21c5c7751328473f3392378296b9abbb74e029098c12b342ab72b3c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/instrumentation-sources/transaction_commit.dart.txt",
+      "bytes": 6427,
+      "sha256": "8b5dbc0dbcd3223f8b39580faf8be7a676177bc2a5bfddc95e88f7f270385fc6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/navigation-27.log",
+      "bytes": 71911,
+      "sha256": "fbbe1b993cc8c9c7cb6660e046153b1a2eef0ec9a438db5e3a57a4336517b1d2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/navigation-27.mov",
+      "bytes": 17402665,
+      "sha256": "98a85e1432f7f88bac45ab85d45c16ac7c4d23beb2c6ec82b6ae47a63c2a6fd2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/navigation-first-traces/navigation-dart.log",
+      "bytes": 712,
+      "sha256": "8c827a760c3741c9b32116e28ea54c8f20ee0950f7de064dc09c015cde7303fa"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/navigation-first-traces/navigation-intent.log",
+      "bytes": 999,
+      "sha256": "4fcdd8488a5d981e9d8cbc7cacf60e419626e723c9d43e467a0f852879a19bf2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/navigation-first-traces/navigation-native.log",
+      "bytes": 97074,
+      "sha256": "60b1bbfb4af26a3a3a08067fd8473e67283ec0caafa474568ffc0347b9162209"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/normal-final-build-clean.log",
+      "bytes": 480,
+      "sha256": "16188d006abd3dc1c5ccaaca0744078eaea2ec03e55b601f6d5c993bef2a3200"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/normal-final-build.log",
+      "bytes": 480,
+      "sha256": "324c60cdcda9f346680ff0d63ec9e91c5cb9be3dada1117f93f56288ea8969d4"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/normal-final-clean-target-build.log",
+      "bytes": 480,
+      "sha256": "16188d006abd3dc1c5ccaaca0744078eaea2ec03e55b601f6d5c993bef2a3200"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/normal-final-target-build.log",
+      "bytes": 480,
+      "sha256": "483f19f891d4cc545a5b566debb2dc8b16f4fc76b56c25287ae7ea573c3062b3"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/order-diagnostic-27.log",
+      "bytes": 915,
+      "sha256": "3a4efc8a34ce298b067686f9e50e5c66362844f6c33592780752c0776d06ba94"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/order-final-traces/navigation-dart.log",
+      "bytes": 1130,
+      "sha256": "265b6282f0774e58e3d0185a43e026328dc710fdd3694ac8f65fda58b80fe04f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/order-final-traces/navigation-intent.log",
+      "bytes": 3327,
+      "sha256": "4b2b5bd09d60ea53b8b1e540e059bf16162322516f4fef882ea3a177f4468da9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/order-final-traces/navigation-native.log",
+      "bytes": 122988,
+      "sha256": "c7a58b2cb6549a81c1ba88193ccb8ec457286d6232acc0c36c8b42957855dead"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/order-runtime.log",
+      "bytes": 292621,
+      "sha256": "41a033f00b7ffe3a784980643fb259eaf52e6e95232543b67f829883acaacb66"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/order-trace-27.log",
+      "bytes": 8875,
+      "sha256": "4f2bb5423e379af8fc58cbc294ec9df309b64c12ac195bf35d7747a24a6f0eb1"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/order-trace-traces/navigation-dart.log",
+      "bytes": 1011,
+      "sha256": "8e07d0b348f500952d7dc87bf8242eb5926f86ed2866d5b26218a8dbf545f737"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/order-trace-traces/navigation-intent.log",
+      "bytes": 2698,
+      "sha256": "78dc143d7290686e72276ebb42a4221a2893b74fbc877de67821ea4e284bf1ee"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/order-trace-traces/navigation-native.log",
+      "bytes": 116407,
+      "sha256": "ce31e2e1618afd9be6913ca10de14c2c3422dec13fd12f27cdc8ef13d9fea677"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/owner-build-fixed.log",
+      "bytes": 481,
+      "sha256": "9d1239f297c5f75443e72d8b853d820e42718dbd61004669d14d3ddc880e4ac6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/owner-build.log",
+      "bytes": 10168,
+      "sha256": "ff9daaf310fe46e1985e1d064e78bc7a33bb9b22f6761dc08ee8ed6f80a7f08b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/owner-hit-build.log",
+      "bytes": 480,
+      "sha256": "180262b9904a59ae5e1b2d7072c0b6d4dd3f9062224a933c461f6ee2cde9d73e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/production-native-regressions-26.log",
+      "bytes": 160097,
+      "sha256": "3bb83a1e4b9b6ea8b347445c8023f79fb01121c8474541ed6ddfdf6f018083c7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/protected-start.json",
+      "bytes": 473,
+      "sha256": "36444ac9d2d8736299a58cf7b1f4d85d07fc26014cabd65143f002b6306d0a70"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/rapid-26.log",
+      "bytes": 24966,
+      "sha256": "32985d180df2cd4ef9c6568f91dcbab38bea37ecaf17ee227b18ca42d33ae1a8"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/rapid-27.mov",
+      "bytes": 24760442,
+      "sha256": "d6ebe87a0777cb9264298999ce0687fc20bda44e102ad8d50eebaa665ca484ab"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/rapid-driver-build.log",
+      "bytes": 38459,
+      "sha256": "691cb444ceab509b060e254836f452736caf7b62ddfe8624d5eed060dce8b334"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/rapid-search-26-traces/navigation-dart.log",
+      "bytes": 2560,
+      "sha256": "a17f380b0ed3eb03045762469ceb14591fae1f1daec291bf18f7390c19f9c76d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/rapid-search-26-traces/navigation-intent.log",
+      "bytes": 4770,
+      "sha256": "6fd649928d11b07380cdf6fd0c2a11bfab053d02080a8bcee4f030b5eb448c62"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/rapid-search-26-traces/navigation-native.log",
+      "bytes": 281963,
+      "sha256": "db05380766123c6d9fac25e9b7e69d683d2ed79c61b772fca5026f9a8de21c24"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/rapid-search-27-traces/navigation-dart.log",
+      "bytes": 3567,
+      "sha256": "09689e764e3ca27ed72836c51f87fac4edb05b594af02bf006cae9e8e3c15916"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/rapid-search-27-traces/navigation-intent.log",
+      "bytes": 9729,
+      "sha256": "af75e09cf3a530fcbb5aa32c9d7c7034b9b3282e5e87ff8c6e2f2ab4b32a0929"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/rapid-search-27-traces/navigation-native.log",
+      "bytes": 358299,
+      "sha256": "db61cdff74910a46f5660731c657453d898da4413ca3a8be39164e8bbcff57f6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/rapid-search-27.log",
+      "bytes": 61759,
+      "sha256": "a98ec3959909c48a856364ac0746370706ebb557235f6d972241380587d1d35a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/rapid27-compact.mp4",
+      "bytes": 300907,
+      "sha256": "87fbf79ed41f3b9565547b87d891d5f98b51356dbf0d3d45c30c5e2c7e734902"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/readiness-trace-27.log",
+      "bytes": 8247,
+      "sha256": "f3942a077919b1193b855f9d958e410be81eed720d0223a699cfc466dd1a87df"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/readiness-traces/navigation-dart.log",
+      "bytes": 1310,
+      "sha256": "9c4eae8ba8edbe556cba7919bbec22c50e7e45a676e69b6c3f8f6ef4318c006c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/readiness-traces/navigation-intent.log",
+      "bytes": 3949,
+      "sha256": "bb6693261acc30d3e464767da991d8e3672403199816682ac8e1da40ad262017"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/readiness-traces/navigation-native.log",
+      "bytes": 155272,
+      "sha256": "6e09a3143552ec1d3026063bdd75b334a294569dfea1855838df6827098a91ed"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/record-video.log",
+      "bytes": 268,
+      "sha256": "cfda49c791dbf1ee979d852f6cb2ea8091686f64d8f3b45ec346987cccc46957"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/resident-27-traces/navigation-dart.log",
+      "bytes": 3097,
+      "sha256": "2bd9e7c31d74066258f4da351d550fc2edca697998d06111b345dc16dd24877b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/resident-27-traces/navigation-intent.log",
+      "bytes": 8705,
+      "sha256": "409115755538aa8fc836fbbd578f16c7e55a1e3695df272275b6ac97f025c1e2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/resident-27-traces/navigation-native.log",
+      "bytes": 312671,
+      "sha256": "a19e5c4e1133855c24c68521271aa124066348e596c6baceb783ebe859821301"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/resident-27.mov",
+      "bytes": 6153343,
+      "sha256": "ef2577f9ebc8a135d4ff8d5e38f87358823738263a2b7bf9a9628142e3d7f47c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/resident-driver-build.log",
+      "bytes": 38459,
+      "sha256": "b6ce2304cdb086f8dbcee1eda1ec59c54a991c74c5e0cbba4a0849c55dddccba"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/resident-prepare-27.log",
+      "bytes": 16027,
+      "sha256": "f564fd1780d227c21eaaeebd4c47c2d964dd30fd25d985be322d63898447a111"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/resident-reload-27.log",
+      "bytes": 15606,
+      "sha256": "979b876230d0be5b52c87d18678f510082fa86fb8f8507796c75467613369207"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/resident-restart-27.log",
+      "bytes": 12451,
+      "sha256": "c5c2eb776a827dc2dd770eee6603c7eb6823bfe6fb688a562df55c4215321149"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/resident-runtime-summary.log",
+      "bytes": 651,
+      "sha256": "c3b3bc9a1ae93ffa4238c4c44b00426446e2463b5cf9fc97e8b98b5cc1bc2e39"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/search-26.mov",
+      "bytes": 14454540,
+      "sha256": "0f65c2f95c8ddb0237cd4bc5b6240fc6cdf666c44970dad29558880e5652a9e7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/search-audit-26.log",
+      "bytes": 34120,
+      "sha256": "789e0b411e2e448bb54a0fd8d00320e6a49bc2be7c238c2a33a4afe952c0784a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/search-audit-corrected-26.log",
+      "bytes": 45095,
+      "sha256": "67e72b7f3398698bfc43986d5dcc9c2d78ae711087f0f760a2fe4ec1ee21b656"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/search-driver-build.log",
+      "bytes": 37407,
+      "sha256": "0bd7160228674ba4d9cadd41449e0aaf62e9d0ed6373c5b4d7c78c7cdf5e5f30"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/search26-compact.mp4",
+      "bytes": 365218,
+      "sha256": "b59943a4ce68ab23d2bef3689b183236d939745a37944c156da2fae0247f9d57"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uikit-attachment-26.log",
+      "bytes": 162788,
+      "sha256": "345927b7e2ea927d640b5d0e2e103a2146b71b8133647b5d55acbfecedde41e7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uikit-reference-baseline-26.log",
+      "bytes": 112990,
+      "sha256": "e241cea4fd64893060dce95e453d2789978b82e86a5ee9b67129d092623f5ba3"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uninstrumented-correct-target-27.log",
+      "bytes": 144313,
+      "sha256": "2458ed65ea5d5f3270cf196257ead9de39f5efed1d217e8f089a19388773f36c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uninstrumented-final-27.log",
+      "bytes": 26863,
+      "sha256": "2591b6c60e3e84612f91a9fcde3888b4f17a3a71272d69af53b2b1f9385dbd93"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uninstrumented-final-attachments/06407FD4-AEAE-4A33-8785-8BB989E9771E.png",
+      "bytes": 415845,
+      "sha256": "1c042f0feeb112dedd903448737f422a37a75b975be83d25a29f047512b16d3d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uninstrumented-final-attachments/13D6D257-9A04-4680-8988-B5AAFD48982C.png",
+      "bytes": 322915,
+      "sha256": "d2f678c16f84eeea3135cdc61cbaeca3aaad882594091f413c10cb5d3fef1f66"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uninstrumented-final-attachments/2392DE73-4337-475F-8103-79015EAECD7A.png",
+      "bytes": 79930,
+      "sha256": "4e3421125e2b3a39bea71a20bb173f6029d20efe439e05fd3a884c41e0cef37e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uninstrumented-final-attachments/495FA9FF-0308-4811-9B6F-98E26B90F492.png",
+      "bytes": 322915,
+      "sha256": "d2f678c16f84eeea3135cdc61cbaeca3aaad882594091f413c10cb5d3fef1f66"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uninstrumented-final-attachments/52559A2E-1A6C-4DEB-9617-FF5374D272C4.png",
+      "bytes": 258982,
+      "sha256": "9feb48e72ec8f3de0c60fee380ec258d7e9ecb969405c842d03ecbc40d4bb003"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uninstrumented-final-attachments/74BB2FD9-7A14-4A19-B110-167EE42353B6.png",
+      "bytes": 250003,
+      "sha256": "d30e54cbb7492dbd1f17e2437501a342828d31171fcd0e405276dbfbe1b90d99"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uninstrumented-final-attachments/8E08D11D-98D0-442B-830E-0BC50A35A351.png",
+      "bytes": 374584,
+      "sha256": "2625f52a0eb689df8dd66268d1ac965f759f6c438ba1a698329f3d43135a0ec2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uninstrumented-final-attachments/9F8B98AF-DC6E-48DA-86A6-B1A8D2898223.png",
+      "bytes": 252918,
+      "sha256": "ca08613f33243b486573a1d3565a471c2d8c9fb5f25c261ef1a0810674d7aef1"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uninstrumented-final-attachments/C839B19C-6A99-40E8-A810-3992F2F6B875.png",
+      "bytes": 250003,
+      "sha256": "d30e54cbb7492dbd1f17e2437501a342828d31171fcd0e405276dbfbe1b90d99"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uninstrumented-final-attachments/E101CA3E-8800-4A2E-ACBF-2189F800F0B2.png",
+      "bytes": 252967,
+      "sha256": "94967dd9a7c5d4d84bcad5bb5dc1c8bbcced21051be976ca75c515d06271160b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/uninstrumented-final-attachments/FC537B05-0A5F-4AE6-8D0F-63684CB3E830.png",
+      "bytes": 370242,
+      "sha256": "c2fa6ec7e9293b0f3776edf19c460bff05d763bf6e3f9db64cd977fb5878e366"
+    }
+  ]
+}

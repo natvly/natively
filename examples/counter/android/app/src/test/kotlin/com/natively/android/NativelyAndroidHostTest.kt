@@ -3378,6 +3378,12 @@ class NativelyAndroidHostTest {
         val payload = ByteBuffer.allocate(32768).order(ByteOrder.LITTLE_ENDIAN)
         for (cmd in commands) {
             when (cmd) {
+                is NativelyCommand.MenuActive -> {
+                    payload.put(0x10)
+                    payload.putLong(cmd.id)
+                    payload.putLong(cmd.owner)
+                    payload.put(if (cmd.active) 1.toByte() else 0.toByte())
+                }
                 is NativelyCommand.SearchActive -> {
                     payload.put(0x0f)
                     payload.putLong(cmd.id)

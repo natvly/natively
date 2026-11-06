@@ -1,0 +1,26 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "8386DA15-3015-4B02-9E2F-5E3FFE9FA7A3.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "A-current-callback-after-navigation_0_BA378942-9E94-4A46-8538-88A1E292F279.png",
+        "timestamp" : 1793878905.747
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "CC6063D3-9182-47B5-8418-313F9FF6F21E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "C-checked-avatar-open_0_FFA694F6-C2F7-4BCF-8239-51541A1CE312.png",
+        "timestamp" : 1793878894.343
+      }
+    ],
+    "testIdentifier" : "ControlTests/testMenuNavigationCurrentCallbacksAndOpeningTransition()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testMenuNavigationCurrentCallbacksAndOpeningTransition"
+  }
+]

@@ -1,0 +1,51 @@
+[
+  {
+    "path": "images/eager-root.png",
+    "original": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/attachments/AA1B017C-3B01-4155-A90B-997667D22F1F.png",
+    "sha256": "7803297539e5ae88e1342d7ccdb5fe73d6599ab2489441cf354ce96b161a9b0d",
+    "inspected": true,
+    "kind": "Independent UIKit probe on iOS 26.4; not Natively or older-runtime acceptance"
+  },
+  {
+    "path": "images/deferred-immediate-root.png",
+    "original": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/disabled-attachments/880A6B2C-494B-4143-A06A-35263E179EC8.png",
+    "sha256": "8a5f6367121b5f451256c43375ee65c9c1479d719eace112d0f1b7e26f1a19dd",
+    "inspected": true,
+    "kind": "Independent UIKit probe on iOS 26.4; not Natively or older-runtime acceptance"
+  },
+  {
+    "path": "images/deferred-async-root.png",
+    "original": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/attachments/6A08A29D-65E1-4F44-9BB2-C7E4BDB032A0.png",
+    "sha256": "85e76d3c9081fd76c23ab84549fb62fc35bc206106545cb2c29739320e26c8fa",
+    "inspected": true,
+    "kind": "Independent UIKit probe on iOS 26.4; not Natively or older-runtime acceptance"
+  },
+  {
+    "path": "images/deferred-immediate-reopened.png",
+    "original": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/disabled-attachments/B17ECE78-C504-455D-BF4A-22A654D9236D.png",
+    "sha256": "cb42d602366e53c3dacd2115f6feb426d5b91034abe0f0e6676dbb6d0c1d6e10",
+    "inspected": true,
+    "kind": "Independent UIKit probe on iOS 26.4; not Natively or older-runtime acceptance"
+  },
+  {
+    "path": "images/deferred-immediate-submenu.png",
+    "original": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/attachments/999C20AC-76C2-4BFD-A627-5CEBF6A86DB7.png",
+    "sha256": "45ece5390dc075618b5ea05ce8176b5d8eb59e1d2b5d63c6f282911f0efd5a36",
+    "inspected": true,
+    "kind": "Independent UIKit probe on iOS 26.4; not Natively or older-runtime acceptance"
+  },
+  {
+    "path": "images/deferred-immediate-dismissed.png",
+    "original": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/disabled-attachments/1C009FB5-CAA2-4603-9BDA-219C859D783F.png",
+    "sha256": "c5ec8b6b91f918c8a5fb1475a6e38eb76c9aa1a2a47ffa84465b6a6dc41237ec",
+    "inspected": true,
+    "kind": "Independent UIKit probe on iOS 26.4; not Natively or older-runtime acceptance"
+  },
+  {
+    "path": "images/declined.png",
+    "original": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/attachments/938A012C-C806-41EE-B4DC-73941AFDF047.png",
+    "sha256": "08ed0fbadfd9104264da3bda3fd45350acb01cba27bf8cf7e63d4b3c24ea0048",
+    "inspected": true,
+    "kind": "Independent UIKit probe on iOS 26.4; not Natively or older-runtime acceptance"
+  }
+]

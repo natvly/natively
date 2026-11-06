@@ -1,0 +1,4 @@
+/tmp/natively-direct-toolbar-20261104/AppDelegate.swift:120:28: error: value of type 'UINavigationItem' has no member 'rightBarButtonItemGroups'
+    |                            `- error: value of type 'UINavigationItem' has no member 'rightBarButtonItemGroups'
+Testing failed:
+** TEST FAILED **

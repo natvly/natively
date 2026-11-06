@@ -1,0 +1,71 @@
+1793823854.851261 input label=Menu
+1793823854.862617 command id=117 owner=4 active=true held=[]
+1793823854.863339 configuration label=Menu allowed=true
+1793823854.891736 display label=Menu config=ObjectIdentifier(0x0000000109d13560)
+1793823856.232835 willEnd label=Menu config=ObjectIdentifier(0x0000000109d13560)
+1793823856.268084 input label=Menu
+1793823856.276662 command id=118 owner=6 active=true held=["117:closing=true:observed=true"]
+1793823857.442176 completion config=ObjectIdentifier(0x0000000109d13560)
+1793823857.442545 finish id=117 current=true
+1793823857.684578 input label=Menu
+1793823857.692040 command id=117 owner=4 active=true held=[]
+1793823857.692618 configuration label=Menu allowed=true
+1793823857.707366 display label=Menu config=ObjectIdentifier(0x000000011dfd65a0)
+1793823859.470538 willEnd label=Menu config=ObjectIdentifier(0x000000011dfd65a0)
+1793823860.675161 completion config=ObjectIdentifier(0x000000011dfd65a0)
+1793823860.675532 finish id=117 current=true
+1793823860.901292 input label=Menu
+1793823860.907118 command id=117 owner=4 active=true held=[]
+1793823860.907689 configuration label=Menu allowed=true
+1793823860.923214 display label=Menu config=ObjectIdentifier(0x0000000109d31dc0)
+1793823862.188125 willEnd label=Menu config=ObjectIdentifier(0x0000000109d31dc0)
+1793823862.234555 input label=Menu
+1793823862.241719 command id=118 owner=6 active=true held=["117:closing=true:observed=true"]
+1793823863.374826 completion config=ObjectIdentifier(0x0000000109d31dc0)
+1793823863.375105 finish id=117 current=true
+1793823863.601047 input label=Menu
+1793823863.606989 command id=117 owner=4 active=true held=[]
+1793823863.607463 configuration label=Menu allowed=true
+1793823863.620324 display label=Menu config=ObjectIdentifier(0x0000000109d11f80)
+1793823865.486690 willEnd label=Menu config=ObjectIdentifier(0x0000000109d11f80)
+1793823866.691979 completion config=ObjectIdentifier(0x0000000109d11f80)
+1793823866.692304 finish id=117 current=true
+1793823866.918098 input label=Menu
+1793823866.923614 command id=117 owner=4 active=true held=[]
+1793823866.924276 configuration label=Menu allowed=true
+1793823866.940292 display label=Menu config=ObjectIdentifier(0x0000000109d12290)
+1793823868.239072 willEnd label=Menu config=ObjectIdentifier(0x0000000109d12290)
+1793823868.284523 input label=Menu
+1793823868.291589 command id=118 owner=6 active=true held=["117:closing=true:observed=true"]
+1793823869.441894 completion config=ObjectIdentifier(0x0000000109d12290)
+1793823869.442266 finish id=117 current=true
+1793823869.651100 input label=Menu
+1793823869.657836 command id=117 owner=4 active=true held=[]
+1793823869.658519 configuration label=Menu allowed=true
+1793823869.672929 display label=Menu config=ObjectIdentifier(0x0000000109d31ea0)
+1793823871.369661 willEnd label=Menu config=ObjectIdentifier(0x0000000109d31ea0)
+1793823872.577443 completion config=ObjectIdentifier(0x0000000109d31ea0)
+1793823872.578692 finish id=117 current=true
+1793823872.784538 input label=Menu
+1793823872.789861 command id=117 owner=4 active=true held=[]
+1793823872.790432 configuration label=Menu allowed=true
+1793823872.804875 display label=Menu config=ObjectIdentifier(0x000000011dfd68b0)
+1793823874.122169 willEnd label=Menu config=ObjectIdentifier(0x000000011dfd68b0)
+1793823874.168035 input label=Menu
+1793823874.175361 command id=118 owner=6 active=true held=["117:closing=true:observed=true"]
+1793823875.325397 completion config=ObjectIdentifier(0x000000011dfd68b0)
+1793823875.325770 finish id=117 current=true
+1793823875.567930 input label=Menu
+1793823875.574686 command id=117 owner=4 active=true held=[]
+1793823875.575238 configuration label=Menu allowed=true
+1793823875.590070 display label=Menu config=ObjectIdentifier(0x000000011dfd5ea0)
+1793823877.270340 willEnd label=Menu config=ObjectIdentifier(0x000000011dfd5ea0)
+1793823878.475404 completion config=ObjectIdentifier(0x000000011dfd5ea0)
+1793823878.475742 finish id=117 current=true
+1793823878.701180 input label=Menu
+1793823878.707437 command id=117 owner=4 active=true held=[]
+1793823878.708057 configuration label=Menu allowed=true
+1793823878.723358 display label=Menu config=ObjectIdentifier(0x0000000109d13640)
+1793823881.405313 willEnd label=Menu config=ObjectIdentifier(0x0000000109d13640)
+1793823882.592582 completion config=ObjectIdentifier(0x0000000109d13640)
+1793823882.592889 finish id=117 current=true

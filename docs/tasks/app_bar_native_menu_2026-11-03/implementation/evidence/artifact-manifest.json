@@ -1,0 +1,350 @@
+[
+  {
+    "path": "widgets.log",
+    "source": "/tmp/natively-menu-anchor-widgets-final.log",
+    "bytes": 140761,
+    "sha256": "89c3c3ea631850c802328ffa296692803ea76687f8ef747fc9daa3152a69b9c0"
+  },
+  {
+    "path": "dart-analysis.log",
+    "source": "/tmp/natively-menu-anchor-dart-final-analysis.log",
+    "bytes": 819,
+    "sha256": "91fcc8dc89e73c6243c5a4f9b5cca1303f683a29b80f1b9d0bfaa914d7c2629b"
+  },
+  {
+    "path": "api-examples-analysis.log",
+    "source": "/tmp/natively-menu-anchor-api-examples-analysis-corrected.log",
+    "bytes": 48,
+    "sha256": "a24d4fc70b03ffda85e76da88b362c096cb15f597272cb06e6cbb3b586b9fb9a"
+  },
+  {
+    "path": "ffi.log",
+    "source": "/tmp/natively-menu-anchor-ffi-regressions.log",
+    "bytes": 18645,
+    "sha256": "f1f0c4c20347223dc64603832a47074769d22cf119df2d6786946b0d4c347b32"
+  },
+  {
+    "path": "engine-ffi.log",
+    "source": "/tmp/natively-menu-ffi-engine-tests.log",
+    "bytes": 39102,
+    "sha256": "586c5473db22da194f2c5666a62ca7edb816e613b78f0db85be9032be76d9421"
+  },
+  {
+    "path": "cli.log",
+    "source": "/tmp/natively-menu-anchor-cli-regressions.log",
+    "bytes": 1482,
+    "sha256": "46e64ef1aa01d822e918566a5e2f0482688d59a1a88c755cd53f9eae2bf26830"
+  },
+  {
+    "path": "flutter-oracle.log",
+    "source": "/tmp/natively-menu-anchor-flutter-oracle.log",
+    "bytes": 958,
+    "sha256": "50722ace6bfe5ca074b96cd54f62e9430ba2f13f84b73d6ec472f89ba1ee59a1"
+  },
+  {
+    "path": "wire.log",
+    "source": "/tmp/natively-menu-anchor-wire-test.log",
+    "bytes": 250,
+    "sha256": "ee1b17a2f523a5d139bb879bcb723a34ef215263d427f14cbd63e034ef36638b"
+  },
+  {
+    "path": "android-native.log",
+    "source": "/tmp/natively-menu-anchor-android-unit-final.log",
+    "bytes": 6127,
+    "sha256": "236d3bec868fbdb3f60fa08fc665fb879f7e2d87697f3e9b303fa4addd588570"
+  },
+  {
+    "path": "android-native.xml",
+    "source": "/tmp/natively-menu-integration-20261103/menu_acceptance/build/app/test-results/testDebugUnitTest/TEST-com.natively.android.NativeMenuTest.xml",
+    "bytes": 684,
+    "sha256": "4f3d6290c07c4e679b40e7576df278ae0e9b61ccff325e6eb1d386bc560300f0"
+  },
+  {
+    "path": "ios-native.log",
+    "source": "/tmp/natively-menu-anchor-ios-native-final.log",
+    "bytes": 103939,
+    "sha256": "66427e4b63024a28229516d42d9d66c100b0cbe5449dea1538dd28fa558a453e"
+  },
+  {
+    "path": "android-build.log",
+    "source": "/tmp/natively-menu-anchor-app-android-final.log",
+    "bytes": 2836,
+    "sha256": "d84a4677d7ec1989ad4b996d081776259b4bbd7983d40cdbc6178000cd47c7b8"
+  },
+  {
+    "path": "ios-build.log",
+    "source": "/tmp/natively-menu-anchor-app-ios-final.log",
+    "bytes": 485,
+    "sha256": "ba76643ba0d59b2c54939276629e4b036d5a9846ed34daa5ff43dd97423b6112"
+  },
+  {
+    "path": "release-build.log",
+    "source": "/tmp/natively-menu-anchor-release-after-managed-final.log",
+    "bytes": 3729,
+    "sha256": "1fcaa3e209487078d506a562489d80ab12fb43df9294f517d7605c9fac070d1b"
+  },
+  {
+    "path": "release-cost.json",
+    "source": "/tmp/natively-menu-anchor-release-cost.json",
+    "bytes": 266,
+    "sha256": "6439d31f213112badfa02f13dbdf3a6082ce4a4d636369cb8ca78ede1ef2a914"
+  },
+  {
+    "path": "startup-memory.txt",
+    "source": "/tmp/natively-menu-anchor-startup-memory.txt",
+    "bytes": 2888,
+    "sha256": "6a43593828d913f2fb339caa8e98414f21e3a0f03581e1cc942af61c3e89c70e"
+  },
+  {
+    "path": "android-input-earlier.log",
+    "source": "/tmp/natively-menu-anchor-android-input.log",
+    "bytes": 7001,
+    "sha256": "736d13ba0b2abf0db3e4c8b2646ea6453f169a20d0cdfdac91f6469e5b060783"
+  },
+  {
+    "path": "android-input-earlier2.log",
+    "source": "/tmp/natively-menu-anchor-android-input2.log",
+    "bytes": 10751,
+    "sha256": "fa1fb031dcf2137e125eca42ba215995b624ffbd9cd3a9d9d4057a0ada2b2334"
+  },
+  {
+    "path": "android-events.txt",
+    "source": "/tmp/natively-menu-anchor-final-android/events.txt",
+    "bytes": 1307,
+    "sha256": "6ba582c169ea87d603cccb1a8d05eddb8ed34b5999feb6ccfa84512bf7743861"
+  },
+  {
+    "path": "android-owner.log",
+    "source": "/tmp/natively-menu-anchor-owner-input.log",
+    "bytes": 107,
+    "sha256": "038d6699ede7d87f0eef490e4f5cc25279d8647edbddd32cef7bca612d126bd5"
+  },
+  {
+    "path": "android-icon.png",
+    "source": "/tmp/natively-menu-anchor-final-android/icon-open.png",
+    "bytes": 173438,
+    "sha256": "c5445d82bd73636cbbceac0c6ca8d0bb8ca47163ed832b19a136ed7771ddae6d"
+  },
+  {
+    "path": "android-avatar.png",
+    "source": "/tmp/natively-menu-anchor-android-avatar.png",
+    "bytes": 158027,
+    "sha256": "8404fe9d64c39d5312f798977c550367330ea461ee05ad1b0f3dc3248f8cc26c"
+  },
+  {
+    "path": "android-disabled.png",
+    "source": "/tmp/natively-menu-anchor-android-disabled.png",
+    "bytes": 139114,
+    "sha256": "f00c9ce0ce838718b2850e5d7dcc07375c40908dd78cfc4bdd93414f3c966ff5"
+  },
+  {
+    "path": "android-current-callback.png",
+    "source": "/tmp/natively-menu-anchor-final-android/current-callback-selected.png",
+    "bytes": 140883,
+    "sha256": "7bfa39297fee8460e114cec3f2635abe9b8cb67b036996ab1f7769496a6c7806"
+  },
+  {
+    "path": "android-owner-removed.png",
+    "source": "/tmp/natively-menu-anchor-final-android/owner-removed.png",
+    "bytes": 130839,
+    "sha256": "c603f2a70c155a170c123612fd9b7557c1bbaffeb0033ba7dc92fe9f16d03986"
+  },
+  {
+    "path": "android-dark.png",
+    "source": "/tmp/natively-menu-anchor-android-configurations/dark-icon.png",
+    "bytes": 121093,
+    "sha256": "0e3ff62c2894da5b21baabd158a0f6afdd1a9e58276224f76c8a1b78c598dc68"
+  },
+  {
+    "path": "android-rtl.png",
+    "source": "/tmp/natively-menu-anchor-android-configurations/rtl-icon.png",
+    "bytes": 150195,
+    "sha256": "f0b14855b2d8ef42516b301a27a33fd91f307928442bb01ea29988347fd5f296"
+  },
+  {
+    "path": "android-large-narrow.png",
+    "source": "/tmp/natively-menu-anchor-android-configurations/large-narrow-corrected-icon.png",
+    "bytes": 173741,
+    "sha256": "2bdd86bef10d09eaf1b5812f428fe69cd3b42a14c0d25afbb3492d4e92a391d7"
+  },
+  {
+    "path": "android-configurations.log",
+    "source": "/tmp/natively-menu-anchor-android-configurations-corrected.log",
+    "bytes": 1828,
+    "sha256": "a435a6ef5329c161616c20ac9d3ceed23b8d41165529d24a0a9e05fcbcfa82b4"
+  },
+  {
+    "path": "android-motion.mp4",
+    "source": "/tmp/natively-menu-anchor-android-short-motion.mp4",
+    "bytes": 316062,
+    "sha256": "3d90fd746fc2a44daf35e1d3ec915d295f2170d653f8892551aacc101c99f943"
+  },
+  {
+    "path": "android-motion-contact.png",
+    "source": "/tmp/natively-menu-anchor-android-short-contact.png",
+    "bytes": 69055,
+    "sha256": "936956d93cceb5ae54dfd32fcc7eaa14fbffa503b5158b6be2955becb5100475"
+  },
+  {
+    "path": "ios-input.log",
+    "source": "/tmp/natively-menu-anchor-ios-input.log",
+    "bytes": 218222,
+    "sha256": "eb99bae96063479e76c297a35b179768a4821ed5511c107f880c226cc6be0715"
+  },
+  {
+    "path": "ios-controller.log",
+    "source": "/tmp/natively-menu-anchor-ios-controller-corrected.log",
+    "bytes": 105582,
+    "sha256": "855266d900f97a1055d0a7ca391695468d081b1ad09144edbad014f937cd90f8"
+  },
+  {
+    "path": "ios-appearance.log",
+    "source": "/tmp/natively-menu-anchor-ios-appearance.log",
+    "bytes": 95622,
+    "sha256": "12bfc7221f130b6951f0a5fd1c72a75c4a4b790452f2b086c78185caae44c76d"
+  },
+  {
+    "path": "ios-fallback-motion.mp4",
+    "source": "/tmp/natively-menu-anchor-ios-fallback-trim.mp4",
+    "bytes": 114419,
+    "sha256": "c65e9c9749e8048dc6bd22ab5b62d1ffc9aed97283613acc27654623dc1e6e9b"
+  },
+  {
+    "path": "ios-fallback-motion-contact.png",
+    "source": "/tmp/natively-menu-anchor-ios-fallback-contact.png",
+    "bytes": 185228,
+    "sha256": "1e625075b4b33314384fd59c11deb33d916e180f9c820a48eaf426f63f6e4a5f"
+  },
+  {
+    "path": "failed-observation-original.log",
+    "source": "/tmp/natively-menu-anchor-observation-first.log",
+    "bytes": 1942,
+    "sha256": "36616407e8e1103317d427c06daa947b685e8380040f3c47ed6a0dfb455b2301"
+  },
+  {
+    "path": "failed-observation-dirty-build.log",
+    "source": "/tmp/natively-menu-anchor-observation-corrected.log",
+    "bytes": 15540,
+    "sha256": "ece4926c835be44f3df3cb09867901f51f4ebebd4b52f631e279cd614f6298a7"
+  },
+  {
+    "path": "failed-observation-widget-identity.log",
+    "source": "/tmp/natively-menu-anchor-observation-corrected2.log",
+    "bytes": 15960,
+    "sha256": "63d647c83514555ec71bd033c600d452f3a880362cf9781d414470cf2357ee4c"
+  },
+  {
+    "path": "observation-corrected.log",
+    "source": "/tmp/natively-menu-anchor-observation-corrected3.log",
+    "bytes": 1128,
+    "sha256": "f2e00d73879a46095134008d6cba6e9312aa7672b363d805f1629911cff68153"
+  },
+  {
+    "path": "failed-android-focus-fixture.log",
+    "source": "/tmp/natively-menu-anchor-final-android-failed.log",
+    "bytes": 198,
+    "sha256": "f83f4a81ebd7036a0ffc9534cb4e651bf0f6020c664e858edf95baf742d65906"
+  },
+  {
+    "path": "failed-android-focus-fixture2.log",
+    "source": "/tmp/natively-menu-anchor-final-android-focus-fixture-failed.log",
+    "bytes": 199,
+    "sha256": "57d390e03c8d8aee05bbca4580ca4bafde2fc4727765e0c3e3f26a1e135d6b50"
+  },
+  {
+    "path": "failed-android-scroll-fixture.log",
+    "source": "/tmp/natively-menu-anchor-final-continuation.log",
+    "bytes": 196,
+    "sha256": "601d197a922eefe7d7609b5ecee36ddc0a3d6aa29c19979c2e1fe32698e3783b"
+  },
+  {
+    "path": "failed-ios-retained.log",
+    "source": "/tmp/natively-menu-anchor-ios-retained-retry.log",
+    "bytes": 133856,
+    "sha256": "7e7fd6de0a484a0468659fb021d266deb646ab81c0f1436063c13b081fe76bca"
+  },
+  {
+    "path": "failed-ios-zero-tests.log",
+    "source": "/tmp/natively-menu-anchor-ios-retained.log",
+    "bytes": 49101,
+    "sha256": "8b2b6998cac4d7c868a9d842ea9ee7f1ad5c4f6bb67f49e5a22f27f7becf14a2"
+  },
+  {
+    "path": "failed-unmanaged-flutter-build.log",
+    "source": "/tmp/natively-menu-anchor-release-after-final.log",
+    "bytes": 2516,
+    "sha256": "6aa3bf0152c6ddb0b297902cade26fb72b162ad1988984c5d9303665b085bf1e"
+  },
+  {
+    "path": "occupied-ios.png",
+    "source": "/tmp/natively-menu-anchor-ios-retained-stall.png",
+    "bytes": 198810,
+    "sha256": "9914097054962e9aec125f110de72cc1d99eafa9f7c32fbf7af6e75e865c6ab5"
+  },
+  {
+    "path": "ios-light-icon.png",
+    "source": "/tmp/natively-menu-anchor-ios-appearance-attachments/8428DD7B-CF2F-471D-8DD0-D26A5E3E28D8.png",
+    "bytes": 312796,
+    "sha256": "d2c772726879287ca1f1182c73320ef83caf1f351c18ba535c71aabb9528ef5b"
+  },
+  {
+    "path": "ios-light-avatar.png",
+    "source": "/tmp/natively-menu-anchor-ios-appearance-attachments/B0CD3CB6-3726-40E1-8876-2954BEA8DEC9.png",
+    "bytes": 308291,
+    "sha256": "935ea004bba0448f201a435e812368e0c55f9152e0ff1c2f656eae659bf4368d"
+  },
+  {
+    "path": "ios-dark.png",
+    "source": "/tmp/natively-menu-anchor-ios-appearance-attachments/D6D4B376-D84C-4665-BD69-2B661E6DB6B7.png",
+    "bytes": 278941,
+    "sha256": "796b251caf18fb01d44d119e246f0f2a34d49e83dd9293ce7af6cb50ba0a2d0d"
+  },
+  {
+    "path": "ios-large.png",
+    "source": "/tmp/natively-menu-anchor-ios-appearance-attachments/18D00E42-11DF-4627-8A6F-FC248D7AF162.png",
+    "bytes": 693604,
+    "sha256": "0ffec2597a1327fc6ede1fd6a87b4af87a98c85c3849287c02703341ae2f8240"
+  },
+  {
+    "path": "ios-controller-6D8401A5-08E7-4808-8E15-8DBC45FF48D2.png",
+    "source": "/tmp/natively-menu-anchor-ios-controller-attachments/6D8401A5-08E7-4808-8E15-8DBC45FF48D2.png",
+    "bytes": 313159,
+    "sha256": "15c0675f27dd92b37b69a0c4715d477b96a87c1421a98e8d40e850167cfaed7f"
+  },
+  {
+    "path": "ios-controller-6DBE1DAD-1BBC-4715-9A68-D2BE0B3512D7.png",
+    "source": "/tmp/natively-menu-anchor-ios-controller-attachments/6DBE1DAD-1BBC-4715-9A68-D2BE0B3512D7.png",
+    "bytes": 249445,
+    "sha256": "bf66c2fc49264674b025ba54850d300a2b17e2e6bde2435fa7422fe3e31fadc7"
+  },
+  {
+    "path": "ios-controller-7AC46485-B7C5-4E6B-8D9D-DB6010F99E54.png",
+    "source": "/tmp/natively-menu-anchor-ios-controller-attachments/7AC46485-B7C5-4E6B-8D9D-DB6010F99E54.png",
+    "bytes": 226707,
+    "sha256": "947152720fc08c9e03b581b75d7abb63cce105c660938ebf908fd3840204a6f0"
+  },
+  {
+    "path": "ios-controller-AF80E479-1FE2-46C5-8A6E-586AEFF7FD32.png",
+    "source": "/tmp/natively-menu-anchor-ios-controller-attachments/AF80E479-1FE2-46C5-8A6E-586AEFF7FD32.png",
+    "bytes": 201961,
+    "sha256": "cdb2e3ea3159dae773d1391927ee6449ef6157cde0d465ef0e4a6cb1c391efef"
+  },
+  {
+    "path": "ios-controller-C879F128-8BAD-400A-A3ED-7DF75C8256DC.png",
+    "source": "/tmp/natively-menu-anchor-ios-controller-attachments/C879F128-8BAD-400A-A3ED-7DF75C8256DC.png",
+    "bytes": 303740,
+    "sha256": "d46e6a26d4c6b12f696a7c956447287d5236da168706ee5c55ea5fee7b0af8ff"
+  },
+  {
+    "path": "ios-controller-E18CFF06-B2D1-4C2C-831F-68155698DE6F.png",
+    "source": "/tmp/natively-menu-anchor-ios-controller-attachments/E18CFF06-B2D1-4C2C-831F-68155698DE6F.png",
+    "bytes": 337833,
+    "sha256": "e1f9ef60c257c48fddc4517b78267478fecc9527142e9f6443c0ce56d698eecc"
+  },
+  {
+    "path": "ios-controller-E7FA0DC6-6DDE-4EF6-ABB3-4B49876B2865.png",
+    "source": "/tmp/natively-menu-anchor-ios-controller-attachments/E7FA0DC6-6DDE-4EF6-ABB3-4B49876B2865.png",
+    "bytes": 228260,
+    "sha256": "77eef47d3645e9eb1b1c057b3f5668ba3583162e548d7d8da78dd04b05402011"
+  }
+]

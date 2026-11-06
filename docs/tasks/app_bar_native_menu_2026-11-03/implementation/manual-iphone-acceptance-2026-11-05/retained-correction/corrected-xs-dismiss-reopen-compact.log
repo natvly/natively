@@ -1,0 +1,9 @@
+1793898279.676446 fixture build A state=1 swapped=false enabled=true generation=0
+1793898283.678978 callback A top body avatar open
+1793898283.70556 observation A top body avatar open=true state=1 leading=false avatar=false body=false bodyAvatar=true
+1793898283.705934 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=true
+1793899703.158327 observation A top body avatar open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793899703.161103 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false
+1793899727.309598 callback A top body avatar open
+1793899727.343417 observation A top body avatar open=true state=1 leading=false avatar=false body=false bodyAvatar=true
+1793899727.343816 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=true

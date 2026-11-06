@@ -1,0 +1,197 @@
+{
+  "date": "2026-11-05",
+  "branch": "phase/15-theme-adaptive-design",
+  "authorization": "Attachment 3baed7b2-6d10-45c9-8cb1-afca9c0c67b2/Pasted text.txt; initial iOS17.4+ feature availability only",
+  "staging_performed": false,
+  "verdict": "Availability correction validated. Accumulated standalone commit not ready until separately owned Android extraction boundary is resolved and exact isolated tree validated.",
+  "continuation_paths": [
+    {
+      "path": "docs/adr/0047-appbar-application-native-menus.md",
+      "sha256": "9b4333abdb15c29c930b091b6453077b2e1039a27521f41f62a0d64e194549ed",
+      "scope": "Explicit owner availability approval; historical gate supersession, More separation and acceptance limits",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    },
+    {
+      "path": "docs/API_FIDELITY.md",
+      "sha256": "302aa497ca00ea179e6e11ea05b7ba1d17e96e9c0885f35f4a4256d898da42c6",
+      "scope": "Native-menu audit deviation only; no SearchBar/catalogue hunks",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    },
+    {
+      "path": "docs/COMPATIBILITY.md",
+      "sha256": "d797f229552792457b1f71aebeea839cd3e40eb5486a554d96bb2d1f394aef93",
+      "scope": "Feature boundary and existing unsupported-request semantics only",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    },
+    {
+      "path": "docs/FFI_ABI.md",
+      "sha256": "6dd4f9355a8ac82ac267a1a6aa379ea6feb58b030b6f29c4048aa086086f4f6a",
+      "scope": "Capability runtime admission paragraph only; ABI unchanged",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    },
+    {
+      "path": "docs/NATIVE_HOSTS.md",
+      "sha256": "39abe5879a3f662aad4c9dc6beb41290ca657a339749dd5e8c41af1ca0c7fe4d",
+      "scope": "Native menu runtime mapping paragraph only",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    },
+    {
+      "path": "docs/PLATFORM_CAPABILITIES.md",
+      "sha256": "63cd6fd4b47ef99900d05bba54f16cd1855634f3821abd58fa3bc394dca65d13",
+      "scope": "Application MenuAnchor section only; preserve accepted P2/P3 and unrelated policy",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "sha256": "c90ae76d8f2316e704e5c38ac96dde15df087da0ed526c00449aee1e27fcfd1d",
+      "scope": "New initial-availability continuation only; Phase15 open",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    },
+    {
+      "path": "docs/SUPPORTED_SURFACE.md",
+      "sha256": "50fbe6318315072c8ceb7e6ea7bd4e1e5936d15253444cf1d07096cd658b3322",
+      "scope": "Application-menu section only; exclude catalogue and concurrent styling",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    },
+    {
+      "path": "docs/NATIVE_MENUS.md",
+      "sha256": "3618846d52c4a093f546ae98dc1eb593245050b0993f5a4e809858dabaa0a6c2",
+      "scope": "New public capability/fallback and limitation documentation",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/proposed-api.md",
+      "sha256": "0580ae27bf620e4ac4dbdc0b5f62e893bef81ce407511aa77eb6d9ec43e19d4b",
+      "scope": "Current proposal runtime boundary only",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "sha256": "b7f70d82bafc9e7f792fdcd7559f67b9c4cfc18f5c71a07a7aafa8e3b3e04c2e",
+      "scope": "Runtime capability helper/export only; preserve measurement/style work",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift",
+      "sha256": "e728d2adf60139850f6c06dcb1c094297cbf18f5d5fd6351ceb3c8d75b17daec",
+      "scope": "menuAnchor capability check and legal clearing only; preserve parser/style work",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "sha256": "ffcf23144855212f5ec3fbf1cda457c4ed632858a49491f709203679d80cb084",
+      "scope": "MENU_ACTIVE capability admission and visible-branch availability/wrapper removal only; preserve all existing host lifecycle/navigation/style work",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/MenuAvailabilityTests.swift",
+      "sha256": "df10031a491fda3300595200a7ef90f66b4debc245e66cafa7c4583b866619c2",
+      "scope": "New numeric capability/export/property availability tests",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/native_menu.dart",
+      "sha256": "102797e7ff59004c87b4c1920ea6e67b7692c75d892a9d0e04ec05b65b37b803",
+      "scope": "Class documentation, existing capability helper and pre-attachment/pre-descriptor validation only; exclude concurrent MenuItemButton styling",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    },
+    {
+      "path": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+      "sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7",
+      "scope": "Availability example, stale runtime/version negotiation regressions and fixture OS parameters only; preserve earlier tests",
+      "selection": "Current hash is a tested snapshot, not authorization to take unrelated hunks"
+    }
+  ],
+  "new_report_directory": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/availability-2026-11-05",
+  "prior_accumulated_inventory": {
+    "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/commit-review-resolution-2026-11-05/accumulated-commit-boundary.json",
+    "sha256": "d1cc2f6a48259d9ac452576ffcc45a79f47086501bad28a129eb53edf0ddcc27",
+    "historical_status": "P1 text superseded only by latest owner approval; remaining exclusions/partial boundaries retained"
+  },
+  "accumulated_candidates": [
+    "packages/natively/lib/natively.dart",
+    "packages/natively/lib/src/ffi_measurement_service.dart",
+    "packages/natively_widgets/lib/src/text_button.dart",
+    "packages/natively_widgets/lib/src/icon_button.dart",
+    "packages/natively_widgets/lib/src/native_subtree_host.dart",
+    "packages/natively_native_model/lib/natively_native_model.dart",
+    "packages/natively_native_model/lib/src/mutation.dart",
+    "packages/natively_ffi/lib/src/transport/bindings.dart",
+    "packages/natively_ffi/lib/src/transport/ffi_measurement_transport.dart",
+    "packages/natively_ffi/lib/src/wire/decoder.dart",
+    "packages/natively_ffi/lib/src/wire/encoder.dart",
+    "packages/natively_ffi/lib/src/wire/measurement_decoder.dart",
+    "packages/natively_ffi/lib/src/wire/measurement_encoder.dart",
+    "packages/natively_ffi/lib/src/wire/protocol.dart",
+    "packages/natively_layout/lib/src/intrinsic_measurement.dart",
+    "native/android/include/natively_android.h",
+    "native/android/src/main/cpp/natively_android_jni.cpp",
+    "native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt",
+    "native/android/src/main/kotlin/com/natively/android/NativelyAppBar.kt",
+    "native/android/src/main/kotlin/com/natively/android/NativelyHostValidation.kt",
+    "native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt",
+    "native/android/src/main/kotlin/com/natively/android/NativelyWireDecoder.kt",
+    "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+    "native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift",
+    "native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift",
+    "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+    "native/ios/Sources/NativelyIos/NativelyPageNavigation.swift",
+    "native/ios/Sources/NativelyIos/NativelyScrolling.swift",
+    "native/ios/Sources/NativelyIos/NativelyWire.swift",
+    "native/ios/include/natively_ios.h",
+    "examples/counter/android/app/build.gradle.kts",
+    "examples/counter/android/settings.gradle.kts",
+    "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+    "packages/natively_ffi/test/body_subtree_measurement_v23_test.dart",
+    "packages/natively_ffi/test/menu_active_wire_test.dart",
+    "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+    "packages/natively_layout/test/configured_button_measurement_cache_test.dart",
+    "packages/natively_engine/test/support/fake_native_host.dart",
+    "packages/natively_cli/test/create_test.dart",
+    "native/android/tests/NativeMenuTest.kt",
+    "examples/counter/android/app/src/test/kotlin/com/natively/android/NativelyAndroidHostTest.kt",
+    "native/ios/Tests/NativelyIosTests/NativeMenuTests.swift",
+    "native/ios/Tests/NativelyIosTests/AppBarSubtreeTests.swift",
+    "native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift",
+    "native/ios/Tests/NativelyIosTests/NativelyIosTests.swift",
+    "native/ios/Tests/NativelyIosTests/NavigationPageTests.swift",
+    "docs/adr/0047-appbar-application-native-menus.md",
+    "docs/adr/0042-native-appbar-large-titles.md",
+    "docs/adr/0045-native-subtree-hosting-for-appbar-composition.md",
+    "docs/NATIVE_HOSTS.md"
+  ],
+  "accumulated_partial_boundaries": {
+    "packages/natively_widgets/lib/src/native_control.dart": "Only MenuActiveMutation command-target case and nativeMenuSelect route-authority case; exclude earlier null-assertion/contains analyzer cleanup.",
+    "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt": "Only menu capability/descriptor/anchor/publication/command/event/lifecycle integration. Concurrent applyDecodedMutations responsibility extraction is NOT menu-owned. Either separately accept its exact prerequisite snapshot or rebase menu hunks against the accepted host; current whole-file diff cannot be included as menu-only.",
+    "docs/API_FIDELITY.md": "Only MenuAnchor/MenuController native facade audit section. Exclude standalone SearchBar and symbol-catalogue sections.",
+    "docs/PLATFORM_CAPABILITIES.md": "MenuAnchor capability 2/3, body/subtree prerequisites and approved runtime boundary. P2 repaired; unrelated general policy excluded.",
+    "docs/FFI_ABI.md": "MenuActive ABI8/opcode0x10, owner/events/descriptors, body/subtree NATM/NATR23 sections and necessary version descriptions only.",
+    "docs/SUPPORTED_SURFACE.md": "MenuAnchor section plus contextual AppBar fitting and resolved-glass background correction hunks. Exclude symbol catalogue/direction changes.",
+    "docs/ROADMAP.md": "Phase15 scoped MenuAnchor, body/submenus, rapid-tonal and remaining-acceptance updates only. Exclude standalone SearchBar planning.",
+    "docs/adr/0038-adaptive-native-icons.md": "Only Configured AppBar glass ownership correction section. Exclude catalogue admission/direction changes.",
+    "packages/natively_widgets/lib/src/native_menu.dart": "Untracked mixed file: menu API/availability hunks only; do not absorb ongoing row styling.",
+    "packages/natively_widgets/test/app_bar_native_menu_test.dart": "Existing accepted menu regressions plus current availability tests; exclude independently owned styling additions."
+  },
+  "required_dependencies": [
+    "Approved Android host-only Compose Material3 1.5.0-beta02, compileSdk37 and compatible Compose build configuration",
+    "Authorized narrow Counter Android build settings and corresponding generated-project source/dependency registration",
+    "Existing MenuActive wire ABI8, native row descriptor/capability3, body/subtree NATM/NATR23 and hosting prerequisites",
+    "Concurrent Android same-host extraction exact reviewed snapshot c92add600542a3798c5e94727e5c0ce400e7d1db41c8769ff880750e28a5b62d; separately accepted/landed or authorized isolation, never claimed as menu work"
+  ],
+  "explicit_exclusions": [],
+  "additional_exclusions": [
+    "Counter Dart example/lib/icon_button.dart and assets; sample app; Xcode/RunnerTests/signing",
+    "Owner AGENTS/.gitignore; centerTitle/search planning; SF Symbols; analyzer cleanup; CLI distribution; concurrent MenuItemButton styling",
+    "Concurrent Android extraction ownership and mixed hunks; no wholesale host staging",
+    "APK/AAB/IPA/app/xcresult/derived data, caches, SDK copies, heap dumps, signing credentials/profiles and external raw movies",
+    "All task evidence except explicitly reviewed compact retained manifest candidates; no blanket evidence-tree add"
+  ],
+  "protected_tracked_snapshot": "tracked-before.json external snapshot; all tracked paths changed this continuation are enumerated, protected paths unchanged",
+  "limitations": [
+    "UIKit hardware-keyboard acceptance unverified",
+    "Manual VoiceOver deferred",
+    "iOS16–17.3 outside initial feature admission; not executed",
+    "N1 pending/unimplemented",
+    "Phase15 open; no final accumulated release-size result"
+  ]
+}

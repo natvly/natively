@@ -1,0 +1,18 @@
+import AppKit
+import Foundation
+let rows = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))) as! [[String:String]]
+let cellWidth: CGFloat = 660, cellHeight: CGFloat = 330
+let image = NSImage(size: NSSize(width: cellWidth*2, height: cellHeight*2))
+image.lockFocus()
+NSColor.white.setFill(); NSRect(origin: .zero, size: image.size).fill()
+for (i, row) in rows.enumerated() {
+ let source = NSImage(contentsOfFile: row["file"]!)!
+ let cg = source.cgImage(forProposedRect: nil, context: nil, hints: nil)!
+ let crop = cg.cropping(to: CGRect(x: 0, y: 160, width: cg.width, height: 560))!
+ let x = CGFloat(i%2)*cellWidth, y = CGFloat(1-i/2)*cellHeight
+ (row["label"]! as NSString).draw(at: NSPoint(x: x+10, y: y+300), withAttributes: [.font:NSFont.systemFont(ofSize:17,weight:.semibold),.foregroundColor:NSColor.black])
+ NSImage(cgImage:crop,size:NSSize(width:cg.width,height:560)).draw(in:NSRect(x:x,y:y+10,width:660,height:280))
+}
+image.unlockFocus()
+let data = NSBitmapImageRep(data:image.tiffRepresentation!)!.representation(using:.png,properties:[:])!
+try data.write(to:URL(fileURLWithPath:CommandLine.arguments[2]))

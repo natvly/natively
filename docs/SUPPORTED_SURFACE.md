@@ -1079,7 +1079,13 @@ exact composited color parity is not promised.
 Clearing prominence restores ordinary adaptive toolbar foreground/background on
 the retained item and control. Explicit IOSButtonStyle glass/prominentGlass
 requests instead retain their configured native button factory, suppressing the
-outer bar background for explicitly requested prominent-glass factories.
+outer bar background for all resolved glass factories (glass, clearGlass,
+prominentGlass and prominentClearGlass), including the default configured
+IconButton menu anchor. Each background-owning item is isolated in a native
+singleton group so UIKit honors hidesSharedBackground. Decorative avatar
+content remains independent; content-only plain and semantic filled toolbar
+buttons retain their bar-owned surface. See the
+[menu/background correction](tasks/app_bar_native_menu_2026-11-03/implementation/ios-background-2026-11-04/README.md).
 With no explicit iOS appearance or bar style, `IconButton.filled` resolves native
 bar prominence before selecting hosting in either slot. Simple icon-only defaults
 and explicit prominence use the same system UIBarButtonItem and native circular
@@ -1731,3 +1737,107 @@ progress support or Phase15 completion.
 The [identity correction](tasks/native_circular_progress_identity_2026-11-03/README.md)
 retains the native leaf across nullable padding/constraint updates; its initial
 UIKit transient animation observation is qualified there.
+
+## Experimental native MenuAnchor — ADR-0047, 4 November 2026
+
+Owner-approved D1–D4 is implemented as a **bounded experimental API with incomplete
+runtime acceptance**, not complete Phase15 admission. Ordinary IconButton (all
+variants), TextButton/TextButton.icon and Button have no nativeMenu input, including
+internal Dart button configuration. Null onPressed retains disabled behavior.
+MenuAnchor owns MenuItemButton/CheckboxMenuButton and bounded recursive
+SubmenuButton declarations and association. Owner-approved E1–E4 extends eligible
+AppBar anchors to mounted body IconButton, TextButton/TextButton.icon and existing
+constrained Button content. The ordinary callback explicitly requests
+MenuController.open(). Body live IconButton content requires finite parent
+max-width and max-height: use existing ConstrainedBox/SizedBox composition. Native
+fitting supplies intrinsic whole-control size; Dart retains outer-frame ownership.
+The [extension audit](tasks/app_bar_native_menu_2026-11-03/body-submenus-2026-11-04/api-audit.md)
+classifies every SubmenuButton member and style helper.
+[Runnable body/AppBar example](tasks/app_bar_native_menu_2026-11-03/body-submenus-2026-11-04/examples/body-and-appbar-menus.dart.txt)
+uses live passive avatar content, checked/disabled rows and two submenu levels.
+
+The exact admitted constructor subset, every omitted pinned-baseline member's
+classification and intentional native timing deviations are in the
+[complete surface table](tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/menu-anchor-surface.md).
+[Compiled icon/avatar examples](tasks/app_bar_native_menu_2026-11-03/proposed-api.md)
+show whole-trigger and row disabling. Native components own menus. Android uses
+Compose Material3 1.5.0-beta02 Expressive from existing Views; automatic overflow
+stays AppCompat and can look different. UIKit >=17.4 uses the retained UIButton.
+On iOS26+, eligible implicit default/semantic-filled/filled-tonal AppBar icon and live-avatar content
+uses contextual toolbar fitting; an association adds no standalone glass factory.
+Implicit tonal controls receive one isolated toolbar background in leading and
+actions. Explicit sharing and requested action groups win; parent-only group/slot
+updates retain and reconfigure the same controls.
+Explicit native appearances/geometry retain their configured fitting and the
+existing glass-background suppression/singleton grouping. Clearing restores the
+contextual native defaults. [Matched fitting evidence](tasks/app_bar_native_menu_2026-11-03/implementation/content-only-fitting-2026-11-04/README.md)
+includes26.4/27.0 application and independent UIKit comparisons.
+The approved initial feature availability is Android24+ and iOS17.4+. iOS16–17.3
+reports menu capability0; Natively itself still supports iOS16. An application
+checks the existing capability snapshot before constructing MenuAnchor and chooses
+a meaningful alternative. Unavailable declarations follow the existing unsupported-
+request validation policy; there is no admitted silent no-op or older visible-
+trigger wrapper. Automatic AppBar overflow remains unchanged; on admitted UIKit
+runtimes, an application menu requested from More retains its separately approved
+wrapper/extra activation. F1 remains rejected. See the [public menu contract and
+complete fallback example](NATIVE_MENUS.md).
+Public element-size styling (D5) is not admitted.
+
+isOpen/onOpen/onClose observe native presentation asynchronously; a request is
+not an observation. Approved R1 allows a fresh explicit open on the same retained
+visible UIKit17.4+ button after its matching dismissal starts. UIKit decides
+acceptance; nothing is queued or replayed. An accepted replacement keeps observed
+activity continuous and ignores older configuration completions. Approved R2 also
+lets a fresh request on another current visible button reach UIKit when every
+earlier modern button presentation is dismissing. Each controller closes only at
+its own matching completion; exit/entry observations may overlap. An interactive
+menu still blocks another owner. Nothing is delayed, retried or replayed.
+[Rapid/tonal correction evidence](tasks/app_bar_native_menu_2026-11-03/implementation/rapid-tonal-2026-11-04/README.md)
+records the bounded implementation and remaining runtime/input gaps.
+[Rapid-reopening evidence](tasks/app_bar_native_menu_2026-11-03/implementation/rapid-reopen-2026-11-04/README.md)
+includes matching native transitions and authorized XS18.7.11 release input. Open snapshots may remain visually unchanged while current
+callbacks, row membership and enabled-state checks reject stale actions. Omitted
+or cleared explicit icon tint restores native defaults. Full MenuStyle/ButtonStyle,
+arbitrary rows/groups, position, persistent/tristate menus, custom menu
+focus policy and Flutter overlay ownership are not admitted. SubmenuButton admits
+only key, supported leadingIcon, recursive menuChildren and a nonempty plain Text
+child. Empty children disable their branch; nonempty all-disabled branches remain
+accessible. Native components own branch affordances and child navigation.
+closeChildren is the approved attached-only no-op for flat declarations; it throws
+UnsupportedError for hierarchical anchors, because native child-only control has
+no admitted mapping. close dismisses the complete native presentation. Root
+isOpen/onOpen/onClose report root activity, never child-navigation state.
+Body/hierarchy requires menu capability3; body composed hosting requires subtree2
+and NATM/NATR23. Flat AppBar capability2 remains compatible. Unknown capabilities
+reject the request rather than flatten hierarchy or silently drop actions.
+
+[Implementation evidence and limitations](tasks/app_bar_native_menu_2026-11-03/implementation/README.md)
+separate fresh application input from reused independent probes. The owner-approved
+[5 November availability amendment](adr/0047-appbar-application-native-menus.md#accepted-initial-availability-amendment--5-november-2026)
+replaces older-iOS execution as an initial-scope gate; it does not claim16–17.3
+menu support. Native lifecycle, Android TalkBack/keyboard and iOS reload/restart
+evidence are updated in the linked continuation below. Manual UIKit VoiceOver
+and actual hardware-keyboard acceptance remain unverified. Phase15 remains open.
+
+[5 November remaining-acceptance evidence](tasks/app_bar_native_menu_2026-11-03/implementation/remaining-acceptance-2026-11-05/README.md)
+updates that earlier evidence boundary without broadening admission. The Android
+presenter anchors to the visible control frame in window coordinates; internal
+text/content scrolling does not move the anchor. Native positioning and edge
+avoidance remain authoritative. Actual retained-source movement follows the
+source on Android; UIKit can retain the original source preview while open,
+as independently reproduced with an ordinary-layout UIKit reference. Reopening
+uses the current source. Open row updates can remain snapshots on Android while
+UIKit can update in place; current membership/enabled/callback validation applies
+in either case. Fresh TalkBack traversal, activation and focus restoration are
+recorded with restored settings; speech was not assessed.
+[Fresh eligible cross-page input](tasks/app_bar_native_menu_2026-11-03/implementation/remaining-acceptance-2026-11-05/eligible-overlap-keyboard.md)
+now verifies five AppBar/body icon/live-avatar overlap sequences in both navigation
+directions: old dismissal completion cannot alter the newer controller. Matched
+Android input verifies Down, Space/Enter, submenu Enter/Back, root Escape and
+trigger focus restoration. Right/Left alone do not enter/return in the tested
+official native component; Enter/Back are verified alternatives. UIKit key results
+match independent controls under the same simulator conditions; XCTest does not
+deliver Return/Escape as the expected HID keys. No universal UIKit keyboard
+limitation is inferred. Manual UIKit VoiceOver, actual hardware-keyboard checks
+and older-runtime execution remain outstanding. N1 remains pending; Phase15
+remains open.

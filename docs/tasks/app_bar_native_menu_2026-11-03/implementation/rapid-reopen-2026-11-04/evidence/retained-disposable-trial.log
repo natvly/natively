@@ -1,0 +1,74 @@
+1793802207.940241 input Menu Icon
+1793802207.954034 command id=5 active=true held=0
+1793802207.954847 configuration allowed=true label=Menu Icon
+1793802207.984345 display ObjectIdentifier(0x000000010750e680)
+1793802210.378608 willEnd ObjectIdentifier(0x000000010750e680)
+1793802211.580623 completion ObjectIdentifier(0x000000010750e680)
+1793802211.580972 finish 5 current=true
+1793802212.156783 input Menu Icon
+1793802212.163243 command id=5 active=true held=0
+1793802212.163681 configuration allowed=true label=Menu Icon
+1793802212.181804 display ObjectIdentifier(0x0000000107503330)
+1793802214.561193 willEnd ObjectIdentifier(0x0000000107503330)
+1793802215.766360 completion ObjectIdentifier(0x0000000107503330)
+1793802215.767368 finish 5 current=true
+1793802216.506904 input Menu Icon
+1793802216.514677 command id=5 active=true held=0
+1793802216.515197 configuration allowed=true label=Menu Icon
+1793802216.535913 display ObjectIdentifier(0x000000010750e220)
+1793802219.027454 willEnd ObjectIdentifier(0x000000010750e220)
+1793802220.231006 completion ObjectIdentifier(0x000000010750e220)
+1793802220.231362 finish 5 current=true
+1793802220.923499 input Menu Icon
+1793802220.930198 command id=5 active=true held=0
+1793802220.930634 configuration allowed=true label=Menu Icon
+1793802220.947968 display ObjectIdentifier(0x0000000107501a40)
+1793802223.343814 willEnd ObjectIdentifier(0x0000000107501a40)
+1793802224.548695 completion ObjectIdentifier(0x0000000107501a40)
+1793802224.549483 finish 5 current=true
+1793802225.273524 input Menu Avatar
+1793802225.281025 command id=7 active=true held=0
+1793802225.281523 configuration allowed=true label=Menu Avatar
+1793802225.300086 display ObjectIdentifier(0x000000010750f170)
+1793802227.728090 willEnd ObjectIdentifier(0x000000010750f170)
+1793802227.769877 input Menu Avatar
+1793802227.787117 command id=7 active=true held=1
+1793802227.787652 configuration allowed=true label=Menu Avatar
+1793802227.812970 display ObjectIdentifier(0x0000000107500ee0)
+1793802228.883543 completion ObjectIdentifier(0x000000010750f170)
+1793802229.808818 willEnd ObjectIdentifier(0x0000000107500ee0)
+1793802231.016415 completion ObjectIdentifier(0x0000000107500ee0)
+1793802231.217824 finish 7 current=true
+1793802232.673726 input Menu Avatar
+1793802232.689721 command id=7 active=true held=0
+1793802232.690242 configuration allowed=true label=Menu Avatar
+1793802232.718423 display ObjectIdentifier(0x000000010750ff70)
+1793802235.248014 willEnd ObjectIdentifier(0x000000010750ff70)
+1793802235.301476 input Menu Avatar
+1793802235.344906 command id=7 active=true held=1
+1793802235.345444 configuration allowed=true label=Menu Avatar
+1793802235.372407 display ObjectIdentifier(0x0000000107501110)
+1793802236.448761 completion ObjectIdentifier(0x000000010750ff70)
+1793802237.461928 willEnd ObjectIdentifier(0x0000000107501110)
+1793802238.664379 completion ObjectIdentifier(0x0000000107501110)
+1793802238.664805 finish 7 current=true
+1793802240.207074 input Menu Avatar
+1793802240.214929 command id=7 active=true held=0
+1793802240.215527 configuration allowed=true label=Menu Avatar
+1793802240.240870 display ObjectIdentifier(0x000000010750ff70)
+1793802242.679642 willEnd ObjectIdentifier(0x000000010750ff70)
+1793802243.883737 completion ObjectIdentifier(0x000000010750ff70)
+1793802243.884083 finish 7 current=true
+1793802244.540216 input Menu Avatar
+1793802244.557524 command id=7 active=true held=0
+1793802244.558068 configuration allowed=true label=Menu Avatar
+1793802244.578958 display ObjectIdentifier(0x00000001075008c0)
+1793802247.010529 willEnd ObjectIdentifier(0x00000001075008c0)
+1793802247.032517 input Menu Avatar
+1793802247.057083 command id=7 active=true held=1
+1793802247.063166 configuration allowed=true label=Menu Avatar
+1793802247.092530 display ObjectIdentifier(0x000000010750ce00)
+1793802247.132875 willEnd ObjectIdentifier(0x000000010750ce00)
+1793802248.263735 completion ObjectIdentifier(0x00000001075008c0)
+1793802248.266314 completion ObjectIdentifier(0x000000010750ce00)
+1793802248.266618 finish 7 current=true

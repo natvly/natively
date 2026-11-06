@@ -1,0 +1,195 @@
+import XCTest
+final class ControlTests: XCTestCase {
+    private func capture(_ app: XCUIApplication, _ name: String) {
+        print("BODY AX \(name): \(app.debugDescription)")
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name; shot.lifetime = .keepAlways; add(shot)
+    }
+private func removalCase(_ app: XCUIApplication, rtl: Bool, menu: Bool) {
+    app.launch()
+    XCTAssertTrue(app.buttons["Task options"].waitForExistence(timeout: 25))
+    if rtl {
+        app.buttons["Toggle RTL"].tap()
+        app.buttons["Toggle large text"].tap()
+    }
+    if menu {
+        app.buttons["Avatar options"].tap()
+        XCTAssertTrue(app.buttons["Options"].waitForExistence(timeout: 4))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.88)).tap()
+        XCTAssertTrue(app.staticTexts["Roots open 0; owners visible true"].waitForExistence(timeout: 6))
+    }
+    capture(app, "removal-before-rtl-\(rtl)-menu-\(menu)")
+    app.buttons["Toggle body owners"].tap()
+    XCTAssertTrue(app.staticTexts["Roots open 0; owners visible false"].waitForExistence(timeout: 6))
+    XCTAssertTrue(app.buttons["Task options"].waitForNonExistence(timeout: 6))
+    capture(app, "removal-after-rtl-\(rtl)-menu-\(menu)")
+}
+func testRemovalPlain() { removalCase(XCUIApplication(bundleIdentifier: "dev.natively.bodymenu"), rtl: false, menu: false) }
+func testRemovalAfterMenu() { removalCase(XCUIApplication(bundleIdentifier: "dev.natively.bodymenu"), rtl: false, menu: true) }
+func testRemovalRTL() { removalCase(XCUIApplication(bundleIdentifier: "dev.natively.bodymenu"), rtl: true, menu: false) }
+func testRemovalRTLAfterMenu() { removalCase(XCUIApplication(bundleIdentifier: "dev.natively.bodymenu"), rtl: true, menu: true) }
+func testBodyRepeatedOpenAndDisabledBranch() {
+    let app = XCUIApplication(bundleIdentifier: "dev.natively.bodymenu")
+    app.launch()
+    XCTAssertTrue(app.buttons["Task options"].waitForExistence(timeout: 25))
+    for attempt in 0..<3 {
+        app.buttons["Task options"].tap()
+        XCTAssertTrue(app.buttons["Options"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts["Roots open 1; owners visible true"].exists)
+        app.buttons["Options"].tap()
+        app.buttons["More options"].tap()
+        XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts["Roots open 1; owners visible true"].exists)
+        if attempt == 0 {
+            app.buttons["Show Completed"].tap()
+            XCTAssertTrue(app.staticTexts["Selections 1; checked true; generation 0"].waitForExistence(timeout: 4))
+        } else {
+            capture(app, "body-reopened-checked-\(attempt)")
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.88)).tap()
+        }
+        XCTAssertTrue(app.staticTexts["Roots open 0; owners visible true"].waitForExistence(timeout: 6))
+    }
+    app.buttons["Toggle Options branch"].tap()
+    app.buttons["Avatar options"].tap()
+    XCTAssertTrue(app.buttons["Options"].waitForExistence(timeout: 4))
+    XCTAssertFalse(app.buttons["Options"].isEnabled)
+    XCTAssertFalse(app.buttons["Unavailable"].isEnabled)
+    capture(app, "body-empty-branch-disabled")
+    app.buttons["Profile"].tap()
+    XCTAssertTrue(app.staticTexts["Selections 2; checked true; generation 0"].waitForExistence(timeout: 4))
+    XCTAssertTrue(app.staticTexts["Roots open 0; owners visible true"].waitForExistence(timeout: 6))
+}
+@MainActor
+func testBodyAccessibilityDescriptionsAndTraits() throws {
+    let app = XCUIApplication(bundleIdentifier: "dev.natively.bodymenu")
+    app.launch()
+    XCTAssertTrue(app.buttons["Avatar options"].waitForExistence(timeout: 25))
+    try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait])
+    app.buttons["Avatar options"].tap()
+    XCTAssertTrue(app.buttons["Options"].waitForExistence(timeout: 4))
+    app.buttons["Options"].tap()
+    app.buttons["More options"].tap()
+    XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 4))
+    try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait])
+    app.buttons["Show Completed"].tap()
+    XCTAssertTrue(app.staticTexts["Selections 1; checked true; generation 0"].waitForExistence(timeout: 4))
+}
+@MainActor
+func testBodyKeyboardEscape() {
+    let app = XCUIApplication(bundleIdentifier: "dev.natively.bodymenu")
+    app.launch()
+    XCTAssertTrue(app.buttons["Task options"].waitForExistence(timeout: 25))
+    app.buttons["Task options"].tap()
+    XCTAssertTrue(app.buttons["Options"].waitForExistence(timeout: 4))
+    app.typeKey(.escape, modifierFlags: [])
+    XCTAssertTrue(app.staticTexts["Roots open 0; owners visible true"].waitForExistence(timeout: 6))
+    XCTAssertFalse(app.buttons["Options"].exists)
+    app.buttons["Task options"].tap()
+    XCTAssertTrue(app.buttons["Options"].waitForExistence(timeout: 4))
+    app.buttons["Options"].tap()
+    app.buttons["More options"].tap()
+    XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 4))
+    app.typeKey(.escape, modifierFlags: [])
+    capture(app, "body-keyboard-escape-from-child")
+}
+@MainActor
+func testIndependentUIKitKeyboardEscape() {
+    let app = XCUIApplication(bundleIdentifier: "dev.natively.bodydriver20261104")
+    app.launch()
+    for label in ["Reference controlled menu", "Reference automatic menu"] {
+        XCTAssertTrue(app.buttons[label].waitForExistence(timeout: 15))
+        app.buttons[label].tap()
+        XCTAssertTrue(app.buttons["Options"].waitForExistence(timeout: 4))
+        app.typeKey(.escape, modifierFlags: [])
+        let remains = app.buttons["Options"].exists
+        print("INDEPENDENT UIKIT ESC \(label) remains=\(remains)")
+        capture(app, label + "-after-escape")
+        if remains { app.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.88)).tap() }
+        XCTAssertTrue(app.buttons["Options"].waitForNonExistence(timeout: 6))
+    }
+}
+func testBodyOnlyScroll() {
+    let app = XCUIApplication(bundleIdentifier: "dev.natively.bodymenu")
+    app.launch()
+    XCTAssertTrue(app.buttons["Task options"].waitForExistence(timeout: 25))
+    XCTAssertFalse(app.navigationBars["Body menus"].exists)
+    for label in ["Task options", "Account options", "Avatar options"] {
+        app.buttons[label].tap()
+        XCTAssertTrue(app.buttons["Options"].waitForExistence(timeout: 4))
+        app.buttons["Options"].tap()
+        app.buttons["More options"].tap()
+        app.buttons["Show Completed"].tap()
+        XCTAssertTrue(app.staticTexts["Roots open 0; owners visible true"].waitForExistence(timeout: 6))
+    }
+    capture(app, "body-only-before-scroll")
+    app.swipeUp()
+    app.swipeUp()
+    XCTAssertTrue(app.staticTexts["Scroll end"].waitForExistence(timeout: 4))
+    XCTAssertFalse(app.buttons["Task options"].isHittable)
+    app.buttons["Open hidden icon"].tap()
+    XCTAssertFalse(app.buttons["Options"].waitForExistence(timeout: 3))
+    capture(app, "body-only-clipped")
+    app.swipeDown()
+    app.swipeDown()
+    XCTAssertTrue(app.buttons["Avatar options"].isHittable)
+    app.buttons["Avatar options"].tap()
+    XCTAssertTrue(app.buttons["Options"].waitForExistence(timeout: 4))
+    capture(app, "body-only-revealed-menu")
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.88)).tap()
+    XCTAssertTrue(app.staticTexts["Roots open 0; owners visible true"].waitForExistence(timeout: 6))
+    app.buttons["Toggle body owners"].tap()
+    XCTAssertTrue(app.buttons["Task options"].waitForNonExistence(timeout: 6))
+}
+func testBodyHierarchy() {
+
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.bodymenu")
+        app.launch()
+        XCTAssertTrue(app.buttons["Task options"].waitForExistence(timeout: 25))
+        capture(app, "light-idle")
+        XCTAssertFalse(app.buttons["Ordinary disabled button"].isEnabled)
+        for label in ["Task options", "Account options", "Avatar options", "Bar options", "Bar avatar"] {
+            let trigger = app.buttons[label]
+            XCTAssertTrue(trigger.isEnabled, label)
+            trigger.tap()
+            XCTAssertTrue(app.buttons["Options"].waitForExistence(timeout: 4), label)
+            XCTAssertFalse(app.buttons["Unavailable"].isEnabled)
+            capture(app, "\(label)-root")
+            app.buttons["Options"].tap()
+            XCTAssertTrue(app.buttons["More options"].waitForExistence(timeout: 3))
+            app.buttons["More options"].tap()
+            XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 3))
+            XCTAssertFalse(app.buttons["Export unavailable"].isEnabled)
+            capture(app, "\(label)-deep")
+            app.buttons["Show Completed"].tap()
+            XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 4))
+            XCTAssertTrue(app.staticTexts["Roots open 0; owners visible true"].waitForExistence(timeout: 6))
+        }
+        XCTAssertTrue(app.staticTexts["Selections 5; checked true; generation 0"].exists)
+        app.buttons["Replace callbacks"].tap()
+        app.buttons["Update live avatar"].tap()
+        app.buttons["Avatar options"].tap()
+        XCTAssertTrue(app.buttons["Profile"].waitForExistence(timeout: 3))
+        app.buttons["Profile"].tap()
+        XCTAssertTrue(app.staticTexts["Selections 6; checked true; generation 1"].waitForExistence(timeout: 4))
+        app.buttons["Toggle whole triggers"].tap()
+        for label in ["Task options", "Account options", "Avatar options", "Bar options", "Bar avatar"] {
+            XCTAssertFalse(app.buttons[label].isEnabled, label)
+        }
+        app.buttons["Toggle whole triggers"].tap()
+        app.buttons["Toggle theme"].tap()
+        capture(app, "dark-idle")
+        app.buttons["Toggle RTL"].tap()
+        app.buttons["Toggle large text"].tap()
+        capture(app, "rtl-large-idle")
+        app.buttons["Avatar options"].tap()
+        XCTAssertTrue(app.buttons["Options"].waitForExistence(timeout: 3))
+        capture(app, "rtl-large-avatar-root")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.88)).tap()
+        XCTAssertTrue(app.buttons["Options"].waitForNonExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts["Roots open 0; owners visible true"].waitForExistence(timeout: 6))
+        app.buttons["Toggle body owners"].tap()
+        XCTAssertTrue(app.staticTexts["Roots open 0; owners visible false"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["Task options"].waitForNonExistence(timeout: 6))
+        capture(app, "owners-removed")
+    }
+}

@@ -2015,3 +2015,36 @@ The ADR-0045 hosted AppBar client is covered by the [complete repeated
 AppBar/IconButton audit](reports/appbar-avatar-api-audit-2026-11-03.md). Its three
 pinned-oracle tests establish only the composition/State/constraint claims named
 there; native fitting and appearance are separate evidence.
+
+## MenuAnchor declaration/controller subset — ADR-0047, 4 November 2026
+
+Flutter API verified: MenuAnchor (19 constructor parameters), MenuController's
+complete relevant public surface, MenuItemButton (17 parameters plus enabled and
+26 styleFrom parameters), CheckboxMenuButton (15 parameters plus enabled), and the
+complete IconButton/TextButton/Button and alternative popup-menu inventories.
+Flutter baseline: **3.47.2 / Dart3.13.2**, framework
+`d3b14c876900e553bc736ca19295fc09e3853e8e`. The
+[original complete inventory](tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/baseline-audit.md)
+and [corrected approved classification](tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/menu-anchor-surface.md)
+classify every parameter/member; CheckboxMenuButton is StatelessWidget in Flutter
+and has enabled. No leadingIcon or semanticsLabel parameter is invented for it.
+
+Ordinary button nativeMenu extensions are removed completely. Constructor spelling
+for the approved subset is verified; open() intentionally omits Flutter's optional
+position parameter. The restricted native row declarations do not claim Flutter
+State/rendering subtype parity, arbitrary Widget content, full styling, overlay
+layout or custom gesture/focus policies. Checked state is application controlled;
+native owns check drawing. Null callbacks disable ordinary triggers and rows.
+
+Intentional deviations: asynchronous native entry/completion observation; disabled
+trigger requests refused; native sizing/placement/motion/AX; close-on-selection;
+flat declarations with closeChildren no-op; UIKit native wrapper/extra activation
+from automatic More only; AppCompat automatic overflow differs from Compose
+Expressive. Initial iOS availability is17.4+;16–17.3 reports capability0 and
+requires an application alternative before constructing an anchor. This does not
+claim Flutter runtime parity or change the framework minimum OS. See
+[the current public availability contract](NATIVE_MENUS.md).
+A fresh pinned Flutter oracle verifies the disabled button, enabled getters and
+checked-callback baseline only. It is not proof of native presentation equivalence.
+[Results and remaining gates](tasks/app_bar_native_menu_2026-11-03/implementation/README.md)
+keep experimental implementation separate from cross-runtime acceptance and Phase15.

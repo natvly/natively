@@ -1,0 +1,23 @@
+{
+  "existing_files_compared": 4821,
+  "allowed_task_owned_document_revisions": [
+    "docs/tasks/app_bar_native_menu_2026-11-03/implementation/older-ios-runtime-probe-2026-11-05/README.md",
+    "docs/tasks/app_bar_native_menu_2026-11-03/implementation/older-ios-runtime-probe-2026-11-05/manifest.json"
+  ],
+  "changes_outside_allowed_files": [],
+  "index_unchanged": true,
+  "branch": "phase/15-theme-adaptive-design",
+  "android_host": {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+    "sha256": "c92add600542a3798c5e94727e5c0ce400e7d1db41c8769ff880750e28a5b62d",
+    "unchanged": true
+  },
+  "external_before_inventory": {
+    "path": "/Users/binemmanuel/.codex/tmp/natively-menu-ios172-provision-20261105/before.json",
+    "sha256": "a4c247c969d4e41f70fba3e217d6c922858558bdfbe1e1b0793d1e5115fa172b"
+  },
+  "fresh_reused_evidence_verification": {
+    "path": "/Users/binemmanuel/.codex/tmp/natively-menu-ios172-provision-20261105/p2-p3-verification.json",
+    "sha256": "40f42b27b3f65bbf183d3f22d48b62b8709bf6b066051c6b56d6c9d4db10dcc9"
+  }
+}

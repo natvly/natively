@@ -1,0 +1,26 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/driver/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=394B2939-328F-412D-9199-74C45E9164E6" -parallel-testing-enabled NO -derivedDataPath /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/driver-build-27-final "-only-testing:ControlTests/ControlTests/testApplicationTonalAfter" "-only-testing:ControlTests/ControlTests/testApplicationRapidAcrossSlotsAndLiveAvatar" -resultBundlePath /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/app-after-aligned-27.xcresult
+
+Test Case '-[ControlTests.ControlTests testApplicationRapidAcrossSlotsAndLiveAvatar]' passed (81.093 seconds).
+PAINT Leading ellipsis dark=true pixels=132x132 painted=13724 method=paint-union
+PAINT Menu ellipsis dark=true pixels=132x132 painted=13729 method=paint-union
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=13724 method=paint-union
+PAINT Leading ellipsis dark=true pixels=132x132 painted=13724 method=paint-union
+PAINT Leading ellipsis dark=true pixels=132x132 painted=13724 method=paint-union
+PAINT Menu ellipsis dark=true pixels=132x132 painted=13726 method=paint-union
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=13724 method=paint-union
+PAINT Leading ellipsis dark=false pixels=136x133 painted=904 method=paint-union
+PAINT Menu ellipsis dark=false pixels=136x133 painted=908 method=paint-union
+PAINT Ordinary ellipsis dark=false pixels=136x133 painted=905 method=paint-union
+PAINT Leading ellipsis dark=false pixels=136x133 painted=904 method=paint-union
+PAINT Leading ellipsis dark=false pixels=136x133 painted=904 method=paint-union
+PAINT Menu ellipsis dark=false pixels=136x133 painted=908 method=paint-union
+PAINT Ordinary ellipsis dark=false pixels=136x133 painted=905 method=paint-union
+PAINT Leading ellipsis dark=false pixels=136x133 painted=904 method=paint-union
+PAINT Menu ellipsis dark=false pixels=136x133 painted=908 method=paint-union
+PAINT Ordinary ellipsis dark=false pixels=136x133 painted=905 method=paint-union
+Test Case '-[ControlTests.ControlTests testApplicationTonalAfter]' passed (52.590 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 133.683 (133.688) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 133.683 (133.693) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 133.683 (133.694) seconds
+** TEST SUCCEEDED **

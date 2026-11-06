@@ -1,0 +1,493 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild build-for-testing -project /tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj -scheme Control -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -derivedDataPath /tmp/natively-menu-two-decisions-20261104/handoff-build CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    SDKROOT = iphonesimulator27.1
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'ControlTests' in project 'Control'
+        ➜ Explicit dependency on target 'Control' in project 'Control'
+    Target 'Control' in project 'Control' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 39a9bad73bf1f3d430af0e96f29eff54
+Build description path: /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/XCBuildData/39a9bad73bf1f3d430af0e96f29eff54.xcbuilddata
+CreateBuildDirectory /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules
+    cd /tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj
+    builtin-create-build-directory /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/natively-menu-two-decisions-20261104/handoff-build/CompilationCache.noindex
+    cd /tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj
+    builtin-create-build-directory /tmp/natively-menu-two-decisions-20261104/handoff-build/CompilationCache.noindex
+
+CreateBuildDirectory /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex
+    cd /tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj
+    builtin-create-build-directory /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex
+
+CreateBuildDirectory /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex
+    cd /tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj
+    builtin-create-build-directory /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex
+
+CreateBuildDirectory /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products
+    cd /tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj
+    builtin-create-build-directory /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+    cd /tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -o /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+
+CreateBuildDirectory /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj
+    builtin-create-build-directory /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/PrecompiledHeaders
+    cd /tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj
+    builtin-create-build-directory /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/PrecompiledHeaders
+
+CreateBuildDirectory /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj
+    builtin-create-build-directory /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj
+    builtin-create-build-directory /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control-2909c5a7149ee26f795a26cf44610677-VFS-iphonesimulator/all-product-headers.yaml
+    cd /tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control-2909c5a7149ee26f795a26cf44610677-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator
+    cd /tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj
+    builtin-create-build-directory /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ProductTypeInfoPlistAdditions.plist (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ProductTypeInfoPlistAdditions.plist
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.hmap (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.hmap
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/empty-ControlTests.plist (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/empty-ControlTests.plist
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.LinkFileList (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.LinkFileList
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftConstValuesFileList (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyStaticMetadataFileList (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyMetadataFileList (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-non-framework-target-headers.hmap (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.SwiftFileList (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.SwiftFileList
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_const_extract_protocols.json (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_const_extract_protocols.json
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.SwiftConstValuesFileList (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.LinkFileList (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.LinkFileList
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-OutputFileMap.json (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-OutputFileMap.json
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control.hmap (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control.hmap
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control.DependencyStaticMetadataFileList (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control.DependencyMetadataFileList (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control.DependencyMetadataFileList
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-project-headers.hmap (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-project-headers.hmap
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-own-target-headers.hmap (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-own-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-generated-files.hmap (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-generated-files.hmap
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-all-target-headers.hmap (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-all-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-all-non-framework-target-headers.hmap (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-DebugDylibPath-normal-arm64.txt (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-DebugDylibInstallName-normal-arm64.txt (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    write-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-DebugDylibInstallName-normal-arm64.txt
+
+MkDir /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/Control.app (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    /bin/mkdir -p /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/Control.app
+
+MkDir /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    /bin/mkdir -p /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest
+
+Ld /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/Control.app/__preview.dylib normal (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator -F/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator -install_name @rpath/Control.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_dependency_info.dat -o /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/Control.app/__preview.dylib
+
+ProcessInfoPlistFile /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/Control.app/Info.plist /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-infoPlistUtility /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist -producttype com.apple.product-type.application -genpkginfo /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/Control.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/Control.app/Info.plist
+
+SwiftDriver Control normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Control -Onone @/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator -F /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-generated-files.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-own-target-headers.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-project-headers.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources/arm64 -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-Swift.h -working-directory /tmp/natively-menu-two-decisions-20261104/handoff -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/DeveloperToolsSupport-4DUZLOB19GUSB3IFGNPAKKH2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-EJ66NPM1WYLDD33WTQQWXV6E0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_AvailabilityInternal-EBAMWP7APFV3MUTDPEQTUNGB6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_Builtin_float-5BFPU9SV0QBF8TXS3MA69W6WT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/ptrauth-9E0FN76JQQNDFLMOLZC5AHFA8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/ptrcheck-BBHS09D2OYP5TYTT281I7UQIW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_Builtin_stddef-1VDYNEF0FM4XZQQ5BOJCKHF57.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_Builtin_stdarg-3KN58Z2IJRT4B82EQFKKEJ10J.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/SwiftShims-CJJVNFAKL0QVW3672VSW2TH37.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_Builtin_stdbool-4PK23JB23NSR2HKOV406JM7DI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_DarwinFoundation1-3ES45HGFPFUDT39JF211R1XPC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_DarwinFoundation2-4F683TZ57MVGSCKY64U77Y7SW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_Builtin_limits-8ZLWAPP9A83987OPC3DRC7HGG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_Builtin_tgmath-64TIZCGT6LSQ9I3E5NDVBA0Z3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/string_h-12LYFDYKNJJKHP0HQM0NWZIDK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/sys_types-48G1ZWIIDLQXF1U7REAB10UAM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_Builtin_stdint-3GY25332YV12VK31D5PMNGH3F.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_Builtin_intrinsics-4O5CQDRZDSQ8PK92X188ZTV1F.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_Builtin_stdatomic-AWJJ1ZWQZ23B2MIT2UTKNIWPL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_DarwinFoundation3-A5V3YB1XTNOKMZB5I81BFF17W.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_Builtin_inttypes-BMOQS4X1BIS3UK4YI94EUAN5M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/Darwin-1YNQ8L6WWHONKDZKYA1A6W7OE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/simd-29Z2UKYVO64FEH7227ESMEZAQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/MachO-IOLJ3BHBDDHHB0QMUTKYDK63.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/ObjectiveC-7EEJHL7M23JTPP6XIU54EDPT8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/os_object-5GNWZ3MLC9EKAH8UHS061460D.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/os_workgroup-7C3EYIULC8HUH32HJB2T5ZG57.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/Spatial-BRND0MBHQZOZ0B209L9RXH9N8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/Dispatch-2S1KQNKCB8O21GVGOTUWHEXF4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/CoreFoundation-1OYWIF6LU05LT9J9CAYNHKZ4B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/XPC-DIUA97GG93U7JURRTHF7EPJJV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/os-BA01EQOTQS6UVUWKAM0MZ08Y3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/Security-A3RMY2XFFJ1Z3H3N640BK0PNE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/CFNetwork-9UVPHX1O5GGEMN5RFY5564RI8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/CoreGraphics-54OK8KKGTNEDEXF8L96EDGCJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/Foundation-61MOSGDK6NBRRTA799OMJUV2L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/CoreText-BLHKA7MWM5O8II3WJCNPWJLSS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/ImageIO-D4MU46J7F8NOLEZPLAZP19D2N.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/IOSurface-7L6EWUXIVZUSL6SWHVJO43V83.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/Symbols-EJR2D2CKWSKEEQ07YNWEB92Y7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-7G9DLXEY4BOVMJ1820O7688K7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/_LocationEssentials-ASXEV1FRFQ2A8JVQXZUHV9BCY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/Accessibility-5KHD58KXFFVORETY8TAHQAGAI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/UIUtilities-5X2QYRE1URYF2GL8GJJPR64WU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/DataDetection-2EBSBR3PTKAEQQP6YBMATH4UI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/CoreTransferable-2M9OXUXC63EC9XIQ9CDYPWPLI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/FileProvider-E07GHZXI2UQSLA2ANPPMVXFGI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/OpenGLES-4TAC8BVYVUU7BFP751KBLVPEB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/OSLog-3K04W6CRNZP67M2IDJM222QP3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/UserNotifications-CE4J98HV1JJ3ZGGGALEZNUU5I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/CoreLocation-6MN5QNL56NJJZT8IZKGG1TNQC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/Metal-BS762OFBU9S1TFSI7K5W6INMW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/CoreMotion-3V970Y6XPNX6ZUSWZ295AG497.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/CoreVideo-ALBWQV8MQACAPB8PU7G0INIDQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/CoreImage-LJ0JI2M1INY6VK4W0YMH5XMT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/QuartzCore-18S0Z6O3TSWTDG0X7Y0HFH8UT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/SwiftUICore-2XML8U1K48QLTIR4ZMHIMF0U9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules/UIKit-1PO1I0Q78BBK5KX1ZYI4DK239.pcm
+
+SwiftCompile normal arm64 Compiling\ AppDelegate.swift /tmp/natively-menu-two-decisions-20261104/handoff/AppDelegate.swift (in target 'Control' from project 'Control')
+/tmp/natively-menu-two-decisions-20261104/handoff/AppDelegate.swift:48:21: error: failed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)
+46 |         let host = overflow ? navigationController!.navigationBar : button
+47 |         record("public presentEditMenu; realHostAttached=\(host.window != nil)")
+48 |         interaction.presentEditMenu(with: UIEditMenuConfiguration(identifier: UUID() as NSCopying, sourcePoint: CGPoint(x: host.bounds.maxX - 24, y: host.bounds.maxY)))
+   |                     `- error: failed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)
+49 |     }
+50 |     func editMenuInteraction(_ interaction: UIEditMenuInteraction, menuFor configuration: UIEditMenuConfiguration, suggestedActions: [UIMenuElement]) -> UIMenu? {
+
+/tmp/natively-menu-two-decisions-20261104/handoff/AppDelegate.swift:59:60: error: cannot force unwrap value of non-optional type 'AnyHashable'
+57 |     }
+58 |     func editMenuInteraction(_ interaction: UIEditMenuInteraction, willPresentMenuFor configuration: UIEditMenuConfiguration, animator: any UIEditMenuInteractionAnimating) {
+59 |         record("edit willPresent \(configuration.identifier!)"); animator.addCompletion { record("edit present completion \(configuration.identifier!)") }
+   |                                                            `- error: cannot force unwrap value of non-optional type 'AnyHashable'
+60 |     }
+61 |     func editMenuInteraction(_ interaction: UIEditMenuInteraction, willDismissMenuFor configuration: UIEditMenuConfiguration, animator: any UIEditMenuInteractionAnimating) {
+
+/tmp/natively-menu-two-decisions-20261104/handoff/AppDelegate.swift:59:149: error: cannot force unwrap value of non-optional type 'AnyHashable'
+57 |     }
+58 |     func editMenuInteraction(_ interaction: UIEditMenuInteraction, willPresentMenuFor configuration: UIEditMenuConfiguration, animator: any UIEditMenuInteractionAnimating) {
+59 |         record("edit willPresent \(configuration.identifier!)"); animator.addCompletion { record("edit present completion \(configuration.identifier!)") }
+   |                                                                                                                                                     `- error: cannot force unwrap value of non-optional type 'AnyHashable'
+60 |     }
+61 |     func editMenuInteraction(_ interaction: UIEditMenuInteraction, willDismissMenuFor configuration: UIEditMenuConfiguration, animator: any UIEditMenuInteractionAnimating) {
+
+/tmp/natively-menu-two-decisions-20261104/handoff/AppDelegate.swift:62:60: error: cannot force unwrap value of non-optional type 'AnyHashable'
+60 |     }
+61 |     func editMenuInteraction(_ interaction: UIEditMenuInteraction, willDismissMenuFor configuration: UIEditMenuConfiguration, animator: any UIEditMenuInteractionAnimating) {
+62 |         record("edit willDismiss \(configuration.identifier!)"); animator.addCompletion { record("edit dismiss completion \(configuration.identifier!)") }
+   |                                                            `- error: cannot force unwrap value of non-optional type 'AnyHashable'
+63 |     }
+64 | }
+
+/tmp/natively-menu-two-decisions-20261104/handoff/AppDelegate.swift:62:149: error: cannot force unwrap value of non-optional type 'AnyHashable'
+60 |     }
+61 |     func editMenuInteraction(_ interaction: UIEditMenuInteraction, willDismissMenuFor configuration: UIEditMenuConfiguration, animator: any UIEditMenuInteractionAnimating) {
+62 |         record("edit willDismiss \(configuration.identifier!)"); animator.addCompletion { record("edit dismiss completion \(configuration.identifier!)") }
+   |                                                                                                                                                     `- error: cannot force unwrap value of non-optional type 'AnyHashable'
+63 |     }
+64 | }
+Failed frontend command:
+
+SwiftCompile normal arm64 /tmp/natively-menu-two-decisions-20261104/handoff/AppDelegate.swift (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-SwiftPerFileCompile AppDelegate.swift
+
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c -primary-file /tmp/natively-menu-two-decisions-20261104/handoff/AppDelegate.swift -emit-dependencies-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/AppDelegate.d -emit-const-values-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/AppDelegate.swiftconstvalues -emit-reference-dependencies-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/AppDelegate.swiftdeps -serialize-diagnostics-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/AppDelegate.dia -target arm64-apple-ios16.0-simulator -disable-cross-import-overlay-search -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libPreviewsMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#PreviewsMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftUIMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftUIMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-dependencies-1.json -Xllvm -aarch64-use-tbi -enable-objc-interop -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -I /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator -F /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator -module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -no-color-diagnostics -Xcc -fno-color-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=4 -swift-version 5 -Onone -D DEBUG -serialize-debugging-options -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /tmp/natively-menu-two-decisions-20261104/handoff -enable-anonymous-context-mangled-names -file-compilation-dir /tmp/natively-menu-two-decisions-20261104/handoff -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -Xcc -ivfsstatcache -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -Xcc -iquote -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-generated-files.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-own-target-headers.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-project-headers.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources/arm64 -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources -Xcc -DDEBUG\=1 -no-auto-bridging-header-chaining -module-name Control -const-gather-protocols-file /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_const_extract_protocols.json -disable-clang-spi -clang-target arm64-apple-ios27.1-simulator -target-sdk-version 27.1 -target-sdk-name iphonesimulator27.1 -in-process-plugin-server-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -parse-as-library -o /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/AppDelegate.o -debug-module-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftmodule -index-unit-output-path /Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/AppDelegate.o -index-store-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Index.noindex/DataStore -index-system-modules
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Control (in target 'Control' from project 'Control')
+
+SwiftCompile normal arm64 (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Control (in target 'Control' from project 'Control')
+
+SwiftDriver\ Compilation\ Requirements Control normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Control -Onone @/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator -F /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-generated-files.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-own-target-headers.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-project-headers.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources/arm64 -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-Swift.h -working-directory /tmp/natively-menu-two-decisions-20261104/handoff -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources/Control-Swift.h /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-Swift.h (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-swiftHeaderTool -arch arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-Swift.h -o /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources/Control-Swift.h
+
+Copy /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/arm64-apple-ios-simulator.swiftdoc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftdoc (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftdoc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.abi.json (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.abi.json /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/arm64-apple-ios-simulator.swiftmodule /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftmodule (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftmodule /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftsourceinfo (in target 'Control' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftsourceinfo /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriver ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /tmp/natively-menu-two-decisions-20261104/handoff -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-DU1ARMW79DV9ZTCAW9J39GT73.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-2CJDR13MW5D34MVQ9W6VT805X.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-FWCKV9EVCF64.swiftmodule
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-34TFS26QAQEUD.swiftmodule
+
+SwiftCompile normal arm64 Compiling\ ControlTests.swift /tmp/natively-menu-two-decisions-20261104/handoff/ControlTests.swift (in target 'ControlTests' from project 'Control')
+
+SwiftCompile normal arm64 /tmp/natively-menu-two-decisions-20261104/handoff/ControlTests.swift (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-SwiftPerFileCompile ControlTests.swift
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ ControlTests (in target 'ControlTests' from project 'Control')
+
+SwiftCompile normal arm64 (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for ControlTests (in target 'ControlTests' from project 'Control')
+
+SwiftDriver\ Compilation\ Requirements ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /tmp/natively-menu-two-decisions-20261104/handoff -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/ControlTests-Swift.h /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-swiftHeaderTool -arch arm64 /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -o /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/ControlTests-Swift.h
+
+Copy /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.abi.json (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.abi.json /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftdoc (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftdoc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftsourceinfo (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftsourceinfo /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling ControlTests.swift (in target 'ControlTests' from project 'Control')
+
+SwiftDriver\ Compilation ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /tmp/natively-menu-two-decisions-20261104/handoff
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex -sdk-module-cache-path /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/natively-menu-two-decisions-20261104/handoff-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /tmp/natively-menu-two-decisions-20261104/handoff -experimental-emit-module-separately -disable-cmo
+
+PruneExplicitPrecompiledModules /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-menu-two-decisions-20261104/handoff-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-menu-two-decisions-20261104/handoff-build/SDKExplicitPrecompiledModules
+
+** TEST BUILD FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal arm64 /tmp/natively-menu-two-decisions-20261104/handoff/AppDelegate.swift (in target 'Control' from project 'Control')
+	SwiftCompile normal arm64 Compiling\ AppDelegate.swift /tmp/natively-menu-two-decisions-20261104/handoff/AppDelegate.swift (in target 'Control' from project 'Control')
+	Building project Control for testing with scheme Control
+(3 failures)

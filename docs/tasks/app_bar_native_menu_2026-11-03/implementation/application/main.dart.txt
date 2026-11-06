@@ -1,0 +1,135 @@
+// ignore_for_file: avoid_print
+import 'dart:async';
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: MenuAcceptance()));
+
+class MenuAcceptance extends StatefulWidget {
+  const MenuAcceptance({super.key});
+  @override
+  State<MenuAcceptance> createState() => _MenuAcceptanceState();
+}
+
+class _MenuAcceptanceState extends State<MenuAcceptance> {
+  final _search = AppBarSearchController();
+  final _icon = MenuController();
+  final _avatar = MenuController();
+  bool _decline = false;
+  bool _overflow = false;
+  int _generation = 0;
+  int _calls = 0;
+  bool _checked = false;
+  bool _enabled = true;
+  bool _removed = false;
+  bool _clear = false;
+  bool _rtl = false;
+  bool _owner = true;
+  Timer? _timer;
+
+  void _schedule(int operation) {
+    _timer?.cancel();
+    _timer = Timer(const Duration(seconds: 8), () {
+      if (!mounted) return;
+      _change(() {
+        if (operation == 0) _generation++;
+        if (operation == 1) _removed = true;
+        if (operation == 2) _enabled = false;
+        if (operation == 3) _owner = false;
+      });
+    });
+  }
+
+  void _change(void Function() change) => setState(() {
+    change();
+    print('MENUAPP generation=$_generation calls=$_calls checked=$_checked enabled=$_enabled removed=$_removed clear=$_clear owner=$_owner');
+  });
+
+  @override
+  void dispose() { _timer?.cancel(); _search.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    final generation = _generation;
+    final List<Widget> rows = _clear ? [] : [
+      if (!_removed) CheckboxMenuButton(key: const ValueKey('toggle'),
+        value: _checked, onChanged: (value) => _change(() {
+          _calls++; _checked = value!; print('MENUSELECT generation=$generation');
+        }), child: const Text('Show Completed')),
+      MenuItemButton(key: const ValueKey('profile'),
+        leadingIcon: const Icon.adaptive(material: Icons.person, sfSymbol: SFSymbols.person),
+        onPressed: () => _change(() { _calls++; print('MENUPROFILE generation=$generation'); }),
+        child: const Text('Account Profile')),
+      const MenuItemButton(leadingIcon: Icon.adaptive(material: Icons.settings,
+        sfSymbol: SFSymbols.gearshape), onPressed: null, child: Text('Export Unavailable')),
+    ];
+    return Directionality(textDirection: _rtl ? TextDirection.rtl : TextDirection.ltr,
+      child: Scaffold(appBar: AppBar(title: const Text('Native Menus'),
+        actions: [
+          if (_overflow) for (var i = 0; i < 5; i++)
+            IconButton(tooltip: 'Extra action $i', onPressed: () => print('EXTRA $i'),
+              icon: const Icon.adaptive(material: Icons.add, sfSymbol: SFSymbols.plus)),
+          if (_owner) MenuAnchor(key: const ValueKey('icon-menu'), controller: _icon,
+            menuChildren: rows, onOpen: () => print('MENULIFE icon true'),
+            onClose: () => print('MENULIFE icon false'),
+            builder: (context, controller, child) => IconButton(tooltip: 'Task Options',
+              onPressed: _enabled ? () {
+                print('MENUTRIGGER icon decline=$_decline');
+                if (!_decline) controller.open();
+              } : null,
+              icon: const Icon.adaptive(material: Icons.more_vert, sfSymbol: SFSymbols.ellipsis))),
+          if (_owner) MenuAnchor(key: const ValueKey('avatar-menu'), controller: _avatar,
+            menuChildren: rows, onOpen: () => print('MENULIFE avatar true'),
+            onClose: () => print('MENULIFE avatar false'),
+            builder: (context, controller, child) => IconButton(tooltip: 'Account Status',
+              onPressed: _enabled ? () {
+                print('MENUTRIGGER avatar decline=$_decline');
+                if (!_decline) controller.open();
+              } : null, icon: const _Avatar())),
+          IconButton(tooltip: 'Ordinary Action', onPressed: () => _change(() => _calls++),
+            icon: const Icon.adaptive(material: Icons.add, sfSymbol: SFSymbols.plus)),
+        ],
+        search: AppBarSearch(controller: _search, hintText: 'Find menu', results: const _Results()),
+      ), body: SafeArea(child: SingleChildScrollView(child: Column(spacing: 8, children: [
+        Text('Calls $_calls · generation $_generation · checked $_checked'),
+        TextButton(onPressed: () => _change(() => _generation++), child: const Text('Replace callbacks')),
+        TextButton(onPressed: () => _change(() => _enabled = !_enabled), child: const Text('Enable disable menus')),
+        TextButton(onPressed: () => _change(() => _removed = !_removed), child: const Text('Remove restore action')),
+        TextButton(onPressed: () => _change(() => _clear = !_clear), child: const Text('Clear restore icon menu')),
+        TextButton(onPressed: () => _change(() => _owner = !_owner), child: const Text('Remove restore owners')),
+        TextButton(onPressed: () => _change(() => _rtl = !_rtl), child: const Text('Toggle RTL')),
+        TextButton(onPressed: () => _search.open(), child: const Text('Open search')),
+        TextButton(onPressed: () => _change(() => _decline = !_decline), child: const Text('Toggle decline')),
+        TextButton(onPressed: () => _change(() => _overflow = !_overflow), child: const Text('Toggle overflow')),
+        TextButton(onPressed: () => _icon.open(), child: const Text('Programmatic open')),
+        TextButton(onPressed: () => _icon.close(), child: const Text('Programmatic close')),
+        TextButton(onPressed: () { _timer?.cancel(); _timer = Timer(const Duration(seconds: 5), _icon.close); }, child: const Text('Schedule close')),
+        TextButton(onPressed: () => _schedule(0), child: const Text('Schedule callback update')),
+        TextButton(onPressed: () => _schedule(1), child: const Text('Schedule action removal')),
+        TextButton(onPressed: () => _schedule(2), child: const Text('Schedule menu disable')),
+        TextButton(onPressed: () => _schedule(3), child: const Text('Schedule owner removal')),
+
+      ])))),
+    );
+  }
+}
+
+class _Avatar extends StatefulWidget {
+  const _Avatar();
+  @override
+  State<_Avatar> createState() => _AvatarState();
+}
+class _AvatarState extends State<_Avatar> {
+  @override
+  void initState() { super.initState(); print('MENUAVATAR init'); }
+  @override
+  void dispose() { print('MENUAVATAR dispose'); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(dimension: 32,
+    child: ClipOval(child: DecoratedBox(decoration: BoxDecoration(color: Color(0xff6750a4)),
+      child: Center(child: Text('BE', semanticsLabel: '', style: TextStyle(color: Color(0xffffffff)))))));
+}
+class _Results extends StatelessWidget {
+  const _Results();
+  @override
+  Widget build(BuildContext context) => const Center(child: Text('Native search coexistence'));
+}

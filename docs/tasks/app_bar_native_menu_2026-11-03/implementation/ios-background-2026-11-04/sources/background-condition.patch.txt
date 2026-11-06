@@ -1,0 +1,17 @@
+--- /tmp/natively-menu-background-20261104/NativelyIosHost.before.swift.txt	2026-11-04 09:53:20
++++ native/ios/Sources/NativelyIos/NativelyIosHost.swift	2026-11-04 09:53:20
+@@ -4458,10 +4458,10 @@
+             if item.isSelected != input.selected { item.isSelected = input.selected }
+             if item.accessibilityLabel != input.semanticsLabel { item.accessibilityLabel = input.semanticsLabel }
+             if #available(iOS 26.0, *) {
+-                // Resolved prominent-glass factories, including constructor defaults,
+-                // own their background. Semantic bar prominence instead keeps
+-                // the bar's background and interaction.
+-                let hidesBackground = preparedButtons[id] != nil && [10, 12].contains(input.effectiveIOSAppearance)
++                // Every resolved glass factory owns its background. Isolate these
++                // items below so UIKit honors suppression of the redundant outer
++                // surface. Content-only plain/semantic prominent items keep the bar's.
++                let hidesBackground = preparedButtons[id] != nil && (9...12).contains(input.effectiveIOSAppearance)
+                 if item.hidesSharedBackground != hidesBackground { item.hidesSharedBackground = hidesBackground }
+                 let shares: Bool
+                 if case .boolValue(let value)? = shadowButtonProperties[id]?["buttonIOSBarSharesBackground"] {

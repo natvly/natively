@@ -1,0 +1,7 @@
+Error: Couldn't resolve the package 'natively_cli' in 'package:natively_cli/natively_cli.dart'.
+natively_sdk/packages/natively_cli/bin/natively.dart:3:8: Error: Not found: 'package:natively_cli/natively_cli.dart'
+import 'package:natively_cli/natively_cli.dart';
+       ^
+natively_sdk/packages/natively_cli/bin/natively.dart:6:18: Error: Method not found: 'createDefaultCommandRunner'.
+  final runner = createDefaultCommandRunner();
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^

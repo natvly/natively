@@ -1,0 +1,12 @@
+[
+  {
+    "snapshot": "dex-candidate",
+    "dex": "classes5.dex",
+    "header": "      name          : 'applyDecodedMutations'\n      type          : '(Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Z)Lcom/natively/android/NativelyWireError;'\n      access        : 0x0012 (PRIVATE FINAL)\n      code          -\n      registers     : 88\n      ins           : 5\n      outs          : 19\n      insns size    : 12202 16-bit code units\n      catches       : 31\n        0x0635 - 0x0663\n          Lcom/natively/android/NativelyWireException; -> 0x0b2e\n          Ljava/lang/IllegalArgumentException; -> 0x0b20\n          Ljava/lang/IllegalStateException; -> 0x0b12\n        0x0665 - 0x0671\n          Lcom/natively/android/NativelyWireException; -> 0x068c\n          Ljava/lang/IllegalArgumentException; -> 0x067f\n          Ljava/lang/IllegalStateException; -> 0x0672\n        0x0699 - 0x06a9\n"
+  },
+  {
+    "snapshot": "dex-prerequisite",
+    "dex": "classes5.dex",
+    "header": "      name          : 'applyDecodedMutations'\n      type          : '(Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Z)Lcom/natively/android/NativelyWireError;'\n      access        : 0x0012 (PRIVATE FINAL)\n      code          -\n      registers     : 87\n      ins           : 5\n      outs          : 17\n      insns size    : 11245 16-bit code units\n      catches       : 39\n        0x0626 - 0x0654\n          Lcom/natively/android/NativelyWireException; -> 0x0bc9\n          Ljava/lang/IllegalArgumentException; -> 0x0bb9\n          Ljava/lang/IllegalStateException; -> 0x0ba9\n        0x0656 - 0x0662\n          Lcom/natively/android/NativelyWireException; -> 0x0681\n          Ljava/lang/IllegalArgumentException; -> 0x0672\n          Ljava/lang/IllegalStateException; -> 0x0663\n        0x0690 - 0x0694\n"
+  }
+]

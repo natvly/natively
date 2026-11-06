@@ -1,0 +1,242 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -scheme NativelyIos -destination id=394B2939-328F-412D-9199-74C45E9164E6 -parallel-testing-enabled NO -derivedDataPath /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios "-only-testing:NativelyIosTests/NativeMenuTests" "-only-testing:NativelyIosTests/ConfiguredButtonFittingTests" "-only-testing:NativelyIosTests/AppBarSubtreeTests" "-only-testing:NativelyIosTests/NativelyIosTests/testBodyAvatarHostKeepsButtonInItsOriginalParent"
+
+Resolve Package Graph
+2026-11-04 18:52:01.920 xcodebuild[20301:127186] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+
+
+Resolved source packages:
+  NativelyIos: /Users/binemmanuel/Projects/natively (antigravity)/native/ios
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (3 targets)
+    Target 'NativelyIos-product' in project 'NativelyIos'
+        ➜ Explicit dependency on target 'NativelyIos' in project 'NativelyIos'
+    Target 'NativelyIosTests-product' in project 'NativelyIos'
+        ➜ Explicit dependency on target 'NativelyIos' in project 'NativelyIos'
+    Target 'NativelyIos' in project 'NativelyIos' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: dcc32d82e9eb2afa532277cc9771ddbf
+Build description path: /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Intermediates.noindex/XCBuildData/dcc32d82e9eb2afa532277cc9771ddbf.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -o /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+
+ProcessInfoPlistFile /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework/Info.plist /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/empty-NativelyIos.plist (in target 'NativelyIos-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-infoPlistUtility /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/empty-NativelyIos.plist -producttype com.apple.product-type.framework -expandbuildsettings -format binary -platform iphonesimulator -o /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework/Info.plist
+
+ProcessInfoPlistFile /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Info.plist /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/empty-NativelyIosTests.plist (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-infoPlistUtility /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/empty-NativelyIosTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -o /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Info.plist
+
+CopySwiftLibs /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/NativelyIosTests --scan-folder /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Frameworks --scan-folder /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/PlugIns --scan-folder /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/SystemExtensions --scan-folder /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/SDKExplicitPrecompiledModules
+
+2026-11-04 18:52:03.797 xcodebuild[20301:127186] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+Test Suite 'Selected tests' started at 2026-11-04 18:52:20.260.
+Test Suite 'NativelyIosTests.xctest' started at 2026-11-04 18:52:20.264.
+Test Suite 'AppBarSubtreeTests' started at 2026-11-04 18:52:20.264.
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testBodySlotPreservesOuterFrameAndSoleAccessibleButton]' started.
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testBodySlotPreservesOuterFrameAndSoleAccessibleButton]' passed (0.387 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testCapabilityIsIndependentOfButtonAndSearchCapabilities]' started.
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testCapabilityIsIndependentOfButtonAndSearchCapabilities]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots]' started.
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots]' passed (0.638 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership]' started.
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership]' passed (0.009 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDetachedRootIsReattachedWhenItsViewIsReused]' started.
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDetachedRootIsReattachedWhenItsViewIsReused]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testEmptyReservationPreferredGrowthAndCompressedAllocation]' started.
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testEmptyReservationPreferredGrowthAndCompressedAllocation]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testNativeButtonInsetsBoundsAndInputRemainOnControl]' started.
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testNativeButtonInsetsBoundsAndInputRemainOnControl]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testNavigationBarRoutesRealHitToBackingButton]' started.
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testNavigationBarRoutesRealHitToBackingButton]' passed (0.014 seconds).
+Test Suite 'AppBarSubtreeTests' passed at 2026-11-04 18:52:21.319.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 1.051 (1.055) seconds
+Test Suite 'ConfiguredButtonFittingTests' started at 2026-11-04 18:52:21.320.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets]' started.
+BUTTON_FIT unbounded font=14.0 reference=(59.0, 29.0) measured=(59.0, 29.0)
+BUTTON_FIT unbounded font=28.0 reference=(110.0, 46.0) measured=(110.0, 46.0)
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets]' passed (0.051 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonRetainedFontAndForegroundClear]' started.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonRetainedFontAndForegroundClear]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonScaleOnceAndMetricStateInvariance]' started.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonScaleOnceAndMetricStateInvariance]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testFittingQueryVersusAllocatedNativeGeometry]' started.
+BUTTON_QUERY font=14.0 natural=(59.0, 29.0) compressed=(59.0, 29.0) target=(59.0, 29.0) requiredResult=(59.0, 29.0) active=[true, true] priorities=[1000.0, 1000.0] autoresizing=false
+BUTTON_ALLOCATION font=14.0 candidate=false raw=(59.0, 29.0) final=(59.0, 29.0) frame=(40.0, 100.0, 59.0, 29.0) bounds=(0.0, 0.0, 59.0, 29.0) title=(0.0, 6.0, 59.0, 17.0) titleIntrinsic=(58.333333333333336, 17.0) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+BUTTON_ALLOCATION font=14.0 candidate=true raw=(59.0, 29.0) final=(59.0, 29.0) frame=(40.0, 100.0, 59.0, 29.0) bounds=(0.0, 0.0, 59.0, 29.0) title=(0.0, 6.0, 59.0, 17.0) titleIntrinsic=(58.333333333333336, 17.0) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+BUTTON_QUERY font=14.0 natural=(59.0, 29.0) compressed=(180.0, 60.0) target=(180.0, 60.0) requiredResult=(180.0, 60.0) active=[true, true] priorities=[1000.0, 1000.0] autoresizing=false
+BUTTON_ALLOCATION font=14.0 candidate=false raw=(59.0, 29.0) final=(180.0, 60.0) frame=(40.0, 100.0, 180.0, 60.0) bounds=(0.0, 0.0, 180.0, 60.0) title=(60.66666666666666, 21.666666666666668, 59.0, 17.0) titleIntrinsic=(58.333333333333336, 17.0) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+BUTTON_ALLOCATION font=14.0 candidate=true raw=(59.0, 29.0) final=(180.0, 60.0) frame=(40.0, 100.0, 180.0, 60.0) bounds=(0.0, 0.0, 180.0, 60.0) title=(60.66666666666666, 21.666666666666668, 59.0, 17.0) titleIntrinsic=(58.333333333333336, 17.0) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+BUTTON_QUERY font=14.0 natural=(59.0, 29.0) compressed=(20.0, 12.0) target=(20.0, 12.0) requiredResult=(20.0, 12.0) active=[true, true] priorities=[1000.0, 1000.0] autoresizing=false
+BUTTON_ALLOCATION font=14.0 candidate=false raw=(59.0, 29.0) final=(20.0, 12.0) frame=(40.0, 100.0, 20.0, 12.0) bounds=(0.0, 0.0, 20.0, 12.0) title=(4.0, -2.666666666666666, 12.0, 17.0) titleIntrinsic=(58.333333333333336, 17.0) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+BUTTON_ALLOCATION font=14.0 candidate=true raw=(59.0, 29.0) final=(20.0, 12.0) frame=(40.0, 100.0, 20.0, 12.0) bounds=(0.0, 0.0, 20.0, 12.0) title=(4.0, -2.666666666666666, 12.0, 17.0) titleIntrinsic=(58.333333333333336, 17.0) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+BUTTON_QUERY font=14.0 natural=(59.0, 29.0) compressed=(24.0, 16.0) target=(24.0, 16.0) requiredResult=(24.0, 16.0) active=[true, true] priorities=[1000.0, 1000.0] autoresizing=false
+BUTTON_ALLOCATION font=14.0 candidate=false raw=(59.0, 29.0) final=(24.0, 16.0) frame=(40.0, 100.0, 24.0, 16.0) bounds=(0.0, 0.0, 24.0, 16.0) title=(1.666666666666666, -0.666666666666667, 21.0, 17.0) titleIntrinsic=(58.333333333333336, 17.0) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+BUTTON_ALLOCATION font=14.0 candidate=true raw=(59.0, 29.0) final=(24.0, 16.0) frame=(40.0, 100.0, 24.0, 16.0) bounds=(0.0, 0.0, 24.0, 16.0) title=(1.666666666666666, -0.666666666666667, 21.0, 17.0) titleIntrinsic=(58.333333333333336, 17.0) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+BUTTON_QUERY font=28.0 natural=(110.0, 46.0) compressed=(110.0, 46.0) target=(110.0, 46.0) requiredResult=(110.0, 46.0) active=[true, true] priorities=[1000.0, 1000.0] autoresizing=false
+BUTTON_ALLOCATION font=28.0 candidate=false raw=(110.0, 46.0) final=(110.0, 46.0) frame=(40.0, 100.0, 110.0, 46.0) bounds=(0.0, 0.0, 110.0, 46.0) title=(0.0, 6.0, 110.0, 34.0) titleIntrinsic=(110.0, 33.666666666666664) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+BUTTON_ALLOCATION font=28.0 candidate=true raw=(110.0, 46.0) final=(110.0, 46.0) frame=(40.0, 100.0, 110.0, 46.0) bounds=(0.0, 0.0, 110.0, 46.0) title=(0.0, 6.0, 110.0, 34.0) titleIntrinsic=(110.0, 33.666666666666664) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+BUTTON_QUERY font=28.0 natural=(110.0, 46.0) compressed=(180.0, 60.0) target=(180.0, 60.0) requiredResult=(180.0, 60.0) active=[true, true] priorities=[1000.0, 1000.0] autoresizing=false
+BUTTON_ALLOCATION font=28.0 candidate=false raw=(110.0, 46.0) final=(180.0, 60.0) frame=(40.0, 100.0, 180.0, 60.0) bounds=(0.0, 0.0, 180.0, 60.0) title=(35.0, 13.0, 110.0, 34.0) titleIntrinsic=(110.0, 33.666666666666664) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+BUTTON_ALLOCATION font=28.0 candidate=true raw=(110.0, 46.0) final=(180.0, 60.0) frame=(40.0, 100.0, 180.0, 60.0) bounds=(0.0, 0.0, 180.0, 60.0) title=(35.0, 13.0, 110.0, 34.0) titleIntrinsic=(110.0, 33.666666666666664) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+BUTTON_QUERY font=28.0 natural=(110.0, 46.0) compressed=(20.0, 12.0) target=(20.0, 12.0) requiredResult=(20.0, 12.0) active=[true, true] priorities=[1000.0, 1000.0] autoresizing=false
+BUTTON_ALLOCATION font=28.0 candidate=false raw=(110.0, 46.0) final=(20.0, 12.0) frame=(40.0, 100.0, 20.0, 12.0) bounds=(0.0, 0.0, 20.0, 12.0) title=(1.666666666666666, -11.0, 17.0, 34.0) titleIntrinsic=(110.0, 33.666666666666664) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+BUTTON_ALLOCATION font=28.0 candidate=true raw=(110.0, 46.0) final=(20.0, 12.0) frame=(40.0, 100.0, 20.0, 12.0) bounds=(0.0, 0.0, 20.0, 12.0) title=(1.666666666666666, -11.0, 17.0, 34.0) titleIntrinsic=(110.0, 33.666666666666664) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+BUTTON_QUERY font=28.0 natural=(110.0, 46.0) compressed=(24.0, 16.0) target=(24.0, 16.0) requiredResult=(24.0, 16.0) active=[true, true] priorities=[1000.0, 1000.0] autoresizing=false
+BUTTON_ALLOCATION font=28.0 candidate=false raw=(110.0, 46.0) final=(24.0, 16.0) frame=(40.0, 100.0, 24.0, 16.0) bounds=(0.0, 0.0, 24.0, 16.0) title=(3.666666666666666, -9.0, 17.0, 34.0) titleIntrinsic=(110.0, 33.666666666666664) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+BUTTON_ALLOCATION font=28.0 candidate=true raw=(110.0, 46.0) final=(24.0, 16.0) frame=(40.0, 100.0, 24.0, 16.0) bounds=(0.0, 0.0, 24.0, 16.0) title=(3.666666666666666, -9.0, 17.0, 34.0) titleIntrinsic=(110.0, 33.666666666666664) lines=1 break=4 clips=false/false accessibility=(0.0, 0.0, 0.0, 0.0) centerHit=true outsideHit=false
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testFittingQueryVersusAllocatedNativeGeometry]' passed (0.022 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHeldStyleUpdateRetainsNativeStateAndDisabledForeground]' started.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHeldStyleUpdateRetainsNativeStateAndDisabledForeground]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration]' started.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration]' passed (0.095 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeContrastAndFocusEligibilityMetricParity]' started.
+2026-11-04 18:52:21.500836+0100 xctest[20334:128396] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+BUTTON_CONTRAST contrast=0 dark=false size=(110.0, 46.0) focusEligible=false focused=false
+BUTTON_CONTRAST contrast=0 dark=true size=(110.0, 46.0) focusEligible=false focused=false
+BUTTON_CONTRAST contrast=1 dark=false size=(110.0, 46.0) focusEligible=false focused=false
+BUTTON_CONTRAST contrast=1 dark=true size=(110.0, 46.0) focusEligible=false focused=false
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeContrastAndFocusEligibilityMetricParity]' passed (0.116 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleRetainedShapeClipAndAccessibilityState]' started.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleRetainedShapeClipAndAccessibilityState]' passed (0.009 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleV5IndependentExtensionAndClosedFailures]' started.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleV5IndependentExtensionAndClosedFailures]' passed (0.013 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRequiredSelfConstraintsQueryDoesNotAllocateFrame]' started.
+BUTTON_FIT_CONSTRAINT_CONTROL class=UIView active=[true, true] priorities=[1000.0, 1000.0] expected=(20,12) actual=(20.0, 12.0)
+BUTTON_FIT_CONSTRAINT_CONTROL class=UIButton active=[true, true] priorities=[1000.0, 1000.0] expected=(20,12) actual=(20.0, 12.0)
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRequiredSelfConstraintsQueryDoesNotAllocateFrame]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedBackgroundReplacementClearingAndExplicitTransparency]' started.
+BUTTON_RENDER red-fill surface=white differentChannels=0
+BUTTON_RENDER red-fill surface=nonwhite differentChannels=0
+BUTTON_RENDER green-fill surface=white differentChannels=0
+BUTTON_RENDER green-fill surface=nonwhite differentChannels=0
+BUTTON_RENDER cleared-fill surface=white differentChannels=0
+BUTTON_RENDER cleared-fill surface=nonwhite differentChannels=0
+BUTTON_RENDER explicit-transparent surface=white differentChannels=0
+BUTTON_RENDER explicit-transparent surface=nonwhite differentChannels=0
+BUTTON_RENDER overlay-only surface=white differentChannels=0
+BUTTON_RENDER overlay-only surface=nonwhite differentChannels=0
+BUTTON_RENDER removed-overlay surface=white differentChannels=0
+BUTTON_RENDER removed-overlay surface=nonwhite differentChannels=0
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedBackgroundReplacementClearingAndExplicitTransparency]' passed (0.922 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedSystemStateAndHeldStyleRenderedParity]' started.
+BUTTON_RENDER normal-1 surface=white differentChannels=0
+BUTTON_RENDER normal-1 surface=nonwhite differentChannels=0
+BUTTON_RENDER pressed-1 surface=white differentChannels=0
+BUTTON_RENDER pressed-1 surface=nonwhite differentChannels=0
+BUTTON_RENDER held-style-1 surface=white differentChannels=0
+BUTTON_RENDER held-style-1 surface=nonwhite differentChannels=0
+BUTTON_RENDER cancelled-1 surface=white differentChannels=0
+BUTTON_RENDER cancelled-1 surface=nonwhite differentChannels=0
+BUTTON_RENDER disabled-1 surface=white differentChannels=0
+BUTTON_RENDER disabled-1 surface=nonwhite differentChannels=0
+BUTTON_RENDER reenabled-1 surface=white differentChannels=0
+BUTTON_RENDER reenabled-1 surface=nonwhite differentChannels=0
+BUTTON_RENDER normal-0 surface=white differentChannels=0
+BUTTON_RENDER normal-0 surface=nonwhite differentChannels=0
+BUTTON_RENDER pressed-0 surface=white differentChannels=0
+BUTTON_RENDER pressed-0 surface=nonwhite differentChannels=0
+BUTTON_RENDER held-style-0 surface=white differentChannels=0
+BUTTON_RENDER held-style-0 surface=nonwhite differentChannels=0
+BUTTON_RENDER cancelled-0 surface=white differentChannels=0
+BUTTON_RENDER cancelled-0 surface=nonwhite differentChannels=0
+BUTTON_RENDER disabled-0 surface=white differentChannels=0
+BUTTON_RENDER disabled-0 surface=nonwhite differentChannels=0
+BUTTON_RENDER reenabled-0 surface=white differentChannels=0
+BUTTON_RENDER reenabled-0 surface=nonwhite differentChannels=0
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedSystemStateAndHeldStyleRenderedParity]' passed (1.821 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testStyledV4PaddingParityValidationAndLegacyDispatch]' started.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testStyledV4PaddingParityValidationAndLegacyDispatch]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemBackgroundDefaultsAndForegroundOnlyRenderedParity]' started.
+BUTTON_RENDER default-1 surface=white differentChannels=0
+BUTTON_RENDER default-1 surface=nonwhite differentChannels=0
+BUTTON_RENDER foreground-1 surface=white differentChannels=0
+BUTTON_RENDER foreground-1 surface=nonwhite differentChannels=0
+BUTTON_RENDER font-padding-1 surface=white differentChannels=0
+BUTTON_RENDER font-padding-1 surface=nonwhite differentChannels=0
+BUTTON_RENDER default-0 surface=white differentChannels=0
+BUTTON_RENDER default-0 surface=nonwhite differentChannels=0
+BUTTON_RENDER foreground-0 surface=white differentChannels=0
+BUTTON_RENDER foreground-0 surface=nonwhite differentChannels=0
+BUTTON_RENDER font-padding-0 surface=white differentChannels=0
+BUTTON_RENDER font-padding-0 surface=nonwhite differentChannels=0
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemBackgroundDefaultsAndForegroundOnlyRenderedParity]' passed (0.866 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemForegroundClearingAndNativeTintInheritance]' started.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemForegroundClearingAndNativeTintInheritance]' passed (0.140 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testTaggedButtonWireContextFittingAndClosedFailures]' started.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testTaggedButtonWireContextFittingAndClosedFailures]' passed (0.008 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV8ControlSizeWireMatchesIndependentUIKit]' started.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV8ControlSizeWireMatchesIndependentUIKit]' passed (0.034 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV9StyleWireMatchesUIKitAndRejectsInvalidSelectors]' started.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV9StyleWireMatchesUIKitAndRejectsInvalidSelectors]' passed (0.005 seconds).
+Test Suite 'ConfiguredButtonFittingTests' passed at 2026-11-04 18:52:25.440.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 4.113 (4.120) seconds
+Test Suite 'NativeMenuTests' started at 2026-11-04 18:52:25.440.
+Test Case '-[NativelyIosTests.NativeMenuTests testAssociationOwnerValidation]' started.
+Test Case '-[NativelyIosTests.NativeMenuTests testAssociationOwnerValidation]' passed (0.033 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testMalformedSnapshotsAreRejected]' started.
+Test Case '-[NativelyIosTests.NativeMenuTests testMalformedSnapshotsAreRejected]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testRecursiveHierarchyUsesNativeMenusAndOnlyEnabledLeavesSelect]' started.
+Test Case '-[NativelyIosTests.NativeMenuTests testRecursiveHierarchyUsesNativeMenusAndOnlyEnabledLeavesSelect]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testStatesAndOmittedPreferenceUseIndependentUIKitDefaults]' started.
+Test Case '-[NativelyIosTests.NativeMenuTests testStatesAndOmittedPreferenceUseIndependentUIKitDefaults]' passed (0.001 seconds).
+Test Suite 'NativeMenuTests' passed at 2026-11-04 18:52:25.479.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.037 (0.038) seconds
+Test Suite 'NativelyIosTests' started at 2026-11-04 18:52:25.479.
+Test Case '-[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent]' started.
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:1006: error: -[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent] : failed: caught error: "ButtonWireError(code: -19)"
+Test Case '-[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent]' failed (0.232 seconds).
+Test Suite 'NativelyIosTests' failed at 2026-11-04 18:52:25.711.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.232 (0.233) seconds
+Test Suite 'NativelyIosTests.xctest' failed at 2026-11-04 18:52:25.712.
+	 Executed 31 tests, with 1 failure (1 unexpected) in 5.434 (5.448) seconds
+Test Suite 'Selected tests' failed at 2026-11-04 18:52:25.712.
+	 Executed 31 tests, with 1 failure (1 unexpected) in 5.434 (5.452) seconds
+2026-11-04 18:52:25.726 xcodebuild[20301:127186] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 18:52:25.727 xcodebuild[20301:127186] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 18:52:25.727 xcodebuild[20301:127186] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 18:52:49.830 xcodebuild[20301:127186] [MT] IDETestOperationsObserverDebug: 46.149 elapsed -- Testing started completed.
+2026-11-04 18:52:49.830 xcodebuild[20301:127186] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-04 18:52:49.830 xcodebuild[20301:127186] [MT] IDETestOperationsObserverDebug: 46.149 sec, +46.149 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-ios/Logs/Test/Test-NativelyIos-2026.11.04_18-52-01-+0100.xcresult
+
+Failing tests:
+	NativelyIosTests.testBodyAvatarHostKeepsButtonInItsOriginalParent()
+
+** TEST FAILED **
+
+Testing started

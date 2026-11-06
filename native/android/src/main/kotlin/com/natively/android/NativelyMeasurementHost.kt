@@ -121,7 +121,8 @@ object NativelyMeasurementHost {
         val selectable: Boolean = false,
         val typographyVersion: Int = 0,
         val iconMetricsVersion: Int = 0,
-        val iconSizeScale: Double = 1.0
+        val iconSizeScale: Double = 1.0,
+        val preferredContent: Pair<Double, Double>? = null
     )
 
     internal fun makeConfiguredButton(
@@ -186,7 +187,16 @@ object NativelyMeasurementHost {
                 NativelyTextStyleResolver.buildSpannable(it, themed, density,
                     if (optionalTypography) typeface else null)
             } ?: input.title
-            if (input.iconTag != 0) {
+            if (input.preferredContent != null) {
+                val (w, h) = input.preferredContent
+                icon = object : android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT) {
+                    override fun getIntrinsicWidth() = ceil(w * density).toInt()
+                    override fun getIntrinsicHeight() = ceil(h * density).toInt()
+                }
+                iconSize = 0
+                iconPadding = 0
+                iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+            } else if (input.iconTag != 0) {
                 require(input.iconMetricsVersion in 0..1)
                 require(input.iconMetricsVersion == 0 || optionalTypography)
                 fun metric(value: Double) = value.isFinite() && (value in 0.0..4096.0 || input.iconMetricsVersion == 1 && value == -1.0)
@@ -762,6 +772,7 @@ object NativelyMeasurementHost {
     }
 
     private fun readButtonFit(record: ByteBuffer, flags: Int, version: Int): ButtonFitRecord {
+        val optional = version == 13 || version == 14
         val family = record.short.toInt() and 0xffff
         val style = record.short.toInt() and 0xffff
         val mapping = record.int
@@ -801,20 +812,25 @@ object NativelyMeasurementHost {
             if (mode == 1 && validPadding) padding = values
         }
         var input = ButtonConfiguration(title, size, scale, weight, fontStyle,
-            fontFamily.ifEmpty { null }, direction, alignment, brightness, padding = padding, typographyVersion = if (version >= 13) 1 else 0, iconMetricsVersion = if (version == 14) 1 else 0)
-        val content = if (version == 5 || version >= 13) readButtonContent(record, input) else input to true
+            fontFamily.ifEmpty { null }, direction, alignment, brightness, padding = padding, typographyVersion = if (optional) 1 else 0, iconMetricsVersion = if (version == 14) 1 else 0)
+        val canonicalSubtree = version != 23 || record.remaining() >= 56 &&
+            (0 until 40).all { record.get(record.position() + it) == 0.toByte() }
+        val content = if (version == 5 || optional || version == 23) readButtonContent(record, input) else input to true
         input = content.first.copy(family = family, profile = style)
-        val valid = content.second && validPadding && flags == 0 && reserved == 0 && tail.all { it == 0.toByte() } &&
+        val preferred = if (version == 23) record.double to record.double else null
+        if (preferred != null) input = input.copy(preferredContent = preferred)
+        val valid = canonicalSubtree && (preferred == null || family == 2 && title.isEmpty() &&
+            listOf(preferred.first, preferred.second).all { it.isFinite() && it >= 0 && representable(it) }) && content.second && validPadding && flags == 0 && reserved == 0 && tail.all { it == 0.toByte() } &&
             serial > 0 && resource.isNotEmpty() && locale.isNotEmpty() &&
-            density.isFinite() && density > 0 && size.isFinite() && (size > 0 || version >= 13 && size == 0.0) && (version < 13 || size <= 4096) &&
+            density.isFinite() && density > 0 && size.isFinite() && (size > 0 || optional && size == 0.0) && (!optional || size <= 4096) &&
             scale.isFinite() && scale > 0 && (size * scale).isFinite() &&
-            (weight in 100..900 && weight % 100 == 0 || version >= 13 && weight == 0) && (fontStyle in 0..1 || version >= 13 && fontStyle == 255) &&
+            (weight in 100..900 && weight % 100 == 0 || optional && weight == 0) && (fontStyle in 0..1 || optional && fontStyle == 255) &&
             direction in 0..1 && alignment in 0..3 && linePolicy == 0 && brightness in 0..1 &&
             !title.contains('\n') && !title.contains('\r') &&
             bounds(minWidth, maxWidth) && bounds(minHeight, maxHeight) &&
             listOf(minWidth, maxWidth, minHeight, maxHeight).all { representable(it) } &&
-            fontPixels.isFinite() && (fontPixels > 0 || version >= 13 && fontPixels == 0.0) && fontPixels <= Float.MAX_VALUE.toDouble()
-        val status = if (!((family == 1 && style == 1) || (family == 2 && style in 1..4 && (version == 5 || version >= 13) && title.isEmpty())) || mapping != (if (version >= 13) 3 else version - 2)) -102 else if (valid) 0 else -103
+            fontPixels.isFinite() && (fontPixels > 0 || optional && fontPixels == 0.0) && fontPixels <= Float.MAX_VALUE.toDouble()
+        val status = if (!((family == 1 && style == 1) || (family == 2 && style in 1..4 && (version == 5 || optional || version == 23) && title.isEmpty())) || mapping != (if (optional || version == 23) 3 else version - 2)) -102 else if (valid) 0 else -103
         return ButtonFitRecord(serial, density, locale, resource,
             input,
             minWidth, maxWidth, minHeight, maxHeight, status)
@@ -1326,7 +1342,7 @@ object NativelyMeasurementHost {
         }
 
         val version = requestBuffer.int
-        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 && version != 12 && version != 13 && version != 14 && version != 15 && version != 16 && version != 17 && version != 18 && version != 19 && version != 20 && version != 21 && version != 22) {
+        if (version != LEGACY_ABI_VERSION && version != ABI_VERSION && version != 3 && version != 4 && version != 5 && version != 12 && version != 13 && version != 14 && version != 15 && version != 16 && version != 17 && version != 18 && version != 19 && version != 20 && version != 21 && version != 22 && version != 23) {
             return -4L // NATIVELY_ERROR_UNSUPPORTED_VERSION
         }
 
@@ -1344,7 +1360,7 @@ object NativelyMeasurementHost {
         if (version >= 13) {
             if (count == 0 || requestBuffer.remaining() != payloadLen || payloadLen < 8) return -15
             return when (requestBuffer.getShort(requestBuffer.position() + 4).toInt()) {
-                1 -> if (version >= 15) -103 else measureButtons(requestBuffer, responseBuffer, count, version, context)
+                1 -> if (version >= 15 && version != 23) -103 else measureButtons(requestBuffer, responseBuffer, count, version, context)
                 3 -> measureAppBars(requestBuffer, responseBuffer, count, context, version)
                 else -> -103
             }

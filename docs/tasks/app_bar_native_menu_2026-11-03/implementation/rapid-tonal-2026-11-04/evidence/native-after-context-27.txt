@@ -1,0 +1,54 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -scheme NativelyIos -destination id=394B2939-328F-412D-9199-74C45E9164E6 -parallel-testing-enabled NO -derivedDataPath /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/native-before -resultBundlePath /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/native-after-context-27.xcresult "-only-testing:NativelyIosTests/NavigationPageTests/testMenuSwitchingKeepsEachOwnersConfigurationAndCompletionAuthority" "-only-testing:NativelyIosTests/NavigationPageTests/testMenuReopeningKeepsCurrentConfigurationAndCompletionAuthority" "-only-testing:NativelyIosTests/ConfiguredButtonFittingTests" "-only-testing:NativelyIosTests/AppBarSubtreeTests" "-only-testing:NativelyIosTests/NativeMenuTests" "-only-testing:NativelyIosTests/NativelyIosTests/testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups" "-only-testing:NativelyIosTests/NativelyIosTests/testImplicitTonalBackgroundOwnershipInLeadingAndActionsRetainsControls"
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testBodySlotPreservesOuterFrameAndSoleAccessibleButton]' passed (0.070 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testCapabilityIsIndependentOfButtonAndSearchCapabilities]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots]' passed (0.170 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership]' passed (0.007 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDetachedRootIsReattachedWhenItsViewIsReused]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testEmptyReservationPreferredGrowthAndCompressedAllocation]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testNativeButtonInsetsBoundsAndInputRemainOnControl]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testNavigationBarRoutesRealHitToBackingButton]' passed (0.016 seconds).
+Test Suite 'AppBarSubtreeTests' passed at 2026-11-04 21:42:06.847.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.267 (0.271) seconds
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets]' passed (0.009 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonRetainedFontAndForegroundClear]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonScaleOnceAndMetricStateInvariance]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testFittingQueryVersusAllocatedNativeGeometry]' passed (0.028 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHeldStyleUpdateRetainsNativeStateAndDisabledForeground]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration]' passed (0.024 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testImplicitTonalAppBarUsesNativeContentFittingAndPreservesExplicitFactories]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeContrastAndFocusEligibilityMetricParity]' passed (0.102 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleRetainedShapeClipAndAccessibilityState]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleV5IndependentExtensionAndClosedFailures]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRequiredSelfConstraintsQueryDoesNotAllocateFrame]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedBackgroundReplacementClearingAndExplicitTransparency]' passed (0.802 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedSystemStateAndHeldStyleRenderedParity]' passed (1.621 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing]' passed (0.014 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarWirePreservesExplicitConfigurationFallback]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testStyledV4PaddingParityValidationAndLegacyDispatch]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemBackgroundDefaultsAndForegroundOnlyRenderedParity]' passed (0.816 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemForegroundClearingAndNativeTintInheritance]' passed (0.130 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testTaggedButtonWireContextFittingAndClosedFailures]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV8ControlSizeWireMatchesIndependentUIKit]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV9StyleWireMatchesUIKitAndRejectsInvalidSelectors]' passed (0.005 seconds).
+Test Suite 'ConfiguredButtonFittingTests' passed at 2026-11-04 21:42:10.448.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 3.592 (3.600) seconds
+Test Case '-[NativelyIosTests.NativeMenuTests testAssociationOwnerValidation]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testMalformedSnapshotsAreRejected]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testRecursiveHierarchyUsesNativeMenusAndOnlyEnabledLeavesSelect]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testStatesAndOmittedPreferenceUseIndependentUIKitDefaults]' passed (0.001 seconds).
+Test Suite 'NativeMenuTests' passed at 2026-11-04 21:42:10.459.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.009 (0.011) seconds
+Test Case '-[NativelyIosTests.NativelyIosTests testImplicitTonalBackgroundOwnershipInLeadingAndActionsRetainsControls]' passed (0.036 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups]' passed (0.057 seconds).
+Test Suite 'NativelyIosTests' passed at 2026-11-04 21:42:10.553.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.093 (0.094) seconds
+Test Case '-[NativelyIosTests.NavigationPageTests testMenuReopeningKeepsCurrentConfigurationAndCompletionAuthority]' passed (0.025 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testMenuSwitchingKeepsEachOwnersConfigurationAndCompletionAuthority]' passed (0.023 seconds).
+Test Suite 'NavigationPageTests' passed at 2026-11-04 21:42:10.601.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.048 (0.049) seconds
+Test Suite 'NativelyIosTests.xctest' passed at 2026-11-04 21:42:10.602.
+	 Executed 37 tests, with 0 failures (0 unexpected) in 4.009 (4.026) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 21:42:10.602.
+	 Executed 37 tests, with 0 failures (0 unexpected) in 4.009 (4.026) seconds
+** TEST SUCCEEDED **

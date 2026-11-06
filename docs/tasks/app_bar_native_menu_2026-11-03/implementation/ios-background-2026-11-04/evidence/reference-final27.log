@@ -1,0 +1,1193 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Control.xcodeproj -scheme Control -destination id=394B2939-328F-412D-9199-74C45E9164E6 -parallel-testing-enabled NO -derivedDataPath /tmp/natively-menu-background-20261104/control-build "-only-testing:ControlTests/ControlTests/testReferenceMatrix" -resultBundlePath /tmp/natively-menu-background-20261104/reference-final27.xcresult test-without-building
+
+Writing result bundle at path:
+	/tmp/natively-menu-background-20261104/reference-final27.xcresult
+
+2026-11-04 10:26:27.352 xcodebuild[94875:13880302] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:26:28.725974+0100 ControlTests-Runner[94895:13880651] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-04 10:26:32.498.
+Test Suite 'ControlTests.xctest' started at 2026-11-04 10:26:32.498.
+Test Suite 'ControlTests' started at 2026-11-04 10:26:32.498.
+Test Case '-[ControlTests.ControlTests testReferenceMatrix]' started.
+    t =     0.00s Start Test at 2026-11-04 10:26:32.501
+    t =     0.02s Set Up
+    t =     0.02s Terminate com.natively.uikitcontrol:0
+    t =     0.02s Open com.natively.uikitcontrol
+    t =     0.03s     Launch com.natively.uikitcontrol
+2026-11-04 10:26:32.593 xcodebuild[94875:13880302] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-04 10:26:32.593 xcodebuild[94875:13880302] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-11-04 10:26:32.619 xcodebuild[94875:13880302] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     0.73s         Setting up automation session
+objc[94895]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.IfWjJK/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x106040398) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.IfWjJK/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106200310). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     3.49s         Wait for com.natively.uikitcontrol to idle
+    t =     4.87s Waiting 10.0s for "Appearance default" StaticText to exist
+    t =     5.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance default" StaticText`
+    t =     5.91s         Checking existence of `"Appearance default" StaticText`
+    t =     5.99s Waiting 20.0s for "Task Options" Button to exist
+    t =     7.04s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =     7.04s         Checking existence of `"Task Options" Button`
+    t =     7.08s Find the "Task Options" Button
+    t =     7.10s Find the Target Application 'com.natively.uikitcontrol'
+    t =     7.24s Added attachment named 'reference-light-default-icon-idle'
+SURFACE_FRAME reference-light-default-icon-idle 1793784399.7408519
+SURFACE_PRESS reference-light-default-icon 1793784399.7408772
+    t =     7.24s Press "Task Options" Button for 0.3 seconds
+    t =     7.24s     Wait for com.natively.uikitcontrol to idle
+    t =     7.25s     Find the "Task Options" Button
+    t =     7.26s     Check for interrupting elements affecting "Task Options" Button
+    t =     7.29s     Synthesize event
+    t =     7.92s     Wait for com.natively.uikitcontrol to idle
+    t =     8.76s Waiting 5.0s for "Show Completed" Button to exist
+    t =     9.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =     9.80s         Checking existence of `"Show Completed" Button`
+    t =     9.85s Find the "Export Unavailable" Button
+    t =     9.88s Find the Target Application 'com.natively.uikitcontrol'
+    t =    10.01s Added attachment named 'reference-light-default-icon-menu'
+SURFACE_FRAME reference-light-default-icon-menu 1793784402.506691
+    t =    10.01s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =    10.01s     Wait for com.natively.uikitcontrol to idle
+    t =    10.01s     Find the Target Application 'com.natively.uikitcontrol'
+    t =    10.03s     Check for interrupting elements affecting "Control" Application
+    t =    10.06s     Synthesize event
+    t =    10.06s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    10.08s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    10.10s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    10.41s     Wait for com.natively.uikitcontrol to idle
+    t =    11.44s Waiting 8.0s for "Show Completed" Button to not exist
+    t =    12.45s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    12.45s         Checking existence of `"Show Completed" Button`
+    t =    12.48s Find the Target Application 'com.natively.uikitcontrol'
+    t =    12.61s Added attachment named 'reference-light-default-icon-dismissed'
+SURFACE_FRAME reference-light-default-icon-dismissed 1793784405.112052
+    t =    12.61s Waiting 20.0s for "Account Status" Button to exist
+    t =    13.66s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =    13.66s         Checking existence of `"Account Status" Button`
+    t =    13.68s Find the "Account Status" Button
+    t =    13.70s Find the Target Application 'com.natively.uikitcontrol'
+    t =    13.84s Added attachment named 'reference-light-default-avatar-idle'
+SURFACE_FRAME reference-light-default-avatar-idle 1793784406.338395
+SURFACE_PRESS reference-light-default-avatar 1793784406.3384209
+    t =    13.84s Press "Account Status" Button for 0.3 seconds
+    t =    13.84s     Wait for com.natively.uikitcontrol to idle
+    t =    13.84s     Find the "Account Status" Button
+    t =    13.86s     Check for interrupting elements affecting "Account Status" Button
+    t =    13.89s     Synthesize event
+    t =    14.47s     Wait for com.natively.uikitcontrol to idle
+    t =    15.28s Waiting 5.0s for "Show Completed" Button to exist
+    t =    16.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    16.33s         Checking existence of `"Show Completed" Button`
+    t =    16.37s Find the "Export Unavailable" Button
+    t =    16.40s Find the Target Application 'com.natively.uikitcontrol'
+    t =    16.53s Added attachment named 'reference-light-default-avatar-menu'
+SURFACE_FRAME reference-light-default-avatar-menu 1793784409.032702
+    t =    16.53s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =    16.53s     Wait for com.natively.uikitcontrol to idle
+    t =    16.54s     Find the Target Application 'com.natively.uikitcontrol'
+    t =    16.56s     Check for interrupting elements affecting "Control" Application
+    t =    16.58s     Synthesize event
+    t =    16.59s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    16.61s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    16.63s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    16.94s     Wait for com.natively.uikitcontrol to idle
+    t =    17.97s Waiting 8.0s for "Show Completed" Button to not exist
+    t =    19.01s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    19.01s         Checking existence of `"Show Completed" Button`
+    t =    19.05s Find the Target Application 'com.natively.uikitcontrol'
+    t =    19.19s Added attachment named 'reference-light-default-avatar-dismissed'
+SURFACE_FRAME reference-light-default-avatar-dismissed 1793784411.686693
+    t =    19.19s Tap "Next appearance" Button
+    t =    19.19s     Wait for com.natively.uikitcontrol to idle
+    t =    19.19s     Find the "Next appearance" Button
+    t =    19.22s     Check for interrupting elements affecting "Next appearance" Button
+    t =    19.24s     Synthesize event
+    t =    19.54s     Wait for com.natively.uikitcontrol to idle
+    t =    19.83s Waiting 10.0s for "Appearance plain" StaticText to exist
+    t =    20.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance plain" StaticText`
+    t =    20.87s         Checking existence of `"Appearance plain" StaticText`
+    t =    20.90s Waiting 20.0s for "Task Options" Button to exist
+    t =    21.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =    21.94s         Checking existence of `"Task Options" Button`
+    t =    21.97s Find the "Task Options" Button
+    t =    21.99s Find the Target Application 'com.natively.uikitcontrol'
+    t =    22.12s Added attachment named 'reference-light-plain-icon-idle'
+SURFACE_FRAME reference-light-plain-icon-idle 1793784414.621115
+SURFACE_PRESS reference-light-plain-icon 1793784414.621136
+    t =    22.12s Press "Task Options" Button for 0.3 seconds
+    t =    22.12s     Wait for com.natively.uikitcontrol to idle
+    t =    22.13s     Find the "Task Options" Button
+    t =    22.14s     Check for interrupting elements affecting "Task Options" Button
+    t =    22.17s     Synthesize event
+    t =    22.76s     Wait for com.natively.uikitcontrol to idle
+    t =    23.55s Waiting 5.0s for "Show Completed" Button to exist
+    t =    24.59s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    24.60s         Checking existence of `"Show Completed" Button`
+    t =    24.62s Find the "Export Unavailable" Button
+    t =    24.63s Find the Target Application 'com.natively.uikitcontrol'
+    t =    24.76s Added attachment named 'reference-light-plain-icon-menu'
+SURFACE_FRAME reference-light-plain-icon-menu 1793784417.259725
+    t =    24.76s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =    24.76s     Wait for com.natively.uikitcontrol to idle
+    t =    24.76s     Find the Target Application 'com.natively.uikitcontrol'
+    t =    24.78s     Check for interrupting elements affecting "Control" Application
+    t =    24.79s     Synthesize event
+    t =    24.80s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    24.81s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    24.82s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    25.12s     Wait for com.natively.uikitcontrol to idle
+    t =    26.15s Waiting 8.0s for "Show Completed" Button to not exist
+    t =    27.17s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    27.18s         Checking existence of `"Show Completed" Button`
+    t =    27.20s Find the Target Application 'com.natively.uikitcontrol'
+    t =    27.33s Added attachment named 'reference-light-plain-icon-dismissed'
+SURFACE_FRAME reference-light-plain-icon-dismissed 1793784419.830862
+    t =    27.33s Waiting 20.0s for "Account Status" Button to exist
+    t =    28.37s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =    28.37s         Checking existence of `"Account Status" Button`
+    t =    28.40s Find the "Account Status" Button
+    t =    28.42s Find the Target Application 'com.natively.uikitcontrol'
+    t =    28.55s Added attachment named 'reference-light-plain-avatar-idle'
+SURFACE_FRAME reference-light-plain-avatar-idle 1793784421.047857
+SURFACE_PRESS reference-light-plain-avatar 1793784421.047895
+    t =    28.55s Press "Account Status" Button for 0.3 seconds
+    t =    28.55s     Wait for com.natively.uikitcontrol to idle
+    t =    28.55s     Find the "Account Status" Button
+    t =    28.57s     Check for interrupting elements affecting "Account Status" Button
+    t =    28.60s     Synthesize event
+    t =    29.19s     Wait for com.natively.uikitcontrol to idle
+    t =    29.99s Waiting 5.0s for "Show Completed" Button to exist
+    t =    31.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    31.03s         Checking existence of `"Show Completed" Button`
+    t =    31.05s Find the "Export Unavailable" Button
+    t =    31.06s Find the Target Application 'com.natively.uikitcontrol'
+    t =    31.19s Added attachment named 'reference-light-plain-avatar-menu'
+SURFACE_FRAME reference-light-plain-avatar-menu 1793784423.686732
+    t =    31.19s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =    31.19s     Wait for com.natively.uikitcontrol to idle
+    t =    31.19s     Find the Target Application 'com.natively.uikitcontrol'
+    t =    31.20s     Check for interrupting elements affecting "Control" Application
+    t =    31.22s     Synthesize event
+    t =    31.22s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    31.24s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    31.25s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    31.55s     Wait for com.natively.uikitcontrol to idle
+    t =    32.59s Waiting 8.0s for "Show Completed" Button to not exist
+    t =    33.62s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    33.62s         Checking existence of `"Show Completed" Button`
+    t =    33.66s Find the Target Application 'com.natively.uikitcontrol'
+    t =    33.80s Added attachment named 'reference-light-plain-avatar-dismissed'
+SURFACE_FRAME reference-light-plain-avatar-dismissed 1793784426.294166
+    t =    33.80s Tap "Next appearance" Button
+    t =    33.80s     Wait for com.natively.uikitcontrol to idle
+    t =    33.80s     Find the "Next appearance" Button
+    t =    33.82s     Check for interrupting elements affecting "Next appearance" Button
+    t =    33.85s     Synthesize event
+    t =    34.14s     Wait for com.natively.uikitcontrol to idle
+    t =    34.43s Waiting 10.0s for "Appearance filled" StaticText to exist
+    t =    35.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance filled" StaticText`
+    t =    35.46s         Checking existence of `"Appearance filled" StaticText`
+    t =    35.48s Waiting 20.0s for "Task Options" Button to exist
+    t =    36.52s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =    36.52s         Checking existence of `"Task Options" Button`
+    t =    36.55s Find the "Task Options" Button
+    t =    36.58s Find the Target Application 'com.natively.uikitcontrol'
+    t =    36.71s Added attachment named 'reference-light-filled-icon-idle'
+SURFACE_FRAME reference-light-filled-icon-idle 1793784429.210185
+SURFACE_PRESS reference-light-filled-icon 1793784429.210209
+    t =    36.71s Press "Task Options" Button for 0.3 seconds
+    t =    36.71s     Wait for com.natively.uikitcontrol to idle
+    t =    36.71s     Find the "Task Options" Button
+    t =    36.73s     Check for interrupting elements affecting "Task Options" Button
+    t =    36.76s     Synthesize event
+    t =    37.35s     Wait for com.natively.uikitcontrol to idle
+    t =    38.14s Waiting 5.0s for "Show Completed" Button to exist
+    t =    39.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    39.24s         Checking existence of `"Show Completed" Button`
+    t =    39.36s Find the "Export Unavailable" Button
+    t =    39.41s Find the Target Application 'com.natively.uikitcontrol'
+    t =    39.57s Added attachment named 'reference-light-filled-icon-menu'
+SURFACE_FRAME reference-light-filled-icon-menu 1793784432.073865
+    t =    39.58s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =    39.58s     Wait for com.natively.uikitcontrol to idle
+    t =    39.58s     Find the Target Application 'com.natively.uikitcontrol'
+    t =    39.60s     Check for interrupting elements affecting "Control" Application
+    t =    39.63s     Synthesize event
+    t =    39.63s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    39.65s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    39.68s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    40.01s     Wait for com.natively.uikitcontrol to idle
+    t =    41.04s Waiting 8.0s for "Show Completed" Button to not exist
+    t =    42.08s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    42.08s         Checking existence of `"Show Completed" Button`
+    t =    42.10s Find the Target Application 'com.natively.uikitcontrol'
+    t =    42.25s Added attachment named 'reference-light-filled-icon-dismissed'
+SURFACE_FRAME reference-light-filled-icon-dismissed 1793784434.744479
+    t =    42.25s Waiting 20.0s for "Account Status" Button to exist
+    t =    43.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =    43.28s         Checking existence of `"Account Status" Button`
+    t =    43.32s Find the "Account Status" Button
+    t =    43.35s Find the Target Application 'com.natively.uikitcontrol'
+    t =    43.49s Added attachment named 'reference-light-filled-avatar-idle'
+SURFACE_FRAME reference-light-filled-avatar-idle 1793784435.989506
+SURFACE_PRESS reference-light-filled-avatar 1793784435.989592
+    t =    43.49s Press "Account Status" Button for 0.3 seconds
+    t =    43.49s     Wait for com.natively.uikitcontrol to idle
+    t =    43.50s     Find the "Account Status" Button
+    t =    43.52s     Check for interrupting elements affecting "Account Status" Button
+    t =    43.55s     Synthesize event
+    t =    44.14s     Wait for com.natively.uikitcontrol to idle
+    t =    44.93s Waiting 5.0s for "Show Completed" Button to exist
+    t =    45.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    45.98s         Checking existence of `"Show Completed" Button`
+    t =    46.01s Find the "Export Unavailable" Button
+    t =    46.03s Find the Target Application 'com.natively.uikitcontrol'
+    t =    46.21s Added attachment named 'reference-light-filled-avatar-menu'
+SURFACE_FRAME reference-light-filled-avatar-menu 1793784438.711772
+    t =    46.21s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =    46.21s     Wait for com.natively.uikitcontrol to idle
+    t =    46.22s     Find the Target Application 'com.natively.uikitcontrol'
+    t =    46.24s     Check for interrupting elements affecting "Control" Application
+    t =    46.26s     Synthesize event
+    t =    46.26s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    46.28s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    46.30s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    46.61s     Wait for com.natively.uikitcontrol to idle
+    t =    47.64s Waiting 8.0s for "Show Completed" Button to not exist
+    t =    48.68s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    48.68s         Checking existence of `"Show Completed" Button`
+    t =    48.71s Find the Target Application 'com.natively.uikitcontrol'
+    t =    48.85s Added attachment named 'reference-light-filled-avatar-dismissed'
+SURFACE_FRAME reference-light-filled-avatar-dismissed 1793784441.351517
+    t =    48.85s Tap "Next appearance" Button
+    t =    48.85s     Wait for com.natively.uikitcontrol to idle
+    t =    48.86s     Find the "Next appearance" Button
+    t =    48.88s     Check for interrupting elements affecting "Next appearance" Button
+    t =    48.91s     Synthesize event
+    t =    49.20s     Wait for com.natively.uikitcontrol to idle
+    t =    49.50s Waiting 10.0s for "Appearance glass" StaticText to exist
+    t =    50.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance glass" StaticText`
+    t =    50.53s         Checking existence of `"Appearance glass" StaticText`
+    t =    50.56s Waiting 20.0s for "Task Options" Button to exist
+    t =    51.60s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =    51.60s         Checking existence of `"Task Options" Button`
+    t =    51.63s Find the "Task Options" Button
+    t =    51.66s Find the Target Application 'com.natively.uikitcontrol'
+    t =    51.80s Added attachment named 'reference-light-glass-icon-idle'
+SURFACE_FRAME reference-light-glass-icon-idle 1793784444.300657
+SURFACE_PRESS reference-light-glass-icon 1793784444.300684
+    t =    51.80s Press "Task Options" Button for 0.3 seconds
+    t =    51.80s     Wait for com.natively.uikitcontrol to idle
+    t =    51.81s     Find the "Task Options" Button
+    t =    51.83s     Check for interrupting elements affecting "Task Options" Button
+    t =    51.86s     Synthesize event
+    t =    52.46s     Wait for com.natively.uikitcontrol to idle
+    t =    53.26s Waiting 5.0s for "Show Completed" Button to exist
+    t =    54.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    54.32s         Checking existence of `"Show Completed" Button`
+    t =    54.35s Find the "Export Unavailable" Button
+    t =    54.38s Find the Target Application 'com.natively.uikitcontrol'
+    t =    54.53s Added attachment named 'reference-light-glass-icon-menu'
+SURFACE_FRAME reference-light-glass-icon-menu 1793784447.0300941
+    t =    54.53s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =    54.53s     Wait for com.natively.uikitcontrol to idle
+    t =    54.54s     Find the Target Application 'com.natively.uikitcontrol'
+    t =    54.56s     Check for interrupting elements affecting "Control" Application
+    t =    54.59s     Synthesize event
+    t =    54.60s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    54.63s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    54.66s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    54.98s     Wait for com.natively.uikitcontrol to idle
+    t =    56.00s Waiting 8.0s for "Show Completed" Button to not exist
+    t =    57.05s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    57.06s         Checking existence of `"Show Completed" Button`
+    t =    57.08s Find the Target Application 'com.natively.uikitcontrol'
+    t =    57.22s Added attachment named 'reference-light-glass-icon-dismissed'
+SURFACE_FRAME reference-light-glass-icon-dismissed 1793784449.717866
+    t =    57.22s Waiting 20.0s for "Account Status" Button to exist
+    t =    58.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =    58.26s         Checking existence of `"Account Status" Button`
+    t =    58.29s Find the "Account Status" Button
+    t =    58.32s Find the Target Application 'com.natively.uikitcontrol'
+    t =    58.45s Added attachment named 'reference-light-glass-avatar-idle'
+SURFACE_FRAME reference-light-glass-avatar-idle 1793784450.9499002
+SURFACE_PRESS reference-light-glass-avatar 1793784450.949928
+    t =    58.45s Press "Account Status" Button for 0.3 seconds
+    t =    58.45s     Wait for com.natively.uikitcontrol to idle
+    t =    58.45s     Find the "Account Status" Button
+    t =    58.48s     Check for interrupting elements affecting "Account Status" Button
+    t =    58.50s     Synthesize event
+    t =    59.10s     Wait for com.natively.uikitcontrol to idle
+    t =    59.91s Waiting 5.0s for "Show Completed" Button to exist
+    t =    60.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    60.94s         Checking existence of `"Show Completed" Button`
+    t =    60.97s Find the "Export Unavailable" Button
+    t =    60.99s Find the Target Application 'com.natively.uikitcontrol'
+    t =    61.13s Added attachment named 'reference-light-glass-avatar-menu'
+SURFACE_FRAME reference-light-glass-avatar-menu 1793784453.634027
+    t =    61.14s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =    61.14s     Wait for com.natively.uikitcontrol to idle
+    t =    61.14s     Find the Target Application 'com.natively.uikitcontrol'
+    t =    61.17s     Check for interrupting elements affecting "Control" Application
+    t =    61.20s     Synthesize event
+    t =    61.20s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    61.22s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    61.25s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    61.56s     Wait for com.natively.uikitcontrol to idle
+    t =    62.59s Waiting 8.0s for "Show Completed" Button to not exist
+    t =    63.62s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    63.63s         Checking existence of `"Show Completed" Button`
+    t =    63.67s Find the Target Application 'com.natively.uikitcontrol'
+    t =    63.81s Added attachment named 'reference-light-glass-avatar-dismissed'
+SURFACE_FRAME reference-light-glass-avatar-dismissed 1793784456.309218
+    t =    63.81s Tap "Next appearance" Button
+    t =    63.81s     Wait for com.natively.uikitcontrol to idle
+    t =    63.81s     Find the "Next appearance" Button
+    t =    63.84s     Check for interrupting elements affecting "Next appearance" Button
+    t =    63.88s     Synthesize event
+    t =    64.17s     Wait for com.natively.uikitcontrol to idle
+    t =    64.57s Waiting 10.0s for "Appearance clearGlass" StaticText to exist
+    t =    65.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance clearGlass" StaticText`
+    t =    65.62s         Checking existence of `"Appearance clearGlass" StaticText`
+    t =    65.65s Waiting 20.0s for "Task Options" Button to exist
+    t =    66.68s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =    66.68s         Checking existence of `"Task Options" Button`
+    t =    66.70s Find the "Task Options" Button
+    t =    66.73s Find the Target Application 'com.natively.uikitcontrol'
+    t =    66.86s Added attachment named 'reference-light-clearGlass-icon-idle'
+SURFACE_FRAME reference-light-clearGlass-icon-idle 1793784459.363004
+SURFACE_PRESS reference-light-clearGlass-icon 1793784459.363029
+    t =    66.86s Press "Task Options" Button for 0.3 seconds
+    t =    66.86s     Wait for com.natively.uikitcontrol to idle
+    t =    66.87s     Find the "Task Options" Button
+    t =    66.89s     Check for interrupting elements affecting "Task Options" Button
+    t =    66.92s     Synthesize event
+    t =    67.53s     Wait for com.natively.uikitcontrol to idle
+    t =    68.32s Waiting 5.0s for "Show Completed" Button to exist
+    t =    69.37s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    69.37s         Checking existence of `"Show Completed" Button`
+    t =    69.40s Find the "Export Unavailable" Button
+    t =    69.44s Find the Target Application 'com.natively.uikitcontrol'
+    t =    69.57s Added attachment named 'reference-light-clearGlass-icon-menu'
+SURFACE_FRAME reference-light-clearGlass-icon-menu 1793784462.07402
+    t =    69.58s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =    69.58s     Wait for com.natively.uikitcontrol to idle
+    t =    69.58s     Find the Target Application 'com.natively.uikitcontrol'
+    t =    69.60s     Check for interrupting elements affecting "Control" Application
+    t =    69.63s     Synthesize event
+    t =    69.64s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    69.66s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    69.69s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    70.00s     Wait for com.natively.uikitcontrol to idle
+    t =    71.04s Waiting 8.0s for "Show Completed" Button to not exist
+    t =    72.09s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    72.09s         Checking existence of `"Show Completed" Button`
+    t =    72.12s Find the Target Application 'com.natively.uikitcontrol'
+    t =    72.25s Added attachment named 'reference-light-clearGlass-icon-dismissed'
+SURFACE_FRAME reference-light-clearGlass-icon-dismissed 1793784464.753818
+    t =    72.26s Waiting 20.0s for "Account Status" Button to exist
+    t =    73.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =    73.28s         Checking existence of `"Account Status" Button`
+    t =    73.31s Find the "Account Status" Button
+    t =    73.33s Find the Target Application 'com.natively.uikitcontrol'
+    t =    73.47s Added attachment named 'reference-light-clearGlass-avatar-idle'
+SURFACE_FRAME reference-light-clearGlass-avatar-idle 1793784465.966411
+SURFACE_PRESS reference-light-clearGlass-avatar 1793784465.9664412
+    t =    73.47s Press "Account Status" Button for 0.3 seconds
+    t =    73.47s     Wait for com.natively.uikitcontrol to idle
+    t =    73.47s     Find the "Account Status" Button
+    t =    73.49s     Check for interrupting elements affecting "Account Status" Button
+    t =    73.52s     Synthesize event
+    t =    74.12s     Wait for com.natively.uikitcontrol to idle
+    t =    74.93s Waiting 5.0s for "Show Completed" Button to exist
+    t =    75.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    75.96s         Checking existence of `"Show Completed" Button`
+    t =    76.00s Find the "Export Unavailable" Button
+    t =    76.04s Find the Target Application 'com.natively.uikitcontrol'
+    t =    76.18s Added attachment named 'reference-light-clearGlass-avatar-menu'
+SURFACE_FRAME reference-light-clearGlass-avatar-menu 1793784468.675918
+    t =    76.18s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =    76.18s     Wait for com.natively.uikitcontrol to idle
+    t =    76.18s     Find the Target Application 'com.natively.uikitcontrol'
+    t =    76.21s     Check for interrupting elements affecting "Control" Application
+    t =    76.24s     Synthesize event
+    t =    76.25s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    76.27s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    76.30s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    76.62s     Wait for com.natively.uikitcontrol to idle
+    t =    77.66s Waiting 8.0s for "Show Completed" Button to not exist
+    t =    78.70s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    78.70s         Checking existence of `"Show Completed" Button`
+    t =    78.72s Find the Target Application 'com.natively.uikitcontrol'
+    t =    78.86s Added attachment named 'reference-light-clearGlass-avatar-dismissed'
+SURFACE_FRAME reference-light-clearGlass-avatar-dismissed 1793784471.359809
+    t =    78.86s Tap "Next appearance" Button
+    t =    78.86s     Wait for com.natively.uikitcontrol to idle
+    t =    78.87s     Find the "Next appearance" Button
+    t =    78.89s     Check for interrupting elements affecting "Next appearance" Button
+    t =    78.92s     Synthesize event
+    t =    79.21s     Wait for com.natively.uikitcontrol to idle
+    t =    79.51s Waiting 10.0s for "Appearance prominentGlass" StaticText to exist
+    t =    80.55s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance prominentGlass" StaticText`
+    t =    80.56s         Checking existence of `"Appearance prominentGlass" StaticText`
+    t =    80.59s Waiting 20.0s for "Task Options" Button to exist
+    t =    81.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =    81.62s         Checking existence of `"Task Options" Button`
+    t =    81.66s Find the "Task Options" Button
+    t =    81.69s Find the Target Application 'com.natively.uikitcontrol'
+    t =    81.85s Added attachment named 'reference-light-prominentGlass-icon-idle'
+SURFACE_FRAME reference-light-prominentGlass-icon-idle 1793784474.348009
+SURFACE_PRESS reference-light-prominentGlass-icon 1793784474.348034
+    t =    81.85s Press "Task Options" Button for 0.3 seconds
+    t =    81.85s     Wait for com.natively.uikitcontrol to idle
+    t =    81.85s     Find the "Task Options" Button
+    t =    81.87s     Check for interrupting elements affecting "Task Options" Button
+    t =    81.91s     Synthesize event
+    t =    82.51s     Wait for com.natively.uikitcontrol to idle
+    t =    83.31s Waiting 5.0s for "Show Completed" Button to exist
+    t =    84.35s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    84.35s         Checking existence of `"Show Completed" Button`
+    t =    84.38s Find the "Export Unavailable" Button
+    t =    84.41s Find the Target Application 'com.natively.uikitcontrol'
+    t =    84.55s Added attachment named 'reference-light-prominentGlass-icon-menu'
+SURFACE_FRAME reference-light-prominentGlass-icon-menu 1793784477.053844
+    t =    84.56s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =    84.56s     Wait for com.natively.uikitcontrol to idle
+    t =    84.56s     Find the Target Application 'com.natively.uikitcontrol'
+    t =    84.58s     Check for interrupting elements affecting "Control" Application
+    t =    84.61s     Synthesize event
+    t =    84.62s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    84.64s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    84.67s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    84.98s     Wait for com.natively.uikitcontrol to idle
+    t =    86.02s Waiting 8.0s for "Show Completed" Button to not exist
+    t =    87.06s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    87.06s         Checking existence of `"Show Completed" Button`
+    t =    87.09s Find the Target Application 'com.natively.uikitcontrol'
+    t =    87.23s Added attachment named 'reference-light-prominentGlass-icon-dismissed'
+SURFACE_FRAME reference-light-prominentGlass-icon-dismissed 1793784479.724739
+    t =    87.23s Waiting 20.0s for "Account Status" Button to exist
+    t =    88.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =    88.26s         Checking existence of `"Account Status" Button`
+    t =    88.29s Find the "Account Status" Button
+    t =    88.31s Find the Target Application 'com.natively.uikitcontrol'
+    t =    88.45s Added attachment named 'reference-light-prominentGlass-avatar-idle'
+SURFACE_FRAME reference-light-prominentGlass-avatar-idle 1793784480.949164
+SURFACE_PRESS reference-light-prominentGlass-avatar 1793784480.9491959
+    t =    88.45s Press "Account Status" Button for 0.3 seconds
+    t =    88.45s     Wait for com.natively.uikitcontrol to idle
+    t =    88.45s     Find the "Account Status" Button
+    t =    88.48s     Check for interrupting elements affecting "Account Status" Button
+    t =    88.51s     Synthesize event
+    t =    89.10s     Wait for com.natively.uikitcontrol to idle
+    t =    89.91s Waiting 5.0s for "Show Completed" Button to exist
+    t =    90.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    90.94s         Checking existence of `"Show Completed" Button`
+    t =    90.97s Find the "Export Unavailable" Button
+    t =    91.00s Find the Target Application 'com.natively.uikitcontrol'
+    t =    91.13s Added attachment named 'reference-light-prominentGlass-avatar-menu'
+SURFACE_FRAME reference-light-prominentGlass-avatar-menu 1793784483.63257
+    t =    91.13s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =    91.13s     Wait for com.natively.uikitcontrol to idle
+    t =    91.14s     Find the Target Application 'com.natively.uikitcontrol'
+    t =    91.16s     Check for interrupting elements affecting "Control" Application
+    t =    91.19s     Synthesize event
+    t =    91.19s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    91.21s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    91.24s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    91.55s     Wait for com.natively.uikitcontrol to idle
+    t =    92.59s Waiting 8.0s for "Show Completed" Button to not exist
+    t =    93.62s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =    93.62s         Checking existence of `"Show Completed" Button`
+    t =    93.64s Find the Target Application 'com.natively.uikitcontrol'
+    t =    93.77s Added attachment named 'reference-light-prominentGlass-avatar-dismissed'
+SURFACE_FRAME reference-light-prominentGlass-avatar-dismissed 1793784486.273886
+    t =    93.78s Tap "Next appearance" Button
+    t =    93.78s     Wait for com.natively.uikitcontrol to idle
+    t =    93.78s     Find the "Next appearance" Button
+    t =    93.80s     Check for interrupting elements affecting "Next appearance" Button
+    t =    93.83s     Synthesize event
+    t =    94.12s     Wait for com.natively.uikitcontrol to idle
+    t =    94.43s Waiting 10.0s for "Appearance prominentClearGlass" StaticText to exist
+    t =    95.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance prominentClearGlass" StaticText`
+    t =    95.45s         Checking existence of `"Appearance prominentClearGlass" StaticText`
+    t =    95.49s Waiting 20.0s for "Task Options" Button to exist
+    t =    96.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =    96.51s         Checking existence of `"Task Options" Button`
+    t =    96.53s Find the "Task Options" Button
+    t =    96.55s Find the Target Application 'com.natively.uikitcontrol'
+    t =    96.69s Added attachment named 'reference-light-prominentClearGlass-icon-idle'
+SURFACE_FRAME reference-light-prominentClearGlass-icon-idle 1793784489.1908379
+SURFACE_PRESS reference-light-prominentClearGlass-icon 1793784489.190864
+    t =    96.69s Press "Task Options" Button for 0.3 seconds
+    t =    96.69s     Wait for com.natively.uikitcontrol to idle
+    t =    96.70s     Find the "Task Options" Button
+    t =    96.72s     Check for interrupting elements affecting "Task Options" Button
+    t =    96.75s     Synthesize event
+    t =    97.34s     Wait for com.natively.uikitcontrol to idle
+    t =    98.14s Waiting 5.0s for "Show Completed" Button to exist
+    t =    99.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    99.19s         Checking existence of `"Show Completed" Button`
+    t =    99.22s Find the "Export Unavailable" Button
+    t =    99.25s Find the Target Application 'com.natively.uikitcontrol'
+    t =    99.38s Added attachment named 'reference-light-prominentClearGlass-icon-menu'
+SURFACE_FRAME reference-light-prominentClearGlass-icon-menu 1793784491.883062
+    t =    99.38s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =    99.38s     Wait for com.natively.uikitcontrol to idle
+    t =    99.39s     Find the Target Application 'com.natively.uikitcontrol'
+    t =    99.41s     Check for interrupting elements affecting "Control" Application
+    t =    99.44s     Synthesize event
+    t =    99.44s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    99.46s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    99.49s         Find the Target Application 'com.natively.uikitcontrol'
+    t =    99.80s     Wait for com.natively.uikitcontrol to idle
+    t =   100.84s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   101.88s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   101.88s         Checking existence of `"Show Completed" Button`
+    t =   101.90s Find the Target Application 'com.natively.uikitcontrol'
+    t =   102.04s Added attachment named 'reference-light-prominentClearGlass-icon-dismissed'
+SURFACE_FRAME reference-light-prominentClearGlass-icon-dismissed 1793784494.537888
+    t =   102.04s Waiting 20.0s for "Account Status" Button to exist
+    t =   103.08s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   103.08s         Checking existence of `"Account Status" Button`
+    t =   103.11s Find the "Account Status" Button
+    t =   103.13s Find the Target Application 'com.natively.uikitcontrol'
+    t =   103.27s Added attachment named 'reference-light-prominentClearGlass-avatar-idle'
+SURFACE_FRAME reference-light-prominentClearGlass-avatar-idle 1793784495.767833
+SURFACE_PRESS reference-light-prominentClearGlass-avatar 1793784495.767861
+    t =   103.27s Press "Account Status" Button for 0.3 seconds
+    t =   103.27s     Wait for com.natively.uikitcontrol to idle
+    t =   103.27s     Find the "Account Status" Button
+    t =   103.29s     Check for interrupting elements affecting "Account Status" Button
+    t =   103.32s     Synthesize event
+    t =   103.91s     Wait for com.natively.uikitcontrol to idle
+    t =   104.73s Waiting 5.0s for "Show Completed" Button to exist
+    t =   105.76s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   105.77s         Checking existence of `"Show Completed" Button`
+    t =   105.79s Find the "Export Unavailable" Button
+    t =   105.82s Find the Target Application 'com.natively.uikitcontrol'
+    t =   105.98s Added attachment named 'reference-light-prominentClearGlass-avatar-menu'
+SURFACE_FRAME reference-light-prominentClearGlass-avatar-menu 1793784498.476547
+    t =   105.98s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =   105.98s     Wait for com.natively.uikitcontrol to idle
+    t =   106.00s     Find the Target Application 'com.natively.uikitcontrol'
+    t =   106.06s     Check for interrupting elements affecting "Control" Application
+    t =   106.15s     Synthesize event
+    t =   106.15s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   106.18s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   106.22s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   106.53s     Wait for com.natively.uikitcontrol to idle
+    t =   107.56s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   108.60s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   108.60s         Checking existence of `"Show Completed" Button`
+    t =   108.63s Find the Target Application 'com.natively.uikitcontrol'
+    t =   108.77s Added attachment named 'reference-light-prominentClearGlass-avatar-dismissed'
+SURFACE_FRAME reference-light-prominentClearGlass-avatar-dismissed 1793784501.271348
+    t =   108.77s Tap "Next appearance" Button
+    t =   108.77s     Wait for com.natively.uikitcontrol to idle
+    t =   108.78s     Find the "Next appearance" Button
+    t =   108.80s     Check for interrupting elements affecting "Next appearance" Button
+    t =   108.83s     Synthesize event
+    t =   109.13s     Wait for com.natively.uikitcontrol to idle
+    t =   109.42s Terminate com.natively.uikitcontrol:94929
+2026-11-04 10:28:21.937 xcodebuild[94875:13880302] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:28:21.937 xcodebuild[94875:13880302] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:28:21.938 xcodebuild[94875:13880302] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =   110.49s Open com.natively.uikitcontrol
+    t =   110.49s     Launch com.natively.uikitcontrol
+2026-11-04 10:28:22.995 xcodebuild[94875:13880302] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-04 10:28:22.995 xcodebuild[94875:13880302] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-11-04 10:28:22.998 xcodebuild[94875:13880302] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =   110.71s         Setting up automation session
+    t =   113.24s         Wait for com.natively.uikitcontrol to idle
+    t =   114.57s Waiting 10.0s for "Appearance default" StaticText to exist
+    t =   115.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance default" StaticText`
+    t =   115.58s         Checking existence of `"Appearance default" StaticText`
+    t =   115.67s Waiting 20.0s for "Task Options" Button to exist
+    t =   116.71s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   116.71s         Checking existence of `"Task Options" Button`
+    t =   116.74s Find the "Task Options" Button
+    t =   116.76s Find the Target Application 'com.natively.uikitcontrol'
+    t =   116.92s Added attachment named 'reference-dark-default-icon-idle'
+SURFACE_FRAME reference-dark-default-icon-idle 1793784509.415272
+SURFACE_PRESS reference-dark-default-icon 1793784509.4152942
+    t =   116.92s Press "Task Options" Button for 0.3 seconds
+    t =   116.92s     Wait for com.natively.uikitcontrol to idle
+    t =   116.92s     Find the "Task Options" Button
+    t =   116.94s     Check for interrupting elements affecting "Task Options" Button
+    t =   116.97s     Synthesize event
+    t =   117.61s     Wait for com.natively.uikitcontrol to idle
+    t =   118.46s Waiting 5.0s for "Show Completed" Button to exist
+    t =   119.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   119.49s         Checking existence of `"Show Completed" Button`
+    t =   119.53s Find the "Export Unavailable" Button
+    t =   119.56s Find the Target Application 'com.natively.uikitcontrol'
+    t =   119.72s Added attachment named 'reference-dark-default-icon-menu'
+SURFACE_FRAME reference-dark-default-icon-menu 1793784512.218066
+    t =   119.72s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =   119.72s     Wait for com.natively.uikitcontrol to idle
+    t =   119.72s     Find the Target Application 'com.natively.uikitcontrol'
+    t =   119.75s     Check for interrupting elements affecting "Control" Application
+    t =   119.77s     Synthesize event
+    t =   119.78s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   119.80s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   119.82s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   120.13s     Wait for com.natively.uikitcontrol to idle
+    t =   121.17s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   122.20s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   122.20s         Checking existence of `"Show Completed" Button`
+    t =   122.23s Find the Target Application 'com.natively.uikitcontrol'
+    t =   122.38s Added attachment named 'reference-dark-default-icon-dismissed'
+SURFACE_FRAME reference-dark-default-icon-dismissed 1793784514.8800921
+    t =   122.38s Waiting 20.0s for "Account Status" Button to exist
+    t =   123.42s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   123.43s         Checking existence of `"Account Status" Button`
+    t =   123.46s Find the "Account Status" Button
+    t =   123.48s Find the Target Application 'com.natively.uikitcontrol'
+    t =   123.63s Added attachment named 'reference-dark-default-avatar-idle'
+SURFACE_FRAME reference-dark-default-avatar-idle 1793784516.133821
+SURFACE_PRESS reference-dark-default-avatar 1793784516.133856
+    t =   123.64s Press "Account Status" Button for 0.3 seconds
+    t =   123.64s     Wait for com.natively.uikitcontrol to idle
+    t =   123.64s     Find the "Account Status" Button
+    t =   123.66s     Check for interrupting elements affecting "Account Status" Button
+    t =   123.69s     Synthesize event
+    t =   124.28s     Wait for com.natively.uikitcontrol to idle
+    t =   125.09s Waiting 5.0s for "Show Completed" Button to exist
+    t =   126.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   126.13s         Checking existence of `"Show Completed" Button`
+    t =   126.18s Find the "Export Unavailable" Button
+    t =   126.20s Find the Target Application 'com.natively.uikitcontrol'
+    t =   126.37s Added attachment named 'reference-dark-default-avatar-menu'
+SURFACE_FRAME reference-dark-default-avatar-menu 1793784518.865619
+    t =   126.37s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =   126.37s     Wait for com.natively.uikitcontrol to idle
+    t =   126.37s     Find the Target Application 'com.natively.uikitcontrol'
+    t =   126.41s     Check for interrupting elements affecting "Control" Application
+    t =   126.46s     Synthesize event
+    t =   126.46s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   126.48s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   126.51s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   126.82s     Wait for com.natively.uikitcontrol to idle
+    t =   127.85s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   128.91s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   128.91s         Checking existence of `"Show Completed" Button`
+    t =   128.93s Find the Target Application 'com.natively.uikitcontrol'
+    t =   129.09s Added attachment named 'reference-dark-default-avatar-dismissed'
+SURFACE_FRAME reference-dark-default-avatar-dismissed 1793784521.586489
+    t =   129.09s Tap "Next appearance" Button
+    t =   129.09s     Wait for com.natively.uikitcontrol to idle
+    t =   129.09s     Find the "Next appearance" Button
+    t =   129.12s     Check for interrupting elements affecting "Next appearance" Button
+    t =   129.14s     Synthesize event
+    t =   129.44s     Wait for com.natively.uikitcontrol to idle
+    t =   129.73s Waiting 10.0s for "Appearance plain" StaticText to exist
+    t =   130.76s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance plain" StaticText`
+    t =   130.76s         Checking existence of `"Appearance plain" StaticText`
+    t =   130.78s Waiting 20.0s for "Task Options" Button to exist
+    t =   131.83s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   131.83s         Checking existence of `"Task Options" Button`
+    t =   131.85s Find the "Task Options" Button
+    t =   131.88s Find the Target Application 'com.natively.uikitcontrol'
+    t =   132.03s Added attachment named 'reference-dark-plain-icon-idle'
+SURFACE_FRAME reference-dark-plain-icon-idle 1793784524.529633
+SURFACE_PRESS reference-dark-plain-icon 1793784524.5296578
+    t =   132.03s Press "Task Options" Button for 0.3 seconds
+    t =   132.03s     Wait for com.natively.uikitcontrol to idle
+    t =   132.03s     Find the "Task Options" Button
+    t =   132.06s     Check for interrupting elements affecting "Task Options" Button
+    t =   132.09s     Synthesize event
+    t =   132.68s     Wait for com.natively.uikitcontrol to idle
+    t =   133.49s Waiting 5.0s for "Show Completed" Button to exist
+    t =   134.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   134.51s         Checking existence of `"Show Completed" Button`
+    t =   134.53s Find the "Export Unavailable" Button
+    t =   134.55s Find the Target Application 'com.natively.uikitcontrol'
+    t =   134.69s Added attachment named 'reference-dark-plain-icon-menu'
+SURFACE_FRAME reference-dark-plain-icon-menu 1793784527.187419
+    t =   134.69s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =   134.69s     Wait for com.natively.uikitcontrol to idle
+    t =   134.69s     Find the Target Application 'com.natively.uikitcontrol'
+    t =   134.71s     Check for interrupting elements affecting "Control" Application
+    t =   134.72s     Synthesize event
+    t =   134.73s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   134.74s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   134.76s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   135.05s     Wait for com.natively.uikitcontrol to idle
+    t =   136.09s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   137.10s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   137.10s         Checking existence of `"Show Completed" Button`
+    t =   137.14s Find the Target Application 'com.natively.uikitcontrol'
+    t =   137.29s Added attachment named 'reference-dark-plain-icon-dismissed'
+SURFACE_FRAME reference-dark-plain-icon-dismissed 1793784529.786097
+    t =   137.29s Waiting 20.0s for "Account Status" Button to exist
+    t =   138.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   138.33s         Checking existence of `"Account Status" Button`
+    t =   138.37s Find the "Account Status" Button
+    t =   138.40s Find the Target Application 'com.natively.uikitcontrol'
+    t =   138.55s Added attachment named 'reference-dark-plain-avatar-idle'
+SURFACE_FRAME reference-dark-plain-avatar-idle 1793784531.0532432
+SURFACE_PRESS reference-dark-plain-avatar 1793784531.053268
+    t =   138.55s Press "Account Status" Button for 0.3 seconds
+    t =   138.55s     Wait for com.natively.uikitcontrol to idle
+    t =   138.56s     Find the "Account Status" Button
+    t =   138.58s     Check for interrupting elements affecting "Account Status" Button
+    t =   138.61s     Synthesize event
+    t =   139.20s     Wait for com.natively.uikitcontrol to idle
+    t =   140.01s Waiting 5.0s for "Show Completed" Button to exist
+    t =   141.04s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   141.05s         Checking existence of `"Show Completed" Button`
+    t =   141.07s Find the "Export Unavailable" Button
+    t =   141.09s Find the Target Application 'com.natively.uikitcontrol'
+    t =   141.24s Added attachment named 'reference-dark-plain-avatar-menu'
+SURFACE_FRAME reference-dark-plain-avatar-menu 1793784533.738275
+    t =   141.24s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =   141.24s     Wait for com.natively.uikitcontrol to idle
+    t =   141.24s     Find the Target Application 'com.natively.uikitcontrol'
+    t =   141.26s     Check for interrupting elements affecting "Control" Application
+    t =   141.28s     Synthesize event
+    t =   141.28s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   141.29s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   141.31s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   141.61s     Wait for com.natively.uikitcontrol to idle
+    t =   142.64s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   143.67s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   143.67s         Checking existence of `"Show Completed" Button`
+    t =   143.69s Find the Target Application 'com.natively.uikitcontrol'
+    t =   143.85s Added attachment named 'reference-dark-plain-avatar-dismissed'
+SURFACE_FRAME reference-dark-plain-avatar-dismissed 1793784536.3485022
+    t =   143.85s Tap "Next appearance" Button
+    t =   143.85s     Wait for com.natively.uikitcontrol to idle
+    t =   143.85s     Find the "Next appearance" Button
+    t =   143.87s     Check for interrupting elements affecting "Next appearance" Button
+    t =   143.90s     Synthesize event
+    t =   144.19s     Wait for com.natively.uikitcontrol to idle
+    t =   144.49s Waiting 10.0s for "Appearance filled" StaticText to exist
+    t =   145.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance filled" StaticText`
+    t =   145.51s         Checking existence of `"Appearance filled" StaticText`
+    t =   145.54s Waiting 20.0s for "Task Options" Button to exist
+    t =   146.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   146.58s         Checking existence of `"Task Options" Button`
+    t =   146.63s Find the "Task Options" Button
+    t =   146.66s Find the Target Application 'com.natively.uikitcontrol'
+    t =   146.82s Added attachment named 'reference-dark-filled-icon-idle'
+SURFACE_FRAME reference-dark-filled-icon-idle 1793784539.319652
+SURFACE_PRESS reference-dark-filled-icon 1793784539.3196769
+    t =   146.82s Press "Task Options" Button for 0.3 seconds
+    t =   146.82s     Wait for com.natively.uikitcontrol to idle
+    t =   146.83s     Find the "Task Options" Button
+    t =   146.85s     Check for interrupting elements affecting "Task Options" Button
+    t =   146.88s     Synthesize event
+    t =   147.47s     Wait for com.natively.uikitcontrol to idle
+    t =   148.26s Waiting 5.0s for "Show Completed" Button to exist
+    t =   149.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   149.30s         Checking existence of `"Show Completed" Button`
+    t =   149.34s Find the "Export Unavailable" Button
+    t =   149.37s Find the Target Application 'com.natively.uikitcontrol'
+    t =   149.52s Added attachment named 'reference-dark-filled-icon-menu'
+SURFACE_FRAME reference-dark-filled-icon-menu 1793784542.022191
+    t =   149.52s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =   149.52s     Wait for com.natively.uikitcontrol to idle
+    t =   149.53s     Find the Target Application 'com.natively.uikitcontrol'
+    t =   149.55s     Check for interrupting elements affecting "Control" Application
+    t =   149.57s     Synthesize event
+    t =   149.58s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   149.59s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   149.62s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   149.92s     Wait for com.natively.uikitcontrol to idle
+    t =   150.95s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   151.98s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   151.98s         Checking existence of `"Show Completed" Button`
+    t =   152.01s Find the Target Application 'com.natively.uikitcontrol'
+    t =   152.18s Added attachment named 'reference-dark-filled-icon-dismissed'
+SURFACE_FRAME reference-dark-filled-icon-dismissed 1793784544.680904
+    t =   152.18s Waiting 20.0s for "Account Status" Button to exist
+    t =   153.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   153.22s         Checking existence of `"Account Status" Button`
+    t =   153.25s Find the "Account Status" Button
+    t =   153.27s Find the Target Application 'com.natively.uikitcontrol'
+    t =   153.43s Added attachment named 'reference-dark-filled-avatar-idle'
+SURFACE_FRAME reference-dark-filled-avatar-idle 1793784545.9304771
+SURFACE_PRESS reference-dark-filled-avatar 1793784545.930505
+    t =   153.43s Press "Account Status" Button for 0.3 seconds
+    t =   153.43s     Wait for com.natively.uikitcontrol to idle
+    t =   153.44s     Find the "Account Status" Button
+    t =   153.46s     Check for interrupting elements affecting "Account Status" Button
+    t =   153.49s     Synthesize event
+    t =   154.08s     Wait for com.natively.uikitcontrol to idle
+    t =   154.88s Waiting 5.0s for "Show Completed" Button to exist
+    t =   155.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   155.92s         Checking existence of `"Show Completed" Button`
+    t =   155.94s Find the "Export Unavailable" Button
+    t =   155.96s Find the Target Application 'com.natively.uikitcontrol'
+    t =   156.12s Added attachment named 'reference-dark-filled-avatar-menu'
+SURFACE_FRAME reference-dark-filled-avatar-menu 1793784548.620403
+    t =   156.12s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =   156.12s     Wait for com.natively.uikitcontrol to idle
+    t =   156.12s     Find the Target Application 'com.natively.uikitcontrol'
+    t =   156.15s     Check for interrupting elements affecting "Control" Application
+    t =   156.17s     Synthesize event
+    t =   156.17s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   156.19s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   156.21s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   156.51s     Wait for com.natively.uikitcontrol to idle
+    t =   157.55s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   158.59s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   158.59s         Checking existence of `"Show Completed" Button`
+    t =   158.62s Find the Target Application 'com.natively.uikitcontrol'
+    t =   158.78s Added attachment named 'reference-dark-filled-avatar-dismissed'
+SURFACE_FRAME reference-dark-filled-avatar-dismissed 1793784551.274971
+    t =   158.78s Tap "Next appearance" Button
+    t =   158.78s     Wait for com.natively.uikitcontrol to idle
+    t =   158.78s     Find the "Next appearance" Button
+    t =   158.80s     Check for interrupting elements affecting "Next appearance" Button
+    t =   158.83s     Synthesize event
+    t =   159.13s     Wait for com.natively.uikitcontrol to idle
+    t =   159.41s Waiting 10.0s for "Appearance glass" StaticText to exist
+    t =   160.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance glass" StaticText`
+    t =   160.45s         Checking existence of `"Appearance glass" StaticText`
+    t =   160.49s Waiting 20.0s for "Task Options" Button to exist
+    t =   161.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   161.54s         Checking existence of `"Task Options" Button`
+    t =   161.57s Find the "Task Options" Button
+    t =   161.60s Find the Target Application 'com.natively.uikitcontrol'
+    t =   161.78s Added attachment named 'reference-dark-glass-icon-idle'
+SURFACE_FRAME reference-dark-glass-icon-idle 1793784554.276783
+SURFACE_PRESS reference-dark-glass-icon 1793784554.2768211
+    t =   161.78s Press "Task Options" Button for 0.3 seconds
+    t =   161.78s     Wait for com.natively.uikitcontrol to idle
+    t =   161.79s     Find the "Task Options" Button
+    t =   161.81s     Check for interrupting elements affecting "Task Options" Button
+    t =   161.84s     Synthesize event
+    t =   162.45s     Wait for com.natively.uikitcontrol to idle
+    t =   163.26s Waiting 5.0s for "Show Completed" Button to exist
+    t =   164.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   164.30s         Checking existence of `"Show Completed" Button`
+    t =   164.33s Find the "Export Unavailable" Button
+    t =   164.36s Find the Target Application 'com.natively.uikitcontrol'
+    t =   164.52s Added attachment named 'reference-dark-glass-icon-menu'
+SURFACE_FRAME reference-dark-glass-icon-menu 1793784557.019258
+    t =   164.52s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =   164.52s     Wait for com.natively.uikitcontrol to idle
+    t =   164.53s     Find the Target Application 'com.natively.uikitcontrol'
+    t =   164.55s     Check for interrupting elements affecting "Control" Application
+    t =   164.58s     Synthesize event
+    t =   164.58s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   164.61s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   164.64s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   164.94s     Wait for com.natively.uikitcontrol to idle
+    t =   165.97s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   167.01s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   167.01s         Checking existence of `"Show Completed" Button`
+    t =   167.04s Find the Target Application 'com.natively.uikitcontrol'
+    t =   167.21s Added attachment named 'reference-dark-glass-icon-dismissed'
+SURFACE_FRAME reference-dark-glass-icon-dismissed 1793784559.7118359
+    t =   167.21s Waiting 20.0s for "Account Status" Button to exist
+    t =   168.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   168.27s         Checking existence of `"Account Status" Button`
+    t =   168.31s Find the "Account Status" Button
+    t =   168.34s Find the Target Application 'com.natively.uikitcontrol'
+    t =   168.50s Added attachment named 'reference-dark-glass-avatar-idle'
+SURFACE_FRAME reference-dark-glass-avatar-idle 1793784561.0033178
+SURFACE_PRESS reference-dark-glass-avatar 1793784561.003344
+    t =   168.50s Press "Account Status" Button for 0.3 seconds
+    t =   168.51s     Wait for com.natively.uikitcontrol to idle
+    t =   168.51s     Find the "Account Status" Button
+    t =   168.53s     Check for interrupting elements affecting "Account Status" Button
+    t =   168.56s     Synthesize event
+    t =   169.16s     Wait for com.natively.uikitcontrol to idle
+    t =   169.97s Waiting 5.0s for "Show Completed" Button to exist
+    t =   171.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   171.02s         Checking existence of `"Show Completed" Button`
+    t =   171.06s Find the "Export Unavailable" Button
+    t =   171.09s Find the Target Application 'com.natively.uikitcontrol'
+    t =   171.24s Added attachment named 'reference-dark-glass-avatar-menu'
+SURFACE_FRAME reference-dark-glass-avatar-menu 1793784563.740978
+    t =   171.24s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =   171.24s     Wait for com.natively.uikitcontrol to idle
+    t =   171.25s     Find the Target Application 'com.natively.uikitcontrol'
+    t =   171.27s     Check for interrupting elements affecting "Control" Application
+    t =   171.30s     Synthesize event
+    t =   171.30s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   171.32s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   171.35s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   171.66s     Wait for com.natively.uikitcontrol to idle
+    t =   172.69s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   173.72s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   173.72s         Checking existence of `"Show Completed" Button`
+    t =   173.75s Find the Target Application 'com.natively.uikitcontrol'
+    t =   173.90s Added attachment named 'reference-dark-glass-avatar-dismissed'
+SURFACE_FRAME reference-dark-glass-avatar-dismissed 1793784566.4018989
+    t =   173.90s Tap "Next appearance" Button
+    t =   173.90s     Wait for com.natively.uikitcontrol to idle
+    t =   173.91s     Find the "Next appearance" Button
+    t =   173.93s     Check for interrupting elements affecting "Next appearance" Button
+    t =   173.96s     Synthesize event
+    t =   174.25s     Wait for com.natively.uikitcontrol to idle
+    t =   174.54s Waiting 10.0s for "Appearance clearGlass" StaticText to exist
+    t =   175.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance clearGlass" StaticText`
+    t =   175.57s         Checking existence of `"Appearance clearGlass" StaticText`
+    t =   175.59s Waiting 20.0s for "Task Options" Button to exist
+    t =   176.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   176.62s         Checking existence of `"Task Options" Button`
+    t =   176.65s Find the "Task Options" Button
+    t =   176.67s Find the Target Application 'com.natively.uikitcontrol'
+    t =   176.83s Added attachment named 'reference-dark-clearGlass-icon-idle'
+SURFACE_FRAME reference-dark-clearGlass-icon-idle 1793784569.3293
+SURFACE_PRESS reference-dark-clearGlass-icon 1793784569.32933
+    t =   176.83s Press "Task Options" Button for 0.3 seconds
+    t =   176.83s     Wait for com.natively.uikitcontrol to idle
+    t =   176.83s     Find the "Task Options" Button
+    t =   176.85s     Check for interrupting elements affecting "Task Options" Button
+    t =   176.88s     Synthesize event
+    t =   177.47s     Wait for com.natively.uikitcontrol to idle
+    t =   178.27s Waiting 5.0s for "Show Completed" Button to exist
+    t =   179.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   179.33s         Checking existence of `"Show Completed" Button`
+    t =   179.36s Find the "Export Unavailable" Button
+    t =   179.39s Find the Target Application 'com.natively.uikitcontrol'
+    t =   179.56s Added attachment named 'reference-dark-clearGlass-icon-menu'
+SURFACE_FRAME reference-dark-clearGlass-icon-menu 1793784572.060334
+    t =   179.56s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =   179.56s     Wait for com.natively.uikitcontrol to idle
+    t =   179.57s     Find the Target Application 'com.natively.uikitcontrol'
+    t =   179.59s     Check for interrupting elements affecting "Control" Application
+    t =   179.62s     Synthesize event
+    t =   179.62s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   179.65s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   179.67s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   179.98s     Wait for com.natively.uikitcontrol to idle
+    t =   181.02s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   182.05s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   182.05s         Checking existence of `"Show Completed" Button`
+    t =   182.08s Find the Target Application 'com.natively.uikitcontrol'
+    t =   182.24s Added attachment named 'reference-dark-clearGlass-icon-dismissed'
+SURFACE_FRAME reference-dark-clearGlass-icon-dismissed 1793784574.741695
+    t =   182.24s Waiting 20.0s for "Account Status" Button to exist
+    t =   183.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   183.27s         Checking existence of `"Account Status" Button`
+    t =   183.30s Find the "Account Status" Button
+    t =   183.32s Find the Target Application 'com.natively.uikitcontrol'
+    t =   183.48s Added attachment named 'reference-dark-clearGlass-avatar-idle'
+SURFACE_FRAME reference-dark-clearGlass-avatar-idle 1793784575.9781551
+SURFACE_PRESS reference-dark-clearGlass-avatar 1793784575.978177
+    t =   183.48s Press "Account Status" Button for 0.3 seconds
+    t =   183.48s     Wait for com.natively.uikitcontrol to idle
+    t =   183.48s     Find the "Account Status" Button
+    t =   183.50s     Check for interrupting elements affecting "Account Status" Button
+    t =   183.53s     Synthesize event
+    t =   184.12s     Wait for com.natively.uikitcontrol to idle
+    t =   184.93s Waiting 5.0s for "Show Completed" Button to exist
+    t =   185.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   185.96s         Checking existence of `"Show Completed" Button`
+    t =   185.98s Find the "Export Unavailable" Button
+    t =   186.01s Find the Target Application 'com.natively.uikitcontrol'
+    t =   186.19s Added attachment named 'reference-dark-clearGlass-avatar-menu'
+SURFACE_FRAME reference-dark-clearGlass-avatar-menu 1793784578.690638
+    t =   186.19s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =   186.19s     Wait for com.natively.uikitcontrol to idle
+    t =   186.20s     Find the Target Application 'com.natively.uikitcontrol'
+    t =   186.24s     Check for interrupting elements affecting "Control" Application
+    t =   186.28s     Synthesize event
+    t =   186.29s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   186.31s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   186.34s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   186.65s     Wait for com.natively.uikitcontrol to idle
+    t =   187.69s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   188.72s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   188.72s         Checking existence of `"Show Completed" Button`
+    t =   188.75s Find the Target Application 'com.natively.uikitcontrol'
+    t =   188.90s Added attachment named 'reference-dark-clearGlass-avatar-dismissed'
+SURFACE_FRAME reference-dark-clearGlass-avatar-dismissed 1793784581.403408
+    t =   188.91s Tap "Next appearance" Button
+    t =   188.91s     Wait for com.natively.uikitcontrol to idle
+    t =   188.91s     Find the "Next appearance" Button
+    t =   188.93s     Check for interrupting elements affecting "Next appearance" Button
+    t =   188.96s     Synthesize event
+    t =   189.25s     Wait for com.natively.uikitcontrol to idle
+    t =   189.54s Waiting 10.0s for "Appearance prominentGlass" StaticText to exist
+    t =   190.59s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance prominentGlass" StaticText`
+    t =   190.59s         Checking existence of `"Appearance prominentGlass" StaticText`
+    t =   190.63s Waiting 20.0s for "Task Options" Button to exist
+    t =   191.66s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   191.66s         Checking existence of `"Task Options" Button`
+    t =   191.69s Find the "Task Options" Button
+    t =   191.70s Find the Target Application 'com.natively.uikitcontrol'
+    t =   191.86s Added attachment named 'reference-dark-prominentGlass-icon-idle'
+SURFACE_FRAME reference-dark-prominentGlass-icon-idle 1793784584.3619719
+SURFACE_PRESS reference-dark-prominentGlass-icon 1793784584.362004
+    t =   191.86s Press "Task Options" Button for 0.3 seconds
+    t =   191.86s     Wait for com.natively.uikitcontrol to idle
+    t =   191.87s     Find the "Task Options" Button
+    t =   191.89s     Check for interrupting elements affecting "Task Options" Button
+    t =   191.92s     Synthesize event
+    t =   192.50s     Wait for com.natively.uikitcontrol to idle
+    t =   193.33s Waiting 5.0s for "Show Completed" Button to exist
+    t =   194.36s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   194.36s         Checking existence of `"Show Completed" Button`
+    t =   194.40s Find the "Export Unavailable" Button
+    t =   194.43s Find the Target Application 'com.natively.uikitcontrol'
+    t =   194.59s Added attachment named 'reference-dark-prominentGlass-icon-menu'
+SURFACE_FRAME reference-dark-prominentGlass-icon-menu 1793784587.0876331
+    t =   194.59s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =   194.59s     Wait for com.natively.uikitcontrol to idle
+    t =   194.59s     Find the Target Application 'com.natively.uikitcontrol'
+    t =   194.61s     Check for interrupting elements affecting "Control" Application
+    t =   194.64s     Synthesize event
+    t =   194.64s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   194.66s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   194.69s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   195.00s     Wait for com.natively.uikitcontrol to idle
+    t =   196.04s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   197.08s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   197.08s         Checking existence of `"Show Completed" Button`
+    t =   197.10s Find the Target Application 'com.natively.uikitcontrol'
+    t =   197.26s Added attachment named 'reference-dark-prominentGlass-icon-dismissed'
+SURFACE_FRAME reference-dark-prominentGlass-icon-dismissed 1793784589.758706
+    t =   197.26s Waiting 20.0s for "Account Status" Button to exist
+    t =   198.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   198.30s         Checking existence of `"Account Status" Button`
+    t =   198.34s Find the "Account Status" Button
+    t =   198.37s Find the Target Application 'com.natively.uikitcontrol'
+    t =   198.53s Added attachment named 'reference-dark-prominentGlass-avatar-idle'
+SURFACE_FRAME reference-dark-prominentGlass-avatar-idle 1793784591.025347
+SURFACE_PRESS reference-dark-prominentGlass-avatar 1793784591.025367
+    t =   198.53s Press "Account Status" Button for 0.3 seconds
+    t =   198.53s     Wait for com.natively.uikitcontrol to idle
+    t =   198.53s     Find the "Account Status" Button
+    t =   198.55s     Check for interrupting elements affecting "Account Status" Button
+    t =   198.58s     Synthesize event
+    t =   199.17s     Wait for com.natively.uikitcontrol to idle
+    t =   199.98s Waiting 5.0s for "Show Completed" Button to exist
+    t =   201.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   201.02s         Checking existence of `"Show Completed" Button`
+    t =   201.05s Find the "Export Unavailable" Button
+    t =   201.08s Find the Target Application 'com.natively.uikitcontrol'
+    t =   201.23s Added attachment named 'reference-dark-prominentGlass-avatar-menu'
+SURFACE_FRAME reference-dark-prominentGlass-avatar-menu 1793784593.730568
+    t =   201.23s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =   201.23s     Wait for com.natively.uikitcontrol to idle
+    t =   201.24s     Find the Target Application 'com.natively.uikitcontrol'
+    t =   201.26s     Check for interrupting elements affecting "Control" Application
+    t =   201.28s     Synthesize event
+    t =   201.29s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   201.31s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   201.33s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   201.64s     Wait for com.natively.uikitcontrol to idle
+    t =   202.67s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   203.72s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   203.72s         Checking existence of `"Show Completed" Button`
+    t =   203.74s Find the Target Application 'com.natively.uikitcontrol'
+    t =   203.90s Added attachment named 'reference-dark-prominentGlass-avatar-dismissed'
+SURFACE_FRAME reference-dark-prominentGlass-avatar-dismissed 1793784596.3968549
+    t =   203.90s Tap "Next appearance" Button
+    t =   203.90s     Wait for com.natively.uikitcontrol to idle
+    t =   203.90s     Find the "Next appearance" Button
+    t =   203.92s     Check for interrupting elements affecting "Next appearance" Button
+    t =   203.95s     Synthesize event
+    t =   204.24s     Wait for com.natively.uikitcontrol to idle
+    t =   204.54s Waiting 10.0s for "Appearance prominentClearGlass" StaticText to exist
+    t =   205.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance prominentClearGlass" StaticText`
+    t =   205.57s         Checking existence of `"Appearance prominentClearGlass" StaticText`
+    t =   205.59s Waiting 20.0s for "Task Options" Button to exist
+    t =   206.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   206.62s         Checking existence of `"Task Options" Button`
+    t =   206.65s Find the "Task Options" Button
+    t =   206.66s Find the Target Application 'com.natively.uikitcontrol'
+    t =   206.82s Added attachment named 'reference-dark-prominentClearGlass-icon-idle'
+SURFACE_FRAME reference-dark-prominentClearGlass-icon-idle 1793784599.3237581
+SURFACE_PRESS reference-dark-prominentClearGlass-icon 1793784599.323779
+    t =   206.83s Press "Task Options" Button for 0.3 seconds
+    t =   206.83s     Wait for com.natively.uikitcontrol to idle
+    t =   206.83s     Find the "Task Options" Button
+    t =   206.85s     Check for interrupting elements affecting "Task Options" Button
+    t =   206.88s     Synthesize event
+    t =   207.46s     Wait for com.natively.uikitcontrol to idle
+    t =   208.27s Waiting 5.0s for "Show Completed" Button to exist
+    t =   209.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   209.30s         Checking existence of `"Show Completed" Button`
+    t =   209.33s Find the "Export Unavailable" Button
+    t =   209.35s Find the Target Application 'com.natively.uikitcontrol'
+    t =   209.51s Added attachment named 'reference-dark-prominentClearGlass-icon-menu'
+SURFACE_FRAME reference-dark-prominentClearGlass-icon-menu 1793784602.0090709
+    t =   209.51s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =   209.51s     Wait for com.natively.uikitcontrol to idle
+    t =   209.51s     Find the Target Application 'com.natively.uikitcontrol'
+    t =   209.54s     Check for interrupting elements affecting "Control" Application
+    t =   209.56s     Synthesize event
+    t =   209.57s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   209.59s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   209.61s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   209.92s     Wait for com.natively.uikitcontrol to idle
+    t =   210.95s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   211.99s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   211.99s         Checking existence of `"Show Completed" Button`
+    t =   212.01s Find the Target Application 'com.natively.uikitcontrol'
+    t =   212.17s Added attachment named 'reference-dark-prominentClearGlass-icon-dismissed'
+SURFACE_FRAME reference-dark-prominentClearGlass-icon-dismissed 1793784604.6705642
+    t =   212.17s Waiting 20.0s for "Account Status" Button to exist
+    t =   213.21s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   213.21s         Checking existence of `"Account Status" Button`
+    t =   213.23s Find the "Account Status" Button
+    t =   213.26s Find the Target Application 'com.natively.uikitcontrol'
+    t =   213.42s Added attachment named 'reference-dark-prominentClearGlass-avatar-idle'
+SURFACE_FRAME reference-dark-prominentClearGlass-avatar-idle 1793784605.914435
+SURFACE_PRESS reference-dark-prominentClearGlass-avatar 1793784605.914456
+    t =   213.42s Press "Account Status" Button for 0.3 seconds
+    t =   213.42s     Wait for com.natively.uikitcontrol to idle
+    t =   213.42s     Find the "Account Status" Button
+    t =   213.44s     Check for interrupting elements affecting "Account Status" Button
+    t =   213.47s     Synthesize event
+    t =   214.05s     Wait for com.natively.uikitcontrol to idle
+    t =   214.86s Waiting 5.0s for "Show Completed" Button to exist
+    t =   215.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   215.89s         Checking existence of `"Show Completed" Button`
+    t =   215.93s Find the "Export Unavailable" Button
+    t =   215.96s Find the Target Application 'com.natively.uikitcontrol'
+    t =   216.11s Added attachment named 'reference-dark-prominentClearGlass-avatar-menu'
+SURFACE_FRAME reference-dark-prominentClearGlass-avatar-menu 1793784608.610666
+    t =   216.11s Tap Target Application 'com.natively.uikitcontrol'[0.08, 0.80]
+    t =   216.11s     Wait for com.natively.uikitcontrol to idle
+    t =   216.12s     Find the Target Application 'com.natively.uikitcontrol'
+    t =   216.14s     Check for interrupting elements affecting "Control" Application
+    t =   216.17s     Synthesize event
+    t =   216.17s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   216.19s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   216.21s         Find the Target Application 'com.natively.uikitcontrol'
+    t =   216.52s     Wait for com.natively.uikitcontrol to idle
+    t =   217.55s Waiting 8.0s for "Show Completed" Button to not exist
+    t =   218.59s     Checking `Expect predicate `existsNoRetry == 0` for object "Show Completed" Button`
+    t =   218.59s         Checking existence of `"Show Completed" Button`
+    t =   218.63s Find the Target Application 'com.natively.uikitcontrol'
+    t =   218.79s Added attachment named 'reference-dark-prominentClearGlass-avatar-dismissed'
+SURFACE_FRAME reference-dark-prominentClearGlass-avatar-dismissed 1793784611.289453
+    t =   218.79s Tap "Next appearance" Button
+    t =   218.79s     Wait for com.natively.uikitcontrol to idle
+    t =   218.79s     Find the "Next appearance" Button
+    t =   218.82s     Check for interrupting elements affecting "Next appearance" Button
+    t =   218.84s     Synthesize event
+    t =   219.14s     Wait for com.natively.uikitcontrol to idle
+    t =   219.43s Tear Down
+Test Case '-[ControlTests.ControlTests testReferenceMatrix]' passed (219.913 seconds).
+Test Suite 'ControlTests' passed at 2026-11-04 10:30:12.416.
+	 Executed 1 test, with 0 failures (0 unexpected) in 219.913 (219.918) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-04 10:30:12.418.
+	 Executed 1 test, with 0 failures (0 unexpected) in 219.913 (219.920) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 10:30:12.418.
+	 Executed 1 test, with 0 failures (0 unexpected) in 219.913 (219.921) seconds
+2026-11-04 10:30:12.456 xcodebuild[94875:13880302] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:30:12.456 xcodebuild[94875:13880302] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:30:12.456 xcodebuild[94875:13880302] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:30:12.469 xcodebuild[94875:13880302] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:30:12.469 xcodebuild[94875:13880302] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:30:12.469 xcodebuild[94875:13880302] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:30:12.729 xcodebuild[94875:13880302] [MT] IDETestOperationsObserverDebug: 225.425 elapsed -- Testing started completed.
+2026-11-04 10:30:12.729 xcodebuild[94875:13880302] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-04 10:30:12.729 xcodebuild[94875:13880302] [MT] IDETestOperationsObserverDebug: 225.425 sec, +225.425 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-menu-background-20261104/reference-final27.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

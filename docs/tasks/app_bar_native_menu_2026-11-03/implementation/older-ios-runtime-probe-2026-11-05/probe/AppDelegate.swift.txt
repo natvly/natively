@@ -1,0 +1,309 @@
+import UIKit
+
+@main
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = UINavigationController(rootViewController: ProbeController())
+        window.makeKeyAndVisible()
+        self.window = window
+        return true
+    }
+}
+
+// Only observes the automatic reference's public UIButton hooks; always calls super.
+final class ReferenceButton: UIButton {
+    var observation: ((String, UIContextMenuConfiguration) -> Void)?
+
+    override func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
+        willDisplayMenuFor configuration: UIContextMenuConfiguration,
+        animator: UIContextMenuInteractionAnimating?) {
+        super.contextMenuInteraction(interaction, willDisplayMenuFor: configuration, animator: animator)
+        observation?("willPresent", configuration)
+        animator?.addCompletion { [weak self] in self?.observation?("presented", configuration) }
+    }
+
+    override func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
+        willEndFor configuration: UIContextMenuConfiguration,
+        animator: UIContextMenuInteractionAnimating?) {
+        super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
+        observation?("willDismiss", configuration)
+        if let animator {
+            animator.addCompletion { [weak self] in self?.observation?("dismissed", configuration) }
+        } else {
+            observation?("dismissed", configuration)
+        }
+    }
+}
+
+// Independent native probe, not a Natively controller/presenter implementation.
+// Eager root only. No wrapper, deferred provider, timer or synthesized activation.
+final class ProbeController: UIViewController, UIEditMenuInteractionDelegate {
+    private let trigger = ReferenceButton(configuration: .plain())
+    private let liveContent = UILabel()
+    private let status = UILabel()
+    private var interaction: UIEditMenuInteraction!
+    private var attached = true
+    private var callbacks = 0
+    private var selections = 0
+    private var checked = true
+    private var rowEnabled = true
+    private var revision = 1
+    private var currentSelection: ((String) -> Void)?
+    private var currentPresentation: ObjectIdentifier?
+    private var observedOpen = false
+    private var openCount = 0
+    private var closeCount = 0
+
+    private func argument(_ key: String, fallback: String) -> String {
+        ProcessInfo.processInfo.arguments.first { $0.hasPrefix(key + "=") }?
+            .dropFirst(key.count + 1).description ?? fallback
+    }
+
+    private var automatic: Bool { argument("mode", fallback: "direct") == "automatic" }
+    private var slot: String { argument("slot", fallback: "body") }
+    private var live: Bool { argument("content", fallback: "icon") == "live" }
+    private var decline: Bool { ProcessInfo.processInfo.arguments.contains("decline") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "\(automatic ? "Automatic" : "Direct") / \(slot)"
+        view.backgroundColor = .systemBackground
+        trigger.accessibilityIdentifier = "trigger"
+        trigger.accessibilityLabel = "Task options"
+        trigger.isEnabled = !ProcessInfo.processInfo.arguments.contains("disabled")
+        trigger.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            trigger.widthAnchor.constraint(equalToConstant: 44),
+            trigger.heightAnchor.constraint(equalToConstant: 44)
+        ])
+        if live {
+            liveContent.text = "A1"
+            liveContent.textAlignment = .center
+            liveContent.backgroundColor = .systemBlue
+            liveContent.textColor = .white
+            liveContent.layer.cornerRadius = 16
+            liveContent.clipsToBounds = true
+            liveContent.isUserInteractionEnabled = false
+            liveContent.isAccessibilityElement = false
+            liveContent.translatesAutoresizingMaskIntoConstraints = false
+            trigger.addSubview(liveContent)
+            NSLayoutConstraint.activate([
+                liveContent.widthAnchor.constraint(equalToConstant: 32),
+                liveContent.heightAnchor.constraint(equalToConstant: 32),
+                liveContent.centerXAnchor.constraint(equalTo: trigger.centerXAnchor),
+                liveContent.centerYAnchor.constraint(equalTo: trigger.centerYAnchor)
+            ])
+        } else {
+            trigger.setImage(UIImage(systemName: "ellipsis"), for: .normal)
+        }
+        if slot == "body" {
+            view.addSubview(trigger)
+            NSLayoutConstraint.activate([
+                trigger.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+                trigger.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 80)
+            ])
+        } else if slot == "leading" {
+            navigationItem.leftBarButtonItem = UIBarButtonItem(customView: trigger)
+        } else {
+            navigationItem.rightBarButtonItem = UIBarButtonItem(customView: trigger)
+        }
+        interaction = UIEditMenuInteraction(delegate: self)
+        if automatic {
+            trigger.menu = rootMenu()
+            trigger.showsMenuAsPrimaryAction = true
+            trigger.observation = { [weak self] event, configuration in
+                self?.observe(event, configuration)
+            }
+            trigger.addAction(UIAction { [weak self] _ in
+                self?.record("automatic menuActionTriggered (not callback authorization)")
+            }, for: .menuActionTriggered)
+        } else {
+            trigger.addInteraction(interaction)
+            trigger.addAction(UIAction { [weak self] _ in
+                guard let self = self else { return }
+                self.callbacks += 1
+                self.record("callback authorized=\(!self.decline)")
+                if !self.decline { self.openExplicitly() }
+            }, for: .touchUpInside)
+        }
+        let controls = UIStackView()
+        controls.axis = .vertical
+        controls.spacing = 6
+        controls.translatesAutoresizingMaskIntoConstraints = false
+        let commands: [(String, String, Selector)] = [
+            ("Open explicitly", "open", #selector(openExplicitly)),
+            ("Close explicitly (x)", "close", #selector(closeExplicitly)),
+            ("Replace callback / live content (u)", "update", #selector(updateContent)),
+            ("Disable Completed (d)", "disableRow", #selector(disableRow)),
+            ("Remove owner (r)", "remove", #selector(removeOwner))
+        ]
+        for (title, identifier, selector) in commands {
+            let button = UIButton(configuration: .plain())
+            button.setTitle(title, for: .normal)
+            button.accessibilityIdentifier = identifier
+            button.addTarget(self, action: selector, for: .touchUpInside)
+            controls.addArrangedSubview(button)
+        }
+        let note = UILabel()
+        note.text = "Hardware keys while open: x close, u update, d disable row, r remove. Native input only."
+        note.numberOfLines = 0
+        note.font = .preferredFont(forTextStyle: .caption1)
+        controls.addArrangedSubview(note)
+        status.numberOfLines = 0
+        status.font = .preferredFont(forTextStyle: .caption1)
+        status.accessibilityIdentifier = "status"
+        controls.addArrangedSubview(status)
+        view.addSubview(controls)
+        NSLayoutConstraint.activate([
+            controls.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 20),
+            controls.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -20),
+            controls.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 200)
+        ])
+        installCallback()
+        record("launch os=\(UIDevice.current.systemVersion) model=\(UIDevice.current.model)")
+    }
+
+    override var canBecomeFirstResponder: Bool { true }
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        becomeFirstResponder()
+        record("attached trigger=\(ObjectIdentifier(trigger)) live=\(ObjectIdentifier(liveContent)) frame=\(trigger.convert(trigger.bounds, to: view))")
+    }
+
+    override var keyCommands: [UIKeyCommand]? {
+        [("x", #selector(closeExplicitly)), ("u", #selector(updateContent)),
+         ("d", #selector(disableRow)), ("r", #selector(removeOwner))].map {
+            UIKeyCommand(input: $0.0, modifierFlags: [], action: $0.1)
+        }
+    }
+
+    @objc private func openExplicitly() {
+        guard !automatic, attached, trigger.isEnabled, trigger.window != nil else {
+            record("explicit request refused (automatic/disabled/detached)")
+            return
+        }
+        let configuration = UIEditMenuConfiguration(identifier: nil,
+            sourcePoint: CGPoint(x: trigger.bounds.midX, y: trigger.bounds.maxY))
+        record("open requested config=\(ObjectIdentifier(configuration))")
+        interaction.presentEditMenu(with: configuration)
+    }
+
+    @objc private func closeExplicitly() {
+        record("close requested")
+        if automatic { trigger.contextMenuInteraction?.dismissMenu() }
+        else { interaction.dismissMenu() }
+    }
+
+    @objc private func updateContent() {
+        revision += 1
+        installCallback()
+        liveContent.text = "A\(revision)"
+        // Do not replay changes into an active native menu snapshot.
+        if automatic && !observedOpen { trigger.menu = rootMenu() }
+        record("updated revision=\(revision) retained trigger=\(ObjectIdentifier(trigger)) live=\(ObjectIdentifier(liveContent))")
+    }
+
+    @objc private func disableRow() {
+        rowEnabled = false
+        if automatic && !observedOpen { trigger.menu = rootMenu() }
+        record("disabled Completed")
+    }
+
+    @objc private func removeOwner() {
+        attached = false
+        closeExplicitly()
+        navigationItem.leftBarButtonItem = nil
+        navigationItem.rightBarButtonItem = nil
+        trigger.removeFromSuperview()
+        record("owner removed")
+    }
+
+    private func select(_ name: String) {
+        guard attached, trigger.isEnabled, name != "Completed" || rowEnabled else {
+            record("rejected stale selection \(name)")
+            return
+        }
+        currentSelection?(name)
+    }
+
+    private func installCallback() {
+        let installedRevision = revision
+        currentSelection = { [weak self] name in
+            guard let self = self else { return }
+            self.selections += 1
+            if name == "Completed" { self.checked.toggle() }
+            self.record("selected \(name) current=\(installedRevision)")
+        }
+    }
+
+    private func rootMenu() -> UIMenu {
+        let completed = UIAction(title: "Completed", image: UIImage(systemName: "checkmark.circle"),
+            attributes: rowEnabled ? [] : .disabled, state: checked ? .on : .off) { [weak self] _ in
+                self?.select("Completed")
+            }
+        let unchecked = UIAction(title: "Unchecked", image: UIImage(systemName: "circle"), state: .off) { [weak self] _ in
+            self?.select("Unchecked")
+        }
+        let export = UIAction(title: "Export", image: UIImage(systemName: "square.and.arrow.up"),
+            attributes: .disabled) { [weak self] _ in self?.record("ERROR disabled Export invoked") }
+        let profile = UIAction(title: "Profile", image: UIImage(systemName: "person")) { [weak self] _ in
+            self?.select("Profile")
+        }
+        return UIMenu(children: [completed, unchecked, export,
+            UIMenu(title: "Account", image: UIImage(systemName: "person.crop.circle"), children: [profile])])
+    }
+
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction,
+        menuFor configuration: UIEditMenuConfiguration, suggestedActions: [UIMenuElement]) -> UIMenu? {
+        record("menuFor config=\(ObjectIdentifier(configuration))")
+        return rootMenu()
+    }
+
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction,
+        targetRectFor configuration: UIEditMenuConfiguration) -> CGRect { trigger.bounds }
+
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction,
+        willPresentMenuFor configuration: UIEditMenuConfiguration, animator: UIEditMenuInteractionAnimating) {
+        observe("willPresent", configuration)
+        animator.addCompletion { [weak self] in self?.observe("presented", configuration) }
+    }
+
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction,
+        willDismissMenuFor configuration: UIEditMenuConfiguration, animator: UIEditMenuInteractionAnimating) {
+        observe("willDismiss", configuration)
+        animator.addCompletion { [weak self] in self?.observe("dismissed", configuration) }
+    }
+
+    private func observe(_ event: String, _ configuration: AnyObject) {
+        let identity = ObjectIdentifier(configuration)
+        if event == "willPresent" {
+            currentPresentation = identity
+            observedOpen = true
+            openCount += 1
+        } else if event == "dismissed" && currentPresentation == identity {
+            currentPresentation = nil
+            observedOpen = false
+            closeCount += 1
+            if automatic && attached { trigger.menu = rootMenu() }
+        }
+        record("\(event) config=\(identity)")
+    }
+
+    private func record(_ message: String) {
+        let prefix = "\(argument("mode", fallback: "direct"))/\(slot)/\(live ? "live" : "icon")"
+        let line = "\(Date().timeIntervalSince1970) \(prefix) \(message)"
+        print("P1OLDER \(line)")
+        status.text = "callbacks=\(callbacks) selected=\(selections) revision=\(revision) checked=\(checked) open=\(observedOpen) opens=\(openCount) closes=\(closeCount) attached=\(attached)"
+        let path = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("trace.txt")
+        if !FileManager.default.fileExists(atPath: path.path) { FileManager.default.createFile(atPath: path.path, contents: nil) }
+        if let file = try? FileHandle(forWritingTo: path) {
+            _ = try? file.seekToEnd()
+            try? file.write(contentsOf: Data((line + "\n").utf8))
+            try? file.close()
+        }
+    }
+}

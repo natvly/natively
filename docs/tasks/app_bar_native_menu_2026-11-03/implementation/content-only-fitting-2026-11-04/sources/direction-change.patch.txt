@@ -1,0 +1,19 @@
+--- before/native/ios/Sources/NativelyIos/NativelyPageNavigation.swift
++++ after/native/ios/Sources/NativelyIos/NativelyPageNavigation.swift
+@@ -220,12 +220,11 @@
+         if controller.navigationBar.semanticContentAttribute != semantic {
+             controller.navigationBar.semanticContentAttribute = semantic
+         }
+-        // UIKit large-title alignment reads traits, not just the semantic
+-        // attribute. Expanded titles can live in the content scroll view, so
+-        // direction belongs to the navigation container, not only its bar.
++        // UIKit title layout and toolbar hit regions also read traits. Keep
++        // those consistent with semantic placement for compact and expanded
++        // bars at the existing navigation-container direction boundary.
+         if #available(iOS 17.0, *) {
+-            if route.navigationItem.largeTitleDisplayMode == .always,
+-               let direction = route.appBarDirection {
++            if let direction = route.appBarDirection {
+                 controller.traitOverrides.layoutDirection = direction == 0 ? .rightToLeft : .leftToRight
+             } else {
+                 controller.traitOverrides.remove(UITraitLayoutDirection.self)

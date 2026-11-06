@@ -1,0 +1,51 @@
+{
+  "base": "f98b218b2deb5e50b9140cb88ce71763717ddd91",
+  "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+  "helpers": [
+    {
+      "name": "validatePublicationAdmission",
+      "unchanged_body_sha256": "36fce303c35adaf89bfac22872a56a36186f9fe7f5c9065fba005cbcee9aca4c",
+      "lines": 51
+    },
+    {
+      "name": "prepareDetachedControls",
+      "unchanged_body_sha256": "40c2193f8bfd4104eff57ad7ebad745ca1501107034e05aaa10f1dec30e42b7d",
+      "lines": 63
+    },
+    {
+      "name": "applyCommittedCommands",
+      "unchanged_body_sha256": "a2a3bb731f3224da833dbda263eb2bf8e3263d439b0539b39cf69c5091fb75d5",
+      "lines": 264
+    },
+    {
+      "name": "applyPreparedItemControls",
+      "unchanged_body_sha256": "2ab1fe80566216da250761a21e975111463669d516ce876cd984c975abce2983",
+      "lines": 27
+    },
+    {
+      "name": "applyPreparedAppBars",
+      "unchanged_body_sha256": "7b9516b81830fc7ec504ff8644a612039e1edeb06076c4c1c03edf67e76a9546",
+      "lines": 84
+    },
+    {
+      "name": "associateSearchControls",
+      "unchanged_body_sha256": "d91618c056be9b6f85106cd777b7716ed103fbaefbb51d92218888851d28f310",
+      "lines": 15
+    }
+  ],
+  "ownership": "Same NativelyAndroidHost; no new coordinator, native type, dependency or ABI",
+  "local_history": "No extraction commit is present in local history. Historical validation is partial and is not user approval.",
+  "historical_dex": "25466 / 136 registers -> 12202 / 88, reused historical measurement only",
+  "fresh_dex": [
+    {
+      "snapshot": "dex-candidate",
+      "dex": "classes5.dex",
+      "header": "      name          : 'applyDecodedMutations'\n      type          : '(Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Z)Lcom/natively/android/NativelyWireError;'\n      access        : 0x0012 (PRIVATE FINAL)\n      code          -\n      registers     : 88\n      ins           : 5\n      outs          : 19\n      insns size    : 12202 16-bit code units\n      catches       : 31\n        0x0635 - 0x0663\n          Lcom/natively/android/NativelyWireException; -> 0x0b2e\n          Ljava/lang/IllegalArgumentException; -> 0x0b20\n          Ljava/lang/IllegalStateException; -> 0x0b12\n        0x0665 - 0x0671\n          Lcom/natively/android/NativelyWireException; -> 0x068c\n          Ljava/lang/IllegalArgumentException; -> 0x067f\n          Ljava/lang/IllegalStateException; -> 0x0672\n        0x0699 - 0x06a9\n"
+    },
+    {
+      "snapshot": "dex-prerequisite",
+      "dex": "classes5.dex",
+      "header": "      name          : 'applyDecodedMutations'\n      type          : '(Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Z)Lcom/natively/android/NativelyWireError;'\n      access        : 0x0012 (PRIVATE FINAL)\n      code          -\n      registers     : 87\n      ins           : 5\n      outs          : 17\n      insns size    : 11245 16-bit code units\n      catches       : 39\n        0x0626 - 0x0654\n          Lcom/natively/android/NativelyWireException; -> 0x0bc9\n          Ljava/lang/IllegalArgumentException; -> 0x0bb9\n          Ljava/lang/IllegalStateException; -> 0x0ba9\n        0x0656 - 0x0662\n          Lcom/natively/android/NativelyWireException; -> 0x0681\n          Ljava/lang/IllegalArgumentException; -> 0x0672\n          Ljava/lang/IllegalStateException; -> 0x0663\n        0x0690 - 0x0694\n"
+    }
+  ]
+}

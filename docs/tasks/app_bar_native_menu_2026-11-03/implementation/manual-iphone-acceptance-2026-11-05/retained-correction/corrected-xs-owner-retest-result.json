@@ -1,0 +1,22 @@
+{
+  "device": "iPhone XS",
+  "ios": "18.7.11 (22H384)",
+  "build": "supplemental corrected version4",
+  "source_snapshot": "622332fc09130bdf482319f86a1a22dd3d8df81a20e348d024a758a4a8b74040",
+  "owner_exact_response": "Everything worked fine",
+  "owner_report": {
+    "actions_avatar_discovery_open_selection": "pass",
+    "retained_leading_avatar_open_selection": "pass"
+  },
+  "log_corroboration": {
+    "retained_leading_avatar": "open 1793896393.161225; current selection 1793896398.871377 count=1; close 1793896399.42158; later separate open/selection count=2",
+    "actions_avatar": "open 1793896464.784891; close 1793896467.98681; no action-selection entry in retrieved log",
+    "current_callbacks": "Two leading selections belong to distinct openings; generation=0 callbackGeneration=0",
+    "excluded": "Arm/push/pop inputs were outside requested batch and are not new overlap acceptance"
+  },
+  "limitations": [
+    "Exact post-selection speech/focus not reported",
+    "Action-avatar selection accepted as owner observation; callback delivery not independently corroborated by this log",
+    "Original VoiceOver/FKA settings and restoration unconfirmed"
+  ]
+}

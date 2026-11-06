@@ -1,0 +1,35 @@
+1793878912.326736 mount A state=1
+1793878937.581598 callback A leading open
+1793878937.910569 observation A leading open=true state=1 leading=true avatar=false body=false bodyAvatar=false
+1793878937.910865 all controllers A leading=true, A avatar=false, A body=false, A bodyAvatar=false
+1793878945.964955 observation A leading open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793878945.965117 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false
+1793878963.756746 position callback Top text
+1793878963.828598 position open Top text
+1793878981.411674 position close Top text
+1793878981.605294 position callback Top text
+1793878981.649713 position open Top text
+1793879006.051233 position selected Top text count=1
+1793879006.302889 position close Top text
+1793879007.574396 callback A avatar open
+1793879007.61542 observation A avatar open=true state=1 leading=false avatar=true body=false bodyAvatar=false
+1793879007.615544 all controllers A leading=false, A avatar=true, A body=false, A bodyAvatar=false
+1793879018.838229 selected A avatar generation=1 count=1
+1793879019.113856 observation A avatar open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793879019.114006 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false
+1793879033.657187 callback A leading open
+1793879033.704065 observation A leading open=true state=1 leading=true avatar=false body=false bodyAvatar=false
+1793879033.704198 all controllers A leading=true, A avatar=false, A body=false, A bodyAvatar=false
+1793879034.391053 selected A leading generation=1 count=2
+1793879034.646283 observation A leading open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793879034.64653 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false
+1793879035.155271 position callback Top avatar
+1793879035.201231 position open Top avatar
+1793879199.75868 position selected Top avatar count=2
+1793879200.012431 position close Top avatar
+1793879200.806542 position callback Top avatar
+1793879200.850857 position open Top avatar
+1793879202.079219 position close Top avatar
+1793879202.938617 position callback Top avatar
+1793879202.983209 position open Top avatar
+1793879204.39233 position close Top avatar

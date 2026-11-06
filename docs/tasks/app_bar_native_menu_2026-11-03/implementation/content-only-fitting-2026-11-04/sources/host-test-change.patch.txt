@@ -1,0 +1,50 @@
+--- before/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift
++++ after/native/ios/Tests/NativelyIosTests/NativelyIosTests.swift
+@@ -1680,10 +1680,9 @@
+             if id == 13 {
+                 properties["hostedSubtreeRoot"] = .intValue(30)
+                 properties["hostedSubtreeMode"] = .intValue(1)
+-                properties["buttonIconTag"] = .intValue(2)
+-                properties["buttonIconSymbol"] = .stringValue("")
+-                properties["buttonIconFontWeight"] = .intValue(0)
+-                properties["buttonIconSize"] = .doubleValue(0)
++                // Live content has no symbol declaration. The subtree owner
++                // supplies the native image reservation from preferred bounds.
++                properties = properties.filter { !$0.key.hasPrefix("buttonIcon") }
+             }
+             commands += [.createNode(id: id, viewType: "AppBarIconButton")]
+             commands += properties.map { .setProperty(id: id, name: $0.key, value: $0.value) }
+@@ -1709,6 +1708,7 @@
+         ]
+         var wasAssociated = false
+         for (appearance, prominent, ownsBackground) in appearances {
++            var unassociatedSizes: [CGSize] = []
+             for (update, association) in [false, true, true, false].enumerated() {
+                 let currentMenu = update == 2 ? menu.replacingOccurrences(of: "Profile", with: "Updated profile") : menu
+                 var changes: [NativelyCommand] = []
+@@ -1731,10 +1731,22 @@
+                 }
+                 XCTAssertEqual(apply(changes), .ok)
+                 wasAssociated = association
+-                for (item, button) in zip(items, [icon, avatar]) {
+-                    XCTAssertEqual(item.hidesSharedBackground, ownsBackground, "appearance=\(String(describing: appearance)) menu=\(association)")
++                let sizes = [icon.intrinsicContentSize, avatar.intrinsicContentSize]
++                if update == 0 { unassociatedSizes = sizes }
++                XCTAssertEqual(sizes, unassociatedSizes,
++                    "Association, row updates and clearing must not change native fitting")
++                for (item, button) in zip(items, [icon, avatar]) {
++                    // This icon explicitly requests an 18pt symbol; the avatar
++                    // requests only live content. Its unstyled host leaves the
++                    // surface to the toolbar, as the independent UIKit reference.
++                    let ownsSurface = ownsBackground && !(appearance == nil && button === avatar)
++                    XCTAssertEqual(item.hidesSharedBackground, ownsSurface, "appearance=\(String(describing: appearance)) menu=\(association)")
+                     let group = try XCTUnwrap(bar.trailingItemGroups.first { $0.barButtonItems.contains(item) })
+-                    if ownsBackground || prominent { XCTAssertEqual(group.barButtonItems.count, 1) }
++                    if ownsSurface || prominent { XCTAssertEqual(group.barButtonItems.count, 1) }
++                    if appearance == nil && button === avatar {
++                        XCTAssertNil(button.configuration)
++                        XCTAssertEqual(group.barButtonItems.count, 3)
++                    }
+                     XCTAssertEqual(button.menu != nil, association)
+                     if prominent && button === icon {
+                         button.layoutIfNeeded()

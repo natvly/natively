@@ -1,0 +1,266 @@
+{
+  "date": "2026-11-05",
+  "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+  "current_sha256": "c92add600542a3798c5e94727e5c0ce400e7d1db41c8769ff880750e28a5b62d",
+  "head_blob": "ecd2c0607c3ad5314be5b87c368e710eed3248a3",
+  "status": "Review inventory only; no production edit or staging",
+  "required_dependency": "Current menu changes call the six extracted same-host helpers. This is a textual/build-snapshot dependency, not a new menu architecture. No separate helper class, coordinator, package, ABI or dependency was introduced by the extraction.",
+  "commit_boundary": "Do not absorb the extraction as menu work. Separately accept/land its reviewed exact snapshot or obtain authorization to isolate menu hunks against the accepted host; validate that exported tree before any scoped commit. Whole-worktree test success does not prove a hypothetical isolated commit.",
+  "helpers": [
+    {
+      "helper": "validatePublicationAdmission",
+      "start_line": 3190,
+      "end_line": 3249,
+      "extraction_owner": "Concurrent Android compiler-instruction-limit task; not menu-owned",
+      "menu_integration_lines": [
+        3228
+      ],
+      "body_sha256": "be9d41d12bb116e43821b1bd4a03b5ce93a85c83452317027a03aca89bd0f5cf"
+    },
+    {
+      "helper": "prepareDetachedControls",
+      "start_line": 2628,
+      "end_line": 2734,
+      "extraction_owner": "Concurrent Android compiler-instruction-limit task; not menu-owned",
+      "menu_integration_lines": [
+        2643,
+        2649,
+        2650,
+        2665,
+        2666,
+        2670,
+        2674,
+        2684,
+        2687,
+        2694,
+        2697
+      ],
+      "body_sha256": "80b067596272a746768030fc93826fc40f186e505a011cf6aba5acbecc8b502f"
+    },
+    {
+      "helper": "applyCommittedCommands",
+      "start_line": 2738,
+      "end_line": 3027,
+      "extraction_owner": "Concurrent Android compiler-instruction-limit task; not menu-owned",
+      "menu_integration_lines": [
+        2813,
+        2951,
+        3007
+      ],
+      "body_sha256": "f053279bcef1b4c0c4e5181427e4daa05967d2504cc629660d3c986cf1ed8d31"
+    },
+    {
+      "helper": "applyPreparedItemControls",
+      "start_line": 3030,
+      "end_line": 3064,
+      "extraction_owner": "Concurrent Android compiler-instruction-limit task; not menu-owned",
+      "menu_integration_lines": [],
+      "body_sha256": "cc6e5582831892a2cf493b730701343a224d95c0ae815fb5816eb356903f647a"
+    },
+    {
+      "helper": "applyPreparedAppBars",
+      "start_line": 3067,
+      "end_line": 3163,
+      "extraction_owner": "Concurrent Android compiler-instruction-limit task; not menu-owned",
+      "menu_integration_lines": [
+        3069,
+        3083,
+        3095,
+        3139
+      ],
+      "body_sha256": "f741fe0fdb2d456fc72ac5d9df9c23e856a8a892c234846c9feec6d53055fb57"
+    },
+    {
+      "helper": "associateSearchControls",
+      "start_line": 3166,
+      "end_line": 3187,
+      "extraction_owner": "Concurrent Android compiler-instruction-limit task; not menu-owned",
+      "menu_integration_lines": [],
+      "body_sha256": "ee03b674407fea884672ffe9c1cff0392ef057fb8b418d871da17f73d8f44fac"
+    }
+  ],
+  "diff_hunks": [
+    {
+      "header": "@@ -105,7 +105,8 @@ class NativelyAndroidHost(",
+      "sha256": "26bb56bf58fbcb23aba2d9fe42d8cfe37b31fd80737e00f477b09311ada5fe0d",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 2,
+      "removed_lines": 1
+    },
+    {
+      "header": "@@ -631,7 +632,7 @@ class NativelyAndroidHost(",
+      "sha256": "2df3b3bc852e39f2f320863372db916e7c7261c5fa0a9c38ef049caee5e24600",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 1,
+      "removed_lines": 1
+    },
+    {
+      "header": "@@ -1360,6 +1361,8 @@ class NativelyAndroidHost(",
+      "sha256": "815d2e68ac14a974e047e5168ca959209aa14aa3dbe08574976c712b72386f97",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 2,
+      "removed_lines": 0
+    },
+    {
+      "header": "@@ -1906,57 +1909,8 @@ class NativelyAndroidHost(",
+      "sha256": "7f42c70c3061b0c3f9dbedf83b9412fa96bd23d06829d422525ac75e9aaca23f",
+      "classification": "mixed_extraction_and_menu_or_moved_existing_code_do_not_take_whole_hunk",
+      "added_lines": 2,
+      "removed_lines": 51
+    },
+    {
+      "header": "@@ -1982,7 +1936,7 @@ class NativelyAndroidHost(",
+      "sha256": "49f5249d335a2d249160770f864252f707eb29ae59f45771c8f82c0efcc95eb5",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 1,
+      "removed_lines": 1
+    },
+    {
+      "header": "@@ -2096,7 +2050,7 @@ class NativelyAndroidHost(",
+      "sha256": "5738dda37bf00073bb2591a525dd6e2818d1cc40a31e5826c13498437d0780bd",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 1,
+      "removed_lines": 1
+    },
+    {
+      "header": "@@ -2312,6 +2266,9 @@ class NativelyAndroidHost(",
+      "sha256": "d16e8ff84fc3558ebf3e891bf09fb4ff5e12ccfd9ec38fcdee6776b4c18f347d",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 3,
+      "removed_lines": 0
+    },
+    {
+      "header": "@@ -2412,14 +2369,14 @@ class NativelyAndroidHost(",
+      "sha256": "52e5da9803b3a67e6bfb08cefe91aa8ffaac3aeb2966d824ded7d36ce332ac43",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 2,
+      "removed_lines": 2
+    },
+    {
+      "header": "@@ -2433,44 +2390,315 @@ class NativelyAndroidHost(",
+      "sha256": "8b86bff1171d0f1cea3a93829d3bb42c677713eb835d89fb684a03e3ff7f882d",
+      "classification": "mixed_extraction_and_menu_or_moved_existing_code_do_not_take_whole_hunk",
+      "added_lines": 278,
+      "removed_lines": 7
+    },
+    {
+      "header": "@@ -2494,24 +2722,34 @@ class NativelyAndroidHost(",
+      "sha256": "e93ad30763d61529be7dcee49279483a2732cdc2d1d87f94c8024b1b20606fbe",
+      "classification": "mixed_extraction_and_menu_or_moved_existing_code_do_not_take_whole_hunk",
+      "added_lines": 21,
+      "removed_lines": 11
+    },
+    {
+      "header": "@@ -2569,7 +2807,14 @@ class NativelyAndroidHost(",
+      "sha256": "420a1c1ee85b373a449a078bcb117983d06d81c33898ed0fb5b0bc751457300d",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 8,
+      "removed_lines": 1
+    },
+    {
+      "header": "@@ -2703,7 +2948,7 @@ class NativelyAndroidHost(",
+      "sha256": "80eccfb769cccd0f2492deacb3fe7a7f83b60d4b9ab5f255271e57d1de190d25",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 1,
+      "removed_lines": 1
+    },
+    {
+      "header": "@@ -2759,6 +3004,7 @@ class NativelyAndroidHost(",
+      "sha256": "945cc0e0cbdc088dc16958885d01b91d96b4926de7280d8209dfe477c4f26517",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 1,
+      "removed_lines": 0
+    },
+    {
+      "header": "@@ -2777,6 +3023,17 @@ class NativelyAndroidHost(",
+      "sha256": "b55028cc7d804c961f133e729a5b08b82748f22b0a6967b330616ba47128ee1a",
+      "classification": "mixed_extraction_and_menu_or_moved_existing_code_do_not_take_whole_hunk",
+      "added_lines": 11,
+      "removed_lines": 0
+    },
+    {
+      "header": "@@ -2804,78 +3061,27 @@ class NativelyAndroidHost(",
+      "sha256": "6fd095136796a2720446239adfd5a9920bd60e34bf0292c3d795831e0e3e4e0c",
+      "classification": "mixed_extraction_and_menu_or_moved_existing_code_do_not_take_whole_hunk",
+      "added_lines": 14,
+      "removed_lines": 65
+    },
+    {
+      "header": "@@ -2930,6 +3136,7 @@ class NativelyAndroidHost(",
+      "sha256": "21eb3d420f5f814f3d41f43fdb6b00a900bf63ccd763f410def6b7afb5dab86f",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 1,
+      "removed_lines": 0
+    },
+    {
+      "header": "@@ -2953,7 +3160,15 @@ class NativelyAndroidHost(",
+      "sha256": "512e58d82f274d1643637f141af43ad49283c62ce26d881b0e34c438b7f63427",
+      "classification": "mixed_extraction_and_menu_or_moved_existing_code_do_not_take_whole_hunk",
+      "added_lines": 8,
+      "removed_lines": 0
+    },
+    {
+      "header": "@@ -2969,89 +3184,64 @@ class NativelyAndroidHost(",
+      "sha256": "7da2916cd02532cc75bf8896e75fda1ce2f8da82f4175d38b24653dca3eb8705",
+      "classification": "mixed_extraction_and_menu_or_moved_existing_code_do_not_take_whole_hunk",
+      "added_lines": 54,
+      "removed_lines": 79
+    },
+    {
+      "header": "@@ -3135,8 +3325,79 @@ class NativelyAndroidHost(",
+      "sha256": "b5fab1c9d768f8be8281f2d97b633d8bd785ea24a2c51c7a813291c19a0d98ef",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 71,
+      "removed_lines": 0
+    },
+    {
+      "header": "@@ -3181,7 +3442,9 @@ class NativelyAndroidHost(",
+      "sha256": "40eae9d4ee7839fa0f9aff8f8ab8ee05e2a23e4267e140e2e653089cc717f56e",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 3,
+      "removed_lines": 1
+    },
+    {
+      "header": "@@ -3280,8 +3543,17 @@ class NativelyAndroidHost(",
+      "sha256": "fb922846f7976b36957863a1c052eeb9ada92fa9d4a02bac8f767817c813205f",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 9,
+      "removed_lines": 0
+    },
+    {
+      "header": "@@ -5107,7 +5379,7 @@ class NativelyAndroidHost(",
+      "sha256": "5baedb44af924d0f863592c97297c6200580c0e7cbfbd8e6c030992e391fe6eb",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 1,
+      "removed_lines": 1
+    },
+    {
+      "header": "@@ -5141,6 +5413,8 @@ class NativelyAndroidHost(",
+      "sha256": "2863cd5fcc5efc4ca55afdef0bb97b7f43dd01b30faaa3ff0f81608dc1be4b7e",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 2,
+      "removed_lines": 0
+    },
+    {
+      "header": "@@ -5165,6 +5439,8 @@ class NativelyAndroidHost(",
+      "sha256": "f75b5684d92e085699ff8a55e352f7e3e9a1c5fdf62c185fdea6691167907545",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 2,
+      "removed_lines": 0
+    },
+    {
+      "header": "@@ -5254,8 +5530,12 @@ class NativelyAndroidHost(",
+      "sha256": "4b58311bb5e49bf18a6335d9c15b895ecc47d1ad13da45578d490d6012e2d3c2",
+      "classification": "menu_integration_review_hunk",
+      "added_lines": 4,
+      "removed_lines": 0
+    }
+  ],
+  "unrelated_exclusions": [
+    "Counter Dart and assets; sample application; Xcode project and signing",
+    "AGENTS.md and other owner policy files",
+    "SF Symbols/catalogue/checkmark work; centerTitle/search planning; analyzer cleanup; CLI distribution",
+    "Ongoing MenuItemButton styling in native_menu.dart and related source/tests/docs; this continuation changes only explicit negotiation tests",
+    "Build outputs, hprof, binaries, derived data, SDK copies and external raw logs"
+  ]
+}

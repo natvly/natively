@@ -1,0 +1,75 @@
+--- before/native/ios/Sources/NativelyIos/NativelyIosHost.swift
++++ after/native/ios/Sources/NativelyIos/NativelyIosHost.swift
+@@ -6757,10 +6757,15 @@
+         button?.menuConfigured = { [weak self] configuration in
+             guard let presentation = self?.menuPresentations[id], presentation.requesting else { return }
+             presentation.buttonConfiguration = configuration
++            presentation.closing = false
+         }
+         button?.menuDisplayed = { [weak self] configuration in
+             guard let self, let presentation = self.menuPresentations[id], presentation.buttonConfiguration === configuration else { return }
+             self.observeMenu(presentation, open: true)
++        }
++        button?.menuEnding = { [weak self] configuration in
++            guard let presentation = self?.menuPresentations[id], presentation.buttonConfiguration === configuration else { return }
++            presentation.closing = true
+         }
+         button?.menuEnded = { [weak self] configuration in
+             guard let self, let presentation = self.menuPresentations[id], presentation.buttonConfiguration === configuration else { return }
+@@ -6778,13 +6783,13 @@
+         } else { button?.menu = nil }
+     }
+ 
+-    private func setMenuActive(id: UInt64, owner: UInt64, active: Bool) {
++    func setMenuActive(id: UInt64, owner: UInt64, active: Bool) {
+         guard let descriptor = currentMenu(id), descriptor.owner == owner else { return }
+         if !active {
+             if let presentation = menuPresentations[id], presentation.owner == owner { dismissMenuPresentation(presentation) }
+             return
+         }
+-        guard menuPresentations.isEmpty, descriptor.canOpen,
++        guard descriptor.canOpen,
+               let item = nativeItem(id), item.isEnabled,
+               !isPublicationHeldNode(id), !isStagedPublicationNode(id),
+               let barId = nodeParents[id], let bar = nativeAppBar(barId),
+@@ -6796,7 +6801,21 @@
+         let button = eventView(id) as? NativelyConfiguredButton
+         let visible = button?.window != nil && button?.isHidden == false
+         let source: UIView = visible ? button! : navigationBar
+-        let presentation = NativelyMenuPresentation(id: id, item: item, source: source, button: button, descriptor: descriptor)
++        let presentation: NativelyMenuPresentation
++        if let current = menuPresentations[id] {
++            // UIKit may accept fresh intent while the previous exit animation
++            // still owns its completion. Keep that completion authoritative until
++            // UIKit supplies a replacement configuration; never replay a refusal.
++            guard #available(iOS 17.4, *), visible, let button,
++                  menuPresentations.count == 1, current.owner == owner,
++                  current.item === item, current.button === button, current.source === button,
++                  current.interaction == nil, current.closing,
++                  current.buttonConfiguration != nil else { return }
++            presentation = current
++        } else {
++            guard menuPresentations.isEmpty else { return }
++            presentation = NativelyMenuPresentation(id: id, item: item, source: source, button: button, descriptor: descriptor)
++        }
+         menuPresentations[id] = presentation
+         if #available(iOS 17.4, *), visible, let button {
+             presentation.requesting = true
+--- before/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift
++++ after/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift
+@@ -13,6 +13,7 @@
+     var menuRequestAllowed: (() -> Bool)?
+     var menuConfigured: ((UIContextMenuConfiguration) -> Void)?
+     var menuDisplayed: ((UIContextMenuConfiguration) -> Void)?
++    var menuEnding: ((UIContextMenuConfiguration) -> Void)?
+     var menuEnded: ((UIContextMenuConfiguration) -> Void)?
+     var menuAttachmentChanged: (() -> Void)?
+ 
+@@ -40,6 +41,7 @@
+         willEndFor configuration: UIContextMenuConfiguration,
+         animator: (any UIContextMenuInteractionAnimating)?) {
+         super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
++        menuEnding?(configuration)
+         let ended = menuEnded
+         if let animator { animator.addCompletion { ended?(configuration) } }
+         else { ended?(configuration) }

@@ -1,0 +1,15 @@
+{
+  "owner_exact_response": "Works",
+  "device": "iPhone XS / iOS18.7.11 (22H384)",
+  "build": "supplemental corrected version4",
+  "owner_report": "Requested action-icon opening and selection work",
+  "log_corroboration": {
+    "swapped_to_action_icon": 1793900127.53857,
+    "replacement_generation": 1,
+    "replacement_time": 1793900136.078561,
+    "action_icon_callback": 1793900155.080495,
+    "open": 1793900155.111781
+  },
+  "unproven": "No action-selection or close entry follows in this retrieval; exactly-one replacement callback delivery is not yet verified",
+  "classification": "Owner-reported pass; log verifies opening/current generation but does not yet verify selection. Not sufficient evidence of a defect."
+}

@@ -4,6 +4,188 @@ import UIKit
 @testable import NativelyIos
 
 final class ConfiguredButtonFittingTests: XCTestCase {
+    func testImplicitTonalAppBarUsesNativeContentFittingAndPreservesExplicitFactories() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Contextual glass requires iOS 26") }
+        let image = try XCTUnwrap(UIImage(systemName: "ellipsis", withConfiguration: UIImage.SymbolConfiguration(weight: .regular)))
+        let reference = UIButton(type: .system)
+        reference.setImage(image, for: .normal)
+        var input = NativelyMeasurementHost.ButtonConfiguration(title: "", family: 2,
+            profile: 3, hosted: true, iconTag: 4, iconImage: image)
+        let button = NativelyMeasurementHost.makeConfiguredButton(input)
+        let identity = ObjectIdentifier(button)
+        XCTAssertTrue(input.usesToolbarContentOnlyIcon, "Implicit tonal toolbar content must not acquire standalone glass insets")
+        XCTAssertNil(button.configuration)
+        XCTAssertEqual(button.intrinsicContentSize, reference.intrinsicContentSize)
+        button.menu = UIMenu(children: [UIAction(title: "Current") { _ in }])
+        for explicit in [true, false] {
+            input.iosAppearance = explicit ? 9 : 0
+            input.iosNativeStyle = explicit
+            let template = NativelyMeasurementHost.makeConfiguredButton(input)
+            NativelyMeasurementHost.applyConfiguredButton(button, template: template, input: input)
+            XCTAssertEqual(ObjectIdentifier(button), identity)
+            XCTAssertEqual(button.menu?.children.first?.title, "Current")
+            XCTAssertEqual(button.configuration != nil, explicit)
+        }
+        input.padding = UIEdgeInsets(top: 3, left: 7, bottom: 5, right: 11)
+        XCTAssertNotNil(NativelyMeasurementHost.makeConfiguredButton(input).configuration)
+        input.padding = nil
+        input.foregroundStates = ["Highlighted": UIColor.red]
+        XCTAssertNotNil(NativelyMeasurementHost.makeConfiguredButton(input).configuration)
+        input.foregroundStates = [:]
+        input.hosted = false
+        XCTAssertFalse(input.usesToolbarContentOnlyIcon)
+        XCTAssertNotNil(NativelyMeasurementHost.makeConfiguredButton(input).configuration,
+            "Body tonal buttons retain their standalone factory")
+    }
+
+
+    func testSemanticBarWirePreservesExplicitConfigurationFallback() throws {
+        let host = NativelyIosHost.shared
+        let oldRoot = host.rootView
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
+        window.rootViewController = UIViewController()
+        window.makeKeyAndVisible()
+        host.rootView = window.rootViewController!.view
+        defer { host.rootView = oldRoot; window.isHidden = true }
+        let context = try NativelyMeasurementHost.currentButtonContext()
+        var properties: [String: NativelyValue] = [
+            "title": .stringValue(""), "enabled": .boolValue(true),
+            "buttonFamily": .intValue(2), "buttonStyle": .intValue(3),
+            "buttonHostedControl": .intValue(1), "buttonIOSAppearance": .intValue(1),
+            "buttonMappingVersion": .intValue(NativelyMeasurementHost.contentButtonMappingVersion),
+            "buttonMetricContext": .intValue(Int64(context.serial)),
+            "buttonDensity": .doubleValue(context.density), "buttonResourceIdentity": .stringValue(context.resource),
+            "buttonLocale": .stringValue(context.locale), "buttonFontSize": .doubleValue(14),
+            "buttonTextScale": .doubleValue(1), "buttonFontWeight": .intValue(400), "buttonFontStyle": .intValue(0),
+            "textDirection": .intValue(1), "buttonAlignment": .intValue(0), "buttonLinePolicy": .intValue(0),
+            "buttonBrightness": .intValue(1), "buttonPaddingMode": .intValue(0),
+            "buttonIconTag": .intValue(4), "buttonIconSymbol": .stringValue("ellipsis"),
+            "buttonIconSelector": .stringValue(""), "buttonIconCodePoint": .intValue(0),
+            "buttonIconFontWeight": .intValue(400), "buttonIconSize": .doubleValue(0),
+            "buttonIconGap": .doubleValue(0), "buttonIconPlacement": .intValue(0),
+            "buttonIconMirror": .boolValue(false), "buttonSelected": .boolValue(false)
+        ]
+        for edge in ["Left", "Top", "Right", "Bottom"] { properties["buttonPadding" + edge] = .doubleValue(0) }
+        let contextual = try NativelyMeasurementHost.hostedButtonConfiguration(properties)
+        if #available(iOS 26.0, *) { XCTAssertTrue(contextual.usesToolbarContentOnlyIcon) }
+        else { XCTAssertTrue(contextual.iosNativeStyle) }
+
+        properties["buttonBackground"] = .colorValue(0xffffcc00)
+        properties["buttonIOSForegroundHighlighted"] = .colorValue(0xffff0000)
+        let styled = try NativelyMeasurementHost.hostedButtonConfiguration(properties)
+        XCTAssertTrue(styled.iosNativeStyle, "Keep configured colour semantics when contextual fitting is ineligible")
+        let button = NativelyMeasurementHost.makeConfiguredButton(styled)
+        XCTAssertEqual(button.configuration?.baseBackgroundColor, styled.background)
+        XCTAssertNotNil(button.configurationUpdateHandler)
+        properties.removeValue(forKey: "buttonBackground")
+        properties.removeValue(forKey: "buttonIOSForegroundHighlighted")
+        let cleared = try NativelyMeasurementHost.hostedButtonConfiguration(properties)
+        if #available(iOS 26.0, *) { XCTAssertTrue(cleared.usesToolbarContentOnlyIcon) }
+    }
+
+    func testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Native toolbar glass requires iOS 26") }
+        let image = try XCTUnwrap(UIImage(systemName: "ellipsis"))
+        let reference = UIButton(type: .system)
+        reference.setImage(image, for: .normal)
+        let button = UIButton(type: .system)
+        let identity = ObjectIdentifier(button)
+        button.menu = UIMenu(children: [UIAction(title: "Current action") { _ in }])
+
+        for profile: UInt16 in [1, 2, 3, 4] {
+            var input = NativelyMeasurementHost.ButtonConfiguration(title: "", family: 2,
+                profile: profile, hosted: true, iconTag: 4, iosAppearance: 1,
+                iconImage: image)
+            for prominent in [false, true] {
+                input.barProminent = prominent
+                for explicitFactory in [false, true, false] {
+                    input.iosNativeStyle = explicitFactory
+                    let template = NativelyMeasurementHost.makeConfiguredButton(input)
+                    NativelyMeasurementHost.applyConfiguredButton(button, template: template, input: input)
+                    XCTAssertEqual(ObjectIdentifier(button), identity)
+                    XCTAssertEqual(button.menu?.children.first?.title, "Current action")
+                    if explicitFactory && (!prominent || profile > 2) {
+                        XCTAssertNotNil(button.configuration, "Existing configured content remains configured")
+                    } else {
+                        XCTAssertNil(button.configuration, "Semantic bar content must not acquire standalone insets")
+                        XCTAssertEqual(button.intrinsicContentSize, reference.intrinsicContentSize)
+                    }
+                }
+            }
+            input.barProminent = false
+            input.iosNativeStyle = false
+            input.padding = UIEdgeInsets(top: 3, left: 7, bottom: 5, right: 11)
+            XCTAssertNotNil(NativelyMeasurementHost.makeConfiguredButton(input).configuration,
+                "Explicit geometry retains its configuration")
+            input.padding = nil
+            input.hosted = false
+            XCTAssertNotNil(NativelyMeasurementHost.makeConfiguredButton(input).configuration,
+                "Body and standalone buttons do not inherit AppBar fitting")
+        }
+    }
+
+    func testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Native toolbar glass requires iOS 26") }
+        let image = try XCTUnwrap(UIImage(systemName: "ellipsis"))
+        var input = NativelyMeasurementHost.ButtonConfiguration(title: "", family: 2,
+            hosted: true, iconTag: 4, iconImage: image)
+        let button = NativelyMeasurementHost.makeConfiguredButton(input)
+        let identity = ObjectIdentifier(button)
+        let menu = UIMenu(children: [UIAction(title: "Profile") { _ in }])
+        button.menu = menu
+
+        // The independent content-only reference leaves fitting and the surface
+        // to the toolbar, rather than selecting standalone glass factory insets.
+        let reference = UIButton(type: .system)
+        reference.setImage(image, for: .normal)
+        reference.tintColor = .label
+        XCTAssertNil(button.configuration)
+        XCTAssertEqual(button.intrinsicContentSize, reference.intrinsicContentSize)
+
+        for (appearance, prominent, foreground) in [
+            (UInt8(9), false, UIColor.red as UIColor?),
+            (UInt8(1), false, nil),
+            (UInt8(0), false, UIColor.red),
+            (UInt8(1), true, UIColor.white),
+            (UInt8(0), false, nil)
+        ] {
+            input.iosAppearance = appearance
+            input.iosNativeStyle = appearance != 0 && !prominent
+            input.barProminent = prominent
+            input.foreground = foreground
+            input.background = appearance == 9 ? .yellow : nil
+            let template = NativelyMeasurementHost.makeConfiguredButton(input)
+            NativelyMeasurementHost.applyConfiguredButton(button, template: template, input: input)
+            XCTAssertEqual(ObjectIdentifier(button), identity)
+            XCTAssertEqual(button.menu?.children.first?.title, "Profile")
+            if input.iosNativeStyle {
+                XCTAssertNotNil(button.configuration, "Explicit factories remain explicit")
+                XCTAssertEqual(button.configuration?.baseForegroundColor, foreground)
+                XCTAssertEqual(button.configuration?.baseBackgroundColor, input.background)
+            } else {
+                XCTAssertNil(button.configuration, "Clearing restores toolbar-owned fitting")
+                XCTAssertEqual(button.intrinsicContentSize, reference.intrinsicContentSize)
+                XCTAssertEqual(button.tintColor, foreground ?? .label)
+                if prominent {
+                    XCTAssertEqual(button.image(for: .normal)?.renderingMode, .alwaysOriginal,
+                        "Keep the existing prominent glyph contrast correction")
+                }
+            }
+        }
+
+        input.foregroundStates = ["Highlighted": .yellow]
+        let styled = NativelyMeasurementHost.makeConfiguredButton(input)
+        XCTAssertNotNil(styled.configuration, "Explicit palettes retain their native owner")
+        XCTAssertNotNil(styled.configurationUpdateHandler)
+        input.foregroundStates = [:]
+        input.padding = UIEdgeInsets(top: 3, left: 7, bottom: 5, right: 11)
+        XCTAssertNotNil(NativelyMeasurementHost.makeConfiguredButton(input).configuration)
+        input.padding = nil
+        input.hosted = false
+        XCTAssertNotNil(NativelyMeasurementHost.makeConfiguredButton(input).configuration,
+            "Standalone IconButtons retain their native glass default")
+    }
+
     func testV9StyleWireMatchesUIKitAndRejectsInvalidSelectors() throws {
         let host = NativelyIosHost.shared
         let oldRoot = host.rootView
@@ -20,20 +202,40 @@ final class ConfiguredButtonFittingTests: XCTestCase {
                 withUnsafeBytes(of: &little) { body.append(contentsOf: $0) }
             }
             func string(_ value: String) { number(UInt16(value.utf8.count)); body.append(contentsOf: value.utf8) }
-            number(UInt32(176 + context.resource.utf8.count + context.locale.utf8.count))
+            number(UInt32((version == 23 ? 192 : 176) + context.resource.utf8.count + context.locale.utf8.count))
             number(UInt16(1)); number(UInt16(0)); number(UInt16(2)); number(UInt16(1))
-            number(UInt32(version - 2)); number(context.serial)
+            number(UInt32(version == 23 ? 9 : version - 2)); number(context.serial)
             string(context.resource); string(context.locale); number(context.density.bitPattern)
             string(""); string(""); number(Double(14).bitPattern)
             number(UInt16(400)); body.append(contentsOf: [0,1,0,0,0,0])
             for value: Double in [1,0,-1,0,-1] { number(value.bitPattern) }
             body.append(contentsOf: [1,4,appearance,corner])
             body.append(contentsOf: [UInt8](repeating: 0, count: 36 + 40))
+            if version == 23 { number(Double(32).bitPattern); number(Double(24).bitPattern) }
             var result: [UInt8] = [0x4e,0x41,0x54,0x4d,version,0,0,0,1,0,0,0]
             var length = UInt32(body.count).littleEndian
             withUnsafeBytes(of: &length) { result.append(contentsOf: $0) }
             return result + body
         }
+        // E2 field table is assembled here independently of the Dart encoder.
+        let composed = exchange(request(appearance: 3, corner: 6, version: 23), capacity: 68)
+        XCTAssertEqual(composed.0, 0)
+        XCTAssertEqual(read32(composed.2, at: 24), 0)
+        let composedReference = UIButton(type: .system)
+        var composedConfiguration = UIButton.Configuration.tinted()
+        composedConfiguration.buttonSize = .large
+        composedConfiguration.cornerStyle = .capsule
+        composedConfiguration.image = UIGraphicsImageRenderer(size: CGSize(width: 32, height: 24)).image { _ in }
+        composedReference.configuration = composedConfiguration
+        let composedSize = composedReference.sizeThatFits(.zero)
+        XCTAssertEqual(Double(bitPattern: read64(composed.2, at: 28)), composedSize.width)
+        XCTAssertEqual(Double(bitPattern: read64(composed.2, at: 36)), composedSize.height)
+        var noncanonical = request(appearance: 3, corner: 6, version: 23)
+        noncanonical[noncanonical.count - 56] = 1
+        let invalidComposed = exchange(noncanonical, capacity: 68)
+        XCTAssertEqual(invalidComposed.0, 0)
+        XCTAssertEqual(Int32(bitPattern: UInt32(read32(invalidComposed.2, at: 24))), -103)
+
         let advertised = UInt8(natively_ios_content_button_measurement_abi_version())
         let current = exchange(request(appearance: 3, corner: 6, version: advertised), capacity: 68)
         XCTAssertEqual(current.0, 0)

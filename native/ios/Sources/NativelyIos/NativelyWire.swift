@@ -104,6 +104,7 @@ public enum NativelyCommand: Equatable {
     case unregisterEvent(id: UInt64, eventType: String)
     case scrollTo(id: UInt64, offset: Double, animated: Bool, durationMicros: UInt32, curveId: UInt8)
     /// ADR-0018: relative, momentum-preserving logical offset correction.
+    case menuActive(id: UInt64, owner: UInt64, active: Bool)
     case searchActive(id: UInt64, active: Bool)
     case correctScrollOffset(id: UInt64, delta: Double)
     case ensureVisible(
@@ -594,6 +595,15 @@ public final class NativelyWireDecoder {
                 } else {
                     commands.append(.scrollTo(id: id, offset: scrollOffset, animated: false, durationMicros: 0, curveId: 0))
                 }
+
+            case 0x10: // MENU_ACTIVE
+                let id = try readUInt64LE(buffer, at: &offset)
+                let owner = try readUInt64LE(buffer, at: &offset)
+                guard offset < buffer.count else { throw NativelyWireError.truncatedBuffer }
+                let active = buffer[offset]
+                offset += 1
+                guard owner > 0, owner <= UInt64(Int64.max), active <= 1 else { throw NativelyWireError.invalidPropertyType }
+                commands.append(.menuActive(id: id, owner: owner, active: active == 1))
 
             case 0x0F: // SEARCH_ACTIVE
                 let id = try readUInt64LE(buffer, at: &offset)

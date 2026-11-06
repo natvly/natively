@@ -1,0 +1,34 @@
+[
+  {
+    "path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIDeferredMenuElement.h",
+    "sha256": "86cd2b42e07355fa5be538a9a90e3a163ef5b1bdb693edff37f40094160fe83b"
+  },
+  {
+    "path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIEditMenuInteraction.h",
+    "sha256": "e64d6fa7a198150533db8b98cad7e2f87109ca1d2b6abf90b0a1016a6c655440"
+  },
+  {
+    "path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIControl.h",
+    "sha256": "843922e4422c3689a847e683cf93266fb4d273486960cb666ae3abb08860b4de"
+  },
+  {
+    "path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIMenu.h",
+    "sha256": "e0d4c94bb8b1696ce1fe36b7514f3db3f432c6ac2af70f45d19009aba225f712"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+    "sha256": "00334f68d0431d17ae887c7a32c2ce61be1735b1ae153a5a84cbfe1b0ca70156"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+    "sha256": "ad7dc029767fa2d986b2ed2d313faf1911c17408044ffa37593d835f250d6dfc"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyPageNavigation.swift",
+    "sha256": "688fd66819d19fd35315df2e05027d74e470dc513de2a3fb762021cfe0d026dd"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+    "sha256": "c92add600542a3798c5e94727e5c0ce400e7d1db41c8769ff880750e28a5b62d"
+  }
+]

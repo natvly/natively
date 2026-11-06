@@ -1,0 +1,230 @@
+[
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyAppBarSearch.swift",
+    "historical_sha256": "28a13e156242161519a7eb1368364e174ed196a174a59099537af54d3ad5b66f",
+    "candidate_sha256": "28a13e156242161519a7eb1368364e174ed196a174a59099537af54d3ad5b66f",
+    "identical": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyEnvironmentEvents.swift",
+    "historical_sha256": "db48274c8df02da5b622864dd16fab90fcdca38e517693444ba39a0dd87dc04b",
+    "candidate_sha256": "db48274c8df02da5b622864dd16fab90fcdca38e517693444ba39a0dd87dc04b",
+    "identical": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIngressStore.swift",
+    "historical_sha256": "35843e860c9248bfabf7adfefd2fe3051d9cbc9c7979f42f3c3ccaaa7ae10c0a",
+    "candidate_sha256": "35843e860c9248bfabf7adfefd2fe3051d9cbc9c7979f42f3c3ccaaa7ae10c0a",
+    "identical": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift",
+    "historical_sha256": "0eef344397d29955fa7b9df7ded82c8121fd9cd5fb5ae7366bf1396372d1e8cd",
+    "candidate_sha256": "0eef344397d29955fa7b9df7ded82c8121fd9cd5fb5ae7366bf1396372d1e8cd",
+    "identical": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift",
+    "historical_sha256": "e728d2adf60139850f6c06dcb1c094297cbf18f5d5fd6351ceb3c8d75b17daec",
+    "candidate_sha256": "e728d2adf60139850f6c06dcb1c094297cbf18f5d5fd6351ceb3c8d75b17daec",
+    "identical": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+    "historical_sha256": "ffcf23144855212f5ec3fbf1cda457c4ed632858a49491f709203679d80cb084",
+    "candidate_sha256": "ffcf23144855212f5ec3fbf1cda457c4ed632858a49491f709203679d80cb084",
+    "identical": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+    "historical_sha256": "b7f70d82bafc9e7f792fdcd7559f67b9c4cfc18f5c71a07a7aafa8e3b3e04c2e",
+    "candidate_sha256": "b7f70d82bafc9e7f792fdcd7559f67b9c4cfc18f5c71a07a7aafa8e3b3e04c2e",
+    "identical": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyNavigationTransaction.swift",
+    "historical_sha256": "d01977fe64837df79b53c5cfb1b548b3d7766b89184ce2d2f23423d95d0199f1",
+    "candidate_sha256": "d01977fe64837df79b53c5cfb1b548b3d7766b89184ce2d2f23423d95d0199f1",
+    "identical": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyPageNavigation.swift",
+    "historical_sha256": "688fd66819d19fd35315df2e05027d74e470dc513de2a3fb762021cfe0d026dd",
+    "candidate_sha256": "688fd66819d19fd35315df2e05027d74e470dc513de2a3fb762021cfe0d026dd",
+    "identical": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyPlatformStubs.swift",
+    "historical_sha256": "dde1c6d63daaf856d1c4e136983efb3a5f62b67be1161d170cdab48ef3e46e9f",
+    "candidate_sha256": "dde1c6d63daaf856d1c4e136983efb3a5f62b67be1161d170cdab48ef3e46e9f",
+    "identical": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyScrolling.swift",
+    "historical_sha256": "0f2aab13b0000fa0265a31029ef5e72d504ad17031eff4cdded406fc83677b67",
+    "candidate_sha256": "0f2aab13b0000fa0265a31029ef5e72d504ad17031eff4cdded406fc83677b67",
+    "identical": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelySymbolCatalogue.generated.swift",
+    "historical_sha256": "bbbea3c279c1bbb8aa97db55071aac199570866e0abaf61c841c795a712cabca",
+    "candidate_sha256": "8ee52a91158e0a47e109d6083fd7f2cfad23218fbf6c81f89b8c206d43333513",
+    "identical": false
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyTextControls.swift",
+    "historical_sha256": "7f543cfd00b3f54565c9e971e5e5822b629c1c2cbb909171fe99543acbad1598",
+    "candidate_sha256": "7f543cfd00b3f54565c9e971e5e5822b629c1c2cbb909171fe99543acbad1598",
+    "identical": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyTextStyleResolver.swift",
+    "historical_sha256": "580eca368ff4a23048f9d8ae610c1f60f1b42c27d79ab46281a42d45baa94aff",
+    "candidate_sha256": "c4c2a103abaf4c7f06ba44862607aecb2160074eb6147ee5c97ba5f3db194d88",
+    "identical": false
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyWire.swift",
+    "historical_sha256": "fa682059b97a5816fdcbe3c4cbfdc78b529e64960ba86620d0fc810064a95906",
+    "candidate_sha256": "fa682059b97a5816fdcbe3c4cbfdc78b529e64960ba86620d0fc810064a95906",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidBridge.kt",
+    "historical_sha256": "a3b125792f60b50422f3df8f5db5517781fa80914124eaa0be33e9a7e5b08319",
+    "candidate_sha256": "a3b125792f60b50422f3df8f5db5517781fa80914124eaa0be33e9a7e5b08319",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+    "historical_sha256": "c92add600542a3798c5e94727e5c0ce400e7d1db41c8769ff880750e28a5b62d",
+    "candidate_sha256": "c92add600542a3798c5e94727e5c0ce400e7d1db41c8769ff880750e28a5b62d",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAppBar.kt",
+    "historical_sha256": "d4e6dc282f1c25f8c612b2fb121ed7554ddbaf37f88c66c7a031caa3352d3722",
+    "candidate_sha256": "d4e6dc282f1c25f8c612b2fb121ed7554ddbaf37f88c66c7a031caa3352d3722",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAppBarEnvelope.kt",
+    "historical_sha256": "f7c981675474a295d40ff3acea961e94732619d10c2a277124e5be72785b41b5",
+    "candidate_sha256": "f7c981675474a295d40ff3acea961e94732619d10c2a277124e5be72785b41b5",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAppBarSearch.kt",
+    "historical_sha256": "eebabcfba03e16a5572a29438bef412b24ba0106ec9a5b2542bc91ba17d3ba06",
+    "candidate_sha256": "eebabcfba03e16a5572a29438bef412b24ba0106ec9a5b2542bc91ba17d3ba06",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyBoxDecorationDrawable.kt",
+    "historical_sha256": "dfc9e16620ad921d69cf21d8c8a848756c420036b1cc6964b06aeb073ea02ea0",
+    "candidate_sha256": "dfc9e16620ad921d69cf21d8c8a848756c420036b1cc6964b06aeb073ea02ea0",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyCircularProgress.kt",
+    "historical_sha256": "852f7e4b16a3587979915c99f44325624c4f953e62384a41e4efae1a1daff3f4",
+    "candidate_sha256": "852f7e4b16a3587979915c99f44325624c4f953e62384a41e4efae1a1daff3f4",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyDensity.kt",
+    "historical_sha256": "8ca210b58df3afb038841b219a6f3535350b0860758f59640bf3d3c7789a569c",
+    "candidate_sha256": "8ca210b58df3afb038841b219a6f3535350b0860758f59640bf3d3c7789a569c",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyEnvironment.kt",
+    "historical_sha256": "63ab8cc8a54c05c29dcea4a7d3d34220130942c42e1eb8f145c7363d0e3ee488",
+    "candidate_sha256": "63ab8cc8a54c05c29dcea4a7d3d34220130942c42e1eb8f145c7363d0e3ee488",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyHostValidation.kt",
+    "historical_sha256": "b67f3473d6f3f182790f00c28d1b9cfb4ca01124f711f8331935c47e2f1bbf8c",
+    "candidate_sha256": "b67f3473d6f3f182790f00c28d1b9cfb4ca01124f711f8331935c47e2f1bbf8c",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt",
+    "historical_sha256": "d699bc8c4c9d228521b8a70639643a9f72eaa203efaa9c7f589e1c078e305579",
+    "candidate_sha256": "d699bc8c4c9d228521b8a70639643a9f72eaa203efaa9c7f589e1c078e305579",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt",
+    "historical_sha256": "6237ae46c00c558a1970e95a7b018eda452562bba8aff77ec0883f430480cf48",
+    "candidate_sha256": "6237ae46c00c558a1970e95a7b018eda452562bba8aff77ec0883f430480cf48",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyNavigationTransaction.kt",
+    "historical_sha256": "5fe1db2d7bd8783306be4df9569f74540f27b899fa34b9a105d704c5c750fdcd",
+    "candidate_sha256": "5fe1db2d7bd8783306be4df9569f74540f27b899fa34b9a105d704c5c750fdcd",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyNavigatorOwnerFragment.kt",
+    "historical_sha256": "a7bf0e36b8c7246f644374adfa97366af16b01086da53bd766417a315a0390a6",
+    "candidate_sha256": "a7bf0e36b8c7246f644374adfa97366af16b01086da53bd766417a315a0390a6",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyPageNavigation.kt",
+    "historical_sha256": "1256961ea6d11a74d79e36c6b1603f7119fa0e0476d924c28c228ecef2ecced8",
+    "candidate_sha256": "1256961ea6d11a74d79e36c6b1603f7119fa0e0476d924c28c228ecef2ecced8",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyRouteFragment.kt",
+    "historical_sha256": "09a831c1d5121f08f6cef24294516b647bd7892af461e1897acea241427cbae7",
+    "candidate_sha256": "09a831c1d5121f08f6cef24294516b647bd7892af461e1897acea241427cbae7",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyScrollView.kt",
+    "historical_sha256": "5003de6cc40b730b875c0666d1c5ffd5e00e49886f6349d31c9e44ca1c6c7b80",
+    "candidate_sha256": "5003de6cc40b730b875c0666d1c5ffd5e00e49886f6349d31c9e44ca1c6c7b80",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelySheetFragment.kt",
+    "historical_sha256": "737051638aee3abd082bd09f992c8068e484eba613838720d083bb19a1e57e04",
+    "candidate_sha256": "737051638aee3abd082bd09f992c8068e484eba613838720d083bb19a1e57e04",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyTextControls.kt",
+    "historical_sha256": "6ddade01f128997010ceeab910f0b210a917d85a8b5ace6716abc4920b0e8aad",
+    "candidate_sha256": "6ddade01f128997010ceeab910f0b210a917d85a8b5ace6716abc4920b0e8aad",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyTextStyleResolver.kt",
+    "historical_sha256": "02e6c7bdce18a8a0a1aa0e848e1e94412ec4e8b0ee1193d7b19145695fb2ef48",
+    "candidate_sha256": "02e6c7bdce18a8a0a1aa0e848e1e94412ec4e8b0ee1193d7b19145695fb2ef48",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyViewGroup.kt",
+    "historical_sha256": "5504bd3dd23f6cbd0dc4efff1e8de2170b3730748fd0f25403082e3dbcf1c31e",
+    "candidate_sha256": "5504bd3dd23f6cbd0dc4efff1e8de2170b3730748fd0f25403082e3dbcf1c31e",
+    "identical": true
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyWireDecoder.kt",
+    "historical_sha256": "5636da077c1c695dd8a4b91910305fa4addba768041f7d1cfabba300d176f80e",
+    "candidate_sha256": "5636da077c1c695dd8a4b91910305fa4addba768041f7d1cfabba300d176f80e",
+    "identical": true
+  },
+  {
+    "path": "packages/natively_widgets/lib/src/native_menu.dart",
+    "historical_sha256": "102797e7ff59004c87b4c1920ea6e67b7692c75d892a9d0e04ec05b65b37b803",
+    "candidate_sha256": "102797e7ff59004c87b4c1920ea6e67b7692c75d892a9d0e04ec05b65b37b803",
+    "identical": true
+  }
+]

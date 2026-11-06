@@ -1,0 +1,151 @@
+// Independent UIKit reference, not a Natively implementation.
+import UIKit
+@main final class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: "Menu reference", sessionRole: connectingSceneSession.role)
+        config.delegateClass = ControlSceneDelegate.self
+        return config
+    }
+}
+final class ControlSceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        window.overrideUserInterfaceStyle = ProcessInfo.processInfo.arguments.contains("-menu-dark") ? .dark : .light
+        if #available(iOS 26.0, *) { window.rootViewController = UINavigationController(rootViewController: MenuReference()) }
+        self.window = window
+        window.makeKeyAndVisible()
+    }
+}
+@available(iOS 26.0, *)
+final class MenuReference: UIViewController {
+    private let names = ["default", "plain", "filled", "glass", "clearGlass", "prominentGlass", "prominentClearGlass"]
+    private var appearance = 0
+    private var checked = false
+    private var buttons: [UIButton] = []
+    private var items: [UIBarButtonItem] = []
+    private var ordinary: [UIBarButtonItem] = []
+    private let status = UILabel()
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "Menu surfaces"
+        view.backgroundColor = .systemBackground
+        for label in ["Task Options", "Account Status"] {
+            let button = UIButton(type: .system)
+            button.accessibilityLabel = label
+            button.widthAnchor.constraint(equalToConstant: 48).isActive = true
+            button.heightAnchor.constraint(equalToConstant: 48).isActive = true
+            button.addAction(UIAction { [weak button] _ in
+                guard let button else { return }
+                // Same public UIKit programmatic presentation entry used by MenuAnchor.
+                button.showsMenuAsPrimaryAction = true
+                button.performPrimaryAction()
+                button.showsMenuAsPrimaryAction = false
+            }, for: .primaryActionTriggered)
+            let item = UIBarButtonItem(customView: button)
+            if label == "Account Status" {
+                let slot = UIView()
+                slot.clipsToBounds = true
+                item.customView = slot
+                slot.addSubview(button)
+                button.translatesAutoresizingMaskIntoConstraints = false
+                NSLayoutConstraint.activate([
+                    slot.widthAnchor.constraint(equalToConstant: 48),
+                    slot.heightAnchor.constraint(equalToConstant: 48),
+                    button.leadingAnchor.constraint(equalTo: slot.leadingAnchor),
+                    button.topAnchor.constraint(equalTo: slot.topAnchor),
+                    button.trailingAnchor.constraint(equalTo: slot.trailingAnchor),
+                    button.bottomAnchor.constraint(equalTo: slot.bottomAnchor)
+                ])
+                let content = UIView()
+                let label = UILabel()
+                label.text = "BE"
+                label.font = .systemFont(ofSize: 14)
+                label.textAlignment = .center
+                label.textColor = .white
+                content.backgroundColor = UIColor(red: 103/255, green: 80/255, blue: 164/255, alpha: 1)
+                content.layer.cornerRadius = 16
+                content.clipsToBounds = true
+                content.isUserInteractionEnabled = false
+                content.isAccessibilityElement = false
+                content.addSubview(label)
+                label.frame = CGRect(x: 0, y: 0, width: 32, height: 32)
+                slot.addSubview(content)
+                content.translatesAutoresizingMaskIntoConstraints = false
+                NSLayoutConstraint.activate([
+                    content.widthAnchor.constraint(equalToConstant: 32),
+                    content.heightAnchor.constraint(equalToConstant: 32),
+                    content.centerXAnchor.constraint(equalTo: button.centerXAnchor),
+                    content.centerYAnchor.constraint(equalTo: button.centerYAnchor)
+                ])
+            }
+            buttons.append(button)
+            items.append(item)
+        }
+        ordinary = ["plus", "star"].map { symbol in
+            UIBarButtonItem(image: UIImage(systemName: symbol), primaryAction: UIAction { _ in })
+        }
+        let next = UIButton(type: .system)
+        next.setTitle("Next appearance", for: .normal)
+        next.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            appearance = (appearance + 1) % names.count
+            update()
+        }, for: .primaryActionTriggered)
+        let stack = UIStackView(arrangedSubviews: [status, next])
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 10
+        view.addSubview(stack)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            stack.centerXAnchor.constraint(equalTo: view.centerXAnchor)])
+        navigationItem.trailingItemGroups = [
+            UIBarButtonItemGroup(barButtonItems: [items[0]], representativeItem: nil),
+            UIBarButtonItemGroup(barButtonItems: [items[1]], representativeItem: nil),
+            UIBarButtonItemGroup(barButtonItems: ordinary, representativeItem: nil)
+        ]
+        update()
+    }
+
+    private func update() {
+        status.text = "Appearance " + names[appearance]
+        for (index, button) in buttons.enumerated() {
+            var config: UIButton.Configuration
+            switch appearance {
+            case 1, 2: config = .plain()
+            case 4: config = .clearGlass()
+            case 5: config = .prominentGlass()
+            case 6: config = .prominentClearGlass()
+            default: config = .glass()
+            }
+            if index == 0 {
+                config.image = UIImage(systemName: "ellipsis", withConfiguration: UIImage.SymbolConfiguration(pointSize: 24, weight: .regular))
+            } else {
+                // Reserve the same native image geometry as the passive avatar slot.
+                config.image = UIGraphicsImageRenderer(size: CGSize(width: 32, height: 32))
+                    .image { _ in }.withRenderingMode(.alwaysOriginal)
+            }
+            button.configuration = config
+            button.menu = UIMenu(children: [
+                UIAction(title: "Show Completed", state: checked ? .on : .off) { [weak self] _ in
+                    self?.checked.toggle()
+                    self?.update()
+                },
+                UIAction(title: "Export Unavailable", attributes: .disabled) { _ in }
+            ])
+            button.showsMenuAsPrimaryAction = false
+            items[index].style = appearance == 2 ? .prominent : .plain
+            items[index].sharesBackground = appearance != 2
+            items[index].hidesSharedBackground = ![1, 2].contains(appearance)
+        }
+        // Content-only plain items may share; background-owning controls are isolated.
+        if appearance == 1 {
+            navigationItem.trailingItemGroups = [UIBarButtonItemGroup(barButtonItems: items + ordinary, representativeItem: nil)]
+        } else {
+            navigationItem.trailingItemGroups = items.map { UIBarButtonItemGroup(barButtonItems: [$0], representativeItem: nil) } + [UIBarButtonItemGroup(barButtonItems: ordinary, representativeItem: nil)]
+        }
+    }
+}

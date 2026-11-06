@@ -1,0 +1,155 @@
+{
+  "raw": "/tmp/natively-menu-fitting-followup-20261104",
+  "rows": [
+    {
+      "file": "/tmp/natively-menu-geometry-20261104/app27-final-attachments/DDB1702E-8D07-4ADE-B149-65359DD2DD72.png",
+      "label": "BEFORE iOS27 default: menu icon | ordinary icon | menu avatar | ordinary avatar"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/app26-attachments/08FF9099-97B0-4B9B-A35A-EFAFBF6027DA.png",
+      "label": "AFTER iOS26 default: menu icon | ordinary icon | menu avatar | ordinary avatar"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/ref26-attachments/C38A83AF-2799-4D65-B1B8-5E7939185B40.png",
+      "label": "Independent UIKit iOS26 default: same controls and native grouping"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/app27-attachments/F1E52401-7870-46BA-BF3B-AF8C9941747A.png",
+      "label": "AFTER iOS27 default: menu icon | ordinary icon | menu avatar | ordinary avatar"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/ref27-attachments/A7B53386-8AD4-4E05-A0FD-A216B721E968.png",
+      "label": "Independent UIKit iOS27 default: same controls and native grouping"
+    }
+  ],
+  "styles": [
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/app26-attachments/DF7E5525-6045-4CAA-B8E6-83632F1B1DD7.png",
+      "label": "Natively iOS26 light filled"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/app26-attachments/7011D876-57FA-4BEE-9B1A-82E536D6B89E.png",
+      "label": "Natively iOS26 light explicit glass"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/ref26-attachments/FADCE80F-9AC8-43F2-83BB-6C9BDE0F117B.png",
+      "label": "Independent UIKit iOS26 light semantic prominence"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/app26-attachments/FF8B3784-0DB0-4521-8B95-C7CC6C9DB4B5.png",
+      "label": "Natively iOS26 dark filled"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/app26-attachments/B1AEBAF1-9A75-40B9-BFCA-0EC3EA9DCC1C.png",
+      "label": "Natively iOS26 dark explicit glass"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/ref26-attachments/B4EB738C-3B00-4D84-9073-F3821B3465A7.png",
+      "label": "Independent UIKit iOS26 dark semantic prominence"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/app27-attachments/98E77913-D239-4495-A481-5F3E06B358B4.png",
+      "label": "Natively iOS27 light filled"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/app27-attachments/0CE838D7-17FE-4D12-9780-F62D047F7F52.png",
+      "label": "Natively iOS27 light explicit glass"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/ref27-attachments/51E7D245-F15E-4C59-A2DA-2F4AB2507498.png",
+      "label": "Independent UIKit iOS27 light semantic prominence"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/app27-attachments/ECC599B6-5F31-4CA3-B601-6AA3BD076826.png",
+      "label": "Natively iOS27 dark filled"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/app27-attachments/60026E62-883F-49E1-A066-DF72E0A00C9C.png",
+      "label": "Natively iOS27 dark explicit glass"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/ref27-attachments/103CEE2D-C587-4F00-83F3-B55D9C1727D2.png",
+      "label": "Independent UIKit iOS27 dark semantic prominence"
+    }
+  ],
+  "retained": [
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/filled27-attachments/6C37340E-D83B-4C5A-8D33-E0F9166B7BC0.png",
+      "label": "Actual Dart app iOS27: retained-larger-text"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/filled27-attachments/0CB01878-A8AD-4273-9173-87181240E649.png",
+      "label": "Actual Dart app iOS27: retained-image-badge"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/filled27-attachments/07A40AA4-771C-4EC2-9948-809B42A7EC79.png",
+      "label": "Actual Dart app iOS27: retained-explicit-colors"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/filled27-attachments/FF910806-C9A4-4F0C-A858-F1E12785A6D5.png",
+      "label": "Actual Dart app iOS27: retained-cleared-colors"
+    }
+  ],
+  "colors": [
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/styled26-attachments/226092DA-2D43-4D05-A8DA-A3A4D9F00253.png",
+      "label": "Natively iOS26 explicit glass: requested green/yellow base; native neutral result"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/refcolors26-attachments/3473F215-E6E4-410C-8BE9-2E03652A43B5.png",
+      "label": "Independent UIKit iOS26 same glass base colors"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/filled26-attachments/B6219479-C830-4CDF-82A7-B28350E34F2F.png",
+      "label": "Natively iOS26 explicit filled background and live image avatar"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/refcolors26-attachments/E709EE2C-4065-4D68-9110-4CA5E17D6491.png",
+      "label": "Independent UIKit iOS26 filled base colors with live initials avatar"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/styled27-attachments/87D764F3-DC96-4EC7-9122-E0C10ED884E7.png",
+      "label": "Natively iOS27 explicit glass: requested green/yellow base; native neutral result"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/refcolors27-attachments/FFA19692-6B47-4D76-8422-611360EDA145.png",
+      "label": "Independent UIKit iOS27 same glass base colors"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/filled27-attachments/07A40AA4-771C-4EC2-9948-809B42A7EC79.png",
+      "label": "Natively iOS27 explicit filled background and live image avatar"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/refcolors27-attachments/7D232BD7-010D-4363-B741-5FC9D200BB16.png",
+      "label": "Independent UIKit iOS27 filled base colors with live initials avatar"
+    }
+  ],
+  "direction": [
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/application-complete26-attachments/FA34B729-E9BF-42B4-8BDE-94F7248CBD3B.png",
+      "label": "Actual Dart iOS 26.4: RTL actions, text scale 1.8"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/application-complete26-attachments/FA6E7E09-5991-43A7-9470-9D274CBD6CDF.png",
+      "label": "Actual Dart iOS 26.4: RTL leading, text scale 1.8"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/application-complete27-attachments/667EF082-03CD-45B7-AF04-CB21861CCB85.png",
+      "label": "Actual Dart iOS 27.0: RTL actions, text scale 1.8"
+    },
+    {
+      "file": "/tmp/natively-menu-fitting-followup-20261104/application-complete27-attachments/56837B20-CC53-46C8-862E-5DC69A180B35.png",
+      "label": "Actual Dart iOS 27.0: RTL leading, text scale 1.8"
+    }
+  ],
+  "directionReference": [
+    {
+      "result": "/tmp/natively-menu-fitting-followup-20261104/reference-direction-final26.xcresult",
+      "purpose": "Independent public UIKit RTL pointer activation after selection and dismissal; checked state stays off in this reference, so these menu frames are not a matching checked-state visual oracle."
+    },
+    {
+      "result": "/tmp/natively-menu-fitting-followup-20261104/reference-direction-final27.xcresult",
+      "purpose": "Independent public UIKit RTL pointer activation after selection and dismissal; checked state stays off in this reference, so these menu frames are not a matching checked-state visual oracle."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+00:00 +0: loading test/app_bar_native_menu_test.dart
+00:00 +0: platform 1 menu capability 0 admission
+00:00 +1: platform 1 menu capability 1 admission
+00:00 +2: platform 1 menu capability 2 admission
+00:00 +3: platform 1 menu capability 3 admission
+00:00 +4: platform 1 menu capability 4 admission
+00:00 +5: platform 1 body avatar subtree capability 0
+00:00 +6: platform 1 body avatar subtree capability 1
+00:00 +7: platform 1 body avatar subtree capability 2
+00:00 +8: platform 1 body avatar subtree capability 3
+00:00 +9: platform 2 menu capability 0 admission
+00:00 +10: platform 2 menu capability 1 admission
+00:00 +11: platform 2 menu capability 2 admission
+00:00 +12: platform 2 menu capability 3 admission
+00:00 +13: platform 2 menu capability 4 admission
+00:00 +14: platform 2 body avatar subtree capability 0
+00:00 +15: platform 2 body avatar subtree capability 1
+00:00 +16: platform 2 body avatar subtree capability 2
+00:00 +17: platform 2 body avatar subtree capability 3
+00:00 +18: body live avatar retains content State, button identity and declaration owner
+00:00 +19: body avatar requires finite constraints without inventing geometry
+00:00 +20: body anchors retain ordinary disabled state and negotiate menu3
+00:00 +21: hierarchy keeps current leaf callbacks and ancestor membership
+00:00 +22: nonempty branches remain accessible when all descendants are disabled
+00:00 +23: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +24: iOS configured avatars preserve their existing AppBar factory
+00:00 +25: Android menu association preserves ordinary button configuration
+00:00 +26: platform 1 live route authority gates actions without blocking lifecycle
+00:00 +27: platform 1 current callback, keyed membership, checked and disabled
+00:00 +28: platform 1 ordinary disabled icon variants cannot activate
+00:00 +29: platform 1 explicit opening, asynchronous lifecycle and current callbacks
+00:00 +30: platform 1 disabled and empty updates invalidate snapshot selection
+00:00 +31: platform 1 trigger replacement retires observed activity
+00:00 +32: platform 1 controller replacement and retained avatar
+00:00 +33: platform 2 live route authority gates actions without blocking lifecycle
+00:00 +34: platform 2 current callback, keyed membership, checked and disabled
+00:00 +35: platform 2 ordinary disabled icon variants cannot activate
+00:00 +36: platform 2 explicit opening, asynchronous lifecycle and current callbacks
+00:00 +37: platform 2 disabled and empty updates invalidate snapshot selection
+00:00 +38: platform 2 trigger replacement retires observed activity
+00:00 +39: platform 2 controller replacement and retained avatar
+00:00 +40: old hosts reject facade rather than dropping essential actions
+00:00 +41: row declarations fail outside an anchor; unsupported row content fails clearly
+00:00 +42: All tests passed!

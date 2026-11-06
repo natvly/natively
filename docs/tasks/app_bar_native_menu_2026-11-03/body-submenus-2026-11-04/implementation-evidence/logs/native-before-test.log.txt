@@ -1,0 +1,69 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -scheme NativelyIos -destination id=394B2939-328F-412D-9199-74C45E9164E6 -parallel-testing-enabled NO -derivedDataPath ../native-before-build "-only-testing:NativelyIosTests/NativelyIosTests/testBodyAvatarHostKeepsButtonInItsOriginalParent" -resultBundlePath ../native-before.xcresult
+
+Resolve Package Graph
+2026-11-04 19:32:48.125 xcodebuild[46951:304996] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+
+
+Resolved source packages:
+  NativelyIos: /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before.xcresult
+
+2026-11-04 19:32:48.272 xcodebuild[46951:304996] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+Test Suite 'Selected tests' started at 2026-11-04 19:32:49.421.
+Test Suite 'NativelyIosTests.xctest' started at 2026-11-04 19:32:49.423.
+Test Suite 'NativelyIosTests' started at 2026-11-04 19:32:49.423.
+Test Case '-[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent]' started.
+/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before/Tests/NativelyIosTests/NativelyIosTests.swift:2665: error: -[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent] : XCTAssertEqual failed: throwing "CALayerInvalid: layer <CALayer: 0x10688fb10> is a part of cycle in its layer tree"
+/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before/Tests/NativelyIosTests/NativelyIosTests.swift:2678: error: -[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent] : XCTAssertTrue failed
+/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before/Tests/NativelyIosTests/NativelyIosTests.swift:2679: error: -[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent] : XCTAssertTrue failed
+/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before/Tests/NativelyIosTests/NativelyIosTests.swift:2680: error: -[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent] : XCTAssertTrue failed
+/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before/Tests/NativelyIosTests/NativelyIosTests.swift:2682: error: -[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent] : XCTAssertNil failed: "[<NativelyIos.NativelyConfiguredButton: 0x1063ac430; baseClass = UIButton; frame = (7 9; 100 50); opaque = NO; gestureRecognizers = <NSArray: 0x106a05de0>; layer = <CALayer: 0x10688eeb0>> configuration=<UIButtonConfiguration: 0x1069a2d00> baseStyle=glass macStyle=automatic buttonSize=medium cornerStyle=capsule image=<UIImage:0x106999360 anonymous> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic background=<UIBackgroundConfiguration: 0x106a8c8c0; Base Style = Custom; cornerRadius = 5.95>]"
+/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before/Tests/NativelyIosTests/NativelyIosTests.swift:2684: error: -[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent] : XCTAssertEqual failed: ("invalidPropertyType") is not equal to ("ok")
+/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before/Tests/NativelyIosTests/NativelyIosTests.swift:2688: error: -[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent] : XCTAssertTrue failed
+/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before/Tests/NativelyIosTests/NativelyIosTests.swift:2684: error: -[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent] : XCTAssertEqual failed: ("invalidPropertyType") is not equal to ("ok")
+/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before/Tests/NativelyIosTests/NativelyIosTests.swift:2688: error: -[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent] : XCTAssertTrue failed
+/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before/Tests/NativelyIosTests/NativelyIosTests.swift:2684: error: -[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent] : XCTAssertEqual failed: ("invalidPropertyType") is not equal to ("ok")
+/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before/Tests/NativelyIosTests/NativelyIosTests.swift:2688: error: -[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent] : XCTAssertTrue failed
+/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before/Tests/NativelyIosTests/NativelyIosTests.swift:2691: error: -[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent] : XCTAssertEqual failed: ("invalidPropertyType") is not equal to ("ok")
+/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before/Tests/NativelyIosTests/NativelyIosTests.swift:2697: error: -[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent] : XCTAssertTrue failed
+2026-11-04 19:35:24.615 xcodebuild[46951:304996] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 19:35:24.615 xcodebuild[46951:304996] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 19:35:24.615 xcodebuild[46951:304996] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 19:35:24.879 xcodebuild[46951:304996] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-11-04 19:35:25.628.
+Test Suite 'NativelyIosTests.xctest' started at 2026-11-04 19:35:25.629.
+Test Suite 'NativelyIosTests.xctest' passed at 2026-11-04 19:35:25.629.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 19:35:25.629.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+2026-11-04 19:35:25.641 xcodebuild[46951:304996] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 19:35:25.641 xcodebuild[46951:304996] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 19:35:25.642 xcodebuild[46951:304996] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 19:35:45.257 xcodebuild[46951:304996] [MT] IDETestOperationsObserverDebug: 177.048 elapsed -- Testing started completed.
+2026-11-04 19:35:45.257 xcodebuild[46951:304996] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-04 19:35:45.257 xcodebuild[46951:304996] [MT] IDETestOperationsObserverDebug: 177.048 sec, +177.048 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/native-before.xcresult
+
+Failing tests:
+	NativelyIosTests.testBodyAvatarHostKeepsButtonInItsOriginalParent()
+	NativelyIosTests.testBodyAvatarHostKeepsButtonInItsOriginalParent()
+	NativelyIosTests.testBodyAvatarHostKeepsButtonInItsOriginalParent()
+	NativelyIosTests.testBodyAvatarHostKeepsButtonInItsOriginalParent()
+	NativelyIosTests.testBodyAvatarHostKeepsButtonInItsOriginalParent()
+	NativelyIosTests.testBodyAvatarHostKeepsButtonInItsOriginalParent()
+	NativelyIosTests.testBodyAvatarHostKeepsButtonInItsOriginalParent()
+	NativelyIosTests.testBodyAvatarHostKeepsButtonInItsOriginalParent()
+	NativelyIosTests.testBodyAvatarHostKeepsButtonInItsOriginalParent()
+	NativelyIosTests.testBodyAvatarHostKeepsButtonInItsOriginalParent()
+
+** TEST EXECUTE FAILED **
+
+Testing started

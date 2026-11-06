@@ -1,0 +1,34 @@
+--- /Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/driver/ControlTests.swift	2026-11-05 07:05:28
++++ /Users/binemmanuel/.codex/tmp/natively-menu-availability-20261105/driver/ControlTests.swift	2026-11-05 12:40:31
+@@ -131,11 +131,13 @@
+         app.buttons["B avatar"].tap()
+         XCTAssertTrue(app.buttons["B avatar select"].waitForExistence(timeout: 5))
+         app.buttons["B avatar select"].tap()
+-        XCTAssertTrue(app.staticTexts["Status B state 3 generation 0 selections 1"].waitForExistence(timeout: 5))
++        let retainedB = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "Status B state [0-9]+ generation 0 selections 1")).firstMatch
++        XCTAssertTrue(retainedB.waitForExistence(timeout: 5))
++        let retainedBIdentity = retainedB.label.components(separatedBy: " ")[3]
+         app.buttons["Replace callbacks"].tap()
+         app.buttons["B avatar"].tap()
+         app.buttons["B avatar select"].tap()
+-        XCTAssertTrue(app.staticTexts["Status B state 3 generation 1 selections 2"].waitForExistence(timeout: 5))
++        XCTAssertTrue(app.staticTexts["Status B state \(retainedBIdentity) generation 1 selections 2"].waitForExistence(timeout: 5))
+         app.buttons["B body"].tap()
+         app.buttons["B body navigate"].tap()
+         XCTAssertTrue(app.staticTexts["Page C"].waitForExistence(timeout: 10))
+@@ -149,15 +151,6 @@
+         back(app)
+         XCTAssertTrue(app.staticTexts["Page A"].waitForExistence(timeout: 10))
+         app.buttons["Inspect retained"].tap()
+-        app.buttons["Arm opening push"].tap()
+-        app.buttons["A avatar"].tap()
+-        XCTAssertTrue(app.staticTexts["Page B"].waitForExistence(timeout: 10))
+-        app.buttons["B avatar"].tap()
+-        XCTAssertTrue(app.buttons["B avatar select"].waitForExistence(timeout: 5))
+-        capture(app, "B-menu-after-A-opening-navigation")
+-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.7)).tap()
+-        back(app)
+-        XCTAssertTrue(app.staticTexts["Page A"].waitForExistence(timeout: 10))
+         app.buttons["A leading"].tap()
+         XCTAssertTrue(app.buttons["A leading select"].waitForExistence(timeout: 5))
+         app.buttons["A leading select"].tap()

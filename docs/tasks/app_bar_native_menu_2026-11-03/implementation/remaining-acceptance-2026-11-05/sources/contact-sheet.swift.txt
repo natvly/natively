@@ -1,0 +1,20 @@
+import AppKit
+let args=CommandLine.arguments
+let output=args[1]
+let entries=Array(args.dropFirst(2))
+let width=360, height=835, columns=min(3,entries.count), rows=(entries.count+columns-1)/columns
+let image=NSImage(size:NSSize(width:width*columns,height:height*rows))
+image.lockFocus()
+NSColor.white.setFill();NSBezierPath(rect:NSRect(origin:.zero,size:image.size)).fill()
+for (index,entry) in entries.enumerated() {
+ let parts=entry.split(separator:"=",maxSplits:1).map(String.init)
+ guard let source=NSImage(contentsOfFile:parts[1]) else { fatalError(entry) }
+ let x=width*(index%columns),y=height*(rows-index/columns-1)
+ let attributes:[NSAttributedString.Key:Any]=[.font:NSFont.systemFont(ofSize:15),.foregroundColor:NSColor.black]
+ (parts[0] as NSString).draw(in:NSRect(x:x+8,y:y+height-32,width:width-16,height:24),withAttributes:attributes)
+ let ratio=min(Double(width-8)/source.size.width,Double(height-40)/source.size.height)
+ source.draw(in:NSRect(x:Double(x)+4,y:Double(y)+4,width:source.size.width*ratio,height:source.size.height*ratio))
+}
+image.unlockFocus()
+let bitmap=NSBitmapImageRep(data:image.tiffRepresentation!)!
+try bitmap.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:output))

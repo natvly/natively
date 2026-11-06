@@ -1,0 +1,13 @@
+{
+  "observed_at": "2026-11-05T07:39:15Z",
+  "checked": 280,
+  "framework_native_changed": [],
+  "protected_changes_observed": [
+    {
+      "path": "examples/counter/lib/icon_button.dart",
+      "start_sha256": "67671ab0734578d9120b0fd05d3773900b93161c0d951d493d22c6e01c15e3a2",
+      "current_sha256": "bc3f0a1effa3571073cc0911b40d2196f0cce722e1684241c49dc1031659a637"
+    }
+  ],
+  "note": "Earlier packaging check found all 280 unchanged. Final check finds the protected Counter example changed outside this chat; this chat never wrote it and leaves it untouched. No restoration or attribution of the external author."
+}

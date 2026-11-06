@@ -243,3 +243,50 @@ no OS availability boundary within these floors: MDC1.14 is bundled, and both
 UIKit styles predate the floor. Native UIProgressView is not substituted. No renderer or SwiftUI dependency is introduced. Current execution covers
 Android36 and iOS26.4/27; older runtime execution is an acceptance gap, not a silent
 fallback or a claim of verified availability. macOS progress is unsupported.
+
+### Application MenuAnchor — ADR-0047
+
+`appBarMenuVersion` is independent of button hosting, subtree, AppBar fitting and
+search capabilities. Accepted D1–D4/E1–E4 negotiation is:
+
+| Known version | Admitted protocol requests |
+| --- | --- |
+| 2 | Compatible flat AppBar MenuAnchor declarations, controller commands and root lifecycle observations. |
+| 3 | Version 2 behavior plus body anchors and recursive SubmenuButton declarations in either location. |
+| Missing, 0, 1 or unknown | Reject requested use before publication; never flatten hierarchy or silently omit actions. |
+
+Current Android and iOS17.4+ hosts report **3**; iOS16–17.3 reports **0** under the
+owner-approved initial availability amendment of5 November2026. Natively's minimum
+iOS16 is unchanged. Known2 compatibility remains; an OS number alone never upgrades
+a missing/unknown protocol. Apps inspect the existing root measurement-context
+snapshot before constructing MenuAnchor and choose a meaningful ordinary action
+or alternative UI. Unavailable declarations remain unsupported requests rejected
+before publication under COMPATIBILITY/ADR-0006, not inert menus or action-dropping
+no-ops. Detached controller open/closeChildren still fail with StateError; detached
+close is harmless. See the complete [application example](NATIVE_MENUS.md).
+
+Body live IconButton content additionally requires known subtree capability **2**,
+finite parent max-width/max-height and configured-button **NATM/NATR23** fitting
+(iOS mapping9/content11, Android mapping3/content5). Subtree2 includes the previous
+AppBar subtree1 behavior; AppBar composition accepts known1/2 and keeps its existing
+button-hosting/fitting prerequisites. Menu3 alone does not authorize composed
+hosting or a measurement request. Plain projected body buttons retain their
+existing configured-button measurement path; they do not require23 merely because
+they are associated with a menu. See [FFI_ABI](FFI_ABI.md#body-menuanchor--recursive-hierarchy--adr-0047-e1e4).
+
+`closeChildren()` requires attachment. For flat declarations it intentionally does
+nothing, including UIKit's internal wrapper; for hierarchical declarations it
+throws `UnsupportedError` because child-only native dismissal has no admitted
+mapping. It never substitutes for `close()`, which requests complete dismissal.
+Root `isOpen`/`onOpen`/`onClose` do not report child navigation.
+
+Android24+ bundles official Compose Expressive menus. UIKit visible direct
+programmatic opening uses public UIButton primary action on17.4+. The public
+edit-menu interaction exists from16, but its wrapper adds an activation and is
+removed from visible-trigger presentation. Automatic More retains its separately
+approved edit wrapper on admitted runtimes. D5 public preferredElementSize is
+absent. Actual16–17.3 execution is unavailable and cannot be inferred from modern
+execution/target16 compilation; older menu admission is now a separate follow-up,
+not an initial experimental-scope gate. See
+[ADR-0047](adr/0047-appbar-application-native-menus.md) and the
+[resolution report](tasks/app_bar_native_menu_2026-11-03/implementation/commit-review-resolution-2026-11-05/README.md).

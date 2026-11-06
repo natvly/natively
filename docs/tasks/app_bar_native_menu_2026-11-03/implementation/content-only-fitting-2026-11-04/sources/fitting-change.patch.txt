@@ -1,0 +1,53 @@
+--- before/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift
++++ after/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift
+@@ -170,9 +170,25 @@
+         var clips: Bool = false
+         var semanticRole: Bool = true
+ 
++        /// Unstyled toolbar icons are content, as with the existing hosted text
++        /// path. Selecting a standalone glass factory adds its own fitting and
++        /// surface merely because a UIButton is needed for native interaction.
++        /// Explicit factories, geometry and state palettes keep that owner.
++        var usesToolbarContentOnlyIcon: Bool {
++            guard #available(iOS 26.0, *) else { return false }
++            return hosted && family == 2 && (profile == 1 || profile == 2) &&
++                (iosAppearance == 0 || barProminent) &&
++                (!iosNativeStyle || barProminent) && iosControlSize == 0 && iosCornerStyle == 0 &&
++                (iconTag == 0 || iconTag == 2 || iconTag == 4) && padding == nil &&
++                background == nil && overlay == nil && shape == 0 &&
++                !borderWidthSpecified && !cornerRadiusSpecified && borderColor == nil &&
++                foregroundStates.isEmpty && backgroundStates.isEmpty
++        }
++
+         /// Constructor defaults and explicit overrides resolve once for both
+         /// native construction and hosted toolbar background ownership.
+         var effectiveIOSAppearance: UInt8 {
++            if usesToolbarContentOnlyIcon { return 1 }
+             if iosAppearance != 0 { return iosAppearance }
+             if family == 1 { return 1 }
+             if #available(iOS 26.0, *) { return profile == 2 ? 10 : 9 }
+@@ -353,6 +369,16 @@
+     // UIKit invokes this handler for its own transient states. The immutable base
+     // prevents one state's overrides from becoming another state's defaults.
+     private static func installStateColors(_ button: UIButton, input: ButtonConfiguration) {
++        if input.usesToolbarContentOnlyIcon {
++            button.configurationUpdateHandler = nil
++            button.configuration = nil
++            let image = input.barProminent
++                ? input.iconImage?.withTintColor(input.iconColor ?? input.foreground ?? .white, renderingMode: .alwaysOriginal)
++                : input.iconImage
++            button.setImage(image, for: .normal)
++            button.tintColor = input.iconColor ?? input.foreground ?? .label
++            return
++        }
+         let base = iconConfiguration(input)
+         guard !input.foregroundStates.isEmpty || !input.backgroundStates.isEmpty else {
+             button.configurationUpdateHandler = nil
+@@ -462,6 +488,7 @@
+         if input.family == 2 || input.iosAppearance != 0 || input.iosNativeStyle {
+             // Clear legacy setters when changing representation on the retained
+             // UIButton; they otherwise override Configuration's new content.
++            if button.configuration == nil { button.tintColor = nil }
+             button.setTitle(nil, for: .normal)
+             button.setAttributedTitle(nil, for: .normal)
+             button.setImage(nil, for: .normal)

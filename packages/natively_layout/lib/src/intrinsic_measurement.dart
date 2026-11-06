@@ -155,6 +155,7 @@ class ConfiguredButtonMeasurementContext {
     required this.locale,
     required this.resourceIdentity,
     this.appBarButtonHostingVersion = 0,
+    this.appBarMenuVersion = 0,
     this.staticAppBarMeasurementVersion = 0,
     this.appBarContentVersion = 0,
     this.appBarSubtreeVersion = 0,
@@ -175,6 +176,9 @@ class ConfiguredButtonMeasurementContext {
 
   /// Optional AppBar native-control hosting capability; zero means absent.
   final int appBarButtonHostingVersion;
+
+  /// Independent application menu projection/event capability (ADR-0047).
+  final int appBarMenuVersion;
 
   /// Independent static Android AppBar intrinsic capability; zero means absent.
   final int staticAppBarMeasurementVersion;
@@ -257,6 +261,7 @@ class ConfiguredButtonMeasurementContext {
   bool operator ==(Object other) =>
       other is ConfiguredButtonMeasurementContext &&
       appBarButtonHostingVersion == other.appBarButtonHostingVersion &&
+      appBarMenuVersion == other.appBarMenuVersion &&
       staticAppBarMeasurementVersion == other.staticAppBarMeasurementVersion &&
       appBarContentVersion == other.appBarContentVersion &&
       appBarSubtreeVersion == other.appBarSubtreeVersion &&
@@ -285,6 +290,7 @@ class ConfiguredButtonMeasurementContext {
   @override
   int get hashCode => Object.hashAll([
     appBarButtonHostingVersion,
+    appBarMenuVersion,
     staticAppBarMeasurementVersion,
     appBarContentVersion,
     appBarSubtreeVersion,
@@ -445,7 +451,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
       );
     }
     if (subtrees.isNotEmpty) {
-      if (context.appBarSubtreeVersion != 1 ||
+      if (!const [1, 2].contains(context.appBarSubtreeVersion) ||
           context.staticAppBarMeasurementVersion < 4) {
         throw UnsupportedError(
           'AppBar subtree sizing requires hosting 1 and intrinsic capability 4.',
@@ -500,7 +506,7 @@ class StaticAppBarMeasurementRequest extends MeasurementKey {
     if (passive &&
         (context.passiveAppBarActionsVersion != 1 ||
             context.staticAppBarMeasurementVersion != 5 ||
-            context.appBarSubtreeVersion != 1)) {
+            !const [1, 2].contains(context.appBarSubtreeVersion))) {
       throw UnsupportedError(
         'Passive AppBar actions require passive capability 1, subtree 1 and intrinsic capability 5. Rebuild the native host.',
       );
@@ -804,6 +810,8 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
     this.iconGap = 0,
     this.iconPlacement = 0,
     this.iconMirror = false,
+    this.preferredContentWidth,
+    this.preferredContentHeight,
   });
 
   final ConfiguredButtonMeasurementContext context;
@@ -852,7 +860,32 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
   final int iconPlacement;
   final bool iconMirror;
 
+  /// Preferred live-subtree extent, separate from its native allocation (NATM 23).
+  final double? preferredContentWidth;
+  final double? preferredContentHeight;
+
   void validate() {
+    final hasPreferred =
+        preferredContentWidth != null || preferredContentHeight != null;
+    if (hasPreferred &&
+        (preferredContentWidth == null ||
+            preferredContentHeight == null ||
+            !preferredContentWidth!.isFinite ||
+            preferredContentWidth! < 0 ||
+            !preferredContentHeight!.isFinite ||
+            preferredContentHeight! < 0 ||
+            preferredContentWidth! * context.density > 0x3fffffff ||
+            preferredContentHeight! * context.density > 0x3fffffff ||
+            context.appBarSubtreeVersion != 2 ||
+            family != 2 ||
+            typographyVersion != 0 ||
+            iconMetricsVersion != 0 ||
+            title.isNotEmpty ||
+            titleMode != 0 ||
+            spans.isNotEmpty ||
+            iconTag != 0)) {
+      throw ArgumentError('Invalid body-subtree fitting input or capability.');
+    }
     context.validate();
     final optionalTypography = typographyVersion == 1;
     final optionalIcons = iconMetricsVersion == 1;
@@ -1046,7 +1079,9 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
       iosCornerStyle == other.iosCornerStyle &&
       iconGap == other.iconGap &&
       iconPlacement == other.iconPlacement &&
-      iconMirror == other.iconMirror;
+      iconMirror == other.iconMirror &&
+      preferredContentWidth == other.preferredContentWidth &&
+      preferredContentHeight == other.preferredContentHeight;
 
   @override
   int get hashCode => Object.hashAll([
@@ -1086,6 +1121,8 @@ class ConfiguredButtonMeasurementRequest extends MeasurementKey {
     iconGap,
     iconPlacement,
     iconMirror,
+    preferredContentWidth,
+    preferredContentHeight,
   ]);
 }
 

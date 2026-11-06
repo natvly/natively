@@ -1,13 +1,15 @@
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
 android {
     namespace = "com.natively.counter"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
+    buildFeatures { compose = true }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -90,6 +92,8 @@ dependencies {
     implementation("androidx.fragment:fragment:1.9.1")
     implementation("androidx.transition:transition:1.5.1")
     implementation("com.google.android.material:material:1.14.0")
+    // ADR-0047: official Expressive menus, bounded to native popup internals.
+    implementation("androidx.compose.material3:material3:1.5.0-beta02")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
     androidTestImplementation("androidx.test:runner:1.6.2")

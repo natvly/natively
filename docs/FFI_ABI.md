@@ -1379,8 +1379,10 @@ uses the documented immediate-on-drag fallback.
 ## AppBar native subtree hosting — ADR-0045
 
 The mutation ABI remains 8; no opcode is added. Optional
-`natively_<platform>_app_bar_subtree_abi_version()` returns exactly 1 on the
-implemented iOS/Android hosts (0 on macOS). Missing/unknown capability rejects
+`natively_<platform>_app_bar_subtree_abi_version()` returns 2 on the
+implemented iOS/Android hosts (0 on macOS). Known1 remains compatible for AppBar
+composition; known2 adds body composed IconButton hosting/fitting (E1–E4).
+Missing/unknown capability rejects
 requested composed configuration before publication; ordinary bars retain their
 prior protocol. This is independent of runtime OS availability and search support.
 
@@ -1466,3 +1468,64 @@ activation event. Native overflow projects disabled, handler-free textual status
 Android can refresh open rows; UIKit menu content is a snapshot until reopen.
 This extension does not turn a passive root into a button or add Dev-specific
 interpretation. No executable Live Dev consumer has been validated.
+
+### MenuAnchor requests and observations — ADR-0047 / ABI8
+
+Additive opcode **0x10 MENU_ACTIVE** has exactly17 payload bytes: existing associated
+button ID u64LE, owner u64LE (1..0x7fffffffffffffff), active u8 (0/1). Existing ABI8
+framing, canonical MutationBatch codecs, native validation and transport scheduling
+apply. There is no new FFI function/view type or Dev renderer. The E2 composed-body
+measurement record below is independent of this mutation opcode.
+The proposal's earlier “ABI5” table was a documentation error; production framing
+remains8. `MenuActiveMutation` is one-shot intent using existing queueMutation/isCurrent.
+
+MenuAnchor owns internal button projection `menuAnchor`: JSON string version2 with
+exact keys version/owner/enabled/iosPreferredElementSize/items. owner and each row
+token are16 lowercase hex digits in positive signed64 range; enabled reflects the
+ordinary button callback. Existing native descriptor rows carry label, enabled,
+nullable checked/icon/iconColor. The public facade always omits size (null); this
+retained descriptor facility does not admit D5 or ordinary-button configuration.
+Pre-effect native validation checks full descriptors/events/source ownership.
+
+`nativeMenuSelect` payload is exactly8 token bytes u64LE; `nativeMenuLifecycle` is
+exactly9 bytes (owner u64LE, active u8). Lifecycle completion bypasses the ordinary
+user-action route gate; selection does not. Current association/member/enabled checks
+remain authoritative over native snapshots. Flat AppBar requests require known
+appBarMenuVersion2 or3; body/hierarchy requires3 as specified below. Missing,
+legacy0/1 and unknown versions cannot receive a silent partial fallback. Protocol
+negotiation is also subject to ADR-0047's initial runtime boundary: iOS17.4+
+reports3; iOS16–17.3 reports0 without changing the framework OS floor. Dart
+validates runtime/capability before attaching an anchor; native pre-effect validation
+rejects unavailable menu declarations and MENU_ACTIVE commands. This changes no
+ABI shape, version number or unrelated capability. Native configuration identity
+matches completions. No desired-active property or replay queue is introduced.
+
+### Body MenuAnchor / recursive hierarchy — ADR-0047 E1–E4
+
+Menu capability3 includes flat AppBar capability2 and adds body anchors/hierarchy.
+Flat AppBar descriptors may remain strict version2; body or nested requests require
+known3 and are never flattened. Version3 root keys are unchanged. Each row adds
+exactly `children`: null for a leaf, [] for a disabled empty branch, or a nonempty
+array for an enabled branch. Branch checked must be null; tokens are globally
+unique throughout the tree. Unknown fields, noncanonical types, inconsistent
+branch enabled-state and invalid tokens fail whole-batch validation before effects.
+Current enabled ancestor membership and leaf callbacks remain authoritative over
+native snapshots. ABI8, MENU_ACTIVE and selection/lifecycle payloads are unchanged.
+
+Subtree capability2 adds passive body IconButton content without a new native view
+type or event. The actual registered button stays the anchor/input/AX owner; one
+live subtree occupies its native content rectangle. Dart supplies finite parent
+constraints and retains outer-frame ownership. Existing hostedBounds format1 is
+unchanged. Native visibility/clipping and route/publication gates refuse concealed
+anchors and dismiss unavailable owners; no remembered opening request is replayed.
+
+NATM/NATR23 is reserved for body composed configured-button measurement. Same
+16-byte envelope and kind1; request fixed bytes192 plus existing length-prefixed
+strings: common136, canonical zero empty-content extension40, then preferred width
+and height f64LE. Concrete typography (not v13 optional typography), family2,
+empty title/icon resource, and finite nonnegative paired extents are required.
+Mapping is iOS9 / Android3, with known subtree2 and existing content capability
+(iOS11 / Android5). Extents participate in metric/cache identity. Response remains
+the existing52-byte configured-button result after the16-byte envelope. Mixed
+ordinary/composed batches use the existing measurement exchange for each selected
+wire version and preserve request order. Earlier record versions are unchanged.

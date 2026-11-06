@@ -1,0 +1,70 @@
+// Independent UIKit reference, not a Natively implementation.
+import UIKit
+@main final class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: "Menu reference", sessionRole: connectingSceneSession.role)
+        config.delegateClass = ControlSceneDelegate.self
+        return config
+    }
+}
+final class ControlSceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        window.overrideUserInterfaceStyle = ProcessInfo.processInfo.arguments.contains("-menu-dark") ? .dark : .light
+        if #available(iOS 26.0, *) { window.rootViewController = UINavigationController(rootViewController: Probe()) }
+        self.window = window
+        window.makeKeyAndVisible()
+    }
+}
+@available(iOS 26.0, *)
+final class Probe: UIViewController {
+    var phase = 0
+    var buttons: [UIButton] = []
+    let status = UILabel()
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "Native fitting"
+        view.backgroundColor = .systemBackground
+        status.text = "Phase 0"
+        let next = UIButton(type: .system)
+        next.setTitle("Next", for: .normal)
+        next.addAction(UIAction { [weak self] _ in self?.phase += 1; self?.update() }, for: .primaryActionTriggered)
+        let stack = UIStackView(arrangedSubviews: [status, next])
+        stack.axis = .vertical
+        stack.frame = CGRect(x: 20, y: 200, width: 300, height: 100)
+        view.addSubview(stack)
+        update()
+    }
+    func update() {
+        let image = UIImage(systemName: "house", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .regular))!
+        let system = UIBarButtonItem(image: image, primaryAction: UIAction { _ in })
+        system.accessibilityLabel = "System"
+        buttons = (0..<3).map { index in
+            let button = UIButton(type: .system)
+            button.accessibilityLabel = "Button \(index)"
+            if phase == 0 {
+                if index == 0 { button.setImage(image, for: .normal) }
+                else {
+                    var configuration: UIButton.Configuration = index == 1 ? .plain() : .glass()
+                    configuration.image = image
+                    button.configuration = configuration
+                }
+            } else {
+                var configuration: UIButton.Configuration = index == 0 ? .plain() : .glass()
+                configuration.image = image
+                configuration.buttonSize = index == 2 ? .small : .mini
+                button.configuration = configuration
+            }
+            button.addAction(UIAction { _ in }, for: .primaryActionTriggered)
+            return button
+        }
+        let items = buttons.map { UIBarButtonItem(customView: $0) }
+        if #available(iOS 26.0, *) {
+            for (index, item) in items.enumerated() { item.hidesSharedBackground = phase == 0 ? index == 2 : index != 0 }
+            navigationItem.trailingItemGroups = ([system] + items).map { UIBarButtonItemGroup(barButtonItems: [$0], representativeItem: nil) }
+        }
+        status.text = "Phase \(phase)"
+    }
+}

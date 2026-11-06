@@ -1,0 +1,7 @@
+Public desktop-input follow-up after matched XCTest comparison; 2026-11-05T07:33:38Z recorded.
+Initial selected Device Hub window: iPhone 17 Pro Max (iOS26.4), task Keyboard reference.
+Attempted click on Reference controlled rejected: user changed DeviceHub; re-query required.
+Refreshed state: own Bodymenu card in app switcher. Attempted restoring that card also rejected.
+Next refreshed state: iPhone 18 Pro Max, iOS27.0, Counter Text Buttons/Icon Buttons/Menus page.
+Stopped without further input, keys, settings changes or cross-chat messages. CUA phase completed.
+No conclusion about UIKit keyboard behavior follows from this shared-window conflict.

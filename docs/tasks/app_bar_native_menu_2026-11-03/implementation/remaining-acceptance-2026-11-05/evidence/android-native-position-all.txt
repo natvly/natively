@@ -1,0 +1,574 @@
+--------- beginning of main
+11-05 00:19:19.056  6892  6892 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{7eb8f59 VFED..C.. ...P..ID 421,1233-565,1377} label=Menu parent=com.natively.android.NativelyViewGroup{fb0465e V.E...... ......ID 0,0-1280,2856} local=144x144 screen=[421, 1233] window=[421, 1233] bounds=IntRect.fromLTRB(524709, 1233, 524853, 1377) host=[0, 0] density=3.0 insets=WindowInsets{
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     frameWidth=1280
+11-05 00:19:19.056  6892  6892 I MENU_POSITION:     frameHeight=2856}
+11-05 00:19:19.154  6892  6892 I MENU_POSITION: provider external=IntRect.fromLTRB(524709, 1233, 524853, 1377) composeAnchor=IntRect.fromLTRB(0, 0, 1, 1) window=1280 x 2628 popup=417 x 300 direction=Ltr result=(839, 1377)
+11-05 00:22:53.473  9438  9438 I MENU_POSITION: comparison global=Rect(421, 1233 - 565, 1377) origin=Point(-523867, 1233) local=Rect(524288, 0 - 524432, 144) scroll=524288,0 root=com.android.internal.policy.DecorView{ca262c0 V.E...... R.....ID 0,0-1280,2856 aid=1073741824}[MainActivity]
+11-05 00:22:53.474  9438  9438 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{bbabbf9 VFED..C.. ...P..ID 421,1233-565,1377} label=Menu parent=com.natively.android.NativelyViewGroup{e38f055 V.E...... ......ID 0,0-1280,2856} local=144x144 screen=[421, 1233] window=[421, 1233] bounds=IntRect.fromLTRB(524709, 1233, 524853, 1377) host=[0, 0] density=3.0 insets=WindowInsets{
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     frameWidth=1280
+11-05 00:22:53.474  9438  9438 I MENU_POSITION:     frameHeight=2856}
+11-05 00:22:53.568  9438  9438 I MENU_POSITION: provider external=IntRect.fromLTRB(524709, 1233, 524853, 1377) composeAnchor=IntRect.fromLTRB(0, 0, 1, 1) window=1280 x 2628 popup=417 x 300 direction=Ltr result=(839, 1377)
+11-05 00:26:12.046 11669 11669 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{41beb71 VFED..C.. ...P..ID 421,1233-565,1377} label=Menu parent=com.natively.android.NativelyViewGroup{891b509 V.E...... ......ID 0,0-1280,2856} local=144x144 screen=[421, 1233] window=[421, 1233] bounds=IntRect.fromLTRB(421, 1233, 565, 1377) host=[0, 0] density=3.0 insets=WindowInsets{
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     frameWidth=1280
+11-05 00:26:12.046 11669 11669 I MENU_POSITION:     frameHeight=2856}
+11-05 00:26:12.151 11669 11669 I MENU_POSITION: provider external=IntRect.fromLTRB(421, 1233, 565, 1377) composeAnchor=IntRect.fromLTRB(0, 0, 1, 1) window=1280 x 2628 popup=417 x 300 direction=Ltr result=(421, 1377)
+11-05 00:26:48.623 11669 11669 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{2cb891a VFED..C.. ...P..ID 595,1233-859,1377} label=Menu parent=com.natively.android.NativelyViewGroup{891b509 V.E...... ......ID 0,0-1280,2856} local=264x144 screen=[595, 1233] window=[595, 1233] bounds=IntRect.fromLTRB(595, 1233, 859, 1377) host=[0, 0] density=3.0 insets=WindowInsets{
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     frameWidth=1280
+11-05 00:26:48.623 11669 11669 I MENU_POSITION:     frameHeight=2856}
+11-05 00:26:48.731 11669 11669 I MENU_POSITION: provider external=IntRect.fromLTRB(595, 1233, 859, 1377) composeAnchor=IntRect.fromLTRB(0, 0, 1, 1) window=1280 x 2628 popup=445 x 444 direction=Ltr result=(595, 1377)
+11-05 00:38:14.901 18011 18011 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{8a8538c VFED..C.. ...P..ID 0,0-144,144} label=Top icon parent=com.natively.android.NativelyViewGroup{3686ad5 V.E...... ......ID 0,0-1280,13383} local=144x144 screen=[0, 348] window=[0, 348] bounds=IntRect.fromLTRB(0, 348, 144, 492) host=[0, 0] density=3.0 insets=WindowInsets{
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     frameWidth=1280
+11-05 00:38:14.901 18011 18011 I MENU_POSITION:     frameHeight=2856}
+11-05 00:38:15.032 18011 18011 I MENU_POSITION: provider external=IntRect.fromLTRB(0, 348, 144, 492) composeAnchor=IntRect.fromLTRB(0, 0, 1, 1) window=1280 x 2628 popup=399 x 588 direction=Ltr result=(24, 492)
+11-05 00:39:34.757 18011 18011 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{51fc71b VFED..C.. ...P..ID 484,0-796,144} label=Top text parent=com.natively.android.NativelyViewGroup{3686ad5 V.E...... ......ID 0,0-1280,13383} local=312x144 screen=[484, 348] window=[484, 348] bounds=IntRect.fromLTRB(484, 348, 796, 492) host=[0, 0] density=3.0 insets=WindowInsets{
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     frameWidth=1280
+11-05 00:39:34.757 18011 18011 I MENU_POSITION:     frameHeight=2856}
+11-05 00:39:34.809 18011 18011 I MENU_POSITION: provider external=IntRect.fromLTRB(484, 348, 796, 492) composeAnchor=IntRect.fromLTRB(0, 0, 1, 1) window=1280 x 2628 popup=399 x 588 direction=Ltr result=(484, 492)
+11-05 00:39:37.194 18011 18011 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{51fc71b VFED..C.. ...P..ID 484,0-796,144} label=Top text parent=com.natively.android.NativelyViewGroup{3686ad5 V.E...... ......ID 0,0-1280,13383} local=312x144 screen=[484, 348] window=[484, 348] bounds=IntRect.fromLTRB(484, 348, 796, 492) host=[0, 0] density=3.0 insets=WindowInsets{
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     frameWidth=1280
+11-05 00:39:37.194 18011 18011 I MENU_POSITION:     frameHeight=2856}
+11-05 00:39:37.230 18011 18011 I MENU_POSITION: provider external=IntRect.fromLTRB(484, 348, 796, 492) composeAnchor=IntRect.fromLTRB(0, 0, 1, 1) window=1280 x 2628 popup=476 x 588 direction=Ltr result=(484, 492)
+11-05 00:39:38.834 18011 18011 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{83dbe09 VFED..C.. ...P..ID 0,0-144,144} label=Top avatar parent=com.natively.android.NativelySubtreeSlot{ee2f379 V.E...... ......ID 1136,0-1280,144} local=144x144 screen=[1136, 348] window=[1136, 348] bounds=IntRect.fromLTRB(1136, 348, 1280, 492) host=[0, 0] density=3.0 insets=WindowInsets{
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     frameWidth=1280
+11-05 00:39:38.834 18011 18011 I MENU_POSITION:     frameHeight=2856}
+11-05 00:39:38.876 18011 18011 I MENU_POSITION: provider external=IntRect.fromLTRB(1136, 348, 1280, 492) composeAnchor=IntRect.fromLTRB(0, 0, 1, 1) window=1280 x 2628 popup=476 x 588 direction=Ltr result=(780, 492)
+11-05 00:39:41.171 18011 18011 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{51fc71b VFED..C.. ...P..ID 484,0-796,144} label=Top text parent=com.natively.android.NativelyViewGroup{3686ad5 V.E...... ......ID 0,0-1280,13383} local=312x144 screen=[484, 348] window=[484, 348] bounds=IntRect.fromLTRB(484, 348, 796, 492) host=[0, 0] density=3.0 insets=WindowInsets{
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     frameWidth=1280
+11-05 00:39:41.171 18011 18011 I MENU_POSITION:     frameHeight=2856}
+11-05 00:39:41.222 18011 18011 I MENU_POSITION: provider external=IntRect.fromLTRB(484, 348, 796, 492) composeAnchor=IntRect.fromLTRB(0, 0, 1, 1) window=1280 x 2628 popup=476 x 588 direction=Rtl result=(320, 492)
+11-05 00:40:03.179 18011 18011 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{d32722f VFED..C.. ...P..ID 0,0-144,144} label=Lower avatar parent=com.natively.android.NativelySubtreeSlot{38088e9 V.E...... ......ID 1136,3027-1280,3171} local=144x144 screen=[1136, 1469] window=[1136, 1469] bounds=IntRect.fromLTRB(1136, 1469, 1280, 1613) host=[0, 0] density=3.0 insets=WindowInsets{
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     frameWidth=1280
+11-05 00:40:03.179 18011 18011 I MENU_POSITION:     frameHeight=2856}
+11-05 00:40:03.361 18011 18011 I MENU_POSITION: provider external=IntRect.fromLTRB(1136, 1469, 1280, 1613) composeAnchor=IntRect.fromLTRB(0, 0, 1, 1) window=1280 x 2628 popup=472 x 588 direction=Ltr result=(784, 1613)
+11-05 00:40:04.854 18011 18011 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{ec92045 VFED..C.. ...P..ID 0,24-144,168} label=A leading parent=com.natively.android.NativelyAppBar$chrome$1{dd5f39a V.E...... ......ID 0,0-1280,192} local=144x144 screen=[0, 180] window=[0, 180] bounds=IntRect.fromLTRB(0, 180, 144, 324) host=[0, 156] density=3.0 insets=WindowInsets{
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     frameWidth=1280
+11-05 00:40:04.854 18011 18011 I MENU_POSITION:     frameHeight=2856}
+11-05 00:40:04.898 18011 18011 I MENU_POSITION: provider external=IntRect.fromLTRB(0, 180, 144, 324) composeAnchor=IntRect.fromLTRB(0, 156, 1, 157) window=1280 x 2628 popup=471 x 732 direction=Ltr result=(24, 324)
+11-05 00:43:14.114 18011 18011 I MENU_POSITION: open view=com.natively.android.NativelySubtreeSlot{8280004 V.E...... ......ID 288,0-456,168 #12} label=null parent=androidx.appcompat.widget.ActionMenuView{2169ed V.E...... ......ID 680,12-1136,180} local=168x168 screen=[1112, 168] window=[1112, 168] bounds=IntRect.fromLTRB(1112, 168, 1280, 336) host=[0, 156] density=3.0 insets=WindowInsets{
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     frameWidth=1280
+11-05 00:43:14.114 18011 18011 I MENU_POSITION:     frameHeight=2856}
+11-05 00:43:14.208 18011 18011 I MENU_POSITION: provider external=IntRect.fromLTRB(1112, 168, 1280, 336) composeAnchor=IntRect.fromLTRB(0, 156, 1, 157) window=1280 x 2628 popup=450 x 732 direction=Ltr result=(806, 336)
+11-05 00:44:57.119 18011 18011 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{1bd54a3 VFED..C.. ...P..ID 600,24-744,168} label=Horizontal icon parent=com.natively.android.NativelyViewGroup{678e3a0 V.E...... ......ID 0,0-2100,192} local=144x144 screen=[600, 923] window=[600, 923] bounds=IntRect.fromLTRB(600, 923, 744, 1067) host=[0, 0] density=3.0 insets=WindowInsets{
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     frameWidth=1280
+11-05 00:44:57.119 18011 18011 I MENU_POSITION:     frameHeight=2856}
+11-05 00:44:57.172 18011 18011 I MENU_POSITION: provider external=IntRect.fromLTRB(600, 923, 744, 1067) composeAnchor=IntRect.fromLTRB(0, 0, 1, 1) window=1280 x 2628 popup=514 x 588 direction=Ltr result=(600, 1067)
+11-05 00:47:33.879 18011 18011 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{bc0e7d6 VFED..C.. ...P..ID 0,0-144,144} label=Horizontal avatar parent=com.natively.android.NativelySubtreeSlot{286b5a8 V.E...... ......ID 1356,24-1500,168} local=144x144 screen=[581, 923] window=[581, 923] bounds=IntRect.fromLTRB(581, 923, 725, 1067) host=[0, 0] density=3.0 insets=WindowInsets{
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     frameWidth=1280
+11-05 00:47:33.879 18011 18011 I MENU_POSITION:     frameHeight=2856}
+11-05 00:47:33.940 18011 18011 I MENU_POSITION: provider external=IntRect.fromLTRB(581, 923, 725, 1067) composeAnchor=IntRect.fromLTRB(0, 0, 1, 1) window=1280 x 2628 popup=553 x 588 direction=Ltr result=(581, 1067)
+11-05 00:48:21.623 26178 26178 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{2605bfe VFED..C.. ...P..ID 0,0-144,144} label=Top icon parent=com.natively.android.NativelyViewGroup{382bf5f V.E...... ......ID 0,0-1280,13383} local=144x144 screen=[0, 348] window=[0, 348] bounds=IntRect.fromLTRB(0, 348, 144, 492) host=[0, 0] density=3.0 insets=WindowInsets{
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     frameWidth=1280
+11-05 00:48:21.623 26178 26178 I MENU_POSITION:     frameHeight=2856}
+11-05 00:48:21.746 26178 26178 I MENU_POSITION: provider external=IntRect.fromLTRB(0, 348, 144, 492) composeAnchor=IntRect.fromLTRB(0, 0, 1, 1) window=1280 x 2628 popup=399 x 588 direction=Ltr result=(24, 492)
+11-05 00:49:14.937 26178 26178 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{2605bfe VFED..C.. .F...... 0,0-144,144 aid=1} label=Top icon parent=com.natively.android.NativelyViewGroup{382bf5f V.E...... ......I. 0,0-1280,13383} local=144x144 screen=[0, 348] window=[0, 348] bounds=IntRect.fromLTRB(0, 348, 144, 492) host=[0, 0] density=3.0 insets=WindowInsets{
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     frameWidth=1280
+11-05 00:49:14.937 26178 26178 I MENU_POSITION:     frameHeight=2856}
+11-05 00:49:14.990 26178 26178 I MENU_POSITION: provider external=IntRect.fromLTRB(0, 348, 144, 492) composeAnchor=IntRect.fromLTRB(0, 0, 1, 1) window=1280 x 2628 popup=399 x 588 direction=Ltr result=(24, 492)
+11-05 00:50:35.545 26178 26178 I MENU_POSITION: open view=com.natively.android.NativelySubtreeSlot{e2a9b2f V.E...... ......ID 288,0-456,168 #6} label=null parent=androidx.appcompat.widget.ActionMenuView{8c6953c V.E...... ......ID 680,12-1136,180} local=168x168 screen=[1112, 168] window=[1112, 168] bounds=IntRect.fromLTRB(1112, 168, 1280, 336) host=[0, 156] density=3.0 insets=WindowInsets{
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     frameWidth=1280
+11-05 00:50:35.545 26178 26178 I MENU_POSITION:     frameHeight=2856}
+11-05 00:50:35.591 26178 26178 I MENU_POSITION: provider external=IntRect.fromLTRB(1112, 168, 1280, 336) composeAnchor=IntRect.fromLTRB(0, 156, 1, 157) window=1280 x 2628 popup=450 x 732 direction=Ltr result=(806, 336)
+11-05 00:50:41.891 26178 26178 I MENU_POSITION: open view=com.natively.android.NativelyConfiguredButton{42dac3c VFED..C.. ........ 484,0-796,144} label=Top text parent=com.natively.android.NativelyViewGroup{382bf5f V.E...... ......I. 0,0-1280,13383} local=312x144 screen=[484, 348] window=[484, 348] bounds=IntRect.fromLTRB(484, 348, 796, 492) host=[0, 0] density=3.0 insets=WindowInsets{
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     frameWidth=1280
+11-05 00:50:41.891 26178 26178 I MENU_POSITION:     frameHeight=2856}
+11-05 00:50:41.952 26178 26178 I MENU_POSITION: provider external=IntRect.fromLTRB(484, 348, 796, 492) composeAnchor=IntRect.fromLTRB(0, 0, 1, 1) window=1280 x 2628 popup=399 x 588 direction=Ltr result=(484, 492)
+11-05 00:51:25.475 26178 26178 I MENU_POSITION: open view=com.natively.android.NativelySubtreeSlot{e2a9b2f V.E...... ......ID 288,0-456,168 #6} label=null parent=androidx.appcompat.widget.ActionMenuView{8c6953c V.E...... ......ID 680,12-1136,180} local=168x168 screen=[1112, 168] window=[1112, 168] bounds=IntRect.fromLTRB(1112, 168, 1280, 336) host=[0, 156] density=3.0 insets=WindowInsets{
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     frameWidth=1280
+11-05 00:51:25.475 26178 26178 I MENU_POSITION:     frameHeight=2856}
+11-05 00:51:25.517 26178 26178 I MENU_POSITION: provider external=IntRect.fromLTRB(1112, 168, 1280, 336) composeAnchor=IntRect.fromLTRB(0, 156, 1, 157) window=1280 x 2628 popup=450 x 732 direction=Ltr result=(806, 336)
+11-05 00:51:55.623 26178 26178 I MENU_POSITION: open view=com.natively.android.NativelySubtreeSlot{e2a9b2f V.E...... ......ID 288,0-456,168 #6} label=null parent=androidx.appcompat.widget.ActionMenuView{8c6953c V.E...... ......ID 680,12-1136,180} local=168x168 screen=[1112, 168] window=[1112, 168] bounds=IntRect.fromLTRB(1112, 168, 1280, 336) host=[0, 156] density=3.0 insets=WindowInsets{
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     frameWidth=1280
+11-05 00:51:55.623 26178 26178 I MENU_POSITION:     frameHeight=2856}
+11-05 00:51:55.666 26178 26178 I MENU_POSITION: provider external=IntRect.fromLTRB(1112, 168, 1280, 336) composeAnchor=IntRect.fromLTRB(0, 156, 1, 157) window=1280 x 2628 popup=450 x 732 direction=Ltr result=(806, 336)
+11-05 00:51:57.250 26178 26178 I MENU_POSITION: open view=com.natively.android.NativelySubtreeSlot{5011c09 V.E...... ......ID 288,0-456,168 #9} label=null parent=androidx.appcompat.widget.ActionMenuView{ff9de0e V.E...... ......ID 824,12-1280,180} local=168x168 screen=[1112, 168] window=[1112, 168] bounds=IntRect.fromLTRB(1112, 168, 1280, 336) host=[0, 156] density=3.0 insets=WindowInsets{
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     frameWidth=1280
+11-05 00:51:57.250 26178 26178 I MENU_POSITION:     frameHeight=2856}
+11-05 00:51:57.303 26178 26178 I MENU_POSITION: provider external=IntRect.fromLTRB(1112, 168, 1280, 336) composeAnchor=IntRect.fromLTRB(0, 156, 1, 157) window=1280 x 2628 popup=449 x 732 direction=Ltr result=(807, 336)
+11-05 00:52:37.518 26178 26178 I MENU_POSITION: open view=com.natively.android.NativelySubtreeSlot{e2a9b2f V.E...... ......ID 288,0-456,168 #6} label=null parent=androidx.appcompat.widget.ActionMenuView{8c6953c V.E...... ......ID 680,12-1136,180} local=168x168 screen=[1112, 168] window=[1112, 168] bounds=IntRect.fromLTRB(1112, 168, 1280, 336) host=[0, 156] density=3.0 insets=WindowInsets{
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     statusBars=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     navigationBars=Insets{left=0, top=0, right=0, bottom=72} max=Insets{left=0, top=0, right=0, bottom=72} vis=true boundingRects=[Rect(0, 2784 - 1280, 2856)] maxBoundingRects=[Rect(0, 2784 - 1280, 2856)]
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     captionBar=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     ime=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     systemGestures=Insets{left=90, top=192, right=90, bottom=96} max=Insets{left=90, top=192, right=90, bottom=96} vis=true boundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(1190, 0 - 1280, 2856), Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 90, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     mandatorySystemGestures=Insets{left=0, top=192, right=0, bottom=96} max=Insets{left=0, top=192, right=0, bottom=96} vis=true boundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)] maxBoundingRects=[Rect(0, 2760 - 1280, 2856), Rect(0, 0 - 1280, 192)]
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     tappableElement=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     displayCutout=Insets{left=0, top=156, right=0, bottom=0} max=Insets{left=0, top=156, right=0, bottom=0} vis=true boundingRects=[Rect(0, 0 - 1280, 156)] maxBoundingRects=[Rect(0, 0 - 1280, 156)]
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     systemOverlays=null max=null vis=false boundingRects=null maxBoundingRects=null
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     cutout=DisplayCutout{insets=Rect(0, 156 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(586, 0 - 695, 156), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1280 displayHeight=2856 physicalDisplayWidth=1280 physicalDisplayHeight=2856 density={3.0} cutoutSpec={m 689,102 a 49,49 0 0 0 -98,0 49,49 0 0 0 98,0 z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=157, center=Point(157, 157)}, RoundedCorner{position=TopRight, radius=157, center=Point(1123, 157)}, RoundedCorner{position=BottomRight, radius=157, center=Point(1123, 2699)}, RoundedCorner{position=BottomLeft, radius=157, center=Point(157, 2699)}]}
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(992, 0 - 1238, 156) rotation=0}
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     displayShape=DisplayShape{type=2, displayWidth=1280, displayHeight=2856, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     forceConsumingTypes=
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     forceConsumingOpaqueCaptionBar=false
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     suppressScrimTypes=navigationBars
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     compatInsetsTypes=statusBars navigationBars captionBar displayCutout systemOverlays
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     compatIgnoreVisibility=false
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     systemWindowInsetsConsumed=false
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     stableInsetsConsumed=false
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     displayCutoutConsumed=false
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     frameWidth=1280
+11-05 00:52:37.518 26178 26178 I MENU_POSITION:     frameHeight=2856}
+11-05 00:52:37.568 26178 26178 I MENU_POSITION: provider external=IntRect.fromLTRB(1112, 168, 1280, 336) composeAnchor=IntRect.fromLTRB(0, 156, 1, 157) window=1280 x 2628 popup=450 x 732 direction=Ltr result=(806, 336)

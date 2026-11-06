@@ -1,0 +1,580 @@
+import 'package:natively/natively.dart';
+
+void main() => runApp(const _AuditApp());
+
+class _AuditApp extends StatelessWidget {
+  const _AuditApp();
+
+  @override
+  Widget build(BuildContext context) => const NativeApp(home: _AuditHome());
+}
+
+class _AuditHome extends StatefulWidget {
+  const _AuditHome();
+
+  @override
+  State<_AuditHome> createState() => _AuditHomeState();
+}
+
+class _AuditHomeState extends State<_AuditHome> {
+  bool? dark;
+  bool flows = false;
+
+  @override
+  Widget build(BuildContext context) => Theme(
+    data: ThemeData(
+      brightness: dark == null
+          ? MediaQuery.maybePlatformBrightnessOf(context) ?? Brightness.light
+          : dark!
+          ? Brightness.dark
+          : Brightness.light,
+    ),
+    child: flows
+        ? _BodyMenuPage(
+            onToggleTheme: () => setState(
+              () => dark =
+                  !(dark ??
+                      (MediaQuery.maybePlatformBrightnessOf(context) ==
+                          Brightness.dark)),
+            ),
+          )
+        : _FittingPage(
+            onToggleTheme: () => setState(
+              () => dark =
+                  !(dark ??
+                      (MediaQuery.maybePlatformBrightnessOf(context) ==
+                          Brightness.dark)),
+            ),
+            onFlows: () => setState(() => flows = true),
+          ),
+  );
+}
+
+class _FittingPage extends StatefulWidget {
+  const _FittingPage({required this.onToggleTheme, required this.onFlows});
+
+  final void Function() onToggleTheme;
+  final void Function() onFlows;
+
+  @override
+  State<_FittingPage> createState() => _FittingPageState();
+}
+
+class _FittingPageState extends State<_FittingPage> {
+  int style = 1;
+  bool associated = true;
+  int selections = 0;
+  bool enabled = true;
+  bool rtl = false;
+  bool large = false;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(textScaleFactor: large ? 1.8 : 1),
+    child: Directionality(
+      textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('AppBar surface pairs'),
+          leading: _Trigger(
+            key: const ValueKey('leading'),
+            label: 'Leading ellipsis',
+            menu: associated,
+            style: style,
+            enabled: enabled,
+            selected: () => setState(() => selections++),
+          ),
+          actions: [
+            _Trigger(
+              label: 'Menu ellipsis',
+              menu: true,
+              style: style,
+              enabled: enabled,
+              selected: () => setState(() => selections++),
+            ),
+            _Trigger(
+              label: 'Ordinary ellipsis',
+              menu: false,
+              style: style,
+              enabled: enabled,
+              selected: () {},
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: Column(
+            children: [
+              Text(
+                'Style $style; association $associated; selections $selections',
+              ),
+              TextButton(
+                onPressed: widget.onToggleTheme,
+                child: const Text('Toggle theme'),
+              ),
+              TextButton(
+                onPressed: () => setState(() => rtl = !rtl),
+                child: const Text('Toggle RTL'),
+              ),
+              TextButton(
+                onPressed: () => setState(() => large = !large),
+                child: const Text('Toggle large text'),
+              ),
+              TextButton(
+                onPressed: () => setState(() => enabled = !enabled),
+                child: const Text('Toggle enabled'),
+              ),
+              TextButton(
+                onPressed: widget.onFlows,
+                child: const Text('Acceptance flows'),
+              ),
+              IconButton.filledTonal(
+                tooltip: 'Body tonal',
+                onPressed: enabled ? () {} : null,
+                icon: const Icon.adaptive(
+                  material: Icons.more_horiz,
+                  sfSymbol: SFSymbols.ellipsis,
+                ),
+              ),
+
+              TextButton(
+                onPressed: () => setState(() => style = (style + 1) % 8),
+                child: const Text('Next appearance'),
+              ),
+              TextButton(
+                onPressed: () => setState(() => associated = !associated),
+                child: const Text('Toggle leading menu'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _Trigger extends StatelessWidget {
+  const _Trigger({
+    super.key,
+    required this.label,
+    required this.menu,
+    required this.enabled,
+    required this.style,
+    required this.selected,
+  });
+
+  final String label;
+  final bool menu;
+  final bool enabled;
+  final int style;
+  final void Function() selected;
+
+  @override
+  Widget build(BuildContext context) => menu
+      ? MenuAnchor(
+          menuChildren: [
+            MenuItemButton(
+              onPressed: selected,
+              child: const Text('Select action'),
+            ),
+            const MenuItemButton(
+              onPressed: null,
+              child: Text('Disabled action'),
+            ),
+          ],
+          builder: (context, controller, child) => _Ellipsis(
+            label: label,
+            style: style,
+
+            pressed: enabled ? controller.open : null,
+          ),
+        )
+      : _Ellipsis(label: label, style: style, pressed: enabled ? () {} : null);
+}
+
+class _Ellipsis extends StatelessWidget {
+  const _Ellipsis({
+    required this.label,
+    required this.style,
+    required this.pressed,
+  });
+
+  final String label;
+  final int style;
+  final void Function()? pressed;
+
+  @override
+  Widget build(BuildContext context) {
+    const icon = Icon.adaptive(
+      material: Icons.more_horiz,
+      sfSymbol: SFSymbols.ellipsis,
+    );
+    return switch (style) {
+      1 => IconButton.filledTonal(
+        tooltip: label,
+        onPressed: pressed,
+        icon: icon,
+      ),
+      2 => IconButton(
+        tooltip: label,
+        onPressed: pressed,
+        icon: icon,
+        ios: const IOSButtonStyle(appearance: IOSButtonAppearance.glass),
+      ),
+      3 => IconButton(
+        tooltip: label,
+        onPressed: pressed,
+        icon: icon,
+        ios: const IOSButtonStyle(appearance: IOSButtonAppearance.plain),
+      ),
+      4 => IconButton.filledTonal(
+        tooltip: label,
+        onPressed: pressed,
+        icon: icon,
+        ios: const IOSBarItemStyle.standalone(),
+      ),
+      5 => IconButton.filledTonal(
+        tooltip: label,
+        onPressed: pressed,
+        icon: icon,
+        ios: const IOSBarItemStyle.prominent(),
+      ),
+      7 => IconButton.filledTonal(
+        tooltip: label,
+        onPressed: pressed,
+        icon: icon,
+        ios: const IOSBarItemStyle.shared(),
+      ),
+      6 => IconButton.filled(tooltip: label, onPressed: pressed, icon: icon),
+      _ => IconButton(tooltip: label, onPressed: pressed, icon: icon),
+    };
+  }
+}
+
+class _BodyMenuPage extends StatefulWidget {
+  const _BodyMenuPage({required this.onToggleTheme});
+
+  final void Function() onToggleTheme;
+
+  @override
+  State<_BodyMenuPage> createState() => _BodyMenuPageState();
+}
+
+class _BodyMenuPageState extends State<_BodyMenuPage> {
+  bool enabled = true;
+  bool branchEnabled = true;
+  bool checked = false;
+  bool badge = false;
+  int selections = 0;
+  int generation = 0;
+  bool rtl = false;
+  bool large = false;
+  bool visible = true;
+  bool decline = false;
+  int rootsOpen = 0;
+
+  void observeRoot(bool open) => setState(() => rootsOpen += open ? 1 : -1);
+
+  @override
+  Widget build(BuildContext context) {
+    final callbackGeneration = generation;
+    final rows = <Widget>[
+      SubmenuButton(
+        key: const ValueKey('options-branch'),
+        menuChildren: branchEnabled
+            ? [
+                SubmenuButton(
+                  child: const Text('More options'),
+                  menuChildren: [
+                    CheckboxMenuButton(
+                      key: const ValueKey('completed'),
+                      value: checked,
+                      onChanged: (value) => setState(() {
+                        checked = value!;
+                        selections++;
+                        print(
+                          'BODY selected generation=$callbackGeneration count=$selections checked=$checked',
+                        );
+                      }),
+                      child: const Text('Show Completed'),
+                    ),
+                    const MenuItemButton(
+                      onPressed: null,
+                      child: Text('Export unavailable'),
+                    ),
+                  ],
+                ),
+              ]
+            : const [],
+        child: const Text('Options'),
+      ),
+      MenuItemButton(
+        key: const ValueKey('profile'),
+        onPressed: () => setState(() {
+          selections++;
+          print(
+            'BODY profile generation=$callbackGeneration count=$selections',
+          );
+        }),
+        child: const Text('Profile'),
+      ),
+      const SubmenuButton(menuChildren: [], child: Text('Unavailable')),
+    ];
+
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaleFactor: large ? 1.8 : 1),
+      child: Directionality(
+        textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('Body menus'),
+            leading: _IconMenuTrigger(
+              enabled: enabled,
+              rows: rows,
+              onRootChanged: observeRoot,
+              label: 'Leading options',
+            ),
+
+            actions: [
+              _IconMenuTrigger(
+                enabled: enabled,
+                rows: rows,
+                onRootChanged: observeRoot,
+                label: 'Bar options',
+              ),
+              _AvatarMenuTrigger(
+                enabled: enabled,
+                rows: rows,
+                onRootChanged: observeRoot,
+                badge: badge,
+                label: 'Bar avatar',
+              ),
+            ],
+          ),
+          body: SafeArea(
+            child: Column(
+              children: [
+                Text(
+                  'Selections $selections; checked $checked; generation $generation',
+                ),
+                Text('Roots open $rootsOpen; owners visible $visible'),
+
+                TextButton(
+                  onPressed: widget.onToggleTheme,
+                  child: const Text('Toggle theme'),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => generation++),
+                  child: const Text('Replace callbacks'),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => rtl = !rtl),
+                  child: const Text('Toggle RTL'),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => large = !large),
+                  child: const Text('Toggle large text'),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => visible = !visible),
+                  child: const Text('Toggle body owners'),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => enabled = !enabled),
+                  child: const Text('Toggle whole triggers'),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      setState(() => branchEnabled = !branchEnabled),
+                  child: const Text('Toggle Options branch'),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => badge = !badge),
+                  child: const Text('Update live avatar'),
+                ),
+                if (visible)
+                  _BodyOwners(
+                    enabled: enabled,
+                    rows: rows,
+                    onRootChanged: observeRoot,
+                    badge: badge,
+                  ),
+                MenuAnchor(
+                  menuChildren: rows,
+                  builder: (context, controller, child) => IconButton(
+                    onPressed: () =>
+                        print('DECLINED callback; no controller request'),
+                    tooltip: 'Declined callback',
+                    icon: const Icon.adaptive(
+                      material: Icons.more_vert,
+                      sfSymbol: SFSymbols.ellipsis,
+                    ),
+                  ),
+                ),
+                const IconButton(
+                  onPressed: null,
+
+                  tooltip: 'Ordinary disabled button',
+                  icon: Icon.adaptive(
+                    material: Icons.more_vert,
+                    sfSymbol: SFSymbols.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BodyOwners extends StatelessWidget {
+  const _BodyOwners({
+    required this.enabled,
+    required this.rows,
+    required this.onRootChanged,
+    required this.badge,
+  });
+
+  final bool enabled;
+  final List<Widget> rows;
+  final void Function(bool) onRootChanged;
+  final bool badge;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      _IconMenuTrigger(
+        enabled: enabled,
+        rows: rows,
+        onRootChanged: onRootChanged,
+      ),
+      _TextMenuTrigger(
+        enabled: enabled,
+        rows: rows,
+        onRootChanged: onRootChanged,
+      ),
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 160, maxHeight: 80),
+        child: _AvatarMenuTrigger(
+          enabled: enabled,
+          rows: rows,
+          onRootChanged: onRootChanged,
+          badge: badge,
+        ),
+      ),
+    ],
+  );
+}
+
+class _IconMenuTrigger extends StatelessWidget {
+  const _IconMenuTrigger({
+    required this.enabled,
+    required this.rows,
+    required this.onRootChanged,
+    this.label = 'Task options',
+  });
+
+  final bool enabled;
+  final List<Widget> rows;
+  final void Function(bool) onRootChanged;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => MenuAnchor(
+    menuChildren: rows,
+    onOpen: () => onRootChanged(true),
+    onClose: () => onRootChanged(false),
+    builder: (context, controller, child) => IconButton(
+      tooltip: label,
+      onPressed: enabled ? () => controller.open() : null,
+      icon: const Icon.adaptive(
+        material: Icons.more_vert,
+        sfSymbol: SFSymbols.ellipsis,
+      ),
+    ),
+  );
+}
+
+class _TextMenuTrigger extends StatelessWidget {
+  const _TextMenuTrigger({
+    required this.enabled,
+    required this.rows,
+    required this.onRootChanged,
+  });
+
+  final bool enabled;
+  final List<Widget> rows;
+  final void Function(bool) onRootChanged;
+
+  @override
+  Widget build(BuildContext context) => MenuAnchor(
+    menuChildren: rows,
+    onOpen: () => onRootChanged(true),
+    onClose: () => onRootChanged(false),
+    builder: (context, controller, child) => TextButton(
+      onPressed: enabled ? () => controller.open() : null,
+      child: const Text('Account options'),
+    ),
+  );
+}
+
+class _AvatarMenuTrigger extends StatelessWidget {
+  const _AvatarMenuTrigger({
+    required this.enabled,
+    required this.rows,
+    required this.onRootChanged,
+    required this.badge,
+    this.label = 'Avatar options',
+  });
+
+  final bool enabled;
+  final List<Widget> rows;
+  final void Function(bool) onRootChanged;
+  final bool badge;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => MenuAnchor(
+    menuChildren: rows,
+    onOpen: () => onRootChanged(true),
+    onClose: () => onRootChanged(false),
+    child: _LiveAvatar(key: const ValueKey('live-avatar'), badge: badge),
+    builder: (context, controller, child) => IconButton(
+      tooltip: label,
+      onPressed: enabled ? () => controller.open() : null,
+      icon: child!,
+    ),
+  );
+}
+
+class _LiveAvatar extends StatefulWidget {
+  const _LiveAvatar({super.key, required this.badge});
+
+  final bool badge;
+
+  @override
+  State<_LiveAvatar> createState() => _LiveAvatarState();
+}
+
+class _LiveAvatarState extends State<_LiveAvatar> {
+  static int nextIdentity = 0;
+  final int identity = ++nextIdentity;
+
+  @override
+  Widget build(BuildContext context) => ClipOval(
+    child: DecoratedBox(
+      decoration: const BoxDecoration(color: Color(0xff6750a4)),
+      child: SizedBox.square(
+        dimension: 32,
+        child: Center(
+          child: Text(
+            widget.badge ? 'B$identity' : 'BE',
+            semanticsLabel: '',
+            style: const TextStyle(color: Color(0xffffffff)),
+          ),
+        ),
+      ),
+    ),
+  );
+}

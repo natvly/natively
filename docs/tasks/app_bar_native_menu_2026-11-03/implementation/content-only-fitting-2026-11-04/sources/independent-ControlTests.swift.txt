@@ -1,0 +1,73 @@
+import XCTest
+final class ControlTests: XCTestCase {
+    func testRTLActivation() {
+        let app = XCUIApplication(); app.launchArguments = ["-menu-light"]; app.launch()
+        XCTAssertTrue(app.buttons["Menu Icon"].waitForExistence(timeout: 10))
+        app.buttons["Menu Avatar"].tap()
+        XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 5))
+        app.buttons["Show Completed"].tap()
+        app.buttons["Toggle RTL"].tap()
+        app.buttons["Programmatic open"].tap()
+        XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 5))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.85)).tap()
+        XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 5))
+        capture(app, "native-rtl-idle")
+        app.buttons["Menu Icon"].tap()
+        print("RTL REFERENCE \(app.debugDescription)")
+        XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 5))
+        capture(app, "native-rtl-open")
+    }
+
+    func testNativeExplicitColors() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-menu-light", "-menu-colors"]; app.launch()
+        XCTAssertTrue(app.buttons["Menu Avatar"].waitForExistence(timeout: 10))
+        capture(app, "native-colors-glass")
+        app.buttons["Next appearance"].tap()
+        capture(app, "native-colors-filled")
+    }
+
+    func testMatchedDirectMotion() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-menu-light"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Menu Avatar"].waitForExistence(timeout: 10))
+        capture(app, "matched-native-idle")
+        app.buttons["Menu Icon"].tap()
+        XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Export Unavailable"].isEnabled)
+        capture(app, "matched-native-icon-open")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.85)).tap()
+        XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 5))
+        app.buttons["Menu Avatar"].press(forDuration: 0.35)
+        XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 5))
+        capture(app, "matched-native-avatar-open")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.85)).tap()
+        XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 5))
+        capture(app, "matched-native-dismissed")
+    }
+
+    private func capture(_ app: XCUIApplication, _ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = name; shot.lifetime = .keepAlways; add(shot)
+    }
+    func testNativeReference() {
+        let app = XCUIApplication()
+        for theme in ["light", "dark"] {
+            app.terminate(); app.launchArguments = ["-menu-" + theme]; app.launch()
+            XCTAssertTrue(app.buttons["Menu Avatar"].waitForExistence(timeout: 10))
+            for phase in 5..<7 {
+                for label in ["Menu Icon", "Ordinary Icon", "Menu Avatar", "Ordinary Avatar"] { print("REFERENCE_FRAME \(theme) \(phase) \(label) \(app.buttons[label].firstMatch.frame)") }
+                capture(app, "reference-\(theme)-\(phase)-idle")
+                for label in ["Menu Icon", "Menu Avatar"] {
+                    app.buttons[label].firstMatch.press(forDuration: 0.35)
+                    XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 5))
+                    capture(app, "reference-\(theme)-\(phase)-\(label)-open")
+                    app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.85)).tap()
+                    XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 5))
+                }
+                capture(app, "reference-\(theme)-\(phase)-dismissed")
+                app.buttons["Next appearance"].tap()
+            }
+        }
+    }
+}

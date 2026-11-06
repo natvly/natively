@@ -1,0 +1,2820 @@
+{
+  "generated_at": "2026-11-05T07:39:15Z",
+  "branch": "phase/15-theme-adaptive-design",
+  "status": "Android coordinate correction retained; five exact eligible overlap sequences verified; keyboard classification updated; complete menu admission and Phase15 open.",
+  "retained": [
+    {
+      "path": "evidence/android-anchor-before-tests.log",
+      "bytes": 7208,
+      "sha256": "1306ad23619570d34a480ad25600d266751308fc484074ab064e9128d7347054"
+    },
+    {
+      "path": "evidence/android-anchor-before-tests.xml",
+      "bytes": 3382,
+      "sha256": "5ec641b0024c6a6246aee583bddb5fa3860dfa55c56299926a9fc7579f486d8b"
+    },
+    {
+      "path": "evidence/android-anchor-before-trace.txt",
+      "bytes": 1528,
+      "sha256": "ecee92c61111c219500169d6062979dba3a8add3358b50b23f2b71de850d32bb"
+    },
+    {
+      "path": "evidence/android-application-input.log",
+      "bytes": 2556,
+      "sha256": "cc543eeba28f0c9ee7fa7bea7cd9ad5bc453f19de3a17a07598904f7b821f9c8"
+    },
+    {
+      "path": "evidence/android-ax-restored.txt",
+      "bytes": 7,
+      "sha256": "7e513bd7c20242a58085079788ec2f861c63e410911808ee6a21536d916ca289"
+    },
+    {
+      "path": "evidence/android-focused-native.log",
+      "bytes": 6053,
+      "sha256": "b3921ee207a020e592ecc326df2717359f8aaf2dc54764cd55ee5de60cc67c1c"
+    },
+    {
+      "path": "evidence/android-intent-final.log",
+      "bytes": 3359,
+      "sha256": "5f90a0fd55a6c1e7cb433bf341c562b24547e5f5cc4bbdd92846ad408ad40270"
+    },
+    {
+      "path": "evidence/android-movement-intent.log",
+      "bytes": 363,
+      "sha256": "85d57a844f675277e6fe47ceea615d8a98b5e9bb06d144e6a69cfb79e74ac79a"
+    },
+    {
+      "path": "evidence/android-movement-v2-intent.log",
+      "bytes": 362,
+      "sha256": "288c2b91cf488b551d8cc8a2789b9de6af469bb3e16bcf91752f5c1bc6300b1f"
+    },
+    {
+      "path": "evidence/android-movement-v2-owner-removed.png",
+      "bytes": 72908,
+      "sha256": "ab58e9801ee022e0e9b18fafda734680a3749a10b2fb4d292c9626faaaca9e3b"
+    },
+    {
+      "path": "evidence/android-native-position-all.txt",
+      "bytes": 107740,
+      "sha256": "bdda6f644ddc9d6de2f669e59c7f6c0884b07574b7f03068afa6a3ad854f6233"
+    },
+    {
+      "path": "evidence/android-position-comparison.png",
+      "bytes": 471378,
+      "sha256": "22bf66d1838f1356e9b7966e269ca6e827e60333d4aecbf35629514499aa7a46"
+    },
+    {
+      "path": "evidence/android-states-sheet.png",
+      "bytes": 1965082,
+      "sha256": "bf2af81afca3c509a0333139b09b8edb8085de9a7a7749b42eb519ac749c5c84"
+    },
+    {
+      "path": "evidence/android-test-results/TEST-com.natively.android.AppBarSubtreeTest.xml",
+      "bytes": 868,
+      "sha256": "ca354e6a9d527e5e777df937bcdc8e8cb342b34b838fb713c14b85f9a0f09ba1"
+    },
+    {
+      "path": "evidence/android-test-results/TEST-com.natively.android.NativeButtonIconMetricsTest.xml",
+      "bytes": 953,
+      "sha256": "d029ef1e1d3c75c41a110e6aac473e6fafd38769acf65a33d764c1ba08badb22"
+    },
+    {
+      "path": "evidence/android-test-results/TEST-com.natively.android.NativeMenuTest.xml",
+      "bytes": 1244,
+      "sha256": "870acdfd3c5aaf15d57bec0283d284a80dbcc587f78d2352c67a619d2fb6def1"
+    },
+    {
+      "path": "evidence/android-test-results/TEST-com.natively.android.NativelyAndroidHostTest.xml",
+      "bytes": 18159,
+      "sha256": "067808087ee696e2b0b47a0b4ddb035333f91a2635b9162d231a40b008ba751a"
+    },
+    {
+      "path": "evidence/checkout-preservation.json",
+      "bytes": 420,
+      "sha256": "17b8df3b7eb4d8741220fb72f9e42b2581d71fd4f7e18819bf713bdb859140cb"
+    },
+    {
+      "path": "evidence/dart-analysis.log",
+      "bytes": 60,
+      "sha256": "33457cf355e6f58e7a605718fbd9126448553ec865049c3b0c839fbf76974518"
+    },
+    {
+      "path": "evidence/dart-focused-tests-v2.log",
+      "bytes": 21765,
+      "sha256": "d2190762be56792bfc6058957037df9f4147cc969329a436959009a0eea6372c"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/android-fixture-format.log",
+      "bytes": 832,
+      "sha256": "a341a2ffe0e354f430b6ca1edd1822fbd47d7f105fa72dd56c233e2afd2a6138"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/android-intent-final.log",
+      "bytes": 92,
+      "sha256": "9cd531622434b51bcb3bd96380b46fd0eafc477e0aed2718af20aa360d539260"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/android-keyboard-first-sheet.png",
+      "bytes": 304858,
+      "sha256": "d1194236c9e6479660e97a42250446bb853b4955bacbfda609c91162aaedf984"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/android-keyboard-submenu-sheet.png",
+      "bytes": 307233,
+      "sha256": "26d4ebb1cb05aefe2a881076eaa469cd03e51b684e6929b08f5102aae2fb247c"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/appbar-push.mp4",
+      "bytes": 133260,
+      "sha256": "abfdfdb06eaac55bb362e6c359c697e63b57848dc499c8206d9ad4c256496f8f"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/appbar_push.log",
+      "bytes": 9160,
+      "sha256": "0eac099d54d9ba11570413b8a9df7eb8e7d92898f37b4eaf0ab49a4c6dcfe438"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/appbar_return.log",
+      "bytes": 6883,
+      "sha256": "81015b9af5bb63140de297e99eb5e3ceb63ade2a7b27e88a2a0dd2c36e5161b5"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/body-push.mp4",
+      "bytes": 91084,
+      "sha256": "34995d4d67b1ff4587dadeb740964132bd7e406aba3aab85f093e850c1488151"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/body_push.log",
+      "bytes": 7723,
+      "sha256": "9ac946988080105a79b40e9f79db93e883e3b9710a3be0f5bc4e11e075bdc71b"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/body_return.log",
+      "bytes": 6659,
+      "sha256": "0de67121757b04049717c47e2f091961ec28cb3c931eceaa8cc8d7b80484cdb8"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/checkout-preservation.json",
+      "bytes": 130,
+      "sha256": "f529f92c42206c55218a58ef623f12a5ed487ff50914caac393a1df8e1176e37"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/desktop-keyboard-conflict.txt",
+      "bytes": 656,
+      "sha256": "2997db9a2f1a6d4d6e5a1118741c7cef0eb7ef4c1e212860999252b191e10921"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/excluded-mislabeled-up-tab-sheet.png",
+      "bytes": 483566,
+      "sha256": "2badf04d04d8d014bd11a05afa082faa898c808831c9fe8af7ac24e19ba33362"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/final-preservation.json",
+      "bytes": 624,
+      "sha256": "80a0955066c7d0d95a2c3b4e4ca7af02e789e82b5035c29031aac7cd6c2ce580"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/fixture-final-analyze-v2.log",
+      "bytes": 855,
+      "sha256": "2fb910312d7d571367589fc7a005621b43728581e2ed7457dc3b0e5af7a394f1"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/fixture-format-final.log",
+      "bytes": 47,
+      "sha256": "a8665628d3d8dc8a51632550dfb214cf87c098912f4250420d0df700431790e6"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/icon-to-avatar.mp4",
+      "bytes": 91829,
+      "sha256": "b8c10d58ace96c77d374ee7d4bc3f910235a9d60d04e074986781e775c53940e"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/icon_to_avatar.log",
+      "bytes": 9433,
+      "sha256": "b48ea6eb94e50e2a56a5d730085548e81cb7247911cde7b5b77874bd4fe93b89"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/ios-key-delivery.log",
+      "bytes": 388003,
+      "sha256": "f7a126cdb246eb50cca8d567db4d424e58149358f6991a0feab24fc9bebaaefc"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/ios-keyboard-sheet.png",
+      "bytes": 870863,
+      "sha256": "49d541e46155415e73e6dc21ebbc2d69a7de97774e005fc0bbfe9297c0a3e4c7"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/ios-overlap-sheet.png",
+      "bytes": 1743904,
+      "sha256": "a64bb19314b7c5e32e1624e34018b0cd7f48f63b3eee09a8daebe7b99f30a6eb"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/keyboard26-v2.log",
+      "bytes": 272407,
+      "sha256": "1ace67d96740825af43a5cc76d505599ee2988b2a4e249f3174d7c914e2fd9e3"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/late-focus-classification.txt",
+      "bytes": 774,
+      "sha256": "d80f1d7de7b76998ad30fe85315c052602753c3b6ba2016446a7ff0d3c912d2b"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/ordering.json",
+      "bytes": 1395,
+      "sha256": "d70b80f30315117d76babb47596fefc45b275fed0b754538e13aa5b82b504324"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/reference-log-final.txt",
+      "bytes": 906,
+      "sha256": "c780abb3a0bacd2e148a1e10ba32695ab5f386045fda36971e4560cf260a3f10"
+    },
+    {
+      "path": "evidence/eligible-overlap-keyboard/reference-sheet.png",
+      "bytes": 259539,
+      "sha256": "cf634e16eae7905ea39687f768569b16a111e166fafbe15d7cfcf54c95c0d15a"
+    },
+    {
+      "path": "evidence/final-clean-android-build.log",
+      "bytes": 2897,
+      "sha256": "cfdefab7ce9a328e2cd5ca1454dc3f2001ea378ea85547b2b12d585bcc32323e"
+    },
+    {
+      "path": "evidence/final-clean-ios-build-v2.log",
+      "bytes": 480,
+      "sha256": "478f77e9a821c42169f15f74c6556e47c8992f2211eedf37f50bbf1301d605a4"
+    },
+    {
+      "path": "evidence/final-clean-ios-build.log",
+      "bytes": 272,
+      "sha256": "f3ee2431c3cf9cfabec564e7d54ba3d5001bb0566a84fe4ac88d61278eff538c"
+    },
+    {
+      "path": "evidence/final-host-sources.json",
+      "bytes": 1694,
+      "sha256": "5cea22c3020bcfa97954ae0ba0164a467f27bed4eb4753a79f7f2528c91d2510"
+    },
+    {
+      "path": "evidence/horizontal27-v3.log",
+      "bytes": 40801,
+      "sha256": "65750c8fe530da5dde6aa3ac788625feee8833bac202ec8e017c452b4b3ad35c"
+    },
+    {
+      "path": "evidence/ios-horizontal-light-final.png",
+      "bytes": 1223336,
+      "sha256": "92482b79d9c9b977cc9f363dba4846cd4766f7daf2d7ba4d93e03bb8b38679fd"
+    },
+    {
+      "path": "evidence/ios-movement-intent.log",
+      "bytes": 661,
+      "sha256": "3c60ddf95ec27937036645d42e9eea7624ddcfc737819b6e3bc27acf5aa87331"
+    },
+    {
+      "path": "evidence/ios-native-movement-comparison.png",
+      "bytes": 458253,
+      "sha256": "e8190d30076862e0fb2e939b6fef990cb2d3beafad737c845b1bc1226af3c6f5"
+    },
+    {
+      "path": "evidence/ios-position-sheet.png",
+      "bytes": 1756887,
+      "sha256": "40707bd050ed3b7e51128d4d1fefc54333b04a8bf819d9276bf7a49feccf00dd"
+    },
+    {
+      "path": "evidence/movement-native-sheet.png",
+      "bytes": 616243,
+      "sha256": "064d98e9d7d17365b568bc364478d07666091e1cc34ec15b44e7978384dcb97b"
+    },
+    {
+      "path": "evidence/movement27-v2.log",
+      "bytes": 20433,
+      "sha256": "1c35d680c34433bd20e85a56f5c448d2b724c3ee0c9608ac1d5eb95238671288"
+    },
+    {
+      "path": "evidence/movement27-v3.log",
+      "bytes": 32717,
+      "sha256": "cb0773029d68c46f5af51c5ef8fc3601634cab1eada2014c34f4045de33fba8f"
+    },
+    {
+      "path": "evidence/movement27.log",
+      "bytes": 69800,
+      "sha256": "646b0e5dc66903fe39bba7eb8d946688f74d313daac730df3be4f9975dd7972a"
+    },
+    {
+      "path": "evidence/native-moving-ios-build-v2.log",
+      "bytes": 1446,
+      "sha256": "b9401a49bcfff4b575a66aad684794da38f0002b616d88fef2009457b2443150"
+    },
+    {
+      "path": "evidence/native-moving-ios-build-v3.log",
+      "bytes": 1227,
+      "sha256": "92a295615d3da9f4a37956cb05b0955d4239ed4015088370386c8f978d73b001"
+    },
+    {
+      "path": "evidence/native-moving-ios-build.log",
+      "bytes": 476,
+      "sha256": "ddd8164b3fb7e7fcd9b469759762a54d8855df40886f498786c5c09b650c0dcf"
+    },
+    {
+      "path": "evidence/native-moving-layout-driver-build.log",
+      "bytes": 38530,
+      "sha256": "66de804e475b6d73c9cfc05d82dd079a4703bb272f3cd20c94c272a70037050a"
+    },
+    {
+      "path": "evidence/native-moving-layout-ios-build.log",
+      "bytes": 1227,
+      "sha256": "7ef29206218ec23c90749b66d23c5c516de1edac4442ddb845f13ba507a85885"
+    },
+    {
+      "path": "evidence/native-moving-layout27.log",
+      "bytes": 22784,
+      "sha256": "6585faaff7bf9caec463026f28dcb44ff6f643787959db16fb7ed4b079c721ce"
+    },
+    {
+      "path": "evidence/native-moving27.log",
+      "bytes": 12885,
+      "sha256": "f06dd2eed5f654b36b068552617471ee0a2eea8c7796be7820b1e16199faf515"
+    },
+    {
+      "path": "evidence/overlap-navigation-dart.log",
+      "bytes": 3567,
+      "sha256": "09689e764e3ca27ed72836c51f87fac4edb05b594af02bf006cae9e8e3c15916"
+    },
+    {
+      "path": "evidence/overlap-navigation-intent.log",
+      "bytes": 17434,
+      "sha256": "bbc6458479b9887fdc9b587e49dfb2b5f38ea661a78c32426b790512dca9682e"
+    },
+    {
+      "path": "evidence/overlap-navigation-native.log",
+      "bytes": 383660,
+      "sha256": "5799b0212f204b3ee678a8e44f0c3ad9fd6d90fd01115a99982d98ea2ce822c3"
+    },
+    {
+      "path": "evidence/position-26-v2.log",
+      "bytes": 155107,
+      "sha256": "446e5ad0239b085a482f85338d9aa590737b0274badf943e755943e0aabd44f2"
+    },
+    {
+      "path": "evidence/position-and-crosspage-27.log",
+      "bytes": 165751,
+      "sha256": "1c5d058560094a09088f8c8917d234ef064cf230cd58c35cb34027e0bcd4ca9d"
+    },
+    {
+      "path": "evidence/rapid-delivery.log",
+      "bytes": 2361,
+      "sha256": "622cd7f179c28b54fbe53ec01ae45bb45edd00f6aefad9e3f16ee65423c9b400"
+    },
+    {
+      "path": "evidence/rapid-navigation-intent.log",
+      "bytes": 15340,
+      "sha256": "6d08220b8575715738f8f9dc95a2ca55b261631d25653c1c05cf715d6510c5f9"
+    },
+    {
+      "path": "evidence/rapid-navigation-native.log",
+      "bytes": 367013,
+      "sha256": "d5d392df2c60897112e072095374dec6a70215d86d097adfc9a6f4b71e097950"
+    },
+    {
+      "path": "evidence/talkback-gestures.log",
+      "bytes": 957,
+      "sha256": "7e0020d0542ec0c2499f867813ed68e61494ac11d5f12909678eabbbc3e50b14"
+    },
+    {
+      "path": "sources/ControlTests.swift.txt",
+      "bytes": 22546,
+      "sha256": "f8b35cf77614feea49b4e475152289145b76b57e9c22a2575aa2dfee85eff4fc"
+    },
+    {
+      "path": "sources/NativePositionReferenceActivity.kt.txt",
+      "bytes": 4840,
+      "sha256": "60b503f5740f2cf7a74e209ae067031f8c9a6359aff1898a2b72ecdfc91cccdb"
+    },
+    {
+      "path": "sources/SceneDelegate.swift.txt",
+      "bytes": 4773,
+      "sha256": "9b617901f6f71eb0b45c1f8d24b358747b3970137cd728c069e26217319acd1c"
+    },
+    {
+      "path": "sources/android-input.rb.txt",
+      "bytes": 1190,
+      "sha256": "272cddc6b46498b4c92c1ab811d6570c98cb6cc9ac1a7dde1c0d3d62341ae903"
+    },
+    {
+      "path": "sources/contact-sheet.swift.txt",
+      "bytes": 1225,
+      "sha256": "7990ec71dbe16e03f659928bbee9d434ff47f3c3c88f09969c4451c66994264f"
+    },
+    {
+      "path": "sources/eligible-overlap-keyboard/ControlTests.swift.txt",
+      "bytes": 26343,
+      "sha256": "d386100cbd0be3f244f26fd2121db67650b9fb2d6a478e78a4877e33db9e3c2a"
+    },
+    {
+      "path": "sources/eligible-overlap-keyboard/KeyboardReference.swift.txt",
+      "bytes": 4453,
+      "sha256": "0b10288e302ce2dc7aa0b872df621ce16dfbc12c2265c71f3e68d6f9c9c61061"
+    },
+    {
+      "path": "sources/eligible-overlap-keyboard/NativeKeyboardReferenceActivity.kt.txt",
+      "bytes": 6686,
+      "sha256": "4b243f2bea10d9bb2bb1e3d3224a66e14103fb197e17da0c62e0a4e91b8c173b"
+    },
+    {
+      "path": "sources/eligible-overlap-keyboard/SceneDelegate.swift.txt",
+      "bytes": 9659,
+      "sha256": "ef9f4d249af300422dbb73466056cc8fa4fc4744e20a4c1b51baf836920a3f5d"
+    },
+    {
+      "path": "sources/eligible-overlap-keyboard/isolated-diagnostics.rb.txt",
+      "bytes": 6591,
+      "sha256": "1674df1f220763b7af7523b8a811688b889c8da5edf347859adaa43b68276b80"
+    },
+    {
+      "path": "sources/eligible-overlap-keyboard/keyboard_acceptance.dart.txt",
+      "bytes": 2621,
+      "sha256": "b3b7094eb3ed81e7c25cad933f19e3f21d755c2c5bce2f1ce28cfcccaa660dbe"
+    },
+    {
+      "path": "sources/eligible-overlap-keyboard/navigation_acceptance.dart.txt",
+      "bytes": 15687,
+      "sha256": "1a714b03f2f0824556523efa46a807b032d0a803beb19c52d20d627da6c07950"
+    },
+    {
+      "path": "sources/eligible-overlap-keyboard/overlap_acceptance.dart.txt",
+      "bytes": 113,
+      "sha256": "eace91de48fd6b61134e88d7cab948e240369dcda30dbefa72c1768c651a12eb"
+    },
+    {
+      "path": "sources/eligible-overlap-keyboard/package.rb.txt",
+      "bytes": 3825,
+      "sha256": "afa7740e0e99a93501795d14df5648cf7da2066c881a0022e7fb819293994a29"
+    },
+    {
+      "path": "sources/movement_acceptance.dart.txt",
+      "bytes": 4507,
+      "sha256": "c97513093817db6aa0b3fee7109c2d9b386cf06deb310cd481b1137b37d929b6"
+    },
+    {
+      "path": "sources/navigation_acceptance.dart.txt",
+      "bytes": 13028,
+      "sha256": "a6ecf11d2317ca8e274b21ef6009a7e1f4811d23581b420d8d1c55fb07238b1d"
+    }
+  ],
+  "external_raw": [
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/AndroidPopup.kt",
+      "bytes": 49280,
+      "sha256": "78263560a873cddab9670fd0679e129515354584a57e38c98f5009bde2081f00"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/View.java",
+      "bytes": 1415591,
+      "sha256": "2b87b3fb2cd2700bba460a2a9b15a8422e220392a97de4366cb3ab506f5e426d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-B-avatar-open-preview.png",
+      "bytes": 100569,
+      "sha256": "12261bff279414cc811bde5a2748294b64991aa5328d7b2c998d910011c40f00"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-B-avatar-open.png",
+      "bytes": 161580,
+      "sha256": "ba0226492a35d7a8f5db6a1ca63a4a184f31b8c906b1df96402822a3e97b9c74"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-anchor-after-tests.log",
+      "bytes": 5769,
+      "sha256": "9413d65c9e64c8bae3f1b326f281d78b1f7f8b4cd4521ae6bc21c4e8a57c07c9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-anchor-before-tests.log",
+      "bytes": 7208,
+      "sha256": "1306ad23619570d34a480ad25600d266751308fc484074ab064e9128d7347054"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-anchor-before-tests.xml",
+      "bytes": 3382,
+      "sha256": "5ec641b0024c6a6246aee583bddb5fa3860dfa55c56299926a9fc7579f486d8b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-anchor-before-trace.txt",
+      "bytes": 1528,
+      "sha256": "ecee92c61111c219500169d6062979dba3a8add3358b50b23f2b71de850d32bb"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-appbar-avatar-scrolled-preview.png",
+      "bytes": 58262,
+      "sha256": "385e91bc4ca006c624516bcffbf9a1b2df3d38ac27563e301079ffb5bc0107b7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-appbar-avatar-scrolled.png",
+      "bytes": 106465,
+      "sha256": "1048138a18d2bea9beebdb1a18a2aba1ce56b5e8a4ee15b87d649cd17a4c14b9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-appbar-leading-scrolled-preview.png",
+      "bytes": 78372,
+      "sha256": "e09f1e4e0dc071b2fef621b74c1f2e4a63cb8124ed40bcdd3a1dbe0912a0675f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-appbar-leading-scrolled.png",
+      "bytes": 142910,
+      "sha256": "1f7d5b050b04b00f1c0b520c3cc0ea8242c0d04af7f03a278cd2708a73a73905"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-application-input.log",
+      "bytes": 2556,
+      "sha256": "cc543eeba28f0c9ee7fa7bea7cd9ad5bc453f19de3a17a07598904f7b821f9c8"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-avatar-after-wait-preview.png",
+      "bytes": 77513,
+      "sha256": "34d9059b8a99f8ce8b78b9f1ea368862b5d1b35cad3cf2fc7b6747594b770f84"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-avatar-after-wait.png",
+      "bytes": 140525,
+      "sha256": "e0d43f9956e2cfc5c8de68845ccfb4566f3d706082678e5949a211acd29ab813"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-ax-restored.txt",
+      "bytes": 7,
+      "sha256": "7e513bd7c20242a58085079788ec2f861c63e410911808ee6a21536d916ca289"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-build.log",
+      "bytes": 2908,
+      "sha256": "d0bfdc8089ec2740d4b0f9b3304201fd63530bbc081c66cca03c57ff8cac701d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-checked-text-preview.png",
+      "bytes": 83933,
+      "sha256": "0ac416939d1983354311004b6383a5116bb5d7adaa088cadf5e6dcd953f2043a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-checked-text.png",
+      "bytes": 137943,
+      "sha256": "954947be705961ea17cf819a4011c81cf809a5e0af9ea046d993e1d2b9348ba1"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-child-back-preview.png",
+      "bytes": 93744,
+      "sha256": "c462002bd52d8e4e8e3a3bee01967a230cad9fb853b05f25ab522beae70597a5"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-child-back-small.png",
+      "bytes": 70200,
+      "sha256": "5c46fa2380fb067d182e43e204e11cb8d53d6a6ba4c86438b797703fef5dc776"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-child-back.png",
+      "bytes": 155092,
+      "sha256": "d026cfe81b9fae8cfa149867934908c9e52cebf9a0a34a7d6512cc3c168c37dd"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-clean-icon-open-preview.png",
+      "bytes": 84658,
+      "sha256": "0b16120fdd884e5a7022b09d444bd0d566b0ad54b6649d4b5cd5fc4c55050c7d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-clean-icon-open.png",
+      "bytes": 134907,
+      "sha256": "37d7a60284d84864953dac89117bc38513a681e5e3b5a3ee1b8efb7d9713d95f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-clean-launch-preview.png",
+      "bytes": 84631,
+      "sha256": "2a56df3d13813d4451322b4e9e517272bd0e2a835f6c55c4b397eafc5c6a8811"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-clean-launch.png",
+      "bytes": 134446,
+      "sha256": "d010cf0a18effc414756c9f656283f21e3f70f929acd0e31c4091add7e389602"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-clean-ready-preview.png",
+      "bytes": 84571,
+      "sha256": "7d4599cb0a6036c6b0101f39c79957eabf28e6a4d3f00bff2c673379db8e67e5"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-clean-ready.png",
+      "bytes": 134402,
+      "sha256": "fdfb9850ed51b039e845cdc5003e150695f2cd6a109dbb6b8524eab26742095e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-coordinate-diagnostic-build.log",
+      "bytes": 6578,
+      "sha256": "75631980aa8fb33903d467ea9676136f0dc4c0d811b18b3a8147e933bfe77529"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-counter-buttons-settled.png",
+      "bytes": 82792,
+      "sha256": "49d929d38eb78f6899f73b7bb3044a76cc6141992cd2b7ddc0ef73d45fbf8df9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-counter-buttons.png",
+      "bytes": 554916,
+      "sha256": "b86873560ff346e069c521bc9a4803f40a93e136f4bd1bb8e5d4ad490c89698b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-counter-icon-after.png",
+      "bytes": 99153,
+      "sha256": "f4069084db0e102fe1fbe3bd58cc71d7ef3956dca5194ca7ac0679df88319cf1"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-counter-icon-before.png",
+      "bytes": 99184,
+      "sha256": "3d4522bf8bbe9e660daff5c80091410690749656c1178ec1d4593e3bf87d0281"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-counter-text-after-settled.png",
+      "bytes": 104215,
+      "sha256": "e1bde009fb20cab9bf2adaa77aad98008def004f0fbe2b755f662f473c1fd9f8"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-counter-text-after.png",
+      "bytes": 82670,
+      "sha256": "822147bd5c7c98fd9c3451480f3303aad593dcd9dd2e7d3d52a895b8cdda8c3c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-counter-text-before.png",
+      "bytes": 82661,
+      "sha256": "563f25b593af56a587a8fb6e8d1fa6087fc9f2b8c583f5bab618bb8eed344949"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-current-avatar-menu-preview.png",
+      "bytes": 101052,
+      "sha256": "0189eaea9cc04a473bb0a354bfd5dd4bd31fe80042ad454a231081b10abe0c55"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-current-avatar-menu.png",
+      "bytes": 161384,
+      "sha256": "3160527cadcd9c7cfc76448829ca9401a25c6282671ec3b8a78b26ee29eebf4f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-current-resumed-preview.png",
+      "bytes": 58881,
+      "sha256": "9c522268d7fc16e186550ae3348ad15c6acaafe29a9e4f2f56d56834df114210"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-current-resumed.png",
+      "bytes": 89476,
+      "sha256": "d46c1d6660da5664a57a59914466d4008ac114a7678365dd3048d81be1741e4c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-current-selection-preview.png",
+      "bytes": 84242,
+      "sha256": "f7bf205c7878d22a5b10914c3b41449c6a950cefeeb565df05098b318ecacd56"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-current-selection.png",
+      "bytes": 132657,
+      "sha256": "d324372b54ac58d298fd377aa716bc2a632d810894d8d5e4e533044ac3bf392c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-disabled-current-rejected-preview.png",
+      "bytes": 51105,
+      "sha256": "fdaa95171263c3bd2123fb099c4b98ce94571298527ea4df80f77da4a922f1fe"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-disabled-current-rejected.png",
+      "bytes": 80869,
+      "sha256": "111c2948e4e45f9600104d834ec311b8c43b26297ccd907d511a673065448766"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-disabled-current-snapshot-preview.png",
+      "bytes": 59938,
+      "sha256": "09f1b85d73339bcfdf31d5ab5ff9e2fafaacb4a7ad37c089c0f64380c82f76c7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-disabled-current-snapshot.png",
+      "bytes": 96144,
+      "sha256": "6b70d69aa0dad8708ec379454f82565e59cff50f154883a2e6a02dececd14816"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-disabled-row-preview.png",
+      "bytes": 81865,
+      "sha256": "cd6cc5493a9e69cc3400b8462273aced066c64a395a7fa3aa3b96e813d309095"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-disabled-row.png",
+      "bytes": 134952,
+      "sha256": "5bf8ed3d550b21274cf16a322552175012ac926d9187962aba63f7737bcf0516"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-fixture-errors.log",
+      "bytes": 17466,
+      "sha256": "26fd2281cf05333e94499bc903ce9e3a562536189648f5ec2da2a2a7418a19f7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-fixture-relaunched-preview.png",
+      "bytes": 84514,
+      "sha256": "f47f8db3d1f179c59823a2e34f1de4546a72e612bd77265aed73942a0a65d905"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-fixture-relaunched.png",
+      "bytes": 132915,
+      "sha256": "f13b42736bcc8f02a9bdcab922a670c0ad79c59dbe685ca4783941bd9b76816d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-focused-native.log",
+      "bytes": 6053,
+      "sha256": "b3921ee207a020e592ecc326df2717359f8aaf2dc54764cd55ee5de60cc67c1c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-horizontal-after-scroll-preview.png",
+      "bytes": 64950,
+      "sha256": "75a014359fa194afacd3959440bfd182f06f8914bd68760ace3b55d5d799617c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-horizontal-after-scroll.png",
+      "bytes": 109598,
+      "sha256": "8f3d37465905650db16ab08984743ae070d9832a878bc84870b8d483020856a7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-horizontal-after-selection-preview.png",
+      "bytes": 64892,
+      "sha256": "cf6e9d862e9b0af1581b4a12dfeaab0a109f54feddbdd958210096c8f185ca12"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-horizontal-after-selection.png",
+      "bytes": 109272,
+      "sha256": "cdbb03d8c088449539fc0b43bca4ccf20104e041fe11291adb32269a9ce0f8e7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-horizontal-avatar-after-scroll-preview.png",
+      "bytes": 80817,
+      "sha256": "62abed67263113598e60c801aafdd09398091d7f7f7f7b266b5d524eaf477da1"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-horizontal-avatar-after-scroll.png",
+      "bytes": 136131,
+      "sha256": "3029a9f23dc51af961fe288b4787aa4c006f8ac9cdbff6ab99ac7a7c9d8d8933"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-horizontal-before-scroll-preview.png",
+      "bytes": 63839,
+      "sha256": "d4d0b2d5bb28ee772ecb552061825157e91a196c0fb4d6efe28c4dc7325880e2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-horizontal-before-scroll.png",
+      "bytes": 106707,
+      "sha256": "8b2bc76bac7b14d12a9db0cdc6b9c8ff485afde2875d2660fd4e85534feb682e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-horizontal-icon-before-preview.png",
+      "bytes": 79456,
+      "sha256": "1da9f68533f1709bddbb7c0e433581a44e74c767c309ba37fcaa04dcf5c9582e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-horizontal-icon-before.png",
+      "bytes": 133473,
+      "sha256": "b5dcedb9997451512c2360b02f15c4de3ea3fac8f7b9ecfab7894b1bd4b2b9af"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-horizontal-viewport-preview.png",
+      "bytes": 55941,
+      "sha256": "589e9d1d2f2a8d0a949e13812c6509556a1bd659f9d364a651603088f923ed21"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-horizontal-viewport.png",
+      "bytes": 82933,
+      "sha256": "510de2d8734ff903cc034fc1b1ff5f4350ee49226a057f72cdc3816f9c1e7dc4"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-intent-final.log",
+      "bytes": 3359,
+      "sha256": "5f90a0fd55a6c1e7cb433bf341c562b24547e5f5cc4bbdd92846ad408ad40270"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-intent.log",
+      "bytes": 1142,
+      "sha256": "7ed106c0aadb04550643fd2c0379e3ae7ed9e6ddda20280ed733178d78a2b155"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-keyboard-focus-preview.png",
+      "bytes": 94705,
+      "sha256": "a6b5ccf774dcd52f7231daf63d708857e1a7b7691ec7829e10f64c5f0fca4b8c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-keyboard-focus.png",
+      "bytes": 156580,
+      "sha256": "8bbd624e806ed812b9735dde0f8ca331d0eb6dfb32251b96df3aca841a716da4"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-keyboard-selection-preview.png",
+      "bytes": 85632,
+      "sha256": "409cc778996c33d4fa669b1a355b5d0a6f08625e3b4828bf2ce4e24b0a6dbc0d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-keyboard-selection.png",
+      "bytes": 136170,
+      "sha256": "2f9e6500cfd2b35936eb4506221103aa0c8aff1426f5655dd024569b6ac0856a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-lower-avatar-scrolled-preview.png",
+      "bytes": 72695,
+      "sha256": "23fbd419f9575689bd7ca73828cea129fea2ed0f43ecb075af7905a57fd2e477"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-lower-avatar-scrolled.png",
+      "bytes": 132816,
+      "sha256": "9077425baa782d6c06d314ead2ab74574824f7c7227a559ac2e8886179d4da78"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-menu-navigation-B-preview.png",
+      "bytes": 83414,
+      "sha256": "b3238ee5a58900fe18f8bc056a9cea4dfe917f790d6896553138b91a9fef253d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-menu-navigation-B.png",
+      "bytes": 132772,
+      "sha256": "bf0fe6746a7d38c8fd46dbb6455174831dbbb9552971cc4a60d418aa052c1a65"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-before-preview.png",
+      "bytes": 50510,
+      "sha256": "13700d416896cbb7c80d013d0746d41b5df77dfb73598c9c3c1671745fe8ec52"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-before.png",
+      "bytes": 79772,
+      "sha256": "093dba978f090eeb3d3736ccdaf35a699946b6f81c7a60e81d5c9228c7f796ba"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-icon-open-preview.png",
+      "bytes": 58635,
+      "sha256": "288ac5905c1be524286badd23e5dbf8dd695ebc28308c41809a9320a568ee752"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-icon-open.png",
+      "bytes": 95712,
+      "sha256": "25e4bb30273df7ee1f999a3a95b8641a2fb6623fa1719fdf08c37ec54377365f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-intent.log",
+      "bytes": 363,
+      "sha256": "85d57a844f675277e6fe47ceea615d8a98b5e9bb06d144e6a69cfb79e74ac79a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-ready-preview.png",
+      "bytes": 50108,
+      "sha256": "e106d7e56d7e3f697ad88198eb7c93e183aa38cb79ad339c4231eb87a642c951"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-ready.png",
+      "bytes": 78017,
+      "sha256": "958de67b91a8cfe4d940982848cd15590978615fdcbb9a74427b1e2e58094402"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-selected-preview.png",
+      "bytes": 49673,
+      "sha256": "bb8e7b4525b9e8336444fcc8460cde25e664c5bc48e47254763c5aafc434ecbd"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-selected.png",
+      "bytes": 79349,
+      "sha256": "3d81be96b1042405bd10c7740960b81fc36be24ee1a36b28ced5d807e2f908b5"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-v2-before-preview.png",
+      "bytes": 49954,
+      "sha256": "7a50d8497540b6758111b46de5c4ae5c79c95f87ab22ace88d977763e4584d10"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-v2-before.png",
+      "bytes": 79297,
+      "sha256": "d9a3f039517e48907e11b654c59388633cc507c8fd17f830d7c3625967afd7a6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-v2-disabled-snapshot-preview.png",
+      "bytes": 59844,
+      "sha256": "1618b15f25113c72a457d145219e77e4efac516d5bdbce12549897fe64ffbe03"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-v2-disabled-snapshot.png",
+      "bytes": 97267,
+      "sha256": "2edc34d91305c59132c1bd940a8d162d2261e1f0d9d711c9e893622aada54570"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-v2-icon-open-preview.png",
+      "bytes": 58901,
+      "sha256": "f151eda7bbb7eb6d0654e5f178e5850739ce27a96ba1dd099a39414529821715"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-v2-icon-open.png",
+      "bytes": 96674,
+      "sha256": "73aeb68faee94c7dfce20c49867bf1170792c86f5ee6208789ac5cd43dd4f84d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-v2-intent.log",
+      "bytes": 362,
+      "sha256": "288c2b91cf488b551d8cc8a2789b9de6af469bb3e16bcf91752f5c1bc6300b1f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-v2-owner-removed-preview.png",
+      "bytes": 46625,
+      "sha256": "e4d376c6c571e7391d455fd3780d4931d5a1d4a604ae1d316588065f30e4edf0"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-v2-owner-removed.png",
+      "bytes": 72908,
+      "sha256": "ab58e9801ee022e0e9b18fafda734680a3749a10b2fb4d292c9626faaaca9e3b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-v2-removed-row-snapshot-preview.png",
+      "bytes": 59538,
+      "sha256": "40b2f030afd787b8b9e6b0a8d33997077ff2e682dfde853411a085b10607fab2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-movement-v2-removed-row-snapshot.png",
+      "bytes": 98059,
+      "sha256": "169c73e31efb983263e74afc6e45731a9716af9574849b743bb048b6d28ee93d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-native-position-all.txt",
+      "bytes": 107740,
+      "sha256": "bdda6f644ddc9d6de2f669e59c7f6c0884b07574b7f03068afa6a3ad854f6233"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-native-position-trace.txt",
+      "bytes": 20252,
+      "sha256": "435049edafbc8495bbc08c0f61d9600fa22ec4410d82e7760722051698d6ea03"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-native-reference-build.log",
+      "bytes": 6369,
+      "sha256": "024be3616fd01b5636462bdd702033a24ce0fd071d2309197a4461a2c1e6264b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-native-reference-icon-matched.png",
+      "bytes": 54411,
+      "sha256": "9f22406808e86eb2f1b68fd741704b0f10bf7e559107cb89ac1e6ccb9b9fa0b5"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-native-reference-icon.png",
+      "bytes": 53985,
+      "sha256": "57a4cdd96b07ae5aff29941ff58748252e689d6464325af1a432e65f3eb6d286"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-native-reference-matched-build.log",
+      "bytes": 6435,
+      "sha256": "21cbd425bb842c897e3f7f1731e8d770c6f6c0d5cb4f783d1a4e743214a36253"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-navigation-idle.png",
+      "bytes": 553658,
+      "sha256": "d5638338fd40035c3d01ebf694371fe885446dcf80207f175e2ba15c2a23d294"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-navigation-start-preview.png",
+      "bytes": 84188,
+      "sha256": "b5089d770426db0e61c5ebbd7bea99c4aa1a360403a8d8b0388436691ef3c068"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-navigation-start.png",
+      "bytes": 133017,
+      "sha256": "6a48d980f5e236c5f8825503062b4572918ab48405fc4bdc9c251a5ea6ac85d4"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-owner-removed-preview.png",
+      "bytes": 45390,
+      "sha256": "8620ff231fdf5251fc1a7f1612b043539df356270091d6748c381ec447dab302"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-owner-removed.png",
+      "bytes": 71951,
+      "sha256": "91b946133b79f84694939ed610794b4643ea24fc22e54530c3c5392a68a235f9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-position-build.log",
+      "bytes": 3155,
+      "sha256": "4d7760517c49fae2b1f02a8c4ff395bf13ee2e3d5e80e339e0406e3d4a406ae9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-position-comparison.png",
+      "bytes": 471378,
+      "sha256": "22bf66d1838f1356e9b7966e269ca6e827e60333d4aecbf35629514499aa7a46"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-position-final-build.log",
+      "bytes": 6951,
+      "sha256": "2639723e143d90100a306ca6a7d014f6eba147baa058c6bb0cc8e9ef08a2a7af"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-position-fixed-build.log",
+      "bytes": 4326,
+      "sha256": "4e8ed11cc4639a696c12f238202965f45fb7918f7d5aa920e72f27a2975673d9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-position-fixed-build2.log",
+      "bytes": 6794,
+      "sha256": "e1530f54a51098b941465d1477bc8b74c2a9c780a1aca10c154d898c6ccb4897"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-position-fixture-build-bounded.log",
+      "bytes": 3746,
+      "sha256": "12e0ac0d92232fdd60d2d83e32e0fe125df029dc07068b9ae800e44da3bb2225"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-position-fixture-build-final.log",
+      "bytes": 2897,
+      "sha256": "7f9e82e4b200945093ee75037381a0f5a90a6483bcf93c1856d3f6d821437ab1"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-position-fixture-build-fixed.log",
+      "bytes": 2897,
+      "sha256": "76f1daa2ed5e3a12c05300e952b401a62b54c40acb11ff9af45aa1d9a9c50eb9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-position-fixture-build.log",
+      "bytes": 3831,
+      "sha256": "93ff90f93ef341382ee74b333a4c8462877373038f7a64f8a7fadc69c492f2cf"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-position-idle-settled.png",
+      "bytes": 134189,
+      "sha256": "8d6b6e2878a63b5d2e76451762317d8c4eeb5d30f72ecb3b94b6c12d6952e10f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-position-idle-valid.png",
+      "bytes": 30671,
+      "sha256": "64171d678189ac0dea7b008353ffa47169b307e90fc9a791e89fd7c05843c747"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-position-idle.png",
+      "bytes": 29877,
+      "sha256": "0f843b2b5be3e3fd43f51de043bbceb90fbdaf1a70f69affbfff3ab9f05268f9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-rapid-pop-return-preview.png",
+      "bytes": 84436,
+      "sha256": "fedee89c27fce7d6b040941645dc1459fb1c9d1005b171b7584abc3704a5f107"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-rapid-pop-return.png",
+      "bytes": 133287,
+      "sha256": "0bc5930cfebc86ae67bfa615c0c8b40893eccd6eda824aad68a46c26bfe31cec"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-rapid-push-settled-preview.png",
+      "bytes": 84087,
+      "sha256": "7f931514599a587478729e2ba84611e504c1c9abb791da8505f54cadc71a65b7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-rapid-push-settled.png",
+      "bytes": 132988,
+      "sha256": "2d26234a58c62689291a84e1e2f1306ba1d7888dd9d8c2651709843cc8f7ebf9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-removed-current-rejected-preview.png",
+      "bytes": 50879,
+      "sha256": "525265bbbf57901428128080b056d66a45bf061bb6db70877258979436cfb6ec"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-removed-current-rejected.png",
+      "bytes": 81088,
+      "sha256": "20dec7d98631f51086baa0a585cb0f588a1dab49756150769f29247468e84c98"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-removed-current-snapshot-preview.png",
+      "bytes": 59379,
+      "sha256": "035b89e7ea49c10c94cc212559425e00cd375cffdd8da84696fde49d6e64f613"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-removed-current-snapshot.png",
+      "bytes": 96944,
+      "sha256": "cb89e6c4e49f5b608ca0fbadd77f5bf5237ec225abe244dad1863a36e0c3f5a5"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-retained-A-current-selection-preview.png",
+      "bytes": 84436,
+      "sha256": "fedee89c27fce7d6b040941645dc1459fb1c9d1005b171b7584abc3704a5f107"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-retained-A-current-selection.png",
+      "bytes": 133287,
+      "sha256": "0bc5930cfebc86ae67bfa615c0c8b40893eccd6eda824aad68a46c26bfe31cec"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-root-back-preview.png",
+      "bytes": 84546,
+      "sha256": "e2d52946929a9a58c828f33dc590d16adec2a85445720b73324e529d0877ea70"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-root-back.png",
+      "bytes": 134254,
+      "sha256": "74c20fabb1e0c7addef4e57dad4731095530bbfe600ead89ddfb48d58aa6c8b1"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-rtl-text-preview.png",
+      "bytes": 83205,
+      "sha256": "b6cd48321ef9ca87b0880f226f9d339a18688fa374398e0052d97f9ed1d9fa5f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-rtl-text.png",
+      "bytes": 136918,
+      "sha256": "4101c6c05308ffaff5663e882671e64d2ce0d04eefa0651ce54971400bea5f4e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-scrolled-restored-preview.png",
+      "bytes": 58510,
+      "sha256": "8de09ce0c043cba9af7d9001ac0a5dd75f4ffbe26c11b74740d47030b336fdd9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-scrolled-restored.png",
+      "bytes": 105781,
+      "sha256": "b507988c151189e74523b059b9b813f80d0ce2f8bb429a7eff36cea1a4e76815"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-states-sheet.png",
+      "bytes": 1965082,
+      "sha256": "bf2af81afca3c509a0333139b09b8edb8085de9a7a7749b42eb519ac749c5c84"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-avatar-open-preview.png",
+      "bytes": 102397,
+      "sha256": "140ab4d7ea4ce5c39aa57b7bec8c142e12bb2bd88cab6e912ca54d360a132ee3"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-avatar-open.png",
+      "bytes": 164214,
+      "sha256": "efaaa8f7a4897f93ec7deb620b9aff7dbe64f1fe268e928bf7f64a236ac21d35"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-avatar-restored-preview.png",
+      "bytes": 85203,
+      "sha256": "e33485b9aca7637d06372d06869c3d08db7d09b8cb48222d4beb201a297585fa"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-avatar-restored.png",
+      "bytes": 134640,
+      "sha256": "5cef12cc68f98d346ca02f91c2d4c9a30679fd0c86e0244ecd3821ddc98168de"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-avatar-trigger-preview.png",
+      "bytes": 85424,
+      "sha256": "d8f7b12be337f99edfea95a87093272bd4f5cdfa3dfbbb85de2a03d10443e59c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-avatar-trigger.png",
+      "bytes": 134866,
+      "sha256": "46dac61c7d0b309527fa84a5a408f32f6544ceaace7ba05ec98d68cf3ca0344a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-disabled-nonactivation-preview.png",
+      "bytes": 94450,
+      "sha256": "ed562069b7d05594c54cf9bc7426f07ac0722d6ebbb77b116f8717f4900d983f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-disabled-nonactivation.png",
+      "bytes": 155222,
+      "sha256": "24a40158326cc5a0760ac3835cede137c4b29028ba61165865536772967ed8e4"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-disabled-preview.png",
+      "bytes": 95435,
+      "sha256": "04a55cd76972b54755063a32ba2e33882e7840b40f922807269e2abba7dfef27"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-disabled.png",
+      "bytes": 157014,
+      "sha256": "c9d71f78f3df291ae63a8a02ddc40cb9535eb91d2889c675c70de7c512ac9088"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-first-preview.png",
+      "bytes": 95364,
+      "sha256": "3fd99b273ff93346f0fc935a7ed48d1b7847464681fc703ec2d8f958297c2342"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-first.png",
+      "bytes": 157051,
+      "sha256": "9a5a12af43ec9cac0711877845942ba8e2b8d55a825dd9be6b6e7cdf2f92cc8b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-open-preview.png",
+      "bytes": 95022,
+      "sha256": "9b79c96e042340842addbb753b852d18257674b76dc7679a070b48e25a96fdba"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-open.png",
+      "bytes": 156904,
+      "sha256": "b0686cf89c4ec0abe720d46c11e8611364aae3b74f63dc985fa93dd3c5506773"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-selection-restoration-preview.png",
+      "bytes": 85181,
+      "sha256": "6057fc9ba45e53db7ddee68c4d74e27da252e6ba39aa19661a25da3b646f8b26"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-selection-restoration.png",
+      "bytes": 134449,
+      "sha256": "0e057468890d570d192286d33bc7c73846af3d609ebe401cde97e044c799521f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-submenu-preview.png",
+      "bytes": 97621,
+      "sha256": "c4f52055c671a5aa5cae7fa5dfda99c306ecf00434336222d6e8ee34fffe1775"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-submenu.png",
+      "bytes": 157604,
+      "sha256": "a10cca2b27f0742a4a4a88ee878105348d1e20836b9d6295cc10fd3f96b9f7a7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-text-open-preview.png",
+      "bytes": 82420,
+      "sha256": "9733a3decf2a4521c5e0ea22fe663e9d53ffd3baf6dba4141087b6f9b366dac0"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-text-open.png",
+      "bytes": 134993,
+      "sha256": "11d57f28c7ac3e04ccbf77ca87f23f5663bbba26a88acaf9778b302d6f48de39"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-trigger-preview.png",
+      "bytes": 86325,
+      "sha256": "fb98d5586d409d595d7a856e0d0b8fe07d068073e0b6cfe27aa6069a44e0784c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-talkback-trigger.png",
+      "bytes": 136638,
+      "sha256": "e721d894729865b59d00b9471af6a463cd1dac8b8081c394dac0b1d19c980839"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-test-results/TEST-com.natively.android.AppBarSubtreeTest.xml",
+      "bytes": 868,
+      "sha256": "ca354e6a9d527e5e777df937bcdc8e8cb342b34b838fb713c14b85f9a0f09ba1"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-test-results/TEST-com.natively.android.NativeButtonIconMetricsTest.xml",
+      "bytes": 953,
+      "sha256": "d029ef1e1d3c75c41a110e6aac473e6fafd38769acf65a33d764c1ba08badb22"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-test-results/TEST-com.natively.android.NativeMenuTest.xml",
+      "bytes": 1244,
+      "sha256": "870acdfd3c5aaf15d57bec0283d284a80dbcc587f78d2352c67a619d2fb6def1"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-test-results/TEST-com.natively.android.NativelyAndroidHostTest.xml",
+      "bytes": 18159,
+      "sha256": "067808087ee696e2b0b47a0b4ddb035333f91a2635b9162d231a40b008ba751a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-top-avatar-edge-preview.png",
+      "bytes": 99459,
+      "sha256": "16782cd6089ed5f49907bd5b132a369c4ee0804faf0f6397535890cefd8d8781"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-top-avatar-edge.png",
+      "bytes": 161601,
+      "sha256": "23ceb85904a93529fc013a34ba55ca4e5629030564cd1e857b273ca3d515bc3b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-top-icon.png",
+      "bytes": 155266,
+      "sha256": "914499af0f2de4dc0b1d77c21a97e092ff3fefdb7717515218613430b2ba0d46"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-top-nested-preview.png",
+      "bytes": 97288,
+      "sha256": "1f698cd139f2a3e78318ce91c3db7f3a785d1e216aaf70d9a3ce6cd157f560c8"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-top-nested.png",
+      "bytes": 157901,
+      "sha256": "a83cf79f4291ea40bb156fb5db6444e72ba6644d3484e02ff45a82d29e906afc"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-top-text-preview.png",
+      "bytes": 82460,
+      "sha256": "7119ac587d2f5a1f7fe15ea0d81144626c2fa81d3222821f86033550945c9607"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-top-text.png",
+      "bytes": 135476,
+      "sha256": "230d676758fc24dfdee038b50f67164111355900fcd7c3d1c2bf39bcf783f4d3"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-vertical-scrolled-preview.png",
+      "bytes": 58408,
+      "sha256": "6ba952b3db5a27273db8821ac5558eb6a6988c7d795e5865c74561e9a86269c7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-vertical-scrolled.png",
+      "bytes": 107225,
+      "sha256": "b05e7719949642983e586ffb0977afa24edd6bba8eadb7a9f3c412ae731e2118"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-whole-trigger-disabled-preview.png",
+      "bytes": 83386,
+      "sha256": "dab7ea74ec7d4081c1516ed4a6d7ffb111b044d2b264803ee48a0d561a59ebdc"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/android-whole-trigger-disabled.png",
+      "bytes": 131803,
+      "sha256": "af8e5d7e0d5f159fb53b31c1c063ccc8a9a72f275f449bf6719ddaaa370ea0f9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/checkout-preservation.json",
+      "bytes": 420,
+      "sha256": "17b8df3b7eb4d8741220fb72f9e42b2581d71fd4f7e18819bf713bdb859140cb"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/checkout-start.json",
+      "bytes": 36018,
+      "sha256": "bc86e0dfc590e9f9a80f9af6e3aab8cba33661db66e72000d52e740b19396101"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/contact-sheet.swift",
+      "bytes": 1225,
+      "sha256": "7990ec71dbe16e03f659928bbee9d434ff47f3c3c88f09969c4451c66994264f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/cross-page-contacts.log",
+      "bytes": 4754,
+      "sha256": "4c66e8d74d47eb07cfcba675315a7c9bdd57d41407e357b94bf320dc67c9a25a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/dart-analysis.log",
+      "bytes": 60,
+      "sha256": "33457cf355e6f58e7a605718fbd9126448553ec865049c3b0c839fbf76974518"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/dart-focused-tests-v2.log",
+      "bytes": 21765,
+      "sha256": "d2190762be56792bfc6058957037df9f4147cc969329a436959009a0eea6372c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/dart-focused-tests.log",
+      "bytes": 3312,
+      "sha256": "643d6bd7069d31fb535ff5a7abf857fab8d04c79b9dc008e883a8e85d9369455"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/dart-menu-tests.log",
+      "bytes": 2946,
+      "sha256": "efdb848224b417dae2424e2efed7abc9844061c3a4da003b016e07b8e53173df"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/diagnostic-NativelyIosHost.swift.txt",
+      "bytes": 324700,
+      "sha256": "e494e26ef2241b641c3d6d55772bff35f264ee02de0aae7f7a16c46bf5e2c3e8"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/diagnostic-NativelyMeasurementHost.swift.txt",
+      "bytes": 108447,
+      "sha256": "244383555faa6596448cf8a27649011ea96b8915bd4ac8b6f4afa09f224ff3ae"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/diagnostic-NativelyNativeMenu.kt.txt",
+      "bytes": 14783,
+      "sha256": "48c828d20bb095f00a7081be37d5ff09976244308d28c5ce24905eb835ba8546"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/diagnostic-NativelyPageNavigation.swift.txt",
+      "bytes": 82151,
+      "sha256": "20011e4cb9e2673213087e425e5666991cb43b467a24be39b58d29af4a0d9409"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/diagnostic-engine.dart.txt",
+      "bytes": 18776,
+      "sha256": "cf6baca181aa9b52bfdd82dfd546b3a0e3ea9a69b546a88272221706ff6b92db"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/diagnostic-mounted_host.dart.txt",
+      "bytes": 14801,
+      "sha256": "97abc2c8327fb82cd2c7052448bd8ff2b2d6cbf9abe85c0a1bf4c22f543a255b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/diagnostic-native_control.dart.txt",
+      "bytes": 117705,
+      "sha256": "553242325b9d5020753b10b64c919c495144649763cd2fba9acabcef4862ad97"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/ControlTests.before.swift.txt",
+      "bytes": 22546,
+      "sha256": "f8b35cf77614feea49b4e475152289145b76b57e9c22a2575aa2dfee85eff4fc"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/KeyboardReference.swift.txt",
+      "bytes": 4453,
+      "sha256": "0b10288e302ce2dc7aa0b872df621ce16dfbc12c2265c71f3e68d6f9c9c61061"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/NativePositionReferenceActivity.before.kt.txt",
+      "bytes": 4840,
+      "sha256": "60b503f5740f2cf7a74e209ae067031f8c9a6359aff1898a2b72ecdfc91cccdb"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/SceneDelegate.before.swift.txt",
+      "bytes": 4773,
+      "sha256": "9b617901f6f71eb0b45c1f8d24b358747b3970137cd728c069e26217319acd1c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/after-reference.txt",
+      "bytes": 107432,
+      "sha256": "bc00eeb5970116f9f013f0110eda6f0cb1d6ad039b57fd87873ca5deaf5089ff"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-before.txt",
+      "bytes": 108713,
+      "sha256": "3ab73b0c88edfe2d8496148bf5c50c439dbaac9b6616c0d020de83bbb9aa8372"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-child-keys.png",
+      "bytes": 254513,
+      "sha256": "ff6d9a9c8ea097e2996319874a11b6831cead1161143a8684e0ba0a00f84dd74"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-current.png",
+      "bytes": 83972,
+      "sha256": "13b4adcd0f19bb024afe93770110cb7f485ae508171ad3eed4792ec5ae975007"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-current.txt",
+      "bytes": 108713,
+      "sha256": "12fa23e8c8f8e29c974ff55df3cbc29687187aa46046dd7b5ef07504360cea14"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-fixture-format.log",
+      "bytes": 832,
+      "sha256": "a341a2ffe0e354f430b6ca1edd1822fbd47d7f105fa72dd56c233e2afd2a6138"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-intent-final.log",
+      "bytes": 92,
+      "sha256": "9cd531622434b51bcb3bd96380b46fd0eafc477e0aed2718af20aa360d539260"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-build-v2.log",
+      "bytes": 3644,
+      "sha256": "9c4bbe22d442941a56977812b6435646abb588d356e2846dde05f7921f6bf957"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-build.log",
+      "bytes": 836,
+      "sha256": "b0ce39e307d4334e72824c015c15d41fb6dec2b508b7c0716b6bb1d7c97775bf"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-child-back.png",
+      "bytes": 71319,
+      "sha256": "e7a2bcd846fcd50ca7c948072fdabbb2809bf8fbaf5eb8d3aaf118b2c3f8d27d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-child-back.txt",
+      "bytes": 107430,
+      "sha256": "ddd149ee640e6420fa3208c6baf845a9df9d59bf7d2c6a5880a2e094b3def644"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-child-focused.txt",
+      "bytes": 107430,
+      "sha256": "f479768e3b3ab56980fea4cec26c54bf6d38d92460cd6eaf590ade155cd24a5e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-child-left.png",
+      "bytes": 78628,
+      "sha256": "ac5b345572bde99add1a4c6be8184085149b00d3d8ca5290fe70deabda22d8de"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-child-left.txt",
+      "bytes": 107429,
+      "sha256": "4f244c745ccb1d21ddb590f88ab549b37b6a3e2260843905ea210466d6c46fe1"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-child.png",
+      "bytes": 78642,
+      "sha256": "1d58bfcac688245380972a4d34569b4c5661b19df31404964110a78380a4aef8"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-child.txt",
+      "bytes": 107430,
+      "sha256": "8d7704db871f9fba31e5d585f7b4cad2e4db755dfc5780c8b0dbd071b09a019a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-current.txt",
+      "bytes": 107148,
+      "sha256": "fee565e2f0714b79d45e790f02db9bef3dcd50d545a60c8fd7e30ec590b3283f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-down.png",
+      "bytes": 69193,
+      "sha256": "23722d74a17d80c613bc92f9ff474207ae5b323a34d25b3ed63c8819c3ac8d1f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-down.txt",
+      "bytes": 107422,
+      "sha256": "f8748381d5931f4c32068d87d320d05b0c35b65bf54d5f39d0f7ceaa8ccc13ea"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-escape.png",
+      "bytes": 69515,
+      "sha256": "fcf736af4458fa964c67e3266d863ac5305596d0f7f6417c5122159881f14abb"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-escape.txt",
+      "bytes": 107431,
+      "sha256": "2849958021a95986a4c0e28e709ed2f80bdfe3f4f84c79677f948a757106a80d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-first-sheet.png",
+      "bytes": 304858,
+      "sha256": "d1194236c9e6479660e97a42250446bb853b4955bacbfda609c91162aaedf984"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-log.txt",
+      "bytes": 19001,
+      "sha256": "147c7bac3cf089e0f13b6f1b6b1f6f3f295d17eaf0f328c671d238b6e7445710"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-more.png",
+      "bytes": 71803,
+      "sha256": "419a0e4d2900f64c7d3f940e2138c53bcbe58b6b91a1c21c8533da205c0aeb27"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-more.txt",
+      "bytes": 107429,
+      "sha256": "282d21fc9539c789c14446e76ee3441d73dc4d048d2ccafcb829cff0dac9b60d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-nested.png",
+      "bytes": 70900,
+      "sha256": "8a8393aba97381d935d0d319567851b09bbca5174af4348a8d4c774e628605bb"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-nested.txt",
+      "bytes": 107588,
+      "sha256": "a0ae4bf73ac8442131b3b3c779a8dab269798554ed63d51f2fa99d964109083b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-open.png",
+      "bytes": 48311,
+      "sha256": "7e67fd49bf1b1e06707e39215486bffa8a0ae505657d98a11c66ea3b5fb1a46a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-restored.png",
+      "bytes": 71773,
+      "sha256": "b4f9ab579e63891d2447d0a582a25bfd7952d455ba30346bc70d9d7902723906"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-restored.txt",
+      "bytes": 107430,
+      "sha256": "ececc3049df770f8a99d8ff6aa954c65c58f318dd1207c885f3853ca9563a710"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-right.png",
+      "bytes": 71844,
+      "sha256": "bcb723c13c8275108edc72797af84deedb9f04f6aaeeee44c68f5bd848dd25d0"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-right.txt",
+      "bytes": 107430,
+      "sha256": "e9e436bcb2674628cbd610b612d821b79fccb36cb5fb56d2f5dcfd27ce7acbff"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-root.png",
+      "bytes": 67337,
+      "sha256": "42a5831b79f6b0fb9d4be6da10af6734956bc237d63436a5c40c2c8078fedba0"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-root.txt",
+      "bytes": 107421,
+      "sha256": "8871955552079ecc908160a7107a651dc80a81bf5c2ecbdf5f8631f8188a06f7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-second.png",
+      "bytes": 69095,
+      "sha256": "7308cf6549f551fd5f90ae668dc209e1536d4e68dc8b488249c2e93ee8e728a7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-second.txt",
+      "bytes": 107423,
+      "sha256": "eaec4582fa259c92e75999325b4981894851a559b034ce6f4aab5f852b3adf82"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-selected.txt",
+      "bytes": 107429,
+      "sha256": "37c3f5dfb745f6769005fa5b9e7e11a805841c22d6abf2cbce3a7f7deb7e7fcc"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-space.png",
+      "bytes": 50248,
+      "sha256": "324fe02373cf0ad6d4ddce5c5374df2c8acdfdd3a725c589035715f0cf9b90c2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-space.txt",
+      "bytes": 107432,
+      "sha256": "2c0eea8c7bf08e07b976ebf882c5e83270ffe4e84f61122ffe91a31083082a5e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-submenu-sheet.png",
+      "bytes": 307233,
+      "sha256": "26d4ebb1cb05aefe2a881076eaa469cd03e51b684e6929b08f5102aae2fb247c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-keyboard-window.txt",
+      "bytes": 46224,
+      "sha256": "0e2c18beafceaae1dd5b401d4eef1dbc2431cb82ab475e7e5fafb534b8bbce1d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/android-up-tab.png",
+      "bytes": 203866,
+      "sha256": "7039634296b4cbb006442bb634288c286e960279434dc2dc56d71ba9ef70b707"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/appbar-push-frames.jpg",
+      "bytes": 51105,
+      "sha256": "04544a02508bb0aebfa0ad1037de77fb3ac53b0de58118456b8c989be8458cf4"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/appbar-push.mp4",
+      "bytes": 133260,
+      "sha256": "abfdfdb06eaac55bb362e6c359c697e63b57848dc499c8206d9ad4c256496f8f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/appbar-video-frame.png",
+      "bytes": 84625,
+      "sha256": "d77616679da8b247308eb57da0ac2eeabaddf234c43c44d95a1c245b9efea27c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/body-push-frames.jpg",
+      "bytes": 36198,
+      "sha256": "7c3ef17199432cf4954cbfa130c2c3fe8f6ba1a05b862212679980b11e4dc0bb"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/body-push.mp4",
+      "bytes": 91084,
+      "sha256": "34995d4d67b1ff4587dadeb740964132bd7e406aba3aab85f093e850c1488151"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/build-overlap.log",
+      "bytes": 1227,
+      "sha256": "b8c494f75076bccaab4f85aebd2cfe7dc5a040b1b3f80260194e3034fd258f8c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/build-v2.log",
+      "bytes": 1227,
+      "sha256": "2fe096afd4dded8db3541c631253d9488e331483c66430540f7dfbfc234c413c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/build.log",
+      "bytes": 1461,
+      "sha256": "7e69253897c1271300c1be273c7e556a1c4253166c960f668ccfcb154a5dacba"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/checkout-start.json",
+      "bytes": 36018,
+      "sha256": "9b5d720febc4d7ceb60720070330f084b589b3e7d9d46f48177a677039788eef"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/classify-focus.rb",
+      "bytes": 2579,
+      "sha256": "a89db7e2522b2c3dc351d9c1bd7ac1835daf252481308305f0ea54806920e410"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cross-filter.mp4",
+      "bytes": 86033,
+      "sha256": "48b9739b615b1e5dd2d0497d4cafe244e21f855bf3605f263d977d05173f9626"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cross-video-frame.png",
+      "bytes": 77538,
+      "sha256": "51aa62c42c16eb661fb12556bad6a677c7a02c9d21be62d09df384012ce3f4a6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cua-overlap/appbar-B-open.png",
+      "bytes": 404870,
+      "sha256": "98c7ea04ad946891ccea3504001b33393bfa6eb9f99bb23bccdbe8b3237ce4d6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cua-overlap/appbar-embedded.mp4",
+      "bytes": 8215586,
+      "sha256": "42f6bbd8dd87ad92a53f117ce851504df4a00ca4d0f702a9c971bdbabe1eac0c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cua-overlap/appbar-push.mp4",
+      "bytes": 293802,
+      "sha256": "cff78002ab0c0cda5af3b1ce60480dc6a41b1ca3d928b22ea0c2d99cd88a7a5b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cua-overlap/appbar-return-A-held.png",
+      "bytes": 402873,
+      "sha256": "32aa710f88edda4595582e7860047927e50faf52f65d34d647fa1529ef81c789"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cua-overlap/body-avatar-B-open.png",
+      "bytes": 455447,
+      "sha256": "5bad7bbe4eb8308894f3c66d6456e2e46b32a3cfa01f15f8e092ea174533a3e9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cua-overlap/body-avatar-push.mp4",
+      "bytes": 4747974,
+      "sha256": "1e2193e81af9a6111ac8bc1ab9d5eea8b1f7506eb59c3632b3aafb1fcfdf0419"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cua-overlap/body-icon-A-return-open.png",
+      "bytes": 449894,
+      "sha256": "04a01183beae1b06c7ab638b514ff1fdc36e762ed4760311da782c9aec96f137"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cua-overlap/cross-kind.mp4",
+      "bytes": 3236898,
+      "sha256": "a0539fed73f74efcfa21fdabe026ed03701fab399deff4d4b0557bc3f7cb6872"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cua-overlap/delivery-final.log",
+      "bytes": 35769,
+      "sha256": "a650c67d02b8f1361a1f8b46b09d9897afe40104b364fc8bfeecbec38582b493"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cua-overlap/delivery.log",
+      "bytes": 30758,
+      "sha256": "896baa8121a4d4e04ed235237bf29507769078a3004dfcd1a78ec671717c62e5"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cua-overlap/intent-final.log",
+      "bytes": 31106,
+      "sha256": "17feb4768646bfcd1de95ed65bc6a5b1a2a9505598482af1accdf0957a784661"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cua-overlap/intent.log",
+      "bytes": 28820,
+      "sha256": "7fefe1e309e5d666158916045f4eaddda9f4ba460faea1419355471f7d6b963b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cua-overlap/native-final.log",
+      "bytes": 435693,
+      "sha256": "14df3c1667b91fe4f525bc0178d60c3d4aa12b35acf3917eb97f5c195fde72bd"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/cua-overlap/native.log",
+      "bytes": 425889,
+      "sha256": "54cb4296e83ce97536673c19f1f4b4f08d68a53dfc40b097f63aa02255a76e73"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/desktop-keyboard-conflict.txt",
+      "bytes": 656,
+      "sha256": "2997db9a2f1a6d4d6e5a1118741c7cef0eb7ef4c1e212860999252b191e10921"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/driver-build-v2.log",
+      "bytes": 46556,
+      "sha256": "39959fb19ddbe105f0e26b127d2d5cc26b63194b331f6c6b30ad3b436c0cd403"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/driver-build.log",
+      "bytes": 49032,
+      "sha256": "7ece4aff874435b3115830e6f77938eab819b047a00dcfd725c85d2585ad913a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/finalize-evidence.rb",
+      "bytes": 5047,
+      "sha256": "ad67a5c2a8821e6279479b2c13e3c3904d899a840128ca5bf48be4683b3ee916"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/fixture-analyze.log",
+      "bytes": 82,
+      "sha256": "2467a856cb144dc3b5f67ab0498cd728551d44f8df3ab6cec7219ac66046ede1"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/fixture-final-analyze-v2.log",
+      "bytes": 855,
+      "sha256": "2fb910312d7d571367589fc7a005621b43728581e2ed7457dc3b0e5af7a394f1"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/fixture-final-analyze.log",
+      "bytes": 1136,
+      "sha256": "6a29f2d1e0ccaa584e105c85a2727c4528d35491949597960ddfdab4d0ccdf09"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/fixture-format-final.log",
+      "bytes": 47,
+      "sha256": "a8665628d3d8dc8a51632550dfb214cf87c098912f4250420d0df700431790e6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/fixture-format.log",
+      "bytes": 88,
+      "sha256": "d634b2ba4de188ab71ca961e5451e8c622fad40ce46d327e0fe969bd6cf2bc1f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/icon-to-avatar-frames.jpg",
+      "bytes": 21233,
+      "sha256": "32b3a3f68cabfa28418e01850c809f0ada0b8479213750b1b6181bf983ac6230"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/icon-to-avatar.mp4",
+      "bytes": 91829,
+      "sha256": "b8c10d58ace96c77d374ee7d4bc3f910235a9d60d04e074986781e775c53940e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/instrument.rb",
+      "bytes": 6591,
+      "sha256": "1674df1f220763b7af7523b8a811688b889c8da5edf347859adaa43b68276b80"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/ios-keyboard-sheet.png",
+      "bytes": 870863,
+      "sha256": "49d541e46155415e73e6dc21ebbc2d69a7de97774e005fc0bbfe9297c0a3e4c7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/ios-overlap-sheet.png",
+      "bytes": 1743904,
+      "sha256": "a64bb19314b7c5e32e1624e34018b0cd7f48f63b3eee09a8daebe7b99f30a6eb"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard-dismiss-sheet.png",
+      "bytes": 601513,
+      "sha256": "7c1e97a3b1a47b090236167c0f0b18dd0bc7f31108f9a44acbbc2bf6de07e74b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-native.log",
+      "bytes": 366848,
+      "sha256": "be16e4465364d399f42f847cd588289623955ea6c7d444fc4489cfeb9e429077"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/168ED438-9355-470C-85F7-4B212EA5F9EB.png",
+      "bytes": 90078,
+      "sha256": "27d219d672062b4763c628296abc6c1cc10617c262dc25237b45694fd084c137"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/1CC0DD3A-1F78-4059-9878-7A6C3F22F789.png",
+      "bytes": 158580,
+      "sha256": "d7f92c6455701dc1b2d99581b5c16f5390bd81650c6ce76c98c0d4e338bcc679"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/1F9D35F8-B66E-436E-988C-CC0C8C027E1F.png",
+      "bytes": 195815,
+      "sha256": "d375ef53f25fd1464a12b77c2c878f10e374e8e0becb0e3768e87621eae86d29"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/24268E07-E20A-48E4-AD6A-7E60AB96FD63.png",
+      "bytes": 159527,
+      "sha256": "a82a4fb16f14586dd3ee7a465c417b046eca0fa6354e8cbad7cdacfd4b586a12"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/26449537-6D6D-4156-85EA-479B3BC3E049.png",
+      "bytes": 159527,
+      "sha256": "a82a4fb16f14586dd3ee7a465c417b046eca0fa6354e8cbad7cdacfd4b586a12"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/2DF53D06-B32C-493B-A068-3E482EDC7A4C.png",
+      "bytes": 159877,
+      "sha256": "a95a3db28d116ff28f58b1a8408869a78c45112038a5fec06723fb24593a409d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/3D830E35-4AEF-4CED-A250-E650F41736BA.png",
+      "bytes": 159527,
+      "sha256": "a82a4fb16f14586dd3ee7a465c417b046eca0fa6354e8cbad7cdacfd4b586a12"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/495813FA-B41E-4378-941F-CD6555339C50.png",
+      "bytes": 195815,
+      "sha256": "d375ef53f25fd1464a12b77c2c878f10e374e8e0becb0e3768e87621eae86d29"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/518C8D4C-1A01-47A7-B635-E1577B3E078F.png",
+      "bytes": 305925,
+      "sha256": "2e427f8cbb2233c4290cd27228029197c3c99f3fbc8f55a091494e29f7b96b94"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/53CF8BD8-11ED-442E-ACED-791DEE1B2D8B.png",
+      "bytes": 305919,
+      "sha256": "91949e40c7e4a713123907cb769bc79077fe5b8b2867b911a263066285292cd7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/61F0D107-C507-4867-9B91-23A20FD6EE94.png",
+      "bytes": 92569,
+      "sha256": "871c7cfbc2fa19fe046276350bbb11d183e54a3d5c724fcf08f0453e30a98c5b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/6600077F-4CC4-4D30-93EF-5359644301F3.png",
+      "bytes": 344171,
+      "sha256": "6a355923a83bee1985d36bb9413ab4497b313108be9d5dbe8e10c041a19803d2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/6F2E8AC3-54AC-4B57-9668-7EF2071DBEAE.png",
+      "bytes": 305925,
+      "sha256": "2e427f8cbb2233c4290cd27228029197c3c99f3fbc8f55a091494e29f7b96b94"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/71165F04-07FD-4C10-BFD7-D72B6D1F452B.png",
+      "bytes": 308935,
+      "sha256": "494fc5161155dfef63d07a1c7601c4988053d653f30a66af26908a9fc89820e4"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/8133DC67-D206-441A-A316-530D8BD96918.png",
+      "bytes": 147799,
+      "sha256": "9db733bd7584b4a9d8a58c09c4a8c9f2f407e74db95ed32453503f7c96ecae9c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/87BB9394-6ECF-4D59-BB77-9FE7DC3185A5.png",
+      "bytes": 89906,
+      "sha256": "e249beb2b1376d4fc7f5e98f73aebf015c48b06651bd947915c788520b0de250"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/8B557FA5-25CD-49F4-B9FC-A968A1B298DA.png",
+      "bytes": 147799,
+      "sha256": "9db733bd7584b4a9d8a58c09c4a8c9f2f407e74db95ed32453503f7c96ecae9c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/97D8BD83-C9A3-4295-A915-29396EF990F0.png",
+      "bytes": 185039,
+      "sha256": "61db0316088a9211115b59c239401587e14cf42889c98d82c2f69b5249a6e7c5"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/A416437B-09A8-4FB4-8DA7-367C130DB288.png",
+      "bytes": 185039,
+      "sha256": "61db0316088a9211115b59c239401587e14cf42889c98d82c2f69b5249a6e7c5"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/A964AD2D-E382-4BEA-9464-2B2A5E3E9B19.png",
+      "bytes": 147883,
+      "sha256": "b572f6d66b3ef5ab6da319f423d9dc1e6f64961a7bfc5580fba50f7b6efd5584"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/AAEE1C90-5D8E-4861-9F88-8E85A5946960.png",
+      "bytes": 220585,
+      "sha256": "f63c4a9dcb9bf4ec31c37cb3f4363d359fadfb0bb20cd9935f3065ace80d8fc3"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/C0B2AEF5-16D2-4A44-97CF-E687FA3139A1.png",
+      "bytes": 147799,
+      "sha256": "9db733bd7584b4a9d8a58c09c4a8c9f2f407e74db95ed32453503f7c96ecae9c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/C0F7C307-1331-4342-876E-C456017B08D7.png",
+      "bytes": 88973,
+      "sha256": "df30fab66d02fff8767116e10e3f39b8491d1eba81909e7d5e8072d45ff3ab40"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/CA9F4B08-1131-4D23-91BF-5691781607C3.png",
+      "bytes": 90078,
+      "sha256": "27d219d672062b4763c628296abc6c1cc10617c262dc25237b45694fd084c137"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/CD4EE3B2-3C01-432B-BACB-C4273A934FF2.png",
+      "bytes": 195815,
+      "sha256": "d375ef53f25fd1464a12b77c2c878f10e374e8e0becb0e3768e87621eae86d29"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/ED16C141-1574-453E-85F5-A66DEED860B3.png",
+      "bytes": 185039,
+      "sha256": "61db0316088a9211115b59c239401587e14cf42889c98d82c2f69b5249a6e7c5"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/EFC750D4-EFB5-4186-8136-9C31B7F91CD8.png",
+      "bytes": 305925,
+      "sha256": "2e427f8cbb2233c4290cd27228029197c3c99f3fbc8f55a091494e29f7b96b94"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/F2BF4157-33C8-4428-A1F5-2E1069C176BA.png",
+      "bytes": 147799,
+      "sha256": "9db733bd7584b4a9d8a58c09c4a8c9f2f407e74db95ed32453503f7c96ecae9c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/F55D8369-DF30-4D12-9713-B6E3595BBC10.png",
+      "bytes": 305823,
+      "sha256": "174939f04b8d5ec1702724fb0ea5989677e922a4855fe61258c0e39bd022f023"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/FEFE1D88-2889-4DCF-8C61-D791689F2EED.png",
+      "bytes": 305919,
+      "sha256": "91949e40c7e4a713123907cb769bc79077fe5b8b2867b911a263066285292cd7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-attachments/manifest.json",
+      "bytes": 14319,
+      "sha256": "79b3b59a4cf46dc11c36d8120d0ebd7e4bf17783c5dd1df6608b38c5a505d473"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2-native.log",
+      "bytes": 388003,
+      "sha256": "f7a126cdb246eb50cca8d567db4d424e58149358f6991a0feab24fc9bebaaefc"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2.log",
+      "bytes": 272407,
+      "sha256": "1ace67d96740825af43a5cc76d505599ee2988b2a4e249f3174d7c914e2fd9e3"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26.log",
+      "bytes": 320947,
+      "sha256": "fe8bd11bb7e047878371b4c6735afcf76b24a96b7ed6498d9e46c9c3b14d9e32"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/late-focus-classification.txt",
+      "bytes": 774,
+      "sha256": "d80f1d7de7b76998ad30fe85315c052602753c3b6ba2016446a7ff0d3c912d2b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/main-up-return.txt",
+      "bytes": 118640,
+      "sha256": "84d68398e1d6e236f3273227a09683ed234ea25684a85c40c04080af799ec5e2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/manual-appbar/current27.png",
+      "bytes": 308671,
+      "sha256": "55f915713149eaaca1ecbb0e9aee923af196d0e37a6e12fe8fed550bdd3508ab"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/manual-appbar/delivery.log",
+      "bytes": 13324,
+      "sha256": "2e5efb654b87680acc2044028e7c985f2d1e26ff3cf13fd5aa550b53c2de9ac4"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/manual-appbar/final.png",
+      "bytes": 308671,
+      "sha256": "55f915713149eaaca1ecbb0e9aee923af196d0e37a6e12fe8fed550bdd3508ab"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/manual-appbar/navigation-intent.log",
+      "bytes": 18421,
+      "sha256": "1d7e7c5ed277b22b4f4b79a47f283b24f0293a4393f8cf9d171bc449a2de8088"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/manual-appbar/navigation-native.log",
+      "bytes": 390616,
+      "sha256": "bb850c86852e3c3587636549a1dd4541a6e966463cffe3dd462fa714dff57556"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/manual-ready27.png",
+      "bytes": 307563,
+      "sha256": "48a309fe975895d92e3aa3026889c6cccc2b222c31a747f2df11bc8a80216384"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-child-focus-v2.txt",
+      "bytes": 107589,
+      "sha256": "1123910d0ac73a5ec2afa4340299d6f526514b224e4e3ba2b609da5f99e677c2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-child-v2.png",
+      "bytes": 78360,
+      "sha256": "74fd56caa809177580a4aacc9c07e8fd685fa49ad88ddfb43826f83f4840742a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-child-v2.txt",
+      "bytes": 107429,
+      "sha256": "d86e7510fe4ed9261a25d84c96b252efac200423e8f61f77d0d9916d66f88212"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-escape-v2.png",
+      "bytes": 50508,
+      "sha256": "bc66bd3a528bddabb4918b5bc4c95a54a50d41a439ae3e1d189ff5e4ee33a459"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-escape-v2.txt",
+      "bytes": 107433,
+      "sha256": "504910605123b47d84edab3abd67d48965e1cffe97df9bb0c03b463743d7e5af"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-focus-restored-v2.txt",
+      "bytes": 107429,
+      "sha256": "15fa19176ba5c352c846d7bf2b21e6c72a16f5332c3c80ac4a09abd7aee23001"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-more-v2.png",
+      "bytes": 71056,
+      "sha256": "35eb6f469dedfae200c97811def8d5114dc9476763d216a0c20af4f7f0ad516a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-more-v2.txt",
+      "bytes": 107429,
+      "sha256": "5ffa2c947968b7be3219813a74ad3c552fea000c1fd95fdbc2c82d88b3ded153"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-reopen-root.txt",
+      "bytes": 107429,
+      "sha256": "6a27aa0ddcc8e22301fc87c82b43221c226984737ea6ed42288d9367c26efd4b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-selected-v2.png",
+      "bytes": 50504,
+      "sha256": "0f9dfb3f8d05260bd820563fb1681d1da63fd1eb3963ed6c5f902ec8bcd915c9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-selected-v2.txt",
+      "bytes": 107432,
+      "sha256": "fe93c0d66042c0326f2cccfaaf6a28f31e80e5b839e985a2ec6c710319dabd70"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-tab.png",
+      "bytes": 58832,
+      "sha256": "9dcf05ee35f9d1cdd6ddaa9bc0df3299c37f1353b66c8cc8c4abbab95bb570db"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-tab.txt",
+      "bytes": 118634,
+      "sha256": "1fd97ce30405776521312ada81592e3c29f7037fcb0ebd5643aafcda85f6559d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-up-open.txt",
+      "bytes": 118633,
+      "sha256": "ae9e27cfa558a8501455a3c95ae28e030599e834fd450fd37d8006a8ae1fd8bc"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-up.png",
+      "bytes": 58760,
+      "sha256": "853165f066f69b7577bad415368842ec27d59cd04aedc2985183006abef50239"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/natively-up.txt",
+      "bytes": 118634,
+      "sha256": "7820a7ea4faab4bee139144901bb48c28a001eb114d900c263c41c775da270e8"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/navigation_acceptance.before.dart.txt",
+      "bytes": 13028,
+      "sha256": "a6ecf11d2317ca8e274b21ef6009a7e1f4811d23581b420d8d1c55fb07238b1d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/originals/native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "bytes": 324059,
+      "sha256": "00334f68d0431d17ae887c7a32c2ce61be1735b1ae153a5a84cbfe1b0ca70156"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/originals/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "bytes": 107620,
+      "sha256": "ad7dc029767fa2d986b2ed2d313faf1911c17408044ffa37593d835f250d6dfc"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/originals/native/ios/Sources/NativelyIos/NativelyPageNavigation.swift",
+      "bytes": 81921,
+      "sha256": "688fd66819d19fd35315df2e05027d74e470dc513de2a3fb762021cfe0d026dd"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/originals/packages/natively_engine/lib/src/engine.dart",
+      "bytes": 18369,
+      "sha256": "733d854e9e5b9e6fd2d67175e282a07ea4c8b9e588058336197bc81eba4b49e4"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/originals/packages/natively_widgets/lib/src/native_control.dart",
+      "bytes": 117154,
+      "sha256": "582e4c4f706dadd0655e93246c3e78771d37e707acfca3948d392cf53dd96f0d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/originals/packages/natively_widgets/lib/src/navigation/mounted_host.dart",
+      "bytes": 14232,
+      "sha256": "c5d314965136322a03cd5c8feacc94c6a2edaa0c151bd14696ff78f7011fbe44"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/package.rb",
+      "bytes": 3825,
+      "sha256": "afa7740e0e99a93501795d14df5648cf7da2066c881a0022e7fb819293994a29"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/prepare-android-keyboard.rb",
+      "bytes": 4338,
+      "sha256": "d6a7ac2eac392837efe2a7882ebe8881df22e4eca3296613dafbf5e8e550e76c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/record-preservation.rb",
+      "bytes": 2889,
+      "sha256": "182fd48eeb6e5cf7d9285673d35479fd586a44f0f423e7cc81c8f6ebb927b63b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-child-back-v2.png",
+      "bytes": 57764,
+      "sha256": "29d3e6dfdf10840ef50cdebec2a82c02da2d122e3591f9a3b0d7ff721240cc75"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-child-back-v2.txt",
+      "bytes": 118790,
+      "sha256": "a5f8001398762213a3cdb904ec001003e2cb22b0dfb668e6d206d2c8f1cba3a6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-child-back.png",
+      "bytes": 47405,
+      "sha256": "80e26a00257c5da9f42f3d129d10b1a731ae99d8b48801f3bffb8dad3412bc48"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-child-back.txt",
+      "bytes": 282,
+      "sha256": "495c2d98382ed171d1a70c0a017121e8ff95e37bc9314d0b4c7b3e59f0f0a8ac"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-child-focused.png",
+      "bytes": 64250,
+      "sha256": "00f53dbc0fb4a987750957eb00f5c20e377f69c2aca3b90b7e9b43c4290698dd"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-child-focused.txt",
+      "bytes": 118795,
+      "sha256": "0268265853415edcfb5cef930aa4263a3eac87aff92658725b758cd00106977a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-child-left-v2.png",
+      "bytes": 64638,
+      "sha256": "c5625a81182d898999705e563af41b82bd4d27ba64af11ac96734e8abcb31f22"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-child-left-v2.txt",
+      "bytes": 118632,
+      "sha256": "2ac6df9a90c3c280f668be7f01681ff3f287f6b2054263408df0921af8a455db"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-child-v2.txt",
+      "bytes": 118791,
+      "sha256": "696ee94f009b09bb6d8823d7dcfbb1c2004a5e3102f51b56bbe710fc58f1f34b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-child.png",
+      "bytes": 64171,
+      "sha256": "8e4cfd263c34ec8344e956ff6a9cdd19b47156210d6b7c568cbe3c4f15a70f38"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-child.txt",
+      "bytes": 118633,
+      "sha256": "686659dfd4f81439c375f89e205ac613897633a1f1ad9f57fbabaed44374b02c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-down.png",
+      "bytes": 58084,
+      "sha256": "c2d42bc8708d6df3bac410423e2f395fef71b96a0020ac84ac10f6eba1d68deb"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-down.txt",
+      "bytes": 118634,
+      "sha256": "aa7ff6b2f2d254f54e5c75bf1af5d1b5f3af809045bbeeae42f8176f0a932122"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-escape-v2.png",
+      "bytes": 40263,
+      "sha256": "ded35b5101f08712efc0495383755f0f5bb46420cd5ef1d416264b98e8b4f83b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-escape-v2.txt",
+      "bytes": 118639,
+      "sha256": "476113ef6c7142d4f8c5e3660efac7e9d7f850b76821ae8e134a438a403a2086"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-escape.png",
+      "bytes": 47433,
+      "sha256": "b32dff4eaf89447a20d3006672a6bda60792f904c57e07b67144ce82407fcfd6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-escape.txt",
+      "bytes": 107432,
+      "sha256": "88015c133dac41457c5a4be91310c1afb5987f1f4b7a87b0cadb2baa7be6cbff"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-idle-v2.txt",
+      "bytes": 118639,
+      "sha256": "68a50923a9003556aa7d22a63f324e22175f54fe1ade121ebae25551979b917a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-idle.txt",
+      "bytes": 118639,
+      "sha256": "2f0c799b339eb138450e97ef25d8dc5270f7bdd01283f419115158502429e059"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-left.txt",
+      "bytes": 118642,
+      "sha256": "09bd66296128089c2a478d104efce0209aed9ffa3af1493ef0b1a416a53efbbf"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-log-final.txt",
+      "bytes": 906,
+      "sha256": "c780abb3a0bacd2e148a1e10ba32695ab5f386045fda36971e4560cf260a3f10"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-log.txt",
+      "bytes": 630,
+      "sha256": "b4210cc66b29ea515990d302de3f2f5cf6dfc4eaa322d1713410364e53dd4116"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-more-v2.txt",
+      "bytes": 118634,
+      "sha256": "eed6d4be7b05e073d4c3a1eac364dc4cbd0d87d4a37e7b4c945fa506df6ed039"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-more.png",
+      "bytes": 58139,
+      "sha256": "61f915c3b891e7c326a53621066afd36bb1ddb803eb37e90858c6e0bc6eef56f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-more.txt",
+      "bytes": 118632,
+      "sha256": "35471b07e90f064e2ae7747aeccd4e2105dd4e1713033695b78743e88b12d075"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-reopen.txt",
+      "bytes": 118634,
+      "sha256": "c30ebe2b7c40f0d94f5153f0087fc42ce6756f3b942a5f94fa140b3e602a37fa"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-restored-v2.txt",
+      "bytes": 118633,
+      "sha256": "9910537ed56cceffeabc61f9e9aab2cf8e3ef67d653bebb3e9b6f63db582a8a6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-right.png",
+      "bytes": 58139,
+      "sha256": "61f915c3b891e7c326a53621066afd36bb1ddb803eb37e90858c6e0bc6eef56f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-right.txt",
+      "bytes": 118793,
+      "sha256": "7735f51017ca49f3ef836fccf1ce802a485ce6bdd5ed6d35b9a81d8ba549b37d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-root-v2.txt",
+      "bytes": 118633,
+      "sha256": "5678bde652cc390c97288a47a6017c92b00327b86ec23f56c48afb264b1451f8"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-root.png",
+      "bytes": 57040,
+      "sha256": "967a505765e820c7afe4c39a8ccee8dbd6d79cfec11b7ca9121df932c5195b91"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-root.txt",
+      "bytes": 118633,
+      "sha256": "123cc560ae05b596e94ef02dd445f3310ad9fb4d86d397501f07334c1c237dc8"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-selected.png",
+      "bytes": 39431,
+      "sha256": "af8a13673a119a46750c89cf55378341a12e754a5140a88dbce8614625bd25a6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-selected.txt",
+      "bytes": 118640,
+      "sha256": "efe336053359c30a11491b2dbc9d939ba8161bb4936372c1068b2ef898a754e2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-sheet.png",
+      "bytes": 259539,
+      "sha256": "cf634e16eae7905ea39687f768569b16a111e166fafbe15d7cfcf54c95c0d15a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-space.png",
+      "bytes": 40202,
+      "sha256": "e48a8633f0ca09b0308ea2e5b84f33ed074854a69547f84cc80d5972abfa5fc7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-space.txt",
+      "bytes": 118639,
+      "sha256": "a9b5a0632ff8241a2d2e220689f8bbbe486aafb7ea54c7a7a3c53b9ae4e4aabb"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-tab.png",
+      "bytes": 57790,
+      "sha256": "512e14e157d7d7f458c27f8d11a1725bef5a04c0fbc73c283156c460bc1b5dac"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-tab.txt",
+      "bytes": 118635,
+      "sha256": "b9104b9d587772f504abdcc2989fa5fb9122ea5971cd674ce1bb03038548cdd1"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-up.png",
+      "bytes": 57725,
+      "sha256": "90992ade70ea0ccd54fbf60d3802788aa103695e50505a850d571b1dc1954ae2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/reference-up.txt",
+      "bytes": 118635,
+      "sha256": "c5144f5ea66fcf64e1f5520f21338bda12a544830c99b5becab3d43c0f3d34df"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/refresh-manifest.rb",
+      "bytes": 2418,
+      "sha256": "7fb75980b7bca194a6ca2c36c1e93a382e7d6b3b7c0c045d8495e1c8ef474e09"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/up-tab-sheet.png",
+      "bytes": 483566,
+      "sha256": "2badf04d04d8d014bd11a05afa082faa898c808831c9fe8af7ac24e19ba33362"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/update-report.rb",
+      "bytes": 5841,
+      "sha256": "8fed196f7c57b1e1c0e1f806a1263bef76a0fcb3233478253970ad029b0c0eca"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/update-reproduction.rb",
+      "bytes": 5601,
+      "sha256": "c5371d4c90d419a4282853a64dfaeea7a02a19a6b86a12e7ccd3140e15342326"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/export26.log",
+      "bytes": 1812,
+      "sha256": "a6c646d0785bf74fcef12338e4a08a95b7e7835a4c572b4f9803f877176f8dbe"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/final-clean-android-build.log",
+      "bytes": 2897,
+      "sha256": "cfdefab7ce9a328e2cd5ca1454dc3f2001ea378ea85547b2b12d585bcc32323e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/final-clean-ios-build-v2.log",
+      "bytes": 480,
+      "sha256": "478f77e9a821c42169f15f74c6556e47c8992f2211eedf37f50bbf1301d605a4"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/final-clean-ios-build.log",
+      "bytes": 272,
+      "sha256": "f3ee2431c3cf9cfabec564e7d54ba3d5001bb0566a84fe4ac88d61278eff538c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/final-host-sources.json",
+      "bytes": 1694,
+      "sha256": "5cea22c3020bcfa97954ae0ba0164a467f27bed4eb4753a79f7f2528c91d2510"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/horizontal-driver-build-v2.log",
+      "bytes": 46242,
+      "sha256": "95a16b2e5d2f37246028e291ad006ce97a1a6524d1cb854157f51036381a821d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/horizontal-driver-build-v3.log",
+      "bytes": 37478,
+      "sha256": "62f66391c921c109611efe514fe8d60554e61ff7c95f5e436af97908326ae4cf"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/horizontal-driver-build.log",
+      "bytes": 48700,
+      "sha256": "c2064c161872b6c0844da9d646bcbb8b4d6ee5d33b7e60904754860017f2fd2a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/horizontal27-v2.log",
+      "bytes": 40527,
+      "sha256": "9b5d1cfecb4b5c844fe264da42381eb7a2b4f9174427539b1c8aba6af783c823"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/horizontal27-v3.log",
+      "bytes": 40801,
+      "sha256": "65750c8fe530da5dde6aa3ac788625feee8833bac202ec8e017c452b4b3ad35c"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/horizontal27.log",
+      "bytes": 15352,
+      "sha256": "772d65731024bd4638f990121c51a392138722200ab57ea7f4b9a53af50312fc"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/ios-diagnostic-build.log",
+      "bytes": 481,
+      "sha256": "b0d4b286bb934a69893206949986c87af2e5a248d8b2f5bd7e63e3c3b37e0948"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/ios-horizontal-light-final.png",
+      "bytes": 1223336,
+      "sha256": "92482b79d9c9b977cc9f363dba4846cd4766f7daf2d7ba4d93e03bb8b38679fd"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/ios-horizontal-light-sheet.png",
+      "bytes": 1275894,
+      "sha256": "2b9c9aa3f5e192b808c465d1365363e7ec69a6b4e5a78b40139314c828bf979d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/ios-movement-failure.png",
+      "bytes": 139607,
+      "sha256": "f5778bb80452db46cae0794d97e76e96df77fbcec0ca5e0e9342f4783a5472e2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/ios-native-movement-comparison.png",
+      "bytes": 458253,
+      "sha256": "e8190d30076862e0fb2e939b6fef990cb2d3beafad737c845b1bc1226af3c6f5"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/ios-position-build-bounded.log",
+      "bytes": 1587,
+      "sha256": "63917ae6a7fc90abc404c5deac48b3e36cbdf1511d99812879be7b08948e7bbe"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/ios-position-build-final.log",
+      "bytes": 480,
+      "sha256": "943aef04f2353cd070f01b74933e687ef94d83c0a4210561207cf647f910030f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/ios-position-build-fixed.log",
+      "bytes": 480,
+      "sha256": "77f37b719cb1b41fa003f37b8529797bd09448a76663427d41bc7c12c70a700b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/ios-position-build.log",
+      "bytes": 1684,
+      "sha256": "a2518eb0dd40254432ebd9a980557484db1b26813ad20831198240ddab898a7f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/ios-position-idle.png",
+      "bytes": 84102,
+      "sha256": "9dc4b7d36585c75f24a56c74d81d0c66c3dffa3e6f775743dc2c6e8f524226e5"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/ios-position-sheet.png",
+      "bytes": 1756887,
+      "sha256": "40707bd050ed3b7e51128d4d1fefc54333b04a8bf819d9276bf7a49feccf00dd"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/ios26-occupancy.png",
+      "bytes": 225176,
+      "sha256": "d9b2269f5d9fa48413d637d7aea8f4495117a141c06def00df69fad038f64e0e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/ios27-occupancy.png",
+      "bytes": 505864,
+      "sha256": "7ca939590cc12150955950f9782d6071e760f79f0ebff56af86a4464f611d9e1"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/material3-android-sources.jar",
+      "bytes": 906139,
+      "sha256": "124c8c15190772daf273007dbf54524ef4f66e0a4afa9f3c6a25190ca13d0387"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/material3-sources.jar",
+      "bytes": 858861,
+      "sha256": "f3dfa1de305acc89853276ed29571333d205a971c59ce4ce00358ebd498a95a7"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement-android-build-v2.log",
+      "bytes": 2897,
+      "sha256": "30c0d2ae7bb5def966ea76feaad6d3b7e41e7f980e86cac69f2cdf0159b5cb09"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement-android-build.log",
+      "bytes": 2897,
+      "sha256": "86538c2e0d45d78a825cd0bd91319dab4b03c6475c934106646aaa680d0da331"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement-driver-build-v3.log",
+      "bytes": 37478,
+      "sha256": "72348d75d7f4c6eb6d6772cde094e2306634a0c685f60e726c814aa06ec5a779"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement-driver-build.log",
+      "bytes": 38530,
+      "sha256": "2766f3d811b05f6f7bc7e4566e1c55f3d6e779ae4a2b6b47fe32a28b8cf31bfb"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement-ios-build-v2.log",
+      "bytes": 480,
+      "sha256": "eb58337b8da57bd2b3011fc0f57388e0d73e5be93e100c863c6c04b05b85b302"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement-ios-build.log",
+      "bytes": 480,
+      "sha256": "d55e2460bf96feef4137a20f53254db4e656f7913d024e21826d96c3df22e3c9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement-ios-disabled-after.png",
+      "bytes": 171219,
+      "sha256": "cd28a5fecfaabfab45e3acde45f4234fda3fecd63e7a558505ecbfaa4b4f0f80"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement-native-sheet.png",
+      "bytes": 616243,
+      "sha256": "064d98e9d7d17365b568bc364478d07666091e1cc34ec15b44e7978384dcb97b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement27-v2.log",
+      "bytes": 20433,
+      "sha256": "1c35d680c34433bd20e85a56f5c448d2b724c3ee0c9608ac1d5eb95238671288"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement27-v3.log",
+      "bytes": 32717,
+      "sha256": "cb0773029d68c46f5af51c5ef8fc3601634cab1eada2014c34f4045de33fba8f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement27.log",
+      "bytes": 69800,
+      "sha256": "646b0e5dc66903fe39bba7eb8d946688f74d313daac730df3be4f9975dd7972a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/native-moving-driver-build.log",
+      "bytes": 36523,
+      "sha256": "b3fe9362deff9201824998c361a9000720e8eb66bb227db02c47770bb18229cd"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/native-moving-ios-build-v2.log",
+      "bytes": 1446,
+      "sha256": "b9401a49bcfff4b575a66aad684794da38f0002b616d88fef2009457b2443150"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/native-moving-ios-build-v3.log",
+      "bytes": 1227,
+      "sha256": "92a295615d3da9f4a37956cb05b0955d4239ed4015088370386c8f978d73b001"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/native-moving-ios-build.log",
+      "bytes": 476,
+      "sha256": "ddd8164b3fb7e7fcd9b469759762a54d8855df40886f498786c5c09b650c0dcf"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/native-moving-layout-driver-build.log",
+      "bytes": 38530,
+      "sha256": "66de804e475b6d73c9cfc05d82dd079a4703bb272f3cd20c94c272a70037050a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/native-moving-layout-ios-build.log",
+      "bytes": 1227,
+      "sha256": "7ef29206218ec23c90749b66d23c5c516de1edac4442ddb845f13ba507a85885"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/native-moving-layout27.log",
+      "bytes": 22784,
+      "sha256": "6585faaff7bf9caec463026f28dcb44ff6f643787959db16fb7ed4b079c721ce"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/native-moving27.log",
+      "bytes": 12885,
+      "sha256": "f06dd2eed5f654b36b068552617471ee0a2eea8c7796be7820b1e16199faf515"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/position-26-v2.log",
+      "bytes": 155107,
+      "sha256": "446e5ad0239b085a482f85338d9aa590737b0274badf943e755943e0aabd44f2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/position-26.log",
+      "bytes": 2414,
+      "sha256": "fa371083cc5b9eeb052503f5e5b599c55f2499c5ae65b28ea91a373eb4841424"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/position-and-crosspage-27.log",
+      "bytes": 165751,
+      "sha256": "1c5d058560094a09088f8c8917d234ef064cf230cd58c35cb34027e0bcd4ca9d"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/position-driver-build-v2.log",
+      "bytes": 46106,
+      "sha256": "c26676c95b4610b72b37f1b75081f3c614de9ba7613f8ca6ad064ec98494385f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/position-driver-build.log",
+      "bytes": 48564,
+      "sha256": "df983039ad12242bfe002c039fc165d03bca85d66edd0c1f5283df5ff2f28542"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/position-driver26-build.log",
+      "bytes": 118854,
+      "sha256": "5a14d1a8e5d5ce10e63d9e0e1ae5ffb8ef8531f5703e75d82aae8e2abd7a2d8f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/rapid-delivery/delivery.log",
+      "bytes": 2361,
+      "sha256": "622cd7f179c28b54fbe53ec01ae45bb45edd00f6aefad9e3f16ee65423c9b400"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/rapid-delivery/navigation-intent.log",
+      "bytes": 15340,
+      "sha256": "6d08220b8575715738f8f9dc95a2ca55b261631d25653c1c05cf715d6510c5f9"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/rapid-delivery/navigation-native.log",
+      "bytes": 367013,
+      "sha256": "d5d392df2c60897112e072095374dec6a70215d86d097adfc9a6f4b71e097950"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/rapid-diagnostic-test.log",
+      "bytes": 22220,
+      "sha256": "7c561742dcf82491d7853d35ff662c723681f74b4b49cf11f60e32368b306ee6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/recording-export.log",
+      "bytes": 3834,
+      "sha256": "a9e37e6b0f6cd571e1b125f42a65c144584c8dcbeea907fc62168a2ce0911673"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/recording-sheet.jpg",
+      "bytes": 76929,
+      "sha256": "b5989a881278839ecff809cd57e6055722c5c2851a85571f6325dff9e90ca322"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/talkback-gestures.log",
+      "bytes": 957,
+      "sha256": "7e0020d0542ec0c2499f867813ed68e61494ac11d5f12909678eabbbc3e50b14"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/ui-android-sources.jar",
+      "bytes": 1026542,
+      "sha256": "f54c3721df3a0b066cc3c010db0e8d5ba4d57894fe7c4c9bbf71505d982e31be"
+    },
+    {
+      "path": "/var/folders/x4/4pgtj8zd6_595_nccwcd4h_00000gn/T/TemporaryItems/NSIRD_screencaptureui_4omesi/Screen Recording 2026-11-05 at 00.07.32.mov",
+      "bytes": 1143501,
+      "sha256": "55f7390c0bae0ff3cc7149fcc35c7189a4b25506a681a079114b8f57ccf313fb"
+    }
+  ],
+  "external_xcresults": [
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/cross-page-contacts.xcresult",
+      "file_count": 1437,
+      "bytes": 46315045,
+      "info_plist_present": true,
+      "note": "Result status is in its paired log; missing Info.plist can indicate an interrupted failed fixture."
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/horizontal27-v2.xcresult",
+      "file_count": 36,
+      "bytes": 1924583,
+      "info_plist_present": true,
+      "note": "Result status is in its paired log; missing Info.plist can indicate an interrupted failed fixture."
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/horizontal27-v3.xcresult",
+      "file_count": 36,
+      "bytes": 1506101,
+      "info_plist_present": true,
+      "note": "Result status is in its paired log; missing Info.plist can indicate an interrupted failed fixture."
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/horizontal27.xcresult",
+      "file_count": 1267,
+      "bytes": 47859790,
+      "info_plist_present": true,
+      "note": "Result status is in its paired log; missing Info.plist can indicate an interrupted failed fixture."
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement27-v2.xcresult",
+      "file_count": 441,
+      "bytes": 176122451,
+      "info_plist_present": false,
+      "note": "Result status is in its paired log; missing Info.plist can indicate an interrupted failed fixture."
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement27-v3.xcresult",
+      "file_count": 38,
+      "bytes": 942105,
+      "info_plist_present": true,
+      "note": "Result status is in its paired log; missing Info.plist can indicate an interrupted failed fixture."
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement27.xcresult",
+      "file_count": 457,
+      "bytes": 175261197,
+      "info_plist_present": false,
+      "note": "Result status is in its paired log; missing Info.plist can indicate an interrupted failed fixture."
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/native-moving-layout27.xcresult",
+      "file_count": 38,
+      "bytes": 758305,
+      "info_plist_present": true,
+      "note": "Result status is in its paired log; missing Info.plist can indicate an interrupted failed fixture."
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/native-moving27.xcresult",
+      "file_count": 34,
+      "bytes": 530745,
+      "info_plist_present": true,
+      "note": "Result status is in its paired log; missing Info.plist can indicate an interrupted failed fixture."
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/position-26-v2.xcresult",
+      "file_count": 54,
+      "bytes": 3483897,
+      "info_plist_present": true,
+      "note": "Result status is in its paired log; missing Info.plist can indicate an interrupted failed fixture."
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/position-26.xcresult",
+      "file_count": 27,
+      "bytes": 16886,
+      "info_plist_present": true,
+      "note": "Result status is in its paired log; missing Info.plist can indicate an interrupted failed fixture."
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/position-and-crosspage-27.xcresult",
+      "file_count": 60,
+      "bytes": 5125553,
+      "info_plist_present": true,
+      "note": "Result status is in its paired log; missing Info.plist can indicate an interrupted failed fixture."
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/rapid-diagnostic.xcresult",
+      "file_count": 33,
+      "bytes": 591767,
+      "info_plist_present": true,
+      "note": "Result status is in its paired log; missing Info.plist can indicate an interrupted failed fixture."
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26-v2.xcresult",
+      "file_count": 68,
+      "bytes": 4596321,
+      "info_plist_present": true,
+      "note": "Paired log determines status: keyboard26 has one fixture failure; keyboard26-v2 has three passing observational tests, not complete hardware-keyboard acceptance."
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard/keyboard26.xcresult",
+      "file_count": 1355,
+      "bytes": 60396399,
+      "info_plist_present": true,
+      "note": "Paired log determines status: keyboard26 has one fixture failure; keyboard26-v2 has three passing observational tests, not complete hardware-keyboard acceptance."
+    }
+  ],
+  "reuse_provenance": [
+    "../rapid-navigation-2026-11-04/README.md",
+    "../../body-submenus-2026-11-04/implementation-evidence/keyboard-and-audit.md",
+    "../rapid-tonal-2026-11-04/README.md"
+  ],
+  "limitations": [
+    "Manual UIKit VoiceOver explicitly deferred by owner.",
+    "UIKit actual hardware-keyboard acceptance unverified: matched public XCTest Return/Escape delivery is incomplete; later desktop path encountered another active Counter session and stopped.",
+    "No eligible authorized iOS16–17.3 runtime; owner refuses providing/downloading older iOS. Modern forced fallback is supplemental only; direct-opening admission unresolved.",
+    "N1 pending and unimplemented; no navigation preparation contract changed.",
+    "Existing release-size delta predates body/submenus; 831146-byte result remains probe-only. No fresh performance measurement in this continuation.",
+    "Strict AppBar return has actual input/lifecycle trace and held-open screenshot; no video of that final attempt. Simulator clips are variable-frame-rate native captures, not wall-clock timing proof.",
+    "Late Android Up/Tab captures mislabeled Natively were still the native reference Activity; excluded, preserved and classified. Earlier verified application keys remain valid. Android later resumed Counter; no further input."
+  ]
+}

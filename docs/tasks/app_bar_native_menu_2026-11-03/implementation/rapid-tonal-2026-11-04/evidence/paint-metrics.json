@@ -1,0 +1,378 @@
+{
+  "application26": [
+    {
+      "label": "Leading ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 1587,
+      "method": "paint-union"
+    },
+    {
+      "label": "Menu ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 1587,
+      "method": "paint-union"
+    },
+    {
+      "label": "Ordinary ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 1587,
+      "method": "paint-union"
+    },
+    {
+      "label": "Leading ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 1587,
+      "method": "paint-union"
+    },
+    {
+      "label": "Leading ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 1587,
+      "method": "paint-union"
+    },
+    {
+      "label": "Menu ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 1587,
+      "method": "paint-union"
+    },
+    {
+      "label": "Ordinary ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 1587,
+      "method": "paint-union"
+    },
+    {
+      "label": "Leading ellipsis",
+      "dark": false,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 359,
+      "method": "four-axis-bright-rim"
+    },
+    {
+      "label": "Menu ellipsis",
+      "dark": false,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 359,
+      "method": "four-axis-bright-rim"
+    },
+    {
+      "label": "Ordinary ellipsis",
+      "dark": false,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 359,
+      "method": "four-axis-bright-rim"
+    },
+    {
+      "label": "Leading ellipsis",
+      "dark": false,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 359,
+      "method": "four-axis-bright-rim"
+    },
+    {
+      "label": "Leading ellipsis",
+      "dark": false,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 359,
+      "method": "four-axis-bright-rim"
+    },
+    {
+      "label": "Menu ellipsis",
+      "dark": false,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 359,
+      "method": "four-axis-bright-rim"
+    },
+    {
+      "label": "Ordinary ellipsis",
+      "dark": false,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 359,
+      "method": "four-axis-bright-rim"
+    },
+    {
+      "label": "Leading ellipsis",
+      "dark": false,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 359,
+      "method": "four-axis-bright-rim"
+    },
+    {
+      "label": "Menu ellipsis",
+      "dark": false,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 359,
+      "method": "four-axis-bright-rim"
+    },
+    {
+      "label": "Ordinary ellipsis",
+      "dark": false,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 359,
+      "method": "four-axis-bright-rim"
+    }
+  ],
+  "application27": [
+    {
+      "label": "Leading ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 13724,
+      "method": "paint-union"
+    },
+    {
+      "label": "Menu ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 13729,
+      "method": "paint-union"
+    },
+    {
+      "label": "Ordinary ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 13724,
+      "method": "paint-union"
+    },
+    {
+      "label": "Leading ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 13724,
+      "method": "paint-union"
+    },
+    {
+      "label": "Leading ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 13724,
+      "method": "paint-union"
+    },
+    {
+      "label": "Menu ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 13726,
+      "method": "paint-union"
+    },
+    {
+      "label": "Ordinary ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 13724,
+      "method": "paint-union"
+    },
+    {
+      "label": "Leading ellipsis",
+      "dark": false,
+      "width_px": 136,
+      "height_px": 133,
+      "painted_pixels": 904,
+      "method": "paint-union"
+    },
+    {
+      "label": "Menu ellipsis",
+      "dark": false,
+      "width_px": 136,
+      "height_px": 133,
+      "painted_pixels": 908,
+      "method": "paint-union"
+    },
+    {
+      "label": "Ordinary ellipsis",
+      "dark": false,
+      "width_px": 136,
+      "height_px": 133,
+      "painted_pixels": 905,
+      "method": "paint-union"
+    },
+    {
+      "label": "Leading ellipsis",
+      "dark": false,
+      "width_px": 136,
+      "height_px": 133,
+      "painted_pixels": 904,
+      "method": "paint-union"
+    },
+    {
+      "label": "Leading ellipsis",
+      "dark": false,
+      "width_px": 136,
+      "height_px": 133,
+      "painted_pixels": 904,
+      "method": "paint-union"
+    },
+    {
+      "label": "Menu ellipsis",
+      "dark": false,
+      "width_px": 136,
+      "height_px": 133,
+      "painted_pixels": 908,
+      "method": "paint-union"
+    },
+    {
+      "label": "Ordinary ellipsis",
+      "dark": false,
+      "width_px": 136,
+      "height_px": 133,
+      "painted_pixels": 905,
+      "method": "paint-union"
+    },
+    {
+      "label": "Leading ellipsis",
+      "dark": false,
+      "width_px": 136,
+      "height_px": 133,
+      "painted_pixels": 904,
+      "method": "paint-union"
+    },
+    {
+      "label": "Menu ellipsis",
+      "dark": false,
+      "width_px": 136,
+      "height_px": 133,
+      "painted_pixels": 908,
+      "method": "paint-union"
+    },
+    {
+      "label": "Ordinary ellipsis",
+      "dark": false,
+      "width_px": 136,
+      "height_px": 133,
+      "painted_pixels": 905,
+      "method": "paint-union"
+    }
+  ],
+  "reference26": [
+    {
+      "label": "Leading ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 1587,
+      "method": "paint-union"
+    },
+    {
+      "label": "Menu ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 1587,
+      "method": "paint-union"
+    },
+    {
+      "label": "Ordinary ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 1587,
+      "method": "paint-union"
+    },
+    {
+      "label": "Leading ellipsis",
+      "dark": false,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 359,
+      "method": "four-axis-bright-rim"
+    },
+    {
+      "label": "Menu ellipsis",
+      "dark": false,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 359,
+      "method": "four-axis-bright-rim"
+    },
+    {
+      "label": "Ordinary ellipsis",
+      "dark": false,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 359,
+      "method": "four-axis-bright-rim"
+    }
+  ],
+  "reference27": [
+    {
+      "label": "Leading ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 13724,
+      "method": "paint-union"
+    },
+    {
+      "label": "Menu ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 13727,
+      "method": "paint-union"
+    },
+    {
+      "label": "Ordinary ellipsis",
+      "dark": true,
+      "width_px": 132,
+      "height_px": 132,
+      "painted_pixels": 13724,
+      "method": "paint-union"
+    },
+    {
+      "label": "Leading ellipsis",
+      "dark": false,
+      "width_px": 136,
+      "height_px": 133,
+      "painted_pixels": 904,
+      "method": "paint-union"
+    },
+    {
+      "label": "Menu ellipsis",
+      "dark": false,
+      "width_px": 136,
+      "height_px": 133,
+      "painted_pixels": 907,
+      "method": "paint-union"
+    },
+    {
+      "label": "Ordinary ellipsis",
+      "dark": false,
+      "width_px": 136,
+      "height_px": 133,
+      "painted_pixels": 905,
+      "method": "paint-union"
+    }
+  ]
+}

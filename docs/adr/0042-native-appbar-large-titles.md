@@ -1172,6 +1172,16 @@ and [scoped commit review](../tasks/stage_3_appbar_evidence/joint_appbar_audit_2
 
 ## Accepted amendment — bar direction and title text direction (owner decision, 2026-11-01)
 
+Implementation correction, 2026-11-04: the existing navigation-container trait
+override now follows an explicitly directed AppBar at compact as well as expanded
+title sizes. Keeping only semantic placement on compact bars left native pointer
+hit regions inconsistent after an LTR→RTL update. This implements the accepted
+ambient-direction rule below; no public direction API or navigation coordination
+is added. Clearing removes the override. Failed-before application input,
+independent native geometry and final runtime checks are recorded in the
+[MenuAnchor fitting follow-up](../tasks/app_bar_native_menu_2026-11-03/implementation/content-only-fitting-2026-11-04/README.md).
+
+
 **Decision:** an explicit `Text.textDirection` on `AppBar.title` (or subtitle)
 applies to that text only. Leading, title and actions always lay out in the
 ambient direction, with or without a title, matching Flutter's AppBar and this

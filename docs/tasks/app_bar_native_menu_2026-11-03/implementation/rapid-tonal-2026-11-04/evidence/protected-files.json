@@ -1,0 +1,30 @@
+[
+  {
+    "path": "examples/counter/lib/icon_button.dart",
+    "before": "02b9a38d15d69ebea8bd72a55cf6ba3c53af78da9355bdfd9e98b41b4141c8e4",
+    "after": "bb7a94c23eb0132612de02723dd01aeae47c224ac17c77a75adaaaca7c601f11",
+    "unchanged": false,
+    "task_edited": false
+  },
+  {
+    "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+    "before": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+    "after": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+    "unchanged": true,
+    "task_edited": false
+  },
+  {
+    "path": "examples/counter/ios/RunnerTests/RunnerTests.swift",
+    "before": "c204bbec0aa262b86bfd4eb53b998c6c011579f9f265bc6ed39b22af23f809d7",
+    "after": "c204bbec0aa262b86bfd4eb53b998c6c011579f9f265bc6ed39b22af23f809d7",
+    "unchanged": true,
+    "task_edited": false
+  },
+  {
+    "path": "examples/counter/lib/form_page.dart",
+    "before": "dac34f0fcfd08ba578063afe6c4aa05033fb32fb35718f58917e5f9a56ee2bb8",
+    "after": "dac34f0fcfd08ba578063afe6c4aa05033fb32fb35718f58917e5f9a56ee2bb8",
+    "unchanged": true,
+    "task_edited": false
+  }
+]

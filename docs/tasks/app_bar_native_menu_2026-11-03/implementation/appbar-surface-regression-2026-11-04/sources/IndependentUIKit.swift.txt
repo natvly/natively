@@ -1,0 +1,103 @@
+// Independent public UIKit comparison. Imports no Natively code.
+import UIKit
+@main final class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: "AppBar comparison", sessionRole: session.role)
+        config.delegateClass = ControlSceneDelegate.self
+        return config
+    }
+}
+final class ControlSceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        window.overrideUserInterfaceStyle = ProcessInfo.processInfo.arguments.contains("-menu-light") ? .light : .dark
+        if #available(iOS 26.0, *) { window.rootViewController = UINavigationController(rootViewController: Probe()) }
+        self.window = window
+        window.makeKeyAndVisible()
+    }
+}
+@available(iOS 26.0, *)
+final class Probe: UIViewController {
+    var style = 0
+    var associated = true
+    var selections = 0
+    var dark = true
+    let status = UILabel()
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "AppBar surface pairs"
+        view.backgroundColor = .systemBackground
+        let controls = UIStackView(arrangedSubviews: [status,
+            command("Next appearance") { [weak self] in guard let self else { return }; style = (style + 1) % 8; update() },
+            command("Toggle theme") { [weak self] in guard let self else { return }; dark.toggle(); view.window?.overrideUserInterfaceStyle = dark ? .dark : .light },
+            command("Toggle leading menu") { [weak self] in guard let self else { return }; associated.toggle(); update() }])
+        controls.axis = .vertical
+        controls.frame = CGRect(x: 24, y: 150, width: 392, height: 190)
+        view.addSubview(controls)
+        update()
+    }
+
+    private func command(_ title: String, action: @escaping () -> Void) -> UIButton {
+        let button = UIButton(type: .system)
+        button.setTitle(title, for: .normal)
+        button.addAction(UIAction { _ in action() }, for: .primaryActionTriggered)
+        return button
+    }
+
+    private func item(_ label: String, menu: Bool) -> UIBarButtonItem {
+        let image = UIImage(systemName: "ellipsis")!
+        let configured = [1, 2, 3].contains(style)
+        let item: UIBarButtonItem
+        if menu || configured {
+            let button = UIButton(type: .system)
+            if configured {
+                var configuration: UIButton.Configuration = style == 3 ? .plain() : .glass()
+                configuration.image = image
+                button.configuration = configuration
+            } else {
+                button.setImage(style == 5 || style == 6 ? image.withTintColor(.white, renderingMode: .alwaysOriginal) : image, for: .normal)
+                button.tintColor = .label
+            }
+            button.accessibilityLabel = label
+            if menu {
+                button.menu = UIMenu(children: [UIAction(title: "Select action") { [weak self] _ in
+                    guard let self else { return }; selections += 1; updateStatus()
+                }, UIAction(title: "Disabled action", attributes: .disabled) { _ in }])
+                button.addAction(UIAction { [weak button] _ in
+                    guard let button else { return }
+                    button.showsMenuAsPrimaryAction = true
+                    button.performPrimaryAction()
+                    button.showsMenuAsPrimaryAction = false
+                }, for: .primaryActionTriggered)
+            }
+            button.sizeToFit()
+            item = UIBarButtonItem(customView: button)
+        } else {
+            item = UIBarButtonItem(image: image, primaryAction: UIAction { _ in })
+        }
+        item.accessibilityLabel = label
+        item.hidesSharedBackground = style == 1 || style == 2
+        item.sharesBackground = ![4, 5, 6].contains(style)
+        item.style = style == 5 || style == 6 ? .prominent : .plain
+        return item
+    }
+
+    private func updateStatus() {
+        status.text = "Style \(style); association \(associated); selections \(selections)"
+    }
+
+    func update() {
+        updateStatus()
+        let leading = item("Leading ellipsis", menu: associated)
+        let menu = item("Menu ellipsis", menu: true)
+        let ordinary = item("Ordinary ellipsis", menu: false)
+        navigationItem.leadingItemGroups = [UIBarButtonItemGroup(barButtonItems: [leading], representativeItem: nil)]
+        let isolated = [1, 2, 4, 5, 6].contains(style)
+        navigationItem.trailingItemGroups = isolated
+            ? [menu, ordinary].map { UIBarButtonItemGroup(barButtonItems: [$0], representativeItem: nil) }
+            : [UIBarButtonItemGroup(barButtonItems: [menu, ordinary], representativeItem: nil)]
+    }
+}

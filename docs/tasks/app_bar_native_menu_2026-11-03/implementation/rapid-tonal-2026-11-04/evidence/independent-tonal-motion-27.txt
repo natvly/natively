@@ -1,0 +1,11 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/driver/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=394B2939-328F-412D-9199-74C45E9164E6" -parallel-testing-enabled NO -derivedDataPath /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/driver-build-27-final "-only-testing:ControlTests/ControlTests/testIndependentTonalMapping" -resultBundlePath /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/independent-tonal-motion-27.xcresult
+
+PAINT Leading ellipsis dark=true pixels=132x132 painted=13724 method=paint-union
+PAINT Menu ellipsis dark=true pixels=132x132 painted=13727 method=paint-union
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=13724 method=paint-union
+PAINT Leading ellipsis dark=false pixels=136x133 painted=904 method=paint-union
+PAINT Menu ellipsis dark=false pixels=136x133 painted=907 method=paint-union
+PAINT Ordinary ellipsis dark=false pixels=136x133 painted=905 method=paint-union
+Test Case '-[ControlTests.ControlTests testIndependentTonalMapping]' passed (28.293 seconds).
+** TEST SUCCEEDED **

@@ -1,0 +1,288 @@
+1793831307.181374 mount A state=1
+1793831310.610889 retention A state=1 generation=1 offset=0.0
+1793831311.244518 intent push A->B state=1 generation=1
+1793831311.2458 intent push A->B2 state=1 generation=1
+1793831311.262721 mount B state=3
+1793831311.861145 mount B2 state=5
+1793831314.620848 result A<-B2 state=1
+1793831314.624228 dispose B2 state=5
+1793831316.423866 result A<-B state=1
+1793831316.426335 dispose B state=3
+1793831318.027464 retention A state=1 generation=1 offset=0.0
+1793831318.678084 stale detached rejected
+1793831319.344328 intent push A->B state=1 generation=1
+1793831319.352514 mount B state=7
+1793831322.05668 result A<-B state=1
+1793831322.058829 dispose B state=7
+1793831323.644142 intent push A->B state=1 generation=1
+1793831323.651159 mount B state=9
+1793831326.326564 result A<-B state=1
+1793831326.327578 dispose B state=9
+1793831327.927273 intent push A->B state=1 generation=1
+1793831327.93413 mount B state=11
+1793831330.635535 result A<-B state=1
+1793831330.637615 dispose B state=11
+1793831335.710867 intent push A->B state=1 generation=1
+1793831335.717405 mount B state=13
+1793831339.911182 intent push B->C state=13 generation=0
+1793831339.919728 mount C state=15
+1793831342.273998 result B<-C state=13
+1793831342.276072 dispose C state=15
+1793831344.456011 result A<-B state=1
+1793831344.456886 dispose B state=13
+1793831346.77772 intent push A->B state=1 generation=1
+1793831346.783911 mount B state=17
+1793831349.434282 result A<-B state=1
+1793831349.435991 dispose B state=17
+1793831353.273786 mount A state=1
+1793831356.578349 callback A leading open
+1793831356.673528 observation A leading open=true state=1
+1793831360.548 intent push A->B state=1 generation=1
+1793831360.587182 mount B state=3
+1793831361.728871 observation A leading open=false state=1
+1793831362.961328 callback B avatar open
+1793831363.003806 observation B avatar open=true state=3
+1793831365.313699 selected B avatar generation=0 count=1
+1793831366.501126 observation B avatar open=false state=3
+1793831368.477979 callback B avatar open
+1793831368.521872 observation B avatar open=true state=3
+1793831369.746723 selected B avatar generation=1 count=2
+1793831370.935113 observation B avatar open=false state=3
+1793831372.244611 callback B body open
+1793831372.289041 observation B body open=true state=3
+1793831373.530558 intent push B->C state=3 generation=1
+1793831373.559052 mount C state=5
+1793831374.904115 observation B body open=false state=3
+1793831375.963474 callback C avatar open
+1793831376.044631 observation C avatar open=true state=5
+1793831378.452107 observation C avatar open=false state=5
+1793831378.728182 callback C avatar open
+1793831378.790385 observation C avatar open=true state=5
+1793831381.722678 observation C avatar open=false state=5
+1793831382.511755 result B<-C state=3
+1793831382.514928 dispose C state=5
+1793831384.311625 result A<-B state=1
+1793831384.313006 dispose B state=3
+1793831385.911215 retention A state=1 generation=1 offset=0.0
+1793831386.577831 arm opening push A
+1793831387.211305 callback A avatar open
+1793831387.253432 observation A avatar open=true state=1
+1793831387.253742 intent push A->B state=1 generation=1
+1793831387.311211 mount B state=7
+1793831388.602876 observation A avatar open=false state=1
+1793831389.778121 callback B avatar open
+1793831389.821019 observation B avatar open=true state=7
+1793831393.904676 observation B avatar open=false state=7
+1793831394.69495 result A<-B state=1
+1793831394.696081 dispose B state=7
+1793831396.294801 callback A leading open
+1793831396.337873 observation A leading open=true state=1
+1793831398.663739 selected A leading generation=1 count=1
+1793831399.83527 observation A leading open=false state=1
+1793831449.763338 mount A state=1
+1793831550.53645 mount A state=1
+1793831561.813285 callback A avatar open
+1793831561.880243 observation A avatar open=true state=1
+1793831566.29879 selected A avatar generation=0 count=1
+1793831567.479819 observation A avatar open=false state=1
+1793831571.079331 callback A body open
+1793831571.12573 observation A body open=true state=1
+1793831572.348126 selected A body generation=0 count=2
+1793831573.720432 observation A body open=false state=1
+1793831664.722691 mount A state=1
+1793831668.04666 intent push A->B state=1 generation=1
+1793831668.068778 mount B state=3
+1793831670.24997 result A<-B state=1
+1793831670.253415 dispose B state=3
+1793831671.929822 intent push A->B state=1 generation=1
+1793831671.938396 mount B state=5
+1793831673.629923 result A<-B state=1
+1793831673.631368 dispose B state=5
+1793831675.213388 callback A avatar open
+1793831675.289862 observation A avatar open=true state=1
+1793831676.5596 selected A avatar generation=1 count=1
+1793831677.73927 observation A avatar open=false state=1
+1793833153.872697 callback A body open
+1793833153.88013 callback A body open
+1793833154.02402 observation A body open=true state=1
+1793833154.273206 callback A body open
+1793833154.656276 callback A body open
+1793833155.023359 callback A body open
+1793833156.056123 callback A body open
+1793833159.548826 intent push A->B state=1 generation=1
+1793833159.677045 mount B state=7
+1793833161.013358 observation A body open=false state=1
+1793833162.030764 result A<-B state=1
+1793833162.032432 dispose B state=7
+1793833162.694816 callback A body open
+1793833162.735701 observation A body open=true state=1
+1793833164.981801 selected A body generation=1 count=2
+1793833166.206162 callback A body open
+1793833168.300823 intent push A->B state=1 generation=1
+1793833168.325039 mount B state=9
+1793833169.683697 observation A body open=false state=1
+1793833171.056961 callback B avatar open
+1793833171.101352 observation B avatar open=true state=9
+1793833174.10199 intent push B->C state=9 generation=0
+1793833174.12906 mount C state=11
+1793833175.274534 observation B avatar open=false state=9
+1793833177.086961 result B<-C state=9
+1793833177.087822 dispose C state=11
+1793833177.820504 result A<-B state=1
+1793833177.8215 dispose B state=9
+1793835786.218836 mount A state=1
+1793835789.743425 position callback Top icon
+1793835789.856735 position open Top icon
+1793835795.845564 position selected Top icon count=1
+1793835797.028244 position close Top icon
+1793835797.292351 position callback Top text
+1793835797.343984 position open Top text
+1793835803.461525 position selected Top text count=2
+1793835805.068639 position close Top text
+1793835805.242285 position callback Top avatar
+1793835805.290428 position open Top avatar
+1793835811.211264 position selected Top avatar count=3
+1793835812.393904 position close Top avatar
+1793835813.326546 position callback Top text
+1793835813.393881 position open Top text
+1793835816.512398 position selected Top text count=4
+1793835818.117653 position close Top text
+1793835821.976331 position callback Lower avatar
+1793835822.018231 position open Lower avatar
+1793835824.794171 position selected Lower avatar count=1
+1793835825.965913 position close Lower avatar
+1793835826.226205 callback A avatar open
+1793835826.270917 observation A avatar open=true state=1
+1793835828.994214 selected A avatar generation=0 count=1
+1793835830.166497 observation A avatar open=false state=1
+1793835830.426014 callback A leading open
+1793835830.469364 observation A leading open=true state=1
+1793835833.211643 selected A leading generation=0 count=2
+1793835834.401103 observation A leading open=false state=1
+1793858478.32825 position callback Lower avatar
+1793858478.499505 position open Lower avatar
+1793858555.640978 position close Lower avatar
+1793858555.76994 position callback Lower icon
+1793858555.820305 position open Lower icon
+1793858557.21904 position callback Lower avatar
+1793858557.279541 position open Lower avatar
+1793858558.059987 position close Lower icon
+1793858558.885523 callback A avatar open
+1793858558.947577 observation A avatar open=true state=1
+1793858559.493011 position close Lower avatar
+1793858560.85986 intent push A->B state=1 generation=0
+1793858560.905417 mount B state=6
+1793858561.348073 observation A avatar open=false state=1
+1793858562.823342 intent push B->C state=6 generation=0
+1793858562.837341 mount C state=11
+1793858575.151579 mount A state=1
+1793858582.686084 position callback Top icon
+1793858582.749028 position open Top icon
+1793858592.575418 position close Top icon
+1793858592.835714 position callback Top icon
+1793858592.863238 position open Top icon
+1793858735.626168 mount A state=1
+1793858744.369312 position callback Top icon
+1793858744.414195 position open Top icon
+1793858752.841395 position close Top icon
+1793858753.085256 position callback Top icon
+1793858753.115077 position open Top icon
+1793858763.775185 position close Top icon
+1793858764.018644 position callback Top icon
+1793858764.049875 position open Top icon
+1793858769.160417 position close Top icon
+1793878567.809038 mount A state=1
+1793878571.146811 position callback Top icon
+1793878571.255436 position open Top icon
+1793878577.149346 position selected Top icon count=1
+1793878578.332646 position close Top icon
+1793878578.562274 position callback Top text
+1793878578.606964 position open Top text
+1793878584.83192 position selected Top text count=2
+1793878586.438178 position close Top text
+1793878586.612855 position callback Top avatar
+1793878586.661929 position open Top avatar
+1793878592.648953 position selected Top avatar count=3
+1793878593.836823 position close Top avatar
+1793878594.729188 position callback Top text
+1793878594.778429 position open Top text
+1793878597.781744 position selected Top text count=4
+1793878599.369474 position close Top text
+1793878603.262722 position callback Lower avatar
+1793878603.308262 position open Lower avatar
+1793878606.065569 position selected Lower avatar count=1
+1793878607.254362 position close Lower avatar
+1793878607.513205 callback A avatar open
+1793878607.561202 observation A avatar open=true state=1 leading=false avatar=true body=false bodyAvatar=false
+1793878607.561645 all controllers A leading=false, A avatar=true, A body=false, A bodyAvatar=false
+1793878610.315898 selected A avatar generation=0 count=1
+1793878611.505465 observation A avatar open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793878611.505811 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false
+1793878611.762742 callback A leading open
+1793878611.806975 observation A leading open=true state=1 leading=true avatar=false body=false bodyAvatar=false
+1793878611.807298 all controllers A leading=true, A avatar=false, A body=false, A bodyAvatar=false
+1793878614.581876 selected A leading generation=0 count=2
+1793878615.771403 observation A leading open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793878615.771918 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false
+1793878618.520041 mount A state=1
+1793878621.963048 callback A leading open
+1793878622.041993 observation A leading open=true state=1 leading=true avatar=false body=false bodyAvatar=false
+1793878622.042441 all controllers A leading=true, A avatar=false, A body=false, A bodyAvatar=false
+1793878625.949944 intent push A->B state=1 generation=1
+1793878625.98514 mount B state=6
+1793878627.137442 observation A leading open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793878627.137769 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=false, B body=false, B bodyAvatar=false
+1793878628.362803 callback B avatar open
+1793878628.415369 observation B avatar open=true state=6 leading=false avatar=true body=false bodyAvatar=false
+1793878628.415641 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=true, B body=false, B bodyAvatar=false
+1793878630.732097 selected B avatar generation=0 count=1
+1793878631.903696 observation B avatar open=false state=6 leading=false avatar=false body=false bodyAvatar=false
+1793878631.904186 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=false, B body=false, B bodyAvatar=false
+1793878867.245957 mount A state=1
+1793878870.580808 callback A leading open
+1793878870.650126 observation A leading open=true state=1 leading=true avatar=false body=false bodyAvatar=false
+1793878870.650608 all controllers A leading=true, A avatar=false, A body=false, A bodyAvatar=false
+1793878874.534394 intent push A->B state=1 generation=1
+1793878874.565785 mount B state=6
+1793878875.715461 observation A leading open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793878875.715836 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=false, B body=false, B bodyAvatar=false
+1793878876.947575 callback B avatar open
+1793878876.998902 observation B avatar open=true state=6 leading=false avatar=true body=false bodyAvatar=false
+1793878876.999199 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=true, B body=false, B bodyAvatar=false
+1793878879.333385 selected B avatar generation=0 count=1
+1793878880.505468 observation B avatar open=false state=6 leading=false avatar=false body=false bodyAvatar=false
+1793878880.505839 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=false, B body=false, B bodyAvatar=false
+1793878882.497597 callback B avatar open
+1793878882.548779 observation B avatar open=true state=6 leading=false avatar=true body=false bodyAvatar=false
+1793878882.549145 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=true, B body=false, B bodyAvatar=false
+1793878883.80006 selected B avatar generation=1 count=2
+1793878884.973932 observation B avatar open=false state=6 leading=false avatar=false body=false bodyAvatar=false
+1793878884.974752 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=false, B body=false, B bodyAvatar=false
+1793878886.297587 callback B body open
+1793878886.347694 observation B body open=true state=6 leading=false avatar=false body=true bodyAvatar=false
+1793878886.348129 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=false, B body=true, B bodyAvatar=false
+1793878887.583391 intent push B->C state=6 generation=1
+1793878887.614926 mount C state=11
+1793878888.974511 observation B body open=false state=6 leading=false avatar=false body=false bodyAvatar=false
+1793878888.974907 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=false, B body=false, B bodyAvatar=false, C leading=false, C avatar=false, C body=false, C bodyAvatar=false
+1793878889.997705 callback C avatar open
+1793878890.050771 observation C avatar open=true state=11 leading=false avatar=true body=false bodyAvatar=false
+1793878890.051138 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=false, B body=false, B bodyAvatar=false, C leading=false, C avatar=true, C body=false, C bodyAvatar=false
+1793878892.45499 observation C avatar open=false state=11 leading=false avatar=false body=false bodyAvatar=false
+1793878892.455346 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=false, B body=false, B bodyAvatar=false, C leading=false, C avatar=false, C body=false, C bodyAvatar=false
+1793878892.697561 callback C avatar open
+1793878892.77196 observation C avatar open=true state=11 leading=false avatar=true body=false bodyAvatar=false
+1793878892.772297 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=false, B body=false, B bodyAvatar=false, C leading=false, C avatar=true, C body=false, C bodyAvatar=false
+1793878895.787798 observation C avatar open=false state=11 leading=false avatar=false body=false bodyAvatar=false
+1793878895.788171 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false, B leading=false, B avatar=false, B body=false, B bodyAvatar=false, C leading=false, C avatar=false, C body=false, C bodyAvatar=false
+1793878896.577923 result B<-C state=6
+1793878896.590135 dispose C state=11
+1793878898.376964 result A<-B state=1
+1793878898.385111 dispose B state=6
+1793878899.980983 retention A state=1 generation=1 offset=0.0
+1793878900.630912 callback A leading open
+1793878900.68027 observation A leading open=true state=1 leading=true avatar=false body=false bodyAvatar=false
+1793878900.680592 all controllers A leading=true, A avatar=false, A body=false, A bodyAvatar=false
+1793878902.983848 selected A leading generation=1 count=1
+1793878904.171455 observation A leading open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793878904.171849 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false

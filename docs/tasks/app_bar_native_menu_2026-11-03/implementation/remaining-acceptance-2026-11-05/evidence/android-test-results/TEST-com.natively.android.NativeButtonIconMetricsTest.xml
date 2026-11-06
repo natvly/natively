@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.NativeButtonIconMetricsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T23:52:04.784Z" hostname="MacBookPro" time="1.743">
+  <properties/>
+  <testcase name="version14WireUsesNativeMetricsAndRejectsMalformedOrStaleBatchesAtomically" classname="com.natively.android.NativeButtonIconMetricsTest" time="0.198"/>
+  <testcase name="version14AppBarNestedRecordsHaveExactFramingAndContext" classname="com.natively.android.NativeButtonIconMetricsTest" time="0.13"/>
+  <testcase name="nativeDefaultsAndFittingMatchIndependentComponents" classname="com.natively.android.NativeButtonIconMetricsTest" time="0.501"/>
+  <testcase name="overrideClearAndThemeCyclesKeepTheActualControlAndCallbacks" classname="com.natively.android.NativeButtonIconMetricsTest" time="0.914"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

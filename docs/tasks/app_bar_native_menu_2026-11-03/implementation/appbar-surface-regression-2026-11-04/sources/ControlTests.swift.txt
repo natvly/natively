@@ -1,0 +1,149 @@
+import XCTest
+import UIKit
+final class ControlTests: XCTestCase {
+    private func capture(_ app: XCUIApplication, _ name: String) {
+        print("FITTING \(name) \(app.debugDescription)")
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name; shot.lifetime = .keepAlways; add(shot)
+    }
+
+    func testAppBarSurfacePairs() { surfacePairs(bundle: "dev.natively.bodymenu", prefix: "application") }
+    func testIndependentUIKitSurfacePairs() { surfacePairs(bundle: "dev.natively.bodydriver20261104", prefix: "reference") }
+
+    func testAppBarSemanticPaintPairs() {
+        semanticBarPairs(bundle: "dev.natively.bodymenu", prefix: "application")
+    }
+
+    func testIndependentUIKitSemanticBarPairs() {
+        semanticBarPairs(bundle: "dev.natively.bodydriver20261104", prefix: "reference")
+    }
+
+    private func semanticBarPairs(bundle: String, prefix: String) {
+        let app = XCUIApplication(bundleIdentifier: bundle)
+        for theme in ["dark", "light"] {
+            app.launchArguments = ["-menu-" + theme]
+            app.launch()
+            XCTAssertTrue(app.buttons["Leading ellipsis"].waitForExistence(timeout: 25))
+            var selections = 0
+            for style in 0..<6 {
+                if style >= 4 {
+                    let name = "\(prefix)-\(theme)-style-\(style)-menu-true"
+                    capture(app, name)
+                    for label in ["Leading ellipsis", "Menu ellipsis", "Ordinary ellipsis"] {
+                        assertRoundPaint(app, label: label, dark: theme == "dark")
+                    }
+                    app.buttons["Leading ellipsis"].tap()
+                    XCTAssertTrue(app.buttons["Select action"].waitForExistence(timeout: 4))
+                    XCTAssertFalse(app.buttons["Disabled action"].isEnabled)
+                    capture(app, name + "-open")
+                    app.buttons["Select action"].tap()
+                    selections += 1
+                    XCTAssertTrue(app.staticTexts["Style \(style); association true; selections \(selections)"].waitForExistence(timeout: 4))
+                    capture(app, name + "-dismissed")
+                }
+                app.buttons["Next appearance"].tap()
+            }
+        }
+    }
+
+    private func surfacePairs(bundle: String, prefix: String) {
+        let app = XCUIApplication(bundleIdentifier: bundle)
+        for theme in ["dark", "light"] {
+            app.launchArguments = ["-menu-" + theme]
+            app.launch()
+            XCTAssertTrue(app.buttons["Leading ellipsis"].waitForExistence(timeout: 25))
+            var selections = 0
+            for style in 0..<8 {
+                for associated in [true, false] {
+                    let name = "\(prefix)-\(theme)-style-\(style)-menu-\(associated)"
+                    capture(app, name)
+                    if [4, 5, 6].contains(style) {
+                        assertRoundPaint(app, label: "Leading ellipsis", dark: theme == "dark")
+                        assertRoundPaint(app, label: "Menu ellipsis", dark: theme == "dark")
+                        assertRoundPaint(app, label: "Ordinary ellipsis", dark: theme == "dark")
+                    }
+                    if associated {
+                        app.buttons["Leading ellipsis"].tap()
+                        XCTAssertTrue(app.buttons["Select action"].waitForExistence(timeout: 4))
+                        XCTAssertFalse(app.buttons["Disabled action"].isEnabled)
+                        if [4, 5].contains(style) { capture(app, name + "-open") }
+                        app.buttons["Select action"].tap()
+                        selections += 1
+                        XCTAssertTrue(app.staticTexts["Style \(style); association true; selections \(selections)"].waitForExistence(timeout: 4))
+                        app.buttons["Menu ellipsis"].tap()
+                        XCTAssertTrue(app.buttons["Select action"].waitForExistence(timeout: 4))
+                        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)).tap()
+                        XCTAssertTrue(app.buttons["Select action"].waitForNonExistence(timeout: 5))
+                        if [4, 5].contains(style) { capture(app, name + "-dismissed") }
+                    }
+                    app.buttons["Toggle leading menu"].tap()
+                    XCTAssertTrue(app.staticTexts["Style \(style); association \(!associated); selections \(selections)"].waitForExistence(timeout: 4))
+                }
+                app.buttons["Next appearance"].tap()
+            }
+        }
+    }
+
+    // Screenshot pixels, not accessibility/tap bounds, establish the surface.
+    // Only isolated semantic bar surfaces are round; shared groups and explicit
+    // configured factories intentionally have their own native geometry.
+    private func assertRoundPaint(_ app: XCUIApplication, label: String, dark: Bool) {
+        let frame = app.buttons[label].frame
+        let image = app.screenshot().image.cgImage!
+        let scale = CGFloat(image.width) / app.frame.width
+        let rect = CGRect(x: frame.midX - 27, y: frame.midY - 25, width: 54, height: 50)
+        let crop = image.cropping(to: CGRect(x: rect.minX * scale, y: rect.minY * scale,
+            width: rect.width * scale, height: rect.height * scale))!
+        let w = crop.width, h = crop.height
+        var rgba = [UInt8](repeating: 0, count: w * h * 4)
+        let context = CGContext(data: &rgba, width: w, height: h, bitsPerComponent: 8,
+            bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        context.draw(crop, in: CGRect(x: 0, y: 0, width: w, height: h))
+        var mask = [Bool](repeating: false, count: w * h)
+        for p in 0..<(w * h) {
+            let c = rgba[(p * 4)..<(p * 4 + 3)]
+            mask[p] = dark ? c.max()! > 18 : c.min()! < 230
+        }
+        // These crops contain one isolated button and no neighboring text.
+        // A native light glass outline can have disconnected painted arcs;
+        // measure their union rather than mistaking one arc for the surface.
+        let painted = mask.indices.filter { mask[$0] }
+        XCTAssertGreaterThan(painted.count, 100, "Surface must be measurable \(label)")
+        guard !painted.isEmpty else { return }
+        let xs = painted.map { $0 % w }, ys = painted.map { $0 / w }
+        var width = xs.max()! - xs.min()! + 1, height = ys.max()! - ys.min()! + 1
+        var method = "paint-union"
+        if !dark && height < 90 {
+            // iOS26 light glass is brighter than its shadow, so a dark-pixel
+            // threshold sees only the glyph. Locate the bright rim's outward
+            // contrast edge independently on four axes, outside the glyph.
+            func rim(horizontal: Bool, sign: Int) -> Int? {
+                let centerX = w / 2, centerY = h / 2
+                let limit = min(w, h) / 2 - 1
+                func luminance(_ distance: Int) -> Int {
+                    let x = centerX + (horizontal ? sign * distance : 0)
+                    let y = centerY + (horizontal ? 0 : sign * distance)
+                    return Int(rgba[(y * w + x) * 4])
+                }
+                let distances = Array(35...limit)
+                guard let edge = distances.max(by: {
+                    luminance($0 - 1) - luminance($0) < luminance($1 - 1) - luminance($1)
+                }), luminance(edge - 1) - luminance(edge) >= 4 else { return nil }
+                return edge
+            }
+            if let left = rim(horizontal: true, sign: -1), let right = rim(horizontal: true, sign: 1),
+                let top = rim(horizontal: false, sign: -1), let bottom = rim(horizontal: false, sign: 1) {
+                width = left + right - 1; height = top + bottom - 1
+                method = "four-axis-bright-rim"
+            }
+        }
+        XCTAssertGreaterThan(width, 90, "Measure the background, not the glyph")
+        XCTAssertGreaterThan(height, 90, "Measure the background, not the glyph")
+        print("PAINT \(label) dark=\(dark) pixels=\(width)x\(height) painted=\(painted.count) method=\(method)")
+        XCTAssertLessThan(width, w - 2, "Surface must not be clipped by the measurement crop")
+        XCTAssertLessThan(height, h - 2, "Surface must not be clipped by the measurement crop")
+        XCTAssertEqual(Double(width), Double(height), accuracy: 3,
+            "Equivalent isolated toolbar backgrounds must remain circular: \(label)")
+    }
+}

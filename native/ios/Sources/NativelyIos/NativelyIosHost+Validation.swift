@@ -77,6 +77,17 @@ extension NativelyIosHost {
             if case .intValue(let id) = value { return id > 0 }
             return false
         }
+        if name == "menuAnchor" {
+            if value == .nullValue { return ["AppBarIconButton", "IconButton", "TextButton", "UIButton"].contains(viewType ?? "") }
+            guard natively_ios_app_bar_menu_abi_version() == 3 else { return false }
+            guard ["AppBarIconButton", "IconButton", "TextButton", "UIButton"].contains(viewType ?? ""), case .stringValue(let encoded) = value else { return false }
+            return (try? NativelyNativeMenu.parse(encoded,
+                minimumVersion: viewType == "AppBarIconButton" ? 2 : 3)) != nil
+        }
+        if viewType == "IconButton" && name == "hostedSubtreeRoot" {
+            if case .intValue(let id) = value { return id > 0 }; return value == .nullValue
+        }
+        if viewType == "IconButton" && name == "hostedSubtreeMode" { return value == .nullValue || value == .intValue(1) }
         if ["TextButton", "IconButton"].contains(viewType ?? "") {
             return NativelyMeasurementHost.validButtonProperty(name, value)
         }
@@ -528,3 +539,125 @@ extension NativelyIosHost {
 func isPassiveNativeContent(_ type: String?) -> Bool {
     ["UIView", "UILabel", "NativeCircularProgress"].contains(type ?? "")
 }
+
+#if canImport(UIKit)
+import UIKit
+
+/// Immutable native projection; the existing host resolves action validity.
+struct NativelyNativeMenu {
+    struct Row {
+        let token: UInt64
+        let label: String
+        let enabled: Bool
+        let checked: Bool?
+        let image: UIImage?
+        var children: [Row]? = nil
+    }
+
+    let enabled: Bool
+    let owner: UInt64
+    let elementSize: Int?
+    let rows: [Row]
+
+    func selectable(_ token: UInt64) -> Bool {
+        func contains(_ rows: [Row]) -> Bool {
+            rows.contains { row in
+                guard row.enabled else { return false }
+                if let children = row.children { return contains(children) }
+                return row.token == token
+            }
+        }
+        return enabled && contains(rows)
+    }
+    var canOpen: Bool { enabled && !rows.isEmpty }
+
+    enum Invalid: Error { case descriptor }
+
+    static func parse(_ encoded: String, minimumVersion: UInt64 = 2) throws -> NativelyNativeMenu {
+        func fail() throws -> Never { throw Invalid.descriptor }
+        func object(_ value: Any, _ keys: Set<String>) throws -> [String: Any] {
+            guard let result = value as? [String: Any], Set(result.keys) == keys else { try fail() }
+            return result
+        }
+        func boolean(_ value: Any?) throws -> Bool {
+            guard let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() else { try fail() }
+            return number.boolValue
+        }
+        func integer(_ value: Any?) throws -> UInt64 {
+            guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+                  !["f", "d"].contains(String(cString: number.objCType)), number.int64Value >= 0 else { try fail() }
+            return number.uint64Value
+        }
+        let data = Data(encoded.utf8)
+        let raw = try JSONSerialization.jsonObject(with: data)
+        guard let fields = raw as? [String: Any] else { try fail() }
+        let version = try integer(fields["version"])
+        guard (minimumVersion...3).contains(version) else { try fail() }
+        let json = try object(raw, ["version", "owner", "enabled", "iosPreferredElementSize", "items"])
+        guard let items = json["items"] as? [Any] else { try fail() }
+        guard let text = json["owner"] as? String, text.range(of: "^[0-7][0-9a-f]{15}$", options: .regularExpression) != nil,
+              let owner = UInt64(text, radix: 16), owner > 0 else { try fail() }
+        let size: Int?
+        if json["iosPreferredElementSize"] is NSNull { size = nil }
+        else {
+            let value = try integer(json["iosPreferredElementSize"])
+            guard (1...3).contains(value) else { try fail() }
+            size = Int(value)
+        }
+        var tokens = Set<UInt64>()
+        func parseRows(_ items: [Any]) throws -> [Row] { try items.map { item -> Row in
+            let row = try object(item, version == 3 ? ["token", "label", "enabled", "checked", "icon", "iconColor", "children"] : ["token", "label", "enabled", "checked", "icon", "iconColor"])
+            guard let text = row["token"] as? String, text.range(of: "^[0-7][0-9a-f]{15}$", options: .regularExpression) != nil,
+                  let token = UInt64(text, radix: 16), token > 0, tokens.insert(token).inserted,
+                  let label = row["label"] as? String, !label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { try fail() }
+            let checked = row["checked"] is NSNull ? nil : try boolean(row["checked"])
+            let tint: UInt32?
+            if row["iconColor"] is NSNull { tint = nil }
+            else {
+                let value = try integer(row["iconColor"])
+                guard value <= UInt64(UInt32.max) else { try fail() }
+                tint = UInt32(value)
+            }
+            var image: UIImage?
+            if !(row["icon"] is NSNull) {
+                let icon = try object(row["icon"]!, ["kind", "name"])
+                guard icon["kind"] as? String == "symbol", let name = icon["name"] as? String,
+                      let resource = UIImage(systemName: name) else { try fail() }
+                image = tint.map { resource.withTintColor(NativelyTextStyleResolver.resolveColor($0), renderingMode: .alwaysOriginal) } ?? resource
+            }
+            guard size != 1 || image != nil else { try fail() }
+            let enabled = try boolean(row["enabled"])
+            var children: [Row]?
+            if version == 3, !(row["children"] is NSNull) {
+                guard let nested = row["children"] as? [Any], checked == nil,
+                      enabled == !nested.isEmpty else { try fail() }
+                children = try parseRows(nested)
+            }
+            return Row(token: token, label: label, enabled: enabled, checked: checked, image: image, children: children)
+        }
+        }
+        return NativelyNativeMenu(enabled: try boolean(json["enabled"]), owner: owner, elementSize: size, rows: try parseRows(items))
+    }
+
+    func menu(title: String = "", select: @escaping (UInt64) -> Void) -> UIMenu {
+        func elements(_ rows: [Row]) -> [UIMenuElement] {
+            rows.map { row in
+                if let children = row.children, !children.isEmpty {
+                    return UIMenu(title: row.label, image: row.image, children: elements(children))
+                }
+                return UIAction(title: row.label, image: row.image, attributes: row.enabled ? [] : .disabled,
+                    state: row.checked == true ? .on : .off) { _ in select(row.token) }
+            }
+        }
+        let menu = UIMenu(title: title, children: elements(rows))
+        if #available(iOS 16.0, *), let elementSize {
+            switch elementSize {
+            case 1: menu.preferredElementSize = .small
+            case 2: menu.preferredElementSize = .medium
+            default: menu.preferredElementSize = .large
+            }
+        }
+        return menu
+    }
+}
+#endif

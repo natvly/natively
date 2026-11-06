@@ -1,0 +1,94 @@
+package org.natively.assessment.menu
+
+import android.view.View
+import android.widget.FrameLayout
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.unit.*
+import androidx.compose.ui.window.PopupProperties
+
+// Mirrors the pinned official MenuWithCascadingMenusSample's popup ownership:
+// focusable root, non-focusable child, checked/hovered parent expansion.
+class MenuPresenter(root: FrameLayout, private val select: (String) -> Unit) {
+    private var expanded by mutableStateOf(false)
+    private var bounds by mutableStateOf(IntRect.Zero)
+    private val host = ComposeView(root.context)
+
+    init {
+        host.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        root.addView(host, FrameLayout.LayoutParams(1, 1))
+        host.setContent {
+            MaterialExpressiveTheme(colorScheme = if (androidx.compose.foundation.isSystemInDarkTheme()) darkColorScheme() else expressiveLightColorScheme()) {
+                val native = MenuDefaults.rememberDropdownMenuPopupPositionProvider(MenuAnchorPosition.Below)
+                val provider = remember(native) {
+                    object : DropdownMenuPopupPositionProvider {
+                        override val transformOrigin: TransformOrigin get() = native.transformOrigin
+                        override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize,
+                            layoutDirection: LayoutDirection, popupContentSize: IntSize) =
+                            native.calculatePosition(bounds, windowSize, layoutDirection, popupContentSize)
+                    }
+                }
+                Box {
+                    DropdownMenuPopup(expanded, {
+                        android.util.Log.i("NestedProbe", "DISMISS expressive")
+                        expanded = false
+                    }, popupPositionProvider = provider) {
+                        DropdownMenuGroup(MenuDefaults.groupShape(0, 1)) {
+                            DropdownMenuItem(text = { Text("Profile") }, onClick = {
+                                select("Profile"); expanded = false
+                            }, shape = MenuDefaults.leadingItemShape)
+                            Box {
+                                val interaction = remember { MutableInteractionSource() }
+                                val hovered by interaction.collectIsHoveredAsState()
+                                var checked by remember { mutableStateOf(false) }
+                                DropdownMenuItem(text = { Text("Options") }, onClick = {
+                                    checked = !checked
+                                    android.util.Log.i("NestedProbe", "SUBMENU $checked")
+                                }, shape = MenuDefaults.middleItemShape,
+                                    interactionSource = interaction,
+                                    trailingContent = { Text("›") },
+                                    modifier = Modifier.onGloballyPositioned {
+                                        android.util.Log.i("NestedProbe", "OPTIONS ${it.positionOnScreen()} ${it.size}")
+                                    })
+                                DropdownMenuPopup(expanded = checked || hovered,
+                                    onDismissRequest = { checked = false },
+                                    popupPositionProvider = MenuDefaults.rememberDropdownMenuPopupPositionProvider(MenuAnchorPosition.End),
+                                    properties = PopupProperties(focusable = true)) {
+                                    DropdownMenuGroup(MenuDefaults.groupShape(0, 1)) {
+                                        CheckableDropdownMenuItem(checked = true,
+                                            onCheckedChange = { select("Notifications"); expanded = false },
+                                            text = { Text("Notifications") },
+                                            shapes = MenuDefaults.itemShape(0, 2),
+                                            modifier = Modifier.onGloballyPositioned {
+                                                android.util.Log.i("NestedProbe", "LEAF ${it.positionOnScreen()} ${it.size}")
+                                            })
+                                        DropdownMenuItem(text = { Text("Export…") }, enabled = false,
+                                            onClick = {}, shape = MenuDefaults.trailingItemShape)
+                                    }
+                                }
+                            }
+                            DropdownMenuItem(text = { Text("Unavailable") }, enabled = false,
+                                onClick = {}, shape = MenuDefaults.trailingItemShape)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    fun open(view: View) {
+        val point = IntArray(2)
+        view.getLocationInWindow(point)
+        bounds = IntRect(point[0], point[1], point[0] + view.width, point[1] + view.height)
+        expanded = true
+    }
+    fun dispose() { expanded = false; host.disposeComposition() }
+}

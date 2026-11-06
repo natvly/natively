@@ -1,0 +1,542 @@
+{
+  "assessment": "Official Compose Material3 Expressive menu vs AppCompat; independent native probes only",
+  "generatedAt": "2026-11-03T22:32:41.926Z",
+  "branch": "phase/15-theme-adaptive-design",
+  "head": "180ecfdb1b93c4b8e4f9482cf88cb81a053ea240",
+  "recommendation": "Adopt official Compose for visible triggers subject to explicit approval; retain AppCompat native SubMenu for automatic overflow",
+  "implementationApproval": false,
+  "phase15": "open",
+  "official": {
+    "material3": "1.5.0-beta02",
+    "releaseDate": "2026-10-21",
+    "status": "beta",
+    "latestStable": "1.4.0",
+    "selectedApiOptInRequired": false,
+    "compose": "1.12.0",
+    "material3MinSdk": 24,
+    "uiMinSdk": 23,
+    "minCompileSdk": 37,
+    "minAgp": "9.1.0",
+    "sourceRevision": "e4d933c98df7baa7ea2b83eea6e086915961e0ff",
+    "artifacts": [
+      {
+        "path": "/tmp/natively-menu-material3-1.5.0-beta02-sources.jar",
+        "bytes": 906139,
+        "sha256": "124c8c15190772daf273007dbf54524ef4f66e0a4afa9f3c6a25190ca13d0387",
+        "modifiedAt": "2026-11-03T21:47:38.050Z"
+      },
+      {
+        "path": "/tmp/natively-compose-menu-assessment/material3.aar",
+        "bytes": 4890679,
+        "sha256": "937daaf7b67833e9efceb297a3a89f957ccd993f7d736e1ac96ef7ff5081e5db",
+        "modifiedAt": "2026-11-03T21:49:12.668Z"
+      },
+      {
+        "path": "/tmp/natively-compose-menu-assessment/ui-sources.jar",
+        "bytes": 1026542,
+        "sha256": "f54c3721df3a0b066cc3c010db0e8d5ba4d57894fe7c4c9bbf71505d982e31be",
+        "modifiedAt": "2026-11-03T21:48:47.457Z"
+      },
+      {
+        "path": "/tmp/natively-compose-menu-assessment/ui.aar",
+        "bytes": 4047839,
+        "sha256": "3d2d83c96546c380cbc582329ece0da74a4f9267d52c6dead69c2272bfce0313",
+        "modifiedAt": "2026-11-03T21:52:33.065Z"
+      }
+    ]
+  },
+  "toolchain": {
+    "agp": "9.1.1",
+    "gradle": "9.3.1",
+    "jdk": "17.0.14",
+    "kotlin": "2.4.0",
+    "composeCompilerPlugin": "2.4.0",
+    "minSdk": 24,
+    "compileSdk": 37,
+    "targetSdk": 36,
+    "pinnedFlutterZeroCompileSdk": 36,
+    "resolvedActivity": "1.10.1",
+    "resolvedFragment": "1.9.1",
+    "resolvedLifecycle": "2.10.0",
+    "resolvedActivityCompose": "1.10.1 (transitive from Material3)",
+    "mdc": "1.14.0"
+  },
+  "build": {
+    "result": "4 APK variants successful",
+    "logSha256": "3bcf1af050df29fcdcf0dae75e84af9a82072e14dab723d83ecc5412529b4a7b",
+    "releaseSettings": "unsigned; R8 optimize/minify and resource shrink; identical common harness/min/target/compile SDK and MDC",
+    "builds": {
+      "baseline": {
+        "debug": {
+          "path": "/tmp/natively-compose-menu-assessment/build/outputs/apk/baseline/debug/app-baseline-debug.apk",
+          "bytes": 8583697,
+          "sha256": "259643d1d2272d0e4d15d1ea9887fedc711ccec1b1908a003095c97d0a61dfe4",
+          "modifiedAt": "2026-11-03T22:13:38.700Z"
+        },
+        "release": {
+          "path": "/tmp/natively-compose-menu-assessment/build/outputs/apk/baseline/release/app-baseline-release-unsigned.apk",
+          "bytes": 1228839,
+          "sha256": "4b595b1427bd2fb51871d185fede7c8ff10117d76bd152846d977d548936a390",
+          "modifiedAt": "2026-11-03T22:13:44.824Z"
+        }
+      },
+      "expressive": {
+        "debug": {
+          "path": "/tmp/natively-compose-menu-assessment/build/outputs/apk/expressive/debug/app-expressive-debug.apk",
+          "bytes": 18434525,
+          "sha256": "49cbfd3446676c06ac892c0c50f27d0275da9f09637a3bc36402671b8c827e04",
+          "modifiedAt": "2026-11-03T22:13:39.343Z"
+        },
+        "release": {
+          "path": "/tmp/natively-compose-menu-assessment/build/outputs/apk/expressive/release/app-expressive-release-unsigned.apk",
+          "bytes": 2059985,
+          "sha256": "5b20f6f49ef1132838d6090175e3c26d8fc4662f408ea1b40670e6bc619189eb",
+          "modifiedAt": "2026-11-03T22:13:55.252Z"
+        }
+      }
+    },
+    "compressedReleaseDeltaBytes": 831146,
+    "compressedReleaseDeltaMiB": 0.7926425933837891,
+    "productionAabSizeMeasured": false,
+    "startupMeasured": false,
+    "memoryMeasured": false,
+    "baselinePackagedCompose": "absent from baselineReleaseRuntimeClasspath"
+  },
+  "runtime": {
+    "serial": "emulator-5554",
+    "api": 36,
+    "device": "sdk_gphone16k_arm64",
+    "olderRuntimeExecuted": false,
+    "newDevicesCreated": false,
+    "physicalDevicesOperated": false,
+    "existingUiAutomation": "Not stopped/reset or accessed after user instruction",
+    "interruption": "Corrected capture stopped on foreign foreground dev.natively.centertitleacceptance/.MainActivity; no subsequent device input"
+  },
+  "inputRunA": {
+    "completedCases": 14,
+    "originalApkSha256": "unavailable: earlier harness revision; limited functional evidence only",
+    "cases": [
+      {
+        "flavor": "baseline",
+        "theme": "light",
+        "input": "View-tree-derived icon tap → Back → avatar tap → Escape",
+        "events": []
+      },
+      {
+        "flavor": "baseline",
+        "theme": "dark",
+        "input": "View-tree-derived icon tap → Back → avatar tap → Escape",
+        "events": []
+      },
+      {
+        "flavor": "baseline",
+        "theme": "rtl-large",
+        "input": "View-tree-derived icon tap → Back → avatar tap → Escape",
+        "events": []
+      },
+      {
+        "flavor": "baseline",
+        "mutation": "Replace callback",
+        "expectation": "selected id=2 generation=2",
+        "events": [
+          "11-03 23:10:55.611  7445  7445 I MenuProbe: selected id=2 generation=2 events=1"
+        ]
+      },
+      {
+        "flavor": "baseline",
+        "mutation": "Remove item",
+        "expectation": "rejected id=2",
+        "events": [
+          "11-03 23:11:00.371  7539  7539 I MenuProbe: rejected id=2 token=1 generation=1"
+        ]
+      },
+      {
+        "flavor": "baseline",
+        "mutation": "Disable item",
+        "expectation": "rejected id=2",
+        "events": [
+          "11-03 23:11:05.182  7638  7638 I MenuProbe: rejected id=2 token=1 generation=1"
+        ]
+      },
+      {
+        "flavor": "baseline",
+        "mutation": "Remove owner",
+        "expectation": "visually inspect no popup",
+        "events": []
+      },
+      {
+        "flavor": "expressive",
+        "theme": "light",
+        "input": "View-tree-derived icon tap → Back → avatar tap → Escape",
+        "events": []
+      },
+      {
+        "flavor": "expressive",
+        "theme": "dark",
+        "input": "View-tree-derived icon tap → Back → avatar tap → Escape",
+        "events": []
+      },
+      {
+        "flavor": "expressive",
+        "theme": "rtl-large",
+        "input": "View-tree-derived icon tap → Back → avatar tap → Escape",
+        "events": []
+      },
+      {
+        "flavor": "expressive",
+        "mutation": "Replace callback",
+        "expectation": "selected id=2 generation=2",
+        "events": [
+          "11-03 23:11:47.653  8909  8909 I MenuProbe: selected id=2 generation=2 events=1"
+        ]
+      },
+      {
+        "flavor": "expressive",
+        "mutation": "Remove item",
+        "expectation": "rejected id=2",
+        "events": [
+          "11-03 23:11:53.432  9011  9011 I MenuProbe: rejected id=2 token=1 generation=1"
+        ]
+      },
+      {
+        "flavor": "expressive",
+        "mutation": "Disable item",
+        "expectation": "rejected id=2",
+        "events": [
+          "11-03 23:11:58.702  9102  9102 I MenuProbe: rejected id=2 token=1 generation=1"
+        ]
+      },
+      {
+        "flavor": "expressive",
+        "mutation": "Remove owner",
+        "expectation": "visually inspect no popup",
+        "events": []
+      }
+    ],
+    "replacementScope": "Current handler-generation surrogate, not actual Dart callback object replacement"
+  },
+  "pending": [
+    "Unchecked-state standalone reopening/outside-tap extension not executed",
+    "TalkBack speech/traversal and exact initial/returned focus",
+    "Older supported runtime execution",
+    "Long menus and narrow AppBars",
+    "Natively State/native identity and full lifecycle/reset",
+    "Natively search/overflow/progress/transport integration",
+    "Production release startup/memory/AAB cost"
+  ],
+  "sources": [
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/probe/README.md",
+      "bytes": 3626,
+      "sha256": "53c4e4233116fa1084d9a8dde87b495b69d941b121072064356870b16bb07946",
+      "modifiedAt": "2026-11-03T22:26:26.939Z"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/probe/capture.mjs",
+      "bytes": 7079,
+      "sha256": "a8135857a2a86f5ee7aa9722dc7ecd41631611705ab29fd0b87054da45c6c843",
+      "modifiedAt": "2026-11-03T22:26:58.504Z"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/probe/gradle.properties",
+      "bytes": 73,
+      "sha256": "559f7c4cdb2db9dc340474d16227215869250b38e4cbce0e2b910dc2e1b7ec2f",
+      "modifiedAt": "2026-11-03T21:54:14.080Z"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/probe/render-evidence.sh",
+      "bytes": 1249,
+      "sha256": "8f96f97d802e8d258bc0d5e2aa55ef8e4a777006d5d310e3916100f16d71c648",
+      "modifiedAt": "2026-11-03T22:22:41.608Z"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/probe/settings.gradle.kts",
+      "bytes": 435,
+      "sha256": "6fb771cccca18d7c281c05608cb31cc2cf4a7883583a1e3f84c9ab45b290605d",
+      "modifiedAt": "2026-11-03T21:54:14.079Z"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/probe/app/build.gradle.kts",
+      "bytes": 1596,
+      "sha256": "707b61bc7d5d86f69aa8be93be038eed55cf067219feee931f899016be3d01d1",
+      "modifiedAt": "2026-11-03T21:55:17.022Z"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/probe/app/src/main/AndroidManifest.xml",
+      "bytes": 510,
+      "sha256": "d25ecf60729c521ae8bf984b93fe267eb0c078343dd35a8bd438841d9528fc24",
+      "modifiedAt": "2026-11-03T21:54:14.081Z"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/probe/app/src/main/res/drawable/ic_check.xml",
+      "bytes": 288,
+      "sha256": "8538774ed29a11a2514d00445840f6cb8168efe8553e13157d7cbe780956f284",
+      "modifiedAt": "2026-11-03T21:56:15.809Z"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/probe/app/src/main/res/values/styles.xml",
+      "bytes": 113,
+      "sha256": "75324c9c3505ef69a9386e24a75b3a376383563c20b32a6896c28cbd0aa25ebb",
+      "modifiedAt": "2026-11-03T21:54:14.081Z"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/probe/app/src/baseline/java/org/natively/assessment/menu/MenuPresenter.kt",
+      "bytes": 1626,
+      "sha256": "8fd0b3092519b437f745c77ffc92bbb91ca7ca47794f8df3ccfe3ebc0c82f5c1",
+      "modifiedAt": "2026-11-03T22:13:35.658Z"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/probe/app/src/expressive/java/org/natively/assessment/menu/MenuPresenter.kt",
+      "bytes": 7062,
+      "sha256": "9efe6329c918458b1bb585b086c7ad98e99f891bd3301a2f1dd6d4d076b8b85e",
+      "modifiedAt": "2026-11-03T22:13:35.658Z"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/probe/app/src/main/java/org/natively/assessment/menu/ProbeActivity.kt",
+      "bytes": 5922,
+      "sha256": "2100940a034edc193b9aa7344ef128ee947dd1205fd8f184801440a9608f8ebf",
+      "modifiedAt": "2026-11-03T22:13:35.658Z"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/accessibility-snapshot.json",
+      "bytes": 1387,
+      "sha256": "de8ac6a6e87c724ec5c0b8e953231d96f54121a43f3463d889009c524957fdae",
+      "modifiedAt": "2026-11-03T22:28:25.425Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/baseline-dark-avatar.png",
+      "bytes": 125236,
+      "sha256": "240cda94e3f9158733882ff72f8177b32b0fc00514c86d62a066559426a15578",
+      "modifiedAt": "2026-11-03T22:20:20.905Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/baseline-dark.png",
+      "bytes": 136351,
+      "sha256": "ec3984501d8bb2e1270e73f99c1c1093f4cbb657e41f0ad3677d58480a1ab7e9",
+      "modifiedAt": "2026-11-03T22:20:19.401Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/baseline-disable-item.png",
+      "bytes": 114018,
+      "sha256": "2f417c1cc595b5e0580b8295cb13e32c64d02d38da34e851eb7d43e23d4c18f8",
+      "modifiedAt": "2026-11-03T22:20:40.630Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/baseline-light-avatar.png",
+      "bytes": 122741,
+      "sha256": "f7d352870b09341717c0cbf80333ba829b3204d4c556117f75e2c3ee30ec169a",
+      "modifiedAt": "2026-11-03T22:20:15.756Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/baseline-light.png",
+      "bytes": 133408,
+      "sha256": "f61e58d7188b80495157e369f135ccaf6be8a48aa41789553eb63e46d90979a1",
+      "modifiedAt": "2026-11-03T22:20:14.301Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/baseline-motion-frames.png",
+      "bytes": 121245,
+      "sha256": "59c04cf0dcaffe1c8a8d2e3f790e8119c9d68c88e16c5b185e9374731f98e2a5",
+      "modifiedAt": "2026-11-03T22:22:42.080Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/baseline-motion.mp4",
+      "bytes": 519449,
+      "sha256": "c3b922211f5b85c1fde99d7e294cc9e0e847479a6e4a631024ddab13b4e90783",
+      "modifiedAt": "2026-11-03T22:21:01.084Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/baseline-release-dependencies.txt",
+      "bytes": 27101,
+      "sha256": "7a8418e60d991ee3e46e5a9de980e992814d35b7a2d73b5f60d0eb30fc9e61bd",
+      "modifiedAt": "2026-11-03T22:28:25.422Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/baseline-remove-item.png",
+      "bytes": 114050,
+      "sha256": "adaa094742bd066d4a8f6ede4282475d3cde8e0c0c976f3a9fcabddb822a6fb2",
+      "modifiedAt": "2026-11-03T22:20:35.653Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/baseline-remove-owner.png",
+      "bytes": 113144,
+      "sha256": "a20a70f4a35dd72c54c69d269f12a71f27d12dbdbdbeb75f5a1d55878b2ef523",
+      "modifiedAt": "2026-11-03T22:20:44.710Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/baseline-replace-callback.png",
+      "bytes": 113039,
+      "sha256": "45d2238e4b1e237590c8b607a859fef79be1736cbba46a85aeb3c466b1ea35e5",
+      "modifiedAt": "2026-11-03T22:20:30.925Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/baseline-rtl-large-avatar.png",
+      "bytes": 182855,
+      "sha256": "1b7fd638fc66aaf9d37270979c560235aab2f8e58c10406fdc617d2311741d78",
+      "modifiedAt": "2026-11-03T22:20:25.695Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/baseline-rtl-large.png",
+      "bytes": 164240,
+      "sha256": "6cd2bc702efae2812fd77343882ab433dae745c1422ac960ae754bd2f5afb220",
+      "modifiedAt": "2026-11-03T22:20:24.280Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/baseline-tint-cleared.png",
+      "bytes": 134059,
+      "sha256": "b539980d44a9d9787aca139ec7e6b5e17021ce7a660776dcc4b33f2654cbda4f",
+      "modifiedAt": "2026-11-03T22:20:50.247Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/baseline-tint-snapshot.png",
+      "bytes": 131435,
+      "sha256": "ab0ace9867943dff9c0de64f88f4e71889fadfb76ef79dad0efc20efc36b8d8d",
+      "modifiedAt": "2026-11-03T22:20:48.719Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/comparison.png",
+      "bytes": 197439,
+      "sha256": "035bdf79a554c3f73e501bba6feefb46493750c9cb14d3d93c76fcce9ed888bd",
+      "modifiedAt": "2026-11-03T22:22:41.949Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/excluded-expressive-light-no-popup.png",
+      "bytes": 113466,
+      "sha256": "fd5498bfc522b5cf431fca68b0b19eef81f0f6aae9b62be8cce99ac8c21aa143",
+      "modifiedAt": "2026-11-03T22:21:06.041Z",
+      "status": "excluded: no open menu visible"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/expressive-dark-avatar.png",
+      "bytes": 125384,
+      "sha256": "43a8d1f0e8bd31b401fe0c83b8a255c564b0239cc669c34a623ccf2c41f88415",
+      "modifiedAt": "2026-11-03T22:21:12.702Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/expressive-dark.png",
+      "bytes": 138256,
+      "sha256": "3a9f11b2a0aa7094c537da7b790844523d9270e00b2e67753e0cecec9e2826ee",
+      "modifiedAt": "2026-11-03T22:21:11.224Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/expressive-disable-item.png",
+      "bytes": 107590,
+      "sha256": "646721395a090c22de2df8446322b1a8cf91cbc1f3c809fdfe479f2aa60734a7",
+      "modifiedAt": "2026-11-03T22:11:59.987Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/expressive-light-avatar.png",
+      "bytes": 122961,
+      "sha256": "5384e1cbf02198fa3d083511b264270b83de54829cb5a46ee1af5488aff9d890",
+      "modifiedAt": "2026-11-03T22:21:07.583Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/expressive-motion-frames.png",
+      "bytes": 130746,
+      "sha256": "30132894415db80069c61896e17fa7e5034518c15952ce1b7bc4deb8355fe091",
+      "modifiedAt": "2026-11-03T22:22:42.202Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/expressive-motion.mp4",
+      "bytes": 267019,
+      "sha256": "f9adfe0fd07f3419bf209b39bd5b79d53ac1b1fc5c23388efa40175c754e532a",
+      "modifiedAt": "2026-11-03T22:12:23.209Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/expressive-release-dependencies.txt",
+      "bytes": 57621,
+      "sha256": "6dcb6d401dfc8b685f78c7a13b20508618e27a30e2988f0b57af79da6eee3d01",
+      "modifiedAt": "2026-11-03T22:28:25.421Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/expressive-remove-item.png",
+      "bytes": 114452,
+      "sha256": "07ee7a7591f9672186432954dcb692fee8915c8de1ee21378570e090ff70501d",
+      "modifiedAt": "2026-11-03T22:21:29.413Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/expressive-remove-owner.png",
+      "bytes": 106853,
+      "sha256": "9a53cb1357950d4d1fc81f01afa8894bd9afbd0db19c15e625db7eddc3e545b7",
+      "modifiedAt": "2026-11-03T22:12:05.090Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/expressive-replace-callback.png",
+      "bytes": 113376,
+      "sha256": "89bdb77fbe8ec25b91c52c0c803f6e2e234aa7282c0164513e3993567cab6dfc",
+      "modifiedAt": "2026-11-03T22:21:24.127Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/expressive-rtl-large-avatar.png",
+      "bytes": 177538,
+      "sha256": "7c01dfdca698de49939bfd86ecbb7e5881f0648617d3209a1054dc6c061f0c1e",
+      "modifiedAt": "2026-11-03T22:21:18.036Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/expressive-rtl-large.png",
+      "bytes": 163108,
+      "sha256": "5bf54b2067bdb339c2ff197d233ce003ae11b15e23f0cedf7e0df3c06e8fb21c",
+      "modifiedAt": "2026-11-03T22:21:16.604Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/expressive-tint-cleared.png",
+      "bytes": 129524,
+      "sha256": "71253ef2ba9d60f219c0024d1fe4eb14deacce05be90cb5abb4dbf8949f7c04a",
+      "modifiedAt": "2026-11-03T22:12:11.290Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/expressive-tint-snapshot.png",
+      "bytes": 128490,
+      "sha256": "23d89acffdc5e43de2dde7db36eecc2b56d5b7d5b842f616703dab81adc182bc",
+      "modifiedAt": "2026-11-03T22:12:09.747Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/input-results.json",
+      "bytes": 60548,
+      "sha256": "fe79d27fc00148d100273580a992f60cc1b63f98fb3fd069f48f060c34c20c78",
+      "modifiedAt": "2026-11-03T22:12:23.249Z",
+      "status": "retained; see runs.md for run and scope"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_compose_assessment_2026-11-03/evidence/kotlin-compiler-dependencies.txt",
+      "bytes": 1562,
+      "sha256": "785f97295d7ce160aa85de731adbc909d2bf287ed4521c5f74e74c08f021c470",
+      "modifiedAt": "2026-11-03T22:31:24.570Z",
+      "status": "resolved compiler classpath confirms Kotlin compiler 2.4.0"
+    }
+  ],
+  "productionBlocker": "Protected Counter directly compiles shared host Kotlin; generated app transforms alone cannot supply its Compose build requirements. Separate explicit approval for bounded Counter Android build settings or alternative build integration is required."
+}

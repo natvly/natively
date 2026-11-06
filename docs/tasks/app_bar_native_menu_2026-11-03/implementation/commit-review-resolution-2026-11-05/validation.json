@@ -1,0 +1,105 @@
+{
+  "sdk": "Flutter 3.47.2 / Dart 3.13.2",
+  "framework": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+  "commands": [
+    {
+      "cwd": "packages/natively_widgets",
+      "command": "dart test test/app_bar_native_menu_test.dart",
+      "before": 24,
+      "after": 42,
+      "logs": [
+        "menu-before.log",
+        "menu-after.log"
+      ],
+      "exit": 0
+    },
+    {
+      "cwd": "packages/natively_widgets",
+      "command": "dart test test/app_bar_native_menu_test.dart test/icon_button_app_bar_test.dart test/button_state_test.dart test/navigation_transaction_commit_test.dart",
+      "passed": 214,
+      "exit": 0,
+      "log": "widgets.log"
+    },
+    {
+      "cwd": "packages/natively_ffi",
+      "command": "dart test test/menu_active_wire_test.dart test/body_subtree_measurement_v23_test.dart",
+      "passed": 4,
+      "exit": 0,
+      "log": "ffi.log"
+    },
+    {
+      "cwd": "packages/natively_widgets",
+      "command": "dart analyze test/app_bar_native_menu_test.dart",
+      "result": "No issues found",
+      "exit": 0,
+      "log": "analyze.log"
+    },
+    {
+      "cwd": ".",
+      "command": "dart format --output=none --set-exit-if-changed packages/natively_widgets/test/app_bar_native_menu_test.dart",
+      "changed": 0,
+      "exit": 0,
+      "log": "format.log"
+    },
+    {
+      "cwd": ".",
+      "command": "ruby -c docs/tasks/app_bar_native_menu_2026-11-03/implementation/commit-review-resolution-2026-11-05/verify.rb",
+      "result": "Syntax OK",
+      "exit": 0
+    },
+    {
+      "cwd": ".",
+      "command": "ruby docs/tasks/app_bar_native_menu_2026-11-03/implementation/commit-review-resolution-2026-11-05/verify.rb",
+      "exit": 0,
+      "result": "verification.json"
+    }
+  ],
+  "new_tests": 18,
+  "test_categories": "10 platform/capability combinations + 8 platform/body-subtree combinations; existing assertions retained",
+  "runtime_input": "None fresh; five completed eligible overlap sequences reused without repetition",
+  "reused_native_and_protected_integrity": "integrity.json",
+  "whitespace_tool_note": "Initial check wrapper incorrectly treated git diff --no-index status1 as a whitespace error despite empty output. Wrapper corrected; no source change was needed. See whitespace.log.",
+  "unresolved_gates": [
+    "iOS16–17.3 compliant direct mapping and actual execution",
+    "UIKit hardware keyboard",
+    "Deferred manual VoiceOver"
+  ],
+  "preserved_pending_decision": "N1 remains pending/unimplemented",
+  "retained_log_hashes": [
+    {
+      "path": "menu-before.log",
+      "bytes": 1920,
+      "sha256": "2c56ac0bbf3367319cb78bf3d08f17d3f9cfeca686c32d596212f1005b1ea4d2"
+    },
+    {
+      "path": "menu-after.log",
+      "bytes": 2860,
+      "sha256": "6ef036e0e012902112d520b057e13ec2940817ac7a2c7cc9a563853b6d50bf60"
+    },
+    {
+      "path": "widgets.log",
+      "bytes": 23805,
+      "sha256": "46db63cb8f306c202fdacdf84de411f1c7f8e29a6d740a7be96bac92119332da"
+    },
+    {
+      "path": "ffi.log",
+      "bytes": 556,
+      "sha256": "9b793e85c3ac54c259bee48a22a5044a41dfab79928c550febf626c6548a4ca9"
+    },
+    {
+      "path": "analyze.log",
+      "bytes": 60,
+      "sha256": "33457cf355e6f58e7a605718fbd9126448553ec865049c3b0c839fbf76974518"
+    },
+    {
+      "path": "format.log",
+      "bytes": 46,
+      "sha256": "ebf8691cd9669b02dd9d748aaf543551b337b2beb44f2d128dc7ffbfa0318f03"
+    },
+    {
+      "path": "whitespace.log",
+      "bytes": 329,
+      "sha256": "cb0ffd76dd7bd780b69326d4e14fb344ca68511159c9c4dbde1b09a75c050cba"
+    }
+  ]
+}

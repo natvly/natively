@@ -1,0 +1,13 @@
+objc[40460]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106828310) and /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x106988398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+MATCHED_FRAME light 0 ordinary=(24.000000000000004, 66.0, 38.0, 36.0) direct=(78.0, 66.0, 38.0, 36.0)
+MATCHED_FRAME light 1 ordinary=(324.0, 66.0, 38.0, 36.0) direct=(378.0, 66.0, 38.0, 36.0)
+MATCHED_FRAME light 2 ordinary=(24.00000000000001, 66.0, 41.999999999999986, 36.0) direct=(82.0, 66.0, 42.0, 36.0)
+/tmp/natively-direct-toolbar-20261104/ControlTests.swift:20: error: -[ControlTests.ControlTests testDirectToolbar] : XCTAssertEqual failed: ("(41.999999999999986, 36.0)") is not equal to ("(42.0, 36.0)")
+MATCHED_FRAME light 3 ordinary=(316.0, 66.0, 42.0, 36.0) direct=(374.0, 66.0, 42.0, 36.0)
+MATCHED_FRAME dark 0 ordinary=(24.000000000000004, 66.0, 38.0, 36.0) direct=(78.0, 66.0, 38.0, 36.0)
+MATCHED_FRAME dark 1 ordinary=(324.0, 66.0, 38.0, 36.0) direct=(378.0, 66.0, 38.0, 36.0)
+MATCHED_FRAME dark 2 ordinary=(24.00000000000001, 66.0, 41.999999999999986, 36.0) direct=(82.0, 66.0, 42.0, 36.0)
+/tmp/natively-direct-toolbar-20261104/ControlTests.swift:20: error: -[ControlTests.ControlTests testDirectToolbar] : XCTAssertEqual failed: ("(41.999999999999986, 36.0)") is not equal to ("(42.0, 36.0)")
+MATCHED_FRAME dark 3 ordinary=(316.0, 66.0, 42.0, 36.0) direct=(374.0, 66.0, 42.0, 36.0)
+Test Case '-[ControlTests.ControlTests testDirectToolbar]' failed (138.930 seconds).
+** TEST FAILED **

@@ -1,0 +1,52 @@
+package org.natively.assessment.menu
+
+import android.os.Bundle
+import android.util.Log
+import android.view.MenuItem
+import android.widget.FrameLayout
+import androidx.fragment.app.FragmentActivity
+import com.google.android.material.appbar.MaterialToolbar
+
+class ProbeActivity : FragmentActivity() {
+    var checked = true
+    var removed = false
+    var disabled = false
+    var tint = false
+    var isDark = false
+    private var calls = 0
+    private lateinit var presenter: MenuPresenter
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val root = FrameLayout(this)
+        val bar = MaterialToolbar(this).apply { title = "Native handoff PROBE" }
+        root.addView(bar, FrameLayout.LayoutParams(-1, 168))
+        root.setOnApplyWindowInsetsListener { _, insets -> root.setPadding(0, insets.systemWindowInsetTop, 0, 0); insets }
+        for ((id, title) in listOf(1 to "Task options", 2 to "Decline opening", 3 to "Disabled trigger")) {
+            bar.menu.add(0, id, id, title).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER); isEnabled = id != 3 }
+        }
+        presenter = MenuPresenter(this, root)
+        bar.setOnMenuItemClickListener { item ->
+            calls += 1
+            Log.i("MenuHandoff", "trigger callback calls=$calls id=${item.itemId} parentShowing=${bar.isOverflowMenuShowing} realBarAttached=${bar.isAttachedToWindow}")
+            if (item.itemId == 1) {
+                // No hidden button or posting: native click callback can present from real Toolbar.
+                presenter.open(bar)
+                Log.i("MenuHandoff", "public presenter open requested; parentShowing=${bar.isOverflowMenuShowing}")
+            }
+            true
+        }
+        setContentView(root)
+        root.viewTreeObserver.addOnPreDrawListener {
+            fun log(view: android.view.View) {
+                if (view.contentDescription != null || view is android.widget.TextView) {
+                    val p = IntArray(2); view.getLocationOnScreen(p)
+                    Log.i("HandoffBounds", "${view.contentDescription ?: (view as android.widget.TextView).text} ${p[0]} ${p[1]} ${view.width} ${view.height}")
+                }
+                if (view is android.view.ViewGroup) for (i in 0 until view.childCount) log(view.getChildAt(i))
+            }
+            log(root); true
+        }
+    }
+    fun select(id: Int, token: Int) { Log.i("MenuHandoff", "selected id=$id token=$token") }
+    override fun onDestroy() { presenter.dispose(); super.onDestroy() }
+}

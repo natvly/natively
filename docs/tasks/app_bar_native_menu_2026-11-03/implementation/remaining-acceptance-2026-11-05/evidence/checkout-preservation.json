@@ -1,0 +1,13 @@
+{
+  "compared": 280,
+  "changed": [
+    "native/android/tests/NativeMenuTest.kt",
+    "native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt"
+  ],
+  "protected": {
+    "examples/counter/lib/icon_button.dart": true,
+    "examples/counter/lib/form_page.dart": true,
+    "examples/counter/ios/Runner.xcodeproj/project.pbxproj": true,
+    "examples/counter/ios/RunnerTests/RunnerTests.swift": true
+  }
+}

@@ -1,0 +1,91 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.3.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preExpressiveDebugBuild UP-TO-DATE
+> Task :app:mergeExpressiveDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateExpressiveDebugBuildConfig
+> Task :app:generateExpressiveDebugResources
+> Task :app:packageExpressiveDebugResources
+> Task :app:processExpressiveDebugNavigationResources
+> Task :app:generateExpressiveDebugAssets UP-TO-DATE
+> Task :app:javaPreCompileExpressiveDebug
+> Task :app:mergeExpressiveDebugAssets
+> Task :app:compressExpressiveDebugAssets
+> Task :app:desugarExpressiveDebugFileDependencies
+> Task :app:parseExpressiveDebugLocalResources
+> Task :app:mapExpressiveDebugSourceSetPaths
+> Task :app:checkExpressiveDebugAarMetadata
+> Task :app:compileExpressiveDebugNavigationResources
+> Task :app:generateExpressiveDebugRFile
+> Task :app:mergeExpressiveDebugResources
+> Task :app:createExpressiveDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksExpressiveDebug
+> Task :app:processExpressiveDebugMainManifest
+> Task :app:processExpressiveDebugManifest
+> Task :app:mergeExpressiveDebugJniLibFolders
+> Task :app:checkExpressiveDebugDuplicateClasses
+> Task :app:mergeExpressiveDebugNativeLibs
+> Task :app:validateSigningExpressiveDebug
+> Task :app:mergeLibDexExpressiveDebug
+> Task :app:writeExpressiveDebugAppMetadata
+> Task :app:writeExpressiveDebugSigningConfigVersions
+> Task :app:preBaselineDebugBuild UP-TO-DATE
+> Task :app:mergeBaselineDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateBaselineDebugBuildConfig
+> Task :app:generateBaselineDebugResources
+> Task :app:packageBaselineDebugResources
+> Task :app:processBaselineDebugNavigationResources
+> Task :app:generateBaselineDebugAssets UP-TO-DATE
+> Task :app:javaPreCompileBaselineDebug
+> Task :app:parseBaselineDebugLocalResources
+> Task :app:mergeBaselineDebugAssets
+> Task :app:stripExpressiveDebugDebugSymbols
+> Task :app:compressBaselineDebugAssets
+> Task :app:generateBaselineDebugRFile
+> Task :app:desugarBaselineDebugFileDependencies
+> Task :app:mapBaselineDebugSourceSetPaths
+> Task :app:checkBaselineDebugAarMetadata
+> Task :app:compileBaselineDebugNavigationResources
+> Task :app:createBaselineDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksBaselineDebug
+> Task :app:processBaselineDebugMainManifest
+> Task :app:processExpressiveDebugManifestForPackage
+> Task :app:processBaselineDebugManifest
+> Task :app:mergeBaselineDebugJniLibFolders
+> Task :app:mergeBaselineDebugNativeLibs NO-SOURCE
+> Task :app:stripBaselineDebugDebugSymbols NO-SOURCE
+> Task :app:validateSigningBaselineDebug
+> Task :app:checkBaselineDebugDuplicateClasses
+> Task :app:processBaselineDebugManifestForPackage
+> Task :app:writeBaselineDebugAppMetadata
+> Task :app:mergeLibDexBaselineDebug
+> Task :app:writeBaselineDebugSigningConfigVersions
+> Task :app:mergeBaselineDebugResources
+> Task :app:processExpressiveDebugResources
+> Task :app:processBaselineDebugResources
+> Task :app:mergeExtDexBaselineDebug
+> Task :app:mergeExtDexExpressiveDebug
+> Task :app:compileBaselineDebugKotlin
+> Task :app:compileExpressiveDebugKotlin
+> Task :app:compileExpressiveDebugJavaWithJavac
+> Task :app:dexBuilderExpressiveDebug
+> Task :app:processExpressiveDebugJavaRes
+> Task :app:mergeExpressiveDebugGlobalSynthetics
+> Task :app:mergeProjectDexExpressiveDebug
+> Task :app:compileBaselineDebugJavaWithJavac
+> Task :app:dexBuilderBaselineDebug
+> Task :app:processBaselineDebugJavaRes
+> Task :app:mergeBaselineDebugGlobalSynthetics
+> Task :app:mergeProjectDexBaselineDebug
+> Task :app:mergeBaselineDebugJavaResource
+> Task :app:mergeExpressiveDebugJavaResource
+> Task :app:packageBaselineDebug
+> Task :app:createBaselineDebugApkListingFileRedirect
+> Task :app:assembleBaselineDebug
+> Task :app:packageExpressiveDebug
+> Task :app:createExpressiveDebugApkListingFileRedirect
+> Task :app:assembleExpressiveDebug
+
+BUILD SUCCESSFUL in 22s
+74 actionable tasks: 74 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.3.1/userguide/configuration_cache_enabling.html

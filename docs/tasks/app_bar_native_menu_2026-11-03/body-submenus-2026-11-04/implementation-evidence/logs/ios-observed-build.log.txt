@@ -1,0 +1,32 @@
+Syncing Natively assets...
+✓ Synced 5 Natively assets.
+Resolving Natively runtime...
+✓ Using verified cached runtime (0.1.0-c61ae743ad8c7cf5ebd3152dd62442708f9987c7-f98b486b54eb4fa6237be0c29842fd0ef5c76412)
+Building ios via managed runtime...
+Building dev.natively.bodymenu for simulator (ios)...
+Running Xcode build...                                          
+Xcode build done.                                           14.4s
+Failed to build iOS app
+Error output from Xcode build:
+↳
+    ** BUILD FAILED **
+
+
+Xcode's output:
+↳
+    Writing result bundle at path:
+    	/var/folders/x4/4pgtj8zd6_595_nccwcd4h_00000gn/T/flutter_tools.NLjYce/flutter_ios_build_temp_dirAlDXU6/temporary_xcresult_bundle
+
+    lib/main.dart:26:9: Error: Type 'VoidCallback' not found.
+      final VoidCallback onToggleTheme;
+            ^^^^^^^^^^^^
+    lib/main.dart:26:9: Error: 'VoidCallback' isn't a type.
+      final VoidCallback onToggleTheme;
+            ^^^^^^^^^^^^
+    Target kernel_snapshot_program failed: Exception
+    Failed to package /Users/binemmanuel/.codex/tmp/natively-body-menu-20261104/bodymenu.
+    Command PhaseScriptExecution failed with a nonzero exit code
+    note: Run script build phase 'Thin Binary' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Runner' from project 'Runner')
+    note: Run script build phase 'Run Script' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Runner' from project 'Runner')
+
+Encountered error while building for simulator.

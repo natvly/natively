@@ -1,0 +1,30 @@
+246718.418 direct programmatic open request (no tap)
+246718.422 menu preferred large; selected=1
+246718.447 edit willPresent
+246718.839 edit present completion
+246719.468 settled held=false callbacks=0
+246721.568 close request
+246721.568 edit willDismiss
+246721.574 repeat close
+246722.026 edit dismiss completion
+246722.472 open request
+246722.474 menu preferred large; selected=1
+246722.489 edit willPresent
+246722.496 interrupted close
+246722.497 edit willDismiss
+246722.957 edit dismiss completion
+246723.668 open again
+246723.670 menu preferred large; selected=1
+246723.683 edit willPresent
+246724.074 edit present completion
+246726.818 remove owner; dismiss first
+246726.819 edit willDismiss
+246727.288 edit dismiss completion
+246727.868 reattach same button
+246728.918 menu preferred large; selected=1
+246728.926 edit willPresent
+246729.312 edit present completion
+246732.068 disable owner; dismiss
+246732.069 edit willDismiss
+246732.529 edit dismiss completion
+246733.118 final held=false callbacks=0

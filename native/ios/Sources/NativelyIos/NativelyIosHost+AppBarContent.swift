@@ -101,11 +101,12 @@ extension NativelyIosHost {
 /// Native placement and clipping only. Dart owns every descendant frame.
 final class NativelySubtreeSlot: UIView {
     let button: UIButton?
+    let body: Bool
     private(set) weak var content: UIView?
     var preferred = CGSize.zero {
         didSet {
             guard oldValue != preferred else { return }
-            frame.size = intrinsicContentSize
+            if !body { frame.size = intrinsicContentSize }
             invalidateIntrinsicContentSize()
             setNeedsLayout()
         }
@@ -115,8 +116,9 @@ final class NativelySubtreeSlot: UIView {
     var boundsChanged: ((CGSize, CGSize, Bool) -> Void)?
     var lastPayload: [UInt8]?
 
-    init(button: UIButton? = nil) {
+    init(button: UIButton? = nil, body: Bool = false) {
         self.button = button
+        self.body = body
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
         clipsToBounds = true
@@ -125,8 +127,10 @@ final class NativelySubtreeSlot: UIView {
             // Empty configured buttons have no intrinsic accessible content.
             // The host supplies the action's name; descendants stay passive.
             button.isAccessibilityElement = true
-            addSubview(button)
-            accessibilityElements = [button]
+            if !body {
+                addSubview(button)
+                accessibilityElements = [button]
+            }
         }
     }
 
@@ -165,7 +169,7 @@ final class NativelySubtreeSlot: UIView {
     func attach(_ root: UIView, decorative: Bool) {
         // Replacing UIBarButtonItem.customView detaches its previous view even
         // after that view has been reparented. Attach after the item switch.
-        if let button, button.superview !== self { insertSubview(button, at: 0) }
+        if !body, let button, button.superview !== self { insertSubview(button, at: 0) }
         if content !== root || root.superview !== self {
             // Bounds deduplication belongs to this attachment, not to a prior
             // root that happened to have the same allocation.
@@ -180,15 +184,16 @@ final class NativelySubtreeSlot: UIView {
     }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        if body { return nil }
         guard !isHidden, alpha > 0, bounds.contains(point), let button, button.isEnabled else { return nil }
         return button.hitTest(convert(point, to: button), with: event)
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        button?.frame = bounds
+        if !body { button?.frame = bounds }
         if let button {
-            button.layoutIfNeeded()
+            if !body { button.layoutIfNeeded() }
             // The configured control owns fitting, alignment and native state
             // changes. Only its empty image's public frame is used; composed
             // descendants remain ordinary views laid out by Dart.
@@ -207,6 +212,14 @@ final class NativelySubtreeSlot: UIView {
     }
 
     func publishBounds() {
+        if body {
+            let offer = bounds.size
+            guard offer.width > 0, offer.height > 0 else { return }
+            let allocation = CGSize(width: min(content?.bounds.width ?? 0, offer.width),
+                height: min(content?.bounds.height ?? 0, offer.height))
+            boundsChanged?(offer, allocation, window != nil && !isHidden && allocation.width > 0 && allocation.height > 0)
+            return
+        }
         guard let bar = containingBar?(), bar.bounds.width > 0 else { return }
         let row = bar.sizeThatFits(CGSize(width: bar.bounds.width, height: 0))
         // Insets influence the button's preferred fitting size. UIKit can

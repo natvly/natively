@@ -1,0 +1,47 @@
+import XCTest
+final class ControlTests: XCTestCase {
+    func testBurstAcrossDismissal() {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.menuacceptance")
+        app.launchArguments = ["-menu-light"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Menu Icon"].waitForExistence(timeout: 20))
+        for label in ["Menu Icon", "Menu Avatar"] {
+            let button = app.buttons[label]
+            let anchor = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: button.frame.midX, dy: button.frame.midY))
+            for cycle in 0..<4 {
+            print("CYCLE \(cycle)")
+            anchor.tap()
+            XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 3))
+            print("BURST \(Date().timeIntervalSince1970) \(label)")
+            anchor.doubleTap()
+            print("BURST FINISHED \(Date().timeIntervalSince1970) \(app.debugDescription)")
+            let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = label; shot.lifetime = .keepAlways; add(shot)
+            if app.buttons["Show Completed"].exists {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.85)).tap()
+                XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 3))
+            }
+            }
+        }
+    }
+
+    func testRapidApplication() {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.menuacceptance")
+        app.launchArguments = ["-menu-light"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Menu Icon"].waitForExistence(timeout: 20))
+        for label in ["Menu Icon", "Menu Avatar"] {
+            let button = app.buttons[label]
+            let anchor = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: button.frame.midX, dy: button.frame.midY))
+            for cycle in 0..<4 {
+                print("RAPID input \(Date().timeIntervalSince1970) \(label) \(cycle)")
+                anchor.tap()
+                XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 2), "\(label) cycle \(cycle)")
+                print("RAPID outside \(Date().timeIntervalSince1970)")
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.85)).tap()
+            }
+            XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 3))
+        }
+        print(app.debugDescription)
+        let shot = XCTAttachment(screenshot: app.screenshot()); shot.lifetime = .keepAlways; add(shot)
+    }
+}

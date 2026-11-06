@@ -53,6 +53,18 @@ NativeConfiguredButtonRequest _request(String title) =>
     );
 
 void main() {
+  test('menu capability is independent of unchanged measurement records', () {
+    for (final version in [null, 0, 1, 2, 3]) {
+      final bindings = _Bindings(3, menuVersion: version);
+      final context = FfiMeasurementTransport(
+        bindings: bindings,
+      ).queryButtonContext();
+      expect(context.appBarMenuVersion, version ?? 0);
+      expect(context.mappingVersion, 1);
+      expect(bindings.observedVersions, [3]);
+    }
+  });
+
   test(
     'subtree capability is independent, missing and unknown stay explicit',
     () {
@@ -179,6 +191,69 @@ void main() {
           );
           expect(bindings.observedVersions, [5]);
         }
+      }
+    },
+  );
+
+  test('body extent negotiates v23 and mixed batches retain request order', () {
+    for (final platform in [1, 2]) {
+      final bindings = _Bindings(
+        3,
+        contentVersion: platform == 1 ? 11 : 5,
+        subtreeVersion: 2,
+        platform: platform,
+      );
+      final transport = FfiMeasurementTransport(bindings: bindings);
+      final context = transport.queryButtonContext();
+      final ordinary = NativeConfiguredButtonRequest(
+        context: context,
+        title: 'Save',
+      );
+      final composed = NativeConfiguredButtonRequest(
+        context: context,
+        title: '',
+        family: 2,
+        preferredContentWidth: 32,
+        preferredContentHeight: 24,
+      );
+      final results = transport.measureButtonBatch([
+        ordinary,
+        composed,
+        ordinary,
+      ]);
+      expect(results.map((r) => r.width), [82.5, 82.5, 82.5]);
+      expect(
+        bindings.observedVersions,
+        platform == 1 ? [11, 11, 23, 11] : [5, 5, 23, 5],
+      );
+      expect(transport.measuredLeafCount, 3);
+    }
+  });
+
+  test(
+    'body fitting fails before exchange without exact subtree capability',
+    () {
+      for (final capability in [null, 0, 1, 3]) {
+        final bindings = _Bindings(
+          3,
+          contentVersion: 11,
+          subtreeVersion: capability,
+        );
+        final transport = FfiMeasurementTransport(bindings: bindings);
+        final context = transport.queryButtonContext();
+        expect(
+          () => transport.measureButtonBatch([
+            NativeConfiguredButtonRequest(
+              context: context,
+              title: '',
+              family: 2,
+              preferredContentWidth: 32,
+              preferredContentHeight: 24,
+            ),
+          ]),
+          throwsUnsupportedError,
+        );
+        expect(bindings.observedVersions, [11]);
       }
     },
   );
@@ -712,6 +787,7 @@ class _Bindings implements NativelyFfiBindings {
     this.styledVersion,
     this.contentVersion,
     this.hostingVersion,
+    this.menuVersion,
     this.subtreeVersion,
     this.typographyVersion,
     this.resultsLifecycleVersion,
@@ -731,6 +807,7 @@ class _Bindings implements NativelyFfiBindings {
   final int? styledVersion;
   final int? contentVersion;
   final int? hostingVersion;
+  final int? menuVersion;
   final int? subtreeVersion;
   final int? typographyVersion;
   final int? resultsLifecycleVersion;
@@ -740,6 +817,10 @@ class _Bindings implements NativelyFfiBindings {
   final observedVersions = <int>[];
   bool invalidLength = false;
   int calls = 0;
+
+  @override
+  int Function()? get appBarMenuAbiVersion =>
+      menuVersion == null ? null : () => menuVersion!;
 
   @override
   int Function()? get appBarButtonHostingAbiVersion =>

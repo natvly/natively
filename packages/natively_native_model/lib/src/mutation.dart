@@ -577,3 +577,26 @@ final class SearchActiveMutation extends NativeMutation {
   @override
   int get hashCode => Object.hash(id, active);
 }
+
+/// One-shot native menu intent for a current MenuAnchor association.
+final class MenuActiveMutation extends NativeMutation {
+  const MenuActiveMutation({
+    required this.id,
+    required this.owner,
+    required this.active,
+  });
+
+  final NativeNodeId id;
+  final int owner;
+  final bool active;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MenuActiveMutation &&
+      id == other.id &&
+      owner == other.owner &&
+      active == other.active;
+
+  @override
+  int get hashCode => Object.hash(id, owner, active);
+}

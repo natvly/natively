@@ -1,0 +1,179 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -scheme NativelyIos -destination id=21D1D23A-4F67-45D6-8002-4522F9BC3403 -parallel-testing-enabled NO -derivedDataPath /tmp/natively-menu-background-20261104/native-build "-only-testing:NativelyIosTests/NavigationPageTests" "-only-testing:NativelyIosTests/NativeMenuTests" "-only-testing:NativelyIosTests/NativelyIosTests/testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups" "-only-testing:NativelyIosTests/NativelyIosTests/testAppBarMenuMetadataDoesNotChangeButtonAppearanceParsing" -resultBundlePath /tmp/natively-menu-background-20261104/native-final264.xcresult test
+
+Resolve Package Graph
+2026-11-04 10:18:56.063 xcodebuild[89316:13837318] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+
+
+Resolved source packages:
+  NativelyIos: /Users/binemmanuel/Projects/natively (antigravity)/native/ios
+
+Writing result bundle at path:
+	/tmp/natively-menu-background-20261104/native-final264.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (3 targets)
+    Target 'NativelyIos-product' in project 'NativelyIos'
+        ➜ Explicit dependency on target 'NativelyIos' in project 'NativelyIos'
+    Target 'NativelyIosTests-product' in project 'NativelyIos'
+        ➜ Explicit dependency on target 'NativelyIos' in project 'NativelyIos'
+    Target 'NativelyIos' in project 'NativelyIos' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 6933b16f2fb75bfbd869a0e9b19f68ed
+Build description path: /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/XCBuildData/6933b16f2fb75bfbd869a0e9b19f68ed.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk /tmp/natively-menu-background-20261104/native-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios/.swiftpm/xcode
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -o /tmp/natively-menu-background-20261104/native-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+
+ProcessInfoPlistFile /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework/Info.plist /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/empty-NativelyIos.plist (in target 'NativelyIos-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-infoPlistUtility /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIos-product-t.build/empty-NativelyIos.plist -producttype com.apple.product-type.framework -expandbuildsettings -format binary -platform iphonesimulator -o /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/PackageFrameworks/NativelyIos.framework/Info.plist
+
+ProcessInfoPlistFile /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Info.plist /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/empty-NativelyIosTests.plist (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-infoPlistUtility /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/empty-NativelyIosTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -o /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Info.plist
+
+CopySwiftLibs /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest (in target 'NativelyIosTests-product' from project 'NativelyIos')
+    cd /Users/binemmanuel/Projects/natively\ \(antigravity\)/native/ios
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/NativelyIosTests --scan-folder /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Frameworks --scan-folder /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/PlugIns --scan-folder /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/SystemExtensions --scan-folder /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/natively-menu-background-20261104/native-build/Build/Products/Debug-iphonesimulator/NativelyIosTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/NativelyIos.build/Debug-iphonesimulator/NativelyIosTests-p.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+PruneExplicitPrecompiledModules /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-menu-background-20261104/native-build/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/natively-menu-background-20261104/native-build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+2026-11-04 10:18:57.124 xcodebuild[89316:13837318] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+Test Suite 'Selected tests' started at 2026-11-04 10:18:57.806.
+Test Suite 'NativelyIosTests.xctest' started at 2026-11-04 10:18:57.807.
+Test Suite 'NativeMenuTests' started at 2026-11-04 10:18:57.807.
+Test Case '-[NativelyIosTests.NativeMenuTests testAssociationOwnerValidation]' started.
+Test Case '-[NativelyIosTests.NativeMenuTests testAssociationOwnerValidation]' passed (0.060 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testMalformedSnapshotsAreRejected]' started.
+Test Case '-[NativelyIosTests.NativeMenuTests testMalformedSnapshotsAreRejected]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testStatesAndOmittedPreferenceUseIndependentUIKitDefaults]' started.
+Test Case '-[NativelyIosTests.NativeMenuTests testStatesAndOmittedPreferenceUseIndependentUIKitDefaults]' passed (0.001 seconds).
+Test Suite 'NativeMenuTests' passed at 2026-11-04 10:18:57.873.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.064 (0.066) seconds
+Test Suite 'NativelyIosTests' started at 2026-11-04 10:18:57.873.
+Test Case '-[NativelyIosTests.NativelyIosTests testAppBarMenuMetadataDoesNotChangeButtonAppearanceParsing]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testAppBarMenuMetadataDoesNotChangeButtonAppearanceParsing]' passed (0.097 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups]' started.
+Test Case '-[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups]' passed (0.086 seconds).
+Test Suite 'NativelyIosTests' passed at 2026-11-04 10:18:58.057.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.183 (0.184) seconds
+Test Suite 'NavigationPageTests' started at 2026-11-04 10:18:58.057.
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedNoBarPushRestoresVisibleBar]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedNoBarPushRestoresVisibleBar]' passed (1.089 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresNoBar]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresNoBar]' passed (1.007 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresVisibleBar]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testFailedVisibleBarPushRestoresVisibleBar]' passed (1.040 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareActivatesOnlyAfterWholeBatchValidation]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareActivatesOnlyAfterWholeBatchValidation]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareAdmitsCompletePageHierarchy]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testFirstPrepareAdmitsCompletePageHierarchy]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus]' passed (0.460 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testIncomingChromeIsConfiguredBeforePushIncludingGenuineNoBarPages]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testIncomingChromeIsConfiguredBeforePushIncludingGenuineNoBarPages]' passed (1.494 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testInitialDidShowBeforePreparationBeginSettlesAndAdmitsNextPush]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testInitialDidShowBeforePreparationBeginSettlesAndAdmitsNextPush]' passed (1.519 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testInvalidWholeBatchDoesNotScheduleUIKitPreparation]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testInvalidWholeBatchDoesNotScheduleUIKitPreparation]' passed (0.052 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testKeyedAppBarGroupsRetainItemsAndRejectConflictingBatches]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testKeyedAppBarGroupsRetainItemsAndRejectConflictingBatches]' passed (0.111 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalAssociationLossRollsBackAndRetiredCompletionCannotStartNextTransaction]' started.
+2026-11-04 10:19:05.944075+0100 xctest[89456:13837748] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:19:05.946198+0100 xctest[89456:13837748] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalAssociationLossRollsBackAndRetiredCompletionCannotStartNextTransaction]' passed (1.665 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalOwnerCloseRetiresPendingCompletion]' started.
+2026-11-04 10:19:07.500266+0100 xctest[89456:13837748] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:19:07.501071+0100 xctest[89456:13837748] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:19:07.518354+0100 xctest[89456:13837748] [Assert] Inconsistent state handled when removing old search controller. Investigate if repro steps are available. Otherwise, ignore.
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalOwnerCloseRetiresPendingCompletion]' passed (1.010 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalRefusedCompletionRollsBackInsteadOfWaitingForever]' started.
+2026-11-04 10:19:08.522181+0100 xctest[89456:13837748] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:19:08.523031+0100 xctest[89456:13837748] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:19:08.539662+0100 xctest[89456:13837748] [Assert] Inconsistent state handled when removing old search controller. Investigate if repro steps are available. Otherwise, ignore.
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalRefusedCompletionRollsBackInsteadOfWaitingForever]' passed (1.020 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalTeardownTerminatesPendingHandoff]' started.
+2026-11-04 10:19:09.567686+0100 xctest[89456:13837748] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:19:09.568619+0100 xctest[89456:13837748] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:19:09.594155+0100 xctest[89456:13837748] [Assert] Inconsistent state handled when removing old search controller. Investigate if repro steps are available. Otherwise, ignore.
+Test Case '-[NativelyIosTests.NavigationPageTests testLateSearchRemovalTeardownTerminatesPendingHandoff]' passed (1.070 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testManagedChromePreparationRejectsProvisionalAndDuplicateOwnership]' passed (0.017 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testMissingContentReadinessRestoresBeforeBeginAndReleasesAfterAcknowledgement]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testMissingContentReadinessRestoresBeforeBeginAndReleasesAfterAcknowledgement]' passed (0.068 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testNavigationEventRegistrationDoesNotInstallGestureHandler]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testNavigationEventRegistrationDoesNotInstallGestureHandler]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testPresentationOwnerIsExplicitAndCannotChangeWhileRegistered]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testPresentationOwnerIsExplicitAndCannotChangeWhileRegistered]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testProductionPagePreparationCommitAndNativePop]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testProductionPagePreparationCommitAndNativePop]' passed (1.495 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion]' started.
+2026-11-04 10:19:12.217260+0100 xctest[89456:13837748] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:19:12.218475+0100 xctest[89456:13837748] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalActivatingSearchBetweenPreparationAndBeginOwnsCompletion]' passed (1.527 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalDuringOwnedSearchOpeningWaitsForDismissalAndSettlesOnce]' started.
+2026-11-04 10:19:13.731114+0100 xctest[89456:13837748] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:19:13.732251+0100 xctest[89456:13837748] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalDuringOwnedSearchOpeningWaitsForDismissalAndSettlesOnce]' passed (1.528 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion]' started.
+2026-11-04 10:19:15.257973+0100 xctest[89456:13837748] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+2026-11-04 10:19:15.258785+0100 xctest[89456:13837748] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.
+Test Case '-[NativelyIosTests.NavigationPageTests testRemovalReactivatingSearchAfterPreparedDismissalOwnsNewCompletion]' passed (1.523 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testRouteContentScrollAssociationSurvivesPopAcknowledgement]' passed (1.035 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesCommittedPageBeforeProof]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesCommittedPageBeforeProof]' passed (0.017 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesOnlyMatchingContainerAndReplaysProof]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testScopedRetirementReleasesOnlyMatchingContainerAndReplaysProof]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSessionEpochAdvancesAcrossResetAndHostReplacement]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testSessionEpochAdvancesAcrossResetAndHostReplacement]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testSuffixRemovalRetainsDestinationAndSettlesOnce]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testSuffixRemovalRetainsDestinationAndSettlesOnce]' passed (1.494 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testVoiceOverEscapeUsesNativePageSettlement]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testVoiceOverEscapeUsesNativePageSettlement]' passed (1.014 seconds).
+Test Case '-[NativelyIosTests.NavigationPageTests testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence]' started.
+Test Case '-[NativelyIosTests.NavigationPageTests testZeroEditPreparationSettlesWithoutReplacingPageAndReplaysEvidence]' passed (0.021 seconds).
+Test Suite 'NavigationPageTests' passed at 2026-11-04 10:19:19.367.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 21.297 (21.310) seconds
+Test Suite 'NativelyIosTests.xctest' passed at 2026-11-04 10:19:19.368.
+	 Executed 34 tests, with 0 failures (0 unexpected) in 21.544 (21.561) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 10:19:19.368.
+	 Executed 34 tests, with 0 failures (0 unexpected) in 21.544 (21.562) seconds
+2026-11-04 10:19:19.401 xcodebuild[89316:13837318] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:19:19.401 xcodebuild[89316:13837318] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:19:19.668 xcodebuild[89316:13837318] [MT] IDETestOperationsObserverDebug: 22.634 elapsed -- Testing started completed.
+2026-11-04 10:19:19.668 xcodebuild[89316:13837318] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-04 10:19:19.668 xcodebuild[89316:13837318] [MT] IDETestOperationsObserverDebug: 22.634 sec, +22.634 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-menu-background-20261104/native-final264.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

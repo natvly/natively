@@ -1,0 +1,2 @@
+PASS: 29 owned files inventoried; source/docs/JSON checked with git diff --no-index --check; raw test logs preserved verbatim.
+Note: no-index implies exit-code; status1 with empty check output denotes a nonempty diff, not whitespace failure. Initial wrapper incorrectly treated this as failure; corrected without editing source.

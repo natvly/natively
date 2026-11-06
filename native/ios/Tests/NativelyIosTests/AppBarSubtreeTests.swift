@@ -4,6 +4,78 @@ import UIKit
 @testable import NativelyIos
 
 final class AppBarSubtreeTests: XCTestCase {
+    func testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Native toolbar glass requires iOS 26") }
+        var input = NativelyMeasurementHost.ButtonConfiguration(title: "", family: 2,
+            hosted: true, iconTag: 0)
+        let button = NativelyMeasurementHost.makeConfiguredButton(input)
+        let slot = NativelySubtreeSlot(button: button)
+        let root = UIView()
+        let badge = UIView()
+        root.addSubview(badge)
+        root.backgroundColor = .purple
+        root.layer.cornerRadius = 16
+        slot.attach(root, decorative: true)
+        let identity = ObjectIdentifier(button)
+
+        for extent: CGFloat in [32, 40, 24, 32] {
+            // Only the native image reservation is empty. The application views
+            // remain live descendants and are never projected into that image.
+            let reservation = UIGraphicsImageRenderer(size: CGSize(width: extent, height: extent)).image { _ in }
+            input.iconImage = reservation.withRenderingMode(.alwaysOriginal)
+            let template = NativelyMeasurementHost.makeConfiguredButton(input)
+            NativelyMeasurementHost.applyConfiguredButton(button, template: template, input: input)
+            let reference = UIButton(type: .system)
+            reference.setImage(reservation, for: .normal)
+            slot.preferred = reservation.size
+            slot.frame.size = slot.intrinsicContentSize
+            slot.setNeedsLayout()
+            slot.layoutIfNeeded()
+            reference.frame.size = reference.intrinsicContentSize
+            reference.layoutIfNeeded()
+
+            XCTAssertNil(button.configuration)
+            XCTAssertEqual(slot.intrinsicContentSize, reference.intrinsicContentSize)
+            XCTAssertEqual(root.frame, reference.imageView?.frame)
+            XCTAssertTrue(slot.content === root)
+            XCTAssertTrue(badge.superview === root)
+            XCTAssertEqual(ObjectIdentifier(button), identity)
+            XCTAssertEqual(root.backgroundColor, .purple)
+            XCTAssertEqual(root.layer.cornerRadius, 16)
+        }
+        button.isEnabled = false
+        XCTAssertNil(slot.hitTest(CGPoint(x: 16, y: 16), with: nil))
+        button.isEnabled = true
+        XCTAssertNotNil(slot.hitTest(CGPoint(x: 16, y: 16), with: nil))
+    }
+
+    func testBodySlotPreservesOuterFrameAndSoleAccessibleButton() {
+        let button = UIButton(type: .system)
+        var configuration = UIButton.Configuration.filled()
+        configuration.image = UIGraphicsImageRenderer(size: CGSize(width: 32, height: 24)).image { _ in }
+        button.configuration = configuration
+        button.frame = CGRect(x: 0, y: 0, width: 100, height: 50)
+        let slot = NativelySubtreeSlot(button: button, body: true)
+        button.addSubview(slot)
+        slot.frame = button.bounds
+        let content = UIView()
+        slot.attach(content, decorative: true)
+        for extent: CGFloat in [32, 40, 24] {
+            slot.preferred = CGSize(width: extent, height: 24)
+            button.layoutIfNeeded()
+            slot.setNeedsLayout()
+            slot.layoutIfNeeded()
+            XCTAssertEqual(button.frame.size, CGSize(width: 100, height: 50))
+            XCTAssertEqual(slot.frame.size, CGSize(width: 100, height: 50))
+            XCTAssertTrue(slot.button === button)
+            XCTAssertTrue(slot.superview === button)
+            XCTAssertNil(slot.accessibilityElements, "A body overlay must not enumerate its ancestor")
+            XCTAssertTrue(button.isAccessibilityElement)
+            XCTAssertTrue(content.accessibilityElementsHidden)
+            XCTAssertNil(slot.hitTest(CGPoint(x: 10, y: 10), with: nil))
+        }
+    }
+
     func testDetachedRootIsReattachedWhenItsViewIsReused() {
         let slot = NativelySubtreeSlot()
         let content = UIView()
@@ -133,7 +205,7 @@ final class AppBarSubtreeTests: XCTestCase {
     }
 
     func testCapabilityIsIndependentOfButtonAndSearchCapabilities() {
-        XCTAssertEqual(natively_ios_app_bar_subtree_abi_version(), 1)
+        XCTAssertEqual(natively_ios_app_bar_subtree_abi_version(), 2)
     }
 
     @MainActor

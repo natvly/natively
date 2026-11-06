@@ -1,0 +1,226 @@
+// Task-owned application fixture; no production presentation instrumentation.
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: _SurfacePage()));
+
+class _SurfacePage extends StatefulWidget {
+  const _SurfacePage();
+
+  @override
+  State<_SurfacePage> createState() => _SurfacePageState();
+}
+
+class _SurfacePageState extends State<_SurfacePage> {
+  static const names = [
+    'default',
+    'plain',
+    'filled',
+    'glass',
+    'clearGlass',
+    'prominentGlass',
+    'prominentClearGlass',
+  ];
+  int appearance = 0;
+  int generation = 0;
+  int calls = 0;
+  bool enabled = true;
+  bool associated = true;
+  bool checked = false;
+  bool fill = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final callbackGeneration = generation;
+    final rows = associated
+        ? <Widget>[
+            CheckboxMenuButton(
+              value: checked,
+              onChanged: (value) => setState(() {
+                calls++;
+                checked = value!;
+                print(
+                  'SURFACE select generation=$callbackGeneration calls=$calls',
+                );
+              }),
+              child: const Text('Show Completed'),
+            ),
+            const MenuItemButton(
+              onPressed: null,
+              child: Text('Export Unavailable'),
+            ),
+          ]
+        : <Widget>[];
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Menu surfaces'),
+        actions: [
+          _MenuTrigger(
+            key: const ValueKey('icon'),
+            avatar: false,
+            rows: rows,
+            appearance: appearance,
+            enabled: enabled,
+            fill: fill,
+          ),
+          _MenuTrigger(
+            key: const ValueKey('avatar'),
+            avatar: true,
+            rows: rows,
+            appearance: appearance,
+            enabled: enabled,
+            fill: fill,
+          ),
+          IconButton(
+            tooltip: 'Ordinary Add',
+            onPressed: () => setState(() => calls++),
+            icon: const Icon.adaptive(
+              material: Icons.add,
+              sfSymbol: SFSymbols.plus,
+            ),
+          ),
+          IconButton(
+            tooltip: 'Ordinary Star',
+            onPressed: () => setState(() => calls++),
+            icon: const Icon.adaptive(
+              material: Icons.star,
+              sfSymbol: SFSymbols.star,
+            ),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          spacing: 10,
+          children: [
+            Text('Appearance ${names[appearance]}'),
+            Text('Calls $calls generation $generation checked $checked'),
+            TextButton(
+              onPressed: () => setState(() {
+                appearance = (appearance + 1) % names.length;
+                fill = false;
+              }),
+              child: const Text('Next appearance'),
+            ),
+            TextButton(
+              onPressed: () => setState(() => associated = !associated),
+              child: const Text('Toggle association'),
+            ),
+            TextButton(
+              onPressed: () => setState(() => generation++),
+              child: const Text('Replace callbacks'),
+            ),
+            TextButton(
+              onPressed: () => setState(() => enabled = !enabled),
+              child: const Text('Toggle enabled'),
+            ),
+            TextButton(
+              onPressed: () => setState(() => fill = !fill),
+              child: const Text('Toggle fill'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MenuTrigger extends StatelessWidget {
+  const _MenuTrigger({
+    super.key,
+    required this.avatar,
+    required this.rows,
+    required this.appearance,
+    required this.enabled,
+    required this.fill,
+  });
+
+  final bool avatar;
+  final List<Widget> rows;
+  final int appearance;
+  final bool enabled;
+  final bool fill;
+
+  @override
+  Widget build(BuildContext context) => MenuAnchor(
+    menuChildren: rows,
+    onOpen: () => print('SURFACE open avatar=$avatar'),
+    onClose: () => print('SURFACE close avatar=$avatar'),
+    builder: (context, controller, child) {
+      final Widget content = avatar
+          ? const _Avatar()
+          : const Icon.adaptive(
+              material: Icons.more_vert,
+              sfSymbol: SFSymbols.ellipsis,
+            );
+      final void Function()? activate = enabled ? controller.open : null;
+      final label = avatar ? 'Account Status' : 'Task Options';
+      if (appearance == 2) {
+        return IconButton.filled(
+          onPressed: activate,
+          tooltip: label,
+          icon: content,
+        );
+      }
+      const styles = <IOSButtonAppearance?>[
+        null,
+        IOSButtonAppearance.plain,
+        null,
+        IOSButtonAppearance.glass,
+        IOSButtonAppearance.clearGlass,
+        IOSButtonAppearance.prominentGlass,
+        IOSButtonAppearance.prominentClearGlass,
+      ];
+      return IconButton(
+        onPressed: activate,
+        tooltip: label,
+        icon: content,
+        ios: styles[appearance] == null
+            ? null
+            : IOSButtonStyle(
+                appearance: styles[appearance],
+                backgroundColor: fill && appearance >= 5
+                    ? const Color(0xff008800)
+                    : null,
+              ),
+      );
+    },
+  );
+}
+
+class _Avatar extends StatefulWidget {
+  const _Avatar();
+
+  @override
+  State<_Avatar> createState() => _AvatarState();
+}
+
+class _AvatarState extends State<_Avatar> {
+  @override
+  void initState() {
+    super.initState();
+    print('SURFACE avatar init');
+  }
+
+  @override
+  void dispose() {
+    print('SURFACE avatar dispose');
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(
+    dimension: 32,
+    child: ClipOval(
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: Color(0xff6750a4)),
+        child: Center(
+          child: Text(
+            'BE',
+            semanticsLabel: '',
+            style: TextStyle(color: Color(0xffffffff)),
+          ),
+        ),
+      ),
+    ),
+  );
+}

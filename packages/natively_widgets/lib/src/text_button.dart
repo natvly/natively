@@ -1,4 +1,4 @@
-import 'dart:convert' show utf8;
+import 'dart:convert' show utf8, jsonEncode;
 import 'dart:typed_data';
 
 import 'package:natively_foundation/natively_foundation.dart';
@@ -7,32 +7,33 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'app_bar_envelope.dart';
-import 'editor_payload.dart';
-import 'text_editing_controller.dart';
-import 'presentation_root.dart';
-import 'layout_element.dart';
 import 'attributed_text.dart';
 import 'borders.dart';
 import 'button.dart';
 import 'button_style.dart';
-import 'decoration.dart' show Clip, BoxDecoration;
 import 'decorated_box.dart';
+import 'decoration.dart' show Clip, BoxDecoration;
 import 'directionality.dart';
+import 'editor_payload.dart';
 import 'focus_node.dart';
 import 'icon.dart';
 import 'icon_button_theme.dart';
+import 'layout_element.dart';
 import 'media_query.dart';
 import 'native_control.dart';
 import 'native_theme.dart';
 import 'navigation/activity.dart';
 import 'navigation/navigator.dart';
+import 'presentation_root.dart';
 import 'primary_scroll.dart';
 import 'text.dart';
 import 'text_button_theme.dart';
+import 'text_editing_controller.dart';
 import 'text_style.dart';
 import 'widget_state.dart';
 
 part 'icon_button.dart';
+part 'native_menu.dart';
 part 'app_bar.dart';
 part 'app_bar_search.dart';
 part 'native_subtree_host.dart';
@@ -441,7 +442,11 @@ class _ButtonInputs extends NativeControl {
     }
     context.ensureNativeConfigurationReady();
     return context._genericButton
-        ? control.properties
+        ? {
+            ...control.properties,
+            if (context._menuAnchor case final anchor?)
+              'menuAnchor': anchor._descriptor(context),
+          }
         : context._configuration!.properties;
   }
 
@@ -537,6 +542,7 @@ class _ConfiguredButtonElement extends NativeControlElement
 
   _ButtonConfiguration? _configuration;
   bool _ready = false;
+  _MenuAnchorScopeElement? _menuAnchor;
   WidgetStatesController? _internalController;
   WidgetStatesController? _attachedController;
   FocusNode? _internalFocus;
@@ -576,16 +582,22 @@ class _ConfiguredButtonElement extends NativeControlElement
     return null;
   }
 
+  // Android menus can anchor the existing toolbar item View. Association alone
+  // must not change that item's fitting or native representation. The approved
+  // UIKit programmatic opener currently requires a configured UIButton.
   bool get _hostedControl =>
       hosted &&
-      (_composedContent != null ||
-          button.iconButton == null ||
-          button.iconButton!._requiresHostedControl(
-            useBarItemAppearance:
-                root.measurementContext?.platform == 1 &&
-                _hostedBarStyle != null,
-          ) ||
-          IconButtonTheme.of(this).style != null);
+      ((_menuAnchor != null && root.measurementContext?.platform == 1) ||
+          _ordinaryRequiresHostedControl);
+
+  bool get _ordinaryRequiresHostedControl =>
+      _composedContent != null ||
+      button.iconButton == null ||
+      button.iconButton!._requiresHostedControl(
+        useBarItemAppearance:
+            root.measurementContext?.platform == 1 && _hostedBarStyle != null,
+      ) ||
+      IconButtonTheme.of(this).style != null;
 
   WidgetStatesController get states =>
       button.statesController ??
@@ -649,6 +661,8 @@ class _ConfiguredButtonElement extends NativeControlElement
   @override
   Map<String, Function> get callbacks => {
     ...button.callbacks,
+    if (_menuAnchor != null) 'nativeMenuSelect': _menuAnchor!._select,
+    if (_menuAnchor != null) 'nativeMenuLifecycle': _menuAnchor!._observe,
     if (!_genericButton && (!hosted || _hostedControl))
       'buttonPressed': (Object? payload) =>
           _nativeState('buttonPressed', payload),
@@ -684,6 +698,7 @@ class _ConfiguredButtonElement extends NativeControlElement
 
   @override
   void unmount() {
+    _menuAnchor?._detachButton(this);
     _attachedController?.removeListener(_styleChanged);
     _attachedFocus?.detachClient(this);
     _attachedFocus?.removeListener(_styleChanged);
@@ -756,12 +771,14 @@ class _ConfiguredButtonElement extends NativeControlElement
         candidate is InheritedWidget) {
       return null;
     }
-    if (hosted && button.iconButton != null) {
+    if (button.iconButton != null) {
       Element? ancestor = parent;
       var role = 2;
       while (ancestor != null && ancestor is! _AppBarElement) {
-        if (ancestor is _AppBarSlotElement && ancestor.configuration.role == 0)
+        if (ancestor is _AppBarSlotElement &&
+            ancestor.configuration.role == 0) {
           role = 0;
+        }
         ancestor = ancestor.parent;
       }
       return _HostedContentElement(
@@ -858,6 +875,20 @@ class _ConfiguredButtonElement extends NativeControlElement
   @override
   void completeChildConfiguration() {
     _ready = false;
+    _MenuAnchorScopeElement? anchor;
+    for (Element? current = parent; current != null; current = current.parent) {
+      if (current is _MenuAnchorScopeElement) {
+        anchor = current;
+        break;
+      }
+      if (current is NativeControlElement) break;
+    }
+    if (!identical(anchor, _menuAnchor)) {
+      _menuAnchor?._detachButton(this);
+      _menuAnchor = anchor;
+      root.markEventsChanged(nativeId);
+    }
+    anchor?._attachButton(this);
     if (!hosted) {
       (layoutNode as _ConfiguredButtonLayoutNode).genericButton =
           _genericButton;
@@ -953,12 +984,15 @@ class _ConfiguredButtonElement extends NativeControlElement
         _iosBarItemBackgrounds(context, barStyle!);
     final prominent = isolated && barStyle._prominent;
     if (!hosted) {
-      (layoutNode as _ConfiguredButtonLayoutNode).configuration = next;
+      final node = layoutNode as _ConfiguredButtonLayoutNode;
+      node.composedContent = _composedContent;
+      node.configuration = next;
     }
     _configuration = hosted
         ? _ButtonConfiguration(
             next.request,
             Map.unmodifiable({
+              if (anchor != null) 'menuAnchor': anchor._descriptor(this),
               if (isolated)
                 'buttonIOSBarSharesBackground': const NativeValue.bool(false),
               if (prominent)
@@ -1033,7 +1067,19 @@ class _ConfiguredButtonElement extends NativeControlElement
             next.styleConstraints,
             next.fixedSize,
           )
-        : next;
+        : _ButtonConfiguration(
+            next.request,
+            Map.unmodifiable({
+              ...next.properties,
+              if (anchor != null) 'menuAnchor': anchor._descriptor(this),
+              if (_composedContent case final content?) ...{
+                'hostedSubtreeRoot': NativeValue.int(content.rootId.value),
+                'hostedSubtreeMode': const NativeValue.int(1),
+              },
+            }),
+            next.styleConstraints,
+            next.fixedSize,
+          );
     _ready = true;
   }
 
@@ -1141,13 +1187,20 @@ class _ButtonConfiguration {
     return c;
   }
 
-  ConfiguredButtonMeasurementRequest measurementWithin(BoxConstraints parent) {
+  ConfiguredButtonMeasurementRequest measurementWithin(
+    BoxConstraints parent, {
+    Size? preferredContent,
+  }) {
     final c = constraintsWithin(parent);
     final base = request;
     return ConfiguredButtonMeasurementRequest(
       context: base.context,
-      typographyVersion: base.typographyVersion,
-      iconMetricsVersion: base.iconMetricsVersion,
+      preferredContentWidth: preferredContent?.width,
+      preferredContentHeight: preferredContent?.height,
+      typographyVersion: preferredContent == null ? base.typographyVersion : 0,
+      iconMetricsVersion: preferredContent == null
+          ? base.iconMetricsVersion
+          : 0,
       iconSizeScale: base.iconSizeScale,
       family: base.family,
       style: base.style,
@@ -1166,9 +1219,15 @@ class _ButtonConfiguration {
       iconGap: base.iconGap,
       iconPlacement: base.iconPlacement,
       iconMirror: base.iconMirror,
-      fontSize: base.fontSize,
-      fontWeight: base.fontWeight,
-      fontStyle: base.fontStyle,
+      fontSize: base.fontSize == 0 && preferredContent != null
+          ? 14
+          : base.fontSize,
+      fontWeight: preferredContent == null
+          ? base.fontWeight
+          : base.fontWeight ?? FontWeight.normal,
+      fontStyle: preferredContent == null
+          ? base.fontStyle
+          : base.fontStyle ?? FontStyle.normal,
       fontFamily: base.fontFamily,
       textScaleFactor: base.textScaleFactor,
       direction: base.direction,
@@ -1563,7 +1622,9 @@ class _ButtonConfiguration {
           'buttonAttributedTitle': NativeValue.attributedText(
             flattened.toNativeAttributedText(scale, nativeTypography),
           ),
-        if (barAppearance ||
+        // A menu-only host preserves the equivalent system item's contextual
+        // fitting. Existing configured controls keep their factory semantics.
+        if ((barAppearance && element._ordinaryRequiresHostedControl) ||
             iosStyle?._requiresNativeStyle == true ||
             (iosStyle != null && iconButton == null))
           'buttonIOSNativeStyle': const NativeValue.bool(true),
@@ -1729,6 +1790,7 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
   _ButtonConfiguration? _configuration;
   void Function()? requireReady;
   bool _genericButton = false;
+  _HostedContentElement? composedContent;
 
   set genericButton(bool value) {
     if (_genericButton == value) return;
@@ -1765,7 +1827,26 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
       throw StateError('Configured button layout is unresolved.');
     }
     final c = configuration.constraintsWithin(constraints!);
-    final request = configuration.measurementWithin(constraints!);
+    Size? preferredContent;
+    final content = composedContent;
+    if (content != null) {
+      final parent = constraints!;
+      if (!parent.maxWidth.isFinite || !parent.maxHeight.isFinite) {
+        throw StateError(
+          'Composed body IconButton requires finite width and height constraints. Use SizedBox or ConstrainedBox.',
+        );
+      }
+      content.offer = Size(parent.maxWidth, parent.maxHeight);
+      content.contentRoot!.layoutNode.layout(
+        BoxConstraints(maxWidth: parent.maxWidth, maxHeight: parent.maxHeight),
+        parentUsesSize: true,
+      );
+      preferredContent = content.preferred;
+    }
+    final request = configuration.measurementWithin(
+      constraints!,
+      preferredContent: preferredContent,
+    );
     request.validate();
     final measured = service.measureButton(request).size;
     if (!measured.width.isFinite ||

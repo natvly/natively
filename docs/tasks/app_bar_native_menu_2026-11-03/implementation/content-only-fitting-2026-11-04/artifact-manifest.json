@@ -1,0 +1,190 @@
+{
+  "note": "Curated follow-up evidence; excludes this manifest itself. Raw local results are separately identified by log hashes and visual provenance.",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 19771,
+      "sha256": "18a1fed899850d50ebc7730a8ec9009a594166f69ade9eeb1bb8bf66dd0954c4"
+    },
+    {
+      "path": "evidence/application-direct.mp4",
+      "bytes": 122529,
+      "sha256": "a34522f955e863c7aabfb427e40facca399b73761edb8257796f214aaa16b3be"
+    },
+    {
+      "path": "evidence/avatar-menu-open.png",
+      "bytes": 253961,
+      "sha256": "adf3d0686051a1958fb052ab7f467f83edc33509ff7fa9bd2d110e0e38d4bc32"
+    },
+    {
+      "path": "evidence/color-comparison.png",
+      "bytes": 664032,
+      "sha256": "a163ecd904e39cdb1da3b728fc159da178db21690fb7a0cf9b42f86288d1d380"
+    },
+    {
+      "path": "evidence/directional-input.png",
+      "bytes": 1726787,
+      "sha256": "350762eaeae3a218f13c7e4231187a236811b851242f73a267e3301df4bfa620"
+    },
+    {
+      "path": "evidence/frames.txt",
+      "bytes": 5829,
+      "sha256": "4509761ff4351c72ebc59ff3c6178b3c91a1e0f619bc40c0feafafed1d6274bb"
+    },
+    {
+      "path": "evidence/icon-menu-open.png",
+      "bytes": 253577,
+      "sha256": "a7aaa001cab15867d83a4fc16c683efc4365c29d67f05fe89ef3fcef7ae6fc48"
+    },
+    {
+      "path": "evidence/independent-uikit-direct.mp4",
+      "bytes": 39002,
+      "sha256": "5e7b4ce124b6048de5db569d106c1ea857e85ed9303e222132da839a2339cc9e"
+    },
+    {
+      "path": "evidence/matched-default.png",
+      "bytes": 319503,
+      "sha256": "a58f62406bbb7d57f1049f21ada35c23375a4cacc11a6ff80c9381dc7e5a3db6"
+    },
+    {
+      "path": "evidence/matched-styles.png",
+      "bytes": 886839,
+      "sha256": "a1a164d8358616e019540a76cedafb57d12cf20646188b1cbae7ba843767d912"
+    },
+    {
+      "path": "evidence/owner-removed.png",
+      "bytes": 176932,
+      "sha256": "d560bb547c230cc83d4864cc36ac4274f1a6e7509a8b52d63cb0208fb8ebdf94"
+    },
+    {
+      "path": "evidence/painted-bounds.jsonl",
+      "bytes": 4976,
+      "sha256": "8ee76714946426c8be1f9b388120f4cf9c9985ded7400adebc12d4da3d56ad44"
+    },
+    {
+      "path": "evidence/raw-log-manifest.json",
+      "bytes": 14336,
+      "sha256": "75aa7e106f5b0f48310e67a782cf7f63b5ae074c166cef62dce418d3f23a60a8"
+    },
+    {
+      "path": "evidence/retained-content.png",
+      "bytes": 188886,
+      "sha256": "1c60885b3987a61cae54b756214e4aa441ecd3ad2ac35ad5231b0d6afba20db4"
+    },
+    {
+      "path": "evidence/validation.txt",
+      "bytes": 53422,
+      "sha256": "4ff5353daeae2e69cb343abfd71e14bd8cfb7d1d85126a2ae82be11e26e5761b"
+    },
+    {
+      "path": "evidence/visual-provenance.json",
+      "bytes": 7657,
+      "sha256": "1311a11cdddea650cfc2a4871228e1237ce5f0af188c5cfa028646e4f2f63672"
+    },
+    {
+      "path": "reproduce.md",
+      "bytes": 5267,
+      "sha256": "4fd36adad00048c62eba18c1e706e816b156fdc156986879daaf8fd410066374"
+    },
+    {
+      "path": "source-manifest.json",
+      "bytes": 1961,
+      "sha256": "4a590a61d2b0f2bd3108e364c1d15d28ed1b821bbcf539b33673fcc8de1a25b3"
+    },
+    {
+      "path": "sources/AppBarSubtreeTests.swift.txt",
+      "bytes": 10446,
+      "sha256": "b62ae6808aa29ef5f58fb8cf064b38526b5faed983e7362e883cc838ecae82b6"
+    },
+    {
+      "path": "sources/ConfiguredButtonFittingTests.swift.txt",
+      "bytes": 51419,
+      "sha256": "e82312ecb2a911e9ca789bfb1d5c045fda8a17f7e7fc569e5781ea89dff7d457"
+    },
+    {
+      "path": "sources/application-ControlTests.swift.txt",
+      "bytes": 7476,
+      "sha256": "247545df73ac3fd9dd04dfeac098f2295903d857e21001fac94b1c230ae81402"
+    },
+    {
+      "path": "sources/application-SceneDelegate.swift.txt",
+      "bytes": 2653,
+      "sha256": "7e1ce5148978d39be393d53e32fe44f5d9c693a48a8dbd6cda95ec897d0826cb"
+    },
+    {
+      "path": "sources/application-driver-AppDelegate.swift.txt",
+      "bytes": 3499,
+      "sha256": "e92cf2fbf0148ae362dd3dc7acfd89b10a87b75f3d724e50906f105de4ff6891"
+    },
+    {
+      "path": "sources/application-driver-project.pbxproj.txt",
+      "bytes": 15098,
+      "sha256": "4c3c400cb48d5d877f6fc513e3b9822b744ff389b970477673d85879235209af"
+    },
+    {
+      "path": "sources/application-driver-scheme.xcscheme.txt",
+      "bytes": 2230,
+      "sha256": "16b3547ad82023e04bb92e6891c4180d6ac3fe3118a168fd7655e7b347fdd105"
+    },
+    {
+      "path": "sources/application-main.dart.txt",
+      "bytes": 15080,
+      "sha256": "6c5a1b95d9c213d8f51cf3c65f1dcf9d1f7df6eb0665b19ac95e9273c58729cc"
+    },
+    {
+      "path": "sources/application-pubspec.yaml.txt",
+      "bytes": 879,
+      "sha256": "3db3a79f7646b5ee1dea21b83b575a11836cc78d03940fa8bb2abb4a7dc5af15"
+    },
+    {
+      "path": "sources/direction-change.patch.txt",
+      "bytes": 1214,
+      "sha256": "0ea843bd9331552a54ae65f773f01580bf58c6e4703cf4c76f83c8a444a401f5"
+    },
+    {
+      "path": "sources/direction-panels.swift.txt",
+      "bytes": 1169,
+      "sha256": "d0c3efe9963982860c6cef1dcc25bd26ea6f78cabdbbfa905c2b4e3168a96312"
+    },
+    {
+      "path": "sources/direction-test-change.patch.txt",
+      "bytes": 3536,
+      "sha256": "9fa02f9fd70802428a12f4dcd9d131696bc7498d6abcae0e866a53e6236ddfd6"
+    },
+    {
+      "path": "sources/fitting-change.patch.txt",
+      "bytes": 3127,
+      "sha256": "1e6ed5b7304d66853f856fcc68c0c30406313d1df871018b9f57a3d1e40057d2"
+    },
+    {
+      "path": "sources/host-test-change.patch.txt",
+      "bytes": 3371,
+      "sha256": "94d6c5bdd9b6cf58bfefefdfd71b730ef578dad954432df653763eaeb255e46f"
+    },
+    {
+      "path": "sources/independent-AppDelegate.swift.txt",
+      "bytes": 8124,
+      "sha256": "7c0ff69991db157dc312a89b1dffaff31fdf6fd125d5e5d91278a802312dffac"
+    },
+    {
+      "path": "sources/independent-ControlTests.swift.txt",
+      "bytes": 3899,
+      "sha256": "fb204222a33142216c120022bf9c280595143810732a9fc253e9223b02100301"
+    },
+    {
+      "path": "sources/independent-project.pbxproj.txt",
+      "bytes": 15098,
+      "sha256": "4c3c400cb48d5d877f6fc513e3b9822b744ff389b970477673d85879235209af"
+    },
+    {
+      "path": "sources/independent-scheme.xcscheme.txt",
+      "bytes": 2230,
+      "sha256": "16b3547ad82023e04bb92e6891c4180d6ac3fe3118a168fd7655e7b347fdd105"
+    },
+    {
+      "path": "sources/paint.swift.txt",
+      "bytes": 2152,
+      "sha256": "fc3169f8d5ee80145396adb0fd72f1001d5d40ce174039d823b58e6a124ab078"
+    }
+  ]
+}

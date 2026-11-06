@@ -1,0 +1,1497 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_foundation/natively_foundation.dart';
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+import 'package:natively_widgets/natively_widgets.dart' hide VoidCallback;
+import 'package:natively_widgets/src/navigation/activity.dart';
+import 'package:test/test.dart';
+
+import '../../../docs/tasks/app_bar_native_menu_2026-11-03/implementation/availability-2026-11-05/examples/availability_fallback.dart';
+
+class _Measurement extends IntrinsicMeasurementService {
+  @override
+  MeasurementResult measure(MeasurementRequest request) =>
+      const MeasurementResult(size: Size(40, 20));
+
+  @override
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
+      requests.map(measure).toList();
+
+  @override
+  List<MeasurementResult> measureButtonBatch(
+    List<ConfiguredButtonMeasurementRequest> requests,
+  ) =>
+      requests.map((_) => const MeasurementResult(size: Size(48, 48))).toList();
+
+  @override
+  MeasurementResult measureAppBar(StaticAppBarMeasurementRequest request) =>
+      MeasurementResult(size: Size(request.width, 64));
+}
+
+class _Consumer implements MutationConsumer {
+  @override
+  void consume(MutationBatch batch) {}
+}
+
+class _Fixture {
+  _Fixture(
+    Widget child, {
+    int platform = 2,
+    int capability = 2,
+    int subtreeCapability = 1,
+    int? iosMajor,
+    int iosMinor = 0,
+  }) {
+    engine = NativelyEngine(layoutOwner: owner, consumer: _Consumer());
+    root = config(child).createElement()
+      ..assignScheduler(engine.dirtyQueue)
+      ..updateMeasurementContext(
+        ConfiguredButtonMeasurementContext(
+          platform: platform,
+          mappingVersion: platform == 2 ? 3 : 9,
+          osMajorVersion: platform == 2 ? 36 : iosMajor ?? 27,
+          osMinorVersion: platform == 2 ? 0 : iosMinor,
+          osPatchVersion: 0,
+          metricContextSerial: 7,
+          density: 2,
+          locale: 'en',
+          resourceIdentity: 'menu-test',
+          appBarMenuVersion: capability,
+          appBarButtonHostingVersion: 1,
+          appBarSubtreeVersion: subtreeCapability,
+          staticAppBarMeasurementVersion: 4,
+          nativeButtonTypographyVersion: 1,
+          nativeButtonIconMetricsVersion: 1,
+        ),
+      )
+      ..mount(null, null);
+    engine.rootElement = root;
+    engine.materializer = DelegateNativeTreeMaterializer(
+      root.materialise,
+      materialiseIncrementalCallback: (_, previous) =>
+          NativeMaterializationResult(
+            snapshot: root.materialiseIncremental(previous),
+            changeSet: root.changeSet,
+          ),
+    );
+    owner.rootNode = root.layoutNode;
+    owner.stageRootConstraints(BoxConstraints.tight(const Size(400, 800)));
+    engine.flush();
+  }
+
+  final owner = LayoutOwner();
+  final measurement = _Measurement();
+  late final NativelyEngine engine;
+  late final NativeControlRootElement root;
+
+  NativeControlRoot config(Widget child) => NativeControlRoot(
+    measurementService: measurement,
+    child: Directionality(
+      textDirection: TextDirection.ltr,
+      child: MediaQuery(
+        data: const MediaQueryData(size: Size(400, 800)),
+        child: child,
+      ),
+    ),
+  );
+
+  NativeNode get trigger => engine.committedSnapshot.nodes.values.singleWhere(
+    (n) =>
+        n.properties.containsKey('menuAnchor') ||
+        n.viewType.value == 'AppBarIconButton',
+  );
+  Map<String, dynamic> get descriptor =>
+      jsonDecode((trigger.properties['menuAnchor'] as NativeStringValue).value)
+          as Map<String, dynamic>;
+  List<Map<String, dynamic>> get rows =>
+      (descriptor['items'] as List).cast<Map<String, dynamic>>();
+
+  String get token => rows.first['token'] as String;
+
+  void select(String token) => root.dispatchEvent(
+    NativeEventDescriptor(nodeId: trigger.id, eventType: 'nativeMenuSelect'),
+    (ByteData(8)..setUint64(0, int.parse(token, radix: 16), Endian.little))
+        .buffer
+        .asUint8List(),
+  );
+
+  void update(Widget child) {
+    root.update(config(child));
+    engine.flush();
+  }
+}
+
+class _MenuBar extends StatelessWidget {
+  const _MenuBar({
+    required this.controller,
+    required this.items,
+    this.enabled = true,
+    this.avatar = false,
+    this.onOpen,
+    this.onClose,
+    this.decline = false,
+    this.triggerKey = const ValueKey("trigger"),
+    this.observations,
+  });
+
+  final MenuController controller;
+  final List<Widget> items;
+  final bool enabled;
+  final bool avatar;
+  final bool decline;
+  final Key triggerKey;
+  final List<bool?>? observations;
+  final VoidCallback? onOpen;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('Menus'),
+      actions: [
+        MenuAnchor(
+          controller: controller,
+          menuChildren: items,
+          onOpen: onOpen,
+          onClose: onClose,
+          builder: (context, controller, child) {
+            expect(MenuController.maybeOf(context), same(controller));
+            observations?.add(MenuController.maybeIsOpenOf(context));
+            return IconButton(
+              key: triggerKey,
+              tooltip: 'Account',
+              onPressed: enabled
+                  ? () {
+                      if (!decline) controller.open();
+                    }
+                  : null,
+              icon: avatar
+                  ? const _Avatar()
+                  : const Icon.adaptive(
+                      material: Icons.more_vert,
+                      sfSymbol: SFSymbols.ellipsis,
+                    ),
+            );
+          },
+        ),
+      ],
+    ),
+    body: const Text('Body'),
+  );
+}
+
+class _Avatar extends StatefulWidget {
+  const _Avatar();
+  static int mounts = 0;
+
+  @override
+  State<_Avatar> createState() => _AvatarState();
+}
+
+class _AvatarState extends State<_Avatar> {
+  @override
+  void initState() {
+    super.initState();
+    _Avatar.mounts++;
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(
+    width: 32,
+    height: 32,
+    child: Text('AB', semanticsLabel: ''),
+  );
+}
+
+class _CheckedBar extends StatelessWidget {
+  const _CheckedBar({
+    required this.controller,
+    this.onSelected,
+    this.checked = false,
+  });
+
+  final MenuController controller;
+  final VoidCallback? onSelected;
+  final bool checked;
+
+  @override
+  Widget build(BuildContext context) => _MenuBar(
+    controller: controller,
+    items: [
+      CheckboxMenuButton(
+        key: const ValueKey('a'),
+        value: checked,
+        onChanged: onSelected == null
+            ? null
+            : (value) {
+                expect(value, !checked);
+                onSelected!();
+              },
+        child: const Text('Completed'),
+      ),
+      const MenuItemButton(onPressed: null, child: Text('Export…')),
+    ],
+  );
+}
+
+class _AvatarBar extends StatelessWidget {
+  const _AvatarBar({required this.controller});
+
+  final MenuController controller;
+
+  @override
+  Widget build(BuildContext context) => _MenuBar(
+    controller: controller,
+    avatar: true,
+    items: const [MenuItemButton(key: ValueKey('a'), child: Text('Profile'))],
+  );
+}
+
+void _press(_Fixture fixture) => fixture.root.dispatchEvent(
+  NativeEventDescriptor(nodeId: fixture.trigger.id, eventType: 'onPressed'),
+  null,
+);
+
+void _observe(_Fixture fixture, bool open, {int? owner}) =>
+    fixture.root.dispatchEvent(
+      NativeEventDescriptor(
+        nodeId: fixture.trigger.id,
+        eventType: 'nativeMenuLifecycle',
+      ),
+      (ByteData(9)
+            ..setUint64(
+              0,
+              owner ??
+                  int.parse(fixture.descriptor['owner'] as String, radix: 16),
+              Endian.little,
+            )
+            ..setUint8(8, open ? 1 : 0))
+          .buffer
+          .asUint8List(),
+    );
+
+class _EquivalentTriggerBar extends StatelessWidget {
+  const _EquivalentTriggerBar({
+    required this.menu,
+    required this.avatar,
+    required this.enabled,
+    this.style,
+  });
+
+  final bool menu;
+  final bool avatar;
+  final bool enabled;
+  final ButtonStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      actions: [
+        if (menu)
+          MenuAnchor(
+            menuChildren: const [
+              MenuItemButton(onPressed: null, child: Text('Export')),
+            ],
+            builder: (context, controller, child) => _EquivalentTrigger(
+              avatar: avatar,
+              enabled: enabled,
+              style: style,
+              onPressed: controller.open,
+            ),
+          )
+        else
+          _EquivalentTrigger(
+            avatar: avatar,
+            enabled: enabled,
+            style: style,
+            onPressed: () {},
+          ),
+      ],
+    ),
+  );
+}
+
+class _EquivalentTrigger extends StatelessWidget {
+  const _EquivalentTrigger({
+    required this.avatar,
+    required this.enabled,
+    required this.onPressed,
+    this.style,
+  });
+
+  final bool avatar;
+  final bool enabled;
+  final VoidCallback onPressed;
+  final ButtonStyle? style;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: 'Options',
+    onPressed: enabled ? onPressed : null,
+    style: style,
+    icon: avatar
+        ? const _Avatar()
+        : const Icon.adaptive(
+            material: Icons.more_vert,
+            sfSymbol: SFSymbols.ellipsis,
+          ),
+  );
+}
+
+class _AppBarSurfaceTrigger extends StatelessWidget {
+  const _AppBarSurfaceTrigger({
+    required this.menu,
+    required this.leading,
+    required this.profile,
+    required this.ios,
+    this.avatar = false,
+  });
+
+  final bool menu;
+  final bool leading;
+  final int profile;
+  final IOSButtonConfiguration? ios;
+  final bool avatar;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      leading: leading
+          ? _AppBarSurfaceAnchor(
+              menu: menu,
+              profile: profile,
+              ios: ios,
+              avatar: avatar,
+            )
+          : null,
+      actions: [
+        if (!leading)
+          _AppBarSurfaceAnchor(
+            menu: menu,
+            profile: profile,
+            ios: ios,
+            avatar: avatar,
+          ),
+      ],
+    ),
+  );
+}
+
+class _AppBarSurfaceAnchor extends StatelessWidget {
+  const _AppBarSurfaceAnchor({
+    required this.menu,
+    required this.profile,
+    required this.ios,
+    required this.avatar,
+  });
+
+  final bool menu;
+  final int profile;
+  final IOSButtonConfiguration? ios;
+  final bool avatar;
+
+  @override
+  Widget build(BuildContext context) => menu
+      ? MenuAnchor(
+          menuChildren: const [MenuItemButton(child: Text('Unavailable'))],
+          builder: (context, controller, child) => _AppBarSurfaceIcon(
+            profile: profile,
+            ios: ios,
+            avatar: avatar,
+            onPressed: controller.open,
+          ),
+        )
+      : _AppBarSurfaceIcon(
+          profile: profile,
+          ios: ios,
+          avatar: avatar,
+          onPressed: () {},
+        );
+}
+
+class _AppBarSurfaceIcon extends StatelessWidget {
+  const _AppBarSurfaceIcon({
+    required this.profile,
+    required this.ios,
+    required this.avatar,
+    required this.onPressed,
+  });
+
+  final int profile;
+  final IOSButtonConfiguration? ios;
+  final bool avatar;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = avatar
+        ? const _Avatar()
+        : const Icon.adaptive(
+            material: Icons.more_horiz,
+            sfSymbol: SFSymbols.ellipsis,
+          );
+    return switch (profile) {
+      2 => IconButton.filled(
+        tooltip: 'Options',
+        onPressed: onPressed,
+        icon: icon,
+        ios: ios,
+      ),
+      3 => IconButton.filledTonal(
+        tooltip: 'Options',
+        onPressed: onPressed,
+        icon: icon,
+        ios: ios,
+      ),
+      _ => IconButton(
+        tooltip: 'Options',
+        onPressed: onPressed,
+        icon: icon,
+        ios: ios,
+      ),
+    };
+  }
+}
+
+class _BodyMenu extends StatelessWidget {
+  const _BodyMenu({
+    required this.controller,
+    required this.items,
+    this.enabled = true,
+    this.text = false,
+    this.avatar = false,
+  });
+
+  final MenuController controller;
+  final List<Widget> items;
+  final bool enabled;
+  final bool text;
+  final bool avatar;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 160,
+    height: 80,
+    child: MenuAnchor(
+      controller: controller,
+      menuChildren: items,
+      builder: (context, controller, child) => text
+          ? TextButton(
+              onPressed: enabled ? controller.open : null,
+              child: const Text('Options'),
+            )
+          : IconButton(
+              tooltip: 'Options',
+              onPressed: enabled ? controller.open : null,
+              icon: avatar
+                  ? const _Avatar()
+                  : const Icon.adaptive(
+                      material: Icons.more_vert,
+                      sfSymbol: SFSymbols.ellipsis,
+                    ),
+            ),
+    ),
+  );
+}
+
+class _BodyConstraintCase extends StatelessWidget {
+  const _BodyConstraintCase({required this.bounded});
+
+  final bool bounded;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      if (bounded)
+        const SizedBox(width: 160, height: 80, child: _UnconstrainedAvatar())
+      else
+        const _UnconstrainedAvatar(),
+    ],
+  );
+}
+
+class _UnconstrainedAvatar extends StatelessWidget {
+  const _UnconstrainedAvatar();
+
+  @override
+  Widget build(BuildContext context) => MenuAnchor(
+    menuChildren: const [MenuItemButton(child: Text('Profile'))],
+    builder: (context, controller, child) => IconButton(
+      tooltip: 'Avatar',
+      onPressed: controller.open,
+      icon: const _Avatar(),
+    ),
+  );
+}
+
+class _HierarchyBody extends StatelessWidget {
+  const _HierarchyBody({
+    required this.controller,
+    required this.branch,
+    required this.onChanged,
+  });
+
+  final MenuController controller;
+  final bool branch;
+  final ValueChanged<bool?> onChanged;
+
+  @override
+  Widget build(BuildContext context) => _BodyMenu(
+    controller: controller,
+    items: [
+      SubmenuButton(
+        key: const ValueKey('branch'),
+        menuChildren: branch
+            ? [
+                CheckboxMenuButton(
+                  key: const ValueKey('leaf'),
+                  value: true,
+                  onChanged: onChanged,
+                  child: const Text('Checked'),
+                ),
+              ]
+            : const [],
+        child: const Text('Options'),
+      ),
+    ],
+  );
+}
+
+class _AvailabilityPage extends StatelessWidget {
+  const _AvailabilityPage({required this.onChanged, this.enabled = true});
+
+  final ValueChanged<bool?> onChanged;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      actions: [
+        MenuAvailabilityAction(
+          enabled: enabled,
+          showCompleted: false,
+          onChanged: onChanged,
+        ),
+      ],
+    ),
+  );
+}
+
+void main() {
+  test(
+    'capability example selects a meaningful ordinary action before menus',
+    () {
+      for (final runtime in [(16, 7), (17, 3), (17, 4), (27, 0)]) {
+        for (final capability in [0, 1, 2, 3, 4]) {
+          var changed = 0;
+          void onChanged(bool? value) {
+            expect(value, true);
+            changed++;
+          }
+
+          final fixture = _Fixture(
+            _AvailabilityPage(onChanged: onChanged),
+            platform: 1,
+            capability: capability,
+            iosMajor: runtime.$1,
+            iosMinor: runtime.$2,
+          );
+          final usesMenu =
+              (runtime.$1 > 17 || runtime.$1 == 17 && runtime.$2 >= 4) &&
+              (capability == 2 || capability == 3);
+          final trigger = fixture.trigger;
+          expect(trigger.properties.containsKey('menuAnchor'), usesMenu);
+          fixture.root.dispatchEvent(
+            NativeEventDescriptor(nodeId: trigger.id, eventType: 'onPressed'),
+          );
+          expect(changed, usesMenu ? 0 : 1);
+          if (usesMenu) {
+            expect(
+              fixture.root
+                  .takePendingMutations()
+                  .whereType<MenuActiveMutation>(),
+              hasLength(1),
+            );
+            fixture.select(fixture.token);
+            expect(changed, 1);
+          }
+          fixture.update(
+            _AvailabilityPage(onChanged: onChanged, enabled: false),
+          );
+          expect(fixture.trigger.id, trigger.id);
+          fixture.root.dispatchEvent(
+            NativeEventDescriptor(nodeId: trigger.id, eventType: 'onPressed'),
+          );
+          expect(changed, 1);
+        }
+      }
+    },
+  );
+
+  test('older iOS cannot be admitted by a stale host menu capability', () {
+    for (final version in [(16, 7), (17, 0), (17, 3)]) {
+      for (final capability in [2, 3]) {
+        final controller = MenuController();
+        expect(
+          () => _Fixture(
+            _MenuBar(
+              controller: controller,
+              items: const [MenuItemButton(child: Text('Export'))],
+            ),
+            platform: 1,
+            capability: capability,
+            iosMajor: version.$1,
+            iosMinor: version.$2,
+          ),
+          throwsUnsupportedError,
+        );
+        expect(controller.isOpen, isFalse);
+        expect(controller.open, throwsStateError);
+        expect(controller.close, returnsNormally);
+      }
+    }
+  });
+
+  test('iOS 17.4 retains known flat menu2/menu3 negotiation', () {
+    for (final capability in [2, 3]) {
+      final fixture = _Fixture(
+        _MenuBar(
+          controller: MenuController(),
+          items: const [MenuItemButton(child: Text('Export'))],
+        ),
+        platform: 1,
+        capability: capability,
+        iosMajor: 17,
+        iosMinor: 4,
+      );
+      expect(fixture.descriptor['version'], capability);
+    }
+  });
+
+  // D1–D4 admits flat AppBar protocol 2. E1–E4 adds body/hierarchy at 3;
+  // a protocol fixture does not establish the separate older-iOS runtime gate.
+  for (final platform in [1, 2]) {
+    for (final capability in [0, 1, 2, 3, 4]) {
+      test('platform $platform menu capability $capability admission', () {
+        final flat = _MenuBar(
+          controller: MenuController(),
+          items: const [MenuItemButton(child: Text('Export'))],
+        );
+        final body = _BodyMenu(
+          controller: MenuController(),
+          items: const [MenuItemButton(child: Text('Export'))],
+        );
+        final hierarchy = _MenuBar(
+          controller: MenuController(),
+          items: const [
+            SubmenuButton(
+              menuChildren: [MenuItemButton(child: Text('Export'))],
+              child: Text('Options'),
+            ),
+          ],
+        );
+
+        if (capability == 2 || capability == 3) {
+          final fixture = _Fixture(
+            flat,
+            platform: platform,
+            capability: capability,
+          );
+          expect(fixture.descriptor['version'], capability);
+          expect(fixture.rows.single['label'], 'Export');
+          final controller = flat.controller;
+          _observe(fixture, true);
+          controller.closeChildren();
+          expect(controller.isOpen, true);
+          expect(fixture.root.takePendingMutations(), isEmpty);
+        } else {
+          expect(
+            () => _Fixture(flat, platform: platform, capability: capability),
+            throwsUnsupportedError,
+          );
+        }
+
+        for (final declaration in [body, hierarchy]) {
+          if (capability == 3) {
+            final fixture = _Fixture(
+              declaration,
+              platform: platform,
+              capability: capability,
+            );
+            expect(fixture.descriptor['version'], 3);
+            expect(fixture.rows, hasLength(1));
+            if (identical(declaration, hierarchy)) {
+              expect(fixture.rows.single['children'], hasLength(1));
+              expect(
+                hierarchy.controller.closeChildren,
+                throwsUnsupportedError,
+              );
+            }
+          } else {
+            expect(
+              () => _Fixture(
+                declaration,
+                platform: platform,
+                capability: capability,
+              ),
+              throwsUnsupportedError,
+            );
+          }
+        }
+      });
+    }
+
+    for (final subtree in [0, 1, 2, 3]) {
+      test('platform $platform body avatar subtree capability $subtree', () {
+        final body = _BodyMenu(
+          controller: MenuController(),
+          avatar: true,
+          items: const [MenuItemButton(child: Text('Profile'))],
+        );
+
+        if (subtree == 2) {
+          final fixture = _Fixture(
+            body,
+            platform: platform,
+            capability: 3,
+            subtreeCapability: subtree,
+          );
+          expect(
+            fixture.trigger.properties['hostedSubtreeRoot'],
+            isA<NativeIntValue>(),
+          );
+        } else {
+          expect(
+            () => _Fixture(
+              body,
+              platform: platform,
+              capability: 3,
+              subtreeCapability: subtree,
+            ),
+            throwsUnsupportedError,
+          );
+        }
+      });
+    }
+  }
+
+  test(
+    'body live avatar retains content State, button identity and declaration owner',
+    () {
+      for (final platform in [1, 2]) {
+        _Avatar.mounts = 0;
+        final controller = MenuController();
+        final fixture = _Fixture(
+          _BodyMenu(
+            controller: controller,
+            avatar: true,
+            items: const [MenuItemButton(child: Text('Profile'))],
+          ),
+          platform: platform,
+          capability: 3,
+          subtreeCapability: 2,
+        );
+        final id = fixture.trigger.id;
+        final subtree = fixture.trigger.properties['hostedSubtreeRoot'];
+        expect(subtree, isA<NativeIntValue>());
+        expect(_Avatar.mounts, 1);
+        fixture.update(
+          _BodyMenu(
+            controller: controller,
+            avatar: true,
+            enabled: false,
+            items: const [MenuItemButton(child: Text('Updated profile'))],
+          ),
+        );
+        expect(fixture.trigger.id, id);
+        expect(fixture.trigger.properties['hostedSubtreeRoot'], subtree);
+        expect(_Avatar.mounts, 1);
+        expect(fixture.descriptor['enabled'], false);
+        expect(fixture.rows.single['label'], 'Updated profile');
+      }
+    },
+  );
+  test(
+    'body avatar requires finite constraints without inventing geometry',
+    () {
+      for (final platform in [1, 2]) {
+        expect(
+          () => _Fixture(
+            const _BodyConstraintCase(bounded: false),
+            platform: platform,
+            capability: 3,
+            subtreeCapability: 2,
+          ),
+          throwsStateError,
+        );
+        final bounded = _Fixture(
+          const _BodyConstraintCase(bounded: true),
+          platform: platform,
+          capability: 3,
+          subtreeCapability: 2,
+        );
+        expect(
+          bounded.trigger.properties['hostedSubtreeRoot'],
+          isA<NativeIntValue>(),
+        );
+      }
+    },
+  );
+
+  test('body anchors retain ordinary disabled state and negotiate menu3', () {
+    for (final text in [false, true]) {
+      final controller = MenuController();
+      final fixture = _Fixture(
+        _BodyMenu(
+          controller: controller,
+          text: text,
+          enabled: false,
+          items: const [MenuItemButton(child: Text('Disabled action'))],
+        ),
+        capability: 3,
+      );
+      expect(fixture.descriptor['version'], 3);
+      expect(fixture.descriptor['enabled'], false);
+      controller.open();
+      expect(controller.isOpen, false);
+      final id = fixture.trigger.id;
+      fixture.update(
+        _BodyMenu(
+          controller: controller,
+          text: text,
+          items: const [MenuItemButton(child: Text('Disabled action'))],
+        ),
+      );
+      expect(fixture.trigger.id, id);
+      expect(fixture.descriptor['enabled'], true);
+    }
+  });
+
+  test('hierarchy keeps current leaf callbacks and ancestor membership', () {
+    final controller = MenuController();
+    var calls = 0;
+    final fixture = _Fixture(
+      _HierarchyBody(
+        controller: controller,
+        branch: true,
+        onChanged: (value) {
+          expect(value, false);
+          calls++;
+        },
+      ),
+      capability: 3,
+    );
+    final branchToken = fixture.rows.first['token'] as String;
+    final token =
+        ((fixture.rows.first['children'] as List).first as Map)['token']
+            as String;
+    fixture.select(branchToken);
+    expect(calls, 0);
+    fixture.update(
+      _HierarchyBody(
+        controller: controller,
+        branch: true,
+        onChanged: (value) {
+          expect(value, false);
+          calls += 10;
+        },
+      ),
+    );
+    fixture.select(token);
+    expect(calls, 10);
+    expect(controller.closeChildren, throwsUnsupportedError);
+    fixture.update(
+      _HierarchyBody(
+        controller: controller,
+        branch: false,
+        onChanged: (_) {
+          calls += 100;
+        },
+      ),
+    );
+    expect(fixture.rows.first['enabled'], false);
+    expect(fixture.rows.first['children'], isEmpty);
+    fixture.select(token);
+    expect(calls, 10);
+  });
+
+  test(
+    'nonempty branches remain accessible when all descendants are disabled',
+    () {
+      for (final platform in [1, 2]) {
+        final fixture = _Fixture(
+          _BodyMenu(
+            controller: MenuController(),
+            items: const [
+              SubmenuButton(
+                menuChildren: [
+                  SubmenuButton(
+                    menuChildren: [MenuItemButton(child: Text('Unavailable'))],
+                    child: Text('Inner options'),
+                  ),
+                ],
+                child: Text('Options'),
+              ),
+            ],
+          ),
+          platform: platform,
+          capability: 3,
+        );
+        final branch = fixture.rows.single;
+        final inner = (branch['children'] as List).single as Map;
+        final leaf = (inner['children'] as List).single as Map;
+        expect(branch['enabled'], true);
+        expect(inner['enabled'], true);
+        expect(leaf['enabled'], false);
+      }
+    },
+  );
+
+  test(
+    'iOS AppBar fitting inputs remain contextual in leading and actions',
+    () {
+      for (final leading in [true, false]) {
+        for (final (profile, ios, configured)
+            in <(int, IOSButtonConfiguration?, bool)>[
+              (1, null, false),
+              (2, null, false),
+              (3, null, true),
+              (
+                1,
+                const IOSButtonStyle(appearance: IOSButtonAppearance.glass),
+                true,
+              ),
+              (
+                1,
+                const IOSButtonStyle(appearance: IOSButtonAppearance.plain),
+                true,
+              ),
+              (3, const IOSBarItemStyle.standalone(), false),
+              (3, const IOSBarItemStyle.prominent(), false),
+              (3, const IOSBarItemStyle.shared(), false),
+            ]) {
+          final ordinary = _Fixture(
+            _AppBarSurfaceTrigger(
+              menu: false,
+              leading: leading,
+              profile: profile,
+              ios: ios,
+            ),
+            platform: 1,
+            capability: 3,
+            subtreeCapability: 2,
+          );
+          final associated = _Fixture(
+            _AppBarSurfaceTrigger(
+              menu: true,
+              leading: leading,
+              profile: profile,
+              ios: ios,
+            ),
+            platform: 1,
+            capability: 3,
+            subtreeCapability: 2,
+          );
+          final actual = associated.trigger.properties;
+          final expected = ordinary.trigger.properties;
+          final reason = 'leading=$leading profile=$profile ios=$ios';
+          expect(actual['buttonHostedControl'], const NativeValue.int(1));
+          expect(actual.containsKey('hostedSubtreeRoot'), false);
+          expect(actual.containsKey('hostedSubtreeMode'), false);
+          expect(expected.containsKey('menuAnchor'), false);
+          if (ios is IOSBarItemStyle || (ios == null && profile == 2)) {
+            expect(actual['buttonIOSAppearance'], const NativeValue.int(1));
+            expect(
+              actual.containsKey('buttonIOSNativeStyle'),
+              false,
+              reason: '$reason semantic bar content is not an explicit factory',
+            );
+          }
+          expect(
+            expected['buttonHostedControl'],
+            configured ? const NativeValue.int(1) : null,
+            reason: reason,
+          );
+          if (configured) {
+            expect(
+              {
+                for (final entry in actual.entries)
+                  if (entry.key != 'menuAnchor') entry.key: entry.value,
+              },
+              expected,
+              reason: reason,
+            );
+          } else {
+            for (final entry in expected.entries) {
+              expect(
+                actual[entry.key],
+                entry.value,
+                reason: '$reason ${entry.key}',
+              );
+            }
+          }
+        }
+      }
+    },
+  );
+
+  test('iOS configured avatars preserve their existing AppBar factory', () {
+    for (final leading in [true, false]) {
+      for (final ios in const [
+        IOSBarItemStyle.standalone(),
+        IOSBarItemStyle.prominent(),
+        IOSBarItemStyle.shared(),
+      ]) {
+        final ordinary = _Fixture(
+          _AppBarSurfaceTrigger(
+            menu: false,
+            leading: leading,
+            profile: 3,
+            ios: ios,
+            avatar: true,
+          ),
+          platform: 1,
+          capability: 3,
+          subtreeCapability: 2,
+        );
+        final associated = _Fixture(
+          _AppBarSurfaceTrigger(
+            menu: true,
+            leading: leading,
+            profile: 3,
+            ios: ios,
+            avatar: true,
+          ),
+          platform: 1,
+          capability: 3,
+          subtreeCapability: 2,
+        );
+        final expected = ordinary.trigger.properties;
+        final actual = associated.trigger.properties;
+        expect(expected['buttonHostedControl'], const NativeValue.int(1));
+        expect(expected['buttonIOSNativeStyle'], const NativeValue.bool(true));
+        expect(
+          actual['buttonIOSNativeStyle'],
+          expected['buttonIOSNativeStyle'],
+        );
+        expect(actual['hostedSubtreeMode'], expected['hostedSubtreeMode']);
+        expect(
+          {
+            for (final entry in actual.entries)
+              if (!{'menuAnchor', 'hostedSubtreeRoot'}.contains(entry.key))
+                entry.key: entry.value,
+          },
+          {
+            for (final entry in expected.entries)
+              if (entry.key != 'hostedSubtreeRoot') entry.key: entry.value,
+          },
+          reason: 'leading=$leading ios=$ios',
+        );
+      }
+    }
+  });
+
+  test('Android menu association preserves ordinary button configuration', () {
+    for (final avatar in [false, true]) {
+      for (final enabled in [false, true]) {
+        for (final style in <ButtonStyle?>[
+          null,
+          IconButton.styleFrom(padding: const EdgeInsets.all(6)),
+        ]) {
+          final ordinary = _Fixture(
+            _EquivalentTriggerBar(
+              menu: false,
+              avatar: avatar,
+              enabled: enabled,
+              style: style,
+            ),
+          );
+          final associated = _Fixture(
+            _EquivalentTriggerBar(
+              menu: true,
+              avatar: avatar,
+              enabled: enabled,
+              style: style,
+            ),
+          );
+          Map<String, NativeValue> appearance(_Fixture fixture) => {
+            for (final entry in fixture.trigger.properties.entries)
+              if (!{'menuAnchor', 'hostedSubtreeRoot'}.contains(entry.key))
+                entry.key: entry.value,
+          };
+          expect(
+            appearance(associated),
+            appearance(ordinary),
+            reason: 'avatar=$avatar enabled=$enabled style=$style',
+          );
+        }
+      }
+    }
+  });
+
+  for (final platform in [1, 2]) {
+    test(
+      'platform $platform live route authority gates actions without blocking lifecycle',
+      () {
+        var eligible = true;
+        var oldCalls = 0, currentCalls = 0, closed = 0;
+        final controller = MenuController();
+        final fixture = _Fixture(
+          NavigationActivity(
+            active: true,
+            nativeActionEligible: () => eligible,
+            child: _MenuBar(
+              controller: controller,
+              items: [
+                MenuItemButton(
+                  key: const ValueKey('action'),
+                  onPressed: () => oldCalls++,
+                  child: const Text('Action'),
+                ),
+              ],
+              onClose: () => closed++,
+            ),
+          ),
+          platform: platform,
+        );
+        final id = fixture.trigger.id, token = fixture.token;
+        _press(fixture);
+        expect(
+          fixture.root.takePendingMutations().whereType<MenuActiveMutation>(),
+          hasLength(1),
+        );
+        fixture.root.acknowledgePendingMutations();
+        _observe(fixture, true);
+
+        // Navigation authority can change before the mounted tree rebuilds.
+        // A still-registered native recipient is not sufficient authority.
+        eligible = false;
+        _press(fixture);
+        fixture.select(token);
+        expect(
+          fixture.root.takePendingMutations().whereType<MenuActiveMutation>(),
+          isEmpty,
+        );
+        expect(oldCalls, 0);
+        _observe(fixture, false);
+        expect(controller.isOpen, false);
+        expect(
+          closed,
+          1,
+          reason: 'Covered owners still receive native completion',
+        );
+
+        fixture.update(
+          NavigationActivity(
+            active: true,
+            nativeActionEligible: () => eligible,
+            child: _MenuBar(
+              controller: controller,
+              items: [
+                MenuItemButton(
+                  key: const ValueKey('action'),
+                  onPressed: () => currentCalls++,
+                  child: const Text('Action'),
+                ),
+              ],
+            ),
+          ),
+        );
+        expect(fixture.trigger.id, id);
+        expect(fixture.token, token);
+        fixture.select(token);
+        expect(currentCalls, 0);
+        eligible = true;
+        _press(fixture);
+        expect(
+          fixture.root.takePendingMutations().whereType<MenuActiveMutation>(),
+          hasLength(1),
+        );
+        fixture.select(token);
+        expect(oldCalls, 0);
+        expect(currentCalls, 1);
+      },
+    );
+
+    test(
+      'platform $platform current callback, keyed membership, checked and disabled',
+      () {
+        var old = 0, current = 0;
+        final c = MenuController();
+        final f = _Fixture(
+          _CheckedBar(controller: c, onSelected: () => old++),
+          platform: platform,
+        );
+        final id = f.trigger.id, token = f.token;
+        expect(f.rows[1]['enabled'], false);
+        f.select(token);
+        expect(old, 1);
+        f.update(
+          _CheckedBar(
+            controller: c,
+            onSelected: () => current++,
+            checked: true,
+          ),
+        );
+        expect(f.trigger.id, id);
+        expect(f.token, token);
+        expect(f.rows[0]['checked'], true);
+        f.select(token);
+        expect((old, current), (1, 1));
+        f.update(_CheckedBar(controller: c));
+        f.select(token);
+        expect(current, 1);
+        f.update(_MenuBar(controller: c, items: const []));
+        f.select(token);
+        f.update(_CheckedBar(controller: c, onSelected: () => current++));
+        expect(f.token, isNot(token));
+        f.select(token);
+        expect(current, 1);
+        f.select(f.token);
+        expect(current, 2);
+      },
+    );
+
+    test(
+      'platform $platform ordinary disabled icon variants cannot activate',
+      () {
+        final c = MenuController();
+        final f = _Fixture(
+          _MenuBar(
+            controller: c,
+            enabled: false,
+            items: const [MenuItemButton(child: Text('Disabled'))],
+          ),
+          platform: platform,
+        );
+        expect(f.trigger.properties['enabled'], const NativeValue.bool(false));
+        expect(f.trigger.eventTypes, isNot(contains('onPressed')));
+        c.open();
+        expect(
+          f.root.takePendingMutations().whereType<MenuActiveMutation>(),
+          isEmpty,
+        );
+        for (final button in [
+          const IconButton(onPressed: null, icon: Icon(Icons.more_vert)),
+          const IconButton.filled(onPressed: null, icon: Icon(Icons.more_vert)),
+          const IconButton.filledTonal(
+            onPressed: null,
+            icon: Icon(Icons.more_vert),
+          ),
+          const IconButton.outlined(
+            onPressed: null,
+            icon: Icon(Icons.more_vert),
+          ),
+        ]) {
+          expect(button.enabled, false);
+          expect(button.callbacks, isEmpty);
+        }
+        expect(
+          const TextButton(onPressed: null, child: Text('x')).enabled,
+          false,
+        );
+        expect(const Button(label: 'x', onPressed: null).callbacks, isEmpty);
+      },
+    );
+
+    test(
+      'platform $platform explicit opening, asynchronous lifecycle and current callbacks',
+      () {
+        var opened = 0, closed = 0;
+        final c = MenuController();
+        final f = _Fixture(
+          _MenuBar(
+            controller: c,
+            items: const [MenuItemButton(child: Text('Export'))],
+            onOpen: () => opened++,
+            onClose: () => closed++,
+          ),
+          platform: platform,
+        );
+        _press(f);
+        expect(c.isOpen, false);
+        final commands = f.root
+            .takePendingMutations()
+            .whereType<MenuActiveMutation>()
+            .toList();
+        expect(commands.single.active, true);
+        _observe(f, true);
+        expect(c.isOpen, true);
+        expect(opened, 1);
+        _observe(f, true);
+        expect(opened, 1);
+        _observe(f, false, owner: commands.single.owner + 1);
+        expect(c.isOpen, true);
+        c.close();
+        expect(c.isOpen, true);
+        _observe(f, false);
+        expect(c.isOpen, false);
+        expect(closed, 1);
+        c.closeChildren();
+        f.update(
+          _MenuBar(
+            controller: c,
+            decline: true,
+            items: const [MenuItemButton(child: Text('Export'))],
+          ),
+        );
+        _press(f);
+        expect(c.isOpen, false);
+      },
+    );
+
+    test(
+      'platform $platform disabled and empty updates invalidate snapshot selection',
+      () {
+        var selected = 0, opened = 0, closed = 0;
+        final c = MenuController();
+        final rows = [
+          MenuItemButton(
+            key: const ValueKey('row'),
+            onPressed: () => selected++,
+            child: const Text('Action'),
+          ),
+        ];
+        final f = _Fixture(
+          _MenuBar(
+            controller: c,
+            items: rows,
+            onOpen: () => opened++,
+            onClose: () => closed++,
+          ),
+          platform: platform,
+        );
+        final oldToken = f.token;
+        _observe(f, true);
+        f.update(
+          _MenuBar(
+            controller: c,
+            items: rows,
+            enabled: false,
+            onClose: () => closed += 10,
+          ),
+        );
+        f.select(oldToken);
+        expect(selected, 0);
+        expect(
+          c.isOpen,
+          true,
+          reason: 'requesting dismissal must not fabricate completion',
+        );
+        _observe(f, false);
+        expect((opened, closed), (1, 10));
+        f.update(_MenuBar(controller: c, items: const []));
+        c.open();
+        expect(
+          f.root.takePendingMutations().whereType<MenuActiveMutation>(),
+          isEmpty,
+        );
+        f.select(oldToken);
+        expect(selected, 0);
+        f.update(const Text('Removed'));
+        expect(c.isOpen, false);
+        expect(() => c.open(), throwsStateError);
+        c.close();
+      },
+    );
+
+    test(
+      'platform $platform trigger replacement retires observed activity',
+      () {
+        final c = MenuController();
+        final observations = <bool?>[];
+        final f = _Fixture(
+          _MenuBar(controller: c, items: const [], observations: observations),
+          platform: platform,
+        );
+        final oldId = f.trigger.id;
+        final oldOwner = int.parse(f.descriptor['owner'] as String, radix: 16);
+        _observe(f, true);
+        f.update(
+          _MenuBar(
+            controller: c,
+            triggerKey: const ValueKey('replacement'),
+            observations: observations,
+            items: const [],
+          ),
+        );
+        expect(f.trigger.id, isNot(oldId));
+        expect(c.isOpen, false);
+        expect(observations.last, false);
+        _observe(f, true, owner: oldOwner);
+        expect(c.isOpen, false);
+      },
+    );
+
+    test('platform $platform controller replacement and retained avatar', () {
+      _Avatar.mounts = 0;
+      final a = MenuController(), b = MenuController();
+      final f = _Fixture(_AvatarBar(controller: a), platform: platform);
+      final id = f.trigger.id,
+          owner = int.parse(f.descriptor['owner'] as String, radix: 16);
+      _observe(f, true);
+      expect(a.isOpen, true);
+      f.update(_AvatarBar(controller: b));
+      expect(a.isOpen, false);
+      expect(b.isOpen, false);
+      expect(() => a.open(), throwsStateError);
+      a.close();
+      expect(f.trigger.id, id);
+      expect(_Avatar.mounts, 1);
+      _observe(f, true, owner: owner);
+      expect(b.isOpen, false);
+      f.update(const Text('Removed'));
+      expect(b.isOpen, false);
+      expect(() => b.open(), throwsStateError);
+    });
+  }
+
+  test('old hosts reject facade rather than dropping essential actions', () {
+    expect(
+      () => _Fixture(
+        _MenuBar(controller: MenuController(), items: const []),
+        capability: 1,
+      ),
+      throwsUnsupportedError,
+    );
+  });
+  test(
+    'row declarations fail outside an anchor; unsupported row content fails clearly',
+    () {
+      expect(
+        () => _Fixture(const MenuItemButton(child: Text('x'))),
+        throwsStateError,
+      );
+      expect(
+        () => _Fixture(
+          _MenuBar(
+            controller: MenuController(),
+            items: const [
+              CheckboxMenuButton(
+                value: null,
+                onChanged: null,
+                child: Text('x'),
+              ),
+            ],
+          ),
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => _Fixture(
+          _MenuBar(
+            controller: MenuController(),
+            items: const [
+              MenuItemButton(closeOnActivate: false, child: Text('x')),
+            ],
+          ),
+        ),
+        throwsUnsupportedError,
+      );
+    },
+  );
+}

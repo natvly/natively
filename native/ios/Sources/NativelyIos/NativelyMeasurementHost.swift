@@ -10,6 +10,44 @@ import CoreText
 /// Observes the existing UIButton interaction; does not recognise or replay contact.
 final class NativelyConfiguredButton: UIButton {
     var stateEvent: ((String, Bool) -> Void)?
+    var menuRequestAllowed: (() -> Bool)?
+    var menuConfigured: ((UIContextMenuConfiguration) -> Void)?
+    var menuDisplayed: ((UIContextMenuConfiguration) -> Void)?
+    var menuEnding: ((UIContextMenuConfiguration) -> Void)?
+    var menuEnded: ((UIContextMenuConfiguration) -> Void)?
+    var menuAttachmentChanged: (() -> Void)?
+    var hostedContentLayout: (() -> Void)?
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        menuAttachmentChanged?()
+    }
+
+    override func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
+        configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
+        if let menuRequestAllowed, !menuRequestAllowed() { return nil }
+        let configuration = super.contextMenuInteraction(interaction, configurationForMenuAtLocation: location)
+        if let configuration { menuConfigured?(configuration) }
+        return configuration
+    }
+
+    override func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
+        willDisplayMenuFor configuration: UIContextMenuConfiguration,
+        animator: (any UIContextMenuInteractionAnimating)?) {
+        super.contextMenuInteraction(interaction, willDisplayMenuFor: configuration, animator: animator)
+        menuDisplayed?(configuration)
+    }
+
+    override func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
+        willEndFor configuration: UIContextMenuConfiguration,
+        animator: (any UIContextMenuInteractionAnimating)?) {
+        super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
+        menuEnding?(configuration)
+        let ended = menuEnded
+        if let animator { animator.addCompletion { ended?(configuration) } }
+        else { ended?(configuration) }
+    }
+
     var permitsFocus = true
     var stadiumShape = false
     // Private leaf fitting only. UINavigationBar retains placement and overflow.
@@ -35,6 +73,7 @@ final class NativelyConfiguredButton: UIButton {
     override func layoutSubviews() {
         super.layoutSubviews()
         if stadiumShape { layer.cornerRadius = min(bounds.width, bounds.height) / 2 }
+        hostedContentLayout?()
     }
 
     override var canBecomeFocused: Bool { permitsFocus && isEnabled && super.canBecomeFocused }
@@ -74,6 +113,12 @@ final class NativelyConfiguredButton: UIButton {
 ///
 /// Conforms to docs/FFI_ABI.md and ADR-0012.
 public enum NativelyMeasurementHost {
+    // Feature admission, not the framework deployment floor. Kept numeric so
+    // both availability branches can be unit tested without claiming execution.
+    static func menuVersion(forIOS version: OperatingSystemVersion) -> UInt32 {
+        version.majorVersion > 17 || (version.majorVersion == 17 && version.minorVersion >= 4) ? 3 : 0
+    }
+
     // One ceiling for the advertised content wire protocol, property admission,
     // and wire dispatch. Feature-specific minimum versions remain independent.
     static let contentButtonMeasurementABIVersion: UInt32 = 11
@@ -120,6 +165,7 @@ public enum NativelyMeasurementHost {
         var iosNativeStyle = false
         var foregroundStates: [String: UIColor] = [:]
         var backgroundStates: [String: UIColor] = [:]
+        var barProminent = false
         var borderWidthSpecified = false
         var cornerRadiusSpecified = false
         var iconGap: Double = 0
@@ -134,9 +180,29 @@ public enum NativelyMeasurementHost {
         var clips: Bool = false
         var semanticRole: Bool = true
 
+        /// Unstyled toolbar icons are content, as with the existing hosted text
+        /// path. Selecting a standalone glass factory adds its own fitting and
+        /// surface merely because a UIButton is needed for native interaction.
+        /// Explicit factories, geometry and state palettes keep that owner.
+        var usesToolbarContentOnlyIcon: Bool {
+            guard #available(iOS 26.0, *) else { return false }
+            // Semantic bar styles resolve plain content for every constructor
+            // profile. Explicit plain factories carry iosNativeStyle instead.
+            let semanticBarContent = iosAppearance == 1 && !iosNativeStyle
+            let implicitTonal = profile == 3 && iosAppearance == 0
+            return hosted && family == 2 && (profile == 1 || profile == 2 || implicitTonal || semanticBarContent) &&
+                (iosAppearance == 0 || semanticBarContent || barProminent) &&
+                (!iosNativeStyle || barProminent) && iosControlSize == 0 && iosCornerStyle == 0 &&
+                (iconTag == 0 || iconTag == 2 || iconTag == 4) && padding == nil &&
+                background == nil && overlay == nil && shape == 0 &&
+                !borderWidthSpecified && !cornerRadiusSpecified && borderColor == nil &&
+                foregroundStates.isEmpty && backgroundStates.isEmpty
+        }
+
         /// Constructor defaults and explicit overrides resolve once for both
         /// native construction and hosted toolbar background ownership.
         var effectiveIOSAppearance: UInt8 {
+            if usesToolbarContentOnlyIcon { return 1 }
             if iosAppearance != 0 { return iosAppearance }
             if family == 1 { return 1 }
             if #available(iOS 26.0, *) { return profile == 2 ? 10 : 9 }
@@ -287,6 +353,11 @@ public enum NativelyMeasurementHost {
                 configuration.image = input.iconImage?.withTintColor(color, renderingMode: .alwaysOriginal)
             }
         }
+        if input.barProminent, input.family == 2, let color = input.iconColor ?? input.foreground {
+            // The bar can override a template glyph's base foreground. Use the
+            // same resolved-image contrast policy as prominent text/icon content.
+            configuration.image = input.iconImage?.withTintColor(color, renderingMode: .alwaysOriginal)
+        }
         if input.iosNativeStyle {
             configuration.baseBackgroundColor = input.background
         } else if let background = buttonBackground(input.background, overlay: input.overlay) {
@@ -312,6 +383,16 @@ public enum NativelyMeasurementHost {
     // UIKit invokes this handler for its own transient states. The immutable base
     // prevents one state's overrides from becoming another state's defaults.
     private static func installStateColors(_ button: UIButton, input: ButtonConfiguration) {
+        if input.usesToolbarContentOnlyIcon {
+            button.configurationUpdateHandler = nil
+            button.configuration = nil
+            let image = input.barProminent
+                ? input.iconImage?.withTintColor(input.iconColor ?? input.foreground ?? .white, renderingMode: .alwaysOriginal)
+                : input.iconImage
+            button.setImage(image, for: .normal)
+            button.tintColor = input.iconColor ?? input.foreground ?? .label
+            return
+        }
         let base = iconConfiguration(input)
         guard !input.foregroundStates.isEmpty || !input.backgroundStates.isEmpty else {
             button.configurationUpdateHandler = nil
@@ -328,7 +409,7 @@ public enum NativelyMeasurementHost {
             }
             let foreground = color(input.foregroundStates)
             var configuration = base
-            if input.hosted, input.family == 1, let foreground {
+            if input.hosted, input.family == 1 || input.barProminent, let foreground {
                 var stateInput = input
                 stateInput.foreground = foreground
                 stateInput.iconColor = foreground
@@ -421,6 +502,7 @@ public enum NativelyMeasurementHost {
         if input.family == 2 || input.iosAppearance != 0 || input.iosNativeStyle {
             // Clear legacy setters when changing representation on the retained
             // UIButton; they otherwise override Configuration's new content.
+            if button.configuration == nil { button.tintColor = nil }
             button.setTitle(nil, for: .normal)
             button.setAttributedTitle(nil, for: .normal)
             button.setImage(nil, for: .normal)
@@ -758,12 +840,20 @@ public enum NativelyMeasurementHost {
             // Content-only custom view; the prominent bar item supplies the fill
             // and native toolbar press interaction. Preserve explicit colours.
             input.iosAppearance = 1
+            input.barProminent = true
             input.background = nil
             if !input.resolvedForeground { input.foreground = .white }
             // A template image otherwise inherits the bar's adaptive tint,
             // independently of the prominent label's foreground. Resolve its
             // default separately so explicit text-only colours stay text-only.
             if input.family == 1 && input.iconColor == nil { input.iconColor = .white }
+        }
+        if input.family == 2 && input.iosAppearance == 1 && !input.iosNativeStyle &&
+            !input.usesToolbarContentOnlyIcon {
+            // Explicit geometry/palettes and pre-glass runtimes keep the
+            // existing plain factory's colour/border semantics. Only eligible
+            // contextual content omits the standalone configuration.
+            input.iosNativeStyle = true
         }
         if input.family == 1 {
             guard case .intValue(let mapping)? = properties["buttonMappingVersion"], mapping >= 9 else {
@@ -1254,8 +1344,22 @@ public enum NativelyMeasurementHost {
                         ? (trailing[1] <= 12 && trailing[2] <= 6 &&
                             (family == 2 || (family == 1 && version >= 11) || (trailing[1] == 0 && trailing[2] == 0)))
                         : (trailing[1] == 0 && trailing[2] == 0)
+                    let canonicalSubtree = version != 23 ||
+                        (reader.bytes.count - reader.offset >= 56 && reader.bytes[reader.offset..<(reader.offset + 40)].allSatisfy { $0 == 0 })
                     let validContent = try (version < 5 || readButtonContent(&reader, input: &configuration, version: version))
-                    let valid = validContent && validPadding && flags == 0 && reserved == 0 && (version >= 8 ? (trailing[0] <= 4 && (trailing[0] == 0 || family == 2 || (family == 1 && version >= 11)) && validStyle) : trailing.allSatisfy { $0 == 0 }) &&
+                    var validPreferred = true
+                    if version == 23 {
+                        let width = try reader.double()
+                        let height = try reader.double()
+                        validPreferred = family == 2 && title.isEmpty && [width, height].allSatisfy {
+                            $0.isFinite && $0 >= 0 && ($0 * density).isFinite && $0 * density <= 0x3fffffff
+                        }
+                        if validPreferred && width > 0 && height > 0 {
+                            configuration.iconImage = UIGraphicsImageRenderer(size: CGSize(width: width, height: height))
+                                .image { _ in }.withRenderingMode(.alwaysOriginal)
+                        }
+                    }
+                    let valid = canonicalSubtree && validPreferred && validContent && validPadding && flags == 0 && reserved == 0 && (version >= 8 ? (trailing[0] <= 4 && (trailing[0] == 0 || family == 2 || (family == 1 && version >= 11)) && validStyle) : trailing.allSatisfy { $0 == 0 }) &&
                         fontSize.isFinite && fontSize > 0 && scale.isFinite && scale > 0 &&
                         (fontSize * scale).isFinite && weight >= 100 && weight <= 900 && weight % 100 == 0 &&
                         fontStyle <= 1 && direction <= 1 && alignment <= 3 && linePolicy == 0 && brightness <= 1 &&
@@ -1266,7 +1370,7 @@ public enum NativelyMeasurementHost {
                     configuration.family = family
                     configuration.profile = style
                     let profile = ((family == 1 && style == 1) ||
-                        (family == 2 && (1...4).contains(style) && version >= 5 && title.isEmpty)) && mapping == version - 2
+                        (family == 2 && (1...4).contains(style) && version >= 5 && title.isEmpty)) && mapping == (version == 23 ? 9 : version - 2)
                     let status: Int32 = !profile ? -102 : (valid ? 0 : -103)
                     fits.append(ButtonFitRecord(serial: serial, resource: resource, locale: locale, density: density,
                         configuration: configuration,
@@ -1490,7 +1594,7 @@ public enum NativelyMeasurementHost {
             guard requestLen == 16 + UInt64(payloadLen) else { return -2 }
             return measureProgress(request: reqBuffer, count: count, version: version, responseBytes: responseBytes, responseCapacity: responseCapacity, outResponseLen: outResponseLen)
         }
-        if (3...contentButtonMeasurementABIVersion).contains(version) {
+        if (3...contentButtonMeasurementABIVersion).contains(version) || version == 23 {
             guard requestLen == 16 + UInt64(payloadLen) else { return -2 }
             return measureButtons(request: reqBuffer, count: count, version: version, responseBytes: responseBytes,
                 responseCapacity: responseCapacity, outResponseLen: outResponseLen)
@@ -1933,7 +2037,7 @@ public func natively_ios_scroll_keyboard_dismissal_version() -> UInt32 { 1 }
 @_cdecl("natively_ios_app_bar_subtree_abi_version")
 public func natively_ios_app_bar_subtree_abi_version() -> UInt32 {
     #if canImport(UIKit)
-    return 1
+    return 2
     #else
     return 0
     #endif
@@ -1952,6 +2056,15 @@ public func natively_ios_circular_progress_abi_version() -> UInt32 {
 public func natively_ios_passive_app_bar_actions_abi_version() -> UInt32 {
     #if canImport(UIKit)
     return 1
+    #else
+    return 0
+    #endif
+}
+
+@_cdecl("natively_ios_app_bar_menu_abi_version")
+public func natively_ios_app_bar_menu_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    return NativelyMeasurementHost.menuVersion(forIOS: ProcessInfo.processInfo.operatingSystemVersion)
     #else
     return 0
     #endif

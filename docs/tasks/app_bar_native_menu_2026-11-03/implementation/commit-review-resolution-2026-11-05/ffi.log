@@ -1,0 +1,6 @@
+00:00 +0: loading test/menu_active_wire_test.dart
+00:00 +0: test/menu_active_wire_test.dart: MENU_ACTIVE literal fixture encodes and decodes canonically
+00:00 +1: test/menu_active_wire_test.dart: MENU_ACTIVE rejects invalid bool, zero/oversized owner and truncation
+00:00 +2: test/body_subtree_measurement_v23_test.dart: v23 field table has concrete typography, empty content and preferred extent
+00:00 +3: test/body_subtree_measurement_v23_test.dart: v23 rejects unpaired, nonfinite, noncanonical or optional typography inputs
+00:00 +4: All tests passed!

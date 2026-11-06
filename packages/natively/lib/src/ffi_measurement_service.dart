@@ -29,6 +29,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
     final context = transport.queryButtonContext();
     return ConfiguredButtonMeasurementContext(
       appBarButtonHostingVersion: context.appBarButtonHostingVersion,
+      appBarMenuVersion: context.appBarMenuVersion,
       staticAppBarMeasurementVersion: context.staticAppBarMeasurementVersion,
       appBarContentVersion: context.appBarContentVersion,
       appBarSubtreeVersion: context.appBarSubtreeVersion,
@@ -170,6 +171,8 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
       osMinorVersion: request.context.osMinorVersion,
       osPatchVersion: request.context.osPatchVersion,
     ),
+    preferredContentWidth: request.preferredContentWidth,
+    preferredContentHeight: request.preferredContentHeight,
     typographyVersion: request.typographyVersion,
     iconMetricsVersion: request.iconMetricsVersion,
     iconSizeScale: request.iconSizeScale,
@@ -246,6 +249,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
                   r.context.staticAppBarMeasurementVersion,
               appBarContentVersion: r.context.appBarContentVersion,
               appBarSubtreeVersion: r.context.appBarSubtreeVersion,
+              appBarMenuVersion: r.context.appBarMenuVersion,
               passiveAppBarActionsVersion:
                   r.context.passiveAppBarActionsVersion,
               circularProgressVersion: r.context.circularProgressVersion,

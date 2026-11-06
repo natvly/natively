@@ -1,0 +1,261 @@
+import XCTest
+import UIKit
+
+final class ControlTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+    }
+
+    private func capture(_ app: XCUIApplication, _ name: String) {
+        print("INPUT_TRACE \(Date().timeIntervalSince1970) \(name) \(app.debugDescription)")
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    private func back(_ app: XCUIApplication) {
+        app.navigationBars.buttons.firstMatch.tap()
+    }
+
+    func testUnchangedCounterNavigation() {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.bodymenu")
+        app.launchArguments = ["-menu-dark", "-NativelyGestureTrace"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Chats"].waitForExistence(timeout: 30))
+        capture(app, "counter-home")
+        for index in 0..<3 {
+            print("INPUT_TRACE \(Date().timeIntervalSince1970) rapid-form-\(index)")
+            app.navigationBars.buttons.firstMatch.tap(withNumberOfTaps: 3, numberOfTouches: 1)
+            capture(app, "counter-rapid-settled-\(index)")
+            if app.staticTexts["Form"].exists { back(app) }
+            XCTAssertTrue(app.staticTexts["Chats"].waitForExistence(timeout: 10))
+            app.buttons["camera"].tap()
+            XCTAssertTrue(app.staticTexts["Buttons"].waitForExistence(timeout: 10))
+            capture(app, "counter-buttons-\(index)")
+            back(app)
+            XCTAssertTrue(app.staticTexts["Chats"].waitForExistence(timeout: 10))
+        }
+        app.buttons["camera"].tap()
+        XCTAssertTrue(app.staticTexts["Buttons"].waitForExistence(timeout: 10))
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
+        let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.28, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: middle, withVelocity: .slow, thenHoldForDuration: 0.3)
+        capture(app, "counter-partial-back")
+        if app.staticTexts["Chats"].exists {
+            app.buttons["camera"].tap()
+            XCTAssertTrue(app.staticTexts["Buttons"].waitForExistence(timeout: 10))
+        }
+        start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.5)), withVelocity: .fast, thenHoldForDuration: 0)
+        XCTAssertTrue(app.staticTexts["Chats"].waitForExistence(timeout: 10))
+        app.buttons["camera"].tap()
+        XCTAssertTrue(app.staticTexts["Buttons"].waitForExistence(timeout: 10))
+        app.buttons["Account"].tap()
+        XCTAssertTrue(app.buttons["Profile Info"].waitForExistence(timeout: 4))
+        app.buttons["Profile Info"].tap()
+        back(app)
+        XCTAssertTrue(app.staticTexts["Chats"].waitForExistence(timeout: 10))
+        capture(app, "counter-final-usable")
+    }
+}
+
+extension ControlTests {
+    private func launchNavigationFixture() -> XCUIApplication {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.bodymenu")
+        app.launchArguments = ["-menu-dark", "-NativelyGestureTrace"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Page A"].waitForExistence(timeout: 20))
+        return app
+    }
+
+    func testClosedMenusNavigationAndRetention() {
+        let app = launchNavigationFixture()
+        app.buttons["Replace callbacks"].tap()
+        XCTAssertTrue(app.staticTexts["Status A state 1 generation 1 selections 0"].exists)
+        app.buttons["Inspect retained"].tap()
+        app.buttons["Push twice"].tap()
+        XCTAssertTrue(app.staticTexts["Page B2"].waitForExistence(timeout: 10))
+        capture(app, "two-delivered-pushes")
+        back(app)
+        XCTAssertTrue(app.staticTexts["Page B"].waitForExistence(timeout: 10))
+        back(app)
+        XCTAssertTrue(app.staticTexts["Page A"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Status A state 1 generation 1 selections 0"].exists)
+        app.buttons["Inspect retained"].tap()
+        app.buttons["Probe retired controller"].tap()
+        for index in 0..<3 {
+            app.buttons["Push B"].tap()
+            XCTAssertTrue(app.staticTexts["Page B"].waitForExistence(timeout: 10))
+            back(app)
+            XCTAssertTrue(app.staticTexts["Page A"].waitForExistence(timeout: 10))
+            print("INPUT_TRACE closed-roundtrip-\(index)")
+        }
+        app.scrollViews.firstMatch.swipeUp()
+        let visibleRow = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Scroll A row '")).allElementsBoundByIndex.first(where: { $0.isHittable })
+        let rowLabel = visibleRow?.label
+        let rowY = visibleRow?.frame.minY
+        capture(app, "retained-scroll-before")
+        app.buttons["Push B"].tap()
+        XCTAssertTrue(app.staticTexts["Page B"].waitForExistence(timeout: 10))
+        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5))
+        edge.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.22, dy: 0.5)), withVelocity: .slow, thenHoldForDuration: 0.5)
+        XCTAssertTrue(app.staticTexts["Page B"].exists, "short slow edge gesture should cancel; inspect native outcome too")
+        capture(app, "cancelled-back-still-B")
+        app.buttons["Push C"].tap()
+        XCTAssertTrue(app.staticTexts["Page C"].waitForExistence(timeout: 10))
+        back(app)
+        XCTAssertTrue(app.staticTexts["Page B"].waitForExistence(timeout: 10))
+        edge.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.5)), withVelocity: .fast, thenHoldForDuration: 0)
+        XCTAssertTrue(app.staticTexts["Page A"].waitForExistence(timeout: 10))
+        if let rowLabel, let rowY {
+            XCTAssertTrue(app.staticTexts[rowLabel].exists)
+            XCTAssertEqual(app.staticTexts[rowLabel].frame.minY, rowY, accuracy: 1)
+        } else { XCTFail("No visible scroll marker") }
+        capture(app, "retained-scroll-after")
+        app.buttons["Push B"].tap()
+        XCTAssertTrue(app.staticTexts["Page B"].waitForExistence(timeout: 10))
+        back(app)
+        XCTAssertTrue(app.staticTexts["Page A"].waitForExistence(timeout: 10))
+    }
+
+    func testMenuNavigationCurrentCallbacksAndOpeningTransition() {
+        let app = launchNavigationFixture()
+        app.buttons["Replace callbacks"].tap()
+        app.buttons["A leading"].tap()
+        XCTAssertTrue(app.buttons["A leading More"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Disabled export"].isEnabled)
+        app.buttons["A leading More"].tap()
+        app.buttons["A leading nested navigate"].tap()
+        XCTAssertTrue(app.staticTexts["Page B"].waitForExistence(timeout: 10))
+        app.buttons["B avatar"].tap()
+        XCTAssertTrue(app.buttons["B avatar select"].waitForExistence(timeout: 5))
+        app.buttons["B avatar select"].tap()
+        XCTAssertTrue(app.staticTexts["Status B state 3 generation 0 selections 1"].waitForExistence(timeout: 5))
+        app.buttons["Replace callbacks"].tap()
+        app.buttons["B avatar"].tap()
+        app.buttons["B avatar select"].tap()
+        XCTAssertTrue(app.staticTexts["Status B state 3 generation 1 selections 2"].waitForExistence(timeout: 5))
+        app.buttons["B body"].tap()
+        app.buttons["B body navigate"].tap()
+        XCTAssertTrue(app.staticTexts["Page C"].waitForExistence(timeout: 10))
+        app.buttons["C avatar"].tap()
+        app.buttons["C avatar checked"].tap()
+        app.buttons["C avatar"].tap()
+        capture(app, "C-checked-avatar-open")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.7)).tap()
+        back(app)
+        XCTAssertTrue(app.staticTexts["Page B"].waitForExistence(timeout: 10))
+        back(app)
+        XCTAssertTrue(app.staticTexts["Page A"].waitForExistence(timeout: 10))
+        app.buttons["Inspect retained"].tap()
+        app.buttons["Arm opening push"].tap()
+        app.buttons["A avatar"].tap()
+        XCTAssertTrue(app.staticTexts["Page B"].waitForExistence(timeout: 10))
+        app.buttons["B avatar"].tap()
+        XCTAssertTrue(app.buttons["B avatar select"].waitForExistence(timeout: 5))
+        capture(app, "B-menu-after-A-opening-navigation")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.7)).tap()
+        back(app)
+        XCTAssertTrue(app.staticTexts["Page A"].waitForExistence(timeout: 10))
+        app.buttons["A leading"].tap()
+        XCTAssertTrue(app.buttons["A leading select"].waitForExistence(timeout: 5))
+        app.buttons["A leading select"].tap()
+        XCTAssertTrue(app.staticTexts["Status A state 1 generation 1 selections 1"].waitForExistence(timeout: 5))
+        capture(app, "A-current-callback-after-navigation")
+    }
+}
+
+extension ControlTests {
+    func testResidentPrepareForReload() {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.bodymenu")
+        XCTAssertTrue(app.staticTexts["Page A"].waitForExistence(timeout: 10))
+        app.buttons["Replace callbacks"].tap()
+        app.buttons["A avatar"].tap()
+        app.buttons["A avatar select"].tap()
+        XCTAssertTrue(app.staticTexts["Status A state 1 generation 1 selections 1"].waitForExistence(timeout: 5))
+        app.buttons["A body"].tap()
+        app.buttons["A body More"].tap()
+        XCTAssertTrue(app.buttons["A body nested select"].exists)
+        capture(app, "resident-before-reload-nested-open")
+    }
+
+    func testResidentAfterReload() {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.bodymenu")
+        XCTAssertTrue(app.buttons["A body nested select"].waitForExistence(timeout: 10))
+        app.buttons["A body nested select"].tap()
+        XCTAssertTrue(app.staticTexts["Reloaded Page A"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Status A state 1 generation 1 selections 2"].exists)
+        app.buttons["A avatar"].tap()
+        app.buttons["A avatar select"].tap()
+        XCTAssertTrue(app.staticTexts["Status A state 1 generation 1 selections 3"].waitForExistence(timeout: 5))
+        app.buttons["A body"].tap()
+        capture(app, "resident-after-reload-open")
+    }
+
+    func testResidentAfterRestart() {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.bodymenu")
+        XCTAssertTrue(app.staticTexts["Reloaded Page A"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Status A state 1 generation 0 selections 0"].exists)
+        XCTAssertFalse(app.buttons["A body select"].exists)
+        app.buttons["A avatar"].tap()
+        app.buttons["A avatar select"].tap()
+        XCTAssertTrue(app.staticTexts["Status A state 1 generation 0 selections 1"].waitForExistence(timeout: 5))
+        capture(app, "resident-after-restart-current-menu")
+    }
+
+    func testSearchCoexistenceAndAudit() throws {
+        let app = launchNavigationFixture()
+        app.buttons["Search"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("alpha")
+        XCTAssertTrue(app.staticTexts["Results A alpha"].waitForExistence(timeout: 5))
+        capture(app, "search-active-query")
+        print("SEARCH_CONTROLS \(app.debugDescription)")
+        app.buttons["close"].tap()
+        XCTAssertTrue(app.buttons["A avatar"].waitForExistence(timeout: 5))
+        app.buttons["A avatar"].tap()
+        XCTAssertTrue(app.buttons["A avatar More"].waitForExistence(timeout: 5))
+        app.buttons["A avatar More"].tap()
+        try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait])
+        app.buttons["A avatar nested select"].tap()
+        XCTAssertTrue(app.staticTexts["Status A state 1 generation 0 selections 1"].waitForExistence(timeout: 5))
+        app.buttons["Toggle enabled"].tap()
+        XCTAssertFalse(app.buttons["A avatar"].isEnabled)
+        XCTAssertFalse(app.buttons["A leading"].isEnabled)
+        XCTAssertFalse(app.buttons["A body"].isEnabled)
+        try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait])
+        capture(app, "whole-triggers-disabled")
+        app.buttons["Toggle enabled"].tap()
+        app.buttons["A body"].tap()
+        app.buttons["A body select"].tap()
+        XCTAssertTrue(app.staticTexts["Status A state 1 generation 0 selections 2"].waitForExistence(timeout: 5))
+    }
+}
+
+extension ControlTests {
+    func testRapidTransitionContacts() {
+        let app = launchNavigationFixture()
+        app.buttons["Replace callbacks"].tap()
+        print("INPUT_TRACE \(Date().timeIntervalSince1970) three-push-contacts")
+        app.buttons["Push B"].tap(withNumberOfTaps: 3, numberOfTouches: 1)
+        capture(app, "after-three-push-contacts")
+        XCTAssertFalse(app.staticTexts["Page A"].exists)
+        for _ in 0..<4 {
+            if app.staticTexts["Page A"].exists { break }
+            back(app)
+        }
+        XCTAssertTrue(app.staticTexts["Page A"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Status A state 1 generation 1 selections 0"].exists)
+        app.buttons["Push B"].tap()
+        print("INPUT_TRACE \(Date().timeIntervalSince1970) three-back-contacts")
+        app.navigationBars.buttons.firstMatch.tap(withNumberOfTaps: 3, numberOfTouches: 1)
+        XCTAssertTrue(app.staticTexts["Page A"].waitForExistence(timeout: 5))
+        app.buttons["A avatar"].tap()
+        app.buttons["A avatar select"].tap()
+        XCTAssertTrue(app.staticTexts["Status A state 1 generation 1 selections 1"].waitForExistence(timeout: 5))
+        capture(app, "after-rapid-back-current-callback")
+    }
+}

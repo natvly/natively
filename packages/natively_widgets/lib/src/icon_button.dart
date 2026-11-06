@@ -195,6 +195,9 @@ final class IOSBarItemStyle extends IOSButtonConfiguration {
 }
 
 /// A native icon control. AppBar hosts the default variant as a system item.
+/// Passive live content also works in the body when the parent supplies finite
+/// maximum width and height, for example with ConstrainedBox. Dart owns its outer
+/// frame; the existing native button fitter allocates its content. See ADR-0045.
 class IconButton extends NativeControl {
   const IconButton({
     super.key,
@@ -325,6 +328,7 @@ class IconButton extends NativeControl {
 
   final IOSButtonConfiguration? ios;
   final VoidCallback? onPressed;
+
   final VoidCallback? onLongPress;
   final ValueChanged<bool>? onHover;
   final FocusNode? focusNode;

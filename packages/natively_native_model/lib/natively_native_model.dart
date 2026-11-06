@@ -16,6 +16,7 @@ export 'src/mutation.dart'
     show
         CorrectScrollOffsetMutation,
         SearchActiveMutation,
+        MenuActiveMutation,
         CreateNodeMutation,
         DeleteNodeMutation,
         EnsureVisibleMutation,

@@ -1,0 +1,49 @@
+Raw root: /tmp/natively-menu-geometry-20261104
+Branch: phase/15-theme-adaptive-design
+No new devices/clones. iOS parallel testing disabled. Android own app only; no UiAutomation endpoint/settings changes.
+
+Dart (packages/natively_widgets):
+  dart test test/app_bar_native_menu_test.dart test/icon_button_app_bar_test.dart test/app_bar_subtree_test.dart test/app_bar_composition_test.dart test/button_state_test.dart
+  195 passed. Menu suite alone15 passed.
+  dart analyze lib/src/text_button.dart test/app_bar_native_menu_test.dart
+  0 errors/warnings;5 existing informational lints.
+  dart format --output=none --set-exit-if-changed lib/src/text_button.dart test/app_bar_native_menu_test.dart
+  2 files,0 changes.
+
+Native iOS (native/ios):
+  xcodebuild -scheme NativelyIos -destination id=394B2939-328F-412D-9199-74C45E9164E6 -parallel-testing-enabled NO -derivedDataPath /tmp/natively-menu-background-20261104/native-build -only-testing:NativelyIosTests/NavigationPageTests -only-testing:NativelyIosTests/NativeMenuTests -only-testing:NativelyIosTests/AdaptiveIconTests -only-testing:NativelyIosTests/NativelyIosTests/testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups -only-testing:NativelyIosTests/NativelyIosTests/testAppBarMenuMetadataDoesNotChangeButtonAppearanceParsing -resultBundlePath /tmp/natively-menu-geometry-20261104/native27-final.xcresult test
+  48 passed. Same selections exact destination21D1D23A-4F67-45D6-8002-4522F9BC3403:48 passed.
+  prominent-before.xcresult:1 failed test /4 assertions.
+  foreground-before.xcresult:1 pass despite black painted icon, insufficient property-only assertion retained.
+
+Actual generated application:
+  /tmp/natively-menu-geometry-20261104/application
+  Managed pinned Flutter Zero simulator build:32.0s final build.
+  Android paired build --dart-define=MATCH_PAIR_ONLY=true:4.1s final build.
+  Control UI test project invokes own package dev.natively.menuacceptance.
+  xcodebuild -project Control.xcodeproj -scheme Control -destination id=394B2939-328F-412D-9199-74C45E9164E6 -parallel-testing-enabled NO -derivedDataPath /tmp/natively-menu-geometry-20261104/control-build -only-testing:ControlTests/ControlTests/testMatchedApplication -resultBundlePath /tmp/natively-menu-geometry-20261104/app27-final.xcresult test
+  Same exact26.4 destination and app264-final.xcresult, sequential run.
+  1 actual-input test each;2 themes/4 styles/direct icon and avatar openings each.
+  SceneDelegate override is window-local. No global appearance/font/direction changes.
+
+Independent UIKit reference reconstruction:
+  ReferenceProject.pbxproj.txt -> Control.xcodeproj/project.pbxproj
+  ReferenceScheme.xcscheme.txt -> Control.xcodeproj/xcshareddata/xcschemes/Control.xcscheme
+  ReferenceAppDelegate.swift.txt -> AppDelegate.swift
+  ReferenceTests.swift.txt -> ControlTests.swift
+  xcodebuild -project Control.xcodeproj -scheme Control -destination id=EXISTING_APPROVED_ID -parallel-testing-enabled NO -only-testing:ControlTests/ControlTests/testNativeReference test
+  1 passed each. Use exact approved IDs above; no automatic device/cloning.
+
+Android Counter existing unit selection (configuration/test source unchanged this follow-up):
+  ./gradlew :app:testDebugUnitTest --tests com.natively.android.NativelyAndroidHostTest.hostedButtonsShareConstructionRetainControlsAndRouteOnlyOneActivation --tests com.natively.android.NativelyAndroidHostTest.appBarOrdinaryUpdatesRetainMenuItemsAndRemovalReleasesActivation --tests com.natively.android.NativelyAndroidHostTest.testConfiguredButtonAdmissionPreparationAndRetainedUpdates --console=plain
+  XML: examples/counter/build/app/test-results/testDebugUnitTest/TEST-com.natively.android.NativelyAndroidHostTest.xml
+  3 tests /0 failures/errors/skips. Gradle29s.
+  Actual Android drivers require own package foreground and avoid UiAutomation.
+
+Visual processing:
+  Contacts crop toolbar y160px/height180px; measurements use originals.
+  painted-bounds.swift detects connected purple content in original PNGs independently of control frames.
+  ios-actual-direct.mp4: app27-final-motion.mov seconds8..47, crop y155px/height650px, scaled880px.
+  f2-native-direct.mp4: reference-direct-motion.mov seconds18..29, same crop/scale. F2 probe only.
+  ios-avatar-press.png: app movie seconds16..19,10fps,6x5 contact; native pressed/open transition.
+  Raw manifests map original PNGs to named XCTest attachments.

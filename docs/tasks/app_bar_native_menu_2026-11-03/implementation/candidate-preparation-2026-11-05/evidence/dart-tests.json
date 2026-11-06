@@ -1,0 +1,1822 @@
+[
+  {
+    "log": "dart-candidate-four.jsonl",
+    "success": true,
+    "count": 217,
+    "tests": [
+      {
+        "file": "packages/natively_widgets/test/button_state_test.dart",
+        "name": "setState label toggles and sibling rebuilds retain Button identity",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "56f484814664e1d68c9276ba54c6ce402b156586332c1ff3df57ff9bd5db1ad3"
+      },
+      {
+        "file": "packages/natively_widgets/test/button_state_test.dart",
+        "name": "enabled transitions retain identity and use one canonical property/event commit",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "56f484814664e1d68c9276ba54c6ce402b156586332c1ff3df57ff9bd5db1ad3"
+      },
+      {
+        "file": "packages/natively_widgets/test/button_state_test.dart",
+        "name": "Button still requires finite tight constraints",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "56f484814664e1d68c9276ba54c6ce402b156586332c1ff3df57ff9bd5db1ad3"
+      },
+      {
+        "file": "packages/natively_widgets/test/navigation_transaction_commit_test.dart",
+        "name": "iOS provisional geometry cannot publish ready or begin",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "d8abedde6dca33e2da6c4e67d77d851f5135cfcefedd5d100e745f94649abf6c"
+      },
+      {
+        "file": "packages/natively_widgets/test/navigation_transaction_commit_test.dart",
+        "name": "content ready precedes begin in the same first-frame batch",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "d8abedde6dca33e2da6c4e67d77d851f5135cfcefedd5d100e745f94649abf6c"
+      },
+      {
+        "file": "packages/natively_widgets/test/navigation_transaction_commit_test.dart",
+        "name": "superseded content and begin never escape after new metrics",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "d8abedde6dca33e2da6c4e67d77d851f5135cfcefedd5d100e745f94649abf6c"
+      },
+      {
+        "file": "packages/natively_widgets/test/navigation_transaction_commit_test.dart",
+        "name": "all incoming roots must commit content; pop needs no new metrics",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "d8abedde6dca33e2da6c4e67d77d851f5135cfcefedd5d100e745f94649abf6c"
+      },
+      {
+        "file": "packages/natively_widgets/test/navigation_transaction_commit_test.dart",
+        "name": "released bindings cannot enqueue commands into the next transaction",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "d8abedde6dca33e2da6c4e67d77d851f5135cfcefedd5d100e745f94649abf6c"
+      },
+      {
+        "file": "packages/natively_widgets/test/navigation_transaction_commit_test.dart",
+        "name": "native cancellation only acknowledges and does not replay navigation",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "d8abedde6dca33e2da6c4e67d77d851f5135cfcefedd5d100e745f94649abf6c"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "capability example selects a meaningful ordinary action before menus",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "older iOS cannot be admitted by a stale host menu capability",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "iOS 17.4 retains known flat menu2/menu3 negotiation",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 menu capability 0 admission",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 menu capability 1 admission",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 menu capability 2 admission",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 menu capability 3 admission",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 menu capability 4 admission",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 body avatar subtree capability 0",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 body avatar subtree capability 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 body avatar subtree capability 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 body avatar subtree capability 3",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "subtitle availability is distinct from projection protocol",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 menu capability 0 admission",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 menu capability 1 admission",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "Android alignments emit and clear; iOS alignment is a documented no-op",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 menu capability 2 admission",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 menu capability 3 admission",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 menu capability 4 admission",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 body avatar subtree capability 0",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 body avatar subtree capability 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 body avatar subtree capability 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 body avatar subtree capability 3",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "body live avatar retains content State, button identity and declaration owner",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "subtitle optional intent projects and clears without replacing actions",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "generic Button preserves its public child and callback contract",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "body avatar requires finite constraints without inventing geometry",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "selected Icon content retains mounted State, hosted false",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "selected Icon content retains mounted State, hosted true",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "body anchors retain ordinary disabled state and negotiate menu3",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "independent IconButton retains public members without a text placeholder",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "hierarchy keeps current leaf callbacks and ancestor membership",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "nonempty branches remain accessible when all descendants are disabled",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "configured glass does not imply isolated grouping on 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "isolated text action requires singleton group on 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "isolated textIcon action requires singleton group on 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "isolated generic action requires singleton group on 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "configured glass does not imply isolated grouping on 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "isolated text action requires singleton group on 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "isolated textIcon action requires singleton group on 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "isolated generic action requires singleton group on 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "filled toolbar default and explicit overrides in leading false",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "filled toolbar default and explicit overrides in leading true",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "iOS AppBar fitting inputs remain contextual in leading and actions",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "implicit and explicit filled prominence share system hosting leading false",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "implicit and explicit filled prominence share system hosting leading true",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "iOS configured avatars preserve their existing AppBar factory",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "filled requested features retain configured hosting leading false",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "filled requested features retain configured hosting leading true",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "Android menu association preserves ordinary button configuration",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 live route authority gates actions without blocking lifecycle",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 current callback, keyed membership, checked and disabled",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "bar appearance overrides constructor platform 1 leading false configured false",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 ordinary disabled icon variants cannot activate",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 explicit opening, asynchronous lifecycle and current callbacks",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 disabled and empty updates invalidate snapshot selection",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 trigger replacement retires observed activity",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "bar appearance overrides constructor platform 1 leading false configured true",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 1 controller replacement and retained avatar",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 live route authority gates actions without blocking lifecycle",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "bar appearance overrides constructor platform 1 leading true configured false",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 current callback, keyed membership, checked and disabled",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 ordinary disabled icon variants cannot activate",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 explicit opening, asynchronous lifecycle and current callbacks",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "bar appearance overrides constructor platform 1 leading true configured true",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 disabled and empty updates invalidate snapshot selection",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 trigger replacement retires observed activity",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "bar appearance overrides constructor platform 2 leading false configured false",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "platform 2 controller replacement and retained avatar",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "old hosts reject facade rather than dropping essential actions",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+        "name": "row declarations fail outside an anchor; unsupported row content fails clearly",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "2811b6720828f25b1d710d0c7be550fa2f2fef54de941d1f9d0f4c2ac7d4c9c7"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "bar appearance overrides constructor platform 2 leading false configured true",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "bar appearance overrides constructor platform 2 leading true configured false",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "bar appearance overrides constructor platform 2 leading true configured true",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent text hosting OS 26 image false leading false",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent text hosting OS 26 image false leading true",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent text hosting OS 26 image true leading false",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent text hosting OS 26 image true leading true",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent text hosting OS 27 image false leading false",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent text hosting OS 27 image false leading true",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent text hosting OS 27 image true leading false",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent text hosting OS 27 image true leading true",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "isolated bar styles fall back before iOS 26 instead of failing the build",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "iOS 18 flow builds the home bar and then the next page's explicit glass buttons",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent text falls back to its own filled appearance before iOS 26 and is ignored on Android",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "shared iOS foreground overrides both channels and clearing restores hosted defaults",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "generic Button retains native identity when adding and clearing shared iOS configuration",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 0 in actions, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 0 in leading, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 1 in actions, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 1 in leading, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 2 in actions, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 2 in leading, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 3 in actions, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 3 in leading, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 4 in actions, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 4 in leading, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 5 in actions, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 5 in leading, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 6 in actions, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 6 in leading, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosted rich image-label and control events, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "mixed configured actions reorder without replacing native IDs, platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 0 in actions, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 0 in leading, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 1 in actions, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 1 in leading, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 2 in actions, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 2 in leading, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 3 in actions, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 3 in leading, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 4 in actions, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 4 in leading, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 5 in actions, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 5 in leading, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 6 in actions, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosting variant 6 in leading, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosted rich image-label and control events, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "mixed configured actions reorder without replacing native IDs, platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "native title styles compare by value",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "title tuning rejects contradictions before transport",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "Android default bars require independent fitting capability",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "large iOS titles reject unsupported scroll composition",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "large title emits selection without overriding native typography",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "leading is a retained separate slot on platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "leading is a retained separate slot on platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "Android implied leading follows nearest page eligibility and explicit precedence",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "leading callback replacement, disabled state and removal reject stale events",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "failed AppBar reports once, withholds unrelated input and recovers",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "failed AppBar recovers through measurement context",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "failed AppBar recovers through subtree removal",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "failed AppBar recovers through widget update",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent rejects Icon.color on platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent rejects IconButton.color on platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent rejects textColor on platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent rejects Icon.color on platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent rejects IconButton.color on platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent rejects textColor on platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent fill is explicit and clearing retains identity",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "Android ignores every hosted iOS style including fill",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "standalone rejects hosted case Instance of 'IOSBarItemStyle' actionably",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "standalone rejects hosted case Instance of 'IOSBarItemStyle' actionably",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "standalone rejects hosted case Instance of 'IOSBarItemStyle' actionably",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "standalone configurations compare by all values",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "group styles have ordered value equality",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "IOSBarItemStyle.prominent true checks iOS 16.7.1 before transport",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "IOSAppBarStyle.actionGroups checks iOS 16.7.1 before transport",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "IOSBarItemStyle.standalone checks iOS 16.7.1 before transport",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "IOSBarItemStyle.prominent true checks iOS 25.0 before transport",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "IOSAppBarStyle.actionGroups checks iOS 25.0 before transport",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "IOSBarItemStyle.standalone checks iOS 25.0 before transport",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "IOSBarItemStyle.prominent true checks iOS 26.0 before transport",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "IOSAppBarStyle.actionGroups checks iOS 26.0 before transport",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "IOSBarItemStyle.standalone checks iOS 26.0 before transport",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "IOSBarItemStyle.prominent true checks iOS 27.1 before transport",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "IOSAppBarStyle.actionGroups checks iOS 27.1 before transport",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "IOSBarItemStyle.standalone checks iOS 27.1 before transport",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "shared style needs no iOS 26 capability and emits no override",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "unknown host version rejects requested grouping actionably",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "Android rejects invalid partitions and contradictory isolation",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "keyed iOS groups project through wrappers and clear without replacing actions",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "iOS group partition rejects missing, duplicate, unknown, reordered and empty keys",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "iOS-only group configuration leaves Android menu properties identical",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent emits only on iOS and clears without replacing actions",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent requires singleton explicit group on platform 1",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent requires singleton explicit group on platform 2",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "prominent rejects older hosts without numeric OS metadata",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "matching group updates preserve keyed action identity on reorder",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "bar item styling is rejected on a standalone button",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "review findings 2026-10-21 state-colour-only IconButton overlays resolve every state",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "review findings 2026-10-21 state-colour-only IconButton publishes native defaults when unpressed",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "review findings 2026-10-21 constructor state colours publish native defaults outside their state",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "review findings 2026-10-21 compatible AppBar title updates enforce the creation contract",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "review findings 2026-10-21 extracted AppBar uses the same managed-chrome ownership non-scroll body with explicit SafeArea, behind=false",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "review findings 2026-10-21 extracted AppBar uses the same managed-chrome ownership non-scroll body with explicit SafeArea, behind=true",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "review findings 2026-10-21 extracted AppBar uses the same managed-chrome ownership primary scroll body fills the route under managed chrome",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "review findings 2026-10-21 extracted AppBar uses the same managed-chrome ownership chrome changes keep geometry and an extracted bar keeps its State",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "review findings 2026-10-21 extracted AppBar uses the same managed-chrome ownership an extracted bar switching itself reclassifies the slot",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "Android titles preserve unspecified native font fields and identity",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "iOS title defaults preserve UIKit typography and explicit font clears",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "iOS managed chrome leaves non-scroll media for explicit SafeArea",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "primary selection is first eligible non-nested scroll and updates retained views",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "lazy range shifts leave retained primary layout nodes clean",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "platform changes invalidate primary layout, metric-only changes do not",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "large title rejects a nested scroll entering the lazy window",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "primary selection follows candidate mount and removal",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "primary selection follows retained keyed branch order",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "primary selection follows managed AppBar insertion and removal",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "retained scrolls validate a change to large-title configuration",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "primary true with controller fails before native materialisation",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "each presentation retains its own primary selection",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "iOS rejects toolbarHeight while Android retains its local Toolbar",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "hosted item removal stays in the ordinary ordered batch",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "rebuilt AppBar title publishes ambient direction changes",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "retained AppBar title tracks ambient direction changes",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "titleless AppBar publishes and tracks ambient bar direction",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "keyed hosted actions keep inherited subscriptions after reordering",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "explicit icon state overlays preserve native-platform precedence",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "four standalone profiles use native fitting and retain their node",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "explicit style takes precedence over legacy icon properties",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "keyed actions retain State, node IDs and callbacks through reorder",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "callback-only and unchanged rebuilds emit no native configuration",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "selected disabled and title updates remain property-only; removal cleans events",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "old host rejects configured action ios: IOSIconButtonStyle",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "old host rejects configured action style",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "old host rejects configured action padding",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "title and action keys are independent; invalid prominent tint fails before commit",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      },
+      {
+        "file": "packages/natively_widgets/test/icon_button_app_bar_test.dart",
+        "name": "bar follows ambient direction while title direction stays text-only",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "0bce18ebd2928280f5f35a3b765e7ea4aada4298324362122ffea1169ac94a2f"
+      }
+    ]
+  },
+  {
+    "log": "dart-ffi.jsonl",
+    "success": true,
+    "count": 27,
+    "tests": [
+      {
+        "file": "packages/natively_ffi/test/menu_active_wire_test.dart",
+        "name": "MENU_ACTIVE literal fixture encodes and decodes canonically",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "95f84ddde7594b954ce697aa1f39d163a54245d90842602723687b2882a57872"
+      },
+      {
+        "file": "packages/natively_ffi/test/menu_active_wire_test.dart",
+        "name": "MENU_ACTIVE rejects invalid bool, zero/oversized owner and truncation",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "95f84ddde7594b954ce697aa1f39d163a54245d90842602723687b2882a57872"
+      },
+      {
+        "file": "packages/natively_ffi/test/body_subtree_measurement_v23_test.dart",
+        "name": "v23 field table has concrete typography, empty content and preferred extent",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "238057b0a7ba7926d57d03fa608edfcc98fc9ea51ab68ad94338438b8e9f310b"
+      },
+      {
+        "file": "packages/natively_ffi/test/body_subtree_measurement_v23_test.dart",
+        "name": "v23 rejects unpaired, nonfinite, noncanonical or optional typography inputs",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "238057b0a7ba7926d57d03fa608edfcc98fc9ea51ab68ad94338438b8e9f310b"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "menu capability is independent of unchanged measurement records",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "subtree capability is independent, missing and unknown stay explicit",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "scroll dismissal capability does not upgrade measurement or button mapping",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "hidden release capability is independent and missing means zero",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "results lifetime capability is independent of measurement and button mapping",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "v10 numeric version is separate and mandatory; legacy context omits it",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "typography capability selects v13 independently of content mapping",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "body extent negotiates v23 and mixed batches retain request order",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "body fitting fails before exchange without exact subtree capability",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "v4 exact asymmetric padding golden and versioned context/results",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "v4 padding validation and legacy profile cannot carry styled padding",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "context, empty title, Unicode and two-fit independent golden bytes",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "independently recorded context and fit responses",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "framing, reserved fields, stale context, UTF-8 and finite result failures",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "unbounded encoding, invalid numeric input and oversized strings fail",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "AppBar hosting is independently negotiated without changing wire records",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "missing/wrong capability and empty batches never invoke fitting",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "styled capability negotiates v4 while v3 clients keep their profile",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "optional native-title capability uses v5 without changing legacy clients",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "newer content host negotiates v11 without downgrading resources",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "v7 native size is distinct from an empty icon and gates old hosts",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "ADR-0038 v6 capability carries a system symbol as its own kind",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      },
+      {
+        "file": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+        "name": "capacity is validated before reading native response memory",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "051dd5b913fd7f6197c1a9ba99f82ccf139d17e4a1b5de83ba29f0b8675e13fd"
+      }
+    ]
+  },
+  {
+    "log": "dart-layout.jsonl",
+    "success": true,
+    "count": 6,
+    "tests": [
+      {
+        "file": "packages/natively_layout/test/configured_button_measurement_cache_test.dart",
+        "name": "body preferred dimensions are independent cache inputs",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "197c16bda158837886f387244b2c7c6e1f16a80ceaa215b1a6ca56e620c3d0ba"
+      },
+      {
+        "file": "packages/natively_layout/test/configured_button_measurement_cache_test.dart",
+        "name": "disjoint keys preserve legacy height equality and every admitted metric input",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "197c16bda158837886f387244b2c7c6e1f16a80ceaa215b1a6ca56e620c3d0ba"
+      },
+      {
+        "file": "packages/natively_layout/test/configured_button_measurement_cache_test.dart",
+        "name": "one LRU deduplicates misses, shares eviction and never queries context on hits",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "197c16bda158837886f387244b2c7c6e1f16a80ceaa215b1a6ca56e620c3d0ba"
+      },
+      {
+        "file": "packages/natively_layout/test/configured_button_measurement_cache_test.dart",
+        "name": "one invalid miss publishes none, preserving an earlier valid entry",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "197c16bda158837886f387244b2c7c6e1f16a80ceaa215b1a6ca56e620c3d0ba"
+      },
+      {
+        "file": "packages/natively_layout/test/configured_button_measurement_cache_test.dart",
+        "name": "Dart constrains native preferred information in both axes without another query",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "197c16bda158837886f387244b2c7c6e1f16a80ceaa215b1a6ca56e620c3d0ba"
+      },
+      {
+        "file": "packages/natively_layout/test/configured_button_measurement_cache_test.dart",
+        "name": "text-only services explicitly reject nonempty button operations",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "197c16bda158837886f387244b2c7c6e1f16a80ceaa215b1a6ca56e620c3d0ba"
+      }
+    ]
+  },
+  {
+    "log": "dart-create-final.jsonl",
+    "success": true,
+    "count": 6,
+    "tests": [
+      {
+        "file": "packages/natively_cli/test/create_test.dart",
+        "name": "CreateCommand scaffolds complete Natively project in path with spaces outside repository",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "41455221554ac8ee6e92347a1ea0a52f8c88288650341e1b93492b303970db43"
+      },
+      {
+        "file": "packages/natively_cli/test/create_test.dart",
+        "name": "CreateCommand supports --org for Android and iOS application identifiers",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "41455221554ac8ee6e92347a1ea0a52f8c88288650341e1b93492b303970db43"
+      },
+      {
+        "file": "packages/natively_cli/test/create_test.dart",
+        "name": "CreateCommand normalizes --org to lowercase",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "41455221554ac8ee6e92347a1ea0a52f8c88288650341e1b93492b303970db43"
+      },
+      {
+        "file": "packages/natively_cli/test/create_test.dart",
+        "name": "CreateCommand rejects invalid --org values",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "41455221554ac8ee6e92347a1ea0a52f8c88288650341e1b93492b303970db43"
+      },
+      {
+        "file": "packages/natively_cli/test/create_test.dart",
+        "name": "CreateCommand rejects duplicate --org options",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "41455221554ac8ee6e92347a1ea0a52f8c88288650341e1b93492b303970db43"
+      },
+      {
+        "file": "packages/natively_cli/test/create_test.dart",
+        "name": "CreateCommand rejects creating in existing non-empty directory",
+        "result": "success",
+        "skipped": false,
+        "source_sha256": "41455221554ac8ee6e92347a1ea0a52f8c88288650341e1b93492b303970db43"
+      }
+    ]
+  }
+]

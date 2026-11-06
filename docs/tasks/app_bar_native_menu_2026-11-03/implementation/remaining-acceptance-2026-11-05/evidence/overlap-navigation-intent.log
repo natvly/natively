@@ -1,0 +1,325 @@
+1793830186.227615 mount A state=1
+1793830189.64071 retention A state=1 generation=1 offset=0.0
+1793830190.273859 intent push A->B state=1 generation=1
+1793830190.274936 intent push A->B2 state=1 generation=1
+1793830190.301962 mount B state=3
+1793830190.941619 error NavigationFailure: Navigation push of page presentation 2 failed during native preparation and was rolled back (transaction 3, native error -22); the previous navigation state was restored at revision 1. The preceding "Natively navigation" diagnostic names the failing stage; an error reported before it, such as a rejected page build, is the first cause.
+1793830190.942 error NavigationFailure: Navigation push of page presentation 2 failed during native preparation and was rolled back (transaction 3, native error -22); the previous navigation state was restored at revision 1. The preceding "Natively navigation" diagnostic names the failing stage; an error reported before it, such as a rejected page build, is the first cause.
+1793830205.218639 mount A state=1
+1793830208.474121 callback A leading open
+1793830208.542592 observation A leading open=true state=1
+1793830212.293318 intent push A->B state=1 generation=1
+1793830212.342422 mount B state=3
+1793830212.984811 error NavigationFailure: Navigation push of page presentation 2 failed during native preparation and was rolled back (transaction 3, native error -22); the previous navigation state was restored at revision 1. The preceding "Natively navigation" diagnostic names the failing stage; an error reported before it, such as a rejected page build, is the first cause.
+1793830213.474721 observation A leading open=false state=1
+1793830484.406857 mount A state=1
+1793830487.895273 retention A state=1 generation=1 offset=0.0
+1793830488.545722 intent push A->B state=1 generation=1
+1793830488.547123 intent push A->B2 state=1 generation=1
+1793830488.567286 mount B state=3
+1793830489.192417 error NavigationFailure: Navigation push of page presentation 2 failed during native preparation and was rolled back (transaction 3, native error -22); the previous navigation state was restored at revision 1. The preceding "Natively navigation" diagnostic names the failing stage; an error reported before it, such as a rejected page build, is the first cause.
+1793830489.192768 error NavigationFailure: Navigation push of page presentation 2 failed during native preparation and was rolled back (transaction 3, native error -22); the previous navigation state was restored at revision 1. The preceding "Natively navigation" diagnostic names the failing stage; an error reported before it, such as a rejected page build, is the first cause.
+1793830735.45706 mount A state=1
+1793830738.864106 callback A leading open
+1793830739.043023 observation A leading open=true state=1
+1793830742.854134 intent push A->B state=1 generation=1
+1793830742.902743 mount B state=3
+1793830743.534638 error NavigationFailure: Navigation push of page presentation 2 failed during native preparation and was rolled back (transaction 3, native error -22); the previous navigation state was restored at revision 1. The preceding "Natively navigation" diagnostic names the failing stage; an error reported before it, such as a rejected page build, is the first cause.
+1793830744.051547 observation A leading open=false state=1
+1793830911.849955 mount A state=1
+1793830915.331866 retention A state=1 generation=1 offset=0.0
+1793830915.965023 intent push A->B state=1 generation=1
+1793830915.966162 intent push A->B2 state=1 generation=1
+1793830915.98471 mount B state=3
+1793830916.616679 error NavigationFailure: Navigation push of page presentation 2 failed during native preparation and was rolled back (transaction 3, native error -22); the previous navigation state was restored at revision 1. The preceding "Natively navigation" diagnostic names the failing stage; an error reported before it, such as a rejected page build, is the first cause.
+1793831095.464234 mount A state=1
+1793831098.916237 retention A state=1 generation=1 offset=0.0
+1793831099.55 intent push A->B state=1 generation=1
+1793831099.551609 intent push A->B2 state=1 generation=1
+1793831099.571595 mount B state=3
+1793831100.160105 mount B2 state=5
+1793831102.217861 result A<-B2 state=1
+1793831102.221072 dispose B2 state=5
+1793831103.999825 result A<-B state=1
+1793831104.001023 dispose B state=3
+1793831105.266206 retention A state=1 generation=1 offset=0.0
+1793831105.899722 stale detached rejected
+1793831106.532936 intent push A->B state=1 generation=1
+1793831106.541511 mount B state=7
+1793831108.850613 result A<-B state=1
+1793831108.851809 dispose B state=7
+1793831110.116293 intent push A->B state=1 generation=1
+1793831110.123096 mount B state=9
+1793831112.415729 result A<-B state=1
+1793831112.417027 dispose B state=9
+1793831113.666309 intent push A->B state=1 generation=1
+1793831113.673646 mount B state=11
+1793831116.083373 result A<-B state=1
+1793831116.084738 dispose B state=11
+1793831120.716643 intent push A->B state=1 generation=1
+1793831120.724957 mount B state=13
+1793831124.650263 intent push B->C state=13 generation=0
+1793831124.661064 mount C state=15
+1793831127.034829 result B<-C state=13
+1793831127.03647 dispose C state=15
+1793831129.233339 result A<-B state=1
+1793831129.239232 dispose B state=13
+1793831130.917011 intent push A->B state=1 generation=1
+1793831130.93662 mount B state=17
+1793831133.266227 result A<-B state=1
+1793831133.267949 dispose B state=17
+1793831143.494642 mount A state=1
+1793831147.936166 callback A leading open
+1793831148.196184 observation A leading open=true state=1
+1793831152.158561 intent push A->B state=1 generation=1
+1793831152.208209 mount B state=3
+1793831153.350961 observation A leading open=false state=1
+1793831154.583385 callback B avatar open
+1793831154.64107 observation B avatar open=true state=3
+1793831156.903326 selected B avatar generation=0 count=1
+1793831158.094201 observation B avatar open=false state=3
+1793831160.051384 callback B avatar open
+1793831160.119855 observation B avatar open=true state=3
+1793831161.268487 selected B avatar generation=1 count=2
+1793831162.460647 observation B avatar open=false state=3
+1793831163.767571 callback B body open
+1793831163.817087 observation B body open=true state=3
+1793831165.019914 intent push B->C state=3 generation=1
+1793831165.078051 mount C state=5
+1793831166.407782 observation B body open=false state=3
+1793831167.653338 callback C avatar open
+1793831167.707945 observation C avatar open=true state=5
+1793831170.07332 observation C avatar open=false state=5
+1793831170.350562 callback C avatar open
+1793831170.421521 observation C avatar open=true state=5
+1793831173.390638 observation C avatar open=false state=5
+1793831174.202746 result B<-C state=3
+1793831174.206422 dispose C state=5
+1793831176.034338 result A<-B state=1
+1793831176.035899 dispose B state=3
+1793831177.300565 retention A state=1 generation=1 offset=0.0
+1793831177.950313 arm opening push A
+1793831178.617634 callback A avatar open
+1793831178.667322 observation A avatar open=true state=1
+1793831178.667714 intent push A->B state=1 generation=1
+1793831178.733417 mount B state=7
+1793831180.0251 observation A avatar open=false state=1
+1793831181.283912 callback B avatar open
+1793831181.327802 observation B avatar open=true state=7
+1793831185.20878 observation B avatar open=false state=7
+1793831185.967237 result A<-B state=1
+1793831185.968735 dispose B state=7
+1793831187.200494 callback A leading open
+1793831187.242348 observation A leading open=true state=1
+1793831189.469044 selected A leading generation=1 count=1
+1793831190.640453 observation A leading open=false state=1
+1793831377.354383 mount A state=1
+1793831453.395492 callback A avatar open
+1793831453.489157 observation A avatar open=true state=1
+1793831454.64814 selected A avatar generation=1 count=1
+1793831455.83585 observation A avatar open=false state=1
+1793831457.195383 callback A body open
+1793831457.246172 observation A body open=true state=1
+1793831508.981588 selected A body generation=1 count=2
+1793831510.369606 observation A body open=false state=1
+1793831511.612697 callback A avatar open
+1793831511.665507 observation A avatar open=true state=1
+1793831512.847627 selected A avatar generation=1 count=3
+1793831514.019168 observation A avatar open=false state=1
+1793831515.345552 callback A body open
+1793831515.389657 observation A body open=true state=1
+1793831538.239434 dispose A state=1
+1793831538.472211 mount A state=1
+1793831560.147052 callback A avatar open
+1793831560.200588 observation A avatar open=true state=1
+1793831561.364744 selected A avatar generation=0 count=1
+1793831562.540984 observation A avatar open=false state=1
+1793831645.028774 mount A state=1
+1793831648.47986 intent push A->B state=1 generation=1
+1793831648.505129 mount B state=3
+1793831650.444786 result A<-B state=1
+1793831650.448183 dispose B state=3
+1793831651.76319 intent push A->B state=1 generation=1
+1793831651.771569 mount B state=5
+1793831653.050034 result A<-B state=1
+1793831653.05198 dispose B state=5
+1793831654.496505 callback A avatar open
+1793831654.565106 observation A avatar open=true state=1
+1793831655.733059 selected A avatar generation=1 count=1
+1793831656.922642 observation A avatar open=false state=1
+1793831662.886606 mount A state=1
+1793831673.567615 callback A avatar open
+1793831673.640376 observation A avatar open=true state=1
+1793831678.000108 selected A avatar generation=0 count=1
+1793831679.180383 observation A avatar open=false state=1
+1793831682.763347 callback A body open
+1793831682.808994 observation A body open=true state=1
+1793831683.999062 selected A body generation=0 count=2
+1793831685.372643 observation A body open=false state=1
+1793832215.954189 mount A state=1
+1793832219.816048 retention A state=1 generation=1 offset=0.0
+1793832220.466066 intent push A->B state=1 generation=1
+1793832220.467459 intent push A->B2 state=1 generation=1
+1793832220.47678 mount B state=3
+1793832221.104402 mount B2 state=5
+1793832223.517145 result A<-B2 state=1
+1793832223.520846 dispose B2 state=5
+1793832225.301403 result A<-B state=1
+1793832225.302946 dispose B state=3
+1793832226.5992 retention A state=1 generation=1 offset=0.0
+1793832227.249617 stale detached rejected
+1793832227.916386 intent push A->B state=1 generation=1
+1793832227.924356 mount B state=7
+1793832230.283759 result A<-B state=1
+1793832230.285773 dispose B state=7
+1793832231.588707 intent push A->B state=1 generation=1
+1793832231.887428 mount B state=9
+1793832234.75355 result A<-B state=1
+1793832234.755241 dispose B state=9
+1793832236.033464 intent push A->B state=1 generation=1
+1793832236.041838 mount B state=11
+1793832238.450357 result A<-B state=1
+1793832238.451925 dispose B state=11
+1793832243.416685 intent push A->B state=1 generation=1
+1793832243.423809 mount B state=13
+1793832247.550153 intent push B->C state=13 generation=0
+1793832247.55917 mount C state=15
+1793832250.001129 result B<-C state=13
+1793832250.00273 dispose C state=15
+1793832252.182839 result A<-B state=1
+1793832252.188896 dispose B state=13
+1793832253.816792 intent push A->B state=1 generation=1
+1793832253.82375 mount B state=17
+1793832256.169141 result A<-B state=1
+1793832256.170518 dispose B state=17
+1793832263.003215 mount A state=1
+1793832266.700665 callback A leading open
+1793832266.93152 observation A leading open=true state=1
+1793832270.775639 intent push A->B state=1 generation=1
+1793832270.81985 mount B state=3
+1793832271.968666 observation A leading open=false state=1
+1793832273.21728 callback B avatar open
+1793832273.267298 observation B avatar open=true state=3
+1793832275.503429 selected B avatar generation=0 count=1
+1793832276.674525 observation B avatar open=false state=3
+1793832278.633812 callback B avatar open
+1793832278.679602 observation B avatar open=true state=3
+1793832279.835903 selected B avatar generation=1 count=2
+1793832281.007938 observation B avatar open=false state=3
+1793832282.300423 callback B body open
+1793832282.352518 observation B body open=true state=3
+1793832283.537105 intent push B->C state=3 generation=1
+1793832283.567161 mount C state=5
+1793832284.911871 observation B body open=false state=3
+1793832286.067062 callback C avatar open
+1793832286.116844 observation C avatar open=true state=5
+1793832288.440666 observation C avatar open=false state=5
+1793832288.68378 callback C avatar open
+1793832288.755549 observation C avatar open=true state=5
+1793832291.607574 observation C avatar open=false state=5
+1793832292.386851 result B<-C state=3
+1793832292.390345 dispose C state=5
+1793832294.151002 result A<-B state=1
+1793832294.152687 dispose B state=3
+1793832295.383577 retention A state=1 generation=1 offset=0.0
+1793832296.016787 arm opening push A
+1793832296.667154 callback A avatar open
+1793832296.713944 observation A avatar open=true state=1
+1793832296.714245 intent push A->B state=1 generation=1
+1793832296.778945 mount B state=7
+1793832298.059134 observation A avatar open=false state=1
+1793832299.30061 callback B avatar open
+1793832299.352438 observation B avatar open=true state=7
+1793832303.241074 observation B avatar open=false state=7
+1793832304.000018 result A<-B state=1
+1793832304.002067 dispose B state=7
+1793832305.233904 callback A leading open
+1793832305.279349 observation A leading open=true state=1
+1793832307.503302 selected A leading generation=1 count=1
+1793832308.676584 observation A leading open=false state=1
+1793832314.890984 mount A state=1
+1793832318.317525 intent push A->B state=1 generation=1
+1793832318.331171 mount B state=3
+1793832320.333947 result A<-B state=1
+1793832320.33755 dispose B state=3
+1793832321.650729 intent push A->B state=1 generation=1
+1793832321.66037 mount B state=5
+1793832322.916278 result A<-B state=1
+1793832322.917845 dispose B state=5
+1793832324.384128 callback A avatar open
+1793832324.45385 observation A avatar open=true state=1
+1793832325.638107 selected A avatar generation=1 count=1
+1793832326.824936 observation A avatar open=false state=1
+1793832333.111598 mount A state=1
+1793832343.402403 callback A avatar open
+1793832343.460472 observation A avatar open=true state=1
+1793832347.787216 selected A avatar generation=0 count=1
+1793832348.975321 observation A avatar open=false state=1
+1793832352.567354 callback A body open
+1793832352.615659 observation A body open=true state=1
+1793832353.803473 selected A body generation=0 count=2
+1793832355.175093 observation A body open=false state=1
+1793833151.527467 callback A body open
+1793833151.575836 observation A body open=true state=1
+1793833151.724239 selected A body generation=0 count=3
+1793833151.905407 callback A body open
+1793833152.957933 selected A body generation=0 count=4
+1793833154.332136 observation A body open=false state=1
+1793834221.099906 mount A state=1
+1793834224.850455 intent push A->B state=1 generation=1
+1793834224.89002 mount B state=3
+1793834226.882951 result A<-B state=1
+1793834226.88666 dispose B state=3
+1793834228.200505 intent push A->B state=1 generation=1
+1793834228.207621 mount B state=5
+1793834229.449155 result A<-B state=1
+1793834229.450292 dispose B state=5
+1793834230.900439 callback A avatar open
+1793834231.026869 observation A avatar open=true state=1
+1793834232.203303 selected A avatar generation=1 count=1
+1793834233.376619 observation A avatar open=false state=1
+1793835208.097075 mount A state=1
+1793835354.703505 mount A state=1
+1793835357.972351 arm opening push A
+1793835525.029167 mount A state=1
+1793835528.18841 position callback Top icon
+1793835528.399784 position open Top icon
+1793835534.1439 position selected Top icon count=1
+1793835535.32779 position close Top icon
+1793835535.587715 position callback Top text
+1793835535.633081 position open Top text
+1793835541.705663 position selected Top text count=2
+1793835543.313192 position close Top text
+1793835543.487869 position callback Top avatar
+1793835543.537161 position open Top avatar
+1793835549.207142 position selected Top avatar count=3
+1793835550.388956 position close Top avatar
+1793835551.287271 position callback Top text
+1793835551.330244 position open Top text
+1793835554.273082 position selected Top text count=4
+1793835555.862866 position close Top text
+1793835559.637159 position callback Lower avatar
+1793835559.674653 position open Lower avatar
+1793835562.272452 position selected Lower avatar count=1
+1793835563.445992 position close Lower avatar
+1793835563.704398 callback A avatar open
+1793835563.743462 observation A avatar open=true state=1
+1793835566.323468 selected A avatar generation=0 count=1
+1793835567.495959 observation A avatar open=false state=1
+1793835567.754247 callback A leading open
+1793835567.797205 observation A leading open=true state=1
+1793835570.372501 selected A leading generation=0 count=2
+1793835571.546539 observation A leading open=false state=1
+1793835576.538725 mount A state=1
+1793835579.388239 arm opening push A
+1793835580.03773 callback A avatar open
+1793835580.115988 observation A avatar open=true state=1
+1793835580.116353 intent push A->B state=1 generation=0
+1793835580.215363 mount B state=6
+1793835581.339831 observation A avatar open=false state=1
+1793835584.05006 result A<-B state=1
+1793835584.060271 dispose B state=6
+1793835585.320809 callback A avatar open
+1793835585.368242 observation A avatar open=true state=1
+1793835587.5729 selected A avatar generation=0 count=1
+1793835588.746218 observation A avatar open=false state=1

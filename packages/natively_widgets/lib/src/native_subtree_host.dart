@@ -110,6 +110,7 @@ class _HostedContentElement extends Element {
   NativeControlRootElement get root =>
       ((bar as NativeControlElement?) ?? button!).root;
   bool get interactive => button != null;
+  bool get body => button != null && !button!.hosted;
   bool get hasAllocation => allocation != null;
   NativeNodeId get rootId => contentRoot!.nativeId;
   NativeNodeId get itemId => (_attachment as NativeControlElement).nativeId;
@@ -132,7 +133,9 @@ class _HostedContentElement extends Element {
         'Passive AppBar actions require native capability 1. Rebuild the native host.',
       );
     }
-    if (root.measurementContext?.appBarSubtreeVersion != 1) {
+    if (!(body ? const [2] : const [1, 2]).contains(
+      root.measurementContext?.appBarSubtreeVersion,
+    )) {
       throw UnsupportedError(
         'Composed AppBar content requires native subtree hosting capability 1. Rebuild the native host.',
       );
@@ -202,7 +205,7 @@ class _HostedContentElement extends Element {
     if (offer == nextOffer && (!visible || allocation == nextAllocation)) {
       return;
     }
-    offer = nextOffer;
+    if (!body) offer = nextOffer;
     if (visible) {
       final firstAllocation = allocation == null;
       allocation = nextAllocation;
@@ -262,6 +265,7 @@ class _HostedContentElement extends Element {
     if (preferred == value) return;
     preferred = value;
     root.markPropertyChanged(rootId);
+    if (body) button!.layoutNode.markNeedsLayout();
   }
 
   AppBarSubtreeSize descriptor(int index) => AppBarSubtreeSize(
@@ -350,6 +354,7 @@ class _HostedRootElement extends NativeControlElement {
   @override
   void scopedChildReconciled() {
     layoutNode.markNeedsLayout();
+    if (owner.body) owner.button!.layoutNode.markNeedsLayout();
     markNativeGeometryChanged();
     if (owner.role == 2 &&
         !owner.interactive &&

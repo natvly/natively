@@ -8,7 +8,495 @@ private func receiveNavigation(_ node: UInt64, _ name: UnsafePointer<CChar>?, _ 
     navigationReceiver?(name.map { String(cString: $0) } ?? "", bytes.map { Data(bytes: $0, count: Int(count)) } ?? Data())
 }
 
+/// Holds the public animation completion independently of presentation admission.
+private final class HeldMenuAnimator: NSObject, UIContextMenuInteractionAnimating {
+    var previewViewController: UIViewController? { nil }
+    var completions: [() -> Void] = []
+
+    func addAnimations(_ animations: @escaping () -> Void) { animations() }
+    func addCompletion(_ completion: @escaping () -> Void) { completions.append(completion) }
+    func complete() {
+        let pending = completions
+        completions.removeAll()
+        pending.forEach { $0() }
+    }
+}
+
 final class NavigationPageTests: XCTestCase {
+    func testAvatarRemovalRetainsConfiguredButtonsAndMenuEventsInBothAppBarSlots() throws {
+        guard #available(iOS 17.4, *) else {
+            throw XCTSkip("Public UIButton opening requires iOS 17.4")
+        }
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        parent.loadViewIfNeeded()
+        host.rootView = parent.view
+        NativelyIosHost.shared.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        _ = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer {
+            navigationReceiver = nil
+            host.reset()
+            NativelyIosHost.shared.reset()
+            window.isHidden = true
+        }
+
+        let identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        let page = NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0)
+        let menu = #"{"version":2,"owner":"0000000000000007","enabled":true,"iosPreferredElementSize":null,"items":[{"token":"0000000000000001","label":"Profile","enabled":true,"checked":false,"icon":null,"iconColor":null}]}"#
+        var generation: UInt64 = 0
+        var settled = false
+        var observations: [UInt64: [Bool]] = [:]
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, bytes in
+            if name == "nativeMenuLifecycle" {
+                let owner = (0..<8).reduce(UInt64(0)) {
+                    $0 | UInt64(bytes[$1]) << ($1 * 8)
+                }
+                observations[owner, default: []].append(bytes[8] == 1)
+            } else if name == "navigation" {
+                if bytes[2] == 2 {
+                    generation = (0..<8).reduce(UInt64(0)) {
+                        $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
+                    }
+                }
+                if bytes[2] == 4 { settled = true }
+            } else if name == "__natively_runtime_frame__" {
+                if generation == 1 {
+                    let context = try! NativelyMeasurementHost.currentButtonContext()
+                    var properties: [String: NativelyValue] = [
+                        "title": .stringValue(""), "buttonHostedControl": .intValue(1),
+                        "buttonFamily": .intValue(2), "buttonStyle": .intValue(1),
+                        "buttonMappingVersion": .intValue(NativelyMeasurementHost.contentButtonMappingVersion),
+                        "buttonMetricContext": .intValue(Int64(context.serial)),
+                        "buttonDensity": .doubleValue(context.density), "buttonResourceIdentity": .stringValue(context.resource),
+                        "buttonLocale": .stringValue(context.locale), "buttonFontSize": .doubleValue(14),
+                        "buttonTextScale": .doubleValue(1), "buttonFontWeight": .intValue(400), "buttonFontStyle": .intValue(0),
+                        "buttonAlignment": .intValue(0), "buttonLinePolicy": .intValue(0),
+                        "buttonBrightness": .intValue(1), "buttonPaddingMode": .intValue(0),
+                        "buttonHostedMinWidth": .doubleValue(44), "buttonHostedMinHeight": .doubleValue(44),
+                        "buttonIconTag": .intValue(3), "buttonIconSelector": .stringValue(""),
+                        "buttonIconSymbol": .stringValue("ellipsis"), "buttonIconCodePoint": .intValue(0),
+                        "buttonIconFontWeight": .intValue(400), "buttonIconSize": .doubleValue(18),
+                        "buttonIconGap": .doubleValue(0), "buttonIconPlacement": .intValue(0),
+                        "buttonIconMirror": .boolValue(false), "enabled": .boolValue(true),
+                        "buttonSelected": .boolValue(false), "textDirection": .intValue(0),
+                        "semanticsLabel": .stringValue("Options"), "menuAnchor": .stringValue(menu)]
+                    for edge in ["Left", "Top", "Right", "Bottom"] {
+                        properties["buttonPadding" + edge] = .doubleValue(0)
+                    }
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.node(11, type: "AppBar"), self.insert(parent: 10, child: 11),
+                        self.node(12, type: "AppBarIconButton"), self.insert(parent: 11, child: 12),
+                        self.node(13, type: "AppBarIconButton"), self.insert(parent: 11, child: 13, index: 1)
+                    ] + properties.map { self.barProperty(12, $0.key, $0.value) } + properties.map { key, value in
+                        let secondValue = key == "menuAnchor"
+                            ? NativelyValue.stringValue(menu.replacingOccurrences(
+                                of: "0000000000000007", with: "0000000000000009"))
+                            : value
+                        return self.barProperty(13, key, secondValue)
+                    } + [self.hostedEvent(13, "onPressed", registered: true),
+                        self.hostedEvent(13, "nativeMenuSelect", registered: true),
+                        self.hostedEvent(13, "nativeMenuLifecycle", registered: true),
+                        self.hostedEvent(12, "onPressed", registered: true),
+                        self.hostedEvent(12, "nativeMenuSelect", registered: true),
+                        self.hostedEvent(12, "nativeMenuLifecycle", registered: true)]), host), .ok)
+                } else {
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.command(.init(action: 2, identity: identity, presentation: 1, generation: generation)),
+                        self.command(.init(action: 3, identity: identity))]), host), .ok)
+                }
+            }
+        }
+        XCTAssertEqual(apply(batch([node(10), command(.init(action: 1, identity: identity,
+            edits: [.init(kind: 1, index: 0, incoming: page)]))]), host), .ok)
+        wait { settled }
+        XCTAssertEqual(apply(batch([command(.init(action: 4, identity: identity,
+            outcome: 0, actualRevision: 1))]), host), .ok)
+        let leadingItem = try XCTUnwrap(host.nativeItem(12))
+        let actionItem = try XCTUnwrap(host.nativeItem(13))
+        let leading = try XCTUnwrap(leadingItem.customView as? NativelyConfiguredButton)
+        let action = try XCTUnwrap(actionItem.customView as? NativelyConfiguredButton)
+        var presses = 0
+        navigationReceiver = { name, _ in if name == "onPressed" { presses += 1 } }
+
+        // Exercise both directions on each retained control. The application
+        // regression swaps both slots together; removing either avatar must
+        // preserve the configured button, rather than clear its customView.
+        for (id, item, button) in [(UInt64(12), leadingItem, leading), (UInt64(13), actionItem, action)] {
+            let root = id + 100
+            let iconKeys = ["buttonIconTag", "buttonIconSelector", "buttonIconSymbol", "buttonIconCodePoint",
+                "buttonIconFontWeight", "buttonIconSize", "buttonIconGap", "buttonIconPlacement", "buttonIconMirror"]
+            let attach = [node(root),
+                barProperty(root, "hostedPreferredWidth", .doubleValue(32)),
+                barProperty(root, "hostedPreferredHeight", .doubleValue(32)),
+                hostedEvent(root, "hostedBounds", registered: true),
+                barProperty(id, "hostedSubtreeRoot", .intValue(Int64(root))),
+                barProperty(id, "hostedSubtreeMode", .intValue(1))] +
+                iconKeys.map { barProperty(id, $0, .nullValue) }
+            XCTAssertEqual(apply(batch(attach), host), .ok)
+            let slot = try XCTUnwrap(item.customView as? NativelySubtreeSlot)
+            XCTAssertTrue(slot.button === button)
+            XCTAssertTrue(slot.content === host.nativeView(root))
+            for target in button.allTargets {
+                for name in button.actions(forTarget: target, forControlEvent: .primaryActionTriggered) ?? [] {
+                    (target as? NSObject)?.perform(NSSelectorFromString(name), with: button)
+                }
+            }
+            let before = presses
+
+            let detach = [hostedEvent(root, "hostedBounds", registered: false), hostedDeletion(root),
+                barProperty(id, "hostedSubtreeRoot", .nullValue),
+                barProperty(id, "hostedSubtreeMode", .nullValue),
+                barProperty(id, "buttonIconTag", .intValue(3)),
+                barProperty(id, "buttonIconSymbol", .stringValue("ellipsis")),
+                barProperty(id, "buttonIconCodePoint", .intValue(0)),
+                barProperty(id, "buttonIconPlacement", .intValue(0)),
+                barProperty(id, "buttonIconFontWeight", .intValue(400)),
+                barProperty(id, "buttonIconMirror", .boolValue(false)),
+                barProperty(id, "buttonIconGap", .doubleValue(0)),
+                barProperty(id, "buttonIconSize", .doubleValue(18)),
+                barProperty(id, "buttonIconSelector", .stringValue(""))]
+            let result = apply(batch(detach), host)
+            XCTAssertEqual(result, .ok)
+            guard result == .ok else { return }
+            XCTAssertTrue(item.customView === button)
+            XCTAssertNil(slot.content?.superview)
+            XCTAssertNil(slot.superview)
+            XCTAssertNotNil(button.menu)
+            for target in button.allTargets {
+                for name in button.actions(forTarget: target, forControlEvent: .primaryActionTriggered) ?? [] {
+                    (target as? NSObject)?.perform(NSSelectorFromString(name), with: button)
+                }
+            }
+            XCTAssertEqual(presses, before + 1, "No stale wrapper or duplicate event target")
+            XCTAssertEqual(apply(batch([barProperty(id, "enabled", .boolValue(false)),
+                barProperty(id, "menuAnchor", .stringValue(menu.replacingOccurrences(
+                    of: "\"enabled\":true", with: "\"enabled\":false").replacingOccurrences(
+                    of: "0000000000000007", with: id == 12 ? "0000000000000007" : "0000000000000009")))]), host), .ok)
+            XCTAssertFalse(button.isEnabled)
+            XCTAssertTrue(item.customView === button)
+            XCTAssertTrue(host.nativeItem(id) === item)
+        }
+    }
+
+    func testMenuSwitchingKeepsEachOwnersConfigurationAndCompletionAuthority() throws {
+        guard #available(iOS 17.4, *) else {
+            throw XCTSkip("Public UIButton opening requires iOS 17.4")
+        }
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        parent.loadViewIfNeeded()
+        host.rootView = parent.view
+        NativelyIosHost.shared.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        _ = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer {
+            navigationReceiver = nil
+            host.reset()
+            NativelyIosHost.shared.reset()
+            window.isHidden = true
+        }
+
+        let identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        let page = NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0)
+        let menu = #"{"version":2,"owner":"0000000000000007","enabled":true,"iosPreferredElementSize":null,"items":[{"token":"0000000000000001","label":"Profile","enabled":true,"checked":false,"icon":null,"iconColor":null}]}"#
+        var generation: UInt64 = 0
+        var settled = false
+        var observations: [UInt64: [Bool]] = [:]
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, bytes in
+            if name == "nativeMenuLifecycle" {
+                let owner = (0..<8).reduce(UInt64(0)) {
+                    $0 | UInt64(bytes[$1]) << ($1 * 8)
+                }
+                observations[owner, default: []].append(bytes[8] == 1)
+            } else if name == "navigation" {
+                if bytes[2] == 2 {
+                    generation = (0..<8).reduce(UInt64(0)) {
+                        $0 | UInt64(bytes[47 + $1]) << ($1 * 8)
+                    }
+                }
+                if bytes[2] == 4 { settled = true }
+            } else if name == "__natively_runtime_frame__" {
+                if generation == 1 {
+                    let context = try! NativelyMeasurementHost.currentButtonContext()
+                    var properties: [String: NativelyValue] = [
+                        "title": .stringValue(""), "buttonHostedControl": .intValue(1),
+                        "buttonFamily": .intValue(2), "buttonStyle": .intValue(1),
+                        "buttonMappingVersion": .intValue(NativelyMeasurementHost.contentButtonMappingVersion),
+                        "buttonMetricContext": .intValue(Int64(context.serial)),
+                        "buttonDensity": .doubleValue(context.density), "buttonResourceIdentity": .stringValue(context.resource),
+                        "buttonLocale": .stringValue(context.locale), "buttonFontSize": .doubleValue(14),
+                        "buttonTextScale": .doubleValue(1), "buttonFontWeight": .intValue(400), "buttonFontStyle": .intValue(0),
+                        "buttonAlignment": .intValue(0), "buttonLinePolicy": .intValue(0),
+                        "buttonBrightness": .intValue(1), "buttonPaddingMode": .intValue(0),
+                        "buttonHostedMinWidth": .doubleValue(44), "buttonHostedMinHeight": .doubleValue(44),
+                        "buttonIconTag": .intValue(3), "buttonIconSelector": .stringValue(""),
+                        "buttonIconSymbol": .stringValue("ellipsis"), "buttonIconCodePoint": .intValue(0),
+                        "buttonIconFontWeight": .intValue(400), "buttonIconSize": .doubleValue(18),
+                        "buttonIconGap": .doubleValue(0), "buttonIconPlacement": .intValue(0),
+                        "buttonIconMirror": .boolValue(false), "enabled": .boolValue(true),
+                        "buttonSelected": .boolValue(false), "textDirection": .intValue(0),
+                        "semanticsLabel": .stringValue("Options"), "menuAnchor": .stringValue(menu)]
+                    for edge in ["Left", "Top", "Right", "Bottom"] {
+                        properties["buttonPadding" + edge] = .doubleValue(0)
+                    }
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.node(11, type: "AppBar"), self.insert(parent: 10, child: 11),
+                        self.node(12, type: "AppBarIconButton"), self.insert(parent: 11, child: 12),
+                        self.node(13, type: "AppBarIconButton"), self.insert(parent: 11, child: 13, index: 1)
+                    ] + properties.map { self.barProperty(12, $0.key, $0.value) } + properties.map { key, value in
+                        let secondValue = key == "menuAnchor"
+                            ? NativelyValue.stringValue(menu.replacingOccurrences(
+                                of: "0000000000000007", with: "0000000000000009"))
+                            : value
+                        return self.barProperty(13, key, secondValue)
+                    } + [self.hostedEvent(13, "onPressed", registered: true),
+                        self.hostedEvent(13, "nativeMenuSelect", registered: true),
+                        self.hostedEvent(13, "nativeMenuLifecycle", registered: true),
+                        self.hostedEvent(12, "onPressed", registered: true),
+                        self.hostedEvent(12, "nativeMenuSelect", registered: true),
+                        self.hostedEvent(12, "nativeMenuLifecycle", registered: true)]), host), .ok)
+                } else {
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.command(.init(action: 2, identity: identity, presentation: 1, generation: generation)),
+                        self.command(.init(action: 3, identity: identity))]), host), .ok)
+                }
+            }
+        }
+        XCTAssertEqual(apply(batch([node(10), command(.init(action: 1, identity: identity,
+            edits: [.init(kind: 1, index: 0, incoming: page)]))]), host), .ok)
+        wait { settled }
+        let item = try XCTUnwrap(host.nativeItem(12))
+        let button = try XCTUnwrap(item.customView as? NativelyConfiguredButton)
+        XCTAssertNotNil(button.window)
+        let interaction = try XCTUnwrap(button.contextMenuInteraction)
+        let secondItem = try XCTUnwrap(host.nativeItem(13))
+        let second = try XCTUnwrap(secondItem.customView as? NativelyConfiguredButton)
+        let secondInteraction = try XCTUnwrap(second.contextMenuInteraction)
+        var firstRequests = 0
+        var secondRequests = 0
+        var acceptSecond = true
+        var firstConfiguration = UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in UIMenu(children: []) }
+        var secondConfiguration = UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in UIMenu(children: []) }
+        button.menuRequestAllowed = {
+            firstRequests += 1
+            button.menuConfigured?(firstConfiguration)
+            button.menuDisplayed?(firstConfiguration)
+            return false
+        }
+        second.menuRequestAllowed = {
+            secondRequests += 1
+            if acceptSecond {
+                second.menuConfigured?(secondConfiguration)
+                second.menuDisplayed?(secondConfiguration)
+            }
+            return false
+        }
+
+        host.setMenuActive(id: 12, owner: 7, active: true)
+        XCTAssertEqual(firstRequests, 1)
+        host.setMenuActive(id: 13, owner: 9, active: true)
+        XCTAssertEqual(secondRequests, 0, "Another interactive menu still owns presentation")
+        let firstExit = HeldMenuAnimator()
+        button.contextMenuInteraction(interaction, willEndFor: firstConfiguration, animator: firstExit)
+        secondItem.isEnabled = false
+        host.setMenuActive(id: 13, owner: 9, active: true)
+        XCTAssertEqual(secondRequests, 0, "A disabled destination cannot open")
+        secondItem.isEnabled = true
+        acceptSecond = false
+        host.setMenuActive(id: 13, owner: 9, active: true)
+        XCTAssertEqual(secondRequests, 1, "Fresh cross-owner intent reaches UIKit while the older menu closes")
+        XCTAssertEqual(observations[7], [true])
+        XCTAssertNil(observations[9], "A native refusal cannot report an opening")
+        acceptSecond = true
+        host.setMenuActive(id: 13, owner: 9, active: true)
+        XCTAssertEqual(secondRequests, 2)
+        XCTAssertEqual(observations[9], [true])
+        host.setMenuActive(id: 12, owner: 7, active: true)
+        XCTAssertEqual(firstRequests, 1, "The new interactive menu prevents reopening A")
+
+        let secondExit = HeldMenuAnimator()
+        second.contextMenuInteraction(secondInteraction, willEndFor: secondConfiguration, animator: secondExit)
+        firstConfiguration = UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in UIMenu(children: []) }
+        host.setMenuActive(id: 12, owner: 7, active: true)
+        XCTAssertEqual(firstRequests, 2, "A → B → A must reuse the retained first button")
+        firstExit.complete()
+        XCTAssertEqual(observations[7], [true], "Old A completion cannot close new A")
+        XCTAssertEqual(observations[9], [true], "Old A completion cannot change B")
+        secondExit.complete()
+        XCTAssertEqual(observations[7], [true], "B completion cannot close newer A")
+        XCTAssertEqual(observations[9], [true, false])
+        let currentExit = HeldMenuAnimator()
+        button.contextMenuInteraction(interaction, willEndFor: firstConfiguration, animator: currentExit)
+        currentExit.complete()
+        XCTAssertEqual(observations[7], [true, false])
+        XCTAssertTrue(host.nativeItem(12) === item)
+        XCTAssertTrue(item.customView === button)
+        XCTAssertTrue(secondItem.customView === second)
+
+        // Removal/reset retires completion authority without detached callbacks.
+        secondConfiguration = UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in UIMenu(children: []) }
+        host.setMenuActive(id: 13, owner: 9, active: true)
+        let retired = HeldMenuAnimator()
+        second.contextMenuInteraction(secondInteraction, willEndFor: secondConfiguration, animator: retired)
+        host.reset()
+        retired.complete()
+        XCTAssertEqual(observations[9], [true, false, true])
+    }
+
+    func testMenuReopeningKeepsCurrentConfigurationAndCompletionAuthority() throws {
+        guard #available(iOS 17.4, *) else { throw XCTSkip("Public UIButton opening requires iOS 17.4") }
+        let host = NativelyIosHost()
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        parent.loadViewIfNeeded()
+        host.rootView = parent.view
+        NativelyIosHost.shared.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        _ = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer { navigationReceiver = nil; host.reset(); NativelyIosHost.shared.reset(); window.isHidden = true }
+
+        let identity = NativelyNavigationIdentity(epoch: 1, navigator: 9, transaction: 1, revision: 0)
+        let page = NativelyNavigationPresentation(lifetime: 1, presentation: 1, root: 10, presenter: 0, kind: 0)
+        let menu = #"{"version":2,"owner":"0000000000000007","enabled":true,"iosPreferredElementSize":null,"items":[{"token":"0000000000000001","label":"Profile","enabled":true,"checked":false,"icon":null,"iconColor":null}]}"#
+        var generation: UInt64 = 0
+        var settled = false
+        var observations: [Bool] = []
+        host.eventDispatcher = receiveNavigation
+        navigationReceiver = { name, bytes in
+            if name == "nativeMenuLifecycle" { observations.append(bytes[8] == 1) }
+            else if name == "navigation" {
+                if bytes[2] == 2 { generation = (0..<8).reduce(UInt64(0)) { $0 | UInt64(bytes[47 + $1]) << ($1 * 8) } }
+                if bytes[2] == 4 { settled = true }
+            } else if name == "__natively_runtime_frame__" {
+                if generation == 1 {
+                    let context = try! NativelyMeasurementHost.currentButtonContext()
+                    var properties: [String: NativelyValue] = [
+                        "title": .stringValue(""), "buttonHostedControl": .intValue(1),
+                        "buttonFamily": .intValue(2), "buttonStyle": .intValue(1),
+                        "buttonMappingVersion": .intValue(NativelyMeasurementHost.contentButtonMappingVersion),
+                        "buttonMetricContext": .intValue(Int64(context.serial)),
+                        "buttonDensity": .doubleValue(context.density), "buttonResourceIdentity": .stringValue(context.resource),
+                        "buttonLocale": .stringValue(context.locale), "buttonFontSize": .doubleValue(14),
+                        "buttonTextScale": .doubleValue(1), "buttonFontWeight": .intValue(400), "buttonFontStyle": .intValue(0),
+                        "buttonAlignment": .intValue(0), "buttonLinePolicy": .intValue(0),
+                        "buttonBrightness": .intValue(1), "buttonPaddingMode": .intValue(0),
+                        "buttonHostedMinWidth": .doubleValue(44), "buttonHostedMinHeight": .doubleValue(44),
+                        "buttonIconTag": .intValue(3), "buttonIconSelector": .stringValue(""),
+                        "buttonIconSymbol": .stringValue("ellipsis"), "buttonIconCodePoint": .intValue(0),
+                        "buttonIconFontWeight": .intValue(400), "buttonIconSize": .doubleValue(18),
+                        "buttonIconGap": .doubleValue(0), "buttonIconPlacement": .intValue(0),
+                        "buttonIconMirror": .boolValue(false), "enabled": .boolValue(true),
+                        "buttonSelected": .boolValue(false), "textDirection": .intValue(0),
+                        "semanticsLabel": .stringValue("Options"), "menuAnchor": .stringValue(menu)]
+                    for edge in ["Left", "Top", "Right", "Bottom"] { properties["buttonPadding" + edge] = .doubleValue(0) }
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.node(11, type: "AppBar"), self.insert(parent: 10, child: 11),
+                        self.node(12, type: "AppBarIconButton"), self.insert(parent: 11, child: 12)
+                    ] + properties.map { self.barProperty(12, $0.key, $0.value) } + [
+                        self.hostedEvent(12, "onPressed", registered: true),
+                        self.hostedEvent(12, "nativeMenuSelect", registered: true),
+                        self.hostedEvent(12, "nativeMenuLifecycle", registered: true)]), host), .ok)
+                } else {
+                    XCTAssertEqual(self.apply(self.batch([
+                        self.command(.init(action: 2, identity: identity, presentation: 1, generation: generation)),
+                        self.command(.init(action: 3, identity: identity))]), host), .ok)
+                }
+            }
+        }
+        XCTAssertEqual(apply(batch([node(10), command(.init(action: 1, identity: identity,
+            edits: [.init(kind: 1, index: 0, incoming: page)]))]), host), .ok)
+        wait { settled }
+        let item = try XCTUnwrap(host.nativeItem(12))
+        let button = try XCTUnwrap(item.customView as? NativelyConfiguredButton)
+        XCTAssertNotNil(button.window)
+        let interaction = try XCTUnwrap(button.contextMenuInteraction)
+        var requests = 0
+        var accepted = true
+        var configuration = UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in UIMenu(children: []) }
+        // The platform boundary supplies independent configurations. Refuse actual
+        // drawing here so native animation scheduling cannot determine this test.
+        button.menuRequestAllowed = {
+            requests += 1
+            if accepted {
+                button.menuConfigured?(configuration)
+                button.menuDisplayed?(configuration)
+            }
+            return false
+        }
+        func request(_ active: Bool = true, owner: UInt64 = 7) {
+            host.setMenuActive(id: 12, owner: owner, active: active)
+        }
+        request()
+        XCTAssertEqual(requests, 1)
+        XCTAssertEqual(observations, [true])
+        request()
+        XCTAssertEqual(requests, 1, "Live duplicate open remains idempotent")
+        let foreign = UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in UIMenu(children: []) }
+        let foreignAnimator = HeldMenuAnimator()
+        button.contextMenuInteraction(interaction, willEndFor: foreign, animator: foreignAnimator)
+        request()
+        foreignAnimator.complete()
+        XCTAssertEqual(requests, 1, "An unrelated native configuration cannot admit reopening")
+        XCTAssertEqual(observations, [true])
+        let first = configuration
+        let oldAnimator = HeldMenuAnimator()
+        button.contextMenuInteraction(interaction, willEndFor: first, animator: oldAnimator)
+        XCTAssertEqual(observations, [true], "willEnd must not report completion")
+        request(owner: 8)
+        XCTAssertEqual(requests, 1, "Another association cannot reuse the presentation")
+        item.isEnabled = false
+        request()
+        XCTAssertEqual(requests, 1, "A disabled trigger cannot reopen during dismissal")
+        item.isEnabled = true
+        accepted = false
+        request()
+        XCTAssertEqual(requests, 2, "Fresh explicit intent must reach the platform during dismissal")
+        XCTAssertEqual(observations, [true], "Refusal retains the old completion authority")
+        configuration = UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in UIMenu(children: []) }
+        accepted = true
+        request()
+        XCTAssertEqual(requests, 3)
+        XCTAssertEqual(observations, [true], "Accepted overlap remains continuously open")
+        oldAnimator.complete()
+        XCTAssertEqual(observations, [true], "An older completion cannot close the new configuration")
+        let currentAnimator = HeldMenuAnimator()
+        button.contextMenuInteraction(interaction, willEndFor: configuration, animator: currentAnimator)
+        currentAnimator.complete()
+        currentAnimator.complete()
+        XCTAssertEqual(observations, [true, false])
+        XCTAssertTrue(host.nativeItem(12) === item)
+        XCTAssertTrue(item.customView === button)
+        configuration = UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in UIMenu(children: []) }
+        request()
+        XCTAssertEqual(requests, 4, "A completed menu can be reopened")
+        let refusedAnimator = HeldMenuAnimator()
+        button.contextMenuInteraction(interaction, willEndFor: configuration, animator: refusedAnimator)
+        accepted = false
+        request()
+        XCTAssertEqual(requests, 5)
+        refusedAnimator.complete()
+        XCTAssertEqual(observations, [true, false, true, false], "A refused replacement must retain the old completion")
+        configuration = UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in UIMenu(children: []) }
+        accepted = true
+        request()
+        let retiredAnimator = HeldMenuAnimator()
+        button.contextMenuInteraction(interaction, willEndFor: configuration, animator: retiredAnimator)
+        host.reset()
+        retiredAnimator.complete()
+        XCTAssertEqual(observations, [true, false, true, false, true], "Teardown must not deliver detached lifecycle callbacks")
+    }
+
     func testHostedButtonsUseSharedConfigurationRetainControlsAndRefreshMenus() throws {
         guard #available(iOS 26.0, *) else { throw XCTSkip("Native glass grouping requires iOS 26") }
         let host = NativelyIosHost()
@@ -102,8 +590,8 @@ final class NavigationPageTests: XCTestCase {
                 barProperty(11, "appBarLeadingId", .intValue(leading ? 16 : 12))
             ]), host), .ok)
             let cases: [(Int64, Bool, Bool)] = [
-                (1, true, false), (1, false, false), (9, false, false),
-                (10, false, true), (11, false, false), (12, false, true),
+                (1, true, false), (1, false, false), (9, false, true),
+                (10, false, true), (11, false, true), (12, false, true),
                 (1, true, false)
             ]
             for (appearance, prominent, controlOwnsBackground) in cases {
@@ -136,7 +624,7 @@ final class NavigationPageTests: XCTestCase {
                     barProperty(16, "buttonIOSBarProminent", prominent ? .boolValue(true) : .nullValue),
                     barProperty(16, "buttonIOSBarSharesBackground", prominent ? .boolValue(false) : .nullValue)
                 ]), host), .ok)
-                XCTAssertFalse(filledItem.hidesSharedBackground)
+                XCTAssertEqual(filledItem.hidesSharedBackground, !prominent)
                 XCTAssertEqual(filledItem.style, prominent ? .prominent : .plain)
                 XCTAssertTrue(host.nativeItem(16) === filledItem)
                 XCTAssertTrue(filledItem.customView === filledControl)
@@ -161,6 +649,9 @@ final class NavigationPageTests: XCTestCase {
         func assertAdaptivePressForeground(_ button: UIButton) throws {
             for appearance in [UIUserInterfaceStyle.light, .dark] {
                 button.overrideUserInterfaceStyle = appearance
+                // Allow UIKit to resolve the attached toolbar's trait change
+                // before inspecting the rendered title across press states.
+                RunLoop.main.run(until: Date().addingTimeInterval(0.02))
                 let expected = UIColor.label.resolvedColor(with: button.traitCollection)
                 for pressed in [false, true, false] {
                     button.isHighlighted = pressed
@@ -370,7 +861,7 @@ final class NavigationPageTests: XCTestCase {
                 let original = originalConfigurations[Int(id - 12)]
                 XCTAssertEqual(control.configuration?.baseForegroundColor, original?.baseForegroundColor)
                 XCTAssertEqual(control.configuration?.baseBackgroundColor, original?.baseBackgroundColor)
-                XCTAssertFalse(host.nativeItem(id)!.hidesSharedBackground,
+                XCTAssertEqual(host.nativeItem(id)!.hidesSharedBackground, [15, 17, 18].contains(id),
                     "Clearing explicit styling restores the contextual toolbar defaults")
             }
         }
@@ -567,11 +1058,8 @@ final class NavigationPageTests: XCTestCase {
             if size != 0 { XCTAssertTrue(owner.controller.navigationBar.prefersLargeTitles) }
             if #available(iOS 17.0, *) {
                 XCTAssertEqual(apply(batch([barProperty(11, "appBarDirection", .intValue(0))]), host), .ok)
-                if size != 0 {
-                    XCTAssertEqual(owner.controller.traitCollection.layoutDirection, .rightToLeft)
-                } else {
-                    XCTAssertFalse(owner.controller.traitOverrides.contains(UITraitLayoutDirection.self))
-                }
+                XCTAssertEqual(owner.controller.traitCollection.layoutDirection, .rightToLeft,
+                               "Native placement and hit regions share one direction at every title size")
                 XCTAssertEqual(apply(batch([barProperty(11, "appBarDirection", .intValue(1))]), host), .ok)
             }
         }
@@ -683,11 +1171,7 @@ final class NavigationPageTests: XCTestCase {
                 for direction: Int64 in [0, 1] {
                     XCTAssertEqual(apply(batch([barProperty(11, "appBarDirection", .intValue(direction))]), host), .ok)
                     if #available(iOS 17.0, *) {
-                        if titleSize == 2 {
-                            reference.traitOverrides.layoutDirection = direction == 0 ? .rightToLeft : .leftToRight
-                        } else {
-                            reference.traitOverrides.remove(UITraitLayoutDirection.self)
-                        }
+                        reference.traitOverrides.layoutDirection = direction == 0 ? .rightToLeft : .leftToRight
                     }
                     reference.navigationBar.semanticContentAttribute = direction == 0 ? .forceRightToLeft : .forceLeftToRight
                     owner.controller.view.layoutIfNeeded()
@@ -852,9 +1336,16 @@ final class NavigationPageTests: XCTestCase {
 
         owner.configureAppBars([10: 11], directions: [10: 0])
         XCTAssertEqual(owner.controller.navigationBar.semanticContentAttribute, .forceRightToLeft)
+        if #available(iOS 17.0, *) {
+            XCTAssertEqual(owner.controller.traitCollection.layoutDirection, .rightToLeft,
+                           "Compact bar placement and native hit regions need the same direction")
+        }
         XCTAssertTrue(host.nativeAppBar(11) === originalItem)
         owner.configureAppBars([10: 11], directions: [10: 1])
         XCTAssertEqual(owner.controller.navigationBar.semanticContentAttribute, .forceLeftToRight)
+        if #available(iOS 17.0, *) {
+            XCTAssertEqual(owner.controller.traitCollection.layoutDirection, .leftToRight)
+        }
         XCTAssertTrue(host.nativeAppBar(11) === originalItem)
 
         // UIKit search temporarily hides route chrome. An unchanged AppBar
@@ -864,6 +1355,10 @@ final class NavigationPageTests: XCTestCase {
         XCTAssertTrue(owner.controller.isNavigationBarHidden,
                       "Unrelated publication must preserve UIKit-owned search visibility")
         owner.configureAppBars([:], directions: [:])
+        if #available(iOS 17.0, *) {
+            XCTAssertFalse(owner.controller.traitOverrides.contains(UITraitLayoutDirection.self),
+                           "Removing the directed AppBar restores the inherited native direction")
+        }
         owner.configureAppBars([10: 11], directions: [10: 1])
         XCTAssertFalse(owner.controller.isNavigationBarHidden,
                        "A genuine AppBar attachment still establishes route chrome")

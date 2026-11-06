@@ -1,0 +1,10 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/driver/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=394B2939-328F-412D-9199-74C45E9164E6" -parallel-testing-enabled NO -derivedDataPath /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/driver-build-final2 "-only-testing:ControlTests/ControlTests/testApplicationTonalBefore" -resultBundlePath /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/app-before-aligned-27.xcresult
+Test Case '-[ControlTests.ControlTests testApplicationTonalBefore]' passed (15.666 seconds).
+Test Suite 'ControlTests' passed at 2026-11-04 22:03:11.555.
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.666 (15.669) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-04 22:03:11.555.
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.666 (15.670) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 22:03:11.555.
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.666 (15.671) seconds
+** TEST SUCCEEDED **

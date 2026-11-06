@@ -1,0 +1,63 @@
+1793894972.069991 mount A state=1
+1793894972.075184 fixture build A state=1 swapped=false enabled=true generation=0
+1793894975.761199 callback A leading icon open
+1793894975.812928 observation A leading open=true state=1 leading=true avatar=false body=false bodyAvatar=false
+1793894975.81337 all controllers A leading=true, A avatar=false, A body=false, A bodyAvatar=false
+1793894978.130643 selected A leading generation=0 callbackGeneration=0 count=1
+1793894978.150654 fixture build A state=1 swapped=false enabled=true generation=0
+1793894979.317684 observation A leading open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793894979.31834 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false
+1793894981.727564 callback A action avatar open
+1793894981.756358 observation A avatar open=true state=1 leading=false avatar=true body=false bodyAvatar=false
+1793894981.756711 all controllers A leading=false, A avatar=true, A body=false, A bodyAvatar=false
+1793894984.080162 selected A action generation=0 callbackGeneration=0 count=2
+1793894984.098696 fixture build A state=1 swapped=false enabled=true generation=0
+1793894985.26407 observation A avatar open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793894985.264416 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false
+1793894986.598072 fixture build A state=1 swapped=true enabled=true generation=0
+1793894989.827087 callback A leading avatar open
+1793894989.852008 observation A leading open=true state=1 leading=true avatar=false body=false bodyAvatar=false
+1793894989.852321 all controllers A leading=true, A avatar=false, A body=false, A bodyAvatar=false
+1793894992.646036 selected A leading generation=0 callbackGeneration=0 count=3
+1793894992.66502 fixture build A state=1 swapped=true enabled=true generation=0
+1793894993.834401 observation A leading open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793894993.83483 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false
+1793894996.244697 callback A action icon open
+1793894996.27246 observation A avatar open=true state=1 leading=false avatar=true body=false bodyAvatar=false
+1793894996.272762 all controllers A leading=false, A avatar=true, A body=false, A bodyAvatar=false
+1793894998.596647 selected A action generation=0 callbackGeneration=0 count=4
+1793894998.615212 fixture build A state=1 swapped=true enabled=true generation=0
+1793894999.782808 observation A avatar open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793894999.783197 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false
+1793895001.515549 fixture build A state=1 swapped=true enabled=true generation=1
+1793895003.244403 callback A top body icon open
+1793895003.270886 observation A top body icon open=true state=1 leading=false avatar=false body=true bodyAvatar=false
+1793895003.271194 all controllers A leading=false, A avatar=false, A body=true, A bodyAvatar=false
+1793895005.579774 selected A top body icon generation=1 callbackGeneration=1 count=5
+1793895005.598487 fixture build A state=1 swapped=true enabled=true generation=1
+1793895006.764511 observation A top body icon open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793895006.764952 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false
+1793895008.098819 fixture build A state=1 swapped=false enabled=true generation=1
+1793895009.828112 callback A leading icon open
+1793895009.85504 observation A leading open=true state=1 leading=true avatar=false body=false bodyAvatar=false
+1793895009.855443 all controllers A leading=true, A avatar=false, A body=false, A bodyAvatar=false
+1793895012.179399 selected A leading generation=1 callbackGeneration=1 count=6
+1793895012.19977 fixture build A state=1 swapped=false enabled=true generation=1
+1793895013.365523 observation A leading open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793895013.365845 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false
+1793895015.761124 callback A action avatar open
+1793895015.789068 observation A avatar open=true state=1 leading=false avatar=true body=false bodyAvatar=false
+1793895015.789372 all controllers A leading=false, A avatar=true, A body=false, A bodyAvatar=false
+1793895018.079441 selected A action generation=1 callbackGeneration=1 count=7
+1793895018.097732 fixture build A state=1 swapped=false enabled=true generation=1
+1793895019.266467 observation A avatar open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793895019.266769 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false
+1793895021.565205 fixture build A state=1 swapped=false enabled=false generation=1
+1793895023.563483 fixture build A state=1 swapped=false enabled=true generation=1
+1793895025.294573 callback A action avatar open
+1793895025.320635 observation A avatar open=true state=1 leading=false avatar=true body=false bodyAvatar=false
+1793895025.32095 all controllers A leading=false, A avatar=true, A body=false, A bodyAvatar=false
+1793895027.663716 selected A action generation=1 callbackGeneration=1 count=8
+1793895027.682328 fixture build A state=1 swapped=false enabled=true generation=1
+1793895028.849616 observation A avatar open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793895028.849955 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false

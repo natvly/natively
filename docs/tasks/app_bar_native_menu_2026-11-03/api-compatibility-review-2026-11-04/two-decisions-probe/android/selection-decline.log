@@ -1,0 +1,6 @@
+11-04 01:27:30.943  5383  5383 I MenuHandoff: trigger callback calls=1 id=1 parentShowing=true realBarAttached=true
+11-04 01:27:30.943  5383  5383 I MenuHandoff: public presenter open requested; parentShowing=true
+11-04 01:27:31.064  5383  5383 I MenuHandoff: popup content entered
+11-04 01:30:27.472  5383  5383 I MenuHandoff: selected id=2 token=1
+11-04 01:30:27.747  5383  5383 I MenuHandoff: popup content disposed
+11-04 01:30:47.433  5383  5383 I MenuHandoff: trigger callback calls=2 id=2 parentShowing=true realBarAttached=true

@@ -1,0 +1,67 @@
+import UIKit
+func record(_ message: String) {
+    let line = String(format: "%.3f %@\n", ProcessInfo.processInfo.systemUptime, message)
+    let url = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Documents/events.log")
+    if !FileManager.default.fileExists(atPath: url.path) { FileManager.default.createFile(atPath: url.path, contents: nil) }
+    if let file = try? FileHandle(forWritingTo: url) { file.seekToEndOfFile(); file.write(Data(line.utf8)); try? file.close() }
+}
+@main final class App: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = UINavigationController(rootViewController: Probe())
+        self.window = window; window.makeKeyAndVisible(); return true
+    }
+}
+final class Probe: UIViewController, UIEditMenuInteractionDelegate {
+    let button = UIButton(type: .system)
+    var interaction: UIEditMenuInteraction!
+    var calls = 0
+    let overflow = ProcessInfo.processInfo.arguments.contains("-overflow")
+    let decline = ProcessInfo.processInfo.arguments.contains("-decline")
+    override func viewDidLoad() {
+        super.viewDidLoad(); title = "Menu handoff — PROBE"; view.backgroundColor = .systemBackground
+        button.configuration = .plain(); button.setImage(UIImage(systemName: "ellipsis"), for: .normal)
+        button.accessibilityLabel = "Task options trigger"
+        button.addAction(UIAction { [weak self] _ in self?.activate() }, for: .touchUpInside)
+        let item = UIBarButtonItem(customView: button)
+        if overflow {
+            let target = UIBarButtonItemGroup(barButtonItems: [item], representativeItem: nil)
+            target.menuRepresentation = UIAction(title: "Task options trigger", image: UIImage(systemName: "ellipsis")) { [weak self] _ in self?.activate() }
+            target.alwaysAvailable = true
+            var groups: [UIBarButtonItemGroup] = []
+            for i in 0..<12 {
+                let filler = UIBarButtonItem(title: "Item \(i)", primaryAction: UIAction { _ in record("filler selected") })
+                groups.append(UIBarButtonItemGroup(barButtonItems: [filler], representativeItem: nil))
+            }
+            navigationItem.trailingItemGroups = groups + [target]
+        } else { navigationItem.rightBarButtonItem = item }
+        interaction = UIEditMenuInteraction(delegate: self)
+        if overflow { navigationController!.navigationBar.addInteraction(interaction) }
+        else { button.addInteraction(interaction) }
+    }
+    func activate() {
+        calls += 1; record("trigger callback \(calls); buttonAttached=\(button.window != nil); decline=\(decline)")
+        if decline { return }
+        let host = overflow ? navigationController!.navigationBar : button
+        record("public presentEditMenu; realHostAttached=\(host.window != nil)")
+        interaction.presentEditMenu(with: UIEditMenuConfiguration(identifier: UUID(), sourcePoint: CGPoint(x: host.bounds.midX, y: host.bounds.maxY)))
+    }
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction, menuFor configuration: UIEditMenuConfiguration, suggestedActions: [UIMenuElement]) -> UIMenu? {
+        let nested = UIMenu(title: "Task options rows", children: [
+            UIAction(title: "Show Completed", image: UIImage(systemName: "checkmark"), state: .on) { _ in record("selected checked") },
+            UIAction(title: "Profile", image: UIImage(systemName: "person")) { _ in record("selected profile") },
+            UIAction(title: "Export…", image: UIImage(systemName: "square.and.arrow.up"), attributes: .disabled) { _ in record("ERROR selected disabled") }
+        ])
+        return UIMenu(children: [nested])
+    }
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction, targetRectFor configuration: UIEditMenuConfiguration) -> CGRect {
+        overflow ? navigationController!.navigationBar.bounds : button.bounds
+    }
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction, willPresentMenuFor configuration: UIEditMenuConfiguration, animator: any UIEditMenuInteractionAnimating) {
+        record("edit willPresent \(configuration.identifier)"); animator.addCompletion { record("edit present completion \(configuration.identifier)") }
+    }
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction, willDismissMenuFor configuration: UIEditMenuConfiguration, animator: any UIEditMenuInteractionAnimating) {
+        record("edit willDismiss \(configuration.identifier)"); animator.addCompletion { record("edit dismiss completion \(configuration.identifier)") }
+    }
+}

@@ -1,0 +1,49 @@
+require 'json'
+require 'digest'
+require 'fileutils'
+require 'time'
+c='/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard'
+a='/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/application'
+r='docs/tasks/app_bar_native_menu_2026-11-03/implementation/remaining-acceptance-2026-11-05'
+e="#{r}/evidence/eligible-overlap-keyboard"
+s="#{r}/sources/eligible-overlap-keyboard"
+FileUtils.mkdir_p([e,s])
+%w[ios-overlap-sheet.png ios-keyboard-sheet.png android-keyboard-first-sheet.png android-keyboard-submenu-sheet.png reference-sheet.png android-intent-final.log reference-log-final.txt keyboard26-v2.log fixture-final-analyze-v2.log android-fixture-format.log].each{|f|FileUtils.cp("#{c}/#{f}",e)}
+FileUtils.cp("#{a}/lib/navigation_acceptance.dart","#{s}/navigation_acceptance.dart.txt")
+FileUtils.cp("#{a}/lib/overlap_acceptance.dart","#{s}/overlap_acceptance.dart.txt")
+FileUtils.cp("#{a}/lib/keyboard_acceptance.dart","#{s}/keyboard_acceptance.dart.txt")
+FileUtils.cp("#{a}/android/app/src/debug/kotlin/dev/natively/bodymenu/NativePositionReferenceActivity.kt","#{s}/NativeKeyboardReferenceActivity.kt.txt")
+FileUtils.cp('/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/driver/ControlTests.swift',"#{s}/ControlTests.swift.txt")
+FileUtils.cp("#{c}/KeyboardReference.swift.txt",s)
+FileUtils.cp("#{c}/instrument.rb","#{s}/isolated-diagnostics.rb.txt")
+# Exact actual-input windows; unrelated historical logs remain external.
+windows={body_push:[1793860182,1793860203],body_return:[1793860214,1793860244],appbar_push:[1793860903,1793860936],appbar_return:[1793861821,1793861869],icon_to_avatar:[1793862025,1793862029]}
+windows.each do |name,(lo,hi)|
+ out=%w[native intent delivery].map do |kind|
+  lines=File.readlines("#{c}/cua-overlap/#{kind}-final.log").select{|l|t=l.split.first.to_f;t>=lo && t<=hi}
+  "=== #{kind} ===\n"+lines.join
+ end.join("\n")
+ File.write("#{e}/#{name}.log",out)
+end
+FileUtils.cp("#{c}/keyboard26-v2-native.log","#{e}/ios-key-delivery.log")
+# Strictly require a NEW touch-down after committed+settled eligibility, followed
+# by current callback and display before old completion. These are recorded times,
+# not values calculated from the production implementation.
+cases=[
+ ['body_push',1793860183.394906,1793860183.402607,1793860183.414577,1793860183.584469,1793860183.621615,1793860183.941572],
+ ['body_return',1793860215.905939,1793860215.914410,1793860215.931949,1793860216.067442,1793860216.096747,1793860216.591502],
+ ['appbar_push',1793860904.510746,1793860904.518030,1793860904.866338,1793860905.034023,1793860905.065780,1793860905.185720],
+ ['appbar_return',1793861822.318266,1793861822.328247,1793861822.756025,1793861822.906529,1793861822.938570,1793861822.991992],
+ ['icon_to_avatar',1793862026.000689,1793862026.007883,1793862026.344891,1793862026.512369,1793862026.544570,1793862026.685926]
+]
+results=cases.map do |name,*times|
+ raise "Wrong ordering #{name}" unless times.each_cons(2).all?{|x,y|x<y}
+ log=File.read("#{e}/#{name}.log")
+ times.each{|t|raise "Missing time #{name}:#{t}" unless log.include?(format('%.6f',t)) || log.include?(t.to_s)}
+ {case:name,commit:times[0],settled:times[1],fresh_touch_down:times[2],callback:times[3],display:times[4],older_completion:times[5],verified:true}
+end
+File.write("#{e}/ordering.json",JSON.pretty_generate(results)+"\n")
+baseline=JSON.parse(File.read("#{c}/checkout-start.json"))
+changed=baseline.keys.select{|p|!File.exist?(p)||Digest::SHA256.file(p).hexdigest!=baseline[p]}
+File.write("#{e}/checkout-preservation.json",JSON.pretty_generate({checked:baseline.size,changed:changed,scope:'native production, packages and protected examples against continuation start'})+"\n")
+puts "Packaged #{results.size} strict observed sequences; protected/source changed=#{changed.inspect}"

@@ -1,0 +1,11 @@
+Initial evidence-wrapper failures, preserved separately from native results:
+1. Snapshot guard raised: Unexpected existing-file or index change; inspect without reverting concurrent work.
+   All 4,774 file hashes and the index actually matched. Its new-file calculation included eight
+   already-absent tracked paths because git ls-files lists tracked deletions. Corrected the read-only
+   inventory to consider existing files only. No absent file was restored or changed.
+2. The following verifier invocation reported: key not found: "retained_files" (KeyError).
+   The guard had stopped manifest generation, leaving the placeholder. Manifest generation and
+   verification were rerun sequentially after fixing the inventory. This was evidence tooling,
+   not a native or production test failure.
+New retained logs use .log.txt so they are visible under the owner's existing *.log ignore rule;
+no ignore configuration was edited. Original raw .log files remain external with hashes.

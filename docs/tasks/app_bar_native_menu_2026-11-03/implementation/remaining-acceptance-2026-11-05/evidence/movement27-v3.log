@@ -1,0 +1,428 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project /Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/driver/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=394B2939-328F-412D-9199-74C45E9164E6" -derivedDataPath /Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/fixture-driver-build -parallel-testing-enabled NO "-only-testing:ControlTests/ControlTests/testRetainedMovementRemovalAndStaleRows" -resultBundlePath /Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement27-v3.xcresult
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement27-v3.xcresult
+
+2026-11-05 01:09:35.631 xcodebuild[20315:1586656] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 01:09:36.930292+0100 ControlTests-Runner[20325:1586850] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-05 01:09:40.492.
+Test Suite 'ControlTests.xctest' started at 2026-11-05 01:09:40.493.
+Test Suite 'ControlTests' started at 2026-11-05 01:09:40.493.
+Test Case '-[ControlTests.ControlTests testRetainedMovementRemovalAndStaleRows]' started.
+    t =     0.00s Start Test at 2026-11-05 01:09:40.496
+    t =     0.02s Set Up
+    t =     0.03s Open dev.natively.bodymenu
+    t =     0.03s     Launch dev.natively.bodymenu
+    t =     0.03s         Terminate dev.natively.bodymenu:18920
+objc[20325]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.8FHHyq/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x109df4398) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.8FHHyq/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10ad00310). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.07s         Setting up automation session
+    t =     3.51s         Wait for dev.natively.bodymenu to idle
+    t =     5.34s Waiting 20.0s for "Movement acceptance" StaticText to exist
+    t =     6.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Movement acceptance" StaticText`
+    t =     6.38s         Checking existence of `"Movement acceptance" StaticText`
+    t =     6.44s Tap "Arm move" Button
+    t =     6.44s     Wait for dev.natively.bodymenu to idle
+    t =     6.44s     Find the "Arm move" Button
+    t =     6.45s     Check for interrupting elements affecting "Arm move" Button
+    t =     6.47s     Synthesize event
+    t =     6.80s     Wait for dev.natively.bodymenu to idle
+    t =     7.07s Tap "Move icon" Button
+    t =     7.07s     Wait for dev.natively.bodymenu to idle
+    t =     7.08s     Find the "Move icon" Button
+    t =     7.09s     Check for interrupting elements affecting "Move icon" Button
+    t =     7.11s     Synthesize event
+    t =     7.39s     Wait for dev.natively.bodymenu to idle
+    t =     8.22s Waiting 4.0s for "Current action" Button to exist
+    t =     9.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Current action" Button`
+    t =     9.26s         Checking existence of `"Current action" Button`
+    t =     9.28s Requesting snapshot of accessibility hierarchy for app with pid 20366
+    t =     9.39s Requesting snapshot of accessibility hierarchy for app with pid 20366
+INPUT_TRACE 1793837389.775756 movement-icon-after-native-open Attributes: Application, 0x1098ccdc0, pid: 20366, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x1098ccdc0, pid: 20366, label: 'Bodymenu'
+    Window (Main), 0x1098cdb80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1098cd180, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1098cd400, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1098cd040, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1098cd2c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x1098cda40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1098cd540, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1098cdcc0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x1098cde00, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Movement acceptance'
+                    StaticText, 0x1098ce080, {{129.7, 73.7}, {180.7, 20.7}}, label: 'Movement acceptance'
+                  Other, 0x1098ce1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x1098cdf40, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x1098ce440, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x1098ce6c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x1098ce300, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x1098ce580, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x1098ce940, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x1098cebc0, {{0.0, 0.0}, {440.0, 156.0}}
+                              Other, 0x1098ced00, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x1098cea80, {{0.0, 116.0}, {440.0, 321.0}}
+                                Button, 0x1098cee40, {{0.0, 116.0}, {440.0, 29.0}}, label: 'Arm move'
+                                  StaticText, 0x1098cf0c0, {{187.0, 122.0}, {66.0, 17.0}}, label: 'Arm move'
+                                Button, 0x1098cf200, {{0.0, 145.0}, {440.0, 29.0}}, label: 'Arm remove'
+                                  StaticText, 0x1098cef80, {{180.7, 151.0}, {79.0, 17.0}}, label: 'Arm remove'
+                                Button, 0x1098cf340, {{0.0, 174.0}, {440.0, 29.0}}, label: 'Arm disable row'
+                                  StaticText, 0x1098cf5c0, {{168.0, 180.0}, {104.0, 17.0}}, label: 'Arm disable row'
+                                Button, 0x1098cf700, {{0.0, 203.0}, {440.0, 29.0}}, label: 'Arm remove row'
+                                  StaticText, 0x1098cf480, {{167.0, 209.0}, {106.0, 17.0}}, label: 'Arm remove row'
+                                StaticText, 0x1098cf840, {{0.0, 232.0}, {440.0, 17.0}}, label: 'Mode move selected 0 opens 1 closes 0'
+                                Button, 0x1098cfac0, {{0.0, 389.0}, {48.0, 48.0}}, label: 'Move icon'
+                                Button, 0x1098cfc00, {{168.0, 389.0}, {104.0, 48.0}}, label: 'Move text'
+                                  StaticText, 0x1098cf980, {{188.0, 404.7}, {64.0, 17.0}}, label: 'Move text'
+                                Button, 0x1098cfd40, {{392.0, 389.0}, {48.0, 48.0}}, label: 'Move avatar'
+                                  StaticText, 0x1098cfe80, {{408.5, 406.0}, {15.0, 14.0}}, label: 'AV'
+                  Toolbar, 0x1098cc640, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1098cc780, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106ab3340, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106ab35c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106ab3840, {{8.0, 264.7}, {250.0, 104.0}}
+            Other, 0x106ab3980, {{8.0, 264.7}, {250.0, 104.0}}
+              Other, 0x106ab3c00, {{8.0, 264.7}, {250.0, 104.0}}
+                Other, 0x106ab3d40, {{8.0, 264.7}, {250.0, 104.0}}
+                CollectionView, 0x106ab3ac0, {{8.0, 264.7}, {250.0, 956.0}}
+                  Cell, 0x106ab1400, {{8.0, 274.7}, {250.0, 42.0}}
+                    Button, 0x106ab1540, {{8.0, 274.7}, {250.0, 42.0}}, label: 'Current action'
+                  Cell, 0x10a238000, {{8.0, 316.7}, {250.0, 42.0}}
+                    Button, 0x10a238140, {{8.0, 316.7}, {250.0, 42.0}}, label: 'Stable action'
+                  Other, 0x10a238280, {{225.0, 294.7}, {30.0, 44.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10a2383c0, {{252.0, 297.7}, {3.0, 38.0}}
+                  Other, 0x10a238500, {{62.0, 305.7}, {196.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10a238640, {{65.0, 332.7}, {190.0, 3.0}}
+                  Other, 0x10a238780, {{225.0, 294.7}, {30.0, 44.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10a2388c0, {{252.0, 297.7}, {3.0, 38.0}}
+                  Other, 0x10a238a00, {{62.0, 305.7}, {196.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10a238b40, {{65.0, 332.7}, {190.0, 3.0}}
+              Other, 0x10a238c80, {{8.0, 264.7}, {250.0, 104.0}}
+                Other, 0x10a238dc0, {{8.0, 264.7}, {250.0, 104.0}}
+                  Other, 0x10a238f00, {{8.0, 264.7}, {250.0, 104.0}}
+                    Other, 0x10a239040, {{8.0, 264.7}, {250.0, 104.0}}
+                      Other, 0x10a239180, {{8.0, 264.7}, {250.0, 104.0}}
+                        Other, 0x10a2392c0, {{8.0, 264.7}, {250.0, 44.0}}
+                    Other, 0x10a239400, {{8.0, 264.7}, {250.0, 104.0}}
+                      Other, 0x10a239540, {{8.0, 264.7}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x1098ccdc0, pid: 20366, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10a239680, pid: 20366, label: 'Bodymenu'
+  }
+
+    t =     9.42s Find the Application 'dev.natively.bodymenu'
+    t =     9.54s Added attachment named 'movement-icon-after-native-open'
+    t =     9.54s Tap "Stable action" Button
+    t =     9.54s     Wait for dev.natively.bodymenu to idle
+    t =     9.55s     Find the "Stable action" Button
+    t =     9.56s     Check for interrupting elements affecting "Stable action" Button
+    t =     9.58s     Synthesize event
+    t =     9.87s     Wait for dev.natively.bodymenu to idle
+    t =    10.90s Waiting 4.0s for "Mode move selected 1 opens 1 closes 1" StaticText to exist
+    t =    11.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Mode move selected 1 opens 1 closes 1" StaticText`
+    t =    11.94s         Checking existence of `"Mode move selected 1 opens 1 closes 1" StaticText`
+    t =    11.96s Tap "Arm disable row" Button
+    t =    11.96s     Wait for dev.natively.bodymenu to idle
+    t =    11.97s     Find the "Arm disable row" Button
+    t =    11.98s     Check for interrupting elements affecting "Arm disable row" Button
+    t =    12.00s     Synthesize event
+    t =    12.30s     Wait for dev.natively.bodymenu to idle
+    t =    12.58s Tap "Move text" Button
+    t =    12.58s     Wait for dev.natively.bodymenu to idle
+    t =    12.58s     Find the "Move text" Button
+    t =    12.59s     Check for interrupting elements affecting "Move text" Button
+    t =    12.61s     Synthesize event
+    t =    12.90s     Wait for dev.natively.bodymenu to idle
+    t =    14.02s Waiting 4.0s for "Current action" Button to exist
+    t =    15.07s     Checking `Expect predicate `existsNoRetry == 1` for object "Current action" Button`
+    t =    15.07s         Checking existence of `"Current action" Button`
+    t =    15.09s Requesting snapshot of accessibility hierarchy for app with pid 20366
+    t =    15.21s Requesting snapshot of accessibility hierarchy for app with pid 20366
+INPUT_TRACE 1793837395.5846028 movement-disabled-snapshot Attributes: Application, 0x10a238c80, pid: 20366, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10a238c80, pid: 20366, label: 'Bodymenu'
+    Window (Main), 0x10a238dc0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a238f00, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a239400, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a239540, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a239040, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10a239180, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a2392c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a238a00, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10a238b40, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Movement acceptance'
+                    StaticText, 0x10a238780, {{129.7, 73.7}, {180.7, 20.7}}, label: 'Movement acceptance'
+                  Other, 0x10a2388c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a238500, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10a238640, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10a238280, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10a2383c0, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x10a238000, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x10a238140, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x10a2397c0, {{0.0, 0.0}, {440.0, 156.0}}
+                              Other, 0x10a239a40, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x10a239b80, {{0.0, 116.0}, {440.0, 201.0}}
+                                Button, 0x10a239cc0, {{0.0, 116.0}, {440.0, 29.0}}, label: 'Arm move'
+                                  StaticText, 0x10a239e00, {{187.0, 122.0}, {66.0, 17.0}}, label: 'Arm move'
+                                Button, 0x10a239f40, {{0.0, 145.0}, {440.0, 29.0}}, label: 'Arm remove'
+                                  StaticText, 0x10a23a080, {{180.7, 151.0}, {79.0, 17.0}}, label: 'Arm remove'
+                                Button, 0x10a23a440, {{0.0, 174.0}, {440.0, 29.0}}, label: 'Arm disable row'
+                                  StaticText, 0x10a23a580, {{168.0, 180.0}, {104.0, 17.0}}, label: 'Arm disable row'
+                                Button, 0x10a23a6c0, {{0.0, 203.0}, {440.0, 29.0}}, label: 'Arm remove row'
+                                  StaticText, 0x10a23a800, {{167.0, 209.0}, {106.0, 17.0}}, label: 'Arm remove row'
+                                StaticText, 0x10a23a940, {{0.0, 232.0}, {440.0, 17.0}}, label: 'Mode disable row selected 1 opens 2 closes 1'
+                                Button, 0x10a23aa80, {{0.0, 269.0}, {48.0, 48.0}}, label: 'Move icon'
+                                Button, 0x10a23af80, {{168.0, 269.0}, {104.0, 48.0}}, label: 'Move text'
+                                  StaticText, 0x10a23bd40, {{188.0, 284.7}, {64.0, 17.0}}, label: 'Move text'
+                                Button, 0x10a23be80, {{392.0, 269.0}, {48.0, 48.0}}, label: 'Move avatar'
+                                  StaticText, 0x10a23bc00, {{408.5, 286.0}, {15.0, 14.0}}, label: 'AV'
+                  Toolbar, 0x10a23bac0, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10a23b840, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a23b980, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a23b5c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a23b700, {{95.0, 269.0}, {250.0, 104.0}}
+            Other, 0x10a23b340, {{95.0, 269.0}, {250.0, 104.0}}
+              Other, 0x10a23b480, {{95.0, 269.0}, {250.0, 104.0}}
+                Other, 0x10a23b0c0, {{95.0, 269.0}, {250.0, 104.0}}
+                CollectionView, 0x10a23b200, {{95.0, 269.0}, {250.0, 956.0}}
+                  Cell, 0x10a23ae40, {{95.0, 279.0}, {250.0, 42.0}}
+                    Button, 0x10a23abc0, {{95.0, 279.0}, {250.0, 42.0}}, label: 'Current action', Disabled
+                  Cell, 0x10a23ad00, {{95.0, 321.0}, {250.0, 42.0}}
+                    Button, 0x10a23a1c0, {{95.0, 321.0}, {250.0, 42.0}}, label: 'Stable action'
+                  Other, 0x10a23a300, {{312.0, 299.0}, {30.0, 44.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x10a239900, {{339.0, 302.0}, {3.0, 38.0}}
+                  Other, 0x106ab3340, {{95.0, 310.0}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x106ab35c0, {{98.0, 337.0}, {244.0, 3.0}}
+                  Other, 0x106ab3840, {{312.0, 299.0}, {30.0, 44.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x106ab3980, {{339.0, 302.0}, {3.0, 38.0}}
+                  Other, 0x106ab3c00, {{95.0, 310.0}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x106ab3ac0, {{98.0, 337.0}, {244.0, 3.0}}
+              Other, 0x106ab1400, {{95.0, 269.0}, {250.0, 104.0}}
+                Other, 0x106ab1540, {{95.0, 269.0}, {250.0, 104.0}}
+                  Other, 0x106ab3d40, {{95.0, 269.0}, {250.0, 104.0}}
+                    Other, 0x1098ccdc0, {{95.0, 269.0}, {250.0, 104.0}}
+                      Other, 0x1098cdb80, {{95.0, 269.0}, {250.0, 104.0}}
+                        Other, 0x1098cd400, {{95.0, 269.0}, {250.0, 44.0}}
+                    Other, 0x1098cd040, {{95.0, 269.0}, {250.0, 104.0}}
+                      Other, 0x1098cd2c0, {{95.0, 269.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10a238c80, pid: 20366, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1098cda40, pid: 20366, label: 'Bodymenu'
+  }
+
+    t =    15.24s Find the Application 'dev.natively.bodymenu'
+    t =    15.36s Added attachment named 'movement-disabled-snapshot'
+    t =    15.36s Find the "Current action" Button
+    t =    15.38s Tap "Current action" Button
+    t =    15.38s     Wait for dev.natively.bodymenu to idle
+    t =    15.38s     Find the "Current action" Button
+    t =    15.40s     Check for interrupting elements affecting "Current action" Button
+    t =    15.41s     Synthesize event
+    t =    15.71s     Wait for dev.natively.bodymenu to idle
+    t =    16.42s Checking existence of `"Mode disable row selected 1 opens 2 closes 1" StaticText`
+    t =    16.44s Checking existence of `"Stable action" Button`
+    t =    16.45s Tap Application 'dev.natively.bodymenu'[0.50, 0.80]
+    t =    16.45s     Wait for dev.natively.bodymenu to idle
+    t =    16.46s     Find the Application 'dev.natively.bodymenu'
+    t =    16.47s     Check for interrupting elements affecting "Bodymenu" Application
+    t =    16.49s     Synthesize event
+    t =    16.49s         Find the Application 'dev.natively.bodymenu'
+    t =    16.50s         Find the Application 'dev.natively.bodymenu'
+    t =    16.52s         Find the Application 'dev.natively.bodymenu'
+    t =    16.81s     Wait for dev.natively.bodymenu to idle
+    t =    18.25s Waiting 4.0s for "Mode disable row selected 1 opens 2 closes 2" StaticText to exist
+    t =    19.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Mode disable row selected 1 opens 2 closes 2" StaticText`
+    t =    19.29s         Checking existence of `"Mode disable row selected 1 opens 2 closes 2" StaticText`
+    t =    19.31s Tap "Arm remove row" Button
+    t =    19.31s     Wait for dev.natively.bodymenu to idle
+    t =    19.31s     Find the "Arm remove row" Button
+    t =    19.33s     Check for interrupting elements affecting "Arm remove row" Button
+    t =    19.34s     Synthesize event
+    t =    19.64s     Wait for dev.natively.bodymenu to idle
+    t =    19.92s Tap "Move avatar" Button
+    t =    19.92s     Wait for dev.natively.bodymenu to idle
+    t =    19.93s     Find the "Move avatar" Button
+    t =    19.94s     Check for interrupting elements affecting "Move avatar" Button
+    t =    19.96s     Synthesize event
+    t =    20.25s     Wait for dev.natively.bodymenu to idle
+    t =    21.07s Waiting 4.0s for "Stable action" Button to exist
+    t =    22.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Stable action" Button`
+    t =    22.12s         Checking existence of `"Stable action" Button`
+    t =    22.14s Checking existence of `"Current action" Button`
+    t =    22.16s Requesting snapshot of accessibility hierarchy for app with pid 20366
+    t =    22.26s Requesting snapshot of accessibility hierarchy for app with pid 20366
+INPUT_TRACE 1793837402.647937 movement-removed-row-updated Attributes: Application, 0x10a23b980, pid: 20366, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10a23b980, pid: 20366, label: 'Bodymenu'
+    Window (Main), 0x10a23b5c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a23b700, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a23b340, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a23b480, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a23b200, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10a23a300, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a239900, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a23ad00, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10a23a1c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Movement acceptance'
+                    StaticText, 0x10a23ae40, {{129.7, 73.7}, {180.7, 20.7}}, label: 'Movement acceptance'
+                  Other, 0x10a23abc0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a23b0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10a239400, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10a239540, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10a239040, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x10a239180, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x10a2392c0, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x10a238a00, {{0.0, 0.0}, {440.0, 156.0}}
+                              Other, 0x10a23bac0, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x10a23b840, {{0.0, 116.0}, {440.0, 201.0}}
+                                Button, 0x10a2388c0, {{0.0, 116.0}, {440.0, 29.0}}, label: 'Arm move'
+                                  StaticText, 0x10a238500, {{187.0, 122.0}, {66.0, 17.0}}, label: 'Arm move'
+                                Button, 0x10a238640, {{0.0, 145.0}, {440.0, 29.0}}, label: 'Arm remove'
+                                  StaticText, 0x10a238280, {{180.7, 151.0}, {79.0, 17.0}}, label: 'Arm remove'
+                                Button, 0x10a2383c0, {{0.0, 174.0}, {440.0, 29.0}}, label: 'Arm disable row'
+                                  StaticText, 0x10a238000, {{168.0, 180.0}, {104.0, 17.0}}, label: 'Arm disable row'
+                                Button, 0x10a239b80, {{0.0, 203.0}, {440.0, 29.0}}, label: 'Arm remove row'
+                                  StaticText, 0x10a23be80, {{167.0, 209.0}, {106.0, 17.0}}, label: 'Arm remove row'
+                                StaticText, 0x10a23bc00, {{0.0, 232.0}, {440.0, 17.0}}, label: 'Mode remove row selected 1 opens 3 closes 2'
+                                Button, 0x10a23af80, {{0.0, 269.0}, {48.0, 48.0}}, label: 'Move icon'
+                                Button, 0x10a23bd40, {{168.0, 269.0}, {104.0, 48.0}}, label: 'Move text'
+                                  StaticText, 0x10a23aa80, {{188.0, 284.7}, {64.0, 17.0}}, label: 'Move text'
+                                Button, 0x10a23a940, {{392.0, 269.0}, {48.0, 48.0}}, label: 'Move avatar'
+                                  StaticText, 0x10a23a6c0, {{408.5, 286.0}, {15.0, 14.0}}, label: 'AV'
+                  Toolbar, 0x10a23a800, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10a23a440, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a23a580, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a239f40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a23a080, {{182.0, 264.0}, {250.0, 62.0}}
+            Other, 0x10a239cc0, {{182.0, 264.0}, {250.0, 62.0}}
+              Other, 0x10a239e00, {{182.0, 264.0}, {250.0, 62.0}}
+                Other, 0x10a239a40, {{182.0, 264.0}, {250.0, 62.0}}
+                CollectionView, 0x10a238140, {{182.0, 264.0}, {250.0, 956.0}}
+                  Cell, 0x10a2397c0, {{182.0, 274.0}, {250.0, 42.0}}
+                    Button, 0x10a238b40, {{182.0, 274.0}, {250.0, 42.0}}, label: 'Stable action'
+                  Other, 0x10a238780, {{182.0, 264.0}, {196.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x10a238f00, {{185.0, 291.0}, {190.0, 3.0}}
+                  Other, 0x106ab1400, {{399.0, 293.0}, {30.0, 4.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x106ab1540, {{426.0, 258.0}, {3.0, 36.0}}
+                  Other, 0x106ab3d40, {{399.0, 293.0}, {30.0, 4.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x106ab3c00, {{426.0, 258.0}, {3.0, 36.0}}
+                  Other, 0x106ab3ac0, {{182.0, 264.0}, {196.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x106ab3840, {{185.0, 291.0}, {190.0, 3.0}}
+              Other, 0x106ab3980, {{182.0, 264.0}, {250.0, 62.0}}
+                Other, 0x106ab3340, {{182.0, 264.0}, {250.0, 62.0}}
+                  Other, 0x106ab35c0, {{182.0, 264.0}, {250.0, 62.0}}
+                    Other, 0x1098cd040, {{182.0, 264.0}, {250.0, 62.0}}
+                      Other, 0x1098cd2c0, {{182.0, 264.0}, {250.0, 62.0}}
+                        Other, 0x1098ccdc0, {{182.0, 264.0}, {250.0, 44.0}}
+                    Other, 0x1098cdb80, {{182.0, 264.0}, {250.0, 62.0}}
+                      Other, 0x1098cd400, {{182.0, 264.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10a23b980, pid: 20366, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1098cda40, pid: 20366, label: 'Bodymenu'
+  }
+
+    t =    22.29s Find the Application 'dev.natively.bodymenu'
+    t =    22.42s Added attachment named 'movement-removed-row-updated'
+    t =    22.42s Checking existence of `"Mode remove row selected 1 opens 3 closes 2" StaticText`
+    t =    22.43s Tap Application 'dev.natively.bodymenu'[0.50, 0.80]
+    t =    22.43s     Wait for dev.natively.bodymenu to idle
+    t =    22.44s     Find the Application 'dev.natively.bodymenu'
+    t =    22.45s     Check for interrupting elements affecting "Bodymenu" Application
+    t =    22.46s     Synthesize event
+    t =    22.47s         Find the Application 'dev.natively.bodymenu'
+    t =    22.48s         Find the Application 'dev.natively.bodymenu'
+    t =    22.49s         Find the Application 'dev.natively.bodymenu'
+    t =    22.79s     Wait for dev.natively.bodymenu to idle
+    t =    23.81s Waiting 4.0s for "Mode remove row selected 1 opens 3 closes 3" StaticText to exist
+    t =    24.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Mode remove row selected 1 opens 3 closes 3" StaticText`
+    t =    24.86s         Checking existence of `"Mode remove row selected 1 opens 3 closes 3" StaticText`
+    t =    24.87s Tap "Arm remove" Button
+    t =    24.87s     Wait for dev.natively.bodymenu to idle
+    t =    24.87s     Find the "Arm remove" Button
+    t =    24.89s     Check for interrupting elements affecting "Arm remove" Button
+    t =    24.91s     Synthesize event
+    t =    25.20s     Wait for dev.natively.bodymenu to idle
+    t =    25.47s Tap "Move avatar" Button
+    t =    25.47s     Wait for dev.natively.bodymenu to idle
+    t =    25.47s     Find the "Move avatar" Button
+    t =    25.49s     Check for interrupting elements affecting "Move avatar" Button
+    t =    25.50s     Synthesize event
+    t =    25.80s     Wait for dev.natively.bodymenu to idle
+    t =    26.87s Waiting 4.0s for "Mode remove selected 1 opens 4 closes 3" StaticText to exist
+    t =    27.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Mode remove selected 1 opens 4 closes 3" StaticText`
+    t =    27.91s         Checking existence of `"Mode remove selected 1 opens 4 closes 3" StaticText`
+    t =    27.93s Checking existence of `"Move avatar" Button`
+    t =    27.94s Checking existence of `"Stable action" Button`
+    t =    27.95s Requesting snapshot of accessibility hierarchy for app with pid 20366
+    t =    28.01s Requesting snapshot of accessibility hierarchy for app with pid 20366
+INPUT_TRACE 1793837408.443553 movement-owner-removed Attributes: Application, 0x10a23b980, pid: 20366, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10a23b980, pid: 20366, label: 'Bodymenu'
+    Window (Main), 0x10a23b5c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a23a580, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a239f40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a23a080, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10a239cc0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a239e00, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a238140, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10a238780, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Movement acceptance'
+                    StaticText, 0x10a238f00, {{129.7, 73.7}, {180.7, 20.7}}, label: 'Movement acceptance'
+                  Other, 0x10a2397c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a238b40, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10a239a40, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10a23b340, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10a23b480, {{0.0, 0.0}, {440.0, 956.0}}
+                            ScrollView, 0x10a23b200, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x10a23a300, {{0.0, 0.0}, {440.0, 956.0}}
+                                Other, 0x10a239900, {{0.0, 0.0}, {440.0, 156.0}}
+                              Other, 0x10a23ad00, {{0.0, 0.0}, {440.0, 956.0}}
+                              Other, 0x10a23a800, {{0.0, 116.0}, {440.0, 153.0}}
+                                Button, 0x10a23a440, {{0.0, 116.0}, {440.0, 29.0}}, label: 'Arm move'
+                                  StaticText, 0x10a23abc0, {{187.0, 122.0}, {66.0, 17.0}}, label: 'Arm move'
+                                Button, 0x10a23b0c0, {{0.0, 145.0}, {440.0, 29.0}}, label: 'Arm remove'
+                                  StaticText, 0x10a239400, {{180.7, 151.0}, {79.0, 17.0}}, label: 'Arm remove'
+                                Button, 0x10a239540, {{0.0, 174.0}, {440.0, 29.0}}, label: 'Arm disable row'
+                                  StaticText, 0x10a239040, {{168.0, 180.0}, {104.0, 17.0}}, label: 'Arm disable row'
+                                Button, 0x10a239180, {{0.0, 203.0}, {440.0, 29.0}}, label: 'Arm remove row'
+                                  StaticText, 0x10a23b840, {{167.0, 209.0}, {106.0, 17.0}}, label: 'Arm remove row'
+                                StaticText, 0x10a23a940, {{0.0, 232.0}, {440.0, 17.0}}, label: 'Mode remove selected 1 opens 4 closes 3'
+                  Toolbar, 0x10a23a6c0, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10a23bd40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a23b980, pid: 20366, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10a239680, pid: 20366, label: 'Bodymenu'
+  }
+
+    t =    28.03s Find the Application 'dev.natively.bodymenu'
+    t =    28.15s Added attachment named 'movement-owner-removed'
+    t =    28.15s Tear Down
+Test Case '-[ControlTests.ControlTests testRetainedMovementRemovalAndStaleRows]' passed (28.384 seconds).
+Test Suite 'ControlTests' passed at 2026-11-05 01:10:08.881.
+	 Executed 1 test, with 0 failures (0 unexpected) in 28.384 (28.388) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-05 01:10:08.884.
+	 Executed 1 test, with 0 failures (0 unexpected) in 28.384 (28.391) seconds
+Test Suite 'Selected tests' passed at 2026-11-05 01:10:08.885.
+	 Executed 1 test, with 0 failures (0 unexpected) in 28.384 (28.393) seconds
+2026-11-05 01:10:08.925 xcodebuild[20315:1586656] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 01:10:08.925 xcodebuild[20315:1586656] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 01:10:08.926 xcodebuild[20315:1586656] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 01:10:09.200 xcodebuild[20315:1586656] [MT] IDETestOperationsObserverDebug: 33.619 elapsed -- Testing started completed.
+2026-11-05 01:10:09.200 xcodebuild[20315:1586656] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-05 01:10:09.200 xcodebuild[20315:1586656] [MT] IDETestOperationsObserverDebug: 33.619 sec, +33.619 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/movement27-v3.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

@@ -1,0 +1,39 @@
+import Foundation
+import ImageIO
+import CoreGraphics
+for path in CommandLine.arguments.dropFirst() {
+    let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil)!
+    let image = CGImageSourceCreateImageAtIndex(source, 0, nil)!
+    let w = image.width, h = image.height
+    var data = [UInt8](repeating: 0, count: w*h*4)
+    let context = CGContext(data: &data, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w*4,
+        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue)!
+    context.draw(image, in: CGRect(x:0,y:0,width:w,height:h))
+    var output: [String:Any] = ["file":path,"scale":3]
+    for kind in ["purple", "darkInk", "lightInk"] {
+        func matches(_ n:Int) -> Bool {
+            let x=n%w, y=n/w
+            guard x >= w/2, x < w, y >= 180, y < 320 else { return false }
+            let r=Int(data[n*4]), g=Int(data[n*4+1]), b=Int(data[n*4+2])
+            if kind == "purple" { return b > r+20 && b > g+35 && r > g+5 }
+            return kind == "darkInk" ? max(r,g,b)<65 : min(r,g,b)>210
+        }
+        var visited=Set<Int>(), boxes:[[Int]]=[]
+        for y in 180..<320 { for x in w/2..<w {
+            let start=y*w+x
+            guard !visited.contains(start), matches(start) else { continue }
+            var queue=[start], group:[Int]=[]; visited.insert(start)
+            while let n=queue.popLast() {
+                group.append(n)
+                for next in [n-1,n+1,n-w,n+w] where next>=0 && next<w*h {
+                    if !visited.contains(next) && matches(next) { visited.insert(next); queue.append(next) }
+                }
+            }
+            let xs=group.map{$0%w}, ys=group.map{$0/w}
+            let box=[xs.min()!,ys.min()!,xs.max()!-xs.min()!+1,ys.max()!-ys.min()!+1,group.count]
+            if kind == "purple" ? group.count>500 : (box[2]>=8 && box[2]<=17 && box[3]>=8 && box[3]<=17) { boxes.append(box) }
+        }}
+        output[kind]=boxes.sorted{$0[0]<$1[0]}
+    }
+    print(String(data:try! JSONSerialization.data(withJSONObject:output, options:[.sortedKeys]), encoding:.utf8)!)
+}

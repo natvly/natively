@@ -1,0 +1,246 @@
+// Task-owned matched fitting fixture. Native hosts are uninstrumented.
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: _Page()));
+
+class _Page extends StatefulWidget {
+  const _Page();
+
+  @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> {
+  int appearance = 0;
+  int calls = 0;
+  int generation = 0;
+  bool checked = false;
+  bool enabled = true;
+  bool associated = true;
+  bool rtl = false;
+  bool leading = false;
+  bool avatarPair = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = generation;
+    final rows = associated
+        ? <Widget>[
+            CheckboxMenuButton(
+              value: checked,
+              onChanged: (value) => setState(() {
+                checked = value!;
+                calls++;
+                print(
+                  'FIT selected generation=$current calls=$calls checked=$checked',
+                );
+              }),
+              child: const Text('Show Completed'),
+            ),
+            const MenuItemButton(
+              onPressed: null,
+              child: Text('Export Unavailable'),
+            ),
+          ]
+        : <Widget>[];
+    return Directionality(
+      textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Matched'),
+          leading: leading
+              ? _Trigger(
+                  menu: true,
+                  avatar: false,
+                  appearance: appearance,
+                  enabled: enabled,
+                  rows: rows,
+                )
+              : null,
+          actions: [
+            if ((!const bool.fromEnvironment('MATCH_PAIR_ONLY') ||
+                    !avatarPair) &&
+                !leading)
+              _Trigger(
+                key: const ValueKey('menu-icon'),
+                menu: true,
+                avatar: false,
+                appearance: appearance,
+                enabled: enabled,
+                rows: rows,
+              ),
+            if (!const bool.fromEnvironment('MATCH_PAIR_ONLY') || !avatarPair)
+              _Trigger(
+                key: const ValueKey('ordinary-icon'),
+                menu: false,
+                avatar: false,
+                appearance: appearance,
+                enabled: enabled,
+                rows: rows,
+              ),
+            if (!const bool.fromEnvironment('MATCH_PAIR_ONLY') || avatarPair)
+              _Trigger(
+                key: const ValueKey('menu-avatar'),
+                menu: true,
+                avatar: true,
+                appearance: appearance,
+                enabled: enabled,
+                rows: rows,
+              ),
+            if (!const bool.fromEnvironment('MATCH_PAIR_ONLY') || avatarPair)
+              _Trigger(
+                key: const ValueKey('ordinary-avatar'),
+                menu: false,
+                avatar: true,
+                appearance: appearance,
+                enabled: enabled,
+                rows: rows,
+              ),
+          ],
+        ),
+        body: SafeArea(
+          child: Column(
+            spacing: 8,
+            children: [
+              Text('Fit $appearance calls $calls generation $generation'),
+              TextButton(
+                onPressed: () =>
+                    setState(() => appearance = (appearance + 1) % 4),
+                child: const Text('Next appearance'),
+              ),
+              TextButton(
+                onPressed: () => setState(() => associated = !associated),
+                child: const Text('Toggle association'),
+              ),
+              TextButton(
+                onPressed: () => setState(() => generation++),
+                child: const Text('Replace callbacks'),
+              ),
+              TextButton(
+                onPressed: () => setState(() => enabled = !enabled),
+                child: const Text('Toggle enabled'),
+              ),
+              TextButton(
+                onPressed: () => setState(() => rtl = !rtl),
+                child: const Text('Toggle RTL'),
+              ),
+              TextButton(
+                onPressed: () => setState(() => leading = !leading),
+                child: const Text('Toggle leading'),
+              ),
+              TextButton(
+                onPressed: () => setState(() => avatarPair = !avatarPair),
+                child: const Text('Toggle pair'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Trigger extends StatelessWidget {
+  const _Trigger({
+    super.key,
+    required this.menu,
+    required this.avatar,
+    required this.appearance,
+    required this.enabled,
+    required this.rows,
+  });
+
+  final bool menu;
+  final bool avatar;
+  final int appearance;
+  final bool enabled;
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) => menu
+      ? MenuAnchor(
+          menuChildren: rows,
+          onOpen: () => print('FIT open avatar=$avatar'),
+          onClose: () => print('FIT close avatar=$avatar'),
+          builder: (context, controller, child) => _Button(
+            avatar: avatar,
+            appearance: appearance,
+            enabled: enabled,
+            menu: menu,
+            activate: controller.open,
+          ),
+        )
+      : _Button(
+          avatar: avatar,
+          appearance: appearance,
+          enabled: enabled,
+          menu: menu,
+          activate: () => print('FIT ordinary avatar=$avatar'),
+        );
+}
+
+class _Button extends StatelessWidget {
+  const _Button({
+    required this.avatar,
+    required this.appearance,
+    required this.enabled,
+    required this.menu,
+    required this.activate,
+  });
+
+  final bool avatar;
+  final int appearance;
+  final bool enabled;
+  final bool menu;
+  final void Function() activate;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget content = avatar
+        ? const _Avatar()
+        : const Icon.adaptive(
+            material: Icons.more_vert,
+            sfSymbol: SFSymbols.ellipsis,
+          );
+    final label = '${menu ? 'Menu' : 'Ordinary'} ${avatar ? 'Avatar' : 'Icon'}';
+    if (appearance == 2)
+      return IconButton.filled(
+        onPressed: enabled ? activate : null,
+        tooltip: label,
+        icon: content,
+      );
+    return IconButton(
+      onPressed: enabled ? activate : null,
+      tooltip: label,
+      icon: content,
+      ios: appearance == 0
+          ? null
+          : IOSButtonStyle(
+              appearance: appearance == 1
+                  ? IOSButtonAppearance.plain
+                  : IOSButtonAppearance.glass,
+            ),
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  const _Avatar();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(
+    dimension: 32,
+    child: ClipOval(
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: Color(0xff6750a4)),
+        child: Center(
+          child: Text(
+            'BE',
+            semanticsLabel: '',
+            style: TextStyle(color: Color(0xffffffff)),
+          ),
+        ),
+      ),
+    ),
+  );
+}

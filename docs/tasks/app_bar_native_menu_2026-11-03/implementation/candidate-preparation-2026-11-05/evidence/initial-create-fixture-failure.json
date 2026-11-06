@@ -1,0 +1,31 @@
+[
+  {
+    "testID": 4,
+    "error": "Bad state: This pre-release CLI requires its matching Natively source distribution.",
+    "stackTrace": "package:natively_cli/src/commands/create.dart 84:7  CreateCommand.execute\n===== asynchronous gap ===========================\ntest/create_test.dart 28:9                          main.<fn>.<fn>\n",
+    "isFailure": false,
+    "type": "error",
+    "time": 822
+  },
+  {
+    "testID": 5,
+    "error": "Bad state: This pre-release CLI requires its matching Natively source distribution.",
+    "stackTrace": "package:natively_cli/src/commands/create.dart 84:7  CreateCommand.execute\n===== asynchronous gap ===========================\npackage:natively_cli/src/commands/create.dart 32:5  CreateCommand.run\n===== asynchronous gap ===========================\ntest/create_test.dart 364:24                        main.<fn>.<fn>\n",
+    "isFailure": false,
+    "type": "error",
+    "time": 837
+  },
+  {
+    "testID": 6,
+    "error": "Bad state: This pre-release CLI requires its matching Natively source distribution.",
+    "stackTrace": "package:natively_cli/src/commands/create.dart 84:7  CreateCommand.execute\n===== asynchronous gap ===========================\ntest/create_test.dart 406:7                         main.<fn>.<fn>\n",
+    "isFailure": false,
+    "type": "error",
+    "time": 850
+  },
+  {
+    "success": false,
+    "type": "done",
+    "time": 864
+  }
+]

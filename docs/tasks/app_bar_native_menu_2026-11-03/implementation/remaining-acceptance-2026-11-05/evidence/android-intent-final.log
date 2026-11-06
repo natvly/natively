@@ -1,0 +1,72 @@
+1793835333.449003 mount A state=1
+1793835494.69574 position callback Top icon
+1793835495.010397 position open Top icon
+1793835572.017085 position close Top icon
+1793835574.612522 position callback Top text
+1793835574.801661 position open Top text
+1793835576.698602 position close Top text
+1793835577.178765 position callback Top text
+1793835577.221868 position open Top text
+1793835578.315419 position close Top text
+1793835578.812642 position callback Top avatar
+1793835578.867818 position open Top avatar
+1793835579.998403 position close Top avatar
+1793835581.160675 position callback Top text
+1793835581.215007 position open Top text
+1793835582.368963 position close Top text
+1793835603.124733 position callback Lower avatar
+1793835603.350869 position open Lower avatar
+1793835604.314864 position close Lower avatar
+1793835604.82839 callback A leading open
+1793835604.886712 observation A leading open=true state=1
+1793835606.403221 observation A leading open=false state=1
+1793835674.27055 mount A state=1
+1793835727.338863 mount A state=1
+1793835793.982219 callback A avatar open
+1793835794.196562 observation A avatar open=true state=1
+1793835870.793597 observation A avatar open=false state=1
+1793835897.094012 position callback Horizontal icon
+1793835897.163144 position open Horizontal icon
+1793835898.263291 position close Horizontal icon
+1793836053.846827 position callback Horizontal avatar
+1793836053.933068 position open Horizontal avatar
+1793836055.047855 position close Horizontal avatar
+1793836094.891715 mount A state=1
+1793836101.453726 position callback Top icon
+1793836101.72432 position open Top icon
+1793836103.120463 position selected Top icon count=1
+1793836103.352405 position close Top icon
+1793836154.91496 position callback Top icon
+1793836154.981163 position open Top icon
+1793836189.350321 position selected Top icon count=2
+1793836189.597157 position close Top icon
+1793836235.52858 callback A avatar open
+1793836235.58316 observation A avatar open=true state=1
+1793836238.124389 selected A avatar generation=0 count=1
+1793836238.398731 observation A avatar open=false state=1
+1793836241.866974 position callback Top text
+1793836241.942977 position open Top text
+1793836244.548364 position close Top text
+1793836285.461909 callback A avatar open
+1793836285.507705 observation A avatar open=true state=1
+1793836312.25155 selected A avatar generation=1 count=2
+1793836312.534485 observation A avatar open=false state=1
+1793836315.611951 callback A avatar open
+1793836315.65641 observation A avatar open=true state=1
+1793836316.297616 intent push A->B state=1 generation=1
+1793836316.349454 mount B state=6
+1793836316.557772 observation A avatar open=false state=1
+1793836317.227253 callback B avatar open
+1793836317.288172 observation B avatar open=true state=6
+1793836356.084626 selected B avatar generation=0 count=1
+1793836356.367122 observation B avatar open=false state=6
+1793836357.160906 result A<-B state=1
+1793836357.16364 dispose B state=6
+1793836357.509807 callback A avatar open
+1793836357.559025 observation A avatar open=true state=1
+1793836358.202968 selected A avatar generation=1 count=3
+1793836358.467743 observation A avatar open=false state=1
+1793836359.192739 intent push A->B state=1 generation=1
+1793836359.244443 mount B state=12
+1793836360.871703 result A<-B state=1
+1793836360.872955 dispose B state=12

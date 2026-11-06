@@ -1,0 +1,122 @@
+import AppKit
+import Foundation
+
+let root = URL(fileURLWithPath: CommandLine.arguments[1])
+let output = URL(fileURLWithPath: CommandLine.arguments[2])
+try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+
+func attachment(_ directory: String, _ name: String) throws -> URL {
+    let refined26 = ["attachments-final-26", "attachments-reference-26"].contains(directory) &&
+        (name.contains("style-4-") || name.contains("style-5-"))
+    let folder = root.appendingPathComponent(refined26 ? "attachments-paint-refined-26" : directory)
+    let manifest = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("manifest.json"))) as! [[String: Any]]
+    let entries = manifest.flatMap { $0["attachments"] as! [[String: Any]] }
+    let entry = entries.first { ($0["suggestedHumanReadableName"] as! String).hasPrefix(name + "_") }!
+    return folder.appendingPathComponent(entry["exportedFileName"] as! String)
+}
+
+func pixels(_ url: URL) -> CGImage {
+    let image = NSImage(contentsOf: url)!
+    var rect = CGRect(origin: .zero, size: image.size)
+    return image.cgImage(forProposedRect: &rect, context: nil, hints: nil)!
+}
+
+func panel(_ name: String, _ rows: [(String, URL)], cropHeight: Int = 165) throws {
+    let rowHeight = CGFloat(cropHeight) / 2 + 28
+    let height = CGFloat(rows.count) * rowHeight
+    let canvas = NSImage(size: NSSize(width: 660, height: height))
+    canvas.lockFocus()
+    NSColor.white.setFill()
+    NSRect(x: 0, y: 0, width: 660, height: height).fill()
+    for (index, row) in rows.enumerated() {
+        let image = pixels(row.1)
+        let crop = image.cropping(to: CGRect(x: 0, y: 175, width: image.width, height: cropHeight))!
+        let bottom = height - CGFloat(index + 1) * rowHeight
+        NSImage(cgImage: crop, size: NSSize(width: image.width, height: cropHeight)).draw(in:
+            NSRect(x: 0, y: bottom, width: 660, height: CGFloat(cropHeight) / 2))
+        (row.0 as NSString).draw(at: NSPoint(x: 6, y: bottom + CGFloat(cropHeight) / 2 + 5),
+            withAttributes: [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: NSColor.black])
+    }
+    canvas.unlockFocus()
+    try NSBitmapImageRep(data: canvas.tiffRepresentation!)!.representation(using: .png, properties: [:])!.write(to: output.appendingPathComponent(name))
+}
+
+let app26 = "attachments-final-26"
+let app27 = "attachments-paint-final-27"
+let ref26 = "attachments-reference-26"
+try panel("matched-semantic-bar.png", [
+    ("Before — iOS27 tonal + standalone bar: menu / menu / ordinary", root.appendingPathComponent("style-4-true.png")),
+    ("Corrected — iOS27, dark, identical configuration", try attachment(app27, "application-dark-style-4-menu-true")),
+    ("Corrected — iOS27, light, identical configuration", try attachment(app27, "application-light-style-4-menu-true")),
+    ("Corrected — iOS26.4, dark, identical configuration", try attachment(app26, "application-dark-style-4-menu-true")),
+    ("Corrected — iOS26.4, light: pale native surface and its rim", try attachment(app26, "application-light-style-4-menu-true")),
+    ("Independent UIKit — iOS26.4, dark, matching content and bar configuration", try attachment(ref26, "reference-dark-style-4-menu-true")),
+    ("Independent UIKit — iOS27, light, matching content and bar configuration", try attachment(app27, "reference-light-style-4-menu-true"))
+])
+try panel("configured-tonal.png", [
+    ("Before — implicit filledTonal, iOS27 dark: menu / menu / ordinary", root.appendingPathComponent("style-1-true.png")),
+    ("Corrected — same implicit filledTonal: existing configured geometry retained", try attachment(app27, "application-dark-style-1-menu-true")),
+    ("Corrected — light implicit filledTonal: matching native configured surfaces", try attachment(app27, "application-light-style-1-menu-true")),
+    ("Independent UIKit — corresponding glass configuration, light iOS26.4", try attachment(ref26, "reference-light-style-1-menu-true"))
+])
+try panel("direct-menu-dismissal.png", [
+    ("Application iOS27 light — direct leading application menu", try attachment(app27, "application-light-style-4-menu-true-open")),
+    ("Application iOS27 light — dismissed, surfaces restored", try attachment(app27, "application-light-style-4-menu-true-dismissed")),
+    ("Independent UIKit iOS27 light — direct leading application menu", try attachment(app27, "reference-light-style-4-menu-true-open")),
+    ("Independent UIKit iOS27 light — dismissed, surfaces restored", try attachment(app27, "reference-light-style-4-menu-true-dismissed"))
+], cropHeight: 440)
+
+// Independent screenshot analysis. The crop contains one isolated surface.
+// Include disconnected light-outline arcs; do not measure only the icon or one arc.
+for (directory, prefix, runtime) in [(app26, "application", "26.4"), (app27, "application", "27.0"), (ref26, "reference", "26.4"), (app27, "reference", "27.0")] {
+    for theme in ["dark", "light"] {
+        for style in [4, 5] {
+            let file = try attachment(directory, "\(prefix)-\(theme)-style-\(style)-menu-true")
+            let image = pixels(file)
+            for (label, center) in [("leading-menu", 42), ("action-menu", 342), ("action-ordinary", 398)] {
+                let crop = image.cropping(to: CGRect(x: (center - 27) * 3, y: 59 * 3, width: 54 * 3, height: 50 * 3))!
+                let w = crop.width, h = crop.height
+                var rgba = [UInt8](repeating: 0, count: w * h * 4)
+                let context = CGContext(data: &rgba, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                    space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+                context.draw(crop, in: CGRect(x: 0, y: 0, width: w, height: h))
+                let painted = (0..<(w * h)).filter { p in
+                    let channels = rgba[(p * 4)..<(p * 4 + 3)]
+                    return theme == "dark" ? channels.max()! > 18 : channels.min()! < 230
+                }
+                let xs = painted.map { $0 % w }, ys = painted.map { $0 / w }
+                var width = xs.max()! - xs.min()! + 1, height = ys.max()! - ys.min()! + 1
+                var minX = xs.min()!, minY = ys.min()!
+                var method = "paint-union"
+                if theme == "light" && height < 90 {
+                    func rim(_ horizontal: Bool, _ sign: Int) -> Int {
+                        func value(_ distance: Int) -> Int {
+                            let x = w / 2 + (horizontal ? sign * distance : 0)
+                            let y = h / 2 + (horizontal ? 0 : sign * distance)
+                            return Int(rgba[(y * w + x) * 4])
+                        }
+                        let edge = (35...(min(w, h) / 2 - 1)).max {
+                            value($0 - 1) - value($0) < value($1 - 1) - value($1)
+                        }!
+                        precondition(value(edge - 1) - value(edge) >= 4)
+                        return edge
+                    }
+                    let left = rim(true, -1), right = rim(true, 1)
+                    let top = rim(false, -1), bottom = rim(false, 1)
+                    width = left + right - 1
+                    height = top + bottom - 1
+                    minX = w / 2 - left + 1
+                    minY = h / 2 - top + 1
+                    method = "four-axis-bright-rim"
+                }
+                precondition(width > 90 && height > 90 && abs(width - height) <= 3)
+                let record: [String: Any] = ["source": prefix, "runtime": runtime, "theme": theme, "style": style, "control": label,
+                    "widthPx": width, "heightPx": height, "method": method,
+                    "centerOffsetPxX": Double(minX) + Double(width - 1) / 2 - Double(w) / 2,
+                    "centerOffsetPxY": Double(minY) + Double(height - 1) / 2 - Double(h) / 2,
+                    "sourceFile": file.path, "threshold": theme == "dark" ? "maxRGB > 18" : "minRGB < 230"]
+                print(String(data: try JSONSerialization.data(withJSONObject: record, options: [.sortedKeys]), encoding: .utf8)!)
+            }
+        }
+    }
+}

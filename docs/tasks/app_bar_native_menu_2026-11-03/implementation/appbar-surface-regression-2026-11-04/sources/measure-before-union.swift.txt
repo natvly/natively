@@ -1,0 +1,22 @@
+import AppKit
+import Foundation
+let root=URL(fileURLWithPath:CommandLine.arguments[1])
+for style in [1,4,5] {
+ for associated in [true,false] {
+  let image=NSImage(contentsOf:root.appendingPathComponent("style-\(style)-\(associated).png"))!
+  var rect=CGRect(origin:.zero,size:image.size)
+  let cg=image.cgImage(forProposedRect:&rect,context:nil,hints:nil)!
+  let centers: [(String,Double)] = style == 1 ? [("leading",42), ("menu-action",342), ("ordinary-action",398)] : associated ? [("leading",47.8333),("menu-action",336.1667),("ordinary-action",398)] : [("leading",42),("menu-action",336.1667),("ordinary-action",398)]
+  for (label,x) in centers {
+   let crop=cg.cropping(to:CGRect(x:(x-28)*3,y:59*3,width:56*3,height:50*3))!
+   let w=crop.width,h=crop.height
+   var rgba=[UInt8](repeating:0,count:w*h*4)
+   let ctx=CGContext(data:&rgba,width:w,height:h,bitsPerComponent:8,bytesPerRow:w*4,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
+   ctx.draw(crop,in:CGRect(x:0,y:0,width:w,height:h))
+   var mask=(0..<(w*h)).map { rgba[($0*4)..<($0*4+3)].max()! > 18 }
+   let best=mask.indices.filter { mask[$0] }
+   let xs=best.map{$0%w},ys=best.map{$0/w}
+   print("before style=\(style) associated=\(associated) \(label) paint=\(xs.max()!-xs.min()!+1)x\(ys.max()!-ys.min()!+1)")
+  }
+ }
+}

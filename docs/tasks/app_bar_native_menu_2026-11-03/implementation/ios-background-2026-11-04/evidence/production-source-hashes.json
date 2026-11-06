@@ -1,0 +1,9 @@
+{
+  "native/ios/Sources/NativelyIos/NativelyIosHost.swift": "eee026e69e1d74b17ecb7b0fbb733ae62d1e570b5c0f22f06fa90900304ddc44",
+  "native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift": "f9df9022af00b8f1c9225be96d34e3339d2d93fbdffb6a6120db246c518bc7a8",
+  "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift": "87f7abc5a64fbaed97245323d837e1987085d88a7289c0e51d5030ca2e1b75ed",
+  "native/ios/Tests/NativelyIosTests/NativelyIosTests.swift": "80f368c32449fef40afe1f88862e05d67a940436a1fce4bc45d043318c2fd558",
+  "native/ios/Tests/NativelyIosTests/NavigationPageTests.swift": "919130520c44aa370bce6f586818c2ff28f89cdf5da3219ca70d2a0b0c0b7b7c",
+  "native/ios/Tests/NativelyIosTests/NativeMenuTests.swift": "51841c7667b704aee768670f58e0408367bdd319ddeb3788d69d7003e9162014",
+  "packages/natively_widgets/lib/src/native_menu.dart": "53f3279d9a4488ad76a0b25069be8f7a170095a993571b7f8cb61244280bd7e2"
+}

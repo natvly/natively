@@ -12,6 +12,16 @@ fading or tint inheritance. Approval is limited to this slice and does not admit
 unvalidated APIs or authorize unrelated architecture changes. Implementation and
 acceptance evidence are recorded separately. Phase 15 remains open.
 
+## Body extension — owner-approved E2, 4 November 2026
+
+The owner explicitly approved ADR-0047 E1–E4, including E2's bounded extension
+of this host to passive live body IconButton content. The [exact amendment](../tasks/app_bar_native_menu_2026-11-03/body-submenus-2026-11-04/proposed-amendment.md)
+defines finite parent constraints, preferred-content measurement23 and subtree
+capability2. Body outer frames remain Dart-parent owned; preferred extent must
+not independently resize them. Existing AppBar offer/allocation and native
+background/input ownership are unchanged. Implementation approval is separate
+from runtime acceptance.
+
 ## Context and accepted decisions
 
 The first acceptance slice is decorative/avatar leading, one actionable avatar

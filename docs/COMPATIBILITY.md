@@ -159,6 +159,14 @@ See `docs/API_FIDELITY.md`.
 
 ## Native alternatives across platforms and runtime versions
 
+MenuAnchor's owner-approved initial feature boundary is Android24+ / iOS17.4+;
+the framework still supports iOS16. The completed alternatives assessment did not
+establish a compliant older visible-trigger mapping. Applications choose a real
+alternative using the existing capability snapshot before declaring a menu; see
+[native menus](NATIVE_MENUS.md). An unsupported declaration is rejected under the
+policy below; no unavailable-OS no-op or availability-only exception is added.
+Older menu runtime execution remains unverified and tracked for future admission.
+
 This is a framework-wide admission policy, accepted by the owner on 2026-10-27
 ([ADR-0006 amendment](adr/0006-native-first-capability-model.md#accepted-amendment--native-alternatives-before-rejection-2026-10-27)).
 It applies when the preferred native API is unavailable on a supported platform,

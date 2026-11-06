@@ -1,0 +1,151 @@
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: _FittingPage()));
+
+class _FittingPage extends StatefulWidget {
+  const _FittingPage();
+
+  @override
+  State<_FittingPage> createState() => _FittingPageState();
+}
+
+class _FittingPageState extends State<_FittingPage> {
+  int style = 0;
+  bool associated = true;
+  int selections = 0;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('AppBar surface pairs'),
+      leading: _Trigger(
+        key: const ValueKey('leading'),
+        label: 'Leading ellipsis',
+        menu: associated,
+        style: style,
+        selected: () => setState(() => selections++),
+      ),
+      actions: [
+        _Trigger(
+          label: 'Menu ellipsis',
+          menu: true,
+          style: style,
+          selected: () => setState(() => selections++),
+        ),
+        _Trigger(
+          label: 'Ordinary ellipsis',
+          menu: false,
+          style: style,
+          selected: () {},
+        ),
+      ],
+    ),
+    body: SafeArea(
+      child: Column(
+        children: [
+          Text('Style $style; association $associated; selections $selections'),
+          TextButton(
+            onPressed: () => setState(() => style = (style + 1) % 8),
+            child: const Text('Next appearance'),
+          ),
+          TextButton(
+            onPressed: () => setState(() => associated = !associated),
+            child: const Text('Toggle leading menu'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _Trigger extends StatelessWidget {
+  const _Trigger({
+    super.key,
+    required this.label,
+    required this.menu,
+    required this.style,
+    required this.selected,
+  });
+
+  final String label;
+  final bool menu;
+  final int style;
+  final void Function() selected;
+
+  @override
+  Widget build(BuildContext context) => menu
+      ? MenuAnchor(
+          menuChildren: [
+            MenuItemButton(
+              onPressed: selected,
+              child: const Text('Select action'),
+            ),
+            const MenuItemButton(
+              onPressed: null,
+              child: Text('Disabled action'),
+            ),
+          ],
+          builder: (context, controller, child) =>
+              _Ellipsis(label: label, style: style, pressed: controller.open),
+        )
+      : _Ellipsis(label: label, style: style, pressed: () {});
+}
+
+class _Ellipsis extends StatelessWidget {
+  const _Ellipsis({
+    required this.label,
+    required this.style,
+    required this.pressed,
+  });
+
+  final String label;
+  final int style;
+  final void Function() pressed;
+
+  @override
+  Widget build(BuildContext context) {
+    const icon = Icon.adaptive(
+      material: Icons.more_horiz,
+      sfSymbol: SFSymbols.ellipsis,
+    );
+    return switch (style) {
+      1 => IconButton.filledTonal(
+        tooltip: label,
+        onPressed: pressed,
+        icon: icon,
+      ),
+      2 => IconButton(
+        tooltip: label,
+        onPressed: pressed,
+        icon: icon,
+        ios: const IOSButtonStyle(appearance: IOSButtonAppearance.glass),
+      ),
+      3 => IconButton(
+        tooltip: label,
+        onPressed: pressed,
+        icon: icon,
+        ios: const IOSButtonStyle(appearance: IOSButtonAppearance.plain),
+      ),
+      4 => IconButton.filledTonal(
+        tooltip: label,
+        onPressed: pressed,
+        icon: icon,
+        ios: const IOSBarItemStyle.standalone(),
+      ),
+      5 => IconButton.filledTonal(
+        tooltip: label,
+        onPressed: pressed,
+        icon: icon,
+        ios: const IOSBarItemStyle.prominent(),
+      ),
+      7 => IconButton.filledTonal(
+        tooltip: label,
+        onPressed: pressed,
+        icon: icon,
+        ios: const IOSBarItemStyle.shared(),
+      ),
+      6 => IconButton.filled(tooltip: label, onPressed: pressed, icon: icon),
+      _ => IconButton(tooltip: label, onPressed: pressed, icon: icon),
+    };
+  }
+}

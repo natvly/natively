@@ -1,0 +1,36 @@
+{
+  "sdk_headers": [
+    {
+      "name": "UIControl.h",
+      "absolute_path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIControl.h",
+      "bytes": 14887,
+      "sha256": "843922e4422c3689a847e683cf93266fb4d273486960cb666ae3abb08860b4de"
+    },
+    {
+      "name": "UIContextMenuInteraction.h",
+      "absolute_path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIContextMenuInteraction.h",
+      "bytes": 9474,
+      "sha256": "40582cc5a484d08ba2177f04727beca261fc75cf4de65a21453547969fe2aeb7"
+    },
+    {
+      "name": "UIEditMenuInteraction.h",
+      "absolute_path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIEditMenuInteraction.h",
+      "bytes": 6970,
+      "sha256": "e64d6fa7a198150533db8b98cad7e2f87109ca1d2b6abf90b0a1016a6c655440"
+    },
+    {
+      "name": "UIBarButtonItem.h",
+      "absolute_path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIBarButtonItem.h",
+      "bytes": 22837,
+      "sha256": "9a61fba31564fb03f8d01c014bb52f0b5d5b1ab9227a64cd28442c86ba37aa59"
+    },
+    {
+      "name": "UIAlertController.h",
+      "absolute_path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIAlertController.h",
+      "bytes": 2628,
+      "sha256": "8dff43a783e656303178f34018bca2fb92b27c57fdeddbc334f4259eae6eba5d"
+    }
+  ],
+  "scope": "Read-only public declaration inspection; not older-runtime execution",
+  "runtime_inventory": "installed-runtimes.txt"
+}

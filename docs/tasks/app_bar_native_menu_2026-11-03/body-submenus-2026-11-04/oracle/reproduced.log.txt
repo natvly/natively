@@ -1,0 +1,11 @@
+Resolving dependencies...
+Downloading packages...
+  test_api 0.7.12 (0.7.15 available)
+Got dependencies!
+1 package has newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /private/tmp/natively-body-submenu-oracle.ptMUFE/test/submenu_test.dart
+00:00 +0: pinned constructor defaults
+00:00 +1: body nested menu and closeChildren
+00:00 +2: All tests passed!
+Oracle files retained at /tmp/natively-body-submenu-oracle.ptMUFE

@@ -1,0 +1,44 @@
+{
+  "checkedAt": "2026-11-03T22:34:07.288Z",
+  "scope": "Task-owned assessment files only; no device access",
+  "markdownFiles": 4,
+  "localLinksChecked": 11,
+  "sourceAndArtifactHashesChecked": 46,
+  "sharedProposalHashes": [
+    {
+      "path": "docs/adr/0047-appbar-application-native-menus.md",
+      "sha256": "7bc31d5e68720bea9c1f47c83a71182a934b83283617d76f584da012d31ae1a9",
+      "matchesEarlierAssessmentRead": true
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/README.md",
+      "sha256": "050ee3987994ed1b0884958a2bd84700ba74290dbe674eed8836fb9c9af2c007",
+      "matchesEarlierAssessmentRead": true
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/api-audit.md",
+      "sha256": "38814c8b0c99acf7f025a23fe2573a080de0c6952b6f20700b075a53e3e9e0e9",
+      "matchesEarlierAssessmentRead": true
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/proposed-api.md",
+      "sha256": "6f23ad32ccb5553f482cb9223ad392e70712e9a43f6a0311936af8a9517118a2",
+      "matchesEarlierAssessmentRead": true
+    }
+  ],
+  "syntax": {
+    "capture": "node --check passed",
+    "render": "sh -n passed"
+  },
+  "nativeBuilds": "4 probe APK variants successful; compiler and baseline runtime dependency reports successful",
+  "frameworkRegressions": "Not run: no production source changed by this assessment; integration remains unapproved",
+  "branch": "phase/15-theme-adaptive-design",
+  "errors": [],
+  "assessmentSha256": "f6f0aa7fa9ad32bf0f0dceb47ec8d6c781d937f32554830d0ab5d18733d6a773",
+  "finalDocumentationHashes": {
+    "README.md": "b342f490348b811646ac87e265d487a5a8b75652d1271773d3136e99faf4722b",
+    "proposed-adr-amendment.md": "c46419411d2558011994608476b68f040bd15e4e5bb1f83a065926b4f66261a1",
+    "evidence/runs.md": "8f470bee970a339ab699305013b15164c4aa62951f092c943f81b08433e75119",
+    "probe/README.md": "53c4e4233116fa1084d9a8dde87b495b69d941b121072064356870b16bb07946"
+  }
+}

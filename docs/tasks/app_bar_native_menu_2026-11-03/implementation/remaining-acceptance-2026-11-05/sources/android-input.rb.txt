@@ -1,0 +1,34 @@
+require 'open3'
+B=File.dirname(__FILE__)
+def adb(*args)
+  out,err,status=Open3.capture3('adb','-s','emulator-5554',*args)
+  raise err unless status.success?
+  out
+end
+def input(*args)
+  File.open("#{B}/android-application-input.log",'a'){|f|f.puts "#{Time.now.to_f} input #{args.join(' ')}"}
+  adb('shell','input',*args.map(&:to_s)); sleep 0.65
+end
+def capture(name)
+  File.binwrite("#{B}/#{name}.png",adb('exec-out','screencap','-p'))
+  system('sips','-Z','1000',"#{B}/#{name}.png",'--out',"#{B}/#{name}-preview.png",out:File::NULL)
+end
+case ARGV[0]
+when 'top'
+  input('keyevent',4);capture('android-child-back')
+  input('keyevent',4);capture('android-root-back')
+  input('tap',640,420);capture('android-top-text')
+  input('tap',650,858);capture('android-disabled-row')
+  input('tap',650,713)
+  input('tap',640,420);capture('android-checked-text')
+  input('keyevent',4)
+  input('tap',1208,420);capture('android-top-avatar-edge')
+  input('keyevent',4)
+  input('tap',640,564)
+  input('tap',640,420);capture('android-rtl-text')
+  input('keyevent',4)
+  input('tap',640,564)
+  input('swipe',400,2380,400,850,600);capture('android-vertical-scrolled')
+when 'capture'
+  capture(ARGV.fetch(1))
+end

@@ -1,0 +1,11 @@
+--------- beginning of main
+I/flutter (28388): The Dart VM service is listening on http://127.0.0.1:37015/24TOrFmlbLc=/
+I/flutter (28388): Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+I/flutter (28388): FIT open avatar=false
+I/flutter (28388): FIT selected generation=0 calls=1 checked=true
+I/flutter (28388): FIT close avatar=false
+I/flutter (28388): FIT open avatar=false
+I/flutter (28388): FIT selected generation=1 calls=2 checked=false
+I/flutter (28388): FIT close avatar=false
+I/flutter (28388): FIT open avatar=false
+I/flutter (28388): FIT close avatar=false

@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class MenuFixture extends StatelessWidget {
+  const MenuFixture({super.key, required this.enabled, required this.controller, required this.select});
+  final bool enabled;
+  final MenuController controller;
+  final ValueChanged<bool?> select;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(home: Scaffold(appBar: AppBar(actions: [
+    MenuAnchor(controller: controller, menuChildren: [
+      CheckboxMenuButton(value: false, onChanged: select, child: const Text('Completed')),
+      const MenuItemButton(onPressed: null, child: Text('Export')),
+    ], builder: (context, controller, child) => IconButton(tooltip: 'Options', onPressed: enabled ? controller.open : null, icon: const Icon(Icons.more_vert))),
+  ])));
+}
+
+void main() {
+  testWidgets('ordinary disabled, checked and disabled row semantics', (tester) async {
+    final controller = MenuController();
+    final selections = <bool?>[];
+    await tester.pumpWidget(MenuFixture(enabled: false, controller: controller, select: selections.add));
+    expect(tester.widget<IconButton>(find.byType(IconButton)).onPressed, isNull);
+    await tester.tap(find.byType(IconButton));
+    await tester.pump();
+    expect(controller.isOpen, false);
+    await tester.pumpWidget(MenuFixture(enabled: true, controller: controller, select: selections.add));
+    await tester.tap(find.byType(IconButton));
+    await tester.pumpAndSettle();
+    expect(controller.isOpen, true);
+    expect(tester.widget<MenuItemButton>(find.byType(MenuItemButton).last).enabled, false);
+    await tester.tap(find.text('Export'));
+    await tester.pumpAndSettle();
+    expect(selections, isEmpty);
+    await tester.tap(find.text('Completed'));
+    await tester.pumpAndSettle();
+    expect(selections, [true]);
+    expect(controller.isOpen, false);
+  });
+}

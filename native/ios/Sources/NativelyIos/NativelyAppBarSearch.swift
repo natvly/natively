@@ -23,6 +23,7 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
     var associationIsCurrent: (() -> Bool)?
     private lazy var entryItem = UIBarButtonItem(systemItem: .search,
         primaryAction: UIAction { [weak self] _ in self?.setActive(true) })
+    private lazy var entryGroup = UIBarButtonItemGroup(barButtonItems: [entryItem], representativeItem: nil)
     private var savedHidesSearchBar: Bool?
     // UIKit has no supported inline field beside a navigation item's title and
     // items (ADR-0044 amendment 2026-11-01): an explicit field always uses the
@@ -175,10 +176,33 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
     private func removeEntry(from item: UINavigationItem?) {
         guard let item else { return }
         if item.searchController === controller { item.searchController = nil }
-        if let items = item.rightBarButtonItems, items.contains(where: { $0 === entryItem }) {
+        updateEntry(in: item, visible: false)
+        if let savedHidesSearchBar { item.hidesSearchBarWhenScrolling = savedHidesSearchBar }
+    }
+
+    // The search entry participates in the AppBar's existing native projection.
+    // Writing the legacy item list while groups are installed clears those groups.
+    func updateEntry(in item: UINavigationItem, visible: Bool) {
+        if #available(iOS 16.0, *), !item.trailingItemGroups.isEmpty {
+            let groups = item.trailingItemGroups
+            if visible {
+                if !groups.contains(where: { $0 === entryGroup }) {
+                    item.trailingItemGroups = groups + [entryGroup]
+                }
+            } else if groups.contains(where: { $0 === entryGroup }) {
+                item.trailingItemGroups = groups.filter { $0 !== entryGroup }
+            }
+            return
+        }
+
+        let items = item.rightBarButtonItems ?? []
+        if visible {
+            if !items.contains(where: { $0 === entryItem }) {
+                item.rightBarButtonItems = items + [entryItem]
+            }
+        } else if items.contains(where: { $0 === entryItem }) {
             item.rightBarButtonItems = items.filter { $0 !== entryItem }
         }
-        if let savedHidesSearchBar { item.hidesSearchBarWhenScrolling = savedHidesSearchBar }
     }
 
     private func applyPlacement() {
@@ -189,11 +213,7 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
         let icon = properties["searchEntry"] == .stringValue("icon")
         if usesDirectPresentation {
             if item.searchController === controller { item.searchController = nil }
-            if icon {
-                var items = item.rightBarButtonItems ?? []
-                if !items.contains(where: { $0 === entryItem }) { items.append(entryItem) }
-                item.rightBarButtonItems = items
-            }
+            if icon { updateEntry(in: item, visible: true) }
         } else {
             item.searchController = controller
             if #available(iOS 26.0, *) {
@@ -203,9 +223,7 @@ final class NativelyAppBarSearch: UIView, UISearchControllerDelegate, UISearchBa
                 item.preferredSearchBarPlacement = field || integrated ? .stacked : .automatic
             }
         }
-        if !icon, let items = item.rightBarButtonItems, items.contains(where: { $0 === entryItem }) {
-            item.rightBarButtonItems = items.filter { $0 !== entryItem }
-        }
+        if !icon { updateEntry(in: item, visible: false) }
         item.hidesSearchBarWhenScrolling = field ? false : (savedHidesSearchBar ?? item.hidesSearchBarWhenScrolling)
     }
 

@@ -1,0 +1,1608 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Control.xcodeproj -scheme Control -destination id=21D1D23A-4F67-45D6-8002-4522F9BC3403 -parallel-testing-enabled NO -derivedDataPath /tmp/natively-menu-background-20261104/control-build "-only-testing:ControlTests/ControlTests/testProductionMatrix" -resultBundlePath /tmp/natively-menu-background-20261104/after264-retry.xcresult test-without-building
+
+Writing result bundle at path:
+	/tmp/natively-menu-background-20261104/after264-retry.xcresult
+
+2026-11-04 10:05:30.692 xcodebuild[80343:13782218] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:05:37.194427+0100 ControlTests-Runner[80427:13782504] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-04 10:05:39.487.
+Test Suite 'ControlTests.xctest' started at 2026-11-04 10:05:39.488.
+Test Suite 'ControlTests' started at 2026-11-04 10:05:39.489.
+Test Case '-[ControlTests.ControlTests testProductionMatrix]' started.
+    t =     0.00s Start Test at 2026-11-04 10:05:39.490
+    t =     0.04s Set Up
+    t =     0.05s Terminate dev.natively.menuacceptance:77910
+    t =     1.08s Open dev.natively.menuacceptance
+    t =     1.08s     Launch dev.natively.menuacceptance
+objc[80427]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106078310) and /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x106230398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.50s         Setting up automation session
+    t =     2.46s         Wait for dev.natively.menuacceptance to idle
+    t =     5.08s Waiting 10.0s for "Appearance default" StaticText to exist
+    t =     6.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance default" StaticText`
+    t =     6.12s         Checking existence of `"Appearance default" StaticText`
+    t =     6.27s Waiting 20.0s for "Task Options" Button to exist
+    t =     7.31s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =     7.31s         Checking existence of `"Task Options" Button`
+    t =     7.34s Find the "Task Options" Button
+    t =     7.37s Find the Application 'dev.natively.menuacceptance'
+    t =     7.60s Added attachment named 'after-light-default-icon-idle'
+SURFACE_FRAME after-light-default-icon-idle 1793783147.101834
+SURFACE_PRESS after-light-default-icon 1793783147.101923
+    t =     7.61s Press "Task Options" Button for 0.3 seconds
+    t =     7.62s     Wait for dev.natively.menuacceptance to idle
+    t =     7.62s     Find the "Task Options" Button
+    t =     7.66s     Check for interrupting elements affecting "Task Options" Button
+    t =     7.76s     Synthesize event
+    t =     8.37s     Wait for dev.natively.menuacceptance to idle
+    t =     9.37s Waiting 5.0s for "Show Completed" Button to exist
+    t =    10.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    10.41s         Checking existence of `"Show Completed" Button`
+    t =    10.49s Find the "Export Unavailable" Button
+    t =    10.52s Find the Application 'dev.natively.menuacceptance'
+    t =    10.69s Added attachment named 'after-light-default-icon-menu'
+SURFACE_FRAME after-light-default-icon-menu 1793783150.179575
+    t =    10.69s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =    10.69s     Wait for dev.natively.menuacceptance to idle
+    t =    10.70s     Find the Application 'dev.natively.menuacceptance'
+    t =    10.73s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =    10.78s     Synthesize event
+    t =    10.79s         Find the Application 'dev.natively.menuacceptance'
+    t =    10.82s         Find the Application 'dev.natively.menuacceptance'
+    t =    10.87s         Find the Application 'dev.natively.menuacceptance'
+    t =    11.19s     Wait for dev.natively.menuacceptance to idle
+    t =    12.22s Checking existence of `"Show Completed" Button`
+    t =    12.25s Find the Application 'dev.natively.menuacceptance'
+    t =    12.42s Added attachment named 'after-light-default-icon-dismissed'
+SURFACE_FRAME after-light-default-icon-dismissed 1793783151.9076629
+    t =    12.42s Waiting 20.0s for "Account Status" Button to exist
+    t =    13.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =    13.46s         Checking existence of `"Account Status" Button`
+    t =    13.49s Find the "Account Status" Button
+    t =    13.51s Find the Application 'dev.natively.menuacceptance'
+    t =    13.68s Added attachment named 'after-light-default-avatar-idle'
+SURFACE_FRAME after-light-default-avatar-idle 1793783153.167136
+SURFACE_PRESS after-light-default-avatar 1793783153.1679192
+    t =    13.68s Press "Account Status" Button for 0.3 seconds
+    t =    13.68s     Wait for dev.natively.menuacceptance to idle
+    t =    13.68s     Find the "Account Status" Button
+    t =    13.71s     Check for interrupting elements affecting "Account Status" Button
+    t =    13.74s     Synthesize event
+    t =    14.34s     Wait for dev.natively.menuacceptance to idle
+    t =    15.22s Waiting 5.0s for "Show Completed" Button to exist
+    t =    16.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    16.25s         Checking existence of `"Show Completed" Button`
+    t =    16.29s Find the "Export Unavailable" Button
+    t =    16.32s Find the Application 'dev.natively.menuacceptance'
+    t =    16.48s Added attachment named 'after-light-default-avatar-menu'
+SURFACE_FRAME after-light-default-avatar-menu 1793783155.9713311
+    t =    16.48s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =    16.48s     Wait for dev.natively.menuacceptance to idle
+    t =    16.49s     Find the Application 'dev.natively.menuacceptance'
+    t =    16.52s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =    16.56s     Synthesize event
+    t =    16.56s         Find the Application 'dev.natively.menuacceptance'
+    t =    16.59s         Find the Application 'dev.natively.menuacceptance'
+    t =    16.63s         Find the Application 'dev.natively.menuacceptance'
+    t =    16.94s     Wait for dev.natively.menuacceptance to idle
+    t =    17.98s Checking existence of `"Show Completed" Button`
+    t =    18.02s Find the Application 'dev.natively.menuacceptance'
+    t =    18.17s Added attachment named 'after-light-default-avatar-dismissed'
+SURFACE_FRAME after-light-default-avatar-dismissed 1793783157.6641831
+    t =    18.18s Tap "Next appearance" Button
+    t =    18.18s     Wait for dev.natively.menuacceptance to idle
+    t =    18.18s     Find the "Next appearance" Button
+    t =    18.21s     Check for interrupting elements affecting "Next appearance" Button
+    t =    18.25s     Synthesize event
+    t =    18.55s     Wait for dev.natively.menuacceptance to idle
+    t =    18.82s Waiting 10.0s for "Appearance plain" StaticText to exist
+    t =    19.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance plain" StaticText`
+    t =    19.86s         Checking existence of `"Appearance plain" StaticText`
+    t =    19.89s Waiting 20.0s for "Task Options" Button to exist
+    t =    20.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =    20.93s         Checking existence of `"Task Options" Button`
+    t =    20.95s Find the "Task Options" Button
+    t =    20.97s Find the Application 'dev.natively.menuacceptance'
+    t =    21.11s Added attachment named 'after-light-plain-icon-idle'
+SURFACE_FRAME after-light-plain-icon-idle 1793783160.599011
+SURFACE_PRESS after-light-plain-icon 1793783160.5990381
+    t =    21.11s Press "Task Options" Button for 0.3 seconds
+    t =    21.11s     Wait for dev.natively.menuacceptance to idle
+    t =    21.11s     Find the "Task Options" Button
+    t =    21.14s     Check for interrupting elements affecting "Task Options" Button
+    t =    21.16s     Synthesize event
+    t =    21.75s     Wait for dev.natively.menuacceptance to idle
+    t =    22.67s Waiting 5.0s for "Show Completed" Button to exist
+    t =    23.72s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    23.72s         Checking existence of `"Show Completed" Button`
+    t =    23.75s Find the "Export Unavailable" Button
+    t =    23.77s Find the Application 'dev.natively.menuacceptance'
+    t =    23.91s Added attachment named 'after-light-plain-icon-menu'
+SURFACE_FRAME after-light-plain-icon-menu 1793783163.4018579
+    t =    23.91s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =    23.91s     Wait for dev.natively.menuacceptance to idle
+    t =    23.92s     Find the Application 'dev.natively.menuacceptance'
+    t =    23.94s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =    23.96s     Synthesize event
+    t =    23.96s         Find the Application 'dev.natively.menuacceptance'
+    t =    23.98s         Find the Application 'dev.natively.menuacceptance'
+    t =    24.00s         Find the Application 'dev.natively.menuacceptance'
+    t =    24.30s     Wait for dev.natively.menuacceptance to idle
+    t =    25.33s Checking existence of `"Show Completed" Button`
+    t =    25.35s Find the Application 'dev.natively.menuacceptance'
+    t =    25.49s Added attachment named 'after-light-plain-icon-dismissed'
+SURFACE_FRAME after-light-plain-icon-dismissed 1793783164.9849072
+    t =    25.50s Waiting 20.0s for "Account Status" Button to exist
+    t =    26.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =    26.54s         Checking existence of `"Account Status" Button`
+    t =    26.56s Find the "Account Status" Button
+    t =    26.58s Find the Application 'dev.natively.menuacceptance'
+    t =    26.72s Added attachment named 'after-light-plain-avatar-idle'
+SURFACE_FRAME after-light-plain-avatar-idle 1793783166.206908
+SURFACE_PRESS after-light-plain-avatar 1793783166.206936
+    t =    26.72s Press "Account Status" Button for 0.3 seconds
+    t =    26.72s     Wait for dev.natively.menuacceptance to idle
+    t =    26.72s     Find the "Account Status" Button
+    t =    26.74s     Check for interrupting elements affecting "Account Status" Button
+    t =    26.76s     Synthesize event
+    t =    27.35s     Wait for dev.natively.menuacceptance to idle
+    t =    28.23s Waiting 5.0s for "Show Completed" Button to exist
+    t =    29.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    29.28s         Checking existence of `"Show Completed" Button`
+    t =    29.31s Find the "Export Unavailable" Button
+    t =    29.33s Find the Application 'dev.natively.menuacceptance'
+    t =    29.47s Added attachment named 'after-light-plain-avatar-menu'
+SURFACE_FRAME after-light-plain-avatar-menu 1793783168.9591122
+    t =    29.47s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =    29.47s     Wait for dev.natively.menuacceptance to idle
+    t =    29.47s     Find the Application 'dev.natively.menuacceptance'
+    t =    29.49s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =    29.52s     Synthesize event
+    t =    29.52s         Find the Application 'dev.natively.menuacceptance'
+    t =    29.54s         Find the Application 'dev.natively.menuacceptance'
+    t =    29.56s         Find the Application 'dev.natively.menuacceptance'
+    t =    29.87s     Wait for dev.natively.menuacceptance to idle
+    t =    30.90s Checking existence of `"Show Completed" Button`
+    t =    30.92s Find the Application 'dev.natively.menuacceptance'
+    t =    31.06s Added attachment named 'after-light-plain-avatar-dismissed'
+SURFACE_FRAME after-light-plain-avatar-dismissed 1793783170.549696
+    t =    31.06s Tap "Next appearance" Button
+    t =    31.06s     Wait for dev.natively.menuacceptance to idle
+    t =    31.07s     Find the "Next appearance" Button
+    t =    31.09s     Check for interrupting elements affecting "Next appearance" Button
+    t =    31.11s     Synthesize event
+    t =    31.41s     Wait for dev.natively.menuacceptance to idle
+    t =    31.69s Waiting 10.0s for "Appearance filled" StaticText to exist
+    t =    32.74s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance filled" StaticText`
+    t =    32.74s         Checking existence of `"Appearance filled" StaticText`
+    t =    32.77s Waiting 20.0s for "Task Options" Button to exist
+    t =    33.81s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =    33.81s         Checking existence of `"Task Options" Button`
+    t =    33.84s Find the "Task Options" Button
+    t =    33.86s Find the Application 'dev.natively.menuacceptance'
+    t =    34.01s Added attachment named 'after-light-filled-icon-idle'
+SURFACE_FRAME after-light-filled-icon-idle 1793783173.4998999
+SURFACE_PRESS after-light-filled-icon 1793783173.499923
+    t =    34.01s Press "Task Options" Button for 0.3 seconds
+    t =    34.01s     Wait for dev.natively.menuacceptance to idle
+    t =    34.01s     Find the "Task Options" Button
+    t =    34.03s     Check for interrupting elements affecting "Task Options" Button
+    t =    34.07s     Synthesize event
+    t =    34.66s     Wait for dev.natively.menuacceptance to idle
+    t =    35.58s Waiting 5.0s for "Show Completed" Button to exist
+    t =    36.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    36.62s         Checking existence of `"Show Completed" Button`
+    t =    36.65s Find the "Export Unavailable" Button
+    t =    36.68s Find the Application 'dev.natively.menuacceptance'
+    t =    36.82s Added attachment named 'after-light-filled-icon-menu'
+SURFACE_FRAME after-light-filled-icon-menu 1793783176.312094
+    t =    36.82s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =    36.82s     Wait for dev.natively.menuacceptance to idle
+    t =    36.83s     Find the Application 'dev.natively.menuacceptance'
+    t =    36.85s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =    36.88s     Synthesize event
+    t =    36.89s         Find the Application 'dev.natively.menuacceptance'
+    t =    36.91s         Find the Application 'dev.natively.menuacceptance'
+    t =    36.94s         Find the Application 'dev.natively.menuacceptance'
+    t =    37.25s     Wait for dev.natively.menuacceptance to idle
+    t =    38.28s Checking existence of `"Show Completed" Button`
+    t =    38.31s Find the Application 'dev.natively.menuacceptance'
+    t =    38.45s Added attachment named 'after-light-filled-icon-dismissed'
+SURFACE_FRAME after-light-filled-icon-dismissed 1793783177.944206
+    t =    38.46s Waiting 20.0s for "Account Status" Button to exist
+    t =    39.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =    39.50s         Checking existence of `"Account Status" Button`
+    t =    39.52s Find the "Account Status" Button
+    t =    39.55s Find the Application 'dev.natively.menuacceptance'
+    t =    39.69s Added attachment named 'after-light-filled-avatar-idle'
+SURFACE_FRAME after-light-filled-avatar-idle 1793783179.1842551
+SURFACE_PRESS after-light-filled-avatar 1793783179.184288
+    t =    39.70s Press "Account Status" Button for 0.3 seconds
+    t =    39.70s     Wait for dev.natively.menuacceptance to idle
+    t =    39.70s     Find the "Account Status" Button
+    t =    39.72s     Check for interrupting elements affecting "Account Status" Button
+    t =    39.76s     Synthesize event
+    t =    40.35s     Wait for dev.natively.menuacceptance to idle
+    t =    41.23s Waiting 5.0s for "Show Completed" Button to exist
+    t =    42.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    42.27s         Checking existence of `"Show Completed" Button`
+    t =    42.30s Find the "Export Unavailable" Button
+    t =    42.33s Find the Application 'dev.natively.menuacceptance'
+    t =    42.48s Added attachment named 'after-light-filled-avatar-menu'
+SURFACE_FRAME after-light-filled-avatar-menu 1793783181.972307
+    t =    42.48s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =    42.48s     Wait for dev.natively.menuacceptance to idle
+    t =    42.49s     Find the Application 'dev.natively.menuacceptance'
+    t =    42.51s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =    42.54s     Synthesize event
+    t =    42.55s         Find the Application 'dev.natively.menuacceptance'
+    t =    42.57s         Find the Application 'dev.natively.menuacceptance'
+    t =    42.60s         Find the Application 'dev.natively.menuacceptance'
+    t =    42.91s     Wait for dev.natively.menuacceptance to idle
+    t =    43.95s Checking existence of `"Show Completed" Button`
+    t =    43.98s Find the Application 'dev.natively.menuacceptance'
+    t =    44.12s Added attachment named 'after-light-filled-avatar-dismissed'
+SURFACE_FRAME after-light-filled-avatar-dismissed 1793783183.610573
+    t =    44.12s Tap "Next appearance" Button
+    t =    44.12s     Wait for dev.natively.menuacceptance to idle
+    t =    44.13s     Find the "Next appearance" Button
+    t =    44.15s     Check for interrupting elements affecting "Next appearance" Button
+    t =    44.18s     Synthesize event
+    t =    44.48s     Wait for dev.natively.menuacceptance to idle
+    t =    44.76s Waiting 10.0s for "Appearance glass" StaticText to exist
+    t =    45.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance glass" StaticText`
+    t =    45.80s         Checking existence of `"Appearance glass" StaticText`
+    t =    45.83s Waiting 20.0s for "Task Options" Button to exist
+    t =    46.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =    46.86s         Checking existence of `"Task Options" Button`
+    t =    46.88s Find the "Task Options" Button
+    t =    46.91s Find the Application 'dev.natively.menuacceptance'
+    t =    47.06s Added attachment named 'after-light-glass-icon-idle'
+SURFACE_FRAME after-light-glass-icon-idle 1793783186.5505939
+SURFACE_PRESS after-light-glass-icon 1793783186.5506191
+    t =    47.06s Press "Task Options" Button for 0.3 seconds
+    t =    47.06s     Wait for dev.natively.menuacceptance to idle
+    t =    47.07s     Find the "Task Options" Button
+    t =    47.09s     Check for interrupting elements affecting "Task Options" Button
+    t =    47.12s     Synthesize event
+    t =    47.72s     Wait for dev.natively.menuacceptance to idle
+    t =    48.65s Waiting 5.0s for "Show Completed" Button to exist
+    t =    49.69s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    49.69s         Checking existence of `"Show Completed" Button`
+    t =    49.72s Find the "Export Unavailable" Button
+    t =    49.75s Find the Application 'dev.natively.menuacceptance'
+    t =    49.90s Added attachment named 'after-light-glass-icon-menu'
+SURFACE_FRAME after-light-glass-icon-menu 1793783189.386246
+    t =    49.90s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =    49.90s     Wait for dev.natively.menuacceptance to idle
+    t =    49.90s     Find the Application 'dev.natively.menuacceptance'
+    t =    49.93s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =    49.96s     Synthesize event
+    t =    49.97s         Find the Application 'dev.natively.menuacceptance'
+    t =    49.99s         Find the Application 'dev.natively.menuacceptance'
+    t =    50.02s         Find the Application 'dev.natively.menuacceptance'
+    t =    50.33s     Wait for dev.natively.menuacceptance to idle
+    t =    51.36s Checking existence of `"Show Completed" Button`
+    t =    51.39s Find the Application 'dev.natively.menuacceptance'
+    t =    51.55s Added attachment named 'after-light-glass-icon-dismissed'
+SURFACE_FRAME after-light-glass-icon-dismissed 1793783191.035255
+    t =    51.55s Waiting 20.0s for "Account Status" Button to exist
+    t =    52.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =    52.58s         Checking existence of `"Account Status" Button`
+    t =    52.61s Find the "Account Status" Button
+    t =    52.64s Find the Application 'dev.natively.menuacceptance'
+    t =    52.78s Added attachment named 'after-light-glass-avatar-idle'
+SURFACE_FRAME after-light-glass-avatar-idle 1793783192.2715569
+SURFACE_PRESS after-light-glass-avatar 1793783192.27158
+    t =    52.78s Press "Account Status" Button for 0.3 seconds
+    t =    52.78s     Wait for dev.natively.menuacceptance to idle
+    t =    52.79s     Find the "Account Status" Button
+    t =    52.81s     Check for interrupting elements affecting "Account Status" Button
+    t =    52.84s     Synthesize event
+    t =    53.44s     Wait for dev.natively.menuacceptance to idle
+    t =    54.35s Waiting 5.0s for "Show Completed" Button to exist
+    t =    55.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    55.39s         Checking existence of `"Show Completed" Button`
+    t =    55.42s Find the "Export Unavailable" Button
+    t =    55.45s Find the Application 'dev.natively.menuacceptance'
+    t =    55.59s Added attachment named 'after-light-glass-avatar-menu'
+SURFACE_FRAME after-light-glass-avatar-menu 1793783195.0811682
+    t =    55.59s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =    55.59s     Wait for dev.natively.menuacceptance to idle
+    t =    55.60s     Find the Application 'dev.natively.menuacceptance'
+    t =    55.62s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =    55.65s     Synthesize event
+    t =    55.65s         Find the Application 'dev.natively.menuacceptance'
+    t =    55.67s         Find the Application 'dev.natively.menuacceptance'
+    t =    55.70s         Find the Application 'dev.natively.menuacceptance'
+    t =    56.01s     Wait for dev.natively.menuacceptance to idle
+    t =    57.05s Checking existence of `"Show Completed" Button`
+    t =    57.07s Find the Application 'dev.natively.menuacceptance'
+    t =    57.21s Added attachment named 'after-light-glass-avatar-dismissed'
+SURFACE_FRAME after-light-glass-avatar-dismissed 1793783196.7013888
+    t =    57.21s Tap "Next appearance" Button
+    t =    57.21s     Wait for dev.natively.menuacceptance to idle
+    t =    57.22s     Find the "Next appearance" Button
+    t =    57.24s     Check for interrupting elements affecting "Next appearance" Button
+    t =    57.27s     Synthesize event
+    t =    57.57s     Wait for dev.natively.menuacceptance to idle
+    t =    57.85s Waiting 10.0s for "Appearance clearGlass" StaticText to exist
+    t =    58.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance clearGlass" StaticText`
+    t =    58.90s         Checking existence of `"Appearance clearGlass" StaticText`
+    t =    58.93s Waiting 20.0s for "Task Options" Button to exist
+    t =    59.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =    59.96s         Checking existence of `"Task Options" Button`
+    t =    59.98s Find the "Task Options" Button
+    t =    60.00s Find the Application 'dev.natively.menuacceptance'
+    t =    60.14s Added attachment named 'after-light-clearGlass-icon-idle'
+SURFACE_FRAME after-light-clearGlass-icon-idle 1793783199.63274
+SURFACE_PRESS after-light-clearGlass-icon 1793783199.632766
+    t =    60.14s Press "Task Options" Button for 0.3 seconds
+    t =    60.14s     Wait for dev.natively.menuacceptance to idle
+    t =    60.15s     Find the "Task Options" Button
+    t =    60.17s     Check for interrupting elements affecting "Task Options" Button
+    t =    60.20s     Synthesize event
+    t =    60.79s     Wait for dev.natively.menuacceptance to idle
+    t =    61.70s Waiting 5.0s for "Show Completed" Button to exist
+    t =    62.74s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    62.74s         Checking existence of `"Show Completed" Button`
+    t =    62.78s Find the "Export Unavailable" Button
+    t =    62.80s Find the Application 'dev.natively.menuacceptance'
+    t =    62.95s Added attachment named 'after-light-clearGlass-icon-menu'
+SURFACE_FRAME after-light-clearGlass-icon-menu 1793783202.4418359
+    t =    62.95s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =    62.95s     Wait for dev.natively.menuacceptance to idle
+    t =    62.96s     Find the Application 'dev.natively.menuacceptance'
+    t =    62.98s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =    63.01s     Synthesize event
+    t =    63.02s         Find the Application 'dev.natively.menuacceptance'
+    t =    63.04s         Find the Application 'dev.natively.menuacceptance'
+    t =    63.07s         Find the Application 'dev.natively.menuacceptance'
+    t =    63.38s     Wait for dev.natively.menuacceptance to idle
+    t =    64.41s Checking existence of `"Show Completed" Button`
+    t =    64.44s Find the Application 'dev.natively.menuacceptance'
+    t =    64.58s Added attachment named 'after-light-clearGlass-icon-dismissed'
+SURFACE_FRAME after-light-clearGlass-icon-dismissed 1793783204.071926
+    t =    64.58s Waiting 20.0s for "Account Status" Button to exist
+    t =    65.61s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =    65.61s         Checking existence of `"Account Status" Button`
+    t =    65.63s Find the "Account Status" Button
+    t =    65.66s Find the Application 'dev.natively.menuacceptance'
+    t =    65.80s Added attachment named 'after-light-clearGlass-avatar-idle'
+SURFACE_FRAME after-light-clearGlass-avatar-idle 1793783205.2866821
+SURFACE_PRESS after-light-clearGlass-avatar 1793783205.2867088
+    t =    65.80s Press "Account Status" Button for 0.3 seconds
+    t =    65.80s     Wait for dev.natively.menuacceptance to idle
+    t =    65.80s     Find the "Account Status" Button
+    t =    65.83s     Check for interrupting elements affecting "Account Status" Button
+    t =    65.87s     Synthesize event
+    t =    66.46s     Wait for dev.natively.menuacceptance to idle
+    t =    67.39s Waiting 5.0s for "Show Completed" Button to exist
+    t =    68.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    68.41s         Checking existence of `"Show Completed" Button`
+    t =    68.45s Find the "Export Unavailable" Button
+    t =    68.47s Find the Application 'dev.natively.menuacceptance'
+    t =    68.62s Added attachment named 'after-light-clearGlass-avatar-menu'
+SURFACE_FRAME after-light-clearGlass-avatar-menu 1793783208.1050858
+    t =    68.62s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =    68.62s     Wait for dev.natively.menuacceptance to idle
+    t =    68.62s     Find the Application 'dev.natively.menuacceptance'
+    t =    68.64s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =    68.67s     Synthesize event
+    t =    68.67s         Find the Application 'dev.natively.menuacceptance'
+    t =    68.70s         Find the Application 'dev.natively.menuacceptance'
+    t =    68.72s         Find the Application 'dev.natively.menuacceptance'
+    t =    69.03s     Wait for dev.natively.menuacceptance to idle
+    t =    70.06s Checking existence of `"Show Completed" Button`
+    t =    70.09s Find the Application 'dev.natively.menuacceptance'
+    t =    70.23s Added attachment named 'after-light-clearGlass-avatar-dismissed'
+SURFACE_FRAME after-light-clearGlass-avatar-dismissed 1793783209.7216458
+    t =    70.23s Tap "Next appearance" Button
+    t =    70.23s     Wait for dev.natively.menuacceptance to idle
+    t =    70.24s     Find the "Next appearance" Button
+    t =    70.26s     Check for interrupting elements affecting "Next appearance" Button
+    t =    70.30s     Synthesize event
+    t =    70.60s     Wait for dev.natively.menuacceptance to idle
+    t =    70.88s Waiting 10.0s for "Appearance prominentGlass" StaticText to exist
+    t =    71.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance prominentGlass" StaticText`
+    t =    71.90s         Checking existence of `"Appearance prominentGlass" StaticText`
+    t =    71.93s Waiting 20.0s for "Task Options" Button to exist
+    t =    72.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =    72.96s         Checking existence of `"Task Options" Button`
+    t =    72.98s Find the "Task Options" Button
+    t =    73.00s Find the Application 'dev.natively.menuacceptance'
+    t =    73.14s Added attachment named 'after-light-prominentGlass-icon-idle'
+SURFACE_FRAME after-light-prominentGlass-icon-idle 1793783212.6342878
+SURFACE_PRESS after-light-prominentGlass-icon 1793783212.634315
+    t =    73.15s Press "Task Options" Button for 0.3 seconds
+    t =    73.15s     Wait for dev.natively.menuacceptance to idle
+    t =    73.15s     Find the "Task Options" Button
+    t =    73.17s     Check for interrupting elements affecting "Task Options" Button
+    t =    73.20s     Synthesize event
+    t =    73.79s     Wait for dev.natively.menuacceptance to idle
+    t =    74.70s Waiting 5.0s for "Show Completed" Button to exist
+    t =    75.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    75.76s         Checking existence of `"Show Completed" Button`
+    t =    75.79s Find the "Export Unavailable" Button
+    t =    75.81s Find the Application 'dev.natively.menuacceptance'
+    t =    75.96s Added attachment named 'after-light-prominentGlass-icon-menu'
+SURFACE_FRAME after-light-prominentGlass-icon-menu 1793783215.447788
+    t =    75.96s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =    75.96s     Wait for dev.natively.menuacceptance to idle
+    t =    75.96s     Find the Application 'dev.natively.menuacceptance'
+    t =    75.99s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =    76.02s     Synthesize event
+    t =    76.02s         Find the Application 'dev.natively.menuacceptance'
+    t =    76.04s         Find the Application 'dev.natively.menuacceptance'
+    t =    76.07s         Find the Application 'dev.natively.menuacceptance'
+    t =    76.38s     Wait for dev.natively.menuacceptance to idle
+    t =    77.41s Checking existence of `"Show Completed" Button`
+    t =    77.44s Find the Application 'dev.natively.menuacceptance'
+    t =    77.59s Added attachment named 'after-light-prominentGlass-icon-dismissed'
+SURFACE_FRAME after-light-prominentGlass-icon-dismissed 1793783217.0824308
+    t =    77.59s Waiting 20.0s for "Account Status" Button to exist
+    t =    78.63s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =    78.63s         Checking existence of `"Account Status" Button`
+    t =    78.66s Find the "Account Status" Button
+    t =    78.69s Find the Application 'dev.natively.menuacceptance'
+    t =    78.83s Added attachment named 'after-light-prominentGlass-avatar-idle'
+SURFACE_FRAME after-light-prominentGlass-avatar-idle 1793783218.3222342
+SURFACE_PRESS after-light-prominentGlass-avatar 1793783218.322259
+    t =    78.83s Press "Account Status" Button for 0.3 seconds
+    t =    78.83s     Wait for dev.natively.menuacceptance to idle
+    t =    78.84s     Find the "Account Status" Button
+    t =    78.86s     Check for interrupting elements affecting "Account Status" Button
+    t =    78.89s     Synthesize event
+    t =    79.49s     Wait for dev.natively.menuacceptance to idle
+    t =    80.40s Waiting 5.0s for "Show Completed" Button to exist
+    t =    81.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    81.45s         Checking existence of `"Show Completed" Button`
+    t =    81.48s Find the "Export Unavailable" Button
+    t =    81.51s Find the Application 'dev.natively.menuacceptance'
+    t =    81.67s Added attachment named 'after-light-prominentGlass-avatar-menu'
+SURFACE_FRAME after-light-prominentGlass-avatar-menu 1793783221.164396
+    t =    81.68s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =    81.68s     Wait for dev.natively.menuacceptance to idle
+    t =    81.68s     Find the Application 'dev.natively.menuacceptance'
+    t =    81.71s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =    81.74s     Synthesize event
+    t =    81.75s         Find the Application 'dev.natively.menuacceptance'
+    t =    81.77s         Find the Application 'dev.natively.menuacceptance'
+    t =    81.80s         Find the Application 'dev.natively.menuacceptance'
+    t =    82.12s     Wait for dev.natively.menuacceptance to idle
+    t =    83.17s Checking existence of `"Show Completed" Button`
+    t =    83.20s Find the Application 'dev.natively.menuacceptance'
+    t =    83.34s Added attachment named 'after-light-prominentGlass-avatar-dismissed'
+SURFACE_FRAME after-light-prominentGlass-avatar-dismissed 1793783222.833302
+    t =    83.34s Tap "Next appearance" Button
+    t =    83.34s     Wait for dev.natively.menuacceptance to idle
+    t =    83.35s     Find the "Next appearance" Button
+    t =    83.38s     Check for interrupting elements affecting "Next appearance" Button
+    t =    83.41s     Synthesize event
+    t =    83.70s     Wait for dev.natively.menuacceptance to idle
+    t =    83.99s Waiting 10.0s for "Appearance prominentClearGlass" StaticText to exist
+    t =    85.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance prominentClearGlass" StaticText`
+    t =    85.02s         Checking existence of `"Appearance prominentClearGlass" StaticText`
+    t =    85.05s Waiting 20.0s for "Task Options" Button to exist
+    t =    86.08s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =    86.08s         Checking existence of `"Task Options" Button`
+    t =    86.11s Find the "Task Options" Button
+    t =    86.13s Find the Application 'dev.natively.menuacceptance'
+    t =    86.27s Added attachment named 'after-light-prominentClearGlass-icon-idle'
+SURFACE_FRAME after-light-prominentClearGlass-icon-idle 1793783225.7580218
+SURFACE_PRESS after-light-prominentClearGlass-icon 1793783225.758049
+    t =    86.27s Press "Task Options" Button for 0.3 seconds
+    t =    86.27s     Wait for dev.natively.menuacceptance to idle
+    t =    86.27s     Find the "Task Options" Button
+    t =    86.29s     Check for interrupting elements affecting "Task Options" Button
+    t =    86.32s     Synthesize event
+    t =    86.92s     Wait for dev.natively.menuacceptance to idle
+    t =    87.82s Waiting 5.0s for "Show Completed" Button to exist
+    t =    88.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    88.86s         Checking existence of `"Show Completed" Button`
+    t =    88.89s Find the "Export Unavailable" Button
+    t =    88.92s Find the Application 'dev.natively.menuacceptance'
+    t =    89.07s Added attachment named 'after-light-prominentClearGlass-icon-menu'
+SURFACE_FRAME after-light-prominentClearGlass-icon-menu 1793783228.555604
+    t =    89.07s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =    89.07s     Wait for dev.natively.menuacceptance to idle
+    t =    89.07s     Find the Application 'dev.natively.menuacceptance'
+    t =    89.10s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =    89.13s     Synthesize event
+    t =    89.13s         Find the Application 'dev.natively.menuacceptance'
+    t =    89.16s         Find the Application 'dev.natively.menuacceptance'
+    t =    89.19s         Find the Application 'dev.natively.menuacceptance'
+    t =    89.50s     Wait for dev.natively.menuacceptance to idle
+    t =    90.55s Checking existence of `"Show Completed" Button`
+    t =    90.58s Find the Application 'dev.natively.menuacceptance'
+    t =    90.72s Added attachment named 'after-light-prominentClearGlass-icon-dismissed'
+SURFACE_FRAME after-light-prominentClearGlass-icon-dismissed 1793783230.2110991
+    t =    90.72s Waiting 20.0s for "Account Status" Button to exist
+    t =    91.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =    91.75s         Checking existence of `"Account Status" Button`
+    t =    91.78s Find the "Account Status" Button
+    t =    91.80s Find the Application 'dev.natively.menuacceptance'
+    t =    91.95s Added attachment named 'after-light-prominentClearGlass-avatar-idle'
+SURFACE_FRAME after-light-prominentClearGlass-avatar-idle 1793783231.444127
+SURFACE_PRESS after-light-prominentClearGlass-avatar 1793783231.4441628
+    t =    91.96s Press "Account Status" Button for 0.3 seconds
+    t =    91.96s     Wait for dev.natively.menuacceptance to idle
+    t =    91.96s     Find the "Account Status" Button
+    t =    91.98s     Check for interrupting elements affecting "Account Status" Button
+    t =    92.02s     Synthesize event
+    t =    92.61s     Wait for dev.natively.menuacceptance to idle
+    t =    93.52s Waiting 5.0s for "Show Completed" Button to exist
+    t =    94.59s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =    94.59s         Checking existence of `"Show Completed" Button`
+    t =    94.64s Find the "Export Unavailable" Button
+    t =    94.67s Find the Application 'dev.natively.menuacceptance'
+    t =    94.83s Added attachment named 'after-light-prominentClearGlass-avatar-menu'
+SURFACE_FRAME after-light-prominentClearGlass-avatar-menu 1793783234.32155
+    t =    94.83s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =    94.83s     Wait for dev.natively.menuacceptance to idle
+    t =    94.84s     Find the Application 'dev.natively.menuacceptance'
+    t =    94.87s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =    94.90s     Synthesize event
+    t =    94.90s         Find the Application 'dev.natively.menuacceptance'
+    t =    94.93s         Find the Application 'dev.natively.menuacceptance'
+    t =    94.96s         Find the Application 'dev.natively.menuacceptance'
+    t =    95.27s     Wait for dev.natively.menuacceptance to idle
+    t =    96.32s Checking existence of `"Show Completed" Button`
+    t =    96.35s Find the Application 'dev.natively.menuacceptance'
+    t =    96.50s Added attachment named 'after-light-prominentClearGlass-avatar-dismissed'
+SURFACE_FRAME after-light-prominentClearGlass-avatar-dismissed 1793783235.988132
+    t =    96.50s Tap "Next appearance" Button
+    t =    96.50s     Wait for dev.natively.menuacceptance to idle
+    t =    96.50s     Find the "Next appearance" Button
+    t =    96.54s     Check for interrupting elements affecting "Next appearance" Button
+    t =    96.57s     Synthesize event
+    t =    96.88s     Wait for dev.natively.menuacceptance to idle
+    t =    97.15s Checking existence of `"Appearance default" StaticText`
+    t =    97.18s Tap "Toggle association" Button
+    t =    97.18s     Wait for dev.natively.menuacceptance to idle
+    t =    97.19s     Find the "Toggle association" Button
+    t =    97.22s     Check for interrupting elements affecting "Toggle association" Button
+    t =    97.25s     Synthesize event
+    t =    97.55s     Wait for dev.natively.menuacceptance to idle
+    t =    97.82s Tap "Task Options" Button
+    t =    97.82s     Wait for dev.natively.menuacceptance to idle
+    t =    97.84s     Find the "Task Options" Button
+    t =    97.92s     Check for interrupting elements affecting "Task Options" Button
+    t =    97.97s     Synthesize event
+    t =    98.28s     Wait for dev.natively.menuacceptance to idle
+    t =    99.12s Checking existence of `"Show Completed" Button`
+    t =    99.15s Find the Application 'dev.natively.menuacceptance'
+    t =    99.31s Added attachment named 'light-association-removed'
+SURFACE_FRAME light-association-removed 1793783238.8006039
+    t =    99.31s Tap "Toggle association" Button
+    t =    99.31s     Wait for dev.natively.menuacceptance to idle
+    t =    99.32s     Find the "Toggle association" Button
+    t =    99.36s     Check for interrupting elements affecting "Toggle association" Button
+    t =    99.39s     Synthesize event
+    t =    99.69s     Wait for dev.natively.menuacceptance to idle
+    t =    99.97s Tap "Replace callbacks" Button
+    t =    99.97s     Wait for dev.natively.menuacceptance to idle
+    t =    99.97s     Find the "Replace callbacks" Button
+    t =   100.00s     Check for interrupting elements affecting "Replace callbacks" Button
+    t =   100.03s     Synthesize event
+    t =   100.33s     Wait for dev.natively.menuacceptance to idle
+    t =   100.60s Tap "Account Status" Button
+    t =   100.61s     Wait for dev.natively.menuacceptance to idle
+    t =   100.61s     Find the "Account Status" Button
+    t =   100.64s     Check for interrupting elements affecting "Account Status" Button
+    t =   100.67s     Synthesize event
+    t =   100.98s     Wait for dev.natively.menuacceptance to idle
+    t =   101.90s Tap "Show Completed" Button
+    t =   101.90s     Wait for dev.natively.menuacceptance to idle
+    t =   101.91s     Find the "Show Completed" Button
+    t =   101.94s     Check for interrupting elements affecting "Show Completed" Button
+    t =   101.97s     Synthesize event
+    t =   102.27s     Wait for dev.natively.menuacceptance to idle
+    t =   103.30s Waiting 5.0s for "Calls 1 generation 1 checked true" StaticText to exist
+    t =   104.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 1 generation 1 checked true" StaticText`
+    t =   104.34s         Checking existence of `"Calls 1 generation 1 checked true" StaticText`
+    t =   104.37s Tap "Toggle enabled" Button
+    t =   104.37s     Wait for dev.natively.menuacceptance to idle
+    t =   104.37s     Find the "Toggle enabled" Button
+    t =   104.40s     Check for interrupting elements affecting "Toggle enabled" Button
+    t =   104.43s     Synthesize event
+    t =   104.72s     Wait for dev.natively.menuacceptance to idle
+    t =   105.00s Find the "Task Options" Button
+    t =   105.03s Find the "Account Status" Button
+    t =   105.06s Find the Application 'dev.natively.menuacceptance'
+    t =   105.21s Added attachment named 'light-disabled'
+SURFACE_FRAME light-disabled 1793783244.69596
+    t =   105.21s Tap "Toggle enabled" Button
+    t =   105.21s     Wait for dev.natively.menuacceptance to idle
+    t =   105.21s     Find the "Toggle enabled" Button
+    t =   105.24s     Check for interrupting elements affecting "Toggle enabled" Button
+    t =   105.28s     Synthesize event
+    t =   105.58s     Wait for dev.natively.menuacceptance to idle
+    t =   105.86s Tap "Next appearance" Button
+    t =   105.86s     Wait for dev.natively.menuacceptance to idle
+    t =   105.86s     Find the "Next appearance" Button
+    t =   105.89s     Check for interrupting elements affecting "Next appearance" Button
+    t =   105.92s     Synthesize event
+    t =   106.22s     Wait for dev.natively.menuacceptance to idle
+    t =   106.49s Waiting 20.0s for "Task Options" Button to exist
+    t =   107.52s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   107.52s         Checking existence of `"Task Options" Button`
+    t =   107.54s Find the "Task Options" Button
+    t =   107.56s Find the Application 'dev.natively.menuacceptance'
+    t =   107.69s Added attachment named 'light-decorative-avatar-plain-icon-idle'
+SURFACE_FRAME light-decorative-avatar-plain-icon-idle 1793783247.183998
+SURFACE_PRESS light-decorative-avatar-plain-icon 1793783247.184033
+    t =   107.70s Press "Task Options" Button for 0.3 seconds
+    t =   107.70s     Wait for dev.natively.menuacceptance to idle
+    t =   107.70s     Find the "Task Options" Button
+    t =   107.72s     Check for interrupting elements affecting "Task Options" Button
+    t =   107.74s     Synthesize event
+    t =   108.33s     Wait for dev.natively.menuacceptance to idle
+    t =   109.30s Waiting 5.0s for "Show Completed" Button to exist
+    t =   110.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   110.33s         Checking existence of `"Show Completed" Button`
+    t =   110.36s Find the "Export Unavailable" Button
+    t =   110.39s Find the Application 'dev.natively.menuacceptance'
+    t =   110.53s Added attachment named 'light-decorative-avatar-plain-icon-menu'
+SURFACE_FRAME light-decorative-avatar-plain-icon-menu 1793783250.016031
+    t =   110.53s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   110.53s     Wait for dev.natively.menuacceptance to idle
+    t =   110.53s     Find the Application 'dev.natively.menuacceptance'
+    t =   110.55s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   110.58s     Synthesize event
+    t =   110.58s         Find the Application 'dev.natively.menuacceptance'
+    t =   110.60s         Find the Application 'dev.natively.menuacceptance'
+    t =   110.62s         Find the Application 'dev.natively.menuacceptance'
+    t =   110.93s     Wait for dev.natively.menuacceptance to idle
+    t =   111.96s Checking existence of `"Show Completed" Button`
+    t =   111.99s Find the Application 'dev.natively.menuacceptance'
+    t =   112.12s Added attachment named 'light-decorative-avatar-plain-icon-dismissed'
+SURFACE_FRAME light-decorative-avatar-plain-icon-dismissed 1793783251.612163
+    t =   112.12s Waiting 20.0s for "Account Status" Button to exist
+    t =   113.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   113.16s         Checking existence of `"Account Status" Button`
+    t =   113.18s Find the "Account Status" Button
+    t =   113.20s Find the Application 'dev.natively.menuacceptance'
+    t =   113.33s Added attachment named 'light-decorative-avatar-plain-avatar-idle'
+SURFACE_FRAME light-decorative-avatar-plain-avatar-idle 1793783252.8194451
+SURFACE_PRESS light-decorative-avatar-plain-avatar 1793783252.819473
+    t =   113.33s Press "Account Status" Button for 0.3 seconds
+    t =   113.33s     Wait for dev.natively.menuacceptance to idle
+    t =   113.33s     Find the "Account Status" Button
+    t =   113.35s     Check for interrupting elements affecting "Account Status" Button
+    t =   113.38s     Synthesize event
+    t =   113.97s     Wait for dev.natively.menuacceptance to idle
+    t =   114.85s Waiting 5.0s for "Show Completed" Button to exist
+    t =   115.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   115.91s         Checking existence of `"Show Completed" Button`
+    t =   115.93s Find the "Export Unavailable" Button
+    t =   115.96s Find the Application 'dev.natively.menuacceptance'
+    t =   116.09s Added attachment named 'light-decorative-avatar-plain-avatar-menu'
+SURFACE_FRAME light-decorative-avatar-plain-avatar-menu 1793783255.576683
+    t =   116.09s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   116.09s     Wait for dev.natively.menuacceptance to idle
+    t =   116.09s     Find the Application 'dev.natively.menuacceptance'
+    t =   116.11s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   116.14s     Synthesize event
+    t =   116.14s         Find the Application 'dev.natively.menuacceptance'
+    t =   116.16s         Find the Application 'dev.natively.menuacceptance'
+    t =   116.18s         Find the Application 'dev.natively.menuacceptance'
+    t =   116.49s     Wait for dev.natively.menuacceptance to idle
+    t =   117.52s Checking existence of `"Show Completed" Button`
+    t =   117.54s Find the Application 'dev.natively.menuacceptance'
+    t =   117.67s Added attachment named 'light-decorative-avatar-plain-avatar-dismissed'
+SURFACE_FRAME light-decorative-avatar-plain-avatar-dismissed 1793783257.161559
+    t =   117.67s Tap "Next appearance" Button
+    t =   117.67s     Wait for dev.natively.menuacceptance to idle
+    t =   117.68s     Find the "Next appearance" Button
+    t =   117.70s     Check for interrupting elements affecting "Next appearance" Button
+    t =   117.72s     Synthesize event
+    t =   118.02s     Wait for dev.natively.menuacceptance to idle
+    t =   118.30s Tap "Next appearance" Button
+    t =   118.30s     Wait for dev.natively.menuacceptance to idle
+    t =   118.31s     Find the "Next appearance" Button
+    t =   118.34s     Check for interrupting elements affecting "Next appearance" Button
+    t =   118.37s     Synthesize event
+    t =   118.67s     Wait for dev.natively.menuacceptance to idle
+    t =   118.94s Tap "Next appearance" Button
+    t =   118.94s     Wait for dev.natively.menuacceptance to idle
+    t =   118.94s     Find the "Next appearance" Button
+    t =   118.97s     Check for interrupting elements affecting "Next appearance" Button
+    t =   119.00s     Synthesize event
+    t =   119.30s     Wait for dev.natively.menuacceptance to idle
+    t =   119.58s Tap "Next appearance" Button
+    t =   119.58s     Wait for dev.natively.menuacceptance to idle
+    t =   119.58s     Find the "Next appearance" Button
+    t =   119.61s     Check for interrupting elements affecting "Next appearance" Button
+    t =   119.64s     Synthesize event
+    t =   119.94s     Wait for dev.natively.menuacceptance to idle
+    t =   120.21s Tap "Toggle fill" Button
+    t =   120.21s     Wait for dev.natively.menuacceptance to idle
+    t =   120.21s     Find the "Toggle fill" Button
+    t =   120.24s     Check for interrupting elements affecting "Toggle fill" Button
+    t =   120.27s     Synthesize event
+    t =   120.56s     Wait for dev.natively.menuacceptance to idle
+    t =   120.84s Waiting 20.0s for "Task Options" Button to exist
+    t =   121.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   121.87s         Checking existence of `"Task Options" Button`
+    t =   121.89s Find the "Task Options" Button
+    t =   121.92s Find the Application 'dev.natively.menuacceptance'
+    t =   122.06s Added attachment named 'light-explicit-green-fill-icon-idle'
+SURFACE_FRAME light-explicit-green-fill-icon-idle 1793783261.5478911
+SURFACE_PRESS light-explicit-green-fill-icon 1793783261.547916
+    t =   122.06s Press "Task Options" Button for 0.3 seconds
+    t =   122.06s     Wait for dev.natively.menuacceptance to idle
+    t =   122.06s     Find the "Task Options" Button
+    t =   122.08s     Check for interrupting elements affecting "Task Options" Button
+    t =   122.12s     Synthesize event
+    t =   122.71s     Wait for dev.natively.menuacceptance to idle
+    t =   123.60s Waiting 5.0s for "Show Completed" Button to exist
+    t =   124.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   124.65s         Checking existence of `"Show Completed" Button`
+    t =   124.68s Find the "Export Unavailable" Button
+    t =   124.71s Find the Application 'dev.natively.menuacceptance'
+    t =   124.86s Added attachment named 'light-explicit-green-fill-icon-menu'
+SURFACE_FRAME light-explicit-green-fill-icon-menu 1793783264.349317
+    t =   124.86s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   124.86s     Wait for dev.natively.menuacceptance to idle
+    t =   124.86s     Find the Application 'dev.natively.menuacceptance'
+    t =   124.89s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   124.92s     Synthesize event
+    t =   124.92s         Find the Application 'dev.natively.menuacceptance'
+    t =   124.95s         Find the Application 'dev.natively.menuacceptance'
+    t =   124.98s         Find the Application 'dev.natively.menuacceptance'
+    t =   125.29s     Wait for dev.natively.menuacceptance to idle
+    t =   126.31s Checking existence of `"Show Completed" Button`
+    t =   126.34s Find the Application 'dev.natively.menuacceptance'
+    t =   126.49s Added attachment named 'light-explicit-green-fill-icon-dismissed'
+SURFACE_FRAME light-explicit-green-fill-icon-dismissed 1793783265.9826689
+    t =   126.49s Waiting 20.0s for "Account Status" Button to exist
+    t =   127.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   127.51s         Checking existence of `"Account Status" Button`
+    t =   127.54s Find the "Account Status" Button
+    t =   127.58s Find the Application 'dev.natively.menuacceptance'
+    t =   127.78s Added attachment named 'light-explicit-green-fill-avatar-idle'
+SURFACE_FRAME light-explicit-green-fill-avatar-idle 1793783267.272301
+SURFACE_PRESS light-explicit-green-fill-avatar 1793783267.2723331
+    t =   127.78s Press "Account Status" Button for 0.3 seconds
+    t =   127.78s     Wait for dev.natively.menuacceptance to idle
+    t =   127.79s     Find the "Account Status" Button
+    t =   127.83s     Check for interrupting elements affecting "Account Status" Button
+    t =   127.88s     Synthesize event
+    t =   128.47s     Wait for dev.natively.menuacceptance to idle
+    t =   129.37s Waiting 5.0s for "Show Completed" Button to exist
+    t =   130.39s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   130.39s         Checking existence of `"Show Completed" Button`
+    t =   130.42s Find the "Export Unavailable" Button
+    t =   130.45s Find the Application 'dev.natively.menuacceptance'
+    t =   130.60s Added attachment named 'light-explicit-green-fill-avatar-menu'
+SURFACE_FRAME light-explicit-green-fill-avatar-menu 1793783270.0894709
+    t =   130.60s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   130.60s     Wait for dev.natively.menuacceptance to idle
+    t =   130.60s     Find the Application 'dev.natively.menuacceptance'
+    t =   130.63s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   130.66s     Synthesize event
+    t =   130.66s         Find the Application 'dev.natively.menuacceptance'
+    t =   130.68s         Find the Application 'dev.natively.menuacceptance'
+    t =   130.71s         Find the Application 'dev.natively.menuacceptance'
+    t =   131.02s     Wait for dev.natively.menuacceptance to idle
+    t =   132.07s Checking existence of `"Show Completed" Button`
+    t =   132.09s Find the Application 'dev.natively.menuacceptance'
+    t =   132.24s Added attachment named 'light-explicit-green-fill-avatar-dismissed'
+SURFACE_FRAME light-explicit-green-fill-avatar-dismissed 1793783271.7296882
+    t =   132.24s Tap "Toggle fill" Button
+    t =   132.24s     Wait for dev.natively.menuacceptance to idle
+    t =   132.24s     Find the "Toggle fill" Button
+    t =   132.27s     Check for interrupting elements affecting "Toggle fill" Button
+    t =   132.30s     Synthesize event
+    t =   132.60s     Wait for dev.natively.menuacceptance to idle
+    t =   132.87s Find the Application 'dev.natively.menuacceptance'
+    t =   133.01s Added attachment named 'light-fill-cleared'
+SURFACE_FRAME light-fill-cleared 1793783272.4989219
+    t =   133.01s Terminate dev.natively.menuacceptance:80490
+    t =   134.08s Open dev.natively.menuacceptance
+    t =   134.08s     Launch dev.natively.menuacceptance
+    t =   134.43s         Setting up automation session
+    t =   135.23s         Wait for dev.natively.menuacceptance to idle
+    t =   137.13s Waiting 10.0s for "Appearance default" StaticText to exist
+    t =   138.16s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance default" StaticText`
+    t =   138.16s         Checking existence of `"Appearance default" StaticText`
+    t =   138.23s Waiting 20.0s for "Task Options" Button to exist
+    t =   139.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   139.26s         Checking existence of `"Task Options" Button`
+    t =   139.28s Find the "Task Options" Button
+    t =   139.30s Find the Application 'dev.natively.menuacceptance'
+    t =   139.46s Added attachment named 'after-dark-default-icon-idle'
+SURFACE_FRAME after-dark-default-icon-idle 1793783278.95281
+SURFACE_PRESS after-dark-default-icon 1793783278.9528332
+    t =   139.46s Press "Task Options" Button for 0.3 seconds
+    t =   139.46s     Wait for dev.natively.menuacceptance to idle
+    t =   139.47s     Find the "Task Options" Button
+    t =   139.49s     Check for interrupting elements affecting "Task Options" Button
+    t =   139.52s     Synthesize event
+    t =   140.11s     Wait for dev.natively.menuacceptance to idle
+    t =   141.04s Waiting 5.0s for "Show Completed" Button to exist
+    t =   142.06s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   142.06s         Checking existence of `"Show Completed" Button`
+    t =   142.10s Find the "Export Unavailable" Button
+    t =   142.13s Find the Application 'dev.natively.menuacceptance'
+    t =   142.29s Added attachment named 'after-dark-default-icon-menu'
+SURFACE_FRAME after-dark-default-icon-menu 1793783281.7839599
+    t =   142.30s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   142.30s     Wait for dev.natively.menuacceptance to idle
+    t =   142.30s     Find the Application 'dev.natively.menuacceptance'
+    t =   142.33s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   142.37s     Synthesize event
+    t =   142.37s         Find the Application 'dev.natively.menuacceptance'
+    t =   142.40s         Find the Application 'dev.natively.menuacceptance'
+    t =   142.43s         Find the Application 'dev.natively.menuacceptance'
+    t =   142.74s     Wait for dev.natively.menuacceptance to idle
+    t =   143.76s Checking existence of `"Show Completed" Button`
+    t =   143.80s Find the Application 'dev.natively.menuacceptance'
+    t =   143.99s Added attachment named 'after-dark-default-icon-dismissed'
+SURFACE_FRAME after-dark-default-icon-dismissed 1793783283.477674
+    t =   143.99s Waiting 20.0s for "Account Status" Button to exist
+    t =   145.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   145.02s         Checking existence of `"Account Status" Button`
+    t =   145.05s Find the "Account Status" Button
+    t =   145.08s Find the Application 'dev.natively.menuacceptance'
+    t =   145.24s Added attachment named 'after-dark-default-avatar-idle'
+SURFACE_FRAME after-dark-default-avatar-idle 1793783284.726735
+SURFACE_PRESS after-dark-default-avatar 1793783284.726764
+    t =   145.24s Press "Account Status" Button for 0.3 seconds
+    t =   145.24s     Wait for dev.natively.menuacceptance to idle
+    t =   145.24s     Find the "Account Status" Button
+    t =   145.27s     Check for interrupting elements affecting "Account Status" Button
+    t =   145.30s     Synthesize event
+    t =   145.89s     Wait for dev.natively.menuacceptance to idle
+    t =   146.78s Waiting 5.0s for "Show Completed" Button to exist
+    t =   147.81s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   147.81s         Checking existence of `"Show Completed" Button`
+    t =   147.85s Find the "Export Unavailable" Button
+    t =   147.88s Find the Application 'dev.natively.menuacceptance'
+    t =   148.05s Added attachment named 'after-dark-default-avatar-menu'
+SURFACE_FRAME after-dark-default-avatar-menu 1793783287.5359201
+    t =   148.05s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   148.05s     Wait for dev.natively.menuacceptance to idle
+    t =   148.05s     Find the Application 'dev.natively.menuacceptance'
+    t =   148.08s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   148.11s     Synthesize event
+    t =   148.11s         Find the Application 'dev.natively.menuacceptance'
+    t =   148.13s         Find the Application 'dev.natively.menuacceptance'
+    t =   148.16s         Find the Application 'dev.natively.menuacceptance'
+    t =   148.47s     Wait for dev.natively.menuacceptance to idle
+    t =   149.50s Checking existence of `"Show Completed" Button`
+    t =   149.53s Find the Application 'dev.natively.menuacceptance'
+    t =   149.70s Added attachment named 'after-dark-default-avatar-dismissed'
+SURFACE_FRAME after-dark-default-avatar-dismissed 1793783289.1935391
+    t =   149.70s Tap "Next appearance" Button
+    t =   149.71s     Wait for dev.natively.menuacceptance to idle
+    t =   149.71s     Find the "Next appearance" Button
+    t =   149.74s     Check for interrupting elements affecting "Next appearance" Button
+    t =   149.77s     Synthesize event
+    t =   150.07s     Wait for dev.natively.menuacceptance to idle
+    t =   150.34s Waiting 10.0s for "Appearance plain" StaticText to exist
+    t =   151.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance plain" StaticText`
+    t =   151.38s         Checking existence of `"Appearance plain" StaticText`
+    t =   151.40s Waiting 20.0s for "Task Options" Button to exist
+    t =   152.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   152.46s         Checking existence of `"Task Options" Button`
+    t =   152.48s Find the "Task Options" Button
+    t =   152.49s Find the Application 'dev.natively.menuacceptance'
+    t =   152.66s Added attachment named 'after-dark-plain-icon-idle'
+SURFACE_FRAME after-dark-plain-icon-idle 1793783292.152801
+SURFACE_PRESS after-dark-plain-icon 1793783292.152858
+    t =   152.66s Press "Task Options" Button for 0.3 seconds
+    t =   152.66s     Wait for dev.natively.menuacceptance to idle
+    t =   152.67s     Find the "Task Options" Button
+    t =   152.68s     Check for interrupting elements affecting "Task Options" Button
+    t =   152.71s     Synthesize event
+    t =   153.29s     Wait for dev.natively.menuacceptance to idle
+    t =   154.18s Waiting 5.0s for "Show Completed" Button to exist
+    t =   155.23s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   155.24s         Checking existence of `"Show Completed" Button`
+    t =   155.26s Find the "Export Unavailable" Button
+    t =   155.28s Find the Application 'dev.natively.menuacceptance'
+    t =   155.52s Added attachment named 'after-dark-plain-icon-menu'
+SURFACE_FRAME after-dark-plain-icon-menu 1793783295.011368
+    t =   155.52s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   155.52s     Wait for dev.natively.menuacceptance to idle
+    t =   155.53s     Find the Application 'dev.natively.menuacceptance'
+    t =   155.57s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   155.61s     Synthesize event
+    t =   155.61s         Find the Application 'dev.natively.menuacceptance'
+    t =   155.63s         Find the Application 'dev.natively.menuacceptance'
+    t =   155.66s         Find the Application 'dev.natively.menuacceptance'
+    t =   155.98s     Wait for dev.natively.menuacceptance to idle
+    t =   157.02s Checking existence of `"Show Completed" Button`
+    t =   157.04s Find the Application 'dev.natively.menuacceptance'
+    t =   157.20s Added attachment named 'after-dark-plain-icon-dismissed'
+SURFACE_FRAME after-dark-plain-icon-dismissed 1793783296.688741
+    t =   157.20s Waiting 20.0s for "Account Status" Button to exist
+    t =   158.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   158.22s         Checking existence of `"Account Status" Button`
+    t =   158.25s Find the "Account Status" Button
+    t =   158.27s Find the Application 'dev.natively.menuacceptance'
+    t =   158.42s Added attachment named 'after-dark-plain-avatar-idle'
+SURFACE_FRAME after-dark-plain-avatar-idle 1793783297.908966
+SURFACE_PRESS after-dark-plain-avatar 1793783297.908989
+    t =   158.42s Press "Account Status" Button for 0.3 seconds
+    t =   158.42s     Wait for dev.natively.menuacceptance to idle
+    t =   158.42s     Find the "Account Status" Button
+    t =   158.44s     Check for interrupting elements affecting "Account Status" Button
+    t =   158.46s     Synthesize event
+    t =   159.11s     Wait for dev.natively.menuacceptance to idle
+    t =   159.97s Waiting 5.0s for "Show Completed" Button to exist
+    t =   160.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   160.99s         Checking existence of `"Show Completed" Button`
+    t =   161.02s Find the "Export Unavailable" Button
+    t =   161.04s Find the Application 'dev.natively.menuacceptance'
+    t =   161.19s Added attachment named 'after-dark-plain-avatar-menu'
+SURFACE_FRAME after-dark-plain-avatar-menu 1793783300.6822162
+    t =   161.19s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   161.19s     Wait for dev.natively.menuacceptance to idle
+    t =   161.20s     Find the Application 'dev.natively.menuacceptance'
+    t =   161.21s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   161.24s     Synthesize event
+    t =   161.24s         Find the Application 'dev.natively.menuacceptance'
+    t =   161.26s         Find the Application 'dev.natively.menuacceptance'
+    t =   161.28s         Find the Application 'dev.natively.menuacceptance'
+    t =   161.58s     Wait for dev.natively.menuacceptance to idle
+    t =   162.61s Checking existence of `"Show Completed" Button`
+    t =   162.64s Find the Application 'dev.natively.menuacceptance'
+    t =   162.79s Added attachment named 'after-dark-plain-avatar-dismissed'
+SURFACE_FRAME after-dark-plain-avatar-dismissed 1793783302.2761412
+    t =   162.79s Tap "Next appearance" Button
+    t =   162.79s     Wait for dev.natively.menuacceptance to idle
+    t =   162.79s     Find the "Next appearance" Button
+    t =   162.81s     Check for interrupting elements affecting "Next appearance" Button
+    t =   162.83s     Synthesize event
+    t =   163.13s     Wait for dev.natively.menuacceptance to idle
+    t =   163.40s Waiting 10.0s for "Appearance filled" StaticText to exist
+    t =   164.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance filled" StaticText`
+    t =   164.45s         Checking existence of `"Appearance filled" StaticText`
+    t =   164.47s Waiting 20.0s for "Task Options" Button to exist
+    t =   165.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   165.51s         Checking existence of `"Task Options" Button`
+    t =   165.53s Find the "Task Options" Button
+    t =   165.55s Find the Application 'dev.natively.menuacceptance'
+    t =   165.71s Added attachment named 'after-dark-filled-icon-idle'
+SURFACE_FRAME after-dark-filled-icon-idle 1793783305.200284
+SURFACE_PRESS after-dark-filled-icon 1793783305.2003021
+    t =   165.71s Press "Task Options" Button for 0.3 seconds
+    t =   165.71s     Wait for dev.natively.menuacceptance to idle
+    t =   165.71s     Find the "Task Options" Button
+    t =   165.73s     Check for interrupting elements affecting "Task Options" Button
+    t =   165.76s     Synthesize event
+    t =   166.35s     Wait for dev.natively.menuacceptance to idle
+    t =   167.27s Waiting 5.0s for "Show Completed" Button to exist
+    t =   168.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   168.31s         Checking existence of `"Show Completed" Button`
+    t =   168.34s Find the "Export Unavailable" Button
+    t =   168.37s Find the Application 'dev.natively.menuacceptance'
+    t =   168.53s Added attachment named 'after-dark-filled-icon-menu'
+SURFACE_FRAME after-dark-filled-icon-menu 1793783308.016206
+    t =   168.53s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   168.53s     Wait for dev.natively.menuacceptance to idle
+    t =   168.53s     Find the Application 'dev.natively.menuacceptance'
+    t =   168.56s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   168.59s     Synthesize event
+    t =   168.59s         Find the Application 'dev.natively.menuacceptance'
+    t =   168.61s         Find the Application 'dev.natively.menuacceptance'
+    t =   168.64s         Find the Application 'dev.natively.menuacceptance'
+    t =   168.95s     Wait for dev.natively.menuacceptance to idle
+    t =   169.98s Checking existence of `"Show Completed" Button`
+    t =   170.01s Find the Application 'dev.natively.menuacceptance'
+    t =   170.16s Added attachment named 'after-dark-filled-icon-dismissed'
+SURFACE_FRAME after-dark-filled-icon-dismissed 1793783309.648349
+    t =   170.16s Waiting 20.0s for "Account Status" Button to exist
+    t =   171.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   171.20s         Checking existence of `"Account Status" Button`
+    t =   171.22s Find the "Account Status" Button
+    t =   171.24s Find the Application 'dev.natively.menuacceptance'
+    t =   171.40s Added attachment named 'after-dark-filled-avatar-idle'
+SURFACE_FRAME after-dark-filled-avatar-idle 1793783310.889622
+SURFACE_PRESS after-dark-filled-avatar 1793783310.889655
+    t =   171.40s Press "Account Status" Button for 0.3 seconds
+    t =   171.40s     Wait for dev.natively.menuacceptance to idle
+    t =   171.40s     Find the "Account Status" Button
+    t =   171.43s     Check for interrupting elements affecting "Account Status" Button
+    t =   171.46s     Synthesize event
+    t =   172.05s     Wait for dev.natively.menuacceptance to idle
+    t =   172.97s Waiting 5.0s for "Show Completed" Button to exist
+    t =   174.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   174.00s         Checking existence of `"Show Completed" Button`
+    t =   174.03s Find the "Export Unavailable" Button
+    t =   174.06s Find the Application 'dev.natively.menuacceptance'
+    t =   174.22s Added attachment named 'after-dark-filled-avatar-menu'
+SURFACE_FRAME after-dark-filled-avatar-menu 1793783313.709746
+    t =   174.22s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   174.22s     Wait for dev.natively.menuacceptance to idle
+    t =   174.22s     Find the Application 'dev.natively.menuacceptance'
+    t =   174.25s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   174.28s     Synthesize event
+    t =   174.28s         Find the Application 'dev.natively.menuacceptance'
+    t =   174.30s         Find the Application 'dev.natively.menuacceptance'
+    t =   174.33s         Find the Application 'dev.natively.menuacceptance'
+    t =   174.64s     Wait for dev.natively.menuacceptance to idle
+    t =   175.66s Checking existence of `"Show Completed" Button`
+    t =   175.69s Find the Application 'dev.natively.menuacceptance'
+    t =   175.85s Added attachment named 'after-dark-filled-avatar-dismissed'
+SURFACE_FRAME after-dark-filled-avatar-dismissed 1793783315.335651
+    t =   175.85s Tap "Next appearance" Button
+    t =   175.85s     Wait for dev.natively.menuacceptance to idle
+    t =   175.85s     Find the "Next appearance" Button
+    t =   175.88s     Check for interrupting elements affecting "Next appearance" Button
+    t =   175.90s     Synthesize event
+    t =   176.20s     Wait for dev.natively.menuacceptance to idle
+    t =   176.47s Waiting 10.0s for "Appearance glass" StaticText to exist
+    t =   177.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance glass" StaticText`
+    t =   177.53s         Checking existence of `"Appearance glass" StaticText`
+    t =   177.56s Waiting 20.0s for "Task Options" Button to exist
+    t =   178.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   178.59s         Checking existence of `"Task Options" Button`
+    t =   178.71s Find the "Task Options" Button
+    t =   178.73s Find the Application 'dev.natively.menuacceptance'
+    t =   178.89s Added attachment named 'after-dark-glass-icon-idle'
+SURFACE_FRAME after-dark-glass-icon-idle 1793783318.381017
+SURFACE_PRESS after-dark-glass-icon 1793783318.381047
+    t =   178.89s Press "Task Options" Button for 0.3 seconds
+    t =   178.89s     Wait for dev.natively.menuacceptance to idle
+    t =   178.90s     Find the "Task Options" Button
+    t =   178.92s     Check for interrupting elements affecting "Task Options" Button
+    t =   178.94s     Synthesize event
+    t =   179.54s     Wait for dev.natively.menuacceptance to idle
+    t =   180.46s Waiting 5.0s for "Show Completed" Button to exist
+    t =   181.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   181.49s         Checking existence of `"Show Completed" Button`
+    t =   181.53s Find the "Export Unavailable" Button
+    t =   181.55s Find the Application 'dev.natively.menuacceptance'
+    t =   181.72s Added attachment named 'after-dark-glass-icon-menu'
+SURFACE_FRAME after-dark-glass-icon-menu 1793783321.2050672
+    t =   181.72s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   181.72s     Wait for dev.natively.menuacceptance to idle
+    t =   181.72s     Find the Application 'dev.natively.menuacceptance'
+    t =   181.75s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   181.78s     Synthesize event
+    t =   181.78s         Find the Application 'dev.natively.menuacceptance'
+    t =   181.80s         Find the Application 'dev.natively.menuacceptance'
+    t =   181.84s         Find the Application 'dev.natively.menuacceptance'
+    t =   182.15s     Wait for dev.natively.menuacceptance to idle
+    t =   183.18s Checking existence of `"Show Completed" Button`
+    t =   183.21s Find the Application 'dev.natively.menuacceptance'
+    t =   183.37s Added attachment named 'after-dark-glass-icon-dismissed'
+SURFACE_FRAME after-dark-glass-icon-dismissed 1793783322.856749
+    t =   183.37s Waiting 20.0s for "Account Status" Button to exist
+    t =   184.40s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   184.40s         Checking existence of `"Account Status" Button`
+    t =   184.42s Find the "Account Status" Button
+    t =   184.45s Find the Application 'dev.natively.menuacceptance'
+    t =   184.61s Added attachment named 'after-dark-glass-avatar-idle'
+SURFACE_FRAME after-dark-glass-avatar-idle 1793783324.097557
+SURFACE_PRESS after-dark-glass-avatar 1793783324.097584
+    t =   184.61s Press "Account Status" Button for 0.3 seconds
+    t =   184.61s     Wait for dev.natively.menuacceptance to idle
+    t =   184.61s     Find the "Account Status" Button
+    t =   184.64s     Check for interrupting elements affecting "Account Status" Button
+    t =   184.67s     Synthesize event
+    t =   185.26s     Wait for dev.natively.menuacceptance to idle
+    t =   186.15s Waiting 5.0s for "Show Completed" Button to exist
+    t =   187.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   187.19s         Checking existence of `"Show Completed" Button`
+    t =   187.22s Find the "Export Unavailable" Button
+    t =   187.24s Find the Application 'dev.natively.menuacceptance'
+    t =   187.41s Added attachment named 'after-dark-glass-avatar-menu'
+SURFACE_FRAME after-dark-glass-avatar-menu 1793783326.895318
+    t =   187.41s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   187.41s     Wait for dev.natively.menuacceptance to idle
+    t =   187.41s     Find the Application 'dev.natively.menuacceptance'
+    t =   187.44s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   187.46s     Synthesize event
+    t =   187.47s         Find the Application 'dev.natively.menuacceptance'
+    t =   187.49s         Find the Application 'dev.natively.menuacceptance'
+    t =   187.52s         Find the Application 'dev.natively.menuacceptance'
+    t =   187.83s     Wait for dev.natively.menuacceptance to idle
+    t =   188.86s Checking existence of `"Show Completed" Button`
+    t =   188.89s Find the Application 'dev.natively.menuacceptance'
+    t =   189.05s Added attachment named 'after-dark-glass-avatar-dismissed'
+SURFACE_FRAME after-dark-glass-avatar-dismissed 1793783328.5403662
+    t =   189.05s Tap "Next appearance" Button
+    t =   189.05s     Wait for dev.natively.menuacceptance to idle
+    t =   189.05s     Find the "Next appearance" Button
+    t =   189.08s     Check for interrupting elements affecting "Next appearance" Button
+    t =   189.11s     Synthesize event
+    t =   189.41s     Wait for dev.natively.menuacceptance to idle
+    t =   189.79s Waiting 10.0s for "Appearance clearGlass" StaticText to exist
+    t =   190.82s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance clearGlass" StaticText`
+    t =   190.82s         Checking existence of `"Appearance clearGlass" StaticText`
+    t =   190.85s Waiting 20.0s for "Task Options" Button to exist
+    t =   191.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   191.87s         Checking existence of `"Task Options" Button`
+    t =   191.89s Find the "Task Options" Button
+    t =   191.91s Find the Application 'dev.natively.menuacceptance'
+    t =   192.07s Added attachment named 'after-dark-clearGlass-icon-idle'
+SURFACE_FRAME after-dark-clearGlass-icon-idle 1793783331.564457
+SURFACE_PRESS after-dark-clearGlass-icon 1793783331.5644898
+    t =   192.08s Press "Task Options" Button for 0.3 seconds
+    t =   192.08s     Wait for dev.natively.menuacceptance to idle
+    t =   192.08s     Find the "Task Options" Button
+    t =   192.10s     Check for interrupting elements affecting "Task Options" Button
+    t =   192.13s     Synthesize event
+    t =   192.72s     Wait for dev.natively.menuacceptance to idle
+    t =   193.60s Waiting 5.0s for "Show Completed" Button to exist
+    t =   194.66s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   194.66s         Checking existence of `"Show Completed" Button`
+    t =   194.69s Find the "Export Unavailable" Button
+    t =   194.72s Find the Application 'dev.natively.menuacceptance'
+    t =   194.88s Added attachment named 'after-dark-clearGlass-icon-menu'
+SURFACE_FRAME after-dark-clearGlass-icon-menu 1793783334.3657389
+    t =   194.88s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   194.88s     Wait for dev.natively.menuacceptance to idle
+    t =   194.88s     Find the Application 'dev.natively.menuacceptance'
+    t =   194.90s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   194.93s     Synthesize event
+    t =   194.93s         Find the Application 'dev.natively.menuacceptance'
+    t =   194.96s         Find the Application 'dev.natively.menuacceptance'
+    t =   194.99s         Find the Application 'dev.natively.menuacceptance'
+    t =   195.30s     Wait for dev.natively.menuacceptance to idle
+    t =   196.33s Checking existence of `"Show Completed" Button`
+    t =   196.35s Find the Application 'dev.natively.menuacceptance'
+    t =   196.51s Added attachment named 'after-dark-clearGlass-icon-dismissed'
+SURFACE_FRAME after-dark-clearGlass-icon-dismissed 1793783336.001947
+    t =   196.51s Waiting 20.0s for "Account Status" Button to exist
+    t =   197.56s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   197.56s         Checking existence of `"Account Status" Button`
+    t =   197.58s Find the "Account Status" Button
+    t =   197.60s Find the Application 'dev.natively.menuacceptance'
+    t =   197.77s Added attachment named 'after-dark-clearGlass-avatar-idle'
+SURFACE_FRAME after-dark-clearGlass-avatar-idle 1793783337.255249
+SURFACE_PRESS after-dark-clearGlass-avatar 1793783337.255272
+    t =   197.77s Press "Account Status" Button for 0.3 seconds
+    t =   197.77s     Wait for dev.natively.menuacceptance to idle
+    t =   197.77s     Find the "Account Status" Button
+    t =   197.79s     Check for interrupting elements affecting "Account Status" Button
+    t =   197.83s     Synthesize event
+    t =   198.42s     Wait for dev.natively.menuacceptance to idle
+    t =   199.34s Waiting 5.0s for "Show Completed" Button to exist
+    t =   200.36s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   200.36s         Checking existence of `"Show Completed" Button`
+    t =   200.40s Find the "Export Unavailable" Button
+    t =   200.43s Find the Application 'dev.natively.menuacceptance'
+    t =   200.66s Added attachment named 'after-dark-clearGlass-avatar-menu'
+SURFACE_FRAME after-dark-clearGlass-avatar-menu 1793783340.1471782
+    t =   200.66s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   200.66s     Wait for dev.natively.menuacceptance to idle
+    t =   200.66s     Find the Application 'dev.natively.menuacceptance'
+    t =   200.70s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   200.73s     Synthesize event
+    t =   200.73s         Find the Application 'dev.natively.menuacceptance'
+    t =   200.76s         Find the Application 'dev.natively.menuacceptance'
+    t =   200.81s         Find the Application 'dev.natively.menuacceptance'
+    t =   201.13s     Wait for dev.natively.menuacceptance to idle
+    t =   202.17s Checking existence of `"Show Completed" Button`
+    t =   202.20s Find the Application 'dev.natively.menuacceptance'
+    t =   202.36s Added attachment named 'after-dark-clearGlass-avatar-dismissed'
+SURFACE_FRAME after-dark-clearGlass-avatar-dismissed 1793783341.851567
+    t =   202.36s Tap "Next appearance" Button
+    t =   202.36s     Wait for dev.natively.menuacceptance to idle
+    t =   202.37s     Find the "Next appearance" Button
+    t =   202.39s     Check for interrupting elements affecting "Next appearance" Button
+    t =   202.43s     Synthesize event
+    t =   202.72s     Wait for dev.natively.menuacceptance to idle
+    t =   203.24s Waiting 10.0s for "Appearance prominentGlass" StaticText to exist
+    t =   204.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance prominentGlass" StaticText`
+    t =   204.28s         Checking existence of `"Appearance prominentGlass" StaticText`
+    t =   204.32s Waiting 20.0s for "Task Options" Button to exist
+    t =   205.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   205.33s         Checking existence of `"Task Options" Button`
+    t =   205.36s Find the "Task Options" Button
+    t =   205.38s Find the Application 'dev.natively.menuacceptance'
+    t =   205.55s Added attachment named 'after-dark-prominentGlass-icon-idle'
+SURFACE_FRAME after-dark-prominentGlass-icon-idle 1793783345.0368838
+SURFACE_PRESS after-dark-prominentGlass-icon 1793783345.036911
+    t =   205.55s Press "Task Options" Button for 0.3 seconds
+    t =   205.55s     Wait for dev.natively.menuacceptance to idle
+    t =   205.55s     Find the "Task Options" Button
+    t =   205.57s     Check for interrupting elements affecting "Task Options" Button
+    t =   205.61s     Synthesize event
+    t =   206.20s     Wait for dev.natively.menuacceptance to idle
+    t =   207.10s Waiting 5.0s for "Show Completed" Button to exist
+    t =   208.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   208.14s         Checking existence of `"Show Completed" Button`
+    t =   208.17s Find the "Export Unavailable" Button
+    t =   208.20s Find the Application 'dev.natively.menuacceptance'
+    t =   208.36s Added attachment named 'after-dark-prominentGlass-icon-menu'
+SURFACE_FRAME after-dark-prominentGlass-icon-menu 1793783347.8536901
+    t =   208.36s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   208.37s     Wait for dev.natively.menuacceptance to idle
+    t =   208.37s     Find the Application 'dev.natively.menuacceptance'
+    t =   208.40s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   208.42s     Synthesize event
+    t =   208.43s         Find the Application 'dev.natively.menuacceptance'
+    t =   208.45s         Find the Application 'dev.natively.menuacceptance'
+    t =   208.48s         Find the Application 'dev.natively.menuacceptance'
+    t =   208.79s     Wait for dev.natively.menuacceptance to idle
+    t =   209.83s Checking existence of `"Show Completed" Button`
+    t =   209.86s Find the Application 'dev.natively.menuacceptance'
+    t =   210.02s Added attachment named 'after-dark-prominentGlass-icon-dismissed'
+SURFACE_FRAME after-dark-prominentGlass-icon-dismissed 1793783349.513087
+    t =   210.02s Waiting 20.0s for "Account Status" Button to exist
+    t =   211.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   211.05s         Checking existence of `"Account Status" Button`
+    t =   211.08s Find the "Account Status" Button
+    t =   211.11s Find the Application 'dev.natively.menuacceptance'
+    t =   211.28s Added attachment named 'after-dark-prominentGlass-avatar-idle'
+SURFACE_FRAME after-dark-prominentGlass-avatar-idle 1793783350.768557
+SURFACE_PRESS after-dark-prominentGlass-avatar 1793783350.768589
+    t =   211.28s Press "Account Status" Button for 0.3 seconds
+    t =   211.28s     Wait for dev.natively.menuacceptance to idle
+    t =   211.28s     Find the "Account Status" Button
+    t =   211.31s     Check for interrupting elements affecting "Account Status" Button
+    t =   211.34s     Synthesize event
+    t =   211.94s     Wait for dev.natively.menuacceptance to idle
+    t =   212.87s Waiting 5.0s for "Show Completed" Button to exist
+    t =   213.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   213.90s         Checking existence of `"Show Completed" Button`
+    t =   213.93s Find the "Export Unavailable" Button
+    t =   213.96s Find the Application 'dev.natively.menuacceptance'
+    t =   214.12s Added attachment named 'after-dark-prominentGlass-avatar-menu'
+SURFACE_FRAME after-dark-prominentGlass-avatar-menu 1793783353.605156
+    t =   214.12s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   214.12s     Wait for dev.natively.menuacceptance to idle
+    t =   214.12s     Find the Application 'dev.natively.menuacceptance'
+    t =   214.14s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   214.17s     Synthesize event
+    t =   214.17s         Find the Application 'dev.natively.menuacceptance'
+    t =   214.20s         Find the Application 'dev.natively.menuacceptance'
+    t =   214.22s         Find the Application 'dev.natively.menuacceptance'
+    t =   214.53s     Wait for dev.natively.menuacceptance to idle
+    t =   215.57s Checking existence of `"Show Completed" Button`
+    t =   215.59s Find the Application 'dev.natively.menuacceptance'
+    t =   215.75s Added attachment named 'after-dark-prominentGlass-avatar-dismissed'
+SURFACE_FRAME after-dark-prominentGlass-avatar-dismissed 1793783355.243252
+    t =   215.75s Tap "Next appearance" Button
+    t =   215.75s     Wait for dev.natively.menuacceptance to idle
+    t =   216.27s     Find the "Next appearance" Button
+    t =   216.30s     Check for interrupting elements affecting "Next appearance" Button
+    t =   216.33s     Synthesize event
+    t =   216.63s     Wait for dev.natively.menuacceptance to idle
+    t =   216.91s Waiting 10.0s for "Appearance prominentClearGlass" StaticText to exist
+    t =   217.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Appearance prominentClearGlass" StaticText`
+    t =   217.94s         Checking existence of `"Appearance prominentClearGlass" StaticText`
+    t =   217.97s Waiting 20.0s for "Task Options" Button to exist
+    t =   218.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   219.00s         Checking existence of `"Task Options" Button`
+    t =   219.02s Find the "Task Options" Button
+    t =   219.04s Find the Application 'dev.natively.menuacceptance'
+    t =   219.21s Added attachment named 'after-dark-prominentClearGlass-icon-idle'
+SURFACE_FRAME after-dark-prominentClearGlass-icon-idle 1793783358.696526
+SURFACE_PRESS after-dark-prominentClearGlass-icon 1793783358.696552
+    t =   219.21s Press "Task Options" Button for 0.3 seconds
+    t =   219.21s     Wait for dev.natively.menuacceptance to idle
+    t =   219.21s     Find the "Task Options" Button
+    t =   219.23s     Check for interrupting elements affecting "Task Options" Button
+    t =   219.26s     Synthesize event
+    t =   219.85s     Wait for dev.natively.menuacceptance to idle
+    t =   220.75s Waiting 5.0s for "Show Completed" Button to exist
+    t =   221.77s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   221.77s         Checking existence of `"Show Completed" Button`
+    t =   221.81s Find the "Export Unavailable" Button
+    t =   221.84s Find the Application 'dev.natively.menuacceptance'
+    t =   221.99s Added attachment named 'after-dark-prominentClearGlass-icon-menu'
+SURFACE_FRAME after-dark-prominentClearGlass-icon-menu 1793783361.481789
+    t =   221.99s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   221.99s     Wait for dev.natively.menuacceptance to idle
+    t =   222.00s     Find the Application 'dev.natively.menuacceptance'
+    t =   222.02s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   222.05s     Synthesize event
+    t =   222.05s         Find the Application 'dev.natively.menuacceptance'
+    t =   222.08s         Find the Application 'dev.natively.menuacceptance'
+    t =   222.11s         Find the Application 'dev.natively.menuacceptance'
+    t =   222.41s     Wait for dev.natively.menuacceptance to idle
+    t =   223.45s Checking existence of `"Show Completed" Button`
+    t =   223.48s Find the Application 'dev.natively.menuacceptance'
+    t =   223.64s Added attachment named 'after-dark-prominentClearGlass-icon-dismissed'
+SURFACE_FRAME after-dark-prominentClearGlass-icon-dismissed 1793783363.1264892
+    t =   223.64s Waiting 20.0s for "Account Status" Button to exist
+    t =   224.67s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   224.67s         Checking existence of `"Account Status" Button`
+    t =   224.70s Find the "Account Status" Button
+    t =   224.72s Find the Application 'dev.natively.menuacceptance'
+    t =   224.88s Added attachment named 'after-dark-prominentClearGlass-avatar-idle'
+SURFACE_FRAME after-dark-prominentClearGlass-avatar-idle 1793783364.374268
+SURFACE_PRESS after-dark-prominentClearGlass-avatar 1793783364.374292
+    t =   224.89s Press "Account Status" Button for 0.3 seconds
+    t =   224.89s     Wait for dev.natively.menuacceptance to idle
+    t =   224.89s     Find the "Account Status" Button
+    t =   224.91s     Check for interrupting elements affecting "Account Status" Button
+    t =   224.94s     Synthesize event
+    t =   225.53s     Wait for dev.natively.menuacceptance to idle
+    t =   226.45s Waiting 5.0s for "Show Completed" Button to exist
+    t =   227.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   227.49s         Checking existence of `"Show Completed" Button`
+    t =   227.52s Find the "Export Unavailable" Button
+    t =   227.55s Find the Application 'dev.natively.menuacceptance'
+    t =   227.73s Added attachment named 'after-dark-prominentClearGlass-avatar-menu'
+SURFACE_FRAME after-dark-prominentClearGlass-avatar-menu 1793783367.2146559
+    t =   227.73s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   227.73s     Wait for dev.natively.menuacceptance to idle
+    t =   227.73s     Find the Application 'dev.natively.menuacceptance'
+    t =   227.76s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   227.79s     Synthesize event
+    t =   227.79s         Find the Application 'dev.natively.menuacceptance'
+    t =   227.82s         Find the Application 'dev.natively.menuacceptance'
+    t =   227.85s         Find the Application 'dev.natively.menuacceptance'
+    t =   228.16s     Wait for dev.natively.menuacceptance to idle
+    t =   229.20s Checking existence of `"Show Completed" Button`
+    t =   229.23s Find the Application 'dev.natively.menuacceptance'
+    t =   229.39s Added attachment named 'after-dark-prominentClearGlass-avatar-dismissed'
+SURFACE_FRAME after-dark-prominentClearGlass-avatar-dismissed 1793783368.8761969
+    t =   229.39s Tap "Next appearance" Button
+    t =   229.39s     Wait for dev.natively.menuacceptance to idle
+    t =   229.39s     Find the "Next appearance" Button
+    t =   229.42s     Check for interrupting elements affecting "Next appearance" Button
+    t =   229.45s     Synthesize event
+    t =   229.74s     Wait for dev.natively.menuacceptance to idle
+    t =   230.12s Checking existence of `"Appearance default" StaticText`
+    t =   230.15s Tap "Toggle association" Button
+    t =   230.15s     Wait for dev.natively.menuacceptance to idle
+    t =   230.15s     Find the "Toggle association" Button
+    t =   230.18s     Check for interrupting elements affecting "Toggle association" Button
+    t =   230.21s     Synthesize event
+    t =   230.50s     Wait for dev.natively.menuacceptance to idle
+    t =   230.77s Tap "Task Options" Button
+    t =   230.77s     Wait for dev.natively.menuacceptance to idle
+    t =   230.78s     Find the "Task Options" Button
+    t =   230.81s     Check for interrupting elements affecting "Task Options" Button
+    t =   230.83s     Synthesize event
+    t =   231.14s     Wait for dev.natively.menuacceptance to idle
+    t =   231.99s Checking existence of `"Show Completed" Button`
+    t =   232.02s Find the Application 'dev.natively.menuacceptance'
+    t =   232.18s Added attachment named 'dark-association-removed'
+SURFACE_FRAME dark-association-removed 1793783371.665384
+    t =   232.18s Tap "Toggle association" Button
+    t =   232.18s     Wait for dev.natively.menuacceptance to idle
+    t =   232.18s     Find the "Toggle association" Button
+    t =   232.21s     Check for interrupting elements affecting "Toggle association" Button
+    t =   232.24s     Synthesize event
+    t =   232.55s     Wait for dev.natively.menuacceptance to idle
+    t =   232.83s Tap "Replace callbacks" Button
+    t =   232.83s     Wait for dev.natively.menuacceptance to idle
+    t =   232.84s     Find the "Replace callbacks" Button
+    t =   232.87s     Check for interrupting elements affecting "Replace callbacks" Button
+    t =   232.90s     Synthesize event
+    t =   233.20s     Wait for dev.natively.menuacceptance to idle
+    t =   233.47s Tap "Account Status" Button
+    t =   233.47s     Wait for dev.natively.menuacceptance to idle
+    t =   233.48s     Find the "Account Status" Button
+    t =   233.51s     Check for interrupting elements affecting "Account Status" Button
+    t =   233.54s     Synthesize event
+    t =   233.85s     Wait for dev.natively.menuacceptance to idle
+    t =   234.77s Tap "Show Completed" Button
+    t =   234.77s     Wait for dev.natively.menuacceptance to idle
+    t =   234.78s     Find the "Show Completed" Button
+    t =   234.82s     Check for interrupting elements affecting "Show Completed" Button
+    t =   234.85s     Synthesize event
+    t =   235.14s     Wait for dev.natively.menuacceptance to idle
+    t =   236.19s Waiting 5.0s for "Calls 1 generation 1 checked true" StaticText to exist
+    t =   237.21s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 1 generation 1 checked true" StaticText`
+    t =   237.21s         Checking existence of `"Calls 1 generation 1 checked true" StaticText`
+    t =   237.25s Tap "Toggle enabled" Button
+    t =   237.25s     Wait for dev.natively.menuacceptance to idle
+    t =   237.25s     Find the "Toggle enabled" Button
+    t =   237.28s     Check for interrupting elements affecting "Toggle enabled" Button
+    t =   237.31s     Synthesize event
+    t =   237.61s     Wait for dev.natively.menuacceptance to idle
+    t =   237.89s Find the "Task Options" Button
+    t =   237.91s Find the "Account Status" Button
+    t =   237.94s Find the Application 'dev.natively.menuacceptance'
+    t =   238.09s Added attachment named 'dark-disabled'
+SURFACE_FRAME dark-disabled 1793783377.58326
+    t =   238.09s Tap "Toggle enabled" Button
+    t =   238.09s     Wait for dev.natively.menuacceptance to idle
+    t =   238.10s     Find the "Toggle enabled" Button
+    t =   238.12s     Check for interrupting elements affecting "Toggle enabled" Button
+    t =   238.15s     Synthesize event
+    t =   238.45s     Wait for dev.natively.menuacceptance to idle
+    t =   238.74s Tap "Next appearance" Button
+    t =   238.74s     Wait for dev.natively.menuacceptance to idle
+    t =   238.74s     Find the "Next appearance" Button
+    t =   238.77s     Check for interrupting elements affecting "Next appearance" Button
+    t =   238.80s     Synthesize event
+    t =   239.09s     Wait for dev.natively.menuacceptance to idle
+    t =   239.37s Waiting 20.0s for "Task Options" Button to exist
+    t =   240.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   240.41s         Checking existence of `"Task Options" Button`
+    t =   240.43s Find the "Task Options" Button
+    t =   240.44s Find the Application 'dev.natively.menuacceptance'
+    t =   240.59s Added attachment named 'dark-decorative-avatar-plain-icon-idle'
+SURFACE_FRAME dark-decorative-avatar-plain-icon-idle 1793783380.0803208
+SURFACE_PRESS dark-decorative-avatar-plain-icon 1793783380.080346
+    t =   240.59s Press "Task Options" Button for 0.3 seconds
+    t =   240.59s     Wait for dev.natively.menuacceptance to idle
+    t =   240.59s     Find the "Task Options" Button
+    t =   240.61s     Check for interrupting elements affecting "Task Options" Button
+    t =   240.63s     Synthesize event
+    t =   241.21s     Wait for dev.natively.menuacceptance to idle
+    t =   242.13s Waiting 5.0s for "Show Completed" Button to exist
+    t =   243.17s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   243.17s         Checking existence of `"Show Completed" Button`
+    t =   243.20s Find the "Export Unavailable" Button
+    t =   243.22s Find the Application 'dev.natively.menuacceptance'
+    t =   243.37s Added attachment named 'dark-decorative-avatar-plain-icon-menu'
+SURFACE_FRAME dark-decorative-avatar-plain-icon-menu 1793783382.856316
+    t =   243.37s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   243.37s     Wait for dev.natively.menuacceptance to idle
+    t =   243.37s     Find the Application 'dev.natively.menuacceptance'
+    t =   243.39s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   243.41s     Synthesize event
+    t =   243.41s         Find the Application 'dev.natively.menuacceptance'
+    t =   243.43s         Find the Application 'dev.natively.menuacceptance'
+    t =   243.45s         Find the Application 'dev.natively.menuacceptance'
+    t =   243.75s     Wait for dev.natively.menuacceptance to idle
+    t =   244.78s Checking existence of `"Show Completed" Button`
+    t =   244.80s Find the Application 'dev.natively.menuacceptance'
+    t =   244.95s Added attachment named 'dark-decorative-avatar-plain-icon-dismissed'
+SURFACE_FRAME dark-decorative-avatar-plain-icon-dismissed 1793783384.440408
+    t =   244.95s Waiting 20.0s for "Account Status" Button to exist
+    t =   245.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   245.98s         Checking existence of `"Account Status" Button`
+    t =   246.00s Find the "Account Status" Button
+    t =   246.02s Find the Application 'dev.natively.menuacceptance'
+    t =   246.17s Added attachment named 'dark-decorative-avatar-plain-avatar-idle'
+SURFACE_FRAME dark-decorative-avatar-plain-avatar-idle 1793783385.663638
+SURFACE_PRESS dark-decorative-avatar-plain-avatar 1793783385.663662
+    t =   246.17s Press "Account Status" Button for 0.3 seconds
+    t =   246.18s     Wait for dev.natively.menuacceptance to idle
+    t =   246.18s     Find the "Account Status" Button
+    t =   246.19s     Check for interrupting elements affecting "Account Status" Button
+    t =   246.21s     Synthesize event
+    t =   246.80s     Wait for dev.natively.menuacceptance to idle
+    t =   247.72s Waiting 5.0s for "Show Completed" Button to exist
+    t =   248.78s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   248.78s         Checking existence of `"Show Completed" Button`
+    t =   248.83s Find the "Export Unavailable" Button
+    t =   248.90s Find the Application 'dev.natively.menuacceptance'
+    t =   249.14s Added attachment named 'dark-decorative-avatar-plain-avatar-menu'
+SURFACE_FRAME dark-decorative-avatar-plain-avatar-menu 1793783388.6300821
+    t =   249.14s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   249.14s     Wait for dev.natively.menuacceptance to idle
+    t =   249.15s     Find the Application 'dev.natively.menuacceptance'
+    t =   249.17s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   249.20s     Synthesize event
+    t =   249.20s         Find the Application 'dev.natively.menuacceptance'
+    t =   249.22s         Find the Application 'dev.natively.menuacceptance'
+    t =   249.24s         Find the Application 'dev.natively.menuacceptance'
+    t =   249.55s     Wait for dev.natively.menuacceptance to idle
+    t =   250.58s Checking existence of `"Show Completed" Button`
+    t =   250.60s Find the Application 'dev.natively.menuacceptance'
+    t =   250.76s Added attachment named 'dark-decorative-avatar-plain-avatar-dismissed'
+SURFACE_FRAME dark-decorative-avatar-plain-avatar-dismissed 1793783390.246882
+    t =   250.76s Tap "Next appearance" Button
+    t =   250.76s     Wait for dev.natively.menuacceptance to idle
+    t =   250.76s     Find the "Next appearance" Button
+    t =   250.78s     Check for interrupting elements affecting "Next appearance" Button
+    t =   250.81s     Synthesize event
+    t =   251.10s     Wait for dev.natively.menuacceptance to idle
+    t =   251.37s Tap "Next appearance" Button
+    t =   251.37s     Wait for dev.natively.menuacceptance to idle
+    t =   251.37s     Find the "Next appearance" Button
+    t =   251.41s     Check for interrupting elements affecting "Next appearance" Button
+    t =   251.44s     Synthesize event
+    t =   251.73s     Wait for dev.natively.menuacceptance to idle
+    t =   252.01s Tap "Next appearance" Button
+    t =   252.01s     Wait for dev.natively.menuacceptance to idle
+    t =   252.01s     Find the "Next appearance" Button
+    t =   252.05s     Check for interrupting elements affecting "Next appearance" Button
+    t =   252.08s     Synthesize event
+    t =   252.37s     Wait for dev.natively.menuacceptance to idle
+    t =   252.72s Tap "Next appearance" Button
+    t =   252.72s     Wait for dev.natively.menuacceptance to idle
+    t =   252.72s     Find the "Next appearance" Button
+    t =   252.75s     Check for interrupting elements affecting "Next appearance" Button
+    t =   252.78s     Synthesize event
+    t =   253.07s     Wait for dev.natively.menuacceptance to idle
+    t =   253.52s Tap "Toggle fill" Button
+    t =   253.52s     Wait for dev.natively.menuacceptance to idle
+    t =   253.53s     Find the "Toggle fill" Button
+    t =   253.56s     Check for interrupting elements affecting "Toggle fill" Button
+    t =   253.59s     Synthesize event
+    t =   253.89s     Wait for dev.natively.menuacceptance to idle
+    t =   254.27s Waiting 20.0s for "Task Options" Button to exist
+    t =   255.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Task Options" Button`
+    t =   255.30s         Checking existence of `"Task Options" Button`
+    t =   255.32s Find the "Task Options" Button
+    t =   255.34s Find the Application 'dev.natively.menuacceptance'
+    t =   255.54s Added attachment named 'dark-explicit-green-fill-icon-idle'
+SURFACE_FRAME dark-explicit-green-fill-icon-idle 1793783395.0321
+SURFACE_PRESS dark-explicit-green-fill-icon 1793783395.0326672
+    t =   255.54s Press "Task Options" Button for 0.3 seconds
+    t =   255.54s     Wait for dev.natively.menuacceptance to idle
+    t =   255.55s     Find the "Task Options" Button
+    t =   255.58s     Check for interrupting elements affecting "Task Options" Button
+    t =   255.62s     Synthesize event
+    t =   256.23s     Wait for dev.natively.menuacceptance to idle
+    t =   257.15s Waiting 5.0s for "Show Completed" Button to exist
+    t =   258.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   258.18s         Checking existence of `"Show Completed" Button`
+    t =   258.21s Find the "Export Unavailable" Button
+    t =   258.24s Find the Application 'dev.natively.menuacceptance'
+    t =   258.41s Added attachment named 'dark-explicit-green-fill-icon-menu'
+SURFACE_FRAME dark-explicit-green-fill-icon-menu 1793783397.894816
+    t =   258.41s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   258.41s     Wait for dev.natively.menuacceptance to idle
+    t =   258.41s     Find the Application 'dev.natively.menuacceptance'
+    t =   258.44s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   258.46s     Synthesize event
+    t =   258.47s         Find the Application 'dev.natively.menuacceptance'
+    t =   258.49s         Find the Application 'dev.natively.menuacceptance'
+    t =   258.52s         Find the Application 'dev.natively.menuacceptance'
+    t =   258.82s     Wait for dev.natively.menuacceptance to idle
+    t =   259.86s Checking existence of `"Show Completed" Button`
+    t =   259.90s Find the Application 'dev.natively.menuacceptance'
+    t =   260.07s Added attachment named 'dark-explicit-green-fill-icon-dismissed'
+SURFACE_FRAME dark-explicit-green-fill-icon-dismissed 1793783399.555736
+    t =   260.07s Waiting 20.0s for "Account Status" Button to exist
+    t =   261.09s     Checking `Expect predicate `existsNoRetry == 1` for object "Account Status" Button`
+    t =   261.09s         Checking existence of `"Account Status" Button`
+    t =   261.12s Find the "Account Status" Button
+    t =   261.14s Find the Application 'dev.natively.menuacceptance'
+    t =   261.30s Added attachment named 'dark-explicit-green-fill-avatar-idle'
+SURFACE_FRAME dark-explicit-green-fill-avatar-idle 1793783400.793171
+SURFACE_PRESS dark-explicit-green-fill-avatar 1793783400.793196
+    t =   261.30s Press "Account Status" Button for 0.3 seconds
+    t =   261.30s     Wait for dev.natively.menuacceptance to idle
+    t =   261.31s     Find the "Account Status" Button
+    t =   261.33s     Check for interrupting elements affecting "Account Status" Button
+    t =   261.36s     Synthesize event
+    t =   261.96s     Wait for dev.natively.menuacceptance to idle
+    t =   262.87s Waiting 5.0s for "Show Completed" Button to exist
+    t =   263.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Show Completed" Button`
+    t =   263.89s         Checking existence of `"Show Completed" Button`
+    t =   263.93s Find the "Export Unavailable" Button
+    t =   263.96s Find the Application 'dev.natively.menuacceptance'
+    t =   264.14s Added attachment named 'dark-explicit-green-fill-avatar-menu'
+SURFACE_FRAME dark-explicit-green-fill-avatar-menu 1793783403.625965
+    t =   264.14s Tap Application 'dev.natively.menuacceptance'[0.08, 0.80]
+    t =   264.14s     Wait for dev.natively.menuacceptance to idle
+    t =   264.15s     Find the Application 'dev.natively.menuacceptance'
+    t =   264.20s     Check for interrupting elements affecting "Menu Acceptance" Application
+    t =   264.23s     Synthesize event
+    t =   264.23s         Find the Application 'dev.natively.menuacceptance'
+    t =   264.26s         Find the Application 'dev.natively.menuacceptance'
+    t =   264.28s         Find the Application 'dev.natively.menuacceptance'
+    t =   264.62s     Wait for dev.natively.menuacceptance to idle
+    t =   265.63s Checking existence of `"Show Completed" Button`
+    t =   265.66s Find the Application 'dev.natively.menuacceptance'
+    t =   265.84s Added attachment named 'dark-explicit-green-fill-avatar-dismissed'
+SURFACE_FRAME dark-explicit-green-fill-avatar-dismissed 1793783405.3304029
+    t =   265.84s Tap "Toggle fill" Button
+    t =   265.84s     Wait for dev.natively.menuacceptance to idle
+    t =   266.27s     Find the "Toggle fill" Button
+    t =   266.30s     Check for interrupting elements affecting "Toggle fill" Button
+    t =   266.33s     Synthesize event
+    t =   266.63s     Wait for dev.natively.menuacceptance to idle
+    t =   267.00s Find the Application 'dev.natively.menuacceptance'
+    t =   267.17s Added attachment named 'dark-fill-cleared'
+SURFACE_FRAME dark-fill-cleared 1793783406.657706
+    t =   267.17s Tear Down
+Test Case '-[ControlTests.ControlTests testProductionMatrix]' passed (267.557 seconds).
+Test Suite 'ControlTests' passed at 2026-11-04 10:10:07.046.
+	 Executed 1 test, with 0 failures (0 unexpected) in 267.557 (267.558) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-04 10:10:07.047.
+	 Executed 1 test, with 0 failures (0 unexpected) in 267.557 (267.558) seconds
+Test Suite 'Selected tests' passed at 2026-11-04 10:10:07.047.
+	 Executed 1 test, with 0 failures (0 unexpected) in 267.557 (267.561) seconds
+2026-11-04 10:10:07.109 xcodebuild[80343:13782218] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:10:07.109 xcodebuild[80343:13782218] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 10:10:07.376 xcodebuild[80343:13782218] [MT] IDETestOperationsObserverDebug: 276.808 elapsed -- Testing started completed.
+2026-11-04 10:10:07.376 xcodebuild[80343:13782218] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-04 10:10:07.376 xcodebuild[80343:13782218] [MT] IDETestOperationsObserverDebug: 276.808 sec, +276.808 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-menu-background-20261104/after264-retry.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

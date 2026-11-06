@@ -1,0 +1,56 @@
+import XCTest
+final class ControlTests: XCTestCase {
+    private func capture(_ app: XCUIApplication, _ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name; shot.lifetime = .keepAlways; add(shot)
+    }
+    func testMatchedApplication() {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.menuacceptance")
+        for theme in ["light", "dark"] {
+            app.terminate(); app.launchArguments = ["-menu-" + theme]; app.launch()
+            XCTAssertTrue(app.buttons["Menu Avatar"].waitForExistence(timeout: 20))
+            for style in 0..<4 {
+                let ma = app.buttons["Menu Avatar"].firstMatch
+                let oa = app.buttons["Ordinary Avatar"].firstMatch
+                print("MATCH \(theme) \(style) menu-icon=\(app.buttons["Menu Icon"].firstMatch.frame) ordinary-icon=\(app.buttons["Ordinary Icon"].firstMatch.frame) menu-avatar=\(ma.frame) ordinary-avatar=\(oa.frame)")
+                XCTAssertEqual(ma.frame.size.width, oa.frame.size.width, accuracy: 0.5)
+                XCTAssertEqual(ma.frame.size.height, oa.frame.size.height, accuracy: 0.5)
+                XCTAssertEqual(ma.frame.midY, oa.frame.midY, accuracy: 0.5)
+                capture(app, "matched-\(theme)-\(style)-idle")
+                app.buttons["Menu Icon"].firstMatch.tap()
+                XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 5))
+                XCTAssertFalse(app.buttons["Export Unavailable"].isEnabled)
+                capture(app, "matched-\(theme)-\(style)-icon-open")
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.07, dy: 0.85)).tap()
+                XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 5))
+                ma.press(forDuration: 0.35)
+                XCTAssertTrue(app.buttons["Show Completed"].waitForExistence(timeout: 5))
+                XCTAssertFalse(app.buttons["Export Unavailable"].isEnabled)
+                capture(app, "matched-\(theme)-\(style)-open")
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.07, dy: 0.85)).tap()
+                XCTAssertTrue(app.buttons["Show Completed"].waitForNonExistence(timeout: 5))
+                capture(app, "matched-\(theme)-\(style)-dismissed")
+                app.buttons["Next appearance"].tap()
+            }
+            app.buttons["Replace callbacks"].tap()
+            app.buttons["Menu Avatar"].tap()
+            app.buttons["Show Completed"].tap()
+            XCTAssertTrue(app.staticTexts["Fit 0 calls 1 generation 1"].waitForExistence(timeout: 5))
+            app.buttons["Toggle association"].tap()
+            app.buttons["Menu Avatar"].tap()
+            XCTAssertFalse(app.buttons["Show Completed"].exists)
+            app.buttons["Toggle association"].tap()
+            app.buttons["Toggle enabled"].tap()
+            XCTAssertFalse(app.buttons["Menu Avatar"].isEnabled)
+            XCTAssertFalse(app.buttons["Ordinary Avatar"].isEnabled)
+            XCTAssertFalse(app.buttons["Menu Icon"].isEnabled)
+            XCTAssertFalse(app.buttons["Ordinary Icon"].isEnabled)
+            capture(app, "matched-\(theme)-disabled")
+            app.buttons["Toggle enabled"].tap()
+            app.buttons["Toggle RTL"].tap()
+            capture(app, "matched-\(theme)-rtl")
+            app.buttons["Toggle leading"].tap()
+            capture(app, "matched-\(theme)-leading")
+        }
+    }
+}

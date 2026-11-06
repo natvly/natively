@@ -1,0 +1,5 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/driver/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=394B2939-328F-412D-9199-74C45E9164E6" -parallel-testing-enabled NO -derivedDataPath /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/driver-build-27-final "-only-testing:ControlTests/ControlTests/testIndependentRapidReference" -resultBundlePath /Users/binemmanuel/.codex/tmp/natively-menu-rapid-tonal-20261104/independent-motion-27.xcresult
+
+Test Case '-[ControlTests.ControlTests testIndependentRapidReference]' passed (39.052 seconds).
+** TEST SUCCEEDED **

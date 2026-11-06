@@ -1,0 +1,117 @@
+class TaskOptions extends StatelessWidget {
+  const TaskOptions({
+    super.key,
+    required this.enabled,
+    required this.showCompleted,
+    required this.onShowCompletedChanged,
+  });
+
+  final bool enabled;
+  final bool showCompleted;
+  final ValueChanged<bool?> onShowCompletedChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return MenuAnchor(
+      menuChildren: [
+        CheckboxMenuButton(
+          key: const ValueKey('show-completed'),
+          value: showCompleted,
+          onChanged: onShowCompletedChanged,
+          child: const Text('Show Completed'),
+        ),
+        const MenuItemButton(
+          key: ValueKey('export'),
+          onPressed: null,
+          child: Text('Export…'),
+        ),
+      ],
+      builder: (context, controller, child) {
+        return IconButton(
+          tooltip: 'Task Options',
+          onPressed: enabled
+              ? () {
+                  if (controller.isOpen) {
+                    controller.close();
+                  } else {
+                    controller.open();
+                  }
+                }
+              : null,
+          icon: const Icon.adaptive(
+            material: Icons.more_vert,
+            sfSymbol: SFSymbols.ellipsis,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class AccountOptions extends StatelessWidget {
+  const AccountOptions({
+    super.key,
+    required this.enabled,
+    required this.onOpenProfile,
+    required this.onSignOut,
+  });
+
+  final bool enabled;
+  final VoidCallback onOpenProfile;
+  final VoidCallback onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    return MenuAnchor(
+      menuChildren: [
+        MenuItemButton(
+          key: const ValueKey('profile'),
+          onPressed: onOpenProfile,
+          child: const Text('Profile'),
+        ),
+        MenuItemButton(
+          key: const ValueKey('sign-out'),
+          onPressed: onSignOut,
+          child: const Text('Sign out'),
+        ),
+        const MenuItemButton(onPressed: null, child: Text('Export…')),
+      ],
+      builder: (context, controller, child) {
+        return IconButton(
+          tooltip: 'Account options',
+          onPressed: enabled
+              ? () {
+                  if (controller.isOpen) {
+                    controller.close();
+                  } else {
+                    controller.open();
+                  }
+                }
+              : null,
+          icon: const _AccountAvatar(),
+        );
+      },
+    );
+  }
+}
+
+class _AccountAvatar extends StatelessWidget {
+  const _AccountAvatar();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox.square(
+      dimension: 32,
+      child: ClipOval(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage('assets/avatar.png'),
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

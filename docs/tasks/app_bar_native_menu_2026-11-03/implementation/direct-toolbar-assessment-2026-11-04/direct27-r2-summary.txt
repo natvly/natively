@@ -1,0 +1,6 @@
+objc[38358]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.IfWjJK/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10442c398) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.IfWjJK/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x105540310). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+<unknown>:0: error: -[ControlTests.ControlTests testDirectToolbar] : dev.natively.directtoolbarassessment crashed
+/tmp/natively-direct-toolbar-20261104/ControlTests.swift:15: error: -[ControlTests.ControlTests testDirectToolbar] : XCTAssertTrue failed
+/tmp/natively-direct-toolbar-20261104/ControlTests.swift:19: error: -[ControlTests.ControlTests testDirectToolbar] : Failed to get matching snapshot: Application dev.natively.directtoolbarassessment is not running
+Test Case '-[ControlTests.ControlTests testDirectToolbar]' failed (16.770 seconds).
+** TEST FAILED **

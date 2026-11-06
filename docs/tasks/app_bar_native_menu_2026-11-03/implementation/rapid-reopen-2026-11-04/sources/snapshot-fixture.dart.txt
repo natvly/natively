@@ -1,0 +1,448 @@
+// Task-owned matched fitting fixture. Native hosts are uninstrumented.
+import 'package:natively/natively.dart';
+
+int avatarStates = 0;
+
+void main() => runApp(const NativeApp(home: _Page()));
+
+class _Page extends StatefulWidget {
+  const _Page();
+
+  @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> {
+  int appearance = 0;
+  int calls = 0;
+  int generation = 0;
+  bool checked = false;
+  bool snapshotDisabled = false;
+  bool enabled = true;
+  bool associated = true;
+  bool rtl = false;
+  bool leading = false;
+  bool avatarPair = true;
+  bool allowOpening = true;
+  bool imageAvatar = false;
+  bool badge = false;
+  bool styled = false;
+  bool large = false;
+  bool showTriggers = true;
+  int opens = 0;
+  int closes = 0;
+  int declined = 0;
+  int attempts = 0;
+  final iconController = MenuController();
+  final leadingController = MenuController();
+  final avatarController = MenuController();
+
+  @override
+  Widget build(BuildContext context) {
+    final current = generation;
+    final rows = associated
+        ? <Widget>[
+            CheckboxMenuButton(
+              value: checked,
+              onChanged: snapshotDisabled ? null : (value) => setState(() {
+                checked = value!;
+                calls++;
+                print(
+                  'FIT selected generation=$current calls=$calls checked=$checked',
+                );
+              }),
+              child: const Text('Show Completed'),
+            ),
+            MenuItemButton(
+              onPressed: () => setState(() => showTriggers = false),
+              child: const Text('Remove menu owner'),
+            ),
+            const MenuItemButton(
+              onPressed: null,
+              child: Text('Export Unavailable'),
+            ),
+          ]
+        : <Widget>[];
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaleFactor: large ? 1.8 : 1),
+      child: Directionality(
+        textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('Matched'),
+            leading: leading
+                ? _Trigger(
+                    menu: true,
+                    avatar: false,
+                    appearance: appearance,
+                    enabled: enabled,
+                    rows: rows,
+                    controller: leadingController,
+                    allowOpening: allowOpening,
+                    imageAvatar: imageAvatar,
+                    badge: badge,
+                    styled: styled,
+                    onOpen: () => setState(() { opens++; snapshotDisabled = true; }),
+                    onClose: () => setState(() => closes++),
+                    onDecline: () => setState(() => declined++),
+                    onAttempt: () => setState(() => attempts++),
+                  )
+                : null,
+            actions: [
+              if (showTriggers) ...[
+                if ((false ||
+                        !avatarPair) &&
+                    !leading)
+                  _Trigger(
+                    key: const ValueKey('menu-icon'),
+                    menu: true,
+                    avatar: false,
+                    appearance: appearance,
+                    enabled: enabled,
+                    rows: rows,
+                    controller: iconController,
+                    allowOpening: allowOpening,
+                    imageAvatar: imageAvatar,
+                    badge: badge,
+                    styled: styled,
+                    onOpen: () => setState(() { opens++; snapshotDisabled = true; }),
+                    onClose: () => setState(() => closes++),
+                    onDecline: () => setState(() => declined++),
+                    onAttempt: () => setState(() => attempts++),
+                  ),
+                if (false ||
+                    !avatarPair)
+                  _Trigger(
+                    key: const ValueKey('ordinary-icon'),
+                    menu: false,
+                    avatar: false,
+                    appearance: appearance,
+                    enabled: enabled,
+                    rows: rows,
+                    controller: iconController,
+                    allowOpening: allowOpening,
+                    imageAvatar: imageAvatar,
+                    badge: badge,
+                    styled: styled,
+                    onOpen: () => setState(() { opens++; snapshotDisabled = true; }),
+                    onClose: () => setState(() => closes++),
+                    onDecline: () => setState(() => declined++),
+                    onAttempt: () => setState(() => attempts++),
+                  ),
+                if (false ||
+                    avatarPair)
+                  _Trigger(
+                    key: const ValueKey('menu-avatar'),
+                    menu: true,
+                    avatar: true,
+                    appearance: appearance,
+                    enabled: enabled,
+                    rows: rows,
+                    controller: avatarController,
+                    allowOpening: allowOpening,
+                    imageAvatar: imageAvatar,
+                    badge: badge,
+                    styled: styled,
+                    onOpen: () => setState(() { opens++; snapshotDisabled = true; }),
+                    onClose: () => setState(() => closes++),
+                    onDecline: () => setState(() => declined++),
+                    onAttempt: () => setState(() => attempts++),
+                  ),
+                if (false ||
+                    avatarPair)
+                  _Trigger(
+                    key: const ValueKey('ordinary-avatar'),
+                    menu: false,
+                    avatar: true,
+                    appearance: appearance,
+                    enabled: enabled,
+                    rows: rows,
+                    controller: avatarController,
+                    allowOpening: allowOpening,
+                    imageAvatar: imageAvatar,
+                    badge: badge,
+                    styled: styled,
+                    onOpen: () => setState(() { opens++; snapshotDisabled = true; }),
+                    onClose: () => setState(() => closes++),
+                    onDecline: () => setState(() => declined++),
+                    onAttempt: () => setState(() => attempts++),
+                  ),
+              ],
+            ],
+          ),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              child: Column(
+                spacing: 8,
+                children: [
+                  Text('Fit $appearance calls $calls generation $generation'),
+                  Text('Lifecycle $opens/$closes declines $declined'),
+                  Text('Avatar states $avatarStates'),
+                  Text('Trigger attempts $attempts'),
+                  Text(
+                    'Observed icon ${iconController.isOpen} avatar ${avatarController.isOpen}',
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        setState(() => appearance = (appearance + 1) % 4),
+                    child: const Text('Next appearance'),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => associated = !associated),
+                    child: const Text('Toggle association'),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => generation++),
+                    child: const Text('Replace callbacks'),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => enabled = !enabled),
+                    child: const Text('Toggle enabled'),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => rtl = !rtl),
+                    child: const Text('Toggle RTL'),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => leading = !leading),
+                    child: const Text('Toggle leading'),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => large = !large),
+                    child: const Text('Toggle text scale'),
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        setState(() => allowOpening = !allowOpening),
+                    child: const Text('Toggle opening'),
+                  ),
+                  TextButton(
+                    onPressed: iconController.open,
+                    child: const Text('Programmatic open'),
+                  ),
+                  TextButton(
+                    onPressed: iconController.close,
+                    child: const Text('Programmatic close'),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => imageAvatar = !imageAvatar),
+                    child: const Text('Toggle image'),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => badge = !badge),
+                    child: const Text('Toggle badge'),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => styled = !styled),
+                    child: const Text('Toggle styling'),
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        setState(() => showTriggers = !showTriggers),
+                    child: const Text('Toggle owners'),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => avatarPair = !avatarPair),
+                    child: const Text('Toggle pair'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Trigger extends StatelessWidget {
+  const _Trigger({
+    super.key,
+    required this.menu,
+    required this.avatar,
+    required this.appearance,
+    required this.enabled,
+    required this.rows,
+    required this.controller,
+    required this.allowOpening,
+    required this.imageAvatar,
+    required this.badge,
+    required this.styled,
+    required this.onOpen,
+    required this.onClose,
+    required this.onDecline,
+    required this.onAttempt,
+  });
+
+  final bool menu;
+  final bool avatar;
+  final int appearance;
+  final bool enabled;
+  final List<Widget> rows;
+  final MenuController controller;
+  final bool allowOpening, imageAvatar, badge, styled;
+  final void Function() onOpen, onClose, onDecline, onAttempt;
+
+  @override
+  Widget build(BuildContext context) => menu
+      ? MenuAnchor(
+          menuChildren: rows,
+          controller: controller,
+          onOpen: onOpen,
+          onClose: onClose,
+          builder: (context, controller, child) => _Button(
+            avatar: avatar,
+            appearance: appearance,
+            enabled: enabled,
+            menu: menu,
+            imageAvatar: imageAvatar,
+            badge: badge,
+            styled: styled,
+            activate: () {
+              onAttempt();
+              if (allowOpening) {
+                controller.open();
+              } else {
+                onDecline();
+              }
+            },
+          ),
+        )
+      : _Button(
+          avatar: avatar,
+          appearance: appearance,
+          enabled: enabled,
+          menu: menu,
+          imageAvatar: imageAvatar,
+          badge: badge,
+          styled: styled,
+          activate: () => print('FIT ordinary avatar=$avatar'),
+        );
+}
+
+class _Button extends StatelessWidget {
+  const _Button({
+    required this.avatar,
+    required this.appearance,
+    required this.enabled,
+    required this.menu,
+    required this.activate,
+    required this.imageAvatar,
+    required this.badge,
+    required this.styled,
+  });
+
+  final bool avatar;
+  final int appearance;
+  final bool enabled;
+  final bool menu;
+  final void Function() activate;
+  final bool imageAvatar, badge, styled;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget content = avatar
+        ? _Avatar(image: imageAvatar, badge: badge)
+        : const Icon.adaptive(
+            material: Icons.more_vert,
+            sfSymbol: SFSymbols.ellipsis,
+          );
+    final label = '${menu ? 'Menu' : 'Ordinary'} ${avatar ? 'Avatar' : 'Icon'}';
+    if (appearance == 2)
+      return IconButton.filled(
+        onPressed: enabled ? activate : null,
+        tooltip: label,
+        icon: content,
+        style: styled
+            ? IconButton.styleFrom(
+                foregroundColor: avatar ? null : const Color(0xff008000),
+                backgroundColor: const Color(0xffffcc00),
+              )
+            : null,
+      );
+    return IconButton(
+      onPressed: enabled ? activate : null,
+      tooltip: label,
+      icon: content,
+      style: styled
+          ? IconButton.styleFrom(
+              foregroundColor: avatar ? null : const Color(0xff008000),
+              backgroundColor: const Color(0xffffcc00),
+            )
+          : null,
+      ios: appearance == 0 && !styled
+          ? null
+          : IOSButtonStyle(
+              appearance: styled
+                  ? IOSButtonAppearance.filled
+                  : appearance == 0
+                  ? null
+                  : appearance == 1
+                  ? IOSButtonAppearance.plain
+                  : IOSButtonAppearance.glass,
+              foregroundColor: styled && !avatar
+                  ? const Color(0xff008000)
+                  : null,
+              backgroundColor: styled ? const Color(0xffffcc00) : null,
+            ),
+    );
+  }
+}
+
+class _Avatar extends StatefulWidget {
+  const _Avatar({required this.image, required this.badge});
+
+  final bool image, badge;
+
+  @override
+  State<_Avatar> createState() => _AvatarState();
+}
+
+class _AvatarState extends State<_Avatar> {
+  final identity = ++avatarStates;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 32,
+    child: Stack(
+      children: [
+        ClipOval(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0xff6750a4),
+              image: widget.image
+                  ? const DecorationImage(
+                      image: AssetImage('assets/avatar.jpg'),
+                      fit: BoxFit.cover,
+                    )
+                  : null,
+            ),
+            child: SizedBox.square(
+              dimension: 32,
+              child: Center(
+                child: Text(
+                  widget.image ? '' : 'BE',
+                  semanticsLabel: '',
+                  style: const TextStyle(color: Color(0xffffffff)),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (widget.badge)
+          const Positioned(
+            right: 0,
+            top: 0,
+            child: SizedBox.square(
+              dimension: 8,
+              child: ClipOval(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: Color(0xffff0000)),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}

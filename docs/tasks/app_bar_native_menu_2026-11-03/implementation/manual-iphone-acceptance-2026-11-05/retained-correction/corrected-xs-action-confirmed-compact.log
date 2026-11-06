@@ -1,0 +1,7 @@
+1793900446.754389 callback A action icon open
+1793900446.779683 observation A avatar open=true state=1 leading=false avatar=true body=false bodyAvatar=false
+1793900446.780094 all controllers A leading=false, A avatar=true, A body=false, A bodyAvatar=false
+1793900454.299584 selected A action generation=1 callbackGeneration=1 count=6
+1793900454.314992 fixture build A state=1 swapped=true enabled=true generation=1
+1793900454.85819 observation A avatar open=false state=1 leading=false avatar=false body=false bodyAvatar=false
+1793900454.859343 all controllers A leading=false, A avatar=false, A body=false, A bodyAvatar=false

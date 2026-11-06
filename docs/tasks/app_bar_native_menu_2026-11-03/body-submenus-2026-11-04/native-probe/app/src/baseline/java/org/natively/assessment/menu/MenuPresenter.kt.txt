@@ -1,0 +1,25 @@
+package org.natively.assessment.menu
+
+import android.view.View
+import android.widget.FrameLayout
+import androidx.appcompat.widget.PopupMenu
+
+class MenuPresenter(private val root: FrameLayout, private val select: (String) -> Unit) {
+    private var popup: PopupMenu? = null
+    fun open(view: View) {
+        val menu = PopupMenu(root.context, view)
+        menu.menu.add("Profile")
+        val submenu = menu.menu.addSubMenu("Options")
+        submenu.add("Notifications").apply { isCheckable = true; isChecked = true }
+        submenu.add("Export…").isEnabled = false
+        menu.menu.add("Unavailable").isEnabled = false
+        menu.setOnMenuItemClickListener { item ->
+            if (!item.hasSubMenu() && item.isEnabled) select(item.title.toString())
+            !item.hasSubMenu()
+        }
+        menu.setOnDismissListener { android.util.Log.i("NestedProbe", "DISMISS baseline") }
+        popup = menu
+        menu.show()
+    }
+    fun dispose() { popup?.dismiss(); popup = null }
+}

@@ -1,0 +1,79 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "modelName" : "iPhone 17 Pro Max",
+        "osBuildNumber" : "23E244",
+        "osVersion" : "26.4",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 3,
+      "passedTests" : 1,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "Control · Built with macOS 27.0.1",
+  "expectedFailures" : 0,
+  "failedTests" : 3,
+  "finishTime" : 1793871351.672,
+  "passedTests" : 1,
+  "result" : "Failed",
+  "runtimeWarnings" : [
+    {
+      "issueType" : "Runtime Warning",
+      "message" : "`UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future."
+    },
+    {
+      "issueType" : "Runtime Warning",
+      "message" : "`UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future."
+    },
+    {
+      "issueType" : "Runtime Warning",
+      "message" : "`UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future."
+    }
+  ],
+  "skippedTests" : 0,
+  "startTime" : 1793871286.23,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertFalse failed",
+      "targetName" : "ControlTests",
+      "testIdentifier" : 2,
+      "testIdentifierString" : "ControlTests/testDeferredAsync()",
+      "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testDeferredAsync",
+      "testName" : "testDeferredAsync()"
+    },
+    {
+      "failureText" : "XCTAssertFalse failed",
+      "targetName" : "ControlTests",
+      "testIdentifier" : 3,
+      "testIdentifierString" : "ControlTests/testDeferredImmediate()",
+      "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testDeferredImmediate",
+      "testName" : "testDeferredImmediate()"
+    },
+    {
+      "failureText" : "XCTAssertFalse failed",
+      "targetName" : "ControlTests",
+      "testIdentifier" : 4,
+      "testIdentifierString" : "ControlTests/testEager()",
+      "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testEager",
+      "testName" : "testEager()"
+    }
+  ],
+  "title" : "Test - Control",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 4
+}

@@ -1,0 +1,20 @@
+{
+  "baseline_issues": 18,
+  "candidate_issues": 14,
+  "new": [
+    "info - packages/natively_ffi/lib/src/wire/encoder.dart:LINE - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures"
+  ],
+  "resolved": [
+    "info - packages/natively_widgets/lib/src/text_button.dart:LINE - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering",
+    "info - packages/natively_widgets/lib/src/text_button.dart:LINE - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering",
+    "info - packages/natively_widgets/lib/src/text_button.dart:LINE - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering",
+    "info - packages/natively_widgets/lib/src/text_button.dart:LINE - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering",
+    "info - packages/natively_widgets/lib/src/text_button.dart:LINE - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures"
+  ],
+  "errors": [
+
+  ],
+  "new_warnings": [
+
+  ]
+}

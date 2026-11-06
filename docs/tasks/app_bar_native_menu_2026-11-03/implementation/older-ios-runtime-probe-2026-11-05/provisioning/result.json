@@ -1,0 +1,37 @@
+{
+  "recorded_at": "2026-11-05T10:23:35Z",
+  "owner_approval": "Approve iOS17.2 runtime and one simulator",
+  "approved_scope": "Official iOS17.2 runtime, one iPhone15 simulator and isolated comparison with installed Xcode27.1. Stop if unavailable/incompatible; excludes additional Xcode/physical devices.",
+  "command": [
+    "xcodebuild",
+    "-downloadPlatform",
+    "iOS",
+    "-buildVersion",
+    "17.2",
+    "-exportPath",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-ios172-provision-20261105/download"
+  ],
+  "exit_status": 70,
+  "output": "Finding content...\niOS 17.2 is not available for download.\n",
+  "download_log_modified_at": "2026-11-05T10:22:08Z",
+  "xcode": "27.1 / 27A9275",
+  "host": "macOS27.0.1 / 26A434",
+  "result": "iOS17.2 unavailable through installed Xcode download tool. Provisioning stopped.",
+  "runtime_installed": false,
+  "device_created": false,
+  "runtime_tests_executed": false,
+  "same_simulator_ids_before_after": true,
+  "same_runtime_ids_before_after": true,
+  "existing_simulator_count": 27,
+  "artifacts_downloaded": [],
+  "preserved_preparation": {
+    "readme": {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-ios172-provision-20261105/pre-attempt-README.md",
+      "sha256": "8b07b7e6993c5ea430a686c30312370fb43839b0dae78a1017da255f855b1fd2"
+    },
+    "manifest": {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-ios172-provision-20261105/pre-attempt-manifest.json",
+      "sha256": "969f426ec64fea1e376fe63baf2a920eccd093d0ee4252ff404dced9a6ed08ff"
+    }
+  }
+}

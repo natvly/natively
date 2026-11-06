@@ -1,0 +1,62 @@
+require 'fileutils'
+require 'digest'
+require 'json'
+r=Dir.pwd
+b='/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/eligible-overlap-keyboard'
+a='/Users/binemmanuel/.codex/tmp/natively-menu-navigation-20261104/application'
+paths=Dir.glob('native/{ios,android}/**/*').select{|x| File.file?(x)} + Dir.glob('packages/*/lib/**/*.dart') + %w[examples/counter/lib/icon_button.dart examples/counter/lib/form_page.dart examples/counter/ios/Runner.xcodeproj/project.pbxproj examples/counter/ios/RunnerTests/RunnerTests.swift]
+File.write("#{b}/checkout-start.json",JSON.pretty_generate(paths.to_h{|p| [p,Digest::SHA256.file(p).hexdigest]}))
+system('rsync','-a','--exclude=build','--exclude=.dart_tool',"#{r}/packages/","#{a}/natively_sdk/packages/") or abort
+system('rsync','-a',"#{r}/native/ios/Sources/","#{a}/natively_sdk/native/ios/Sources/") or abort
+system('rsync','-a','--exclude=build',"#{r}/native/android/","#{a}/natively_sdk/native/android/") or abort
+# Save all originals for exact restoration of the disposable copy.
+files=%w[native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift native/ios/Sources/NativelyIos/NativelyIosHost.swift native/ios/Sources/NativelyIos/NativelyPageNavigation.swift packages/natively_widgets/lib/src/native_control.dart packages/natively_widgets/lib/src/navigation/mounted_host.dart packages/natively_engine/lib/src/engine.dart]
+files.each do |f|
+  p="#{b}/originals/#{f}"; FileUtils.mkdir_p(File.dirname(p)); FileUtils.cp("#{a}/natively_sdk/#{f}",p)
+end
+p="#{a}/natively_sdk/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift"
+s=File.read(p).sub('import UIKit', <<'SWIFT')
+import UIKit
+func diagnosticTrace(_ value: String) {
+    let line = String(format: "%.6f %@\n", Date().timeIntervalSince1970, value)
+    let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("navigation-native.log")
+    if !FileManager.default.fileExists(atPath: url.path) { FileManager.default.createFile(atPath: url.path, contents: nil) }
+    if let f = try? FileHandle(forWritingTo: url) { f.seekToEndOfFile(); f.write(Data(line.utf8)); try? f.close() }
+}
+SWIFT
+s=s.sub('menuDisplayed?(configuration)', 'diagnosticTrace("menu display label=\(accessibilityLabel ?? "") config=\(ObjectIdentifier(configuration)) button=\(ObjectIdentifier(self))"); menuDisplayed?(configuration)')
+s=s.sub('let ended = menuEnded', 'diagnosticTrace("menu willEnd label=\(accessibilityLabel ?? "") config=\(ObjectIdentifier(configuration))"); let ended = menuEnded')
+s=s.sub('animator.addCompletion { ended?(configuration) }','animator.addCompletion { diagnosticTrace("menu complete config=\(ObjectIdentifier(configuration))"); ended?(configuration) }')
+File.write(p,s)
+p="#{a}/natively_sdk/native/ios/Sources/NativelyIos/NativelyIosHost.swift"
+s=File.read(p).sub('@objc private func handleBarItemTap(_ sender: UIBarButtonItem) {','@objc private func handleBarItemTap(_ sender: UIBarButtonItem) { diagnosticTrace("bar handler label=\(sender.accessibilityLabel ?? "") enabled=\(sender.isEnabled) mapped=\(platformNodes.contains { if case .item(let item) = $0.value { return item === sender }; return false })")')
+s=s.sub('@objc private func handleButtonTap(_ sender: UIButton) {','@objc private func handleButtonTap(_ sender: UIButton) { diagnosticTrace("button handler label=\(sender.accessibilityLabel ?? "") enabled=\(sender.isEnabled)")')
+s=s.sub('let key = EventKey(nodeId: nodeId, eventType: eventType)','let key = EventKey(nodeId: nodeId, eventType: eventType)\n        if eventType == "onPressed" { diagnosticTrace("native dispatch node=\(nodeId) held=\(isPublicationHeldNode(nodeId)) staged=\(isStagedPublicationNode(nodeId)) registered=\(registeredEvents.contains(key)) dispatcher=\(eventDispatcher != nil)") }'.gsub('\\n',"\n"))
+s=s.sub('func setMenuActive(id: UInt64, owner: UInt64, active: Bool) {','func setMenuActive(id: UInt64, owner: UInt64, active: Bool) { diagnosticTrace("menu request id=\(id) owner=\(owner) active=\(active)")')
+File.write(p,s)
+p="#{a}/natively_sdk/native/ios/Sources/NativelyIos/NativelyPageNavigation.swift"
+s=File.read(p).sub('func prepare(_ command: NativelyNavigationCommand) throws {','func prepare(_ command: NativelyNavigationCommand) throws { diagnosticTrace("nav prepare \(command)")')
+s=s.sub('private func emit(_ data: Data) {','private func emit(_ data: Data) { diagnosticTrace("nav event \(data.map { String(format: "%02x", $0) }.joined()) committed=\(committed.map { $0.presentation }) active=\(active?.identity.transaction.description ?? "nil")")')
+File.write(p,s)
+%w[packages/natively_widgets/lib/src/native_control.dart packages/natively_widgets/lib/src/navigation/mounted_host.dart packages/natively_engine/lib/src/engine.dart].each do |f|
+ p="#{a}/natively_sdk/#{f}"; s=File.read(p)
+ s="import 'dart:io' as diagnosticIo;\n"+s
+ index=s.index(/\n(?:class |abstract class |enum |typedef |const |final class |\/\/\/)/)
+ abort "no declaration #{f}" unless index
+ s.insert(index, <<'DART')
+
+void diagnosticDelivery(String value) {
+  diagnosticIo.File('${diagnosticIo.Directory.systemTemp.path}/delivery.log').writeAsStringSync('${DateTime.now().microsecondsSinceEpoch / 1000000} $value\n', mode: diagnosticIo.FileMode.append);
+}
+DART
+ if f.end_with?('native_control.dart')
+  s=s.sub('final control = _controls[descriptor.nodeId];','final control = _controls[descriptor.nodeId];\n    if (descriptor.eventType == "onPressed") diagnosticDelivery("root node=${descriptor.nodeId} control=${control != null} routeEligible=${control == null ? false : NavigationActivity.acceptsNativeAction(control)} callback=${control?.callbacks[descriptor.eventType] != null}");'.gsub('\\n',"\n"))
+ elsif f.end_with?('mounted_host.dart')
+  s=s.sub('final transaction = current.active;','final transaction = current.active;\n                        diagnosticDelivery("eligibility presentation=${entry.presentationId} committed=${current.committed.last.presentationId} transaction=${transaction?.identity.transactionId} native=${transaction?.native} outgoing=${transaction?.before.lastOrNull?.lifetimeId} lifetime=${entry.lifetimeId}");'.gsub('\\n',"\n"))
+  # transaction identity spelling may differ; log only known fields.
+  s=s.gsub('${transaction?.identity.transactionId}', '${transaction != null}')
+ else
+  s=s.sub('final callback = _eventCallbacks[descriptor];','final callback = _eventCallbacks[descriptor];\n      if (descriptor.eventType == "onPressed") diagnosticDelivery("engine node=${descriptor.nodeId} registered=${callback != null}");'.gsub('\\n',"\n"))
+ end
+ File.write(p,s)
+end

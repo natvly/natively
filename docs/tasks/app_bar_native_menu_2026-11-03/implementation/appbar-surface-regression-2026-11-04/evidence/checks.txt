@@ -1,0 +1,692 @@
+# Compact excerpts; full artifacts and hashes are in manifest.json.
+
+## widget-failing-before.log
+  Expected: <false>
+    Actual: <true>
+  leading=true profile=2 ios=null semantic bar content is not an explicit factory
+00:00 +0 -1: Some tests failed.
+
+## native-failing-before-corrected-fixture.log
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:31: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x104da35c0> baseStyle=plain macStyle=automatic buttonSize=medium cornerStyle=dynamic image=<UIImage:0x104d99360 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic automaticallyUpdateForSelection background=<UIBackgroundConfiguration: 0x104e90fc0; Base Style = Custom; cornerRadius = 17>>))" - Semantic bar content must not acquire standalone insets
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:32: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertEqual failed: ("(47.666666666666664, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:31: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x112828a00> baseStyle=plain macStyle=automatic buttonSize=medium cornerStyle=dynamic image=<UIImage:0x104d99360 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic automaticallyUpdateForSelection background=<UIBackgroundConfiguration: 0x104e90ee0; Base Style = Custom; cornerRadius = 17>>))" - Semantic bar content must not acquire standalone insets
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:32: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertEqual failed: ("(47.666666666666664, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:31: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x11282b480> baseStyle=plain macStyle=automatic buttonSize=medium cornerStyle=dynamic image=<UIImage:0x104d99360 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic automaticallyUpdateForSelection background=<UIBackgroundConfiguration: 0x104e917a0; Base Style = Custom; cornerRadius = 17>>))" - Semantic bar content must not acquire standalone insets
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:32: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertEqual failed: ("(47.666666666666664, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:31: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x104da3d40> baseStyle=plain macStyle=automatic buttonSize=medium cornerStyle=dynamic image=<UIImage:0x104d99360 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic automaticallyUpdateForSelection background=<UIBackgroundConfiguration: 0x104e916c0; Base Style = Custom; cornerRadius = 17>>))" - Semantic bar content must not acquire standalone insets
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:32: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertEqual failed: ("(47.666666666666664, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:31: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x11284e440> baseStyle=plain macStyle=automatic buttonSize=medium cornerStyle=dynamic image=<UIImage:0x104d99360 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic automaticallyUpdateForSelection background=<UIBackgroundConfiguration: 0x104e91f80; Base Style = Custom; cornerRadius = 17>>))" - Semantic bar content must not acquire standalone insets
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:32: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertEqual failed: ("(47.666666666666664, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:31: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x11284f480> baseStyle=plain macStyle=automatic buttonSize=medium cornerStyle=dynamic image=<UIImage:0x104d99360 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic automaticallyUpdateForSelection background=<UIBackgroundConfiguration: 0x104e91ea0; Base Style = Custom; cornerRadius = 17>>))" - Semantic bar content must not acquire standalone insets
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:32: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertEqual failed: ("(47.666666666666664, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:31: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x11284f980> baseStyle=plain macStyle=automatic buttonSize=medium cornerStyle=dynamic image=<UIImage:0x104d99360 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic automaticallyUpdateForSelection background=<UIBackgroundConfiguration: 0x104e92060; Base Style = Custom; cornerRadius = 17>>))" - Semantic bar content must not acquire standalone insets
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:32: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertEqual failed: ("(47.666666666666664, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:31: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x11284fe80> baseStyle=plain macStyle=automatic buttonSize=medium cornerStyle=dynamic image=<UIImage:0x104d99360 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic automaticallyUpdateForSelection background=<UIBackgroundConfiguration: 0x104e923e0; Base Style = Custom; cornerRadius = 17>>))" - Semantic bar content must not acquire standalone insets
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:32: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertEqual failed: ("(47.666666666666664, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:31: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x112860500> baseStyle=plain macStyle=automatic buttonSize=medium cornerStyle=dynamic image=<UIImage:0x104d99360 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic automaticallyUpdateForSelection background=<UIBackgroundConfiguration: 0x104e92060; Base Style = Custom; cornerRadius = 17>>))" - Semantic bar content must not acquire standalone insets
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:32: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertEqual failed: ("(47.666666666666664, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:31: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x1128617c0> baseStyle=plain macStyle=automatic buttonSize=medium cornerStyle=dynamic image=<UIImage:0x104d99360 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic automaticallyUpdateForSelection background=<UIBackgroundConfiguration: 0x104e923e0; Base Style = Custom; cornerRadius = 17>>))" - Semantic bar content must not acquire standalone insets
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:32: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertEqual failed: ("(47.666666666666664, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:31: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x1128621c0> baseStyle=plain macStyle=automatic buttonSize=medium cornerStyle=dynamic image=<UIImage:0x104d99360 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic automaticallyUpdateForSelection background=<UIBackgroundConfiguration: 0x104e92680; Base Style = Custom; cornerRadius = 17>>))" - Semantic bar content must not acquire standalone insets
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:32: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertEqual failed: ("(47.666666666666664, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:31: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x1128626c0> baseStyle=plain macStyle=automatic buttonSize=medium cornerStyle=dynamic image=<UIImage:0x104d99360 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic automaticallyUpdateForSelection background=<UIBackgroundConfiguration: 0x104e92060; Base Style = Custom; cornerRadius = 17>>))" - Semantic bar content must not acquire standalone insets
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:32: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertEqual failed: ("(47.666666666666664, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:31: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x112862bc0> baseStyle=plain macStyle=automatic buttonSize=medium cornerStyle=dynamic image=<UIImage:0x104d99360 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic automaticallyUpdateForSelection background=<UIBackgroundConfiguration: 0x104e92840; Base Style = Custom; cornerRadius = 17>>))" - Semantic bar content must not acquire standalone insets
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:32: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertEqual failed: ("(47.666666666666664, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:31: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertNil failed: "Configuration(_impl: UIKit.WrappedObjCImpl<__C.UIButtonConfiguration>(wrapper: <ObjCImplWrapper<UIButtonConfiguration> impl: <UIButtonConfiguration: 0x1128630c0> baseStyle=plain macStyle=automatic buttonSize=medium cornerStyle=dynamic image=<UIImage:0x104d99360 symbol(system: ellipsis)> contentInsets=default imagePlacement=leading imagePadding=0 titlePadding=1 titleAlignment=automatic automaticallyUpdateForSelection background=<UIBackgroundConfiguration: 0x104e92060; Base Style = Custom; cornerRadius = 17>>))" - Semantic bar content must not acquire standalone insets
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:32: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing] : XCTAssertEqual failed: ("(47.666666666666664, 34.333333333333336)") is not equal to ("(23.666666666666668, 18.0)")
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing]' failed (0.301 seconds).
+	 Executed 1 test, with 28 failures (0 unexpected) in 0.301 (0.302) seconds
+	 Executed 1 test, with 28 failures (0 unexpected) in 0.301 (0.303) seconds
+	 Executed 1 test, with 28 failures (0 unexpected) in 0.301 (0.304) seconds
+** TEST FAILED **
+
+## widget-final-corrected-path.log
+00:02 +198: All tests passed!
+
+## widget-analysis.log
+Analyzing text_button.dart, app_bar_native_menu_test.dart...
+No issues found!
+
+## fixture-analysis-final-scoped.log
+Analyzing main.dart...
+No issues found!
+
+## native-final-preserved-26.log
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testBodySlotPreservesOuterFrameAndSoleAccessibleButton]' passed (0.422 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testCapabilityIsIndependentOfButtonAndSearchCapabilities]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots]' passed (0.200 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership]' passed (0.010 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDetachedRootIsReattachedWhenItsViewIsReused]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testEmptyReservationPreferredGrowthAndCompressedAllocation]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testNativeButtonInsetsBoundsAndInputRemainOnControl]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testNavigationBarRoutesRealHitToBackingButton]' passed (0.013 seconds).
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.649 (0.652) seconds
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets]' passed (0.009 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonRetainedFontAndForegroundClear]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonScaleOnceAndMetricStateInvariance]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testFittingQueryVersusAllocatedNativeGeometry]' passed (0.031 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHeldStyleUpdateRetainsNativeStateAndDisabledForeground]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration]' passed (0.106 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeContrastAndFocusEligibilityMetricParity]' passed (0.099 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleRetainedShapeClipAndAccessibilityState]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleV5IndependentExtensionAndClosedFailures]' passed (0.009 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRequiredSelfConstraintsQueryDoesNotAllocateFrame]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedBackgroundReplacementClearingAndExplicitTransparency]' passed (0.777 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedSystemStateAndHeldStyleRenderedParity]' passed (1.654 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing]' passed (0.036 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarWirePreservesExplicitConfigurationFallback]' passed (0.010 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testStyledV4PaddingParityValidationAndLegacyDispatch]' passed (0.008 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemBackgroundDefaultsAndForegroundOnlyRenderedParity]' passed (1.187 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemForegroundClearingAndNativeTintInheritance]' passed (0.128 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testTaggedButtonWireContextFittingAndClosedFailures]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV8ControlSizeWireMatchesIndependentUIKit]' passed (0.023 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV9StyleWireMatchesUIKitAndRejectsInvalidSelectors]' passed (0.005 seconds).
+	 Executed 20 tests, with 0 failures (0 unexpected) in 4.097 (4.105) seconds
+Test Case '-[NativelyIosTests.NativeMenuTests testAssociationOwnerValidation]' passed (0.037 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testMalformedSnapshotsAreRejected]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testRecursiveHierarchyUsesNativeMenusAndOnlyEnabledLeavesSelect]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testStatesAndOmittedPreferenceUseIndependentUIKitDefaults]' passed (0.001 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.042 (0.043) seconds
+Test Case '-[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent]' passed (0.009 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups]' passed (0.085 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.094 (0.095) seconds
+	 Executed 34 tests, with 0 failures (0 unexpected) in 4.881 (4.897) seconds
+	 Executed 34 tests, with 0 failures (0 unexpected) in 4.881 (4.900) seconds
+** TEST SUCCEEDED **
+
+## native-final-preserved-27.log
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testBodySlotPreservesOuterFrameAndSoleAccessibleButton]' passed (0.554 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testCapabilityIsIndependentOfButtonAndSearchCapabilities]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots]' passed (1.069 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership]' passed (0.016 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDetachedRootIsReattachedWhenItsViewIsReused]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testEmptyReservationPreferredGrowthAndCompressedAllocation]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testNativeButtonInsetsBoundsAndInputRemainOnControl]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testNavigationBarRoutesRealHitToBackingButton]' passed (0.027 seconds).
+	 Executed 8 tests, with 0 failures (0 unexpected) in 1.670 (1.676) seconds
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets]' passed (0.435 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonRetainedFontAndForegroundClear]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonScaleOnceAndMetricStateInvariance]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testFittingQueryVersusAllocatedNativeGeometry]' passed (0.032 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHeldStyleUpdateRetainsNativeStateAndDisabledForeground]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration]' passed (0.122 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeContrastAndFocusEligibilityMetricParity]' passed (0.113 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleRetainedShapeClipAndAccessibilityState]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleV5IndependentExtensionAndClosedFailures]' passed (0.015 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRequiredSelfConstraintsQueryDoesNotAllocateFrame]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedBackgroundReplacementClearingAndExplicitTransparency]' passed (0.902 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedSystemStateAndHeldStyleRenderedParity]' passed (1.702 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing]' passed (0.010 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarWirePreservesExplicitConfigurationFallback]' passed (0.006 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testStyledV4PaddingParityValidationAndLegacyDispatch]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemBackgroundDefaultsAndForegroundOnlyRenderedParity]' passed (0.797 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemForegroundClearingAndNativeTintInheritance]' passed (0.153 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testTaggedButtonWireContextFittingAndClosedFailures]' passed (0.005 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV8ControlSizeWireMatchesIndependentUIKit]' passed (0.029 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV9StyleWireMatchesUIKitAndRejectsInvalidSelectors]' passed (0.007 seconds).
+	 Executed 20 tests, with 0 failures (0 unexpected) in 4.348 (4.358) seconds
+Test Case '-[NativelyIosTests.NativeMenuTests testAssociationOwnerValidation]' passed (0.042 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testMalformedSnapshotsAreRejected]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testRecursiveHierarchyUsesNativeMenusAndOnlyEnabledLeavesSelect]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testStatesAndOmittedPreferenceUseIndependentUIKitDefaults]' passed (0.001 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.048 (0.049) seconds
+Test Case '-[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent]' passed (0.011 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups]' passed (0.078 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.089 (0.090) seconds
+	 Executed 34 tests, with 0 failures (0 unexpected) in 6.155 (6.177) seconds
+	 Executed 34 tests, with 0 failures (0 unexpected) in 6.155 (6.184) seconds
+** TEST SUCCEEDED **
+
+## application-build-preserved-final.log
+Xcode build done.                                           89.5s
+✓ Built build/ios/iphonesimulator/Runner.app
+
+## application-final-26.log
+PAINT Leading ellipsis dark=true pixels=112x112 component=604
+PAINT Menu ellipsis dark=true pixels=112x112 component=604
+PAINT Ordinary ellipsis dark=true pixels=112x112 component=604
+PAINT Leading ellipsis dark=true pixels=112x112 component=604
+PAINT Menu ellipsis dark=true pixels=112x112 component=604
+PAINT Ordinary ellipsis dark=true pixels=112x112 component=604
+PAINT Leading ellipsis dark=true pixels=132x132 component=13912
+PAINT Menu ellipsis dark=true pixels=132x132 component=13912
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13912
+PAINT Leading ellipsis dark=true pixels=132x132 component=13912
+PAINT Menu ellipsis dark=true pixels=132x132 component=13912
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13912
+PAINT Leading ellipsis dark=true pixels=132x132 component=13912
+PAINT Menu ellipsis dark=true pixels=132x132 component=13912
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13912
+PAINT Leading ellipsis dark=true pixels=132x132 component=13912
+PAINT Menu ellipsis dark=true pixels=132x132 component=13912
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13912
+PAINT Leading ellipsis dark=false pixels=12x12 component=120
+PAINT Menu ellipsis dark=false pixels=12x12 component=120
+PAINT Ordinary ellipsis dark=false pixels=13x12 component=120
+PAINT Leading ellipsis dark=false pixels=13x12 component=120
+PAINT Menu ellipsis dark=false pixels=12x12 component=120
+PAINT Ordinary ellipsis dark=false pixels=13x12 component=120
+PAINT Leading ellipsis dark=false pixels=132x132 component=13627
+PAINT Menu ellipsis dark=false pixels=132x132 component=13627
+PAINT Ordinary ellipsis dark=false pixels=132x132 component=13902
+PAINT Leading ellipsis dark=false pixels=132x132 component=13902
+PAINT Menu ellipsis dark=false pixels=132x132 component=13627
+PAINT Ordinary ellipsis dark=false pixels=132x132 component=13902
+PAINT Leading ellipsis dark=false pixels=132x132 component=13627
+PAINT Menu ellipsis dark=false pixels=132x132 component=13627
+PAINT Ordinary ellipsis dark=false pixels=132x132 component=13902
+PAINT Leading ellipsis dark=false pixels=132x132 component=13902
+PAINT Menu ellipsis dark=false pixels=132x132 component=13627
+PAINT Ordinary ellipsis dark=false pixels=132x132 component=13902
+Test Case '-[ControlTests.ControlTests testAppBarSurfacePairs]' passed (256.740 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 256.740 (256.743) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 256.740 (256.744) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 256.740 (256.745) seconds
+** TEST EXECUTE SUCCEEDED **
+
+## application-paint-final-27.log
+PAINT Leading ellipsis dark=true pixels=132x132 painted=13724
+PAINT Menu ellipsis dark=true pixels=132x132 painted=13729
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=13724
+PAINT Leading ellipsis dark=true pixels=132x132 painted=13724
+PAINT Menu ellipsis dark=true pixels=132x132 painted=13727
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=13724
+PAINT Leading ellipsis dark=true pixels=132x132 painted=13908
+PAINT Menu ellipsis dark=true pixels=132x132 painted=13910
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=13908
+PAINT Leading ellipsis dark=true pixels=132x132 painted=13908
+PAINT Menu ellipsis dark=true pixels=132x132 painted=13910
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=13908
+PAINT Leading ellipsis dark=true pixels=132x132 painted=13908
+PAINT Menu ellipsis dark=true pixels=132x132 painted=13910
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=13908
+PAINT Leading ellipsis dark=true pixels=132x132 painted=13908
+PAINT Menu ellipsis dark=true pixels=132x132 painted=13910
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=13908
+PAINT Leading ellipsis dark=false pixels=136x133 painted=904
+PAINT Menu ellipsis dark=false pixels=136x133 painted=907
+PAINT Ordinary ellipsis dark=false pixels=136x133 painted=904
+PAINT Leading ellipsis dark=false pixels=136x133 painted=903
+PAINT Menu ellipsis dark=false pixels=136x133 painted=907
+PAINT Ordinary ellipsis dark=false pixels=136x133 painted=904
+PAINT Leading ellipsis dark=false pixels=136x136 painted=14325
+PAINT Menu ellipsis dark=false pixels=136x136 painted=14325
+PAINT Ordinary ellipsis dark=false pixels=136x136 painted=14337
+PAINT Leading ellipsis dark=false pixels=136x136 painted=14337
+PAINT Menu ellipsis dark=false pixels=136x136 painted=14325
+PAINT Ordinary ellipsis dark=false pixels=136x136 painted=14337
+PAINT Leading ellipsis dark=false pixels=136x136 painted=14325
+PAINT Menu ellipsis dark=false pixels=136x136 painted=14325
+PAINT Ordinary ellipsis dark=false pixels=136x136 painted=14337
+PAINT Leading ellipsis dark=false pixels=136x136 painted=14337
+PAINT Menu ellipsis dark=false pixels=136x136 painted=14325
+PAINT Ordinary ellipsis dark=false pixels=136x136 painted=14337
+Test Case '-[ControlTests.ControlTests testAppBarSurfacePairs]' passed (244.490 seconds).
+PAINT Leading ellipsis dark=true pixels=132x132 painted=13724
+PAINT Menu ellipsis dark=true pixels=132x132 painted=13727
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=13724
+PAINT Leading ellipsis dark=true pixels=132x132 painted=13908
+PAINT Menu ellipsis dark=true pixels=132x132 painted=13910
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=13908
+PAINT Leading ellipsis dark=false pixels=136x133 painted=904
+PAINT Menu ellipsis dark=false pixels=136x133 painted=907
+PAINT Ordinary ellipsis dark=false pixels=136x133 painted=951
+PAINT Leading ellipsis dark=false pixels=136x136 painted=14325
+PAINT Menu ellipsis dark=false pixels=136x136 painted=14325
+PAINT Ordinary ellipsis dark=false pixels=136x136 painted=14294
+Test Case '-[ControlTests.ControlTests testIndependentUIKitSemanticBarPairs]' passed (45.214 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 289.704 (289.709) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 289.704 (289.710) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 289.704 (289.712) seconds
+** TEST EXECUTE SUCCEEDED **
+
+## application-paint-refined-26.log
+PAINT Leading ellipsis dark=true pixels=132x132 painted=1587 method=paint-union
+PAINT Menu ellipsis dark=true pixels=132x132 painted=1587 method=paint-union
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=1587 method=paint-union
+PAINT Leading ellipsis dark=true pixels=132x132 painted=13912 method=paint-union
+PAINT Menu ellipsis dark=true pixels=132x132 painted=13912 method=paint-union
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=13912 method=paint-union
+PAINT Leading ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+PAINT Menu ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+PAINT Ordinary ellipsis dark=false pixels=132x132 painted=358 method=four-axis-bright-rim
+PAINT Leading ellipsis dark=false pixels=132x132 painted=13627 method=paint-union
+PAINT Menu ellipsis dark=false pixels=132x132 painted=13627 method=paint-union
+PAINT Ordinary ellipsis dark=false pixels=132x132 painted=13902 method=paint-union
+Test Case '-[ControlTests.ControlTests testAppBarSemanticPaintPairs]' passed (43.114 seconds).
+PAINT Leading ellipsis dark=true pixels=132x132 painted=1587 method=paint-union
+PAINT Menu ellipsis dark=true pixels=132x132 painted=1587 method=paint-union
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=1637 method=paint-union
+PAINT Leading ellipsis dark=true pixels=132x132 painted=13912 method=paint-union
+PAINT Menu ellipsis dark=true pixels=132x132 painted=13912 method=paint-union
+PAINT Ordinary ellipsis dark=true pixels=132x132 painted=13912 method=paint-union
+PAINT Leading ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+PAINT Menu ellipsis dark=false pixels=132x132 painted=359 method=four-axis-bright-rim
+PAINT Ordinary ellipsis dark=false pixels=132x132 painted=406 method=four-axis-bright-rim
+PAINT Leading ellipsis dark=false pixels=132x132 painted=13627 method=paint-union
+PAINT Menu ellipsis dark=false pixels=132x132 painted=13627 method=paint-union
+PAINT Ordinary ellipsis dark=false pixels=132x132 painted=13902 method=paint-union
+Test Case '-[ControlTests.ControlTests testIndependentUIKitSemanticBarPairs]' passed (43.040 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 86.154 (86.157) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 86.154 (86.158) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 86.154 (86.159) seconds
+** TEST EXECUTE SUCCEEDED **
+
+## reference-26.log
+PAINT Leading ellipsis dark=true pixels=112x112 component=604
+PAINT Menu ellipsis dark=true pixels=112x112 component=604
+PAINT Ordinary ellipsis dark=true pixels=112x112 component=604
+PAINT Leading ellipsis dark=true pixels=112x112 component=604
+PAINT Menu ellipsis dark=true pixels=112x112 component=604
+PAINT Ordinary ellipsis dark=true pixels=112x112 component=604
+PAINT Leading ellipsis dark=true pixels=132x132 component=13912
+PAINT Menu ellipsis dark=true pixels=132x132 component=13912
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13912
+PAINT Leading ellipsis dark=true pixels=132x132 component=13912
+PAINT Menu ellipsis dark=true pixels=132x132 component=13912
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13912
+PAINT Leading ellipsis dark=true pixels=132x132 component=13912
+PAINT Menu ellipsis dark=true pixels=132x132 component=13912
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13912
+PAINT Leading ellipsis dark=true pixels=132x132 component=13912
+PAINT Menu ellipsis dark=true pixels=132x132 component=13912
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13912
+PAINT Leading ellipsis dark=false pixels=12x12 component=120
+PAINT Menu ellipsis dark=false pixels=12x12 component=120
+PAINT Ordinary ellipsis dark=false pixels=13x13 component=136
+PAINT Leading ellipsis dark=false pixels=13x13 component=136
+PAINT Menu ellipsis dark=false pixels=12x12 component=120
+PAINT Ordinary ellipsis dark=false pixels=13x13 component=136
+PAINT Leading ellipsis dark=false pixels=132x132 component=13627
+PAINT Menu ellipsis dark=false pixels=132x132 component=13627
+PAINT Ordinary ellipsis dark=false pixels=132x132 component=13902
+PAINT Leading ellipsis dark=false pixels=132x132 component=13902
+PAINT Menu ellipsis dark=false pixels=132x132 component=13627
+PAINT Ordinary ellipsis dark=false pixels=132x132 component=13902
+PAINT Leading ellipsis dark=false pixels=132x132 component=13627
+PAINT Menu ellipsis dark=false pixels=132x132 component=13627
+PAINT Ordinary ellipsis dark=false pixels=132x132 component=13902
+PAINT Leading ellipsis dark=false pixels=132x132 component=13902
+PAINT Menu ellipsis dark=false pixels=132x132 component=13627
+PAINT Ordinary ellipsis dark=false pixels=132x132 component=13902
+Test Case '-[ControlTests.ControlTests testIndependentUIKitSurfacePairs]' passed (250.201 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 250.201 (250.203) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 250.201 (250.204) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 250.201 (250.205) seconds
+** TEST EXECUTE SUCCEEDED **
+
+## native-failing-before.log
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:19:17: error: argument 'iosAppearance' must precede argument 'iconImage'
+    |                 `- error: argument 'iosAppearance' must precede argument 'iconImage'
+** TEST FAILED **
+
+## native-styling-final-26.log
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testBodySlotPreservesOuterFrameAndSoleAccessibleButton]' passed (0.305 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testCapabilityIsIndependentOfButtonAndSearchCapabilities]' passed (0.000 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots]' passed (0.136 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership]' passed (0.007 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDetachedRootIsReattachedWhenItsViewIsReused]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testEmptyReservationPreferredGrowthAndCompressedAllocation]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testNativeButtonInsetsBoundsAndInputRemainOnControl]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testNavigationBarRoutesRealHitToBackingButton]' passed (0.011 seconds).
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.462 (0.464) seconds
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets]' passed (0.013 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonRetainedFontAndForegroundClear]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonScaleOnceAndMetricStateInvariance]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testFittingQueryVersusAllocatedNativeGeometry]' passed (0.021 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHeldStyleUpdateRetainsNativeStateAndDisabledForeground]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration]' passed (0.087 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeContrastAndFocusEligibilityMetricParity]' passed (0.095 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleRetainedShapeClipAndAccessibilityState]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleV5IndependentExtensionAndClosedFailures]' passed (0.007 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRequiredSelfConstraintsQueryDoesNotAllocateFrame]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedBackgroundReplacementClearingAndExplicitTransparency]' passed (0.780 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedSystemStateAndHeldStyleRenderedParity]' passed (1.512 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing]' passed (0.009 seconds).
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:1016: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarWirePreservesExplicitConfigurationFallback] : failed: caught error: "ButtonWireError(code: -19)"
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarWirePreservesExplicitConfigurationFallback]' failed (0.430 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testStyledV4PaddingParityValidationAndLegacyDispatch]' passed (0.008 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemBackgroundDefaultsAndForegroundOnlyRenderedParity]' passed (0.791 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemForegroundClearingAndNativeTintInheritance]' passed (0.124 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testTaggedButtonWireContextFittingAndClosedFailures]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV8ControlSizeWireMatchesIndependentUIKit]' passed (0.027 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV9StyleWireMatchesUIKitAndRejectsInvalidSelectors]' passed (0.004 seconds).
+	 Executed 20 tests, with 1 failure (1 unexpected) in 3.923 (3.930) seconds
+Test Case '-[NativelyIosTests.NativeMenuTests testAssociationOwnerValidation]' passed (0.031 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testMalformedSnapshotsAreRejected]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testRecursiveHierarchyUsesNativeMenusAndOnlyEnabledLeavesSelect]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testStatesAndOmittedPreferenceUseIndependentUIKitDefaults]' passed (0.001 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.035 (0.036) seconds
+Test Case '-[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent]' passed (0.008 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups]' passed (0.063 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.071 (0.071) seconds
+	 Executed 34 tests, with 1 failure (1 unexpected) in 4.490 (4.502) seconds
+	 Executed 34 tests, with 1 failure (1 unexpected) in 4.490 (4.510) seconds
+** TEST FAILED **
+
+## native-styling-final-27.log
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testBodySlotPreservesOuterFrameAndSoleAccessibleButton]' passed (0.586 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testCapabilityIsIndependentOfButtonAndSearchCapabilities]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testComposedContentUsesNativeImageAllocationInBothToolbarSlots]' passed (0.955 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDefaultAvatarFittingKeepsLiveContentAndToolbarOwnership]' passed (0.014 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testDetachedRootIsReattachedWhenItsViewIsReused]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testEmptyReservationPreferredGrowthAndCompressedAllocation]' passed (0.001 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testNativeButtonInsetsBoundsAndInputRemainOnControl]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.AppBarSubtreeTests testNavigationBarRoutesRealHitToBackingButton]' passed (0.018 seconds).
+	 Executed 8 tests, with 0 failures (0 unexpected) in 1.579 (1.584) seconds
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonFittingConstraintsAndNativeInsets]' passed (0.232 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonRetainedFontAndForegroundClear]' passed (0.003 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testConfiguredButtonScaleOnceAndMetricStateInvariance]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testFittingQueryVersusAllocatedNativeGeometry]' passed (0.039 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHeldStyleUpdateRetainsNativeStateAndDisabledForeground]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testHostedDefaultIconsUseToolbarContentAndRetainExplicitConfiguration]' passed (0.125 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeContrastAndFocusEligibilityMetricParity]' passed (0.111 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleRetainedShapeClipAndAccessibilityState]' passed (0.007 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testNativeTitleV5IndependentExtensionAndClosedFailures]' passed (0.014 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRequiredSelfConstraintsQueryDoesNotAllocateFrame]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedBackgroundReplacementClearingAndExplicitTransparency]' passed (0.880 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testRetainedSystemStateAndHeldStyleRenderedParity]' passed (1.585 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarIconsKeepContextualFittingAcrossProfilesAndClearing]' passed (0.010 seconds).
+/Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift:1016: error: -[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarWirePreservesExplicitConfigurationFallback] : failed: caught error: "ButtonWireError(code: -19)"
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSemanticBarWirePreservesExplicitConfigurationFallback]' failed (0.242 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testStyledV4PaddingParityValidationAndLegacyDispatch]' passed (0.009 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemBackgroundDefaultsAndForegroundOnlyRenderedParity]' passed (0.788 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testSystemForegroundClearingAndNativeTintInheritance]' passed (0.132 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testTaggedButtonWireContextFittingAndClosedFailures]' passed (0.004 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV8ControlSizeWireMatchesIndependentUIKit]' passed (0.030 seconds).
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testV9StyleWireMatchesUIKitAndRejectsInvalidSelectors]' passed (0.006 seconds).
+	 Executed 20 tests, with 1 failure (1 unexpected) in 4.225 (4.234) seconds
+Test Case '-[NativelyIosTests.NativeMenuTests testAssociationOwnerValidation]' passed (0.047 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testMalformedSnapshotsAreRejected]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testRecursiveHierarchyUsesNativeMenusAndOnlyEnabledLeavesSelect]' passed (0.002 seconds).
+Test Case '-[NativelyIosTests.NativeMenuTests testStatesAndOmittedPreferenceUseIndependentUIKitDefaults]' passed (0.001 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.052 (0.054) seconds
+Test Case '-[NativelyIosTests.NativelyIosTests testBodyAvatarHostKeepsButtonInItsOriginalParent]' passed (0.007 seconds).
+Test Case '-[NativelyIosTests.NativelyIosTests testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups]' passed (0.073 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.081 (0.082) seconds
+	 Executed 34 tests, with 1 failure (1 unexpected) in 5.936 (5.956) seconds
+	 Executed 34 tests, with 1 failure (1 unexpected) in 5.936 (5.961) seconds
+
+## widget-final.log
+  Failed to load "test/icon_button_appbar_test.dart": Does not exist.
+00:00 +35 -1: Some tests failed.
+
+## appbar-after-27.log
+PAINT Leading ellipsis dark=true pixels=132x132 component=13724
+PAINT Menu ellipsis dark=true pixels=132x132 component=13729
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13724
+PAINT Leading ellipsis dark=true pixels=132x132 component=13724
+PAINT Menu ellipsis dark=true pixels=132x132 component=13727
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13724
+PAINT Leading ellipsis dark=true pixels=132x132 component=13908
+PAINT Menu ellipsis dark=true pixels=132x132 component=13910
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13908
+PAINT Leading ellipsis dark=true pixels=132x132 component=13908
+PAINT Menu ellipsis dark=true pixels=132x132 component=13910
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13908
+PAINT Leading ellipsis dark=true pixels=132x132 component=13908
+PAINT Menu ellipsis dark=true pixels=132x132 component=13910
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13908
+PAINT Leading ellipsis dark=true pixels=132x132 component=13908
+PAINT Menu ellipsis dark=true pixels=132x132 component=13910
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13908
+PAINT Leading ellipsis dark=false pixels=162x150 component=24300
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Leading ellipsis
+PAINT Menu ellipsis dark=false pixels=162x150 component=24300
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Menu ellipsis
+PAINT Ordinary ellipsis dark=false pixels=162x150 component=24025
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Ordinary ellipsis
+PAINT Leading ellipsis dark=false pixels=162x150 component=24025
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Leading ellipsis
+PAINT Menu ellipsis dark=false pixels=162x150 component=24300
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Menu ellipsis
+PAINT Ordinary ellipsis dark=false pixels=162x150 component=24025
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Ordinary ellipsis
+PAINT Leading ellipsis dark=false pixels=162x150 component=24025
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Leading ellipsis
+PAINT Menu ellipsis dark=false pixels=162x150 component=24025
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Menu ellipsis
+PAINT Ordinary ellipsis dark=false pixels=162x150 component=24037
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Ordinary ellipsis
+PAINT Leading ellipsis dark=false pixels=162x150 component=24037
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Leading ellipsis
+PAINT Menu ellipsis dark=false pixels=162x150 component=24025
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Menu ellipsis
+PAINT Ordinary ellipsis dark=false pixels=162x150 component=24037
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Ordinary ellipsis
+PAINT Leading ellipsis dark=false pixels=162x150 component=24025
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Leading ellipsis
+PAINT Menu ellipsis dark=false pixels=162x150 component=24025
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Menu ellipsis
+PAINT Ordinary ellipsis dark=false pixels=162x150 component=24037
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Ordinary ellipsis
+PAINT Leading ellipsis dark=false pixels=162x150 component=24037
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Leading ellipsis
+PAINT Menu ellipsis dark=false pixels=162x150 component=24025
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Menu ellipsis
+PAINT Ordinary ellipsis dark=false pixels=162x150 component=24037
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("162.0") is not equal to ("150.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Ordinary ellipsis
+Test Case '-[ControlTests.ControlTests testAppBarSurfacePairs]' failed (238.005 seconds).
+	 Executed 1 test, with 18 failures (0 unexpected) in 238.005 (238.014) seconds
+	 Executed 1 test, with 18 failures (0 unexpected) in 238.005 (238.015) seconds
+	 Executed 1 test, with 18 failures (0 unexpected) in 238.005 (238.017) seconds
+  4   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  5   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  6   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+  7   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+  8   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  9   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 10   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 11   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  4   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  5   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  6   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  7   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+  8   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+  9   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 10   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 11   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 12   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  4   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  5   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  6   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  7   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+  8   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+  9   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 10   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 11   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 12   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  4   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  5   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  6   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  7   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+  8   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+  9   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 10   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 11   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 12   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  4   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  5   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  6   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  7   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+  8   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+  9   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 10   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 11   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 12   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  4   -[IDESchemeAction setUpActionDependenciesForCorePhaseOperation:shouldRunPostActionsBlock:prePhaseEnvironmentPopulationBlock:postPhaseEnvironmentPopulationBlock:handlePreActionsActivityLogSection:handlePostActionsActivityLogSection:buildParameters:schemeActionResultOperation:error:] (in IDEFoundation)
+  6   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  7   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  8   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  9   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+ 10   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+ 11   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 12   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 13   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 14   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  4   -[IDESchemeAction setUpActionDependenciesForCorePhaseOperation:shouldRunPostActionsBlock:prePhaseEnvironmentPopulationBlock:postPhaseEnvironmentPopulationBlock:handlePreActionsActivityLogSection:handlePostActionsActivityLogSection:buildParameters:schemeActionResultOperation:error:] (in IDEFoundation)
+  6   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  7   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  8   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  9   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+ 10   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+ 11   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 12   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 13   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 14   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  2   -[IDESchemeAction setUpActionDependenciesForCorePhaseOperation:shouldRunPostActionsBlock:prePhaseEnvironmentPopulationBlock:postPhaseEnvironmentPopulationBlock:handlePreActionsActivityLogSection:handlePostActionsActivityLogSection:buildParameters:schemeActionResultOperation:error:] (in IDEFoundation)
+  4   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  5   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  6   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  7   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+  8   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+  9   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 10   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 11   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 12   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  2   -[IDESchemeAction setUpActionDependenciesForCorePhaseOperation:shouldRunPostActionsBlock:prePhaseEnvironmentPopulationBlock:postPhaseEnvironmentPopulationBlock:handlePreActionsActivityLogSection:handlePostActionsActivityLogSection:buildParameters:schemeActionResultOperation:error:] (in IDEFoundation)
+  4   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  5   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  6   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  7   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+  8   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+  9   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 10   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 11   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 12   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  2   -[IDETestRunSession testOperationForTestRunSpecificationGroups:executionEnvironment:invocationRecord:actionRecord:schemeIdentifier:outSchemeActionResultOperation:launchParametersBlock:actionCallbackBlock:error:] (in IDEFoundation)
+  3   -[IDETestManager testOperationForTestRunSpecificationGroups:executionEnvironment:runDestinationPool:invocationRecord:actionRecord:schemeIdentifier:outSchemeActionResultOperation:launchParametersBlock:actionCallbackBlock:error:] (in IDEFoundation)
+  5   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  6   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  7   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  8   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+  9   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+ 10   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 11   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 12   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 13   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  2   -[IDESchemeAction setUpActionDependenciesForCorePhaseOperation:shouldRunPostActionsBlock:prePhaseEnvironmentPopulationBlock:postPhaseEnvironmentPopulationBlock:handlePreActionsActivityLogSection:handlePostActionsActivityLogSection:buildParameters:schemeActionResultOperation:error:] (in IDEFoundation)
+  4   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  5   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  6   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  7   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+  8   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+  9   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 10   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 11   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 12   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  5   -[IDESchemeAction setUpActionDependenciesForCorePhaseOperation:shouldRunPostActionsBlock:prePhaseEnvironmentPopulationBlock:postPhaseEnvironmentPopulationBlock:handlePreActionsActivityLogSection:handlePostActionsActivityLogSection:buildParameters:schemeActionResultOperation:error:] (in IDEFoundation)
+  7   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  8   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  9   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 10   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+ 11   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+ 12   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 13   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 14   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 15   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  4   -[IDESchemeAction setUpActionDependenciesForCorePhaseOperation:shouldRunPostActionsBlock:prePhaseEnvironmentPopulationBlock:postPhaseEnvironmentPopulationBlock:handlePreActionsActivityLogSection:handlePostActionsActivityLogSection:buildParameters:schemeActionResultOperation:error:] (in IDEFoundation)
+  6   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  7   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  8   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  9   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+ 10   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+ 11   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 12   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 13   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 14   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  2   -[IDETestRunSession testOperationForTestRunSpecificationGroups:executionEnvironment:invocationRecord:actionRecord:schemeIdentifier:outSchemeActionResultOperation:launchParametersBlock:actionCallbackBlock:error:] (in IDEFoundation)
+  3   -[IDETestManager testOperationForTestRunSpecificationGroups:executionEnvironment:runDestinationPool:invocationRecord:actionRecord:schemeIdentifier:outSchemeActionResultOperation:launchParametersBlock:actionCallbackBlock:error:] (in IDEFoundation)
+  5   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  6   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  7   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  8   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+  9   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+ 10   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 11   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 12   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 13   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  2   -[IDETestRunSession testOperationForTestRunSpecificationGroups:executionEnvironment:invocationRecord:actionRecord:schemeIdentifier:outSchemeActionResultOperation:launchParametersBlock:actionCallbackBlock:error:] (in IDEFoundation)
+  3   -[IDETestManager testOperationForTestRunSpecificationGroups:executionEnvironment:runDestinationPool:invocationRecord:actionRecord:schemeIdentifier:outSchemeActionResultOperation:launchParametersBlock:actionCallbackBlock:error:] (in IDEFoundation)
+  5   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  6   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  7   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  8   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+  9   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+ 10   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 11   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 12   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 13   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  2   -[IDESchemeAction setUpActionDependenciesForCorePhaseOperation:shouldRunPostActionsBlock:prePhaseEnvironmentPopulationBlock:postPhaseEnvironmentPopulationBlock:handlePreActionsActivityLogSection:handlePostActionsActivityLogSection:buildParameters:schemeActionResultOperation:error:] (in IDEFoundation)
+  4   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  5   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  6   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  7   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+  8   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+  9   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 10   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 11   -[Xcode3CommandLineBuildTool doSchemeBuildWithRunDestinations:runDestinationIdx:wantsSkip:buildActionTimingSection:timingSection:buildAction:isMoreDesinationsPending:actionResultBlock:title:buildLog:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+ 12   -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:] (in Xcode3Core)
+  4   -[IDEScheme(TestSchemeAction) executionOperationForTestSchemeActionWithOperationParameters:command:buildOperationVariantSpecifiers:buildOperationGroup:schemeActionResult:buildParameters:shouldOnlyBuild:runDestination:orderedOperations:schemeActionRecord:deviceAvailableChecker:actionCallbackBlock:error:] (in IDEFoundation)
+  5   -[IDEScheme _executionOperationForSchemeOperationParameters:build:onlyBuild:buildParameters:title:buildLog:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:actionCallbackBlock:] (in IDEFoundation)
+  6   -[IDEScheme(TestSchemeAction) schemeTestActionOperationForSchemeOperationParameters:onlyBuild:buildLog:deviceAvailableChecker:buildParameters:shouldBuild:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+  7   -[IDEScheme buildAndActionTaskForSchemeOperationParameters:shouldBuild:onlyBuild:buildParameters:buildLog:deviceAvailableChecker:restorePersistedBuildResults:dontActuallyRunCommands:error:completionBlock:] (in IDEFoundation)
+  8   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:deviceAvailableChecker:error:completionBlock:] (in IDEFoundation)
+  9   -[IDEScheme schemeOperationForSchemeOperationParameters:buildLog:overridingProperties:overridingBuildConfiguration:dontActuallyRunCommands:restorePersistedBuildResults:error:completionBlock:] (in IDEFoundation)
+ 10   -[Xcode3CommandLineBuildTool(TestSchemeAction) buildForTestSchemeCommandWantsSkip:buildAction:isProjectBuild:title:buildLog:isMoreDestinationsPending:runDestinations:runDestination:schemeCommand:executionEnvironment:restorePersistedBuildResults:operationToEnqueue:error:] (in Xcode3Core)
+
+## application-final-27.log
+PAINT Leading ellipsis dark=true pixels=132x132 component=13724
+PAINT Menu ellipsis dark=true pixels=132x132 component=13729
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13724
+PAINT Leading ellipsis dark=true pixels=132x132 component=13724
+PAINT Menu ellipsis dark=true pixels=132x132 component=13727
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13724
+PAINT Leading ellipsis dark=true pixels=132x132 component=13908
+PAINT Menu ellipsis dark=true pixels=132x132 component=13910
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13908
+PAINT Leading ellipsis dark=true pixels=132x132 component=13908
+PAINT Menu ellipsis dark=true pixels=132x132 component=13910
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13908
+PAINT Leading ellipsis dark=true pixels=132x132 component=13908
+PAINT Menu ellipsis dark=true pixels=132x132 component=13910
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13908
+PAINT Leading ellipsis dark=true pixels=132x132 component=13908
+PAINT Menu ellipsis dark=true pixels=132x132 component=13910
+PAINT Ordinary ellipsis dark=true pixels=132x132 component=13908
+PAINT Leading ellipsis dark=false pixels=30x107 component=209
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("30.0") is not equal to ("107.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Leading ellipsis
+PAINT Menu ellipsis dark=false pixels=30x107 component=211
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("30.0") is not equal to ("107.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Menu ellipsis
+PAINT Ordinary ellipsis dark=false pixels=30x107 component=210
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("30.0") is not equal to ("107.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Ordinary ellipsis
+PAINT Leading ellipsis dark=false pixels=30x107 component=209
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("30.0") is not equal to ("107.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Leading ellipsis
+PAINT Menu ellipsis dark=false pixels=30x107 component=211
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("30.0") is not equal to ("107.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Menu ellipsis
+PAINT Ordinary ellipsis dark=false pixels=30x107 component=210
+/Users/binemmanuel/.codex/tmp/natively-appbar-fitting-20261104/driver/ControlTests.swift:90: error: -[ControlTests.ControlTests testAppBarSurfacePairs] : XCTAssertEqualWithAccuracy failed: ("30.0") is not equal to ("107.0") +/- ("3.0") - Equivalent isolated toolbar backgrounds must remain circular: Ordinary ellipsis
+PAINT Leading ellipsis dark=false pixels=136x136 component=14325
+PAINT Menu ellipsis dark=false pixels=136x136 component=14325
+PAINT Ordinary ellipsis dark=false pixels=136x136 component=14337
+PAINT Leading ellipsis dark=false pixels=136x136 component=14337
+PAINT Menu ellipsis dark=false pixels=136x136 component=14325
+PAINT Ordinary ellipsis dark=false pixels=136x136 component=14337
+PAINT Leading ellipsis dark=false pixels=136x136 component=14325
+PAINT Menu ellipsis dark=false pixels=136x136 component=14325
+PAINT Ordinary ellipsis dark=false pixels=136x136 component=14337
+PAINT Leading ellipsis dark=false pixels=136x136 component=14337
+PAINT Menu ellipsis dark=false pixels=136x136 component=14325
+PAINT Ordinary ellipsis dark=false pixels=136x136 component=14337
+Test Case '-[ControlTests.ControlTests testAppBarSurfacePairs]' failed (249.524 seconds).
+	 Executed 1 test, with 6 failures (0 unexpected) in 249.524 (249.535) seconds
+	 Executed 1 test, with 6 failures (0 unexpected) in 249.524 (249.538) seconds
+	 Executed 1 test, with 6 failures (0 unexpected) in 249.524 (249.540) seconds
+
+## fixture-analysis-final.log
+Analyzing bodymenu...
+  error - lib/counter_acceptance_main.dart:8:16 - The name 'CounterApp' isn't a class. Try correcting the name to match an existing class. - creation_with_non_type
+  error - lib/navigation_external_driver_main.dart:1:8 - Target of URI doesn't exist: 'package:external_router_driver/external_router_driver.dart'. Try creating the file referenced by the URI, or try using a URI for a file that does exist. - uri_does_not_exist
+  error - lib/navigation_external_driver_main.dart:5:35 - The function 'ExternalRouterDriver' isn't defined. Try importing the library that defines 'ExternalRouterDriver', correcting the name to the name of an existing function, or defining a function named 'ExternalRouterDriver'. - undefined_function
+  error - lib/navigation_input_acceptance_main.dart:7:16 - The name 'CounterApp' isn't a class. Try correcting the name to match an existing class. - creation_with_non_type

@@ -1,0 +1,15 @@
+1793836844.787789 open mode=none count=1
+1793836847.237768 selected mode=none count=1
+1793836848.428261 close mode=none count=1
+1793837127.361317 open mode=move count=1
+1793837129.889283 selected mode=move count=1
+1793837131.077089 close mode=move count=1
+1793837132.983625 open mode=disable row count=2
+1793837387.744926 open mode=move count=1
+1793837390.173627 selected mode=move count=1
+1793837391.3613 close mode=move count=1
+1793837393.218073 open mode=disable row count=2
+1793837398.73067 close mode=disable row count=2
+1793837400.56736 open mode=remove row count=3
+1793837404.29437 close mode=remove row count=3
+1793837406.11527 open mode=remove count=4

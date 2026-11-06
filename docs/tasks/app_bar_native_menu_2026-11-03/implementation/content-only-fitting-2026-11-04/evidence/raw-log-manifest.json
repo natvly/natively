@@ -1,0 +1,460 @@
+{
+  "root": "/tmp/natively-menu-fitting-followup-20261104",
+  "logs": [
+    {
+      "path": "after26-final.log",
+      "bytes": 99171,
+      "sha256": "d5e41e5808331a5c182623e6486ca6faa443f4c6cba9265364db9fc7eaf9191e"
+    },
+    {
+      "path": "after26.log",
+      "bytes": 117498,
+      "sha256": "54b5619f4b6e08a3d6b27e4ac8c75c2ecea48b407631677a978715dda70b84b1"
+    },
+    {
+      "path": "android-descriptor-current.log",
+      "bytes": 6475,
+      "sha256": "c352312eeaa2d397731ae51f067b0e6f3261a99994d3d35e67e79c05aa22c9ea"
+    },
+    {
+      "path": "android-descriptor-final.log",
+      "bytes": 6813,
+      "sha256": "14784161727a2a6de938bbc8e047f1d46122295e097315e1d4200973fb500177"
+    },
+    {
+      "path": "android-descriptor.log",
+      "bytes": 6816,
+      "sha256": "3d8417056db144c040f26df2b6fb6fde89acee0097060aa65b09da95b55afba4"
+    },
+    {
+      "path": "android-focused.log",
+      "bytes": 6166,
+      "sha256": "4879220bf2bc7c3d57cc1a76f39ac64f789f6ddee6cb694ee9b3778d5bb7e364"
+    },
+    {
+      "path": "android-unit.log",
+      "bytes": 6514,
+      "sha256": "d3b72335ef973b55516bd7a7e1472a3fe58d25b2f12b5b336e4bbb17fc275a01"
+    },
+    {
+      "path": "app-attempt-build.log",
+      "bytes": 485,
+      "sha256": "5e7367c86ff103c16e3f180bba48396e69fb3f06c4864176f29a00a3efe30364"
+    },
+    {
+      "path": "app-build.log",
+      "bytes": 485,
+      "sha256": "ae568480cf9b166a410e71fc402415d929240c21809304eae30f1d8232f559e7"
+    },
+    {
+      "path": "app-direction-final-build.log",
+      "bytes": 485,
+      "sha256": "d703db73c53806d5bf98d73fb3b25dfaa4717c966aca0cae352f3af6d2cb4582"
+    },
+    {
+      "path": "app-final-build.log",
+      "bytes": 485,
+      "sha256": "b389702db5b1c63065d880cb101092ab0094e16908e94839f0222329f312a334"
+    },
+    {
+      "path": "app-final2-build.log",
+      "bytes": 485,
+      "sha256": "4f7da7b4744e6ad823e375af67aa4e4e068d3b0c7ff8cefea77df5a73b4d67eb"
+    },
+    {
+      "path": "app-final3-build.log",
+      "bytes": 485,
+      "sha256": "74d5afabdc1c3b919924bf01239ec06c9f908d98fce734eb51a06c0af8fcdef4"
+    },
+    {
+      "path": "app-final4-build.log",
+      "bytes": 485,
+      "sha256": "1f1871c1cc9ecfadc40bce30c53fb8a1ec0ad04f5c2930fece0efce8c14d72f1"
+    },
+    {
+      "path": "app-style-corrected-build.log",
+      "bytes": 485,
+      "sha256": "381c397a49187d09d71808bd1cb34a35b49da6dc17e89ad8d98c9d9f1313f383"
+    },
+    {
+      "path": "app-style-filled-build.log",
+      "bytes": 485,
+      "sha256": "c35b350b950460260a942f63e414a4b76a1706d4d0e743b53b43917324538571"
+    },
+    {
+      "path": "application-complete26.log",
+      "bytes": 112579,
+      "sha256": "e9e97349c7b73ba5a5fd6374c5acd791d776229cbedfefb6240140025d62a405"
+    },
+    {
+      "path": "application-complete27.log",
+      "bytes": 89139,
+      "sha256": "08b3da24b1298a4907601ea816598fd9e7b67e079c236c0a9a396a9a31263460"
+    },
+    {
+      "path": "application-final26.log",
+      "bytes": 95754,
+      "sha256": "93fa5a149ef8b9f5f74aaeaa7978d373fd2282491d950652bd68b8339b910b01"
+    },
+    {
+      "path": "application-final27.log",
+      "bytes": 168457,
+      "sha256": "27b8bda3db720239b491ecba11923d4d17507ba7f8e83d7ef4c94ebfbd5a5a53"
+    },
+    {
+      "path": "application26.log",
+      "bytes": 67451,
+      "sha256": "d1a7a2b9b984e87e73e89a728a385798298aa42802a7a70c0e619dde4596375a"
+    },
+    {
+      "path": "application27.log",
+      "bytes": 74336,
+      "sha256": "7166a3eda91c5467fbb18442fe4c56d3e10977c844a502f4ab283e20dfae583a"
+    },
+    {
+      "path": "avatar-before.log",
+      "bytes": 40565,
+      "sha256": "a6809d3d3a32de47d8a6ea19783de8d186f5eeda2b8389256d25578fb493a228"
+    },
+    {
+      "path": "avatar-tag0-before.log",
+      "bytes": 9321,
+      "sha256": "3711dba7f78065404b807e73b0db7f4afc62d5afa36034aa734b900b5808a33a"
+    },
+    {
+      "path": "avatar-tag0-confirmed-before.log",
+      "bytes": 40005,
+      "sha256": "ffea65a79c256ac8febf0186c83d683bcd96a1e0a6788820521d9c077f42ddb5"
+    },
+    {
+      "path": "before.log",
+      "bytes": 155598,
+      "sha256": "6201ebfbf83f04d25beea2f03919cd0108d4caaf311d14a9d1b8e4e288a51f74"
+    },
+    {
+      "path": "colors-native26.log",
+      "bytes": 41492,
+      "sha256": "7bfc51e4ab063ef96bbc6f09343f788a6ad0930f212d79977a767c29628fed39"
+    },
+    {
+      "path": "colors-native27.log",
+      "bytes": 7550,
+      "sha256": "73e152e5c076de3fb37bdb82eca5adc35ff56a2ebaa087b9cf82d8d394f7bd0c"
+    },
+    {
+      "path": "compact-images.log",
+      "bytes": 1362,
+      "sha256": "cdc7f09937a9581b33ccf76903a8fd291f305650fca8051e1703c593744600b2"
+    },
+    {
+      "path": "complete26-export.log",
+      "bytes": 6419,
+      "sha256": "060462de4cc0a499c729ddaf24e64e639a3724fd776064a1f8655e80a1dab4cb"
+    },
+    {
+      "path": "complete27-export.log",
+      "bytes": 6419,
+      "sha256": "82c887109a7b041796e4b748ba7094e49fdea3b55c861e5b62ad2109aba6cea3"
+    },
+    {
+      "path": "dart-focused.log",
+      "bytes": 21078,
+      "sha256": "e0b7a372226393ba13fbd232ac2dd99e48be73d51418195eaea609ba74862fa6"
+    },
+    {
+      "path": "direction-app-final27.log",
+      "bytes": 29524,
+      "sha256": "3876a1a52b3b04c1094022678bed62da3ff71380e3e5bfb174d6e4e4e842fb63"
+    },
+    {
+      "path": "direction-final26.log",
+      "bytes": 155181,
+      "sha256": "f9e8b1580e6ed4558176a0678117eb91c92a0f9cb2aec76283165357f5c01264"
+    },
+    {
+      "path": "direction-final27-export.log",
+      "bytes": 607,
+      "sha256": "aa804162a86bc54c5b2a315c2b9c096a612bef1886f0f2d15cb1e597a7f8e017"
+    },
+    {
+      "path": "direction-native-before26.log",
+      "bytes": 9204,
+      "sha256": "17576f5e64d3e5f52fd985af14230b346ff031e36d0095911d4b46d2cfcc61a4"
+    },
+    {
+      "path": "direction-native-confirmed-before26.log",
+      "bytes": 36593,
+      "sha256": "82f64f54750207c8ad5c83ddfbf35e62a92e992577857b959c330a969cb1c839"
+    },
+    {
+      "path": "directional-attempt27.log",
+      "bytes": 58816,
+      "sha256": "8658872d24ba5f6a8f3ce1ea6518f31ca3d4d118f990c21e342f1cd3cbe5738a"
+    },
+    {
+      "path": "directional-coordinate27.log",
+      "bytes": 66307,
+      "sha256": "d2c2211c93b2d0304d3d4d155a9a100f3bc0f7fa82e4cb51bcdd2ad8f7772a44"
+    },
+    {
+      "path": "directional-diagnostic27.log",
+      "bytes": 50479,
+      "sha256": "74f76a9653c9acf3865fcccc3f68d5f053e5ddf1a3dfe7bbf1e2731320c17838"
+    },
+    {
+      "path": "directional-frame.log",
+      "bytes": 4805,
+      "sha256": "3ed327b56da23f5927244eafbc9a2310953dc6babfdad2ed5d06cf595f0dd69e"
+    },
+    {
+      "path": "directional26.log",
+      "bytes": 45164,
+      "sha256": "77a85f7df9839bd076b4b80a2b7db0d7ee4992c930aee6e47d57ef9b0f02803f"
+    },
+    {
+      "path": "directional27.log",
+      "bytes": 44744,
+      "sha256": "d725dfb22f5649f4be9557162935a6f373aa9442592b6129fe262be224b8ab64"
+    },
+    {
+      "path": "export-retained26.log",
+      "bytes": 868,
+      "sha256": "9a64654d8612eab2804904c7d55657cc1f86370cbbc9d061d3a0c6ddf10c4925"
+    },
+    {
+      "path": "export-retained27.log",
+      "bytes": 868,
+      "sha256": "b5f7472144e25cf6f5d270889ef881e8d0f92f68091ad32bc5aefc5a02f97cc6"
+    },
+    {
+      "path": "export26.log",
+      "bytes": 2400,
+      "sha256": "bab89477e422a0683970f15b8555cf801aded65ffb582af3c346222680a003a6"
+    },
+    {
+      "path": "filled-style26.log",
+      "bytes": 22396,
+      "sha256": "f9991eaee59ea1c3bf315afd38b1e767b57aaf4a64a5111ea523520869f5067f"
+    },
+    {
+      "path": "filled-style27.log",
+      "bytes": 22995,
+      "sha256": "fa3c27dfc6ca65af7d123a9529ec7f83bb16d50accf142e8495df9626b1d1cb5"
+    },
+    {
+      "path": "final26.log",
+      "bytes": 119847,
+      "sha256": "1a7ecbed01000c341eba6d2b5ce05e18f1e4392b599bb1dc87e31e18db86d282"
+    },
+    {
+      "path": "final27.log",
+      "bytes": 105634,
+      "sha256": "c9ce721c5299a7504817954c0d10702f9ed49c8fb3efd0e41e691501f68f0ec0"
+    },
+    {
+      "path": "fixture-analysis-current.log",
+      "bytes": 40,
+      "sha256": "dc99d5a5c3ee907bc3b3400fee36fde380e60aa815e85575fd477961ecc06531"
+    },
+    {
+      "path": "fixture-analysis-final.log",
+      "bytes": 40,
+      "sha256": "dc99d5a5c3ee907bc3b3400fee36fde380e60aa815e85575fd477961ecc06531"
+    },
+    {
+      "path": "fixture-analysis-final2.log",
+      "bytes": 40,
+      "sha256": "dc99d5a5c3ee907bc3b3400fee36fde380e60aa815e85575fd477961ecc06531"
+    },
+    {
+      "path": "fixture-analysis.log",
+      "bytes": 2147,
+      "sha256": "d9af5b24f2cb9621968281d7ff66ca8ec0905e09eeb9f6d5860ad38b7ebcd114"
+    },
+    {
+      "path": "fixture-format-current.log",
+      "bytes": 46,
+      "sha256": "ebf8691cd9669b02dd9d748aaf543551b337b2beb44f2d128dc7ffbfa0318f03"
+    },
+    {
+      "path": "fixture-format.log",
+      "bytes": 46,
+      "sha256": "1685974b88bd671112e17334bdc2abb8ef350e01ae026547459ec7a8307375ec"
+    },
+    {
+      "path": "hit-path27.log",
+      "bytes": 39745,
+      "sha256": "f8c3a374babf637c78e289b4dff589fcff75dd53b84d46e66e2dadfb56dd4e92"
+    },
+    {
+      "path": "hit-probe-build.log",
+      "bytes": 485,
+      "sha256": "f78399ad0b568a0a4ae439b48df103f107641a8b936004bc8dcd804e5cca3049"
+    },
+    {
+      "path": "host-final26.log",
+      "bytes": 9150,
+      "sha256": "bb90ee0215a684a37df92d4dc9e427f9c1255c95c6c3567b39c2453240404a9d"
+    },
+    {
+      "path": "host-final27.log",
+      "bytes": 35135,
+      "sha256": "8815cf430afc66d637d14be7714c3ccdfe4141702fb2192e58d8ade30412c4b2"
+    },
+    {
+      "path": "input-diagnostic27.log",
+      "bytes": 41340,
+      "sha256": "59770d3eb1e77e9ece61b772adfe5e7c52311b4659f32cc2db7e098b8ce83051"
+    },
+    {
+      "path": "input-probe-build.log",
+      "bytes": 485,
+      "sha256": "12bba215f0aadccaaeb0c1e99fc4b427f3fb8cf95f7d62d991cc14dee84d4bb2"
+    },
+    {
+      "path": "leading-diagnostic27.log",
+      "bytes": 54404,
+      "sha256": "4bfb96d899e9c4ff9150c361b36282c00f2163ff216dd371c682b12de3df5a61"
+    },
+    {
+      "path": "legacy-26.log",
+      "bytes": 124638,
+      "sha256": "7fa4cbf7c949df9e4c186a2f7c52d12d4844bfd05b2fd1db9738fcd66bb4f5df"
+    },
+    {
+      "path": "legacy-27.log",
+      "bytes": 126151,
+      "sha256": "d29c27f8d6c3032250687aeede8f021837d9cc18f5ec690fdd569d18ecace4b6"
+    },
+    {
+      "path": "native-final-all26.log",
+      "bytes": 212501,
+      "sha256": "33f2b923edacdb6dd76b970d25b39e1d4fcb05ec37d452d036e17eaf44071bdd"
+    },
+    {
+      "path": "native-final-correct26.log",
+      "bytes": 146522,
+      "sha256": "52e7350d396e13b8ce961579a7b4de0e6d7e9dce65eafd0806110376b14e89ad"
+    },
+    {
+      "path": "native-final-correct27.log",
+      "bytes": 53468,
+      "sha256": "a73bffb10cf01f82dee5c40dda9b102e7628b6c37b5ac1d445b5688e4123cd46"
+    },
+    {
+      "path": "ref26-export.log",
+      "bytes": 2404,
+      "sha256": "93e28de0dcbb68e9b63f2605307e61b22a6e08b0f6d16692e0dbdaf72a285ff8"
+    },
+    {
+      "path": "ref27-export.log",
+      "bytes": 2404,
+      "sha256": "aadfea88d6102f88e101d398a080a89a95f0130bebe7985232df563a06dd41cf"
+    },
+    {
+      "path": "reference-colors26.log",
+      "bytes": 108841,
+      "sha256": "5efea2a005f6ec76d2cbd7e7ae6e652289bd2fb634401b7ec95ee83b171c993c"
+    },
+    {
+      "path": "reference-colors27.log",
+      "bytes": 109283,
+      "sha256": "bd13757e493af11d7471c5d7a2dd6a0c5a934a21fb5366ac33f5d9c5f494c1bc"
+    },
+    {
+      "path": "reference-direction-final26.log",
+      "bytes": 47038,
+      "sha256": "eeede7d0b65c250e447170e15dc1585a2004e52b36dc5fedb749b0835be8f583"
+    },
+    {
+      "path": "reference-direction-final27.log",
+      "bytes": 120740,
+      "sha256": "7fac7a44d4bc7551c38af5a6a6421640b0f940e0b5523713115998d0cbb37b08"
+    },
+    {
+      "path": "reference-final26.log",
+      "bytes": 129096,
+      "sha256": "824d3dd0ff96632d4340d9723fa195e3e4c4dad8cc704b041854b4a6edb54650"
+    },
+    {
+      "path": "reference-final27.log",
+      "bytes": 130612,
+      "sha256": "a4daed6132b45fbf8d6d19ff95d0affa1ec05497ba205dc1a7be3030cd179179"
+    },
+    {
+      "path": "reference-force-rtl26.log",
+      "bytes": 44323,
+      "sha256": "601d925c8b0c52f2328592895b1451d271845c3ec8a39026f00b086c127f5765"
+    },
+    {
+      "path": "reference-group-rtl26.log",
+      "bytes": 72039,
+      "sha256": "5701126831b076f813ad05d6fcd26c89a2c7379697ae75211ac47ae67258345f"
+    },
+    {
+      "path": "reference-matched26.log",
+      "bytes": 114556,
+      "sha256": "0d1e3946c05dbd74a30e9bea244c5bd9354547f34d34f0ddf3d3a7c86881be62"
+    },
+    {
+      "path": "reference-matched27.log",
+      "bytes": 69010,
+      "sha256": "883201e840202a7eb349e79e3d9e15779f74a3c3a4a700a0308acba04b7beb60"
+    },
+    {
+      "path": "reference-motion.log",
+      "bytes": 32980,
+      "sha256": "80a9d4192b65dbc922ca0e9f351dd800967b6b94eb646216ec1be430d640557b"
+    },
+    {
+      "path": "reference-rtl26.log",
+      "bytes": 115880,
+      "sha256": "5539e75439a155eb963a072cd8861ad50760f7f801937d6bcd54b9f9058eb15d"
+    },
+    {
+      "path": "reference-sequence-rtl26.log",
+      "bytes": 44537,
+      "sha256": "028b3f648d630abccd44eeaef209926c7593df65d67deeea19ce7669bc003ed1"
+    },
+    {
+      "path": "retained-final26.log",
+      "bytes": 20341,
+      "sha256": "f843dbbccc7535c983609f3f415720c6b7acae466de3ca4e5832c7eae6d8dcbf"
+    },
+    {
+      "path": "retained-final27.log",
+      "bytes": 23019,
+      "sha256": "a80028cc0428c182165b2ea6f43c72c988849edf4cc207ac11ff42c5cad4f1ff"
+    },
+    {
+      "path": "style-native26.log",
+      "bytes": 7374,
+      "sha256": "30867d8dd4d322f58cbaa344f41d28685c07cefde67dd2e23ed8057ab27b08e7"
+    },
+    {
+      "path": "styled-final26.log",
+      "bytes": 22412,
+      "sha256": "d751c15573f2312f2f243c675b55071753737edf7134c2ad64165e1931c316b1"
+    },
+    {
+      "path": "styled-final27.log",
+      "bytes": 23013,
+      "sha256": "89969d866f779316080ef4c9f465b5ed8d1847deec93b05b99f0bd0c7d44046a"
+    },
+    {
+      "path": "trait-confirm27.log",
+      "bytes": 47471,
+      "sha256": "3c76247ef25262b7401249faf1848fa234e8a39cedd809f977314e3ac06eb1e8"
+    },
+    {
+      "path": "trait-probe-build.log",
+      "bytes": 485,
+      "sha256": "c8bed4c4460ed4a9f930a250b3040899e49b0250c3a3de36c0ef0233350a09ac"
+    },
+    {
+      "path": "trait-probe27.log",
+      "bytes": 33764,
+      "sha256": "0bdb1517e628f504b0288af34dd0cdf673d46d001030d950c1d76b1208688b78"
+    }
+  ]
+}

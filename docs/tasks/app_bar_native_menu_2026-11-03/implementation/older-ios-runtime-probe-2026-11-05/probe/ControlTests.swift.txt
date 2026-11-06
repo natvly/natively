@@ -1,0 +1,195 @@
+import XCTest
+import UIKit
+
+final class ControlTests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = true
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        guard version.majorVersion == 16 || (version.majorVersion == 17 && version.minorVersion <= 3) else {
+            throw XCTSkip("Actual iOS16–17.3 required. Modern-runtime execution is not this assessment.")
+        }
+    }
+
+    private func launch(_ mode: String, slot: String = "body", content: String = "icon",
+                        flags: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["mode=\(mode)", "slot=\(slot)", "content=\(content)"] + flags
+        app.launch()
+        capture(app, "\(mode)-\(slot)-\(content)-idle")
+        return app
+    }
+
+    private func row(_ app: XCUIApplication, _ label: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+
+    private func state(_ app: XCUIApplication, _ text: String) {
+        let predicate = NSPredicate(format: "label CONTAINS %@", text)
+        expectation(for: predicate, evaluatedWith: app.staticTexts["status"])
+        waitForExpectations(timeout: 5)
+    }
+
+    private func capture(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        print("P1OLDER_AX \(name)\n\(app.debugDescription)")
+    }
+
+    private func root(_ app: XCUIApplication, _ name: String) -> Bool {
+        app.buttons["trigger"].tap()
+        guard row(app, "Completed").waitForExistence(timeout: 5) else {
+            capture(app, name + "-missing-root")
+            XCTFail("Application rows did not appear after one activation")
+            return false
+        }
+        capture(app, name + "-root-checked")
+        print("P1OLDER_AX Export enabled=\(row(app, "Export").isEnabled); Completed selected=\(row(app, "Completed").isSelected); Account traits in tree above")
+        return true
+    }
+
+    // Run these two first, then inspect root icons/checks before broadening coverage.
+    func testDirectRootGate() {
+        let app = launch("direct")
+        guard root(app, "direct") else { return }
+        state(app, "callbacks=1")
+        row(app, "Export").tap()
+        XCTAssertTrue(row(app, "Completed").exists)
+        state(app, "selected=0")
+        capture(app, "direct-disabled-tap")
+        row(app, "Completed").tap()
+        state(app, "selected=1")
+        state(app, "open=false")
+        guard root(app, "direct-reopen") else { return }
+        capture(app, "direct-root-unchecked")
+        row(app, "Account").tap()
+        guard row(app, "Profile").waitForExistence(timeout: 5) else {
+            capture(app, "direct-submenu-missing")
+            XCTFail("Declared Account submenu did not open")
+            return
+        }
+        capture(app, "direct-submenu")
+        row(app, "Profile").tap()
+        state(app, "selected=2")
+        state(app, "open=false")
+        capture(app, "direct-dismissed")
+    }
+
+    func testAutomaticRootComparison() {
+        let app = launch("automatic")
+        guard root(app, "automatic") else { return }
+        row(app, "Export").tap()
+        XCTAssertTrue(row(app, "Completed").exists)
+        state(app, "selected=0")
+        row(app, "Completed").tap()
+        state(app, "selected=1")
+        state(app, "open=false")
+        guard root(app, "automatic-reopen") else { return }
+        row(app, "Account").tap()
+        guard row(app, "Profile").waitForExistence(timeout: 5) else {
+            XCTFail("Automatic reference submenu missing")
+            return
+        }
+        capture(app, "automatic-submenu")
+        row(app, "Profile").tap()
+        state(app, "selected=2")
+        state(app, "open=false")
+    }
+
+    func testDeclineAndLaterExplicitOpen() {
+        let app = launch("direct", flags: ["decline"])
+        app.buttons["trigger"].tap()
+        state(app, "callbacks=1")
+        state(app, "opens=0")
+        XCTAssertFalse(row(app, "Completed").exists)
+        capture(app, "declined")
+        app.buttons["open"].tap()
+        XCTAssertTrue(row(app, "Completed").waitForExistence(timeout: 5))
+        state(app, "opens=1")
+        state(app, "callbacks=1")
+        capture(app, "later-explicit-open")
+        row(app, "Completed").tap()
+        state(app, "open=false")
+    }
+
+    func testDisabledTriggers() {
+        for mode in ["direct", "automatic"] {
+            let app = launch(mode, flags: ["disabled"])
+            XCTAssertFalse(app.buttons["trigger"].isEnabled)
+            app.buttons["trigger"].tap()
+            XCTAssertFalse(row(app, "Completed").exists)
+            state(app, "opens=0")
+            state(app, "callbacks=0")
+            capture(app, mode + "-disabled-trigger")
+            app.terminate()
+        }
+    }
+
+    // Keep the AX assertion independent from actual disabled-row input. The26.4
+    // probe failed this assertion; that failure must not be hidden by a tap pass.
+    func testDisabledAccessibilityComparison() {
+        for mode in ["direct", "automatic"] {
+            let app = launch(mode)
+            guard root(app, mode + "-AX") else { return }
+            XCTAssertFalse(row(app, "Export").isEnabled, "Compare with actual activation; not VoiceOver acceptance")
+            capture(app, mode + "-disabled-AX")
+            app.terminate()
+        }
+    }
+
+    func testMatchedSlotsAndLiveContent() {
+        for slot in ["body", "leading", "actions"] {
+            for content in ["icon", "live"] {
+                for mode in ["direct", "automatic"] {
+                    let app = launch(mode, slot: slot, content: content)
+                    app.buttons["update"].tap()
+                    state(app, "revision=2")
+                    guard root(app, "\(mode)-\(slot)-\(content)") else { return }
+                    row(app, "Completed").tap()
+                    state(app, "selected=1")
+                    state(app, "open=false")
+                    capture(app, "\(mode)-\(slot)-\(content)-dismissed")
+                    app.terminate()
+                }
+            }
+        }
+    }
+
+    // Real hardware-key input path. If UIKit intercepts these while presenting,
+    // retain failure and compare native reference; do not inject a fake callback.
+    func testUpdatesCloseAndRemovalDuringNativePresentation() {
+        for mode in ["direct", "automatic"] {
+            let app = launch(mode, slot: "actions", content: "live")
+            guard root(app, mode + "-update") else { return }
+            app.typeText("u")
+            state(app, "revision=2")
+            row(app, "Completed").tap()
+            state(app, "selected=1")
+            state(app, "open=false")
+            guard root(app, mode + "-close") else { return }
+            app.typeText("x")
+            state(app, "open=false")
+            guard root(app, mode + "-remove") else { return }
+            app.typeText("r")
+            state(app, "attached=false")
+            state(app, "open=false")
+            XCTAssertFalse(app.buttons["trigger"].exists)
+            state(app, "selected=1")
+            capture(app, mode + "-removed")
+            app.terminate()
+        }
+    }
+
+    func testRowDisabledWhileSnapshotOpen() {
+        for mode in ["direct", "automatic"] {
+            let app = launch(mode)
+            guard root(app, mode + "-snapshot") else { return }
+            app.typeText("d")
+            row(app, "Completed").tap()
+            state(app, "selected=0")
+            capture(app, mode + "-stale-selection-rejected")
+            app.terminate()
+        }
+    }
+}

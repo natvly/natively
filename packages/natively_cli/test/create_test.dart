@@ -109,6 +109,37 @@ void main() {
           '${projectDir.path}/android/app/build.gradle.kts',
         ).readAsStringSync();
         expect(androidBuild, contains('namespace = "com.example.mycoolapp"'));
+        expect(androidBuild, contains('compileSdk = 37'));
+        expect(
+          androidBuild,
+          contains('id("org.jetbrains.kotlin.plugin.compose")'),
+        );
+        expect(androidBuild, contains('buildFeatures { compose = true }'));
+        expect(
+          androidBuild,
+          contains('androidx.compose.material3:material3:1.5.0-beta02'),
+        );
+        expect(
+          File(
+            '${projectDir.path}/android/settings.gradle.kts',
+          ).readAsStringSync(),
+          contains(
+            'id("org.jetbrains.kotlin.plugin.compose") version "2.4.0" apply false',
+          ),
+        );
+        expect(
+          File(
+            '${projectDir.path}/natively_sdk/native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt',
+          ).existsSync(),
+          isTrue,
+        );
+        expect(
+          File(
+            '${projectDir.path}/natively_sdk/native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift',
+          ).readAsStringSync(),
+          contains('struct NativelyNativeMenu'),
+        );
+
         expect(
           androidBuild,
           contains('applicationId = "com.example.mycoolapp"'),

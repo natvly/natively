@@ -1,0 +1,153 @@
+1793804256.501860 input Menu Icon
+1793804256.522875 command id=5 active=true held=0
+1793804256.523633 configuration allowed=true label=Menu Icon
+1793804256.526702 configured ObjectIdentifier(0x0000000108f1d300)
+1793804256.557541 display ObjectIdentifier(0x0000000108f1d300)
+1793804258.806198 willEnd ObjectIdentifier(0x0000000108f1d300)
+1793804260.011042 completion ObjectIdentifier(0x0000000108f1d300)
+1793804260.011332 finish 5 current=true
+1793804260.234961 input Menu Icon
+1793804260.242726 command id=5 active=true held=0
+1793804260.243210 configuration allowed=true label=Menu Icon
+1793804260.243317 configured ObjectIdentifier(0x00000001197a6900)
+1793804260.259294 display ObjectIdentifier(0x00000001197a6900)
+1793804261.736993 willEnd ObjectIdentifier(0x00000001197a6900)
+1793804262.942644 completion ObjectIdentifier(0x00000001197a6900)
+1793804262.942951 finish 5 current=true
+1793804264.302001 input Menu Icon
+1793804264.315742 command id=5 active=true held=0
+1793804264.316193 configuration allowed=true label=Menu Icon
+1793804264.316328 configured ObjectIdentifier(0x000000011949cb00)
+1793804264.333815 display ObjectIdentifier(0x000000011949cb00)
+1793804266.555199 willEnd ObjectIdentifier(0x000000011949cb00)
+1793804266.584991 input Menu Icon
+1793804266.601662 command id=5 active=true held=1
+1793804266.602075 configuration allowed=true label=Menu Icon
+1793804266.602178 configured ObjectIdentifier(0x00000001197a4900)
+1793804266.620420 display ObjectIdentifier(0x00000001197a4900)
+1793804267.464759 completion ObjectIdentifier(0x000000011949cb00)
+1793804267.855142 willEnd ObjectIdentifier(0x00000001197a4900)
+1793804269.046531 completion ObjectIdentifier(0x00000001197a4900)
+1793804269.047290 finish 5 current=true
+1793804269.601745 input Menu Icon
+1793804269.610306 command id=5 active=true held=0
+1793804269.610796 configuration allowed=true label=Menu Icon
+1793804269.610921 configured ObjectIdentifier(0x000000011965ca80)
+1793804269.628529 display ObjectIdentifier(0x000000011965ca80)
+1793804271.871730 willEnd ObjectIdentifier(0x000000011965ca80)
+1793804273.058898 completion ObjectIdentifier(0x000000011965ca80)
+1793804273.059277 finish 5 current=true
+1793804273.285018 input Menu Icon
+1793804273.292912 command id=5 active=true held=0
+1793804273.293500 configuration allowed=true label=Menu Icon
+1793804273.293647 configured ObjectIdentifier(0x000000011965df80)
+1793804273.310283 display ObjectIdentifier(0x000000011965df80)
+1793804274.786296 willEnd ObjectIdentifier(0x000000011965df80)
+1793804275.992527 completion ObjectIdentifier(0x000000011965df80)
+1793804275.993119 finish 5 current=true
+1793804277.301752 input Menu Icon
+1793804277.308832 command id=5 active=true held=0
+1793804277.309266 configuration allowed=true label=Menu Icon
+1793804277.309367 configured ObjectIdentifier(0x000000011b8c0400)
+1793804277.325250 display ObjectIdentifier(0x000000011b8c0400)
+1793804279.555188 willEnd ObjectIdentifier(0x000000011b8c0400)
+1793804279.585030 input Menu Icon
+1793804279.600555 command id=5 active=true held=1
+1793804279.600983 configuration allowed=true label=Menu Icon
+1793804279.601093 configured ObjectIdentifier(0x000000010625f280)
+1793804279.619456 display ObjectIdentifier(0x000000010625f280)
+1793804280.462186 completion ObjectIdentifier(0x000000011b8c0400)
+1793804280.854813 willEnd ObjectIdentifier(0x000000010625f280)
+1793804282.043706 completion ObjectIdentifier(0x000000010625f280)
+1793804282.044255 finish 5 current=true
+1793804282.635074 input Menu Avatar
+1793804282.641890 command id=7 active=true held=0
+1793804282.642348 configuration allowed=true label=Menu Avatar
+1793804282.642477 configured ObjectIdentifier(0x00000001197a7e00)
+1793804282.659773 display ObjectIdentifier(0x00000001197a7e00)
+1793804284.872105 willEnd ObjectIdentifier(0x00000001197a7e00)
+1793804286.076912 completion ObjectIdentifier(0x00000001197a7e00)
+1793804286.077605 finish 7 current=true
+1793804286.318564 input Menu Avatar
+1793804286.327287 command id=7 active=true held=0
+1793804286.327768 configuration allowed=true label=Menu Avatar
+1793804286.327890 configured ObjectIdentifier(0x000000011b8c1980)
+1793804286.345497 display ObjectIdentifier(0x000000011b8c1980)
+1793804287.820103 willEnd ObjectIdentifier(0x000000011b8c1980)
+1793804289.025903 completion ObjectIdentifier(0x000000011b8c1980)
+1793804289.026541 finish 7 current=true
+1793804290.352003 input Menu Avatar
+1793804290.359043 command id=7 active=true held=0
+1793804290.359498 configuration allowed=true label=Menu Avatar
+1793804290.359618 configured ObjectIdentifier(0x00000001197a4800)
+1793804290.376755 display ObjectIdentifier(0x00000001197a4800)
+1793804292.605335 willEnd ObjectIdentifier(0x00000001197a4800)
+1793804293.811649 completion ObjectIdentifier(0x00000001197a4800)
+1793804293.812306 finish 7 current=true
+1793804294.035416 input Menu Avatar
+1793804294.042303 command id=7 active=true held=0
+1793804294.042717 configuration allowed=true label=Menu Avatar
+1793804294.042840 configured ObjectIdentifier(0x00000001197a7180)
+1793804294.061395 display ObjectIdentifier(0x00000001197a7180)
+1793804295.553148 willEnd ObjectIdentifier(0x00000001197a7180)
+1793804296.761488 completion ObjectIdentifier(0x00000001197a7180)
+1793804296.761746 finish 7 current=true
+1793804298.068556 input Menu Avatar
+1793804298.075669 command id=7 active=true held=0
+1793804298.076115 configuration allowed=true label=Menu Avatar
+1793804298.076256 configured ObjectIdentifier(0x000000011b8c0780)
+1793804298.092733 display ObjectIdentifier(0x000000011b8c0780)
+1793804300.272383 willEnd ObjectIdentifier(0x000000011b8c0780)
+1793804301.476007 completion ObjectIdentifier(0x000000011b8c0780)
+1793804301.476389 finish 7 current=true
+1793804301.718767 input Menu Avatar
+1793804301.726310 command id=7 active=true held=0
+1793804301.726822 configuration allowed=true label=Menu Avatar
+1793804301.726940 configured ObjectIdentifier(0x000000011965d700)
+1793804301.743828 display ObjectIdentifier(0x000000011965d700)
+1793804303.236391 willEnd ObjectIdentifier(0x000000011965d700)
+1793804304.444835 completion ObjectIdentifier(0x000000011965d700)
+1793804304.445356 finish 7 current=true
+1793804305.718564 input Menu Avatar
+1793804305.725806 command id=7 active=true held=0
+1793804305.726272 configuration allowed=true label=Menu Avatar
+1793804305.726381 configured ObjectIdentifier(0x000000011965e880)
+1793804305.743537 display ObjectIdentifier(0x000000011965e880)
+1793804307.955606 willEnd ObjectIdentifier(0x000000011965e880)
+1793804309.159666 completion ObjectIdentifier(0x000000011965e880)
+1793804309.159982 finish 7 current=true
+1793804309.418898 input Menu Avatar
+1793804309.426759 command id=7 active=true held=0
+1793804309.427338 configuration allowed=true label=Menu Avatar
+1793804309.427472 configured ObjectIdentifier(0x000000011b8c1800)
+1793804309.445573 display ObjectIdentifier(0x000000011b8c1800)
+1793804310.921075 willEnd ObjectIdentifier(0x000000011b8c1800)
+1793804312.128449 completion ObjectIdentifier(0x000000011b8c1800)
+1793804312.129575 finish 7 current=true
+1793804320.918683 input Replace callbacks
+1793804321.552051 input Menu Icon
+1793804321.571314 command id=5 active=true held=0
+1793804321.571986 configuration allowed=true label=Menu Icon
+1793804321.574585 configured ObjectIdentifier(0x0000000103ce7300)
+1793804321.601984 display ObjectIdentifier(0x0000000103ce7300)
+1793804323.873775 willEnd ObjectIdentifier(0x0000000103ce7300)
+1793804325.076285 completion ObjectIdentifier(0x0000000103ce7300)
+1793804325.076576 finish 5 current=true
+1793804326.318733 input Menu Icon
+1793804326.327305 command id=5 active=true held=0
+1793804326.327877 configuration allowed=true label=Menu Icon
+1793804326.327999 configured ObjectIdentifier(0x00000001177f6f00)
+1793804326.344770 display ObjectIdentifier(0x00000001177f6f00)
+1793804328.570273 willEnd ObjectIdentifier(0x00000001177f6f00)
+1793804329.776465 completion ObjectIdentifier(0x00000001177f6f00)
+1793804329.776786 finish 5 current=true
+1793804329.951736 input Programmatic open
+1793804329.954474 command id=5 active=true held=0
+1793804329.954920 configuration allowed=true label=Menu Icon
+1793804329.955040 configured ObjectIdentifier(0x0000000117651580)
+1793804329.971327 display ObjectIdentifier(0x0000000117651580)
+1793804332.172714 willEnd ObjectIdentifier(0x0000000117651580)
+1793804332.195302 finish 5 current=true
+1793804333.361999 completion ObjectIdentifier(0x0000000117651580)
+1793804340.546437 input Next appearance
+1793804341.263088 input Next appearance

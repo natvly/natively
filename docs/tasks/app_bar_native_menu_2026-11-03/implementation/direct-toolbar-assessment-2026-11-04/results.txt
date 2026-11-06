@@ -1,0 +1,10 @@
+Independent UIKit probe; not Natively implementation acceptance.
+Xcode27.1 public SDK; existing approved simulators only.
+27.0: direct27-r5.xcresult; 2 tests, 0 failures, 180.195s.
+26.4: direct264-r6.xcresult; 2 tests, 0 failures, 174.390s.
+27.0 earlier: direct27-r3.xcresult; 1 test, 0 failures, 139.798s.
+26.4 initial: direct264-r4.xcresult; 2 floating-point exact-equality fixture failures, 138.930s.
+
+Protected files unchanged (SHA256):
+b9419acf7b832ace77f589eec7a69786182333bd78d4f0d5ae8f4548cdf3990b examples/counter/lib/icon_button.dart
+38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea examples/counter/ios/Runner.xcodeproj/project.pbxproj

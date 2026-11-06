@@ -1,0 +1,21 @@
+{
+  "owner_exact_response": "It does and it works",
+  "device": "iPhone XS / iOS18.7.11 (22H384)",
+  "build": "supplemental corrected version4",
+  "requested_sequence": [
+    "Restore enabled state",
+    "Open A top body avatar",
+    "Expand More",
+    "Activate More again to collapse"
+  ],
+  "accepted": [
+    "Submenu collapses while the parent menu remains open",
+    "More returns to its expand announcement, as confirmed by the response to that specific question"
+  ],
+  "evidence_kind": "Owner-performed VoiceOver; no distinct submenu-expand/collapse event exists in application callback log",
+  "limitations": [
+    "No action selection requested or inferred",
+    "No exact additional speech quotation supplied",
+    "No claim of general focus restoration or other runtime coverage"
+  ]
+}

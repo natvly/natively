@@ -1631,11 +1631,400 @@ final class NativelyIosTests: XCTestCase {
     }
     #endif
 
+    #if canImport(UIKit)
+    @MainActor
+    func testImplicitTonalBackgroundOwnershipInLeadingAndActionsRetainsControls() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Shared glass requires iOS 26") }
+        let host = NativelyIosHost.shared
+        host.reset()
+        defer { host.reset() }
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        XCTAssertEqual(apply([.createNode(id: 10, viewType: "UIView")]), .ok)
+        try owner.prepare(.init(action: 1,
+            identity: .init(epoch: 1, navigator: 9, transaction: 1, revision: 0),
+            edits: [.init(kind: 1, index: 0, incoming: .init(lifetime: 1, presentation: 1,
+                root: 10, presenter: 0, kind: 0))]))
+        var configuration = try configuredButtonProperties()
+        configuration.merge([
+            "title": .stringValue(""), "semanticsLabel": .stringValue("Options"),
+            "buttonStyle": .intValue(3), "buttonFamily": .intValue(2), "buttonHostedControl": .intValue(1),
+            "buttonMappingVersion": .intValue(NativelyMeasurementHost.contentButtonMappingVersion),
+            "buttonPaddingMode": .intValue(0),
+            "buttonIconTag": .intValue(4), "buttonIconSelector": .stringValue(""),
+            "buttonIconSymbol": .stringValue("ellipsis"), "buttonIconCodePoint": .intValue(0),
+            "buttonIconFontWeight": .intValue(400), "buttonIconSize": .doubleValue(0),
+            "buttonIconGap": .doubleValue(0), "buttonIconPlacement": .intValue(0),
+            "buttonIconMirror": .boolValue(false), "buttonSelected": .boolValue(false)
+        ], uniquingKeysWith: { _, new in new })
+        for edge in ["Left", "Top", "Right", "Bottom"] { configuration["buttonPadding" + edge] = .doubleValue(0) }
+        var commands: [NativelyCommand] = [
+            .createNode(id: 11, viewType: "AppBar"), .insertChild(parentId: 10, childId: 11, index: 0),
+            .createNode(id: 30, viewType: "UIView"), .registerEvent(id: 30, eventType: "hostedBounds"),
+            .setProperty(id: 30, name: "hostedPreferredWidth", value: .doubleValue(32)),
+            .setProperty(id: 30, name: "hostedPreferredHeight", value: .doubleValue(32))
+        ]
+        for id: UInt64 in 12...15 {
+            var properties = configuration
+            // The last two are ordinary content-only neighbors, isolated by default.
+            // All four share the same implicit tonal constructor default.
+            if id == 13 {
+                properties["hostedSubtreeRoot"] = .intValue(30)
+                properties["hostedSubtreeMode"] = .intValue(1)
+                // Live content has no symbol declaration. The subtree owner
+                // supplies the native image reservation from preferred bounds.
+                properties = properties.filter { !$0.key.hasPrefix("buttonIcon") }
+            }
+            commands += [.createNode(id: id, viewType: "AppBarIconButton")]
+            commands += properties.map { .setProperty(id: id, name: $0.key, value: $0.value) }
+            commands += [.registerEvent(id: id, eventType: "onPressed"),
+                         .insertChild(parentId: 11, childId: id, index: Int(id - 12))]
+        }
+        commands.append(.setProperty(id: 11, name: "appBarLeadingId", value: .intValue(12)))
+        XCTAssertEqual(apply(commands), .ok)
+        let bar = try XCTUnwrap(host.nativeAppBar(11))
+        let items = try (12...15).map { try XCTUnwrap(host.nativeItem(UInt64($0))) }
+        let icon = try XCTUnwrap(items[0].customView as? UIButton)
+        let slot = try XCTUnwrap(items[1].customView as? NativelySubtreeSlot)
+        let avatar = try XCTUnwrap(slot.button)
+        let decoration = try XCTUnwrap(host.nativeView(30))
+        decoration.backgroundColor = .purple
+        decoration.layer.cornerRadius = 16
+        let menu = #"{"version":2,"owner":"0000000000000007","enabled":true,"iosPreferredElementSize":null,"items":[{"token":"0000000000000001","label":"Profile","enabled":true,"checked":false,"icon":null,"iconColor":null}]}"#
+        let originalControls = items.map { ($0.customView as? NativelySubtreeSlot)?.button ?? ($0.customView as? UIButton) }
+        var associated = false
+        for appearance: Int64? in [nil, 9, nil] {
+            for association in [false, true, true, false] {
+                var changes: [NativelyCommand] = []
+                for id: UInt64 in 12...13 {
+                    changes += [
+                        .setProperty(id: id, name: "buttonIOSAppearance", value: appearance.map(NativelyValue.intValue) ?? .nullValue),
+                        .setProperty(id: id, name: "buttonIOSNativeStyle", value: appearance == nil ? .nullValue : .boolValue(true)),
+                        .setProperty(id: id, name: "menuAnchor", value: association ? .stringValue(menu) : .nullValue)
+                    ]
+                    if association != associated {
+                        changes += association ? [
+                            .registerEvent(id: id, eventType: "nativeMenuSelect"),
+                            .registerEvent(id: id, eventType: "nativeMenuLifecycle")
+                        ] : [
+                            .unregisterEvent(id: id, eventType: "nativeMenuSelect"),
+                            .unregisterEvent(id: id, eventType: "nativeMenuLifecycle")
+                        ]
+                    }
+                }
+                XCTAssertEqual(apply(changes), .ok)
+                associated = association
+                XCTAssertEqual(bar.leadingItemGroups.first?.barButtonItems, [items[0]])
+                for (index, item) in items.enumerated() {
+                    let button = try XCTUnwrap((item.customView as? NativelySubtreeSlot)?.button ?? (item.customView as? UIButton))
+                    XCTAssertTrue(button === originalControls[index])
+                    let explicitFactory = index < 2 && appearance != nil
+                    XCTAssertEqual(item.hidesSharedBackground, explicitFactory, "Exactly the configured glass factory suppresses the outer surface")
+                    XCTAssertEqual(button.configuration != nil, explicitFactory)
+                    if !explicitFactory { XCTAssertFalse(item.sharesBackground) }
+                    if index > 0 {
+                        XCTAssertEqual(bar.trailingItemGroups.first { $0.barButtonItems.contains(item) }?.barButtonItems.count, 1)
+                    }
+                    if index < 2 { XCTAssertEqual(button.menu != nil, association) }
+                }
+                XCTAssertTrue(slot.content === decoration)
+                XCTAssertTrue(slot.button === avatar)
+                XCTAssertEqual(decoration.backgroundColor, .purple)
+                XCTAssertEqual(decoration.layer.cornerRadius, 16)
+                XCTAssertTrue(items[0].customView === icon)
+            }
+        }
+        // Explicit grouping remains authoritative for actions, not the leading slot.
+        XCTAssertEqual(apply([.setProperty(id: 11, name: "appBarIOSActionGroups", value: .stringValue("3"))]), .ok)
+        XCTAssertFalse(items[0].sharesBackground)
+        XCTAssertEqual(bar.trailingItemGroups.count, 1)
+        XCTAssertEqual(bar.trailingItemGroups[0].barButtonItems.count, 3)
+        XCTAssertTrue(items.dropFirst().allSatisfy { $0.sharesBackground && !$0.hidesSharedBackground })
+        XCTAssertEqual(apply([.setProperty(id: 11, name: "appBarIOSActionGroups", value: .nullValue)]), .ok)
+        XCTAssertEqual(bar.trailingItemGroups.count, 3)
+    }
+
+    func testMenuAnchorBackgroundOwnershipRetainsIconAvatarAndOrdinaryGroups() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Shared glass requires iOS 26") }
+        let host = NativelyIosHost.shared
+        host.reset()
+        defer { host.reset() }
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        XCTAssertEqual(apply([.createNode(id: 10, viewType: "UIView")]), .ok)
+        try owner.prepare(.init(action: 1,
+            identity: .init(epoch: 1, navigator: 9, transaction: 1, revision: 0),
+            edits: [.init(kind: 1, index: 0, incoming: .init(lifetime: 1, presentation: 1,
+                root: 10, presenter: 0, kind: 0))]))
+        var configuration = try configuredButtonProperties()
+        configuration.merge([
+            "title": .stringValue(""), "semanticsLabel": .stringValue("Options"),
+            "buttonFamily": .intValue(2), "buttonHostedControl": .intValue(1),
+            "buttonMappingVersion": .intValue(NativelyMeasurementHost.contentButtonMappingVersion),
+            "buttonPaddingMode": .intValue(0),
+            "buttonIconTag": .intValue(3), "buttonIconSelector": .stringValue(""),
+            "buttonIconSymbol": .stringValue("ellipsis"), "buttonIconCodePoint": .intValue(0),
+            "buttonIconFontWeight": .intValue(400), "buttonIconSize": .doubleValue(18),
+            "buttonIconGap": .doubleValue(0), "buttonIconPlacement": .intValue(0),
+            "buttonIconMirror": .boolValue(false), "buttonSelected": .boolValue(false)
+        ], uniquingKeysWith: { _, new in new })
+        for edge in ["Left", "Top", "Right", "Bottom"] { configuration["buttonPadding" + edge] = .doubleValue(0) }
+        var commands: [NativelyCommand] = [
+            .createNode(id: 11, viewType: "AppBar"), .insertChild(parentId: 10, childId: 11, index: 0),
+            .createNode(id: 30, viewType: "UIView"), .registerEvent(id: 30, eventType: "hostedBounds"),
+            .setProperty(id: 30, name: "hostedPreferredWidth", value: .doubleValue(32)),
+            .setProperty(id: 30, name: "hostedPreferredHeight", value: .doubleValue(32))
+        ]
+        for id: UInt64 in 12...15 {
+            var properties = configuration
+            // The last two are ordinary content-only neighbors in one shared group.
+            if id >= 14 { properties["buttonIOSAppearance"] = .intValue(1) }
+            if id == 13 {
+                properties["hostedSubtreeRoot"] = .intValue(30)
+                properties["hostedSubtreeMode"] = .intValue(1)
+                // Live content has no symbol declaration. The subtree owner
+                // supplies the native image reservation from preferred bounds.
+                properties = properties.filter { !$0.key.hasPrefix("buttonIcon") }
+            }
+            commands += [.createNode(id: id, viewType: "AppBarIconButton")]
+            commands += properties.map { .setProperty(id: id, name: $0.key, value: $0.value) }
+            commands += [.registerEvent(id: id, eventType: "onPressed"),
+                         .insertChild(parentId: 11, childId: id, index: Int(id - 12))]
+        }
+        XCTAssertEqual(apply(commands), .ok)
+        let bar = try XCTUnwrap(host.nativeAppBar(11))
+        let items = try (12...15).map { try XCTUnwrap(host.nativeItem(UInt64($0))) }
+        let icon = try XCTUnwrap(items[0].customView as? UIButton)
+        let slot = try XCTUnwrap(items[1].customView as? NativelySubtreeSlot)
+        let avatar = try XCTUnwrap(slot.button)
+        let decoration = try XCTUnwrap(host.nativeView(30))
+        decoration.backgroundColor = .purple
+        decoration.layer.cornerRadius = 16
+        let menu = #"{"version":2,"owner":"0000000000000007","enabled":true,"iosPreferredElementSize":null,"items":[{"token":"0000000000000001","label":"Profile","enabled":true,"checked":false,"icon":null,"iconColor":null}]}"#
+        // Independent expected ownership: plain and semantic filled toolbar content
+        // use the bar surface. Every explicitly configured glass factory owns its own.
+        let appearances: [(Int64?, Bool, Bool)] = [
+            (nil, false, true), (1, false, false), (1, true, false),
+            (9, false, true), (10, false, true), (11, false, true), (12, false, true),
+            (1, false, false)
+        ]
+        var wasAssociated = false
+        for (appearance, prominent, ownsBackground) in appearances {
+            var unassociatedSizes: [CGSize] = []
+            for (update, association) in [false, true, true, false].enumerated() {
+                let currentMenu = update == 2 ? menu.replacingOccurrences(of: "Profile", with: "Updated profile") : menu
+                var changes: [NativelyCommand] = []
+                for id: UInt64 in 12...13 {
+                    changes += [
+                        .setProperty(id: id, name: "buttonIOSAppearance", value: appearance.map(NativelyValue.intValue) ?? .nullValue),
+                        .setProperty(id: id, name: "buttonIOSNativeStyle", value: appearance == nil ? .nullValue : .boolValue(true)),
+                        .setProperty(id: id, name: "buttonIOSBarProminent", value: prominent ? .boolValue(true) : .nullValue),
+                        .setProperty(id: id, name: "menuAnchor", value: association ? .stringValue(currentMenu) : .nullValue)
+                    ]
+                    if association != wasAssociated {
+                        changes += association ? [
+                            .registerEvent(id: id, eventType: "nativeMenuSelect"),
+                            .registerEvent(id: id, eventType: "nativeMenuLifecycle")
+                        ] : [
+                            .unregisterEvent(id: id, eventType: "nativeMenuSelect"),
+                            .unregisterEvent(id: id, eventType: "nativeMenuLifecycle")
+                        ]
+                    }
+                }
+                XCTAssertEqual(apply(changes), .ok)
+                wasAssociated = association
+                let sizes = [icon.intrinsicContentSize, avatar.intrinsicContentSize]
+                if update == 0 { unassociatedSizes = sizes }
+                XCTAssertEqual(sizes, unassociatedSizes,
+                    "Association, row updates and clearing must not change native fitting")
+                for (item, button) in zip(items, [icon, avatar]) {
+                    // This icon explicitly requests an 18pt symbol; the avatar
+                    // requests only live content. Its unstyled host leaves the
+                    // surface to the toolbar, as the independent UIKit reference.
+                    let ownsSurface = ownsBackground && !(appearance == nil && button === avatar)
+                    XCTAssertEqual(item.hidesSharedBackground, ownsSurface, "appearance=\(String(describing: appearance)) menu=\(association)")
+                    let group = try XCTUnwrap(bar.trailingItemGroups.first { $0.barButtonItems.contains(item) })
+                    if ownsSurface || prominent { XCTAssertEqual(group.barButtonItems.count, 1) }
+                    if appearance == nil && button === avatar {
+                        XCTAssertNil(button.configuration)
+                        XCTAssertEqual(group.barButtonItems.count, 3)
+                    }
+                    XCTAssertEqual(button.menu != nil, association)
+                    if prominent && button === icon {
+                        button.layoutIfNeeded()
+                        XCTAssertEqual(button.configuration?.baseForegroundColor, .white,
+                            "Prominent toolbar content keeps the existing contrast default")
+                        XCTAssertEqual(button.imageView?.tintColor, .white,
+                            "Menu association and retained styling must not leave a stale image tint")
+                        XCTAssertEqual(button.configuration?.image?.renderingMode, .alwaysOriginal,
+                            "Resolve prominent content contrast as for the existing text-and-icon host; toolbar template tint can override the base foreground")
+                    }
+                    if association {
+                        XCTAssertEqual(button.menu?.children.first?.title, update == 2 ? "Updated profile" : "Profile")
+                    }
+                    XCTAssertFalse(button.showsMenuAsPrimaryAction)
+                    XCTAssertEqual(button.actions(forTarget: host, forControlEvent: .primaryActionTriggered), ["handleButtonTap:"])
+                }
+                XCTAssertTrue(host.nativeItem(12) === items[0])
+                XCTAssertTrue(items[0].customView === icon)
+                XCTAssertTrue(items[1].customView === slot)
+                XCTAssertTrue(slot.button === avatar)
+                XCTAssertTrue(host.nativeView(30) === decoration)
+                XCTAssertEqual(decoration.backgroundColor, .purple, "Decorative avatar content is independent of button background ownership")
+                XCTAssertFalse(items[2].hidesSharedBackground)
+                XCTAssertFalse(items[3].hidesSharedBackground)
+                XCTAssertTrue(bar.trailingItemGroups.contains { $0.barButtonItems.contains(items[2]) && $0.barButtonItems.contains(items[3]) })
+            }
+        }
+        // Styling/clearing and disabled transitions retain controls and authority.
+        XCTAssertEqual(apply([
+            .setProperty(id: 12, name: "buttonIOSBarProminent", value: .boolValue(true)),
+            .setProperty(id: 12, name: "buttonIconColor", value: .colorValue(0xffff0000)),
+            .setProperty(id: 12, name: "buttonIOSForegroundHighlighted", value: .colorValue(0xffffff00))
+        ]), .ok)
+        XCTAssertEqual(icon.configuration?.baseForegroundColor, .red)
+        XCTAssertEqual(icon.configuration?.image?.renderingMode, .alwaysOriginal)
+        icon.isHighlighted = true
+        icon.configurationUpdateHandler?(icon)
+        XCTAssertEqual(icon.configuration?.baseForegroundColor, .yellow)
+        XCTAssertEqual(icon.configuration?.image?.renderingMode, .alwaysOriginal)
+        icon.isHighlighted = false
+        XCTAssertEqual(apply([
+            .setProperty(id: 12, name: "buttonIconColor", value: .nullValue),
+            .setProperty(id: 12, name: "buttonIOSForegroundHighlighted", value: .nullValue)
+        ]), .ok)
+        XCTAssertEqual(icon.configuration?.baseForegroundColor, .white)
+        XCTAssertNil(icon.configurationUpdateHandler)
+        XCTAssertEqual(apply([
+            .setProperty(id: 12, name: "buttonIOSBarProminent", value: .nullValue)
+        ]), .ok)
+        XCTAssertNil(icon.configuration?.baseForegroundColor)
+        XCTAssertNotEqual(icon.configuration?.image?.renderingMode, .alwaysOriginal)
+        XCTAssertTrue(items[0].customView === icon)
+
+        for enabled in [false, true] {
+            let updated = menu.replacingOccurrences(of: "\"enabled\":true,\"iosPreferred", with: "\"enabled\":\(enabled),\"iosPreferred")
+            var changes: [NativelyCommand] = [
+                .setProperty(id: 12, name: "enabled", value: .boolValue(enabled)),
+                .setProperty(id: 12, name: "menuAnchor", value: .stringValue(updated)),
+                .setProperty(id: 12, name: "buttonBackground", value: enabled ? .nullValue : .colorValue(0xff008800))
+            ]
+            if !enabled {
+                changes += [.registerEvent(id: 12, eventType: "nativeMenuSelect"),
+                            .registerEvent(id: 12, eventType: "nativeMenuLifecycle")]
+            }
+            XCTAssertEqual(apply(changes), .ok)
+            XCTAssertEqual(icon.isEnabled, enabled)
+            XCTAssertEqual(icon.menu != nil, enabled)
+            XCTAssertFalse(items[0].hidesSharedBackground)
+            XCTAssertTrue(items[0].customView === icon)
+        }
+    }
+    #endif
+
+    #if canImport(UIKit)
+    @MainActor
+    func testAppBarMenuMetadataDoesNotChangeButtonAppearanceParsing() throws {
+        let host = NativelyIosHost.shared
+        host.reset()
+        defer { host.reset() }
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let parent = UIViewController()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = parent
+        window.makeKeyAndVisible()
+        parent.loadViewIfNeeded()
+        host.rootView = parent.view
+        XCTAssertEqual(host.setPresentationController(parent), .ok)
+        let owner = try NativelyPageNavigation(host: host, container: parent.view, epoch: 1, navigator: 9)
+        defer { window.isHidden = true }
+        XCTAssertEqual(apply([.createNode(id: 10, viewType: "UIView")]), .ok)
+        let route = NativelyNavigationPresentation(lifetime: 1, presentation: 1,
+            root: 10, presenter: 0, kind: 0)
+        try owner.prepare(.init(action: 1,
+            identity: .init(epoch: 1, navigator: 9, transaction: 1, revision: 0),
+            edits: [.init(kind: 1, index: 0, incoming: route)]))
+        let menu = #"{"version":2,"owner":"0000000000000007","enabled":true,"iosPreferredElementSize":null,"items":[{"token":"0000000000000001","label":"Profile","enabled":true,"checked":false,"icon":null,"iconColor":null}]}"#
+        var properties: [String: NativelyValue] = [
+            "buttonIconTag": .intValue(4), "buttonIconSelector": .stringValue(""),
+            "buttonIconSymbol": .stringValue("ellipsis"), "buttonIconCodePoint": .intValue(0),
+            "buttonIconFontWeight": .intValue(400), "buttonIconSize": .doubleValue(0),
+            "buttonIconMirror": .boolValue(false), "enabled": .boolValue(true),
+            "buttonSelected": .boolValue(false), "textDirection": .intValue(0),
+            "semanticsLabel": .stringValue("Options"), "menuAnchor": .stringValue(menu)
+        ]
+        XCTAssertEqual(apply([.createNode(id: 900, viewType: "AppBar"),
+            .createNode(id: 901, viewType: "AppBarIconButton")] +
+            properties.map { .setProperty(id: 901, name: $0.key, value: $0.value) } +
+            [.registerEvent(id: 901, eventType: "nativeMenuSelect"),
+             .registerEvent(id: 901, eventType: "nativeMenuLifecycle"),
+             .registerEvent(id: 901, eventType: "onPressed"),
+             .insertChild(parentId: 900, childId: 901, index: 0),
+             .insertChild(parentId: 10, childId: 900, index: 0)]), .ok)
+        let item = try XCTUnwrap(host.nativeItem(901))
+        XCTAssertNil(item.menu, "A plain item must never bypass the ordinary callback")
+        XCTAssertEqual(apply([.setProperty(id: 901, name: "menuAnchor", value: .nullValue),
+                              .unregisterEvent(id: 901, eventType: "nativeMenuSelect")]), .ok)
+        XCTAssertTrue(host.nativeItem(901) === item)
+        XCTAssertNil(item.menu)
+
+        properties = try configuredButtonProperties()
+        properties["buttonMappingVersion"] = .intValue(Int64(natively_ios_content_button_measurement_abi_version() - 2))
+        properties["buttonPaddingMode"] = .intValue(0)
+        for edge in ["Left", "Top", "Right", "Bottom"] {
+            properties["buttonPadding" + edge] = .doubleValue(0)
+        }
+        properties["buttonHostedControl"] = .intValue(1)
+        properties["menuAnchor"] = .stringValue(menu)
+        XCTAssertEqual(apply([.createNode(id: 902, viewType: "AppBarIconButton")] +
+            properties.map { .setProperty(id: 902, name: $0.key, value: $0.value) } +
+            [.registerEvent(id: 902, eventType: "nativeMenuSelect"),
+             .registerEvent(id: 902, eventType: "nativeMenuLifecycle"),
+             .registerEvent(id: 902, eventType: "onPressed"),
+             .insertChild(parentId: 900, childId: 902, index: 1)]), .ok)
+        let button = try XCTUnwrap(host.nativeItem(902)?.customView as? UIButton)
+        XCTAssertNotNil(button.menu)
+        XCTAssertFalse(button.showsMenuAsPrimaryAction, "Only a controller command may request presentation")
+        XCTAssertEqual(apply([.setProperty(id: 902, name: "menuAnchor", value: .nullValue),
+                              .unregisterEvent(id: 902, eventType: "nativeMenuSelect")]), .ok)
+        XCTAssertTrue(host.nativeItem(902)?.customView === button)
+        XCTAssertNil(button.menu)
+        XCTAssertFalse(button.showsMenuAsPrimaryAction)
+    }
+    #endif
+
     // Helper to serialize commands to binary wire format for tests
     private func buildBatchBuffer(commands: [NativelyCommand]) -> Data {
         var payload = Data()
         for cmd in commands {
             switch cmd {
+            case .menuActive(let id, let owner, let active):
+                payload.append(0x10)
+                var idLE = id.littleEndian
+                var ownerLE = owner.littleEndian
+                payload.append(Data(bytes: &idLE, count: 8))
+                payload.append(Data(bytes: &ownerLE, count: 8))
+                payload.append(active ? 1 : 0)
             case .searchActive, .navigation, .publicationOpen, .publicationStage,
                  .publicationPublish, .publicationAbort, .publicationQueryStatus:
                 preconditionFailure("Use literal navigation and publication ABI fixtures")
@@ -2370,6 +2759,63 @@ final class NativelyIosTests: XCTestCase {
             XCTAssertTrue((host.nativeItem(983)?.customView as? NativelySubtreeSlot)?.button === control)
             XCTAssertEqual(control.configuration?.image?.size, CGSize(width: size, height: size))
         }
+    }
+
+    @MainActor
+    func testBodyAvatarHostKeepsButtonInItsOriginalParent() throws {
+        let host = NativelyIosHost.shared
+        host.reset()
+        let root = UIView(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        host.rootView = root
+        defer { host.reset() }
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        var properties = try configuredButtonProperties()
+        properties["title"] = .stringValue("")
+        properties["buttonFamily"] = .intValue(2)
+        properties["buttonMappingVersion"] = .intValue(Int64(natively_ios_content_button_measurement_abi_version() - 2))
+        properties["buttonPaddingMode"] = .intValue(0)
+        for edge in ["Left", "Top", "Right", "Bottom"] {
+            properties["buttonPadding" + edge] = .doubleValue(0)
+        }
+        properties["hostedSubtreeMode"] = .intValue(1)
+        properties["hostedSubtreeRoot"] = .intValue(984)
+        properties["semanticsLabel"] = .stringValue("Body account")
+        XCTAssertEqual(apply([
+            .createNode(id: 980, viewType: "UIView"),
+            .createNode(id: 983, viewType: "IconButton"),
+            .createNode(id: 984, viewType: "UIView"),
+            .registerEvent(id: 984, eventType: "hostedBounds"),
+        ] + properties.map { .setProperty(id: 983, name: $0.key, value: $0.value) } + [
+            .setProperty(id: 984, name: "hostedPreferredWidth", value: .doubleValue(32)),
+            .setProperty(id: 984, name: "hostedPreferredHeight", value: .doubleValue(24)),
+            .insertChild(parentId: 980, childId: 983, index: 0),
+            .setFrame(id: 983, x: 7, y: 9, width: 100, height: 50),
+        ]), .ok)
+        let button = try XCTUnwrap(host.registry[983] as? UIButton)
+        let slot = try XCTUnwrap(button.subviews.compactMap { $0 as? NativelySubtreeSlot }.first)
+        XCTAssertTrue(slot.body)
+        XCTAssertTrue(button.superview === host.registry[980])
+        XCTAssertTrue(slot.superview === button)
+        XCTAssertTrue(slot.button === button)
+        XCTAssertNil(slot.accessibilityElements)
+        for extent: Double in [40, 24, 32] {
+            XCTAssertEqual(apply([
+                .setProperty(id: 984, name: "hostedPreferredWidth", value: .doubleValue(extent)),
+            ]), .ok)
+            XCTAssertTrue(host.registry[983] === button)
+            XCTAssertTrue(slot.superview === button)
+            XCTAssertEqual(button.frame, CGRect(x: 7, y: 9, width: 100, height: 50))
+        }
+        XCTAssertEqual(apply([
+            .setProperty(id: 983, name: "hostedSubtreeRoot", value: .nullValue),
+            .setProperty(id: 983, name: "hostedSubtreeMode", value: .nullValue),
+            .unregisterEvent(id: 984, eventType: "hostedBounds"),
+        ]), .ok)
+        XCTAssertTrue(host.registry[983] === button)
+        XCTAssertTrue(button.superview === host.registry[980])
+        XCTAssertNil(slot.superview)
     }
 
     @MainActor

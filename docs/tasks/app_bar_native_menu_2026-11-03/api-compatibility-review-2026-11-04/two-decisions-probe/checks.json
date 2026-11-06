@@ -1,0 +1,132 @@
+{
+  "date": "2026-11-04",
+  "scope": "Assessment/proposal documentation and independent native probes only; not replacement implementation or admission",
+  "branch": "phase/15-theme-adaptive-design",
+  "head": "f98b218b2deb5e50b9140cb88ce71763717ddd91",
+  "flutterAudit": {
+    "baseline": "Flutter 3.47.2 / Dart 3.13.2",
+    "framework": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "reused": "baseline-audit.md with menu-anchor-surface.md decision delta; no new conformance claim"
+  },
+  "docs": {
+    "checkedFiles": [
+      "docs/tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/README.md",
+      "docs/tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/menu-anchor-assessment.md",
+      "docs/tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/menu-anchor-surface.md",
+      "docs/tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/menu-anchor-adr-proposal.md",
+      "docs/tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/two-decisions.md",
+      "docs/tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/two-decisions-probe/README.md"
+    ],
+    "checkedLocalLinks": 47,
+    "brokenLinks": [],
+    "trailingWhitespace": []
+  },
+  "syntax": {
+    "tool": "Dart SDK version: 3.13.5 (stable) (Tue Sep 29 01:00:52 2026 -0700) on \"macos_arm64\"",
+    "purpose": "syntax/format only, not pinned-baseline analysis or replacement compilation",
+    "firstCheckExitCode": 1,
+    "reason": "wrapped standalone disabled constructor expression required formatting; preserved original fixture",
+    "finalCheckExitCode": 0,
+    "formattedFiles": 3
+  },
+  "uikit": {
+    "runtime": "existing authorized iOS 26.4 simulator 21D1D23A-4F67-45D6-8002-4522F9BC3403",
+    "deploymentTarget": "16.0",
+    "build": "build-for-testing succeeded, isolated fresh derived data",
+    "actualInputTests": {
+      "passed": 3,
+      "failed": 0,
+      "seconds": 29.461,
+      "names": [
+        "testNestedVisible",
+        "testOverflowDecline",
+        "testOverflowHandoff"
+      ]
+    },
+    "testRunnerExitCode": 0,
+    "diagnostics": "Only own post-test simctl diagnose child was bounded after tests passed; results finalized and export succeeded",
+    "olderRuntimeExecution": "not performed; no 16–17.3 runtime installed; required acceptance gate",
+    "video": "preceding fixture-query-failure run, source-point variant disclosed; not passing selection proof"
+  },
+  "android": {
+    "runtime": "existing authorized emulator-5554 API36",
+    "build": "assembleExpressiveDebug succeeded, isolated buildDirectory",
+    "input": "adb pointer/D-pad/Enter on own probe only; selected checked row once, disabled row inert, callback decline did not open; fresh process Back log/video",
+    "automation": "No UiAutomation access or interruption, no settings changes",
+    "cleanup": "Own previous menuacceptance fixture restored; private probe force-stopped"
+  },
+  "protectedFiles": [
+    {
+      "path": "examples/counter/lib/icon_button.dart",
+      "sha256": "d229e7d84050585225a263dc01d317a50fdacaf700dea99c6954644daa9636f6",
+      "currentSha256": "d229e7d84050585225a263dc01d317a50fdacaf700dea99c6954644daa9636f6",
+      "unchanged": true
+    },
+    {
+      "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+      "sha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+      "currentSha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+      "unchanged": true
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt",
+      "sha256": "7eaf22d0821754d3178a29bbd492db45a1d6905397e8dcbf36a7a83070194cd7",
+      "currentSha256": "7eaf22d0821754d3178a29bbd492db45a1d6905397e8dcbf36a7a83070194cd7",
+      "unchanged": true
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+      "sha256": "9be436046cd1b1ff532ef2c0e22602ae21dc94db9135982e6151faf427b8573a",
+      "currentSha256": "9be436046cd1b1ff532ef2c0e22602ae21dc94db9135982e6151faf427b8573a",
+      "unchanged": true
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "sha256": "fc70894da8fab017daca388e87792edac7a680fb5e6ee7db3917b633f3648136",
+      "currentSha256": "fc70894da8fab017daca388e87792edac7a680fb5e6ee7db3917b633f3648136",
+      "unchanged": true
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "sha256": "34b6b4cc24f33cc22984315bf7dae5f383b8d232a0776691af56e5a60dbf477f",
+      "currentSha256": "34b6b4cc24f33cc22984315bf7dae5f383b8d232a0776691af56e5a60dbf477f",
+      "unchanged": true
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/icon_button.dart",
+      "sha256": "bb0675dab1cbeef3d9940a2fb0f5eee754d1b889af887ad286076a1b7504dfc3",
+      "currentSha256": "bb0675dab1cbeef3d9940a2fb0f5eee754d1b889af887ad286076a1b7504dfc3",
+      "unchanged": true
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/text_button.dart",
+      "sha256": "064aaafe5c54eddfab1a685f28f927f066be4cbe9047a6629fa17a32e2328df7",
+      "currentSha256": "064aaafe5c54eddfab1a685f28f927f066be4cbe9047a6629fa17a32e2328df7",
+      "unchanged": true
+    },
+    {
+      "path": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+      "sha256": "ea30e7810f0b0ef4bdfeaa60cef31c296292febf750c5bb6a38e014c47f5c8c5",
+      "currentSha256": "ea30e7810f0b0ef4bdfeaa60cef31c296292febf750c5bb6a38e014c47f5c8c5",
+      "unchanged": true
+    }
+  ],
+  "productionTests": "not rerun for this assessment; no production source or replacement API changed",
+  "intentionalGaps": [
+    "iOS16–17.3 execution",
+    "new facade Dart/FFI/Dev integration and native lifecycle",
+    "full TalkBack/VoiceOver and keyboard/focus suite",
+    "retained updates/teardown/search/theme/RTL/text acceptance",
+    "no new release/startup/memory measurement"
+  ],
+  "ownedEdits": [
+    "docs/tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/README.md",
+    "docs/tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/menu-anchor-assessment.md",
+    "docs/tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/menu-anchor-surface.md",
+    "docs/tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/menu-anchor-adr-proposal.md",
+    "docs/tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/two-decisions.md",
+    "docs/tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04/two-decisions-probe/README.md",
+    "two-decisions-probe sources/logs/images/videos/checks and hash manifest"
+  ],
+  "verdict": "Proposal ready for explicit D1–D4 approval, runtime acceptance pending; D5 element-size preference separate; Phase15 open"
+}

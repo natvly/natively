@@ -1,0 +1,13 @@
+{"at":1793878981.218883,"name":"disabled-row","args":["input","tap","670","855"],"exit":0,"output":""}
+{"at":1793878981.688643,"name":"checked-row","args":["input","tap","670","710"],"exit":0,"output":""}
+{"at":1793879006.585781,"name":"nested-select","xy":[950,1000],"exit":0,"output":""}
+{"at":1793879007.3522718,"name":"replace-callbacks","xy":[640,1190],"exit":0,"output":""}
+{"at":1793879008.106095,"name":"appbar-avatar","xy":[1200,250],"exit":0,"output":""}
+{"at":1793879019.372163,"name":"avatar-select","xy":[1030,410],"exit":0,"output":""}
+{"at":1793879020.1294,"name":"disable-whole-triggers","xy":[640,1335],"exit":0,"output":""}
+{"at":1793879020.880568,"name":"disabled-avatar-contact","xy":[1200,250],"exit":0,"output":""}
+{"at":1793879021.6365051,"name":"disabled-leading-contact","xy":[72,250],"exit":0,"output":""}
+{"at":1793879033.407138,"name":"enable-whole-triggers","xy":[640,1335],"exit":0,"output":""}
+{"at":1793879034.159688,"name":"reopen-leading","xy":[72,250],"exit":0,"output":""}
+{"at":1793879034.927444,"name":"leading-select","xy":[250,395],"exit":0,"output":""}
+{"at":1793879035.6738539,"name":"body-live-avatar","xy":[1208,420],"exit":0,"output":""}

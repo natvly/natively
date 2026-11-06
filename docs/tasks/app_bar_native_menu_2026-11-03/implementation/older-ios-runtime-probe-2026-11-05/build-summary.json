@@ -1,0 +1,42 @@
+{
+  "operation": "build-for-testing",
+  "destination": "generic/platform=iOS Simulator",
+  "test_execution": false,
+  "result": "TEST BUILD SUCCEEDED",
+  "xcode": "27.1 / 27A9275",
+  "sdk": "iPhoneSimulator27.1",
+  "deployment_target": "16.0 (compile setting only)",
+  "warnings": [
+    "2026-11-05 11:19:02.804 appintentsmetadataprocessor[85352:2904189] warning: Metadata extraction skipped, no AppIntents.framework dependency found",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/compile-wrapper-verified/Control.xcodeproj: ControlTests: ld: warning: building for iOS-simulator-16.0, but linking with dylib '@rpath/XCTest.framework/XCTest' which was built for newer version 17.0",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/compile-wrapper-verified/Control.xcodeproj: ControlTests: ld: warning: building for iOS-simulator-16.0, but linking with dylib '@rpath/libXCTestSwiftSupport.dylib' which was built for newer version 17.0",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/compile-wrapper-verified/Control.xcodeproj: ControlTests: ld: warning: building for iOS-simulator-16.0, but linking with dylib '@rpath/XCUIAutomation.framework/XCUIAutomation' which was built for newer version 17.0",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/compile-wrapper-verified/Control.xcodeproj: ControlTests: ld: warning: building for iOS-simulator-16.0, but linking with dylib '@rpath/XCTest.framework/XCTest' which was built for newer version 17.0",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/compile-wrapper-verified/Control.xcodeproj: ControlTests: ld: warning: building for iOS-simulator-16.0, but linking with dylib '@rpath/libXCTestSwiftSupport.dylib' which was built for newer version 17.0",
+    "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/compile-wrapper-verified/Control.xcodeproj: ControlTests: ld: warning: building for iOS-simulator-16.0, but linking with dylib '@rpath/XCUIAutomation.framework/XCUIAutomation' which was built for newer version 17.0",
+    "2026-11-05 11:19:03.131 appintentsmetadataprocessor[85360:2904230] warning: Metadata extraction skipped, no AppIntents.framework dependency found"
+  ],
+  "source_hashes": {
+    "AppDelegate.swift.txt": "dd32b2f850e7b9cba9b5db2dc8e01784e12d813575099ba405ded7f42e5b9691",
+    "Control.xcscheme.txt": "16b3547ad82023e04bb92e6891c4180d6ac3fe3118a168fd7655e7b347fdd105",
+    "ControlTests.swift.txt": "978d2f19e4c296ccd8cca1f43d7689d9f9ccda57bca1122dce4a0cc2b25c5a93",
+    "project.pbxproj.txt": "2160e5cce78bc28544e9467301d8baeba6c4a70db9dd074a209ec50beebd2aa8"
+  },
+  "external_build_log": {
+    "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/compile-wrapper-verified/xcodebuild.log",
+    "sha256": "9e002626c0653cce3b196e42b4a794a0c60c172c0f0af331ea0cce7008e6154a"
+  },
+  "external_result_bundle": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/compile-wrapper-verified/result.xcresult",
+  "fixture_failure": "First shell wrapper stopped before xcodebuild because macOS bash3.2 treats an empty array expansion as unset under set -u. Replaced it with a nonempty operation argument array; second invocation built app and UI tests. No test assertions or native execution occurred.",
+  "runner_sha256": "1e38d96d83acf64265f4bc5118b16f834f4a61638d0b34fb96395e7be74d5d61",
+  "external_compiled_copies": {
+    "AppDelegate.swift.txt": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/compile-wrapper-verified/AppDelegate.swift",
+    "ControlTests.swift.txt": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/compile-wrapper-verified/ControlTests.swift",
+    "project.pbxproj.txt": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/compile-wrapper-verified/Control.xcodeproj/project.pbxproj",
+    "Control.xcscheme.txt": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/compile-wrapper-verified/Control.xcodeproj/xcshareddata/xcschemes/Control.xcscheme"
+  },
+  "external_command": {
+    "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-older-target-20261105/compile-wrapper-verified/command.sh.txt",
+    "sha256": "4805123e3204a7e24e7c523ae0e56e6dbcb00634e4c8acfae1fe883a204b5a19"
+  }
+}

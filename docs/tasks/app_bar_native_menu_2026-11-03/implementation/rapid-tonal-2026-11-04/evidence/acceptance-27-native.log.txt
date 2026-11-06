@@ -1,0 +1,172 @@
+1793826458.416693 input label=Acceptance flows
+1793826460.213371 input label=Task options
+1793826460.218804 command id=36 owner=14 active=true held=[]
+1793826460.221365 configuration label=Task options allowed=true
+1793826460.277689 display label=Task options config=ObjectIdentifier(0x0000000116073a80)
+1793826461.599311 willEnd label=Task options config=ObjectIdentifier(0x0000000116073a80)
+1793826461.629550 input label=Account options
+1793826461.635359 command id=37 owner=16 active=true held=["36:closing=true:observed=true"]
+1793826461.635917 configuration label=Account options allowed=true
+1793826461.651434 display label=Account options config=ObjectIdentifier(0x00000001161ec800)
+1793826462.787260 completion config=ObjectIdentifier(0x0000000116073a80)
+1793826462.787535 finish id=36 current=true
+1793826463.500931 willEnd label=Account options config=ObjectIdentifier(0x00000001161ec800)
+1793826465.103989 completion config=ObjectIdentifier(0x00000001161ec800)
+1793826465.104409 finish id=37 current=true
+1793826466.029352 input label=Account options
+1793826466.033600 command id=37 owner=16 active=true held=[]
+1793826466.034113 configuration label=Account options allowed=true
+1793826466.049379 display label=Account options config=ObjectIdentifier(0x0000000118476c00)
+1793826467.532651 willEnd label=Account options config=ObjectIdentifier(0x0000000118476c00)
+1793826467.579586 input label=Avatar options
+1793826467.584724 command id=38 owner=18 active=true held=["37:closing=true:observed=true"]
+1793826467.585238 configuration label=Avatar options allowed=true
+1793826467.599964 display label=Avatar options config=ObjectIdentifier(0x0000000118474780)
+1793826469.120268 completion config=ObjectIdentifier(0x0000000118476c00)
+1793826469.120685 finish id=37 current=true
+1793826469.848353 willEnd label=Avatar options config=ObjectIdentifier(0x0000000118474780)
+1793826471.039829 completion config=ObjectIdentifier(0x0000000118474780)
+1793826471.040373 finish id=38 current=true
+1793826472.029428 input label=Avatar options
+1793826472.033710 command id=38 owner=18 active=true held=[]
+1793826472.034179 configuration label=Avatar options allowed=true
+1793826472.047604 display label=Avatar options config=ObjectIdentifier(0x000000010568c380)
+1793826473.232756 willEnd label=Avatar options config=ObjectIdentifier(0x000000010568c380)
+1793826474.421161 completion config=ObjectIdentifier(0x000000010568c380)
+1793826474.421791 finish id=38 current=true
+1793826474.662779 input label=Avatar options
+1793826474.668827 command id=38 owner=18 active=true held=[]
+1793826474.669402 configuration label=Avatar options allowed=true
+1793826474.684362 display label=Avatar options config=ObjectIdentifier(0x00000001028ddb00)
+1793826476.264697 willEnd label=Avatar options config=ObjectIdentifier(0x00000001028ddb00)
+1793826477.454493 completion config=ObjectIdentifier(0x00000001028ddb00)
+1793826477.454825 finish id=38 current=true
+1793826477.729263 input label=Leading options
+1793826477.734265 command id=19 owner=8 active=true held=[]
+1793826477.734742 configuration label=Leading options allowed=true
+1793826477.748442 display label=Leading options config=ObjectIdentifier(0x0000000118542600)
+1793826478.932612 willEnd label=Leading options config=ObjectIdentifier(0x0000000118542600)
+1793826480.122162 completion config=ObjectIdentifier(0x0000000118542600)
+1793826480.122541 finish id=19 current=true
+1793826480.362502 input label=Leading options
+1793826480.369896 command id=19 owner=8 active=true held=[]
+1793826480.370419 configuration label=Leading options allowed=true
+1793826480.384918 display label=Leading options config=ObjectIdentifier(0x00000001028de180)
+1793826481.897337 willEnd label=Leading options config=ObjectIdentifier(0x00000001028de180)
+1793826483.087450 completion config=ObjectIdentifier(0x00000001028de180)
+1793826483.087876 finish id=19 current=true
+1793826483.362679 input label=Bar options
+1793826483.368441 command id=20 owner=10 active=true held=[]
+1793826483.368877 configuration label=Bar options allowed=true
+1793826483.382493 display label=Bar options config=ObjectIdentifier(0x0000000118542f80)
+1793826487.763751 willEnd label=Bar options config=ObjectIdentifier(0x0000000118542f80)
+1793826488.953695 completion config=ObjectIdentifier(0x0000000118542f80)
+1793826488.954125 finish id=20 current=true
+1793826489.229189 input label=Bar avatar
+1793826489.237679 command id=21 owner=12 active=true held=[]
+1793826489.238173 configuration label=Bar avatar allowed=true
+1793826489.252681 display label=Bar avatar config=ObjectIdentifier(0x00000001185c8680)
+1793826490.414351 willEnd label=Bar avatar config=ObjectIdentifier(0x00000001185c8680)
+1793826491.603162 completion config=ObjectIdentifier(0x00000001185c8680)
+1793826491.603500 finish id=21 current=true
+1793826491.829134 input label=Bar avatar
+1793826491.837113 command id=21 owner=12 active=true held=[]
+1793826491.837658 configuration label=Bar avatar allowed=true
+1793826491.851842 display label=Bar avatar config=ObjectIdentifier(0x0000000102a6ce00)
+1793826493.380945 willEnd label=Bar avatar config=ObjectIdentifier(0x0000000102a6ce00)
+1793826494.570853 completion config=ObjectIdentifier(0x0000000102a6ce00)
+1793826494.571534 finish id=21 current=true
+1793826500.362175 input label=Acceptance flows
+1793826501.778727 input label=Replace callbacks
+1793826502.395875 input label=Bar avatar
+1793826502.403545 command id=21 owner=12 active=true held=[]
+1793826502.404192 configuration label=Bar avatar allowed=true
+1793826502.428575 display label=Bar avatar config=ObjectIdentifier(0x0000000115eaac00)
+1793826504.633875 willEnd label=Bar avatar config=ObjectIdentifier(0x0000000115eaac00)
+1793826505.820625 completion config=ObjectIdentifier(0x0000000115eaac00)
+1793826505.820957 finish id=21 current=true
+1793826507.045421 input label=Update live avatar
+1793826507.962559 input label=Task options
+1793826507.967011 command id=36 owner=14 active=true held=[]
+1793826507.967589 configuration label=Task options allowed=true
+1793826507.982001 display label=Task options config=ObjectIdentifier(0x0000000118079080)
+1793826512.616467 willEnd label=Task options config=ObjectIdentifier(0x0000000118079080)
+1793826513.798625 completion config=ObjectIdentifier(0x0000000118079080)
+1793826513.799143 finish id=36 current=true
+1793826515.079245 input label=Bar options
+1793826515.085610 command id=20 owner=10 active=true held=[]
+1793826515.086272 configuration label=Bar options allowed=true
+1793826515.100986 display label=Bar options config=ObjectIdentifier(0x000000010266f480)
+1793826519.614667 willEnd label=Bar options config=ObjectIdentifier(0x000000010266f480)
+1793826520.799956 completion config=ObjectIdentifier(0x000000010266f480)
+1793826520.800521 finish id=20 current=true
+1793826521.012015 input label=Toggle whole triggers
+1793826522.062147 input label=Toggle whole triggers
+1793826522.679131 input label=Declined callback
+1793826523.895913 input label=Avatar options
+1793826523.900580 command id=38 owner=18 active=true held=[]
+1793826523.901149 configuration label=Avatar options allowed=true
+1793826523.916386 display label=Avatar options config=ObjectIdentifier(0x00000001162d1700)
+1793826526.147536 willEnd label=Avatar options config=ObjectIdentifier(0x00000001162d1700)
+1793826527.336595 completion config=ObjectIdentifier(0x00000001162d1700)
+1793826527.337221 finish id=38 current=true
+1793826527.528783 input label=Toggle body owners
+1793826528.462812 input label=Bar options
+1793826528.468072 command id=20 owner=10 active=true held=[]
+1793826528.468550 configuration label=Bar options allowed=true
+1793826528.480893 display label=Bar options config=ObjectIdentifier(0x000000011814ac00)
+1793826530.649367 willEnd label=Bar options config=ObjectIdentifier(0x000000011814ac00)
+1793826531.836637 completion config=ObjectIdentifier(0x000000011814ac00)
+1793826531.836918 finish id=20 current=true
+1793826541.362254 input label=Toggle leading menu
+1793826542.495653 input label=Toggle leading menu
+1793826543.129514 input label=Leading ellipsis
+1793826543.136094 command id=18 owner=7 active=true held=[]
+1793826543.136575 configuration label=Leading ellipsis allowed=true
+1793826543.160417 display label=Leading ellipsis config=ObjectIdentifier(0x0000000115851900)
+1793826545.717586 willEnd label=Leading ellipsis config=ObjectIdentifier(0x0000000115851900)
+1793826546.919578 completion config=ObjectIdentifier(0x0000000115851900)
+1793826546.919869 finish id=18 current=true
+1793826547.379340 input label=Menu ellipsis
+1793826547.384595 command id=6 owner=4 active=true held=[]
+1793826547.385100 configuration label=Menu ellipsis allowed=true
+1793826547.397186 display label=Menu ellipsis config=ObjectIdentifier(0x0000000115b80c00)
+1793826549.647459 willEnd label=Menu ellipsis config=ObjectIdentifier(0x0000000115b80c00)
+1793826550.853177 completion config=ObjectIdentifier(0x0000000115b80c00)
+1793826550.853440 finish id=6 current=true
+1793826551.012371 input label=Toggle enabled
+1793826551.962240 input label=Toggle enabled
+1793826552.595710 input label=Toggle RTL
+1793826553.212273 input label=Toggle large text
+1793826554.779039 input label=Toggle RTL
+1793826555.395611 input label=Toggle large text
+1793826563.445799 input label=Toggle leading menu
+1793826564.512312 input label=Toggle leading menu
+1793826565.146114 input label=Leading ellipsis
+1793826565.152855 command id=18 owner=7 active=true held=[]
+1793826565.153401 configuration label=Leading ellipsis allowed=true
+1793826565.175824 display label=Leading ellipsis config=ObjectIdentifier(0x00000001028d5b00)
+1793826567.699883 willEnd label=Leading ellipsis config=ObjectIdentifier(0x00000001028d5b00)
+1793826568.888152 completion config=ObjectIdentifier(0x00000001028d5b00)
+1793826568.889450 finish id=18 current=true
+1793826569.312783 input label=Menu ellipsis
+1793826569.317422 command id=6 owner=4 active=true held=[]
+1793826569.317880 configuration label=Menu ellipsis allowed=true
+1793826569.328038 display label=Menu ellipsis config=ObjectIdentifier(0x00000001162c7f80)
+1793826571.547341 willEnd label=Menu ellipsis config=ObjectIdentifier(0x00000001162c7f80)
+1793826572.753215 completion config=ObjectIdentifier(0x00000001162c7f80)
+1793826572.753462 finish id=6 current=true
+1793826572.912276 input label=Toggle enabled
+1793826573.845801 input label=Toggle enabled
+1793826574.462302 input label=Toggle RTL
+1793826575.079035 input label=Toggle large text
+1793826576.545628 input label=Toggle RTL
+1793826577.179012 input label=Toggle large text
+1793826577.812361 input label=Next appearance
+1793826578.679056 input label=Next appearance
+1793826579.545740 input label=Next appearance
+1793826580.429068 input label=Next appearance
+1793826581.312399 input label=Next appearance
+1793826582.179001 input label=Next appearance
+1793826583.045764 input label=Next appearance
+1793826583.912381 input label=Next appearance

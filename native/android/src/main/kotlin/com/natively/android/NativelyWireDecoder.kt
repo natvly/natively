@@ -153,6 +153,7 @@ sealed class NativelyCommand {
     data class UnregisterEvent(val id: Long, val eventType: String) : NativelyCommand()
     data class ScrollTo(val id: Long, val offset: Double, val animated: Boolean, val durationMicros: Long = 0L, val curveId: Int = 0) : NativelyCommand()
     /** ADR-0018: relative, momentum-preserving logical offset correction. */
+    data class MenuActive(val id: Long, val owner: Long, val active: Boolean) : NativelyCommand()
     data class SearchActive(val id: Long, val active: Boolean) : NativelyCommand()
     data class CorrectScrollOffset(val id: Long, val delta: Double) : NativelyCommand()
     data class EnsureVisible(
@@ -322,6 +323,15 @@ class NativelyWireDecoder {
                     val id = le.getLong()
                     val eventType = readString(le)
                     commands.add(NativelyCommand.UnregisterEvent(id, eventType))
+                }
+
+                0x10.toByte() -> {
+                    if (le.remaining() < 17) throw NativelyWireException(NativelyWireError.TRUNCATED_BUFFER)
+                    val id = le.long
+                    val owner = le.long
+                    val active = le.get().toInt()
+                    if (owner <= 0 || active !in 0..1) throw NativelyWireException(NativelyWireError.INVALID_PROPERTY_TYPE)
+                    commands.add(NativelyCommand.MenuActive(id, owner, active == 1))
                 }
 
                 0x0F.toByte() -> {

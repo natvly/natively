@@ -1,0 +1,85 @@
+{
+  "description": "Independent older-iOS fixture plus authorized17.2 download availability failure. No runtime execution.",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "16b1e8b45b67f4e00c8531c4c089fa17ca3d48b340cbe8172b0e911527da363c",
+      "bytes": 16903
+    },
+    {
+      "path": "build-summary.json",
+      "sha256": "0578960a0693d2e1a2223f20cbd126f2441dd26ee32aa5b32f86bc22c5f0d8bf",
+      "bytes": 4352
+    },
+    {
+      "path": "environment.json",
+      "sha256": "490a0daea6a4d652f8118e2ce7da1eaaef4feaa89dc95387b42c517dec85ea08",
+      "bytes": 7375
+    },
+    {
+      "path": "modern-refusal.json",
+      "sha256": "cdffe129cc833b3ac42fd8a9eb5eb577e2710a98b376e9d8f3041c7c94ca6f22",
+      "bytes": 459
+    },
+    {
+      "path": "preservation.json",
+      "sha256": "2f16060094c7e52239a8bd0e0116cce9838005d91830928b424c6b892c31a2c2",
+      "bytes": 792
+    },
+    {
+      "path": "probe/AppDelegate.swift.txt",
+      "sha256": "dd32b2f850e7b9cba9b5db2dc8e01784e12d813575099ba405ded7f42e5b9691",
+      "bytes": 14485
+    },
+    {
+      "path": "probe/Control.xcscheme.txt",
+      "sha256": "16b3547ad82023e04bb92e6891c4180d6ac3fe3118a168fd7655e7b347fdd105",
+      "bytes": 2230
+    },
+    {
+      "path": "probe/ControlTests.swift.txt",
+      "sha256": "978d2f19e4c296ccd8cca1f43d7689d9f9ccda57bca1122dce4a0cc2b25c5a93",
+      "bytes": 7773
+    },
+    {
+      "path": "probe/project.pbxproj.txt",
+      "sha256": "2160e5cce78bc28544e9467301d8baeba6c4a70db9dd074a209ec50beebd2aa8",
+      "bytes": 15036
+    },
+    {
+      "path": "provisioning/README.md",
+      "sha256": "22d389ba1c6d43e488e9881a28039208c96d19f341b850c7ba7f47becb8bbc56",
+      "bytes": 3249
+    },
+    {
+      "path": "provisioning/download.log.txt",
+      "sha256": "27529da0c23f31183ecdf4f6766d922a597a9b5c3598ffaa4da8f2bd12197322",
+      "bytes": 59
+    },
+    {
+      "path": "provisioning/preservation.json",
+      "sha256": "29076c9966ae55455d96a79468fa13383ff7978647b030eff2d89c4ee8035806",
+      "bytes": 1093
+    },
+    {
+      "path": "provisioning/result.json",
+      "sha256": "0f9d0add0eec353a712ebebb3bced010b531e9e39c09ee2340e3c956f8068acc",
+      "bytes": 1540
+    },
+    {
+      "path": "reproduce.sh",
+      "sha256": "1e38d96d83acf64265f4bc5118b16f834f4a61638d0b34fb96395e7be74d5d61",
+      "bytes": 4604
+    },
+    {
+      "path": "reused-verification.json",
+      "sha256": "263bacb11b090822a81854aaf5c7af7549c094582a39bb45cca69c75ba5874e0",
+      "bytes": 800
+    },
+    {
+      "path": "verify.rb",
+      "sha256": "6907994af7736143f4787ef3da8c98275b2420806619d0e544dca2aeaa5ee687",
+      "bytes": 1890
+    }
+  ]
+}

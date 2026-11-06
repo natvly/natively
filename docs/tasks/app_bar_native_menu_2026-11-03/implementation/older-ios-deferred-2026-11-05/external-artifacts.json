@@ -1,0 +1,123 @@
+{
+  "excluded_scratch_root": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105",
+  "raw_files": [
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build.log",
+      "bytes": 51401,
+      "sha256": "9cdd855f5fc699c2819567648cc40a5500e8bab2f6d589675f9fb3f9006fcbe0"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/build-initial-fixture-failure.log",
+      "bytes": 87331,
+      "sha256": "156eafade31abbd133e4775f8d985a8734ecf84dbaad9707763b7dd1743718e4"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/probe.log",
+      "bytes": 33179,
+      "sha256": "cec39286c1e4161b1eca9a9d93db09763203d87ef0e3f92a81907ccee233f4e0"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/corrected-query.log",
+      "bytes": 103219,
+      "sha256": "d8259917113f1b1d90e6ece9ab9e60b5e3fa1a30bdd1d28bd87038a774c80c95"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/disabled-input.log",
+      "bytes": 59520,
+      "sha256": "43d9148bcff941e7dc183d3f847df1ad06af465b6a655ec2297ca2a6531f2346"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/diagnostic-summary.json",
+      "bytes": 2532,
+      "sha256": "a4dd37933eeca8e4c942912d244c130fca639836340f693818bf9dde39d480ff"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/input-summary.json",
+      "bytes": 1016,
+      "sha256": "a151a9d46a1109973475dd4a029665b25e2c08529e3b26204a09e2075bc08b58"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/AppDelegate.swift",
+      "bytes": 7047,
+      "sha256": "168247dacb206117b719ae75dac95cc21b13444bf83628623ed6bfac8bd2aba2"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/ControlTests.swift",
+      "bytes": 2041,
+      "sha256": "672b19f6a4e2b2bdc584ba535bb4e825b7abb7906444abef38b3d3e144b52f4a"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/ControlTests-disabled-ax-diagnostic.swift.txt",
+      "bytes": 1858,
+      "sha256": "d6e2dbe533802f1eea660269cd95d298efceaf023f11f8591f3feea448fd0c91"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/ControlTests-initial-query-failure.swift.txt",
+      "bytes": 1850,
+      "sha256": "84bb98baa5e7c0eb827ede809307be66f843993f4865b6f1a524433734f0821f"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/native-trace.txt",
+      "bytes": 4604,
+      "sha256": "ddbe652a1b14cfc160ae3dfa9c6bea50987ce440bf25b216581eab2dbad4d82b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/attachments/manifest.json",
+      "bytes": 20418,
+      "sha256": "7bbfd2b24c210a61bcb93b3a41b54418db481a0e965ddc518f2ad6e79e213e01"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/disabled-attachments/manifest.json",
+      "bytes": 2460,
+      "sha256": "f973973c5c8ea78d07679c928e1bc1ca834b97407e7658169d87b8540bf010cc"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/attachments/A8C39AA5-323A-4792-AB79-7A774DA12CCA.mp4",
+      "bytes": 2770767,
+      "sha256": "b2dd2ee0989dff76c4fd54344ed3ee2f330789122c63e598d6ce7d7a726c4144"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/attachments/B05BE904-E637-4D9F-9B3F-DEE0E08F68D8.mp4",
+      "bytes": 2614771,
+      "sha256": "3f4dc323c9b8f86ebd5842ee8877ef727104917373fd71237789be02b1471fa6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/attachments/DC1AA3E9-8EEF-43E8-9203-250A6DA5601F.mp4",
+      "bytes": 2526750,
+      "sha256": "0aaebdb78f93ea12bbb5f06b63a6077facab9bf5d3702668c929e23b6daf8192"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/initial-attachments/05566C84-F894-4E7C-ADD4-5BF2A4F0EB3E.mp4",
+      "bytes": 2015988,
+      "sha256": "915aa881375cf910228113d7518afcad171d3e72fa38663b8d248ea70e754213"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/initial-attachments/5472C3DB-F066-451A-A8AD-DA967E88690A.mp4",
+      "bytes": 1550173,
+      "sha256": "3b3e6f91d2f01d0946475cdf79fe3acb2163bb3f4a51a35fb51d9af54d6bd875"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/initial-attachments/DDD5DA5C-0E5F-4097-B4CD-FB4F8F483689.mp4",
+      "bytes": 1986615,
+      "sha256": "2b0776259fea63fd6e77042ea4d0ec1a490f1cd1f42473574f66453967cae894"
+    }
+  ],
+  "raw_result_bundles": [
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/probe.xcresult",
+      "retained_externally": true,
+      "excluded_from_commit": true
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/corrected-query.xcresult",
+      "retained_externally": true,
+      "excluded_from_commit": true
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-p1-deferred-20261105/disabled-input.xcresult",
+      "retained_externally": true,
+      "excluded_from_commit": true
+    }
+  ],
+  "excluded": "DerivedData/build products, raw result bundles and recordings; no signing material added"
+}

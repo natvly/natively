@@ -5,6 +5,52 @@ import UIKit
 
 final class NativelyAppBarSearchTests: XCTestCase {
     @MainActor
+    func testDirectEntryPreservesGroupedActionsAndTheirIdentity() throws {
+        let search = NativelyAppBarSearch()
+        let item = UINavigationItem(title: "Page")
+        let button = UIButton(configuration: .filled())
+        let action = UIBarButtonItem(customView: button)
+        let group = UIBarButtonItemGroup(barButtonItems: [action], representativeItem: nil)
+        let overflow = UIAction(title: "Account") { _ in }
+        group.menuRepresentation = overflow
+        let retainedOverflow = group.menuRepresentation
+        item.trailingItemGroups = [group]
+
+        search.updateEntry(in: item, visible: true)
+        XCTAssertEqual(item.trailingItemGroups.count, 2)
+        XCTAssertTrue(item.trailingItemGroups.first === group)
+        XCTAssertTrue(group.barButtonItems.first === action)
+        XCTAssertTrue(action.customView === button)
+        XCTAssertTrue(group.menuRepresentation === retainedOverflow)
+        let entry = item.trailingItemGroups.last
+        search.updateEntry(in: item, visible: true)
+        XCTAssertEqual(item.trailingItemGroups.count, 2)
+        XCTAssertTrue(item.trailingItemGroups.last === entry)
+
+        search.updateEntry(in: item, visible: false)
+        XCTAssertEqual(item.trailingItemGroups.count, 1)
+        XCTAssertTrue(item.trailingItemGroups.first === group)
+        XCTAssertTrue(group.menuRepresentation === retainedOverflow)
+    }
+
+    @MainActor
+    func testDirectEntryPreservesLegacyActionsAndClearsOnlyItsOwnEntry() {
+        let search = NativelyAppBarSearch()
+        let item = UINavigationItem()
+        let action = UIBarButtonItem(systemItem: .add)
+        item.rightBarButtonItems = [action]
+        search.updateEntry(in: item, visible: true)
+        XCTAssertTrue(item.rightBarButtonItems?.first === action)
+        XCTAssertEqual(item.rightBarButtonItems?.count, 2)
+        search.updateEntry(in: item, visible: true)
+        XCTAssertEqual(item.rightBarButtonItems?.count, 2)
+        search.updateEntry(in: item, visible: false)
+        XCTAssertEqual(item.rightBarButtonItems?.count, 1)
+        XCTAssertTrue(item.rightBarButtonItems?.first === action)
+    }
+
+
+    @MainActor
     func testCompletedDismissalRefreshesOnlyTheOwnedInactiveTopBar() {
         let page = UIViewController()
         let navigation = UINavigationController(rootViewController: page)

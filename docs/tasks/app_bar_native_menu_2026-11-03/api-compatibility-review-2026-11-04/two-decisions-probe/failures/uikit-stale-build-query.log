@@ -1,0 +1,415 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project /tmp/natively-menu-two-decisions-20261104/handoff/Control.xcodeproj -scheme Control -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -derivedDataPath /tmp/natively-menu-two-decisions-20261104/handoff-build -resultBundlePath /tmp/natively-menu-two-decisions-20261104/handoff-final-results.xcresult -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 -maximum-parallel-testing-workers 1 CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    SDKROOT = iphonesimulator27.1
+
+Writing result bundle at path:
+	/tmp/natively-menu-two-decisions-20261104/handoff-final-results.xcresult
+
+2026-11-04 01:27:10.787 xcodebuild[62444:12371822] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 01:27:12.306491+0100 ControlTests-Runner[62488:12372520] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-11-04 01:27:15.638.
+Test Suite 'ControlTests.xctest' started at 2026-11-04 01:27:15.639.
+Test Suite 'ControlTests' started at 2026-11-04 01:27:15.639.
+Test Case '-[ControlTests.ControlTests testNestedVisible]' started.
+    t =     0.00s Start Test at 2026-11-04 01:27:15.640
+    t =     0.03s Set Up
+    t =     0.03s Open com.natively.probe.menuhandoff
+    t =     0.04s     Launch com.natively.probe.menuhandoff
+2026-11-04 01:27:15.821 xcodebuild[62444:12371822] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-04 01:27:15.821 xcodebuild[62444:12371822] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-11-04 01:27:15.851 xcodebuild[62444:12371822] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     1.21s         Setting up automation session
+objc[62488]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10a074310) and /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10a644398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     2.48s         Wait for com.natively.probe.menuhandoff to idle
+<unknown>:0: warning: -[ControlTests.ControlTests testNestedVisible] : `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+    t =     3.74s Tap "Task options trigger" Button
+    t =     3.75s     Wait for com.natively.probe.menuhandoff to idle
+    t =     3.75s     Find the "Task options trigger" Button
+    t =     3.80s     Check for interrupting elements affecting "Task options trigger" Button
+    t =     3.82s     Synthesize event
+    t =     4.12s     Wait for com.natively.probe.menuhandoff to idle
+    t =     4.97s Find the Target Application 'com.natively.probe.menuhandoff'
+    t =     5.13s Added attachment named 'nested-parent'
+    t =     5.13s Requesting snapshot of accessibility hierarchy for app with pid 62519
+    t =     5.21s Requesting snapshot of accessibility hierarchy for app with pid 62519
+MENUAX nested-parent Attributes: Application, 0x106a4b840, pid: 62519, label: 'Control'
+Element subtree:
+ →Application, 0x106a4b840, pid: 62519, label: 'Control'
+    Window (Main), 0x106a4b980, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106a4bac0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106a4bc00, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106a4bd40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106a4be80, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x116048000, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu handoff — PROBE'
+              StaticText, 0x116048140, {{125.0, 73.7}, {189.7, 20.7}}, label: 'Menu handoff — PROBE'
+              Button, 0x116048280, {{368.3, 66.7}, {47.7, 34.7}}, label: 'Task options trigger'
+            Other, 0x1160483c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x116048500, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x116048640, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x116048780, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1160488c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x116048a00, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x116048b40, {{265.5, 116.3}, {154.7, 44.0}}
+          Other, 0x116048c80, {{265.5, 116.3}, {162.7, 44.0}}
+            Other, 0x116048dc0, {{265.5, 116.3}, {154.7, 44.0}}
+              Other, 0x116048f00, {{269.5, 116.3}, {154.7, 44.0}}
+                CollectionView, 0x116049040, {{265.5, 116.3}, {162.7, 44.0}}
+                  MenuItem, 0x116049180, {{269.5, 116.3}, {154.7, 44.0}}, label: 'Task options rows'
+                    Other, 0x1160492c0, {{285.5, 129.3}, {122.7, 18.0}}
+                      StaticText, 0x116049400, {{285.5, 129.3}, {122.7, 18.0}}, label: 'Task options rows'
+              Button, 0x116049540, {{234.5, 120.3}, {36.0, 36.0}}, label: 'Back'
+              Button, 0x116049680, {{424.2, 120.3}, {36.0, 36.0}}, label: 'Forward'
+              Other, 0x1160497c0, {{265.5, 116.3}, {0.0, 0.0}}
+                Other, 0x116049900, {{265.5, 116.3}, {0.0, 0.0}}
+            Other, 0x116049a40, {{265.5, 116.3}, {162.7, 44.0}}
+              Other, 0x116049b80, {{265.5, 116.3}, {162.7, 44.0}}
+                Other, 0x116049cc0, {{265.5, 116.3}, {162.7, 44.0}}
+                  Other, 0x116049e00, {{265.5, 116.3}, {162.7, 44.0}}
+                    Other, 0x116049f40, {{265.5, 116.3}, {162.7, 44.0}}
+                      Other, 0x11604a080, {{265.5, 116.3}, {162.7, 44.0}}
+                  Other, 0x11604a1c0, {{265.5, 116.3}, {162.7, 44.0}}
+                    Other, 0x11604a300, {{265.5, 116.3}, {162.7, 44.0}}
+Path to element:
+ →Application, 0x106a4b840, pid: 62519, label: 'Control'
+Query chain:
+ →Find: Target Application 'com.natively.probe.menuhandoff'
+  Output: {
+    Application, 0x11604a440, pid: 62519, label: 'Control'
+  }
+
+    t =     5.23s Waiting 5.0s for "Task options rows" Button to exist
+    t =     6.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Task options rows" Button`
+    t =     6.28s         Checking existence of `"Task options rows" Button`
+    t =     6.31s         Capturing element debug description
+    t =     7.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Task options rows" Button`
+    t =     7.25s         Checking existence of `"Task options rows" Button`
+    t =     7.27s         Capturing element debug description
+    t =     8.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Task options rows" Button`
+    t =     8.32s         Checking existence of `"Task options rows" Button`
+    t =     8.34s         Capturing element debug description
+    t =     9.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Task options rows" Button`
+    t =     9.28s         Checking existence of `"Task options rows" Button`
+    t =     9.32s         Capturing element debug description
+    t =    10.24s     Checking `Expect predicate `existsNoRetry == 1` for object "Task options rows" Button`
+    t =    10.24s         Checking existence of `"Task options rows" Button`
+    t =    10.27s         Capturing element debug description
+    t =    10.27s     Checking existence of `"Task options rows" Button`
+    t =    10.29s Collecting debug information to assist test failure triage
+    t =    10.30s     Requesting snapshot of accessibility hierarchy for app with pid 62519
+/tmp/natively-menu-two-decisions-20261104/handoff/ControlTests.swift:10: error: -[ControlTests.ControlTests testNestedVisible] : XCTAssertTrue failed
+    t =    10.33s Tap "Task options rows" Button
+    t =    10.33s     Wait for com.natively.probe.menuhandoff to idle
+    t =    10.33s     Find the "Task options rows" Button
+    t =    11.36s         Find the "Task options rows" Button (retry 1)
+    t =    12.39s         Find the "Task options rows" Button (retry 2)
+    t =    12.43s Requesting snapshot of accessibility hierarchy for app with pid 62519
+/tmp/natively-menu-two-decisions-20261104/handoff/ControlTests.swift:11: error: -[ControlTests.ControlTests testNestedVisible] : Failed to tap "Task options rows" Button: No matches found for Elements matching predicate '"Task options rows" IN identifiers' from input {(
+    Button, label: 'Task options trigger',
+    Button, label: 'Back',
+    Button, label: 'Forward'
+)}
+    t =    12.46s Tear Down
+Test Case '-[ControlTests.ControlTests testNestedVisible]' failed (12.772 seconds).
+Test Case '-[ControlTests.ControlTests testOverflowDecline]' started.
+    t =     0.00s Start Test at 2026-11-04 01:27:28.413
+    t =     0.03s Set Up
+    t =     0.03s Open com.natively.probe.menuhandoff
+    t =     0.03s     Launch com.natively.probe.menuhandoff
+    t =     0.03s         Terminate com.natively.probe.menuhandoff:62519
+2026-11-04 01:27:28.451 xcodebuild[62444:12371822] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 01:27:28.452 xcodebuild[62444:12371822] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 01:27:29.503 xcodebuild[62444:12371822] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-04 01:27:29.503 xcodebuild[62444:12371822] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-11-04 01:27:29.509 xcodebuild[62444:12371822] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     1.31s         Setting up automation session
+    t =     2.24s         Wait for com.natively.probe.menuhandoff to idle
+    t =     3.47s Tap "More" Button
+    t =     3.47s     Wait for com.natively.probe.menuhandoff to idle
+    t =     3.48s     Find the "More" Button
+    t =     3.53s     Check for interrupting elements affecting "OverflowBarButtonItem" Button
+    t =     3.56s     Synthesize event
+    t =     3.86s     Wait for com.natively.probe.menuhandoff to idle
+    t =     4.81s Tap "Task options trigger" Button
+    t =     4.81s     Wait for com.natively.probe.menuhandoff to idle
+    t =     4.81s     Find the "Task options trigger" Button
+    t =     4.85s     Check for interrupting elements affecting "Task options trigger" Button
+    t =     4.89s     Synthesize event
+    t =     5.18s     Wait for com.natively.probe.menuhandoff to idle
+    t =     6.27s Find the Target Application 'com.natively.probe.menuhandoff'
+    t =     6.43s Added attachment named 'overflow-decline'
+    t =     6.43s Requesting snapshot of accessibility hierarchy for app with pid 62605
+    t =     6.49s Requesting snapshot of accessibility hierarchy for app with pid 62605
+MENUAX overflow-decline Attributes: Application, 0x116048b40, pid: 62605, label: 'Control'
+Element subtree:
+ →Application, 0x116048b40, pid: 62605, label: 'Control'
+    Window (Main), 0x116048c80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x116049a40, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x116049b80, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x116049cc0, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x11604a1c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu handoff — PROBE'
+              Button, 0x11604a300, {{100.7, 66.0}, {73.7, 36.0}}, label: 'Item 0'
+              Button, 0x116049e00, {{194.3, 66.0}, {70.7, 36.0}}, label: 'Item 1'
+              Button, 0x116049f40, {{285.0, 66.0}, {73.0, 36.0}}, label: 'Item 2'
+              Button, 0x11604a080, {{378.0, 66.0}, {38.0, 36.0}}, identifier: 'OverflowBarButtonItem', label: 'More'
+            Other, 0x116048dc0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1160497c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x116049900, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x116049680, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x116049540, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x116048b40, pid: 62605, label: 'Control'
+Query chain:
+ →Find: Target Application 'com.natively.probe.menuhandoff'
+  Output: {
+    Application, 0x116048a00, pid: 62605, label: 'Control'
+  }
+
+    t =     6.52s Checking existence of `"Task options rows" Button`
+    t =     6.54s Tear Down
+Test Case '-[ControlTests.ControlTests testOverflowDecline]' passed (6.777 seconds).
+Test Case '-[ControlTests.ControlTests testOverflowHandoff]' started.
+    t =     0.00s Start Test at 2026-11-04 01:27:35.191
+    t =     0.03s Set Up
+    t =     0.03s Open com.natively.probe.menuhandoff
+    t =     0.04s     Launch com.natively.probe.menuhandoff
+    t =     0.04s         Terminate com.natively.probe.menuhandoff:62605
+2026-11-04 01:27:35.239 xcodebuild[62444:12371822] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 01:27:35.239 xcodebuild[62444:12371822] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 01:27:36.296 xcodebuild[62444:12371822] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-04 01:27:36.296 xcodebuild[62444:12371822] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-11-04 01:27:36.299 xcodebuild[62444:12371822] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     1.32s         Setting up automation session
+    t =     2.21s         Wait for com.natively.probe.menuhandoff to idle
+<unknown>:0: warning: -[ControlTests.ControlTests testOverflowHandoff] : `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+    t =     3.43s Find the Target Application 'com.natively.probe.menuhandoff'
+    t =     3.60s Added attachment named 'overflow-initial'
+    t =     3.60s Requesting snapshot of accessibility hierarchy for app with pid 62638
+    t =     3.67s Requesting snapshot of accessibility hierarchy for app with pid 62638
+MENUAX overflow-initial Attributes: Application, 0x116048c80, pid: 62638, label: 'Control'
+Element subtree:
+ →Application, 0x116048c80, pid: 62638, label: 'Control'
+    Window (Main), 0x116049a40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x116049b80, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x116049cc0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x116049680, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x116049540, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu handoff — PROBE'
+              Button, 0x116048dc0, {{100.7, 66.0}, {73.7, 36.0}}, label: 'Item 0'
+              Button, 0x1160497c0, {{194.3, 66.0}, {70.7, 36.0}}, label: 'Item 1'
+              Button, 0x116049900, {{285.0, 66.0}, {73.0, 36.0}}, label: 'Item 2'
+              Button, 0x11604a1c0, {{378.0, 66.0}, {38.0, 36.0}}, identifier: 'OverflowBarButtonItem', label: 'More'
+            Other, 0x11604a080, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x116049f40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x116049e00, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x11604a300, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x116048a00, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x116048c80, pid: 62638, label: 'Control'
+Query chain:
+ →Find: Target Application 'com.natively.probe.menuhandoff'
+  Output: {
+    Application, 0x116048b40, pid: 62638, label: 'Control'
+  }
+
+    t =     3.70s Tap "More" Button
+    t =     3.70s     Wait for com.natively.probe.menuhandoff to idle
+    t =     3.71s     Find the "More" Button
+    t =     3.73s     Check for interrupting elements affecting "OverflowBarButtonItem" Button
+    t =     3.76s     Synthesize event
+    t =     4.06s     Wait for com.natively.probe.menuhandoff to idle
+    t =     5.01s Find the Target Application 'com.natively.probe.menuhandoff'
+    t =     5.17s Added attachment named 'overflow-parent'
+    t =     5.17s Requesting snapshot of accessibility hierarchy for app with pid 62638
+    t =     5.30s Requesting snapshot of accessibility hierarchy for app with pid 62638
+MENUAX overflow-parent Attributes: Application, 0x116048c80, pid: 62638, label: 'Control'
+Element subtree:
+ →Application, 0x116048c80, pid: 62638, label: 'Control'
+    Window (Main), 0x116049a40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x116049b80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x116049cc0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x116049680, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x11604a300, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x116048a00, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu handoff — PROBE'
+              Button, 0x11604a080, {{100.7, 66.0}, {73.7, 36.0}}, label: 'Item 0'
+              Button, 0x116049f40, {{194.3, 66.0}, {70.7, 36.0}}, label: 'Item 1'
+              Button, 0x116049e00, {{285.0, 66.0}, {73.0, 36.0}}, label: 'Item 2'
+              Button, 0x116049540, {{378.0, 66.0}, {38.0, 36.0}}, identifier: 'OverflowBarButtonItem', label: 'More'
+            Other, 0x11604a1c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x116049900, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1160497c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x116048dc0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x116048f00, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x116049040, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x116049180, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1160492c0, {{176.3, 62.0}, {250.0, 440.0}}
+            Other, 0x116048780, {{176.3, 62.0}, {250.0, 440.0}}
+              Other, 0x116048500, {{176.3, 62.0}, {250.0, 440.0}}
+                Other, 0x1160483c0, {{176.3, 62.0}, {250.0, 440.0}}
+                CollectionView, 0x1160488c0, {{176.3, 62.0}, {250.0, 956.0}}
+                  Cell, 0x116048140, {{176.3, 72.0}, {250.0, 42.0}}
+                    Button, 0x116049400, {{176.3, 72.0}, {250.0, 42.0}}, label: 'Item 3'
+                  Cell, 0x116048280, {{176.3, 114.0}, {250.0, 42.0}}
+                    Button, 0x116048000, {{176.3, 114.0}, {250.0, 42.0}}, label: 'Item 4'
+                  Cell, 0x116048640, {{176.3, 156.0}, {250.0, 42.0}}
+                    Button, 0x106a4b480, {{176.3, 156.0}, {250.0, 42.0}}, label: 'Item 5'
+                  Cell, 0x106a4b840, {{176.3, 198.0}, {250.0, 42.0}}
+                    Button, 0x106a4b980, {{176.3, 198.0}, {250.0, 42.0}}, label: 'Item 6'
+                  Cell, 0x106a4bc00, {{176.3, 240.0}, {250.0, 42.0}}
+                    Button, 0x106a4bd40, {{176.3, 240.0}, {250.0, 42.0}}, label: 'Item 7'
+                  Cell, 0x106a4be80, {{176.3, 282.0}, {250.0, 42.0}}
+                    Button, 0x106a4bac0, {{176.3, 282.0}, {250.0, 42.0}}, label: 'Item 8'
+                  Cell, 0x11625c000, {{176.3, 324.0}, {250.0, 42.0}}
+                    Button, 0x11625c140, {{176.3, 324.0}, {250.0, 42.0}}, label: 'Item 9'
+                  Cell, 0x11625c280, {{176.3, 366.0}, {250.0, 42.0}}
+                    Button, 0x11625c3c0, {{176.3, 366.0}, {250.0, 42.0}}, label: 'Item 10'
+                  Cell, 0x11625c500, {{176.3, 408.0}, {250.0, 42.0}}
+                    Button, 0x11625c640, {{176.3, 408.0}, {250.0, 42.0}}, label: 'Item 11'
+                  Cell, 0x11625c780, {{176.3, 450.0}, {250.0, 42.0}}
+                    Button, 0x11625c8c0, {{176.3, 450.0}, {250.0, 42.0}}, label: 'Task options trigger'
+                      Image, 0x11625ca00, {{207.3, 468.7}, {18.3, 5.3}}, identifier: 'ellipsis', label: 'More'
+                  Other, 0x11625cb40, {{393.3, 92.0}, {30.0, 380.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x11625cc80, {{420.3, 95.0}, {3.0, 374.0}}
+                  Other, 0x11625cdc0, {{238.3, 439.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x11625cf00, {{241.3, 466.0}, {182.0, 3.0}}
+                  Other, 0x11625d040, {{393.3, 92.0}, {30.0, 380.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x11625d180, {{420.3, 95.0}, {3.0, 374.0}}
+                  Other, 0x11625d2c0, {{238.3, 439.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x11625d400, {{241.3, 466.0}, {182.0, 3.0}}
+              Other, 0x11625d540, {{176.3, 62.0}, {250.0, 440.0}}
+                Other, 0x11625d680, {{176.3, 62.0}, {250.0, 440.0}}
+                  Other, 0x11625d7c0, {{176.3, 62.0}, {250.0, 440.0}}
+                    Other, 0x11625d900, {{176.3, 62.0}, {250.0, 440.0}}
+                      Other, 0x11625da40, {{176.3, 62.0}, {250.0, 440.0}}
+                        Other, 0x11625db80, {{176.3, 62.0}, {250.0, 44.0}}
+                    Other, 0x11625dcc0, {{176.3, 62.0}, {250.0, 440.0}}
+                      Other, 0x11625de00, {{176.3, 62.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x116048c80, pid: 62638, label: 'Control'
+Query chain:
+ →Find: Target Application 'com.natively.probe.menuhandoff'
+  Output: {
+    Application, 0x11625df40, pid: 62638, label: 'Control'
+  }
+
+    t =     5.35s Tap "Task options trigger" Button
+    t =     5.35s     Wait for com.natively.probe.menuhandoff to idle
+    t =     5.35s     Find the "Task options trigger" Button
+    t =     5.38s     Check for interrupting elements affecting "Task options trigger" Button
+    t =     5.41s     Synthesize event
+    t =     5.71s     Wait for com.natively.probe.menuhandoff to idle
+    t =     6.80s Find the Target Application 'com.natively.probe.menuhandoff'
+    t =     6.96s Added attachment named 'overflow-handoff'
+    t =     6.96s Requesting snapshot of accessibility hierarchy for app with pid 62638
+    t =     7.06s Requesting snapshot of accessibility hierarchy for app with pid 62638
+MENUAX overflow-handoff Attributes: Application, 0x11625d540, pid: 62638, label: 'Control'
+Element subtree:
+ →Application, 0x11625d540, pid: 62638, label: 'Control'
+    Window (Main), 0x11625d680, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x11625d7c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x11625dcc0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x11625de00, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x11625d900, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x11625da40, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu handoff — PROBE'
+              Button, 0x11625db80, {{100.7, 66.0}, {73.7, 36.0}}, label: 'Item 0'
+              Button, 0x11625d2c0, {{194.3, 66.0}, {70.7, 36.0}}, label: 'Item 1'
+              Button, 0x11625d400, {{285.0, 66.0}, {73.0, 36.0}}, label: 'Item 2'
+              Button, 0x11625d040, {{378.0, 66.0}, {38.0, 36.0}}, identifier: 'OverflowBarButtonItem', label: 'More'
+            Other, 0x11625d180, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x11625cdc0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x11625cf00, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x11625cb40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x11625cc80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x11625c780, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x11625c8c0, {{142.7, 131.0}, {154.7, 44.0}}
+          Other, 0x11625ca00, {{142.7, 131.0}, {162.7, 44.0}}
+            Other, 0x11625c500, {{142.7, 131.0}, {154.7, 44.0}}
+              Other, 0x11625c640, {{146.7, 131.0}, {154.7, 44.0}}
+                CollectionView, 0x11625c280, {{142.7, 131.0}, {162.7, 44.0}}
+                  MenuItem, 0x11625c3c0, {{146.7, 131.0}, {154.7, 44.0}}, label: 'Task options rows'
+                    Other, 0x11625c000, {{162.7, 144.0}, {122.7, 18.0}}
+                      StaticText, 0x11625c140, {{162.7, 144.0}, {122.7, 18.0}}, label: 'Task options rows'
+              Button, 0x11625e080, {{111.7, 135.0}, {36.0, 36.0}}, label: 'Back'
+              Button, 0x11625f340, {{301.3, 135.0}, {36.0, 36.0}}, label: 'Forward'
+              Other, 0x11625f480, {{142.7, 131.0}, {0.0, 0.0}}
+                Other, 0x11625f5c0, {{142.7, 131.0}, {0.0, 0.0}}
+            Other, 0x11625f700, {{142.7, 131.0}, {162.7, 44.0}}
+              Other, 0x11625f840, {{142.7, 131.0}, {162.7, 44.0}}
+                Other, 0x11625fac0, {{142.7, 131.0}, {162.7, 44.0}}
+                  Other, 0x11625fe80, {{142.7, 131.0}, {162.7, 44.0}}
+                    Other, 0x11625fc00, {{142.7, 131.0}, {162.7, 44.0}}
+                      Other, 0x11625fd40, {{142.7, 131.0}, {162.7, 44.0}}
+                  Other, 0x11625f980, {{142.7, 131.0}, {162.7, 44.0}}
+                    Other, 0x11625e300, {{142.7, 131.0}, {162.7, 44.0}}
+Path to element:
+ →Application, 0x11625d540, pid: 62638, label: 'Control'
+Query chain:
+ →Find: Target Application 'com.natively.probe.menuhandoff'
+  Output: {
+    Application, 0x11625df40, pid: 62638, label: 'Control'
+  }
+
+    t =     7.10s Waiting 5.0s for "Task options rows" Button to exist
+    t =     8.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Task options rows" Button`
+    t =     8.16s         Checking existence of `"Task options rows" Button`
+    t =     8.19s         Capturing element debug description
+    t =     9.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Task options rows" Button`
+    t =     9.14s         Checking existence of `"Task options rows" Button`
+    t =     9.18s         Capturing element debug description
+    t =    10.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Task options rows" Button`
+    t =    10.12s         Checking existence of `"Task options rows" Button`
+    t =    10.15s         Capturing element debug description
+    t =    11.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Task options rows" Button`
+    t =    11.19s         Checking existence of `"Task options rows" Button`
+    t =    11.23s         Capturing element debug description
+    t =    12.10s     Checking `Expect predicate `existsNoRetry == 1` for object "Task options rows" Button`
+    t =    12.10s         Checking existence of `"Task options rows" Button`
+    t =    12.14s         Capturing element debug description
+    t =    12.14s     Checking existence of `"Task options rows" Button`
+    t =    12.17s Collecting debug information to assist test failure triage
+    t =    12.17s     Requesting snapshot of accessibility hierarchy for app with pid 62638
+/tmp/natively-menu-two-decisions-20261104/handoff/ControlTests.swift:20: error: -[ControlTests.ControlTests testOverflowHandoff] : XCTAssertTrue failed
+    t =    12.22s Tap "Task options rows" Button
+    t =    12.22s     Wait for com.natively.probe.menuhandoff to idle
+    t =    12.22s     Find the "Task options rows" Button
+    t =    13.25s         Find the "Task options rows" Button (retry 1)
+    t =    14.30s         Find the "Task options rows" Button (retry 2)
+    t =    14.33s Requesting snapshot of accessibility hierarchy for app with pid 62638
+/tmp/natively-menu-two-decisions-20261104/handoff/ControlTests.swift:21: error: -[ControlTests.ControlTests testOverflowHandoff] : Failed to tap "Task options rows" Button: No matches found for Elements matching predicate '"Task options rows" IN identifiers' from input {(
+    Button, label: 'Item 0',
+    Button, label: 'Item 1',
+    Button, label: 'Item 2',
+    Button, identifier: 'OverflowBarButtonItem', label: 'More',
+    Button, label: 'Back',
+    Button, label: 'Forward'
+)}
+    t =    14.38s Tear Down
+Test Case '-[ControlTests.ControlTests testOverflowHandoff]' failed (14.592 seconds).
+Test Suite 'ControlTests' failed at 2026-11-04 01:27:49.782.
+	 Executed 3 tests, with 4 failures (0 unexpected) in 34.141 (34.143) seconds
+Test Suite 'ControlTests.xctest' failed at 2026-11-04 01:27:49.783.
+	 Executed 3 tests, with 4 failures (0 unexpected) in 34.141 (34.144) seconds
+Test Suite 'All tests' failed at 2026-11-04 01:27:49.783.
+	 Executed 3 tests, with 4 failures (0 unexpected) in 34.141 (34.145) seconds
+2026-11-04 01:27:49.808 xcodebuild[62444:12371822] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 01:27:49.808 xcodebuild[62444:12371822] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 01:27:49.821 xcodebuild[62444:12371822] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 01:27:49.821 xcodebuild[62444:12371822] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-04 01:28:09.719 xcodebuild[62444:12371822] [MT] IDETestOperationsObserverDebug: 59.118 elapsed -- Testing started completed.
+2026-11-04 01:28:09.719 xcodebuild[62444:12371822] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-04 01:28:09.719 xcodebuild[62444:12371822] [MT] IDETestOperationsObserverDebug: 59.118 sec, +59.118 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/natively-menu-two-decisions-20261104/handoff-final-results.xcresult
+
+Failing tests:
+	ControlTests.testNestedVisible()
+	ControlTests.testNestedVisible()
+	ControlTests.testOverflowHandoff()
+	ControlTests.testOverflowHandoff()
+
+** TEST EXECUTE FAILED **
+
+Testing started

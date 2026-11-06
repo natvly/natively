@@ -1,0 +1,21 @@
+{
+  "historical_manifest_base": "docs/tasks/app_bar_native_menu_2026-11-03/api-compatibility-review-2026-11-04",
+  "historical_entries": 60,
+  "explicit_subsequent_document_revisions": [
+    "README.md",
+    "menu-anchor-adr-proposal.md",
+    "menu-anchor-surface.md",
+    "two-decisions.md"
+  ],
+  "unchanged_probe_entries": 55,
+  "historical_link_repairs": 21,
+  "historical_decision_bytes_preserved": true,
+  "relative_links_checked": 460,
+  "missing_links": [],
+  "concurrent_android_dependency_snapshot_verified": true,
+  "reused_acceptance_evidence_hashes": {
+    "retained": 91,
+    "external_raw": 447
+  },
+  "runtime_acceptance": "NOT established by this verifier; older-iOS direct-opening conflict, actual older-runtime execution, VoiceOver and UIKit hardware-keyboard gates remain open"
+}

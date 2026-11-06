@@ -389,6 +389,16 @@ class BinaryMutationBatchEncoder {
           builder.add(data.buffer.asUint8List());
         }
 
+      case MenuActiveMutation(:final id, :final owner, :final active):
+        if (owner <= 0 || owner > 0x7fffffffffffffff)
+          throw ArgumentError('Invalid menu owner.');
+        final data = ByteData(18);
+        data.setUint8(0, NativeOpcode.menuActive.code);
+        data.setUint64(1, id.value, Endian.little);
+        data.setUint64(9, owner, Endian.little);
+        data.setUint8(17, active ? 1 : 0);
+        builder.add(data.buffer.asUint8List());
+
       case SearchActiveMutation(:final id, :final active):
         final data = ByteData(10);
         data.setUint8(0, NativeOpcode.searchActive.code);

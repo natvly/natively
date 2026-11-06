@@ -89,4 +89,35 @@ class AppBarSubtreeTest {
         assertEquals(200, bar.slotOfferWidth)
         assertTrue(notifications > 0)
     }
+
+    @Test fun leadingCompositionRetainsTheReparentedNativeButton() {
+        val bar = NativelyAppBar.create(context)
+        val button = Button(context)
+        button.layoutParams = ViewGroup.LayoutParams(48, 48)
+        var activations = 0
+        button.setOnClickListener { activations++ }
+        bar.setLeadingControl(button)
+
+        // Association first moves the existing button into its passive host.
+        (button.parent as ViewGroup).removeView(button)
+        val slot = NativelySubtreeSlot(context, button)
+        slot.layoutParams = ViewGroup.LayoutParams(56, 56)
+        slot.attach(View(context))
+        bar.setLeadingControl(slot)
+
+        assertSame(slot, button.parent)
+        assertSame(button, slot.getChildAt(0))
+        button.performClick()
+        assertEquals(1, activations)
+        bar.setLeadingControl(slot)
+        assertSame(slot, button.parent)
+
+        // Clearing the content association restores that same button directly.
+        slot.removeView(button)
+        bar.setLeadingControl(button)
+        assertSame(bar.toolbar.parent, button.parent)
+        assertNull(slot.parent)
+        button.performClick()
+        assertEquals(2, activations)
+    }
 }

@@ -1,0 +1,3053 @@
+{
+  "baseline_commit": "82a0ae29d23b524fad5ad4983ba8868d89c9226d",
+  "baseline_tree": "43b75c14b0def1ca89e742a8ffb2ea30845165c4",
+  "isolated_area": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106",
+  "android_suites": [
+    {
+      "name": "com.natively.android.AppBarSearchTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.natively.android.AppBarSubtreeTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.natively.android.AppBarTitleDirectionMeasurementTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.natively.android.NativeMenuTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.natively.android.NativelyAndroidHostTest",
+      "tests": 123,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.natively.android.StaticAppBarMeasurementTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "apk": {
+    "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reviewed-original.apk",
+    "sha256": "1b4ddc9b59e938604c6d866d3be1e3c10a01dd975fd3f45711bb324b88022e03",
+    "original_build_path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/application/build/app/outputs/flutter-apk/app-debug.apk"
+  },
+  "ios": [
+    {
+      "result": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/ios26-acceptance.xcresult",
+      "input_log_sha256": "99b427004175f3a380c54deb5a53861d80179cb37bed0eb088feccf22b955f83",
+      "attachments_manifest_sha256": "13a89e43a0a6a9be68ff74332969fe7f118737de7cec55370aac555de262cf8e"
+    },
+    {
+      "result": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/ios27-acceptance.xcresult",
+      "input_log_sha256": "bd7e807d43f0aede09bd1ab5543e457a38e22cf80258dbc02e365da94a76a837",
+      "attachments_manifest_sha256": "64e1d1bdc1c68fb6cd11042deb19da88954d266420f7c450cbd29630740e9c2e"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/README.md",
+      "bytes": 37496,
+      "sha256": "920c3ef86724d1cce15a2b10b0d22c3c469686cf35964740aba2f8d7c873ba34"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/analyze-tests.log.txt",
+      "bytes": 2126,
+      "sha256": "eb5a2dcbf713e53cf687d8c8f70a49f9e6c3e4e2c36375fe0e7323fbbf17d39b"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/analyze.log.txt",
+      "bytes": 40,
+      "sha256": "dc99d5a5c3ee907bc3b3400fee36fde380e60aa815e85575fd477961ecc06531"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-after-expanded-leading.png",
+      "bytes": 105811,
+      "sha256": "5e292ac689fbc20349231e7897550af47e237ccb5ff01e4807171ae51c0b363b"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-avatar-fail-before.xml",
+      "bytes": 2515,
+      "sha256": "4a19c617239d60423002e858adaadd2769bfbf03d24755978ad0567e9cdded6d"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-avatar-pixel-check.txt",
+      "bytes": 339,
+      "sha256": "c961332d8f0d7c4d2ce4980c74fcd95ddb233a6a28e231963014ddbe34542be9"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-avatars-after.png",
+      "bytes": 99985,
+      "sha256": "fb9c9564a568bdf35e7519352fde1f53e66e80973a179f15f70164cce2e38813"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-avatars-before.png",
+      "bytes": 102316,
+      "sha256": "170b23ace2e527d960431b7a3d299af7516eb18c8a39730ebe2cfb6aac739da0"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-before-admission.txt",
+      "bytes": 283036,
+      "sha256": "e3dbdc90ae26f9baf112dc49ad565e688688fda79d1dfa6a8a5793fbcc5cd59d"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-before-expanded.png",
+      "bytes": 97524,
+      "sha256": "cff4344cdd1b4368086012cdd13da12ec7eab1df3fe408f1b49a5bc4dc77b7ee"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-collapse-opening-frames.jpg",
+      "bytes": 82942,
+      "sha256": "80cc67f47cd026b6d16901c05ae10e425d1ee3ba75e802c03f116ee24241b8cb"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-collapsed-action-avatar.png",
+      "bytes": 99077,
+      "sha256": "b7dea20d36a19d9efbbc1c360b141be2b5a984c9872188c493fa763df544d690"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-collapsed-icons-idle.png",
+      "bytes": 75024,
+      "sha256": "caad28ab233ae108f9e99dedcc2cd6656894ae7879c5cdefa6872bd065b97396"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-collapsed-leading-avatar.png",
+      "bytes": 95325,
+      "sha256": "e2149f5338e953cee96cfcbab063022897b4ece6d14ca2267707b86a3e40ed91"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-current-callback-traces.txt",
+      "bytes": 15255,
+      "sha256": "8cbf072711cef8ebcefabf415ec1665921c43e4311602643cb0e9067904c0d40"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-disabled-after-input.xml",
+      "bytes": 17052,
+      "sha256": "8fc6b5c9f90a3f4563a34912666fdbeb8af88b1b5dd912d3639c99d9f1054da2"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-expanded-action.png",
+      "bytes": 117426,
+      "sha256": "b3cb936d6fa591c439d60d38eaff280939d856b9f725f52e78551919a0fee8b7"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-fail-before.xml",
+      "bytes": 2807,
+      "sha256": "58d19d5c225722c65148b5787a00bd410263d160acb68ba924375bdcd96047cd"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-final-test-summary.txt",
+      "bytes": 305,
+      "sha256": "1c8a8c353ea06d48a221b7874c5601acb73c9b3ac0a07a4d7da6ed86f0512537"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-final-tests.log.txt",
+      "bytes": 6316,
+      "sha256": "3b45da79ca47e9a54844b9a927f976ff6c7e72e2fc28cfc06216087640c9aeb6"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-input-summary.txt",
+      "bytes": 4023,
+      "sha256": "a317f3c55b26ff47210cec5a6b47f445165168f447194606c18f0c9f84c81f61"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-reference-back-tap.xml",
+      "bytes": 4757,
+      "sha256": "e3cc7f41f469efe5af3b5c017886dab65793aac08c3c7c6b123977fe5145c058"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-reference-fresh-open.xml",
+      "bytes": 6134,
+      "sha256": "bc10e859262e05c91e68a9c1d7f307756bc372d70d277213aaf5159edfcaca1d"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-reference-timing.txt",
+      "bytes": 490,
+      "sha256": "c8281fc7c7eddb046f70c18411f31e0fdd172f4beb0dc470b8f0e611290d3de1"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-test-summary.txt",
+      "bytes": 395,
+      "sha256": "049736ab868b61138eae53093682ffc18811a92a850a73353fecc627a05c16bc"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-tests.log.txt",
+      "bytes": 6539,
+      "sha256": "0e8d9e67d7518ac6c7f81413086caa0f283437cb76d002ad1056761c692353f2"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/android-timing-input-summary.txt",
+      "bytes": 3578,
+      "sha256": "22497c63647c46f6f4b765a0c2cd0ad7eb31d8c72f68ad8bd6b99266724af10e"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/correction.patch",
+      "bytes": 11496,
+      "sha256": "f25329505327c653f3b20bb3dc789e8d43688c6824465a0ef87d696fd046e0d9"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/dart-tests.log.txt",
+      "bytes": 32050,
+      "sha256": "eb36979f09575bf881373dba61b1db16e106115cb8851f706c74426f5cc321e6"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/excluded-attempts.txt",
+      "bytes": 8211,
+      "sha256": "2af893dc48bf6adf568205279c6c63aa996488691918380f1373d598f33121cd"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/excluded-final-foreground.xml",
+      "bytes": 21884,
+      "sha256": "cf91ad48ef93c67f4bb748ff9758459d75d2b32e71327e50d209390aad667e42"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/final-checks.txt",
+      "bytes": 611,
+      "sha256": "c0599dab51aa87accb6e4091ca55ef8788f3bc19d6e639665cef3f57fe14ada4"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/format-check.log.txt",
+      "bytes": 46,
+      "sha256": "fe6375e754b87ee13a38bf0e318093f679ff3bf68fb195ef047475f2ccab3828"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/format.log.txt",
+      "bytes": 70,
+      "sha256": "a66a1b825a658d380fcb4c1a65e0cb095527b85d9ce00a52fa5f518457416cfe"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/ios26-collapsed-avatars-Action-menu.png",
+      "bytes": 137872,
+      "sha256": "d94baadb1219d2a72659860850c4356ac6e6634c8a0f70f9ba89f8cf8dfccd87"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/ios26-collapsed-icons-idle.png",
+      "bytes": 106448,
+      "sha256": "957b9e53c46b3c0555674cc13f2d0132446b32a0c98fb262477a838e4fdef877"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/ios26-expanded-icons-Leading-menu.png",
+      "bytes": 202640,
+      "sha256": "97bc34b87cd2469adc5621884ac207063ca7a0d15efac8266b5bc986dbb0d32e"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/ios26-expanded-icons-idle.png",
+      "bytes": 122120,
+      "sha256": "990236b2ec199499600500dd5b571e2c5dcfceaee43953a940b209af52265e1c"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/ios26-input-summary.txt",
+      "bytes": 4536,
+      "sha256": "32d5ec3ac53efd141c949e0e28e8cd505ec7adeb4ff53f021d8dc82dc7617537"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/ios27-collapsed-icons-Leading-menu.png",
+      "bytes": 226515,
+      "sha256": "59761517e94de719803b27b35f377b8b730a181b76f242c46b472d10c1ab2436"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/ios27-expanded-avatars-Leading-menu.png",
+      "bytes": 218805,
+      "sha256": "2d8fa664473428bfd7a7f9d4a98f951b9ca2f0483148a283d635dcb4135fec99"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/ios27-expanded-icons-Action-menu.png",
+      "bytes": 183318,
+      "sha256": "ca3662675c36f340ac35f827ef9f066a4394dfa3309e10f2334e165c6308065c"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/ios27-input-summary.txt",
+      "bytes": 4536,
+      "sha256": "e371ad6753fd1ab948208ec52dd05457db5b7475b525fa1b3bce43bb2c568b13"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/authority-analysis.log.txt",
+      "bytes": 40,
+      "sha256": "dc99d5a5c3ee907bc3b3400fee36fde380e60aa815e85575fd477961ecc06531"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/authority-avatars-input.log.txt",
+      "bytes": 13932,
+      "sha256": "72b5691e3994d358073bc599e9a70d7861ef7455d9b9a568029444102b714a85"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/authority-avatars-native.log.txt",
+      "bytes": 32282,
+      "sha256": "6171bab1e56470505f6f82b4f5a643e5acd4cc024ed8c6bb1a12355ffe49ed7c"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/authority-build.log.txt",
+      "bytes": 2654,
+      "sha256": "0cb307fac17fa9a7d6387f31cc16b5d4c88d2fcc3117ee0396a7003ca99818ef"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/authority-format.log.txt",
+      "bytes": 85,
+      "sha256": "d7f1263ed56b07ca1599798b2346fb935fde2037ce08f90881a2ebf80c0ccefb"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/authority-icons-input.log.txt",
+      "bytes": 13725,
+      "sha256": "ca1e5405e209e0d23158d76d67dffe37b4fcfe500e2f18a5b657ab830e276ac8"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/authority-icons-native.log.txt",
+      "bytes": 27151,
+      "sha256": "549aef1ea87a81c48664da2dea6c09b33027b9b6a2aae21032970610a0c46c5d"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/avatars-compact.mp4",
+      "bytes": 296218,
+      "sha256": "cabbc4290c8a0b42029019c4c3298711e2007013769c46fd3695ea25242cbf2d"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/avatars-input.log.txt",
+      "bytes": 17062,
+      "sha256": "33f4b12d6b6ab6580d968fdefd7106921adec9f8ba10d8e12e769302c1d89770"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/avatars-trace-current.txt",
+      "bytes": 11850,
+      "sha256": "b2fd1bf34d11d8d3cc22e304fbd8541f1f4f2ed85106e760f3ceff920e98c0c2"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/dart-menu-tests.log.txt",
+      "bytes": 3833,
+      "sha256": "437dfe80ed489d109dec3c59104b92b49317a11678d0cf923c37dfae11bb50d3"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/excluded-authority-fixture-missing-field.log.txt",
+      "bytes": 849,
+      "sha256": "2e01516ec61c5d98bf0397ae19e6b2a91d33a5be5a5c4ea64e1b827b997a35a1"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/excluded-disabled-label-assertion.log.txt",
+      "bytes": 711,
+      "sha256": "b981c390b5cc6a0fb7f82959f34389274b784b70be6c21f6880ad75b1e2b0a75"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/excluded-driver-syntax.log.txt",
+      "bytes": 502,
+      "sha256": "095a00515d6d795a88b87fe0c3f8f148acef88f728aba8a18fe9b47659bf045f"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/excluded-driver-tap-shadow.log.txt",
+      "bytes": 2441,
+      "sha256": "5a3224bf0abe6acf410ad63547b6ef9e9ecd419639436776fef4c817f4dfe7a1"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/excluded-recording-still-finishing.log.txt",
+      "bytes": 391,
+      "sha256": "e5edd84cd0d4ce87abdf4f0d32e08349940319755637b6bfcc18ab0409774000"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/excluded-reference-package-update-restore.log.txt",
+      "bytes": 362,
+      "sha256": "eb52f02a32d856e865792ebebf076c1d10a9c6f3458c93460323fc4571a66587"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/excluded-report-reader.txt",
+      "bytes": 811,
+      "sha256": "2ab11db1f0d891d8091995f11911a23c30cba6d79ba950cdd3c69df49e4acffa"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/fresh-summary.json",
+      "bytes": 1034,
+      "sha256": "6c54aa5e84f37535fa5f1eefcb29b8f2ef9e9f96d4689bca97e67545141f055b"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/icons-compact.mp4",
+      "bytes": 279645,
+      "sha256": "8231c004868e0d43d19b04cdc1e84518b860940826d02d2059d3296cfea9b855"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/icons-input.log.txt",
+      "bytes": 16647,
+      "sha256": "f7d00e7f849a5a723347d2f6f3261c35521353f17c3b7c9c42ffe3a32e8c85c9"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/icons-trace-current.txt",
+      "bytes": 11850,
+      "sha256": "f488f0a84b3c058ca904c9abd5defa1a01eb625dc1b98645dd8697368170ae0d"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/native-reference-compact.mp4",
+      "bytes": 105549,
+      "sha256": "bed516e68849803dfed818de86705cba0919ceced88a6916b5da37a44eae8029"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/native-reference-input.log.txt",
+      "bytes": 2034,
+      "sha256": "a53aa680e9aae35cd8f7b750252989164af16be772a2cc63fc27d8d7eda41f7e"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/native-reference.log.txt",
+      "bytes": 1958,
+      "sha256": "05d77397db166be79305199e07d7f8ea0ea8602468cb050a71563ca8177f8019"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/native-tests.log.txt",
+      "bytes": 6012,
+      "sha256": "e9b10798c870820b00788bef02b744c2e500dff1cb00b580e6f11cb1db207de6"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/recording-edits.json",
+      "bytes": 457,
+      "sha256": "b497fcf98a224f9e06f251dcaf5fc524d2f30a8f3402092f3ba2831893c52de1"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/evidence/switching/rpc-final-analysis.log.txt",
+      "bytes": 39,
+      "sha256": "ba309938decdfef07570d8a2dfe2dce3124b7c53f42976f8f82af0a900f85713"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/Control.xcscheme.txt",
+      "bytes": 2230,
+      "sha256": "16b3547ad82023e04bb92e6891c4180d6ac3fe3118a168fd7655e7b347fdd105"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/ControlTests.swift.txt",
+      "bytes": 2163,
+      "sha256": "ea6515d8c43faa4c3075d1ea89e5862f485bedffdbba6c1e34bcdd7afc032c34"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/DriverAppDelegate.swift.txt",
+      "bytes": 4435,
+      "sha256": "081028871905880f4bd64884b12ab044a9396940c01cc529e0aa7416ee23f13a"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/StylingReferenceActivity.kt.txt",
+      "bytes": 9121,
+      "sha256": "035edcad1a635a13d0ff54ed06bf72120a30b59aad621200b15e07893f4a5645"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/android-app-build.gradle.kts.txt",
+      "bytes": 3718,
+      "sha256": "ffdf7be583b7aaec846dc06af051e42b31535eb8ad4f184fa74ed0946ab0e24a"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/android_acceptance.rb.txt",
+      "bytes": 2887,
+      "sha256": "3c0eb8f94d5251a7123b4b95d382d317b76947abd0e0c052ee5dd2dee18236cc"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/android_timing.executed.rb.txt",
+      "bytes": 2739,
+      "sha256": "410707b69ae489376aecacd7bd95001e0fb3c6b9bfdac9cc042fa8c84d866aa1"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/android_timing.rb.txt",
+      "bytes": 2912,
+      "sha256": "1194356051422c9dcc8e2cdc692783a97b8e895254702f85913aab88176be240"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/check_avatar_pixels.swift.txt",
+      "bytes": 639,
+      "sha256": "737080d24840b58051121c6c68068d0b2d39c1348715bfe0bb9dddc1e4d74a23"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/driver-project.pbxproj.txt",
+      "bytes": 15122,
+      "sha256": "ebd3d2e132103d04136426f87e44990cf7820f8299c68bd9a94f08d86fb552b3"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/main.dart.txt",
+      "bytes": 4067,
+      "sha256": "2f07b34659b3e19b8c1ac227ae24082b80faa0af5a514dff553db5a4be04074f"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/pubspec.yaml.txt",
+      "bytes": 872,
+      "sha256": "587cd6764679b29d72a75fcd5cf8d46ca34029cc57dec8e3d125d0e41a07bf88"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/switching/SwitchingReferenceActivity.kt.txt",
+      "bytes": 2818,
+      "sha256": "385b3e7b955ee1fd2820d750bd7453e95bbbac34b8ac114d0418c1bc222a980c"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/switching/authority-AndroidManifest.xml.txt",
+      "bytes": 3620,
+      "sha256": "8b4e4d1e98e7b7534267fbda0eb6f9aeb661283282983ed5c15b0c7a735b6dcc"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/switching/authority-MainActivity.kt.txt",
+      "bytes": 12460,
+      "sha256": "7b245a35c79f80b3dd9db21477e52d46aa827e223d3b04a4300049d0ba6f67d2"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/switching/authority-main.dart.txt",
+      "bytes": 6179,
+      "sha256": "a36ac8580f93bebe4ca330d34b9c8aa118560178300aaafa3e0fd3b84090a022"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/switching/authority.rb.txt",
+      "bytes": 4746,
+      "sha256": "6a933bf68c953568a1853969faba44370d348046e023d3df59532fd7f702b8d1"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/switching/compact_recordings.rb.txt",
+      "bytes": 1112,
+      "sha256": "d277131762c95b5eeee2daad32eb45559e3b38e28be6b770c5965f1f5032667d"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/switching/prepare_rpc.rb.txt",
+      "bytes": 671,
+      "sha256": "701ae8bda59ccdc432ff312cf9fd7e3b3c511e1e4e74def9d315282cecbf8bb4"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/switching/reference.rb.txt",
+      "bytes": 2002,
+      "sha256": "9b865dd3433bba3da1b18012a413d29e3751d84381986f8f3f8d838417c7f157"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/switching/rpc.dart.txt",
+      "bytes": 1371,
+      "sha256": "e0f898c20264e5fea8ca677ed68f34dfa634cdae139621abaccf683134cdbfc0"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/large-title-2026-11-06/sources/switching/run.rb.txt",
+      "bytes": 6678,
+      "sha256": "e2a450c221a60168009e24b3a1f07e8b14ab1039b4ececee96cbbcf28dd9e2f1"
+    },
+    {
+      "path": "examples/counter/android/app/src/test/kotlin/com/natively/android/AppBarSubtreeTest.kt",
+      "bytes": 4770,
+      "sha256": "21608e5b2025e4050d1bc9afc7975070c43dd62a3b8ca5225f450d96d696c8fb"
+    },
+    {
+      "path": "examples/counter/android/app/src/test/kotlin/com/natively/android/NativelyAndroidHostTest.kt",
+      "bytes": 323170,
+      "sha256": "ec6a748077e6557a0fe2b8db137d5d2fbb5f153e5653d5483bc236fcbed47051"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+      "bytes": 287290,
+      "sha256": "6e3956552fbaaefa5b4006a85fe765a99acfd09451bb673dfa02ce5ffd111bde"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyAppBar.kt",
+      "bytes": 31968,
+      "sha256": "18530518b6010649b16625a7eb50916dffe15ae33d5551769b8a67bd5627012f"
+    }
+  ],
+  "historical_first_correction": {
+    "apk_sha256": "2a62763f30524ce406e5d1b4b641d35dd58c82dd693c94cd2aed641a99c9423d",
+    "native_suites": [
+      {
+        "name": "com.natively.android.AppBarSearchTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.natively.android.AppBarSubtreeTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.natively.android.AppBarTitleDirectionMeasurementTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.natively.android.NativeMenuTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.natively.android.NativelyAndroidHostTest",
+        "tests": 123,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.natively.android.StaticAppBarMeasurementTest",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0
+      }
+    ],
+    "note": "Initial chrome/root correction only; superseded by final avatar retention correction. android-tests.log.txt and android-test-summary.txt remain historical 169-test evidence."
+  },
+  "external_artifacts": [
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/android-timing-first.mp4",
+      "bytes": 1077751,
+      "sha256": "3abd102ebee4e1788c0317c539776d865acbf7f4ff19c9042b78aade296da48e"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/android-acceptance-native.log",
+      "bytes": 830336,
+      "sha256": "e78ca0b4f4ad9b9a6c0cfe813417f80ab44206bada96492ae623bbfa649c25a6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/android-timing-native.log",
+      "bytes": 64226,
+      "sha256": "29edd5fc9e831c5f13b7900c84b3d38498e3e0f1bcac47bf408715b53955544b"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/android-final-avatar-build.log",
+      "bytes": 2654,
+      "sha256": "df90f9f0e2fef2c7c4b020ccc78d70e369d59062573613d334ed773bb8246923"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/android-final-all-corrections-tests.log",
+      "bytes": 6316,
+      "sha256": "3b45da79ca47e9a54844b9a927f976ff6c7e72e2fc28cfc06216087640c9aeb6"
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/android-timing-first-native.log",
+      "bytes": 66375,
+      "sha256": "d25b3c4b3edf328af4f8a4ae00609f1e1102a60ac3b94623e0f81d905cc8a597"
+    }
+  ],
+  "continuation_2026_11_06": {
+    "source_commit": "82a0ae29d23b524fad5ad4983ba8868d89c9226d",
+    "source_tree": "43b75c14b0def1ca89e742a8ffb2ea30845165c4",
+    "framework_changes_this_continuation": 0,
+    "authority_apk": {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/application/build/app/outputs/flutter-apk/app-debug.apk",
+      "bytes": 106342162,
+      "sha256": "cdc4db929e860d60ff11fe2e548a9bcab894e3d470423eb7b1493a33ccaac72e"
+    },
+    "input_summary": {
+      "icons": {
+        "callbacks": 30,
+        "requests": 30,
+        "native_open": 30,
+        "native_close": 30,
+        "selections": 18,
+        "authority_current_selections": 6,
+        "authority_stale_rows_rejected": 4,
+        "authority_disabled_trigger_taps": 2
+      },
+      "avatars": {
+        "callbacks": 30,
+        "requests": 30,
+        "native_open": 30,
+        "native_close": 30,
+        "selections": 18,
+        "authority_current_selections": 6,
+        "authority_stale_rows_rejected": 4,
+        "authority_disabled_trigger_taps": 2
+      }
+    },
+    "native_suites": [
+      {
+        "name": "com.natively.android.AppBarSubtreeTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.natively.android.NativeMenuTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.natively.android.NativelyAndroidHostTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0
+      }
+    ],
+    "dart_menu_tests": 55,
+    "update_stimuli": "Dart VM service extension in disposable application; native input for triggers and selections; read-only native identity receiver",
+    "recordings": "Original native timing; top crop only, excerpts specified by evidence/switching/recording-edits.json",
+    "external_artifacts": [
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/AndroidManifest.original.xml",
+        "bytes": 3506,
+        "sha256": "fb02e5d690ad7cc049ba197674adde92517d7d3eff26e97d0b60ca99d747a20d"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/MainActivity.authority.kt",
+        "bytes": 12384,
+        "sha256": "86989467c67e649d0610acb37c96544f2fc50145dced9ad051a0bf4be6728b5f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/MainActivity.original.kt",
+        "bytes": 10966,
+        "sha256": "d751be8af2d708690940059ecde3b7bdd3e0cef865c7b1619d4659bbdcd06bc6"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/SwitchingReferenceActivity.kt",
+        "bytes": 2818,
+        "sha256": "385b3e7b955ee1fd2820d750bd7453e95bbbac34b8ac114d0418c1bc222a980c"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-analysis.log",
+        "bytes": 40,
+        "sha256": "dc99d5a5c3ee907bc3b3400fee36fde380e60aa815e85575fd477961ecc06531"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-before-disable-row-idle.xml",
+        "bytes": 17047,
+        "sha256": "c1f23fe9eb48b3c52060ddecdd0c043ea798953b9abe7c6784ca9c7439818cf6"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-before-disable-row.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-before-disable-trigger-idle.xml",
+        "bytes": 17047,
+        "sha256": "c1f23fe9eb48b3c52060ddecdd0c043ea798953b9abe7c6784ca9c7439818cf6"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-before-disable-trigger.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-before-remove-row-idle.xml",
+        "bytes": 17047,
+        "sha256": "c1f23fe9eb48b3c52060ddecdd0c043ea798953b9abe7c6784ca9c7439818cf6"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-before-remove-row.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-before-replace.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-disabled-snapshot.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-disabled-trigger-menu-closed.xml",
+        "bytes": 17051,
+        "sha256": "6f6452dbc71283104fc4232626724f9ba6b819e72e3305c51b7c850097054a4a"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-disabled-trigger-no-open.xml",
+        "bytes": 17051,
+        "sha256": "6f6452dbc71283104fc4232626724f9ba6b819e72e3305c51b7c850097054a4a"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-final-reopen-idle.xml",
+        "bytes": 17047,
+        "sha256": "c1f23fe9eb48b3c52060ddecdd0c043ea798953b9abe7c6784ca9c7439818cf6"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-final-reopen.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-final-selected.xml",
+        "bytes": 17047,
+        "sha256": "13ed5c6502e70cd29298286a552400cdd8e3cfe5847d60b5f28cdf24001d2534"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-idle.xml",
+        "bytes": 17047,
+        "sha256": "38758efb243f74b3f2f1cc671de5f74d13a5b677bd407b4c8e9ad124c193269d"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-reenabled-identities.log",
+        "bytes": 4064,
+        "sha256": "ef3dbcbebc86ba50ee431b0ab898ec3f2b59ddc121e2c1de95b8bbcfc14b7364"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-removed-snapshot.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-replaced-identities.log",
+        "bytes": 3534,
+        "sha256": "05ce841425435a26ee99956b996a05788faac923c6767861363f86a39262c3a6"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-replaced-selected.xml",
+        "bytes": 17047,
+        "sha256": "c1f23fe9eb48b3c52060ddecdd0c043ea798953b9abe7c6784ca9c7439818cf6"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-restored-after-disable.xml",
+        "bytes": 17047,
+        "sha256": "c1f23fe9eb48b3c52060ddecdd0c043ea798953b9abe7c6784ca9c7439818cf6"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-restored-after-remove.xml",
+        "bytes": 17047,
+        "sha256": "c1f23fe9eb48b3c52060ddecdd0c043ea798953b9abe7c6784ca9c7439818cf6"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-rows-restored-identities.log",
+        "bytes": 3799,
+        "sha256": "29d2ab6de7052303333efd21033d9de468fa70e6b0e15691458a2504c785fbea"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-snapshot-after-replace.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-stale-disabled-selected.xml",
+        "bytes": 17047,
+        "sha256": "c1f23fe9eb48b3c52060ddecdd0c043ea798953b9abe7c6784ca9c7439818cf6"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-stale-removed-selected.xml",
+        "bytes": 17047,
+        "sha256": "c1f23fe9eb48b3c52060ddecdd0c043ea798953b9abe7c6784ca9c7439818cf6"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Action-trigger-reenabled.xml",
+        "bytes": 17047,
+        "sha256": "c1f23fe9eb48b3c52060ddecdd0c043ea798953b9abe7c6784ca9c7439818cf6"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-before-disable-row-idle.xml",
+        "bytes": 17047,
+        "sha256": "2cf5ff093ad47c2c7a9cf2fc3d5a3ff477315d3a7a7c4db83841a65196e03465"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-before-disable-row.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-before-disable-trigger-idle.xml",
+        "bytes": 17047,
+        "sha256": "2cf5ff093ad47c2c7a9cf2fc3d5a3ff477315d3a7a7c4db83841a65196e03465"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-before-disable-trigger.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-before-remove-row-idle.xml",
+        "bytes": 17047,
+        "sha256": "2cf5ff093ad47c2c7a9cf2fc3d5a3ff477315d3a7a7c4db83841a65196e03465"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-before-remove-row.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-before-replace.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-disabled-snapshot.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-disabled-trigger-menu-closed.xml",
+        "bytes": 17051,
+        "sha256": "45c92d3289aee81853b15ca7a8e8bb3f706944109ce30ea99672fe777f348192"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-disabled-trigger-no-open.xml",
+        "bytes": 17051,
+        "sha256": "45c92d3289aee81853b15ca7a8e8bb3f706944109ce30ea99672fe777f348192"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-final-reopen-idle.xml",
+        "bytes": 17047,
+        "sha256": "2cf5ff093ad47c2c7a9cf2fc3d5a3ff477315d3a7a7c4db83841a65196e03465"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-final-reopen.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-final-selected.xml",
+        "bytes": 17047,
+        "sha256": "38758efb243f74b3f2f1cc671de5f74d13a5b677bd407b4c8e9ad124c193269d"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-idle.xml",
+        "bytes": 16343,
+        "sha256": "7100fd6cc5b8e259c163f96cdfddca49332691ca1cbd81ebf1bc5abb7e2de2c4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-reenabled-identities.log",
+        "bytes": 3269,
+        "sha256": "2d80ae168bcbb9a422dd0c1e66958cda6e7578ae23f05417992ce51e93afd83e"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-removed-snapshot.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-replaced-identities.log",
+        "bytes": 2739,
+        "sha256": "0c5b4fb3dd80d64660cc6798cf53448a1eb2e5493984809ee91701c53a03ccfc"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-replaced-selected.xml",
+        "bytes": 17047,
+        "sha256": "2cf5ff093ad47c2c7a9cf2fc3d5a3ff477315d3a7a7c4db83841a65196e03465"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-restored-after-disable.xml",
+        "bytes": 17047,
+        "sha256": "2cf5ff093ad47c2c7a9cf2fc3d5a3ff477315d3a7a7c4db83841a65196e03465"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-restored-after-remove.xml",
+        "bytes": 17047,
+        "sha256": "2cf5ff093ad47c2c7a9cf2fc3d5a3ff477315d3a7a7c4db83841a65196e03465"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-rows-restored-identities.log",
+        "bytes": 3004,
+        "sha256": "445033e3775e47a3564cdc2b2221b1140acce7f190111291c1f6d92f51ed6d60"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-snapshot-after-replace.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-stale-disabled-selected.xml",
+        "bytes": 17047,
+        "sha256": "2cf5ff093ad47c2c7a9cf2fc3d5a3ff477315d3a7a7c4db83841a65196e03465"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-stale-removed-selected.xml",
+        "bytes": 17047,
+        "sha256": "2cf5ff093ad47c2c7a9cf2fc3d5a3ff477315d3a7a7c4db83841a65196e03465"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-Leading-trigger-reenabled.xml",
+        "bytes": 17047,
+        "sha256": "2cf5ff093ad47c2c7a9cf2fc3d5a3ff477315d3a7a7c4db83841a65196e03465"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-idle.xml",
+        "bytes": 12775,
+        "sha256": "006b8f3518a323f07ecfbf760bef60369b0f5c21765807519f6f62002bb1b6f7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-initial-identities.log",
+        "bytes": 2474,
+        "sha256": "62be0941f0f277631ba50fa44c91eb309f818c64848ca8653932d26813ee0dd8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-input.log",
+        "bytes": 13932,
+        "sha256": "72b5691e3994d358073bc599e9a70d7861ef7455d9b9a568029444102b714a85"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-native.log",
+        "bytes": 32282,
+        "sha256": "6171bab1e56470505f6f82b4f5a643e5acd4cc024ed8c6bb1a12355ffe49ed7c"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars-recording.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-avatars.mp4",
+        "bytes": 1958458,
+        "sha256": "e5955859eeb640e3a0d4c15f2a29d8845ea198c012e5c168456f6c89d305c2c0"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-before-owner-removal-open.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-before-owner-removal.xml",
+        "bytes": 17047,
+        "sha256": "13ed5c6502e70cd29298286a552400cdd8e3cfe5847d60b5f28cdf24001d2534"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-build.log",
+        "bytes": 2654,
+        "sha256": "0cb307fac17fa9a7d6387f31cc16b5d4c88d2fcc3117ee0396a7003ca99818ef"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-format.log",
+        "bytes": 85,
+        "sha256": "d7f1263ed56b07ca1599798b2346fb935fde2037ce08f90881a2ebf80c0ccefb"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-before-disable-row-idle.xml",
+        "bytes": 13479,
+        "sha256": "1ac46b02b81bafd504ffc7b6cd276ee61d7bda62dc02f6c73bbb884fe038b8f4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-before-disable-row.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-before-disable-trigger-idle.xml",
+        "bytes": 13479,
+        "sha256": "1ac46b02b81bafd504ffc7b6cd276ee61d7bda62dc02f6c73bbb884fe038b8f4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-before-disable-trigger.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-before-remove-row-idle.xml",
+        "bytes": 13479,
+        "sha256": "1ac46b02b81bafd504ffc7b6cd276ee61d7bda62dc02f6c73bbb884fe038b8f4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-before-remove-row.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-before-replace.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-disabled-snapshot.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-disabled-trigger-menu-closed.xml",
+        "bytes": 13483,
+        "sha256": "c346f8226c58b7e90a73e28992789d2e573f2702d20c5366ad2ad3608ae3cb09"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-disabled-trigger-no-open.xml",
+        "bytes": 13483,
+        "sha256": "c346f8226c58b7e90a73e28992789d2e573f2702d20c5366ad2ad3608ae3cb09"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-final-reopen-idle.xml",
+        "bytes": 13479,
+        "sha256": "1ac46b02b81bafd504ffc7b6cd276ee61d7bda62dc02f6c73bbb884fe038b8f4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-final-reopen.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-final-selected.xml",
+        "bytes": 13479,
+        "sha256": "91de0cf936e3cd29684fef776c45ef13caf0aed46e21dae976932933d249e842"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-idle.xml",
+        "bytes": 13479,
+        "sha256": "5606e8dbf7e710eb6522bb09ab76ad140e606915ae050e56d9693acb9ce87fc8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-reenabled-identities.log",
+        "bytes": 1883,
+        "sha256": "a6d30f995b7a79434808172220740ed2d106961fc26d173fcfee6e0ec9ffd820"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-removed-snapshot.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-replaced-identities.log",
+        "bytes": 1353,
+        "sha256": "89f96ce30d82509d70a7c6d7fae50aeeb86299c5418a724d2c3ae692e6a78f18"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-replaced-selected.xml",
+        "bytes": 13479,
+        "sha256": "1ac46b02b81bafd504ffc7b6cd276ee61d7bda62dc02f6c73bbb884fe038b8f4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-restored-after-disable.xml",
+        "bytes": 13479,
+        "sha256": "1ac46b02b81bafd504ffc7b6cd276ee61d7bda62dc02f6c73bbb884fe038b8f4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-restored-after-remove.xml",
+        "bytes": 13479,
+        "sha256": "1ac46b02b81bafd504ffc7b6cd276ee61d7bda62dc02f6c73bbb884fe038b8f4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-rows-restored-identities.log",
+        "bytes": 1618,
+        "sha256": "7274d450930dd3c90121b425d041e2aa8f37f9657abe74e7a50e32a18279ac6b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-snapshot-after-replace.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-stale-disabled-selected.xml",
+        "bytes": 13479,
+        "sha256": "1ac46b02b81bafd504ffc7b6cd276ee61d7bda62dc02f6c73bbb884fe038b8f4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-stale-removed-selected.xml",
+        "bytes": 13479,
+        "sha256": "1ac46b02b81bafd504ffc7b6cd276ee61d7bda62dc02f6c73bbb884fe038b8f4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Action-trigger-reenabled.xml",
+        "bytes": 13479,
+        "sha256": "1ac46b02b81bafd504ffc7b6cd276ee61d7bda62dc02f6c73bbb884fe038b8f4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-before-disable-row-idle.xml",
+        "bytes": 13479,
+        "sha256": "d252721ecc4c6b3ce0ea72d53b67a78a00b8e34e29274d38c44858c6cbb38b46"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-before-disable-row.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-before-disable-trigger-idle.xml",
+        "bytes": 13479,
+        "sha256": "d252721ecc4c6b3ce0ea72d53b67a78a00b8e34e29274d38c44858c6cbb38b46"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-before-disable-trigger.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-before-remove-row-idle.xml",
+        "bytes": 13479,
+        "sha256": "d252721ecc4c6b3ce0ea72d53b67a78a00b8e34e29274d38c44858c6cbb38b46"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-before-remove-row.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-before-replace.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-disabled-snapshot.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-disabled-trigger-menu-closed.xml",
+        "bytes": 13483,
+        "sha256": "7fc91f72cd100215ca23a56044ea482e4bd88e1d60cdeea2a387a1d09c814231"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-disabled-trigger-no-open.xml",
+        "bytes": 13483,
+        "sha256": "7fc91f72cd100215ca23a56044ea482e4bd88e1d60cdeea2a387a1d09c814231"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-final-reopen-idle.xml",
+        "bytes": 13479,
+        "sha256": "d252721ecc4c6b3ce0ea72d53b67a78a00b8e34e29274d38c44858c6cbb38b46"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-final-reopen.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-final-selected.xml",
+        "bytes": 13479,
+        "sha256": "5606e8dbf7e710eb6522bb09ab76ad140e606915ae050e56d9693acb9ce87fc8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-idle.xml",
+        "bytes": 12775,
+        "sha256": "006b8f3518a323f07ecfbf760bef60369b0f5c21765807519f6f62002bb1b6f7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-reenabled-identities.log",
+        "bytes": 1088,
+        "sha256": "bfbc0b2f6796e885d47addc2f3469be23bc5aa39af447b7837ba2b3defc4cf33"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-removed-snapshot.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-replaced-identities.log",
+        "bytes": 558,
+        "sha256": "197948016ab553c9b1cea5b604d46fb4699796dcef372335cd70188ee0804b6e"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-replaced-selected.xml",
+        "bytes": 13479,
+        "sha256": "d252721ecc4c6b3ce0ea72d53b67a78a00b8e34e29274d38c44858c6cbb38b46"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-restored-after-disable.xml",
+        "bytes": 13479,
+        "sha256": "d252721ecc4c6b3ce0ea72d53b67a78a00b8e34e29274d38c44858c6cbb38b46"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-restored-after-remove.xml",
+        "bytes": 13479,
+        "sha256": "d252721ecc4c6b3ce0ea72d53b67a78a00b8e34e29274d38c44858c6cbb38b46"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-rows-restored-identities.log",
+        "bytes": 823,
+        "sha256": "79e457722da766719dc34abdbe5c291f5dc2859a21bf7beb9dfbceddd5a1da09"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-snapshot-after-replace.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-stale-disabled-selected.xml",
+        "bytes": 13479,
+        "sha256": "d252721ecc4c6b3ce0ea72d53b67a78a00b8e34e29274d38c44858c6cbb38b46"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-stale-removed-selected.xml",
+        "bytes": 13479,
+        "sha256": "d252721ecc4c6b3ce0ea72d53b67a78a00b8e34e29274d38c44858c6cbb38b46"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-Leading-trigger-reenabled.xml",
+        "bytes": 13479,
+        "sha256": "d252721ecc4c6b3ce0ea72d53b67a78a00b8e34e29274d38c44858c6cbb38b46"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-initial-identities.log",
+        "bytes": 293,
+        "sha256": "ba150bb3b750503923e63544ad5c9a0114c800b82d6976f68381bc9c23dd6d21"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-input.log",
+        "bytes": 13725,
+        "sha256": "ca1e5405e209e0d23158d76d67dffe37b4fcfe500e2f18a5b657ab830e276ac8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-native.log",
+        "bytes": 27151,
+        "sha256": "549aef1ea87a81c48664da2dea6c09b33027b9b6a2aae21032970610a0c46c5d"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons-recording.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-icons.mp4",
+        "bytes": 1762822,
+        "sha256": "639da623930f46e0c9efe6fc2f37ff6841242edad38cb36a4c2937f06d8413fb"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-install.log",
+        "bytes": 36,
+        "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-launch.log",
+        "bytes": 177,
+        "sha256": "ac36650ae99987e0aa4f59d7fdf812cf8dc1467215af223caf6cae8341378b96"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-owner-removed.xml",
+        "bytes": 12377,
+        "sha256": "aef17dd3aeea61c53c336bbf8fa4a1e2f6bf4c7f45cdd262f48e6080154ca651"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-owners-removed-identities.log",
+        "bytes": 4126,
+        "sha256": "84ae412dd0188ba4ee4845e8234564a60e3b61875292dea33696a4bb07fdf30f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-owners-restored-identities.log",
+        "bytes": 4388,
+        "sha256": "0470215199f8254f5c1cd63fb33f255464eea3e848d891ca3ce00ea094323437"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-owners-restored.xml",
+        "bytes": 17047,
+        "sha256": "13ed5c6502e70cd29298286a552400cdd8e3cfe5847d60b5f28cdf24001d2534"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-ready.log",
+        "bytes": 57,
+        "sha256": "0854e4a6d45227a43587ebf4cc4d243a07974ea222a078825b43a959ed9c2f6c"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-removed-old-location-no-open.xml",
+        "bytes": 12377,
+        "sha256": "aef17dd3aeea61c53c336bbf8fa4a1e2f6bf4c7f45cdd262f48e6080154ca651"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-restored-Action-idle.xml",
+        "bytes": 17047,
+        "sha256": "94af7296052052e7360f16c07b9ac875597ed512dd6b5d417abf797bed2303cf"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-restored-Action-open.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-restored-Action-selected.xml",
+        "bytes": 17047,
+        "sha256": "907cec31c6977d5bb3ca4de3b2beb350ac1da0b5fe2dc3d7070072bd9d105f65"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-restored-Leading-idle.xml",
+        "bytes": 17047,
+        "sha256": "13ed5c6502e70cd29298286a552400cdd8e3cfe5847d60b5f28cdf24001d2534"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-restored-Leading-open.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-restored-Leading-selected.xml",
+        "bytes": 17047,
+        "sha256": "94af7296052052e7360f16c07b9ac875597ed512dd6b5d417abf797bed2303cf"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority-startup.log",
+        "bytes": 290,
+        "sha256": "94cde3100d5b67fb12b3fbe30af2cee631cc95ae9567185810f58873acf1eb5c"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/authority.rb",
+        "bytes": 4746,
+        "sha256": "6a933bf68c953568a1853969faba44370d348046e023d3df59532fd7f702b8d1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-after-back-idle.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-after-back-open.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-after-back-selected.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-back-child.xml",
+        "bytes": 3292,
+        "sha256": "156aae6d7bfe687268a06538bc7eea36e9c791a3ade215dcfff825bd33d0650b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-back-observed.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-back-parent-closed.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-before-submenu.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-child-selected.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-child.png",
+        "bytes": 109461,
+        "sha256": "330ff9b1410c7021fd02d19cbdd2bc6a41ea0ab61b5b0249d178e807345362b3"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-child.xml",
+        "bytes": 3292,
+        "sha256": "156aae6d7bfe687268a06538bc7eea36e9c791a3ade215dcfff825bd33d0650b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-disabled-noop.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-menu.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-reopen-idle.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-reopen.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-switch-fresh-target.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-switch-immediate-target.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-switch-selected.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-switch-source-idle.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-switch-source-open.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Action-switch-target.png",
+        "bytes": 96598,
+        "sha256": "cded5710ef8ce3b6430d87c72d109bd9dd56d3c358096afb891425e5cdeee2f2"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-after-back-idle.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-after-back-open.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-after-back-selected.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-back-child.xml",
+        "bytes": 3292,
+        "sha256": "979533c11cc52d7c7f6f397a7cc9fc368d9390ee69929dfebcf9433d1fe54b7f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-back-observed.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-back-parent-closed.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-before-submenu.xml",
+        "bytes": 16604,
+        "sha256": "cf60d1c027e3392686cbb164b93325fd13d0fafca6062fe4e78ffa2cad7e3731"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-child-selected.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-child.png",
+        "bytes": 104350,
+        "sha256": "e58e50eed3cec4b6ea85a58dd6d29a3c634e8470343da2309dbfb182a47ed4e3"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-child.xml",
+        "bytes": 3292,
+        "sha256": "979533c11cc52d7c7f6f397a7cc9fc368d9390ee69929dfebcf9433d1fe54b7f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-disabled-noop.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-menu.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-reopen-idle.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-reopen.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-switch-fresh-target.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-switch-immediate-target.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-switch-selected.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-switch-source-idle.xml",
+        "bytes": 16602,
+        "sha256": "08f8e36d7c3d6d8b4d78b34caec4a154236b334ad2d36d2ec7efca7aa6dbe1a8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-switch-source-open.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-Leading-switch-target.png",
+        "bytes": 100819,
+        "sha256": "ef124433032206063b320bea3f9eab570c3871e3f16f9b395638e654961ddddd"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-count.xml",
+        "bytes": 17048,
+        "sha256": "ca3a07e440681c967a08041c2fe75d802b591b7f27ee9964e7da3fd6ec44dc81"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-filmstrip.jpg",
+        "bytes": 134143,
+        "sha256": "aa91402be087836b0766c2659a7532be0f87ff0ed958668a51c109832f34d22c"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-idle.png",
+        "bytes": 80356,
+        "sha256": "bc11fcdf81ef302ad92feab9b5a042c8f7459f6526944928e899636bdd724488"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-idle.xml",
+        "bytes": 16604,
+        "sha256": "cf60d1c027e3392686cbb164b93325fd13d0fafca6062fe4e78ffa2cad7e3731"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed-recording.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-collapsed.mp4",
+        "bytes": 2371826,
+        "sha256": "a6dadedb03849cdf0ae6f0f71bb3fd641bcf452ec78160c3da5480afffcb9040"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-compact-filmstrip.jpg",
+        "bytes": 147280,
+        "sha256": "f07d2de330eeb5fdb9c580094323292b2cbdee505d26419b279de52213d18236"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-compact.mp4",
+        "bytes": 296218,
+        "sha256": "cabbc4290c8a0b42029019c4c3298711e2007013769c46fd3695ea25242cbf2d"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-after-back-idle.xml",
+        "bytes": 17048,
+        "sha256": "7542ff41495cc4401ade8037c8cc14f7665c71da05220045b946523ed651405b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-after-back-open.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-after-back-selected.xml",
+        "bytes": 17048,
+        "sha256": "a1ae80d704fdf1d2c07f99f4fdf15cd8846904632e809bd39c93fd18f9e1dac4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-back-child.xml",
+        "bytes": 3292,
+        "sha256": "156aae6d7bfe687268a06538bc7eea36e9c791a3ade215dcfff825bd33d0650b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-back-observed.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-back-parent-closed.xml",
+        "bytes": 17048,
+        "sha256": "7542ff41495cc4401ade8037c8cc14f7665c71da05220045b946523ed651405b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-before-submenu.xml",
+        "bytes": 17048,
+        "sha256": "ca7aebae629cbca6030f0e7c44ba0c0be879244a42f4febb9203f6e2da8e3dde"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-child-selected.xml",
+        "bytes": 17048,
+        "sha256": "7542ff41495cc4401ade8037c8cc14f7665c71da05220045b946523ed651405b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-child.png",
+        "bytes": 125580,
+        "sha256": "1be9f95fc513d883b3433fc3c95e4612feb4381ca05660f7bf39a697ae1a6c05"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-child.xml",
+        "bytes": 3292,
+        "sha256": "156aae6d7bfe687268a06538bc7eea36e9c791a3ade215dcfff825bd33d0650b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-disabled-noop.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-menu.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-reopen-idle.xml",
+        "bytes": 17048,
+        "sha256": "7542ff41495cc4401ade8037c8cc14f7665c71da05220045b946523ed651405b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-reopen.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-switch-fresh-target.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-switch-immediate-target.xml",
+        "bytes": 17048,
+        "sha256": "a1ae80d704fdf1d2c07f99f4fdf15cd8846904632e809bd39c93fd18f9e1dac4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-switch-selected.xml",
+        "bytes": 17048,
+        "sha256": "0ecd5888d58e2c7b093bde4cb70b056ee08435c95f9f36a54021294ff194cc71"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-switch-source-idle.xml",
+        "bytes": 17048,
+        "sha256": "a1ae80d704fdf1d2c07f99f4fdf15cd8846904632e809bd39c93fd18f9e1dac4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-switch-source-open.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Action-switch-target.png",
+        "bytes": 108344,
+        "sha256": "200d045277c7c78fdd06b315d533add50c78de38a5c16a13b9193bec38fc2ca4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-after-back-idle.xml",
+        "bytes": 17048,
+        "sha256": "4ad6f3f34685e93fe31b0f732ea67a7ac66b6ae766892e75772381b044dd4f8e"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-after-back-open.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-after-back-selected.xml",
+        "bytes": 17048,
+        "sha256": "7e1560a92c15766928d21835d9aa698ed5217aa24dfa643eaa6ec2c28902fd52"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-back-child.xml",
+        "bytes": 3292,
+        "sha256": "979533c11cc52d7c7f6f397a7cc9fc368d9390ee69929dfebcf9433d1fe54b7f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-back-observed.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-back-parent-closed.xml",
+        "bytes": 17048,
+        "sha256": "4ad6f3f34685e93fe31b0f732ea67a7ac66b6ae766892e75772381b044dd4f8e"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-before-submenu.xml",
+        "bytes": 17048,
+        "sha256": "7e57e884bf2406aec6c073031332cc9e8e76cbcef942d8ac47f672e1a7822e8d"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-child-selected.xml",
+        "bytes": 17048,
+        "sha256": "4ad6f3f34685e93fe31b0f732ea67a7ac66b6ae766892e75772381b044dd4f8e"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-child.png",
+        "bytes": 114226,
+        "sha256": "39d8055ff81dd298517a39a739f136a92e80f6a1af973a93f77f4987778f5e9b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-child.xml",
+        "bytes": 3292,
+        "sha256": "979533c11cc52d7c7f6f397a7cc9fc368d9390ee69929dfebcf9433d1fe54b7f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-disabled-noop.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-menu.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-reopen-idle.xml",
+        "bytes": 17048,
+        "sha256": "4ad6f3f34685e93fe31b0f732ea67a7ac66b6ae766892e75772381b044dd4f8e"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-reopen.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-switch-fresh-target.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-switch-immediate-target.xml",
+        "bytes": 17048,
+        "sha256": "7e1560a92c15766928d21835d9aa698ed5217aa24dfa643eaa6ec2c28902fd52"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-switch-selected.xml",
+        "bytes": 17048,
+        "sha256": "ca7aebae629cbca6030f0e7c44ba0c0be879244a42f4febb9203f6e2da8e3dde"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-switch-source-idle.xml",
+        "bytes": 17048,
+        "sha256": "7e1560a92c15766928d21835d9aa698ed5217aa24dfa643eaa6ec2c28902fd52"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-switch-source-open.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-Leading-switch-target.png",
+        "bytes": 121446,
+        "sha256": "c1ceec7261a5c80dc7df5514d7c77f9ad5f77ff57fdd77e27477e9f48026e5c7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-count.xml",
+        "bytes": 17048,
+        "sha256": "0ecd5888d58e2c7b093bde4cb70b056ee08435c95f9f36a54021294ff194cc71"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-idle.png",
+        "bytes": 100200,
+        "sha256": "81c0b32ae8b1728e3c44a9847014f5cc67c4f656b41783895e4078541d0aec76"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-idle.xml",
+        "bytes": 17048,
+        "sha256": "7e57e884bf2406aec6c073031332cc9e8e76cbcef942d8ac47f672e1a7822e8d"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded-recording.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-expanded.mp4",
+        "bytes": 2562381,
+        "sha256": "ab73810ff1af7df48828789131a7495f5c14574e3e2997a3792ce1658e0e2ffa"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-input.log",
+        "bytes": 17062,
+        "sha256": "33f4b12d6b6ab6580d968fdefd7106921adec9f8ba10d8e12e769302c1d89770"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-native.log",
+        "bytes": 24148,
+        "sha256": "1187795e61953716465a6771c32b7ded73638000bed0f3a7067c87d99daad204"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-opening-8fps.jpg",
+        "bytes": 56769,
+        "sha256": "c11cbd3b45d862aa0b6af7a14e2f54e670788ff4b320b3a50b31140cf60c918c"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-after-back-idle.xml",
+        "bytes": 17029,
+        "sha256": "ae071e72d8317b1ce6c389d2e08dd158ec0be953bf8aec2c4c57290e9180dc32"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-after-back-open.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-after-back-selected.xml",
+        "bytes": 17029,
+        "sha256": "ae071e72d8317b1ce6c389d2e08dd158ec0be953bf8aec2c4c57290e9180dc32"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-back-child.xml",
+        "bytes": 3292,
+        "sha256": "156aae6d7bfe687268a06538bc7eea36e9c791a3ade215dcfff825bd33d0650b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-back-observed.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-back-parent-closed.xml",
+        "bytes": 17029,
+        "sha256": "ae071e72d8317b1ce6c389d2e08dd158ec0be953bf8aec2c4c57290e9180dc32"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-child-selected.xml",
+        "bytes": 17029,
+        "sha256": "ae071e72d8317b1ce6c389d2e08dd158ec0be953bf8aec2c4c57290e9180dc32"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-child.png",
+        "bytes": 119554,
+        "sha256": "8d316e793f1f0be7d1ecb162d6210e2edda62bae1ac123842c4d0950f446f465"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-child.xml",
+        "bytes": 3292,
+        "sha256": "156aae6d7bfe687268a06538bc7eea36e9c791a3ade215dcfff825bd33d0650b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-disabled-noop.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-menu.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-reopen-idle.xml",
+        "bytes": 17029,
+        "sha256": "ae071e72d8317b1ce6c389d2e08dd158ec0be953bf8aec2c4c57290e9180dc32"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-reopen.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-switch-fresh-target.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-switch-immediate-target.xml",
+        "bytes": 17029,
+        "sha256": "ae071e72d8317b1ce6c389d2e08dd158ec0be953bf8aec2c4c57290e9180dc32"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-switch-selected.xml",
+        "bytes": 17029,
+        "sha256": "ae071e72d8317b1ce6c389d2e08dd158ec0be953bf8aec2c4c57290e9180dc32"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-switch-source-idle.xml",
+        "bytes": 17029,
+        "sha256": "ae071e72d8317b1ce6c389d2e08dd158ec0be953bf8aec2c4c57290e9180dc32"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-switch-source-open.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Action-switch-target.png",
+        "bytes": 117095,
+        "sha256": "19f44190252129ea23ca02c8fa23990c5ca56d44b941afede4384d280d8646d0"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-after-back-idle.xml",
+        "bytes": 17046,
+        "sha256": "d315cc5862f162205bcdd36d34e0977e3af0e69a2f30e0d2171742b00694e2e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-after-back-open.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-after-back-selected.xml",
+        "bytes": 17046,
+        "sha256": "31e728b7d5ea4361c9530586097b0d89d31ea367686e857553ba53e6f721c16b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-back-child.xml",
+        "bytes": 3292,
+        "sha256": "979533c11cc52d7c7f6f397a7cc9fc368d9390ee69929dfebcf9433d1fe54b7f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-back-observed.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-back-parent-closed.xml",
+        "bytes": 17046,
+        "sha256": "d315cc5862f162205bcdd36d34e0977e3af0e69a2f30e0d2171742b00694e2e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-child-selected.xml",
+        "bytes": 17046,
+        "sha256": "d315cc5862f162205bcdd36d34e0977e3af0e69a2f30e0d2171742b00694e2e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-child.png",
+        "bytes": 113751,
+        "sha256": "c6bcc198b7ecfd75d1a399a93d2ee6694db3f5e3cebfac9841abd9886b81bb8b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-child.xml",
+        "bytes": 3292,
+        "sha256": "979533c11cc52d7c7f6f397a7cc9fc368d9390ee69929dfebcf9433d1fe54b7f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-disabled-noop.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-menu.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-reopen-idle.xml",
+        "bytes": 17046,
+        "sha256": "d315cc5862f162205bcdd36d34e0977e3af0e69a2f30e0d2171742b00694e2e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-reopen.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-switch-fresh-target.xml",
+        "bytes": 5432,
+        "sha256": "4d2098e13cbb8c6046a0012f68afa5a9c5c785ec7b2b120ea159a899189784e1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-switch-immediate-target.xml",
+        "bytes": 17046,
+        "sha256": "31e728b7d5ea4361c9530586097b0d89d31ea367686e857553ba53e6f721c16b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-switch-selected.xml",
+        "bytes": 17046,
+        "sha256": "60c12bad79376257df75aa9d70cf2b51e319403c75a578faf5c1ec4d1ec46167"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-switch-source-idle.xml",
+        "bytes": 17046,
+        "sha256": "31e728b7d5ea4361c9530586097b0d89d31ea367686e857553ba53e6f721c16b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-switch-source-open.xml",
+        "bytes": 5404,
+        "sha256": "a8ab2d8c7abcd4469121360f75fc6ed099d3b7028a8526c5e5075e27ff6221e9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-Leading-switch-target.png",
+        "bytes": 121340,
+        "sha256": "a52323ab95036674ad8fd56c68c3ee1097875607f1844bad7abe0e00da2d4dc4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-count.xml",
+        "bytes": 17048,
+        "sha256": "21171ba10ad2969e82bebe51a68839a659fa956eb8c3583610109cb862d66406"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-filmstrip.jpg",
+        "bytes": 161781,
+        "sha256": "fee64c26d52dd5e99420cb5ae93cf1ca00e6671aa603b7a3f7623280697cac33"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-idle.png",
+        "bytes": 101852,
+        "sha256": "850c89915f675974f26295663d6e64b7f379d0840052ca83724e6047d7bb5a59"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-idle.xml",
+        "bytes": 17048,
+        "sha256": "ca3a07e440681c967a08041c2fe75d802b591b7f27ee9964e7da3fd6ec44dc81"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded-recording.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-reexpanded.mp4",
+        "bytes": 2853667,
+        "sha256": "490bd5445c14ccaeb69650169bcb595e0c5118d2155a0a2ef7486ced69ead835"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-replace-current-callbacks.xml",
+        "bytes": 17048,
+        "sha256": "96aa2b0c31f07105bab80f223b7d59e23daea3e67bdabaf2d3a06e39baa416ff"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-trace-current.txt",
+        "bytes": 11850,
+        "sha256": "b2fd1bf34d11d8d3cc22e304fbd8541f1f4f2ed85106e760f3ceff920e98c0c2"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/avatars-update.xml",
+        "bytes": 13480,
+        "sha256": "33c95d18e2ff5ff9f94184799f82d174f3c3eb1157ba783fceaa8f4f169e05cb"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/collect_continuation.rb",
+        "bytes": 1898,
+        "sha256": "25c87f212d75f7c98706491ca4fdd15a920d1b679b2b00028454abf7c36d3683"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/compact_recordings.rb",
+        "bytes": 1112,
+        "sha256": "d277131762c95b5eeee2daad32eb45559e3b38e28be6b770c5965f1f5032667d"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/continuation-section.md",
+        "bytes": 12550,
+        "sha256": "e1a258a81ec118114da51cb531ecc0eeb8a9136ef6a1a3e808e16ba4e1dd9981"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/dart-menu-tests.log",
+        "bytes": 3833,
+        "sha256": "437dfe80ed489d109dec3c59104b92b49317a11678d0cf923c37dfae11bb50d3"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/excluded-authority-fixture-missing-field.log",
+        "bytes": 849,
+        "sha256": "2e01516ec61c5d98bf0397ae19e6b2a91d33a5be5a5c4ea64e1b827b997a35a1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/excluded-disabled-label-assertion.log",
+        "bytes": 711,
+        "sha256": "b981c390b5cc6a0fb7f82959f34389274b784b70be6c21f6880ad75b1e2b0a75"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/excluded-disabled-label.mp4",
+        "bytes": 125984,
+        "sha256": "134aac179528bdc6cfa4759eb85e78d19c6f69549877271b344ea5502048879d"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/excluded-driver-disabled-label.rb.txt",
+        "bytes": 6671,
+        "sha256": "0d7116c415585e09a5e3c70425525e0f29529bb532f90e11879b1af007351e10"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/excluded-driver-no-input.mp4",
+        "bytes": 27904,
+        "sha256": "ef4acad59c3221213f0e217cfee1ff2847e97839cc37f25cf3dd85eb53e907d2"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/excluded-driver-syntax.log",
+        "bytes": 502,
+        "sha256": "095a00515d6d795a88b87fe0c3f8f148acef88f728aba8a18fe9b47659bf045f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/excluded-driver-tap-shadow.log",
+        "bytes": 2441,
+        "sha256": "5a3224bf0abe6acf410ad63547b6ef9e9ecd419639436776fef4c817f4dfe7a1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/excluded-recording-still-finishing.log",
+        "bytes": 391,
+        "sha256": "e5edd84cd0d4ce87abdf4f0d32e08349940319755637b6bfcc18ab0409774000"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/excluded-reference-package-update-restore.log",
+        "bytes": 362,
+        "sha256": "eb52f02a32d856e865792ebebf076c1d10a9c6f3458c93460323fc4571a66587"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/excluded-reference-package-update-restore.xml",
+        "bytes": 12775,
+        "sha256": "006b8f3518a323f07ecfbf760bef60369b0f5c21765807519f6f62002bb1b6f7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/finalize_continuation.rb",
+        "bytes": 5145,
+        "sha256": "2427450e82bcedcc5f75c83e923811f3345e054583fc071fa0b479a08b2dc311"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-after-back-idle.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-after-back-open.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-after-back-selected.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-back-child.xml",
+        "bytes": 3292,
+        "sha256": "a92d8a066270208b56e534657fa8f9eb500f18e0435833bada42a49b22b04f42"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-back-observed.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-back-parent-closed.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-before-submenu.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-child-selected.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-child.png",
+        "bytes": 105820,
+        "sha256": "23e59e5bbb4bea01523d65f3319400d82cee7402c6058e4069b8c82a3de74deb"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-child.xml",
+        "bytes": 3292,
+        "sha256": "a92d8a066270208b56e534657fa8f9eb500f18e0435833bada42a49b22b04f42"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-disabled-noop.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-menu.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-reopen-idle.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-reopen.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-switch-fresh-target.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-switch-immediate-target.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-switch-selected.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-switch-source-idle.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-switch-source-open.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Action-switch-target.png",
+        "bytes": 93158,
+        "sha256": "ba1950912b752c06e96de1ad51a4e8fc1bd91f0417fea03d5232fa3926368ffa"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-after-back-idle.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-after-back-open.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-after-back-selected.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-back-child.xml",
+        "bytes": 3292,
+        "sha256": "09a9b70ba5174750ef75123a97eebc3883dab1f065bddd37883bbb91de37da8f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-back-observed.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-back-parent-closed.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-before-submenu.xml",
+        "bytes": 13036,
+        "sha256": "21c21f56e485a2705fe466f0dbd7712e81a6c5b8bc1a48e4ea036dc62046ff56"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-child-selected.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-child.png",
+        "bytes": 101628,
+        "sha256": "350e2769bd82b4a74fcefa21769d52989a7ed0de0a6f418edae6c9889b06ed7b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-child.xml",
+        "bytes": 3292,
+        "sha256": "09a9b70ba5174750ef75123a97eebc3883dab1f065bddd37883bbb91de37da8f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-disabled-noop.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-menu.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-reopen-idle.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-reopen.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-switch-fresh-target.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-switch-immediate-target.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-switch-selected.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-switch-source-idle.xml",
+        "bytes": 13034,
+        "sha256": "a7849bcacb0b09d0a8cc732bd28614927eba3ae97337c578e0349afb38fd9b36"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-switch-source-open.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-Leading-switch-target.png",
+        "bytes": 98436,
+        "sha256": "258ddb65fa035a8034da26dc67dd4b751237b3e233134c2de164823c57796f44"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-count.xml",
+        "bytes": 13480,
+        "sha256": "76072212edae263e676faf93c29783cca0f32cfbc9758c2c471a416cf72a6031"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-idle.png",
+        "bytes": 77484,
+        "sha256": "a30c1841219a97b352ddd64ea053fd6256c7ab2c2bc7f81e5f0c9c7964176d0a"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-idle.xml",
+        "bytes": 13036,
+        "sha256": "21c21f56e485a2705fe466f0dbd7712e81a6c5b8bc1a48e4ea036dc62046ff56"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed-recording.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-collapsed.mp4",
+        "bytes": 2218088,
+        "sha256": "0e2aa519db32ed3a4e567f680ea8a63788e184020d74cb09367603b35fb25e5b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-compact-filmstrip.jpg",
+        "bytes": 131291,
+        "sha256": "db7a061e8218bbc92bef68e9263575c1cbc5e729a73f1f3d75300534c511899d"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-compact.mp4",
+        "bytes": 279645,
+        "sha256": "8231c004868e0d43d19b04cdc1e84518b860940826d02d2059d3296cfea9b855"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-after-back-idle.xml",
+        "bytes": 13479,
+        "sha256": "e01c87dd352f721149610ef29f5fb99a36c7f335295f6e0c2fa7391ad6b66ca0"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-after-back-open.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-after-back-selected.xml",
+        "bytes": 13479,
+        "sha256": "b16a1ffd1908b3fa7f2497b097a92be10fb6ea36444837c10ca3c901c5c4d638"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-back-child.xml",
+        "bytes": 3292,
+        "sha256": "a92d8a066270208b56e534657fa8f9eb500f18e0435833bada42a49b22b04f42"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-back-observed.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-back-parent-closed.xml",
+        "bytes": 13479,
+        "sha256": "e01c87dd352f721149610ef29f5fb99a36c7f335295f6e0c2fa7391ad6b66ca0"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-before-submenu.xml",
+        "bytes": 13479,
+        "sha256": "28110f043fba64919d714790530558f2a11f6a6df4f89242622abcf93a8696fb"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-child-selected.xml",
+        "bytes": 13479,
+        "sha256": "e01c87dd352f721149610ef29f5fb99a36c7f335295f6e0c2fa7391ad6b66ca0"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-child.png",
+        "bytes": 122262,
+        "sha256": "b95344b6142c6d70cecd422c0b8b027ae679edaa9207de67f4042989979172ce"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-child.xml",
+        "bytes": 3292,
+        "sha256": "a92d8a066270208b56e534657fa8f9eb500f18e0435833bada42a49b22b04f42"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-disabled-noop.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-menu.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-reopen-idle.xml",
+        "bytes": 13479,
+        "sha256": "e01c87dd352f721149610ef29f5fb99a36c7f335295f6e0c2fa7391ad6b66ca0"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-reopen.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-switch-fresh-target.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-switch-immediate-target.xml",
+        "bytes": 13479,
+        "sha256": "b16a1ffd1908b3fa7f2497b097a92be10fb6ea36444837c10ca3c901c5c4d638"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-switch-selected.xml",
+        "bytes": 13479,
+        "sha256": "d400526eea28f08a3136e56b487b8485df24db9952708e0ff2cbd950e17a7af2"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-switch-source-idle.xml",
+        "bytes": 13479,
+        "sha256": "b16a1ffd1908b3fa7f2497b097a92be10fb6ea36444837c10ca3c901c5c4d638"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-switch-source-open.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Action-switch-target.png",
+        "bytes": 104946,
+        "sha256": "2bae0e46ba49d6299eed1ad19c95e69ee9dc92e0f72e9e379099ae2b8c6b3737"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-after-back-idle.xml",
+        "bytes": 13479,
+        "sha256": "bf567b55fb014c66fdca9643eab4d5436e9db39d116e7a057cfe622625724e7c"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-after-back-open.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-after-back-selected.xml",
+        "bytes": 13479,
+        "sha256": "9514af43b17e5b180030a50a67da712a554ae6f4e806531f3b09acd4b06c364d"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-back-child.xml",
+        "bytes": 3292,
+        "sha256": "09a9b70ba5174750ef75123a97eebc3883dab1f065bddd37883bbb91de37da8f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-back-observed.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-back-parent-closed.xml",
+        "bytes": 13479,
+        "sha256": "bf567b55fb014c66fdca9643eab4d5436e9db39d116e7a057cfe622625724e7c"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-before-submenu.xml",
+        "bytes": 12775,
+        "sha256": "006b8f3518a323f07ecfbf760bef60369b0f5c21765807519f6f62002bb1b6f7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-child-selected.xml",
+        "bytes": 13479,
+        "sha256": "bf567b55fb014c66fdca9643eab4d5436e9db39d116e7a057cfe622625724e7c"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-child.png",
+        "bytes": 109319,
+        "sha256": "57ca043a96e456656f851957c8da58473e26232d577ef718bd504e46c6b8694f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-child.xml",
+        "bytes": 3292,
+        "sha256": "09a9b70ba5174750ef75123a97eebc3883dab1f065bddd37883bbb91de37da8f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-disabled-noop.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-menu.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-reopen-idle.xml",
+        "bytes": 13479,
+        "sha256": "bf567b55fb014c66fdca9643eab4d5436e9db39d116e7a057cfe622625724e7c"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-reopen.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-switch-fresh-target.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-switch-immediate-target.xml",
+        "bytes": 13479,
+        "sha256": "9514af43b17e5b180030a50a67da712a554ae6f4e806531f3b09acd4b06c364d"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-switch-selected.xml",
+        "bytes": 13479,
+        "sha256": "28110f043fba64919d714790530558f2a11f6a6df4f89242622abcf93a8696fb"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-switch-source-idle.xml",
+        "bytes": 13479,
+        "sha256": "9514af43b17e5b180030a50a67da712a554ae6f4e806531f3b09acd4b06c364d"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-switch-source-open.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-Leading-switch-target.png",
+        "bytes": 117781,
+        "sha256": "448a5679a8fd2b97af5bb2b20c29ce5786af334c4732f9f77e16bcafed598f4e"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-count.xml",
+        "bytes": 13479,
+        "sha256": "d400526eea28f08a3136e56b487b8485df24db9952708e0ff2cbd950e17a7af2"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-idle.png",
+        "bytes": 95989,
+        "sha256": "6b8fdbb488aeb06dc02cd9045e7a88980c9040ca5c20e92dd1022895d1d438c1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-idle.xml",
+        "bytes": 12775,
+        "sha256": "006b8f3518a323f07ecfbf760bef60369b0f5c21765807519f6f62002bb1b6f7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded-recording.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-expanded.mp4",
+        "bytes": 2430129,
+        "sha256": "fcb1c905c2e721ef9e9f6c2f6431528ec36cc3c06d1707e3e8eab5969001d47b"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-input.log",
+        "bytes": 16647,
+        "sha256": "f7d00e7f849a5a723347d2f6f3261c35521353f17c3b7c9c42ffe3a32e8c85c9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-native.log",
+        "bytes": 27074,
+        "sha256": "eadd8a91d1348ebf2551ca217ab4368414d326d7b431508cfcaeff8febf0026c"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-after-back-idle.xml",
+        "bytes": 13461,
+        "sha256": "5657d5d04922adcef924f1721dd1a4140d4c5d53d95ef06e7d0f2af3725b30f9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-after-back-open.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-after-back-selected.xml",
+        "bytes": 13461,
+        "sha256": "5657d5d04922adcef924f1721dd1a4140d4c5d53d95ef06e7d0f2af3725b30f9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-back-child.xml",
+        "bytes": 3292,
+        "sha256": "a92d8a066270208b56e534657fa8f9eb500f18e0435833bada42a49b22b04f42"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-back-observed.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-back-parent-closed.xml",
+        "bytes": 13461,
+        "sha256": "5657d5d04922adcef924f1721dd1a4140d4c5d53d95ef06e7d0f2af3725b30f9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-child-selected.xml",
+        "bytes": 13461,
+        "sha256": "5657d5d04922adcef924f1721dd1a4140d4c5d53d95ef06e7d0f2af3725b30f9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-child.png",
+        "bytes": 113018,
+        "sha256": "20bef19808516907a2307a3cabe3add0a6b84b4d3d5129f48e0e39d94ff9238f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-child.xml",
+        "bytes": 3292,
+        "sha256": "a92d8a066270208b56e534657fa8f9eb500f18e0435833bada42a49b22b04f42"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-disabled-noop.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-menu.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-reopen-idle.xml",
+        "bytes": 13461,
+        "sha256": "5657d5d04922adcef924f1721dd1a4140d4c5d53d95ef06e7d0f2af3725b30f9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-reopen.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-switch-fresh-target.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-switch-immediate-target.xml",
+        "bytes": 13461,
+        "sha256": "5657d5d04922adcef924f1721dd1a4140d4c5d53d95ef06e7d0f2af3725b30f9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-switch-selected.xml",
+        "bytes": 13461,
+        "sha256": "5657d5d04922adcef924f1721dd1a4140d4c5d53d95ef06e7d0f2af3725b30f9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-switch-source-idle.xml",
+        "bytes": 13461,
+        "sha256": "5657d5d04922adcef924f1721dd1a4140d4c5d53d95ef06e7d0f2af3725b30f9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-switch-source-open.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Action-switch-target.png",
+        "bytes": 110599,
+        "sha256": "ab7fe1a0750700b03d3364f8591f0a22a7a1f835dd6a239b9978a754cacc29af"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-after-back-idle.xml",
+        "bytes": 13478,
+        "sha256": "eba61e39088e7be917690c1cc4701e8dd61e725c8cfc186ef50e7c7d91edc76e"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-after-back-open.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-after-back-selected.xml",
+        "bytes": 13478,
+        "sha256": "c722102ec0e2378cdb7862beae1e40a0b7fb618a61bb3b6964b706e9a5ca02d2"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-back-child.xml",
+        "bytes": 3292,
+        "sha256": "09a9b70ba5174750ef75123a97eebc3883dab1f065bddd37883bbb91de37da8f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-back-observed.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-back-parent-closed.xml",
+        "bytes": 13478,
+        "sha256": "eba61e39088e7be917690c1cc4701e8dd61e725c8cfc186ef50e7c7d91edc76e"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-child-selected.xml",
+        "bytes": 13478,
+        "sha256": "eba61e39088e7be917690c1cc4701e8dd61e725c8cfc186ef50e7c7d91edc76e"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-child.png",
+        "bytes": 110109,
+        "sha256": "f1c778edd46aee1c2923cf7940b8a6aa9c5c94e404de4ea4dbdd7e5e82abb239"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-child.xml",
+        "bytes": 3292,
+        "sha256": "09a9b70ba5174750ef75123a97eebc3883dab1f065bddd37883bbb91de37da8f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-disabled-noop.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-menu.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-reopen-idle.xml",
+        "bytes": 13478,
+        "sha256": "eba61e39088e7be917690c1cc4701e8dd61e725c8cfc186ef50e7c7d91edc76e"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-reopen.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-switch-fresh-target.xml",
+        "bytes": 5432,
+        "sha256": "7869d46385d8ca51cf96c0052a1f128f10c6e1bae2130fae41c541736e941996"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-switch-immediate-target.xml",
+        "bytes": 13478,
+        "sha256": "c722102ec0e2378cdb7862beae1e40a0b7fb618a61bb3b6964b706e9a5ca02d2"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-switch-selected.xml",
+        "bytes": 13478,
+        "sha256": "0b4f34260b4c0727431b12cac6bdd2557f6cd201ba3c724fb645cb51870f80b8"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-switch-source-idle.xml",
+        "bytes": 13478,
+        "sha256": "c722102ec0e2378cdb7862beae1e40a0b7fb618a61bb3b6964b706e9a5ca02d2"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-switch-source-open.xml",
+        "bytes": 5404,
+        "sha256": "b8b01db6e824058119c8d966e0c42fe8f7e577aab2e08742df7832d43f0238a7"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-Leading-switch-target.png",
+        "bytes": 119175,
+        "sha256": "76457042f68198f23d75410521064fe0073b02aa0d2de9d031b63b01c1e56705"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-count.xml",
+        "bytes": 13480,
+        "sha256": "33c95d18e2ff5ff9f94184799f82d174f3c3eb1157ba783fceaa8f4f169e05cb"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-idle.png",
+        "bytes": 97112,
+        "sha256": "13cbd1618e3ecd9e476c319d3244642e1296d9e033789553a61a8b52c7eef5e4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-idle.xml",
+        "bytes": 13480,
+        "sha256": "76072212edae263e676faf93c29783cca0f32cfbc9758c2c471a416cf72a6031"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-recording.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-submenu-filmstrip.jpg",
+        "bytes": 210747,
+        "sha256": "153098f7b96873c33c02a772bdcd89f53ef2fbcebd50eb5448c1dd98c63785d9"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded-switch-filmstrip.jpg",
+        "bytes": 153298,
+        "sha256": "26e9bd521e29ffea4dce5543bdbf69246c999e23d282d71ef5d0650fff37dbec"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-reexpanded.mp4",
+        "bytes": 2841852,
+        "sha256": "c251e86947a95809d7a3b8acf245d8d6bbb9fffaa78031c33b7717ff270c44bb"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/icons-trace-current.txt",
+        "bytes": 11850,
+        "sha256": "f488f0a84b3c058ca904c9abd5defa1a01eb625dc1b98645dd8697368170ae0d"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/install_fixture_sources.rb",
+        "bytes": 1213,
+        "sha256": "f79904ffb4aa3af7976ce220c64b3dc8aa83e7f07bfc850823347766f57ec14f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/main.authority.dart",
+        "bytes": 5796,
+        "sha256": "14a27a40fe5dff056d33ea168df6f4ba581bb2125d6a271cf82d6107498ad962"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/main.original.dart",
+        "bytes": 4067,
+        "sha256": "2f07b34659b3e19b8c1ac227ae24082b80faa0af5a514dff553db5a4be04074f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/native-reference-compact.mp4",
+        "bytes": 105549,
+        "sha256": "bed516e68849803dfed818de86705cba0919ceced88a6916b5da37a44eae8029"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/native-reference-filmstrip.jpg",
+        "bytes": 58354,
+        "sha256": "37fbeac3ef40af1e85dff566eba002d5eeee23d75bdd3a2181baa7ea3bda2409"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/native-reference-input.log",
+        "bytes": 2034,
+        "sha256": "a53aa680e9aae35cd8f7b750252989164af16be772a2cc63fc27d8d7eda41f7e"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/native-reference-launch.log",
+        "bytes": 202,
+        "sha256": "eca85e5706d728c25af79f19c39f412c0faf15abb0d6024ec3928bc0837c6dc1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/native-reference-switch-recording.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/native-reference-switch.mp4",
+        "bytes": 816727,
+        "sha256": "c05530e91e4666504b09542d4e46293134fda629a557649dbd00da08965e8de0"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/native-reference.log",
+        "bytes": 1958,
+        "sha256": "05d77397db166be79305199e07d7f8ea0ea8602468cb050a71563ca8177f8019"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/native-tests.log",
+        "bytes": 6012,
+        "sha256": "e9b10798c870820b00788bef02b744c2e500dff1cb00b580e6f11cb1db207de6"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/prepare_authority_fixture.rb",
+        "bytes": 4325,
+        "sha256": "9733b3c2793ae41e7d8b862dc2a1ab0e5a72f64693e895b2f64cd82cacf86a1e"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/prepare_rpc.rb",
+        "bytes": 671,
+        "sha256": "701ae8bda59ccdc432ff312cf9fd7e3b3c511e1e4e74def9d315282cecbf8bb4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/recording-edits.json",
+        "bytes": 457,
+        "sha256": "b497fcf98a224f9e06f251dcaf5fc524d2f30a8f3402092f3ba2831893c52de1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-action-fresh-open.xml",
+        "bytes": 5051,
+        "sha256": "4f8c9344146e73940651dd04522d50e4f19c7105c6cecba04073d1980b794d45"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-action-idle.xml",
+        "bytes": 4388,
+        "sha256": "d1fb932928cd9f377b5e0a964733c080311a605dc43b8be992432882195b540f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-action-immediate.xml",
+        "bytes": 4388,
+        "sha256": "d1fb932928cd9f377b5e0a964733c080311a605dc43b8be992432882195b540f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-action-selected.xml",
+        "bytes": 4388,
+        "sha256": "d1fb932928cd9f377b5e0a964733c080311a605dc43b8be992432882195b540f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-action-source-open.xml",
+        "bytes": 5077,
+        "sha256": "07b9391d5645a69dd2864092570fca2f0b1e35409c7a4237f06c4fcd0d730716"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-dismissal-8fps.jpg",
+        "bytes": 39952,
+        "sha256": "878fa3b0b5cf4e27b569644563337a6a5d1db2cc089ac08fe34bcd7fda4f8d4e"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-leading-fresh-open.xml",
+        "bytes": 5077,
+        "sha256": "07b9391d5645a69dd2864092570fca2f0b1e35409c7a4237f06c4fcd0d730716"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-leading-idle.xml",
+        "bytes": 4388,
+        "sha256": "d1fb932928cd9f377b5e0a964733c080311a605dc43b8be992432882195b540f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-leading-immediate.xml",
+        "bytes": 4388,
+        "sha256": "d1fb932928cd9f377b5e0a964733c080311a605dc43b8be992432882195b540f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-leading-selected.xml",
+        "bytes": 4388,
+        "sha256": "d1fb932928cd9f377b5e0a964733c080311a605dc43b8be992432882195b540f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-leading-source-open.xml",
+        "bytes": 5051,
+        "sha256": "4f8c9344146e73940651dd04522d50e4f19c7105c6cecba04073d1980b794d45"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-start.xml",
+        "bytes": 4388,
+        "sha256": "d1fb932928cd9f377b5e0a964733c080311a605dc43b8be992432882195b540f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-submenu-child-back.xml",
+        "bytes": 5051,
+        "sha256": "4f8c9344146e73940651dd04522d50e4f19c7105c6cecba04073d1980b794d45"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-submenu-child.xml",
+        "bytes": 2933,
+        "sha256": "b34e63864996c82574925c67b973517dfadc7fad424678aca72f3f03adf630f4"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-submenu-closed.xml",
+        "bytes": 4388,
+        "sha256": "d1fb932928cd9f377b5e0a964733c080311a605dc43b8be992432882195b540f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-submenu-idle.xml",
+        "bytes": 4388,
+        "sha256": "d1fb932928cd9f377b5e0a964733c080311a605dc43b8be992432882195b540f"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference-submenu-root.xml",
+        "bytes": 5051,
+        "sha256": "4f8c9344146e73940651dd04522d50e4f19c7105c6cecba04073d1980b794d45"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reference.rb",
+        "bytes": 2002,
+        "sha256": "9b865dd3433bba3da1b18012a413d29e3751d84381986f8f3f8d838417c7f157"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/reviewed-original.apk",
+        "bytes": 106789376,
+        "sha256": "1b4ddc9b59e938604c6d866d3be1e3c10a01dd975fd3f45711bb324b88022e03"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/revise_fixture_preparation.rb",
+        "bytes": 2269,
+        "sha256": "b8cd5397989d7238fe67760ec031752d7ff761df75163dd5442a1f65e3440d06"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/rpc-analysis.log",
+        "bytes": 186,
+        "sha256": "61e62c1d5c7772b1245a24f138923ce756dcbdf404d31607e5bfc87536ce2502"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/rpc-final-analysis.log",
+        "bytes": 39,
+        "sha256": "ba309938decdfef07570d8a2dfe2dce3124b7c53f42976f8f82af0a900f85713"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/rpc.dart",
+        "bytes": 1371,
+        "sha256": "e0f898c20264e5fea8ca677ed68f34dfa634cdae139621abaccf683134cdbfc0"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/rpc.graceful-close.dart",
+        "bytes": 1394,
+        "sha256": "4975c9943f98ebbaf8eeb2e138a058514aaf3d11539c4c4eb7585979d99a8101"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/rpc.initial-close-order.dart",
+        "bytes": 1394,
+        "sha256": "4aea72e523c2f32578100b9c2253403aa52981f05ab1afb339a6c8802aaecb01"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/run.rb",
+        "bytes": 6678,
+        "sha256": "e2a450c221a60168009e24b3a1f07e8b14ab1039b4ececee96cbbcf28dd9e2f1"
+      },
+      {
+        "path": "/Users/binemmanuel/.codex/tmp/natively-menu-large-title-20261106/switching-acceptance-20261106/verify_continuation.rb",
+        "bytes": 2861,
+        "sha256": "bdbf88a6e56f8b98bccb04ed3df7582acba9356dd35eadc126f6aa7668965d92"
+      }
+    ]
+  }
+}

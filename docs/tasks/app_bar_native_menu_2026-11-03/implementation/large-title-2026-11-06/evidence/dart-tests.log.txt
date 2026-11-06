@@ -1,0 +1,275 @@
+00:00 +0: loading test/app_bar_native_menu_test.dart
+00:00 +0: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +1: test/app_bar_envelope_test.dart: standard defaults query native height; explicit height and clearing retain identity
+00:00 +2: test/app_bar_subtree_test.dart: empty reservation, preferred-only measurement, allocation and compatible State
+00:00 +3: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +4: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +5: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +6: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +7: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +8: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +9: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +10: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +11: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +12: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +13: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +14: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +15: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +16: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +17: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +18: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +19: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +20: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +21: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +22: test/app_bar_search_test.dart: entry defaults stay omitted and all explicit entries project independently
+00:00 +23: test/app_bar_subtree_test.dart: keyed actions reorder and reassemble without replacing State or roots
+00:00 +24: test/app_bar_native_menu_test.dart: destructive intent negotiates five and preserves current authority
+00:00 +25: test/app_bar_native_menu_test.dart: destructive intent negotiates five and preserves current authority
+00:00 +26: test/app_bar_native_menu_test.dart: destructive intent negotiates five and preserves current authority
+00:00 +27: test/app_bar_native_menu_test.dart: destructive intent negotiates five and preserves current authority
+00:00 +28: test/app_bar_native_menu_test.dart: destructive intent negotiates five and preserves current authority
+00:00 +29: test/app_bar_native_menu_test.dart: destructive intent negotiates five and preserves current authority
+00:00 +30: test/icon_button_app_bar_test.dart: subtitle optional intent projects and clears without replacing actions
+00:00 +31: test/icon_button_app_bar_test.dart: subtitle optional intent projects and clears without replacing actions
+00:00 +32: test/icon_button_app_bar_test.dart: subtitle optional intent projects and clears without replacing actions
+00:00 +33: test/icon_button_app_bar_test.dart: subtitle optional intent projects and clears without replacing actions
+00:00 +34: test/icon_button_app_bar_test.dart: subtitle optional intent projects and clears without replacing actions
+00:00 +35: test/app_bar_search_test.dart: entry requires independent capability; iOS field with appBar placement is admitted with headings
+00:00 +36: test/app_bar_native_menu_test.dart: destructive intent requires capability five before publication
+00:00 +37: test/app_bar_native_menu_test.dart: destructive intent requires capability five before publication
+00:00 +38: test/app_bar_search_test.dart: placement is explicit, independently negotiated and clears on retained search
+00:00 +39: test/app_bar_search_test.dart: placement is explicit, independently negotiated and clears on retained search
+00:00 +40: test/icon_button_app_bar_test.dart: selected Icon content retains mounted State, hosted false
+00:00 +41: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +42: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +43: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +44: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +45: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +46: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +47: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +48: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +49: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +50: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +51: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +52: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +53: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +54: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +55: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +56: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +57: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +58: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +59: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +60: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +61: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +62: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +63: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +64: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +65: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +66: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +67: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +68: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +69: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +70: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +71: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +72: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +73: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +74: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +75: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +76: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +77: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +78: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +79: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +80: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +81: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +82: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +83: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +84: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +85: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +86: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +87: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +88: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +89: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +90: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +91: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +92: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +93: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +94: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +95: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +96: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +97: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +98: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +99: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +100: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +101: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +102: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +103: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +104: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +105: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +106: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +107: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +108: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +109: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +110: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +111: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +112: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +113: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +114: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +115: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +116: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +117: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +118: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +119: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +120: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +121: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +122: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +123: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +124: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +125: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +126: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +127: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +128: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +129: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +130: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +131: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +132: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +133: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +134: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +135: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +136: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +137: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +138: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +139: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +140: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +141: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +142: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +143: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +144: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +145: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +146: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +147: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +148: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +149: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +150: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +151: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +152: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +153: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +154: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +155: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +156: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +157: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +158: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +159: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +160: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +161: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +162: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +163: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +164: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +165: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +166: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +167: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +168: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +169: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +170: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +171: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +172: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +173: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +174: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +175: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +176: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +177: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +178: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +179: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +180: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +181: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +182: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +183: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +184: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +185: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +186: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +187: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +188: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +189: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +190: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +191: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +192: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +193: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +194: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +195: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +196: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +197: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +198: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +199: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +200: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +201: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +202: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +203: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +204: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +205: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +206: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +207: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +208: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +209: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +210: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +211: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +212: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +213: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +214: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +215: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +216: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +217: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +218: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +219: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +220: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +221: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +222: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +223: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:00 +224: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +225: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +226: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +227: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +228: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +229: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +230: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +231: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +232: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +233: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +234: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +235: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +236: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +237: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +238: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +239: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +240: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +241: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +242: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +243: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +244: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +245: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +246: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:01 +247: test/app_bar_search_test.dart: content source admission rejects both and neither with assertions disabled
+00:03 +248: test/app_bar_search_test.dart: builder observes text only in local context and preserves identity
+00:03 +249: test/app_bar_search_test.dart: retention freezes delivered query, resumes and cannot cancel release
+00:03 +250: test/app_bar_search_test.dart: content sources are exclusive and validated before mounting
+00:03 +251: test/app_bar_search_test.dart: retained close coalescing and controller replacement keep current State
+00:03 +252: test/app_bar_search_test.dart: direct results receive no query-only invalidation
+00:03 +253: test/app_bar_search_test.dart: completed release survives close and reopen coalesced before one rebuild
+00:03 +254: test/app_bar_search_test.dart: cancelled dismissal preserves results and reversed opening releases without public activity
+00:03 +255: test/app_bar_search_test.dart: controller replacement and hidden configuration updates do not remount results
+00:03 +256: test/app_bar_search_test.dart: results lifecycle accepts only the exact binary event contract
+00:03 +257: test/app_bar_search_test.dart: search rejects incompatible hidden release hosts before feature effects
+00:03 +258: test/app_bar_search_test.dart: search requires its independent results lifecycle capability
+00:03 +259: test/app_bar_search_test.dart: controller commands require attachment and activity follows completed native state
+00:03 +260: test/app_bar_search_test.dart: user edits update value before current callback, programmatic updates do not echo
+00:03 +261: test/app_bar_search_test.dart: results require native presentation and dispose before fresh identical-bounds reopen
+00:03 +262: test/app_bar_search_test.dart: controller replacement keeps node and transfers completed activity without callback
+00:03 +263: test/app_bar_search_test.dart: results can mount a real scrollable subtree after its environment arrives
+00:03 +264: test/app_bar_search_test.dart: retained results resize without traversing native-owned search geometry
+00:03 +265: test/app_bar_search_test.dart: missing search capability fails explicitly before transport
+00:03 +266: test/app_bar_search_test.dart: submission uses only the current callback and removal does not echo
+00:03 +267: test/app_bar_search_test.dart: queued activity from a replaced controller is retired
+00:03 +268: test/app_bar_search_test.dart: malformed events cannot change editing or completed activity
+00:03 +269: test/app_bar_search_test.dart: retained results reopen with UIKit-cleared query and the same State
+00:03 +270: test/app_bar_search_test.dart: default disposal releases on UIKit close and remounts with its query
+00:03 +271: test/app_bar_search_test.dart: titleless search bars track ambient direction with one search owner
+00:03 +272: test/app_bar_search_test.dart: search bars follow ambient direction across title transitions
+00:03 +273: All tests passed!

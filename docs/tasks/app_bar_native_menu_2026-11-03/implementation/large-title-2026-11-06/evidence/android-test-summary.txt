@@ -1,0 +1,6 @@
+com.natively.android.AppBarSearchTest: 11 tests, 0 failures
+com.natively.android.StaticAppBarMeasurementTest: 20 tests, 0 failures
+com.natively.android.NativeMenuTest: 10 tests, 0 failures
+com.natively.android.AppBarSubtreeTest: 4 tests, 0 failures
+com.natively.android.NativelyAndroidHostTest: 123 tests, 0 failures
+com.natively.android.AppBarTitleDirectionMeasurementTest: 1 tests, 0 failures

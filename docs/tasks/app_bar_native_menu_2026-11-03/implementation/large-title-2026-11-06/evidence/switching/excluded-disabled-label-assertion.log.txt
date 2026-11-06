@@ -1,0 +1,10 @@
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/universal-darwin26/rbconfig.rb:21: warning: Insecure world writable dir /Users/binemmanuel/Library/Android/sdk/cmdline-tools in PATH, mode 040777
+RECORD 2026-11-06T12:50:44.354Z start /sdcard/menu-switch-icons-expanded.mp4 hostPID=77296
+TARGET 2026-11-06T12:50:48.581Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T12:50:48.581Z tap 72 252
+PRESENT 2026-11-06T12:50:51.316Z Leading menu icons-expanded-Leading-menu
+run.rb:118:in `block (2 levels) in <main>': Disabled row is enabled (RuntimeError)
+	from run.rb:107:in `each'
+	from run.rb:107:in `block in <main>'
+	from run.rb:99:in `each'
+	from run.rb:99:in `<main>'

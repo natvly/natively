@@ -1,0 +1,164 @@
+require 'time'
+require 'open3'
+require 'rexml/document'
+$stdout.sync=true
+ADB=%w[adb -s emulator-5554]
+def adb(*args)
+ out,err,status=Open3.capture3(*ADB,*args)
+ raise "ADB failed #{args.inspect}: #{err}" unless status.success?
+ out
+end
+def tree(label)
+ adb('shell','uiautomator','dump','/sdcard/menu-switch-current.xml')
+ xml=adb('shell','cat','/sdcard/menu-switch-current.xml')
+ File.write("#{label}.xml",xml)
+ doc=REXML::Document.new(xml)
+ raise 'Fixture lost foreground; stopping without further input' unless doc.get_elements('//node').any? { |e|e.attributes['package']=='dev.natively.bodymenu' }
+ doc
+end
+def node(doc,name)
+ doc.get_elements('//node').find { |e|e.attributes['text']==name || e.attributes['content-desc']==name }
+end
+def xy(e)
+ b=e.attributes['bounds'].scan(/\d+/).map(&:to_i)
+ [(b[0]+b[2])/2,(b[1]+b[3])/2]
+end
+def input(*args)
+ puts "INPUT #{Time.now.utc.iso8601(3)} #{args.join(' ')}"
+ adb('shell','input',*args.map(&:to_s))
+end
+def tap_control(name,doc,disabled:false)
+ e=node(doc,name) or raise "Missing #{name}"
+ raise "Unexpected disabled #{name}" unless disabled || e.attributes['enabled']=='true'
+ puts "TARGET #{Time.now.utc.iso8601(3)} #{name} bounds=#{e.attributes['bounds']} enabled=#{e.attributes['enabled']}"
+ input('tap',*xy(e))
+end
+def shot(label)
+ File.binwrite("#{label}.png",adb('exec-out','screencap','-p'))
+end
+def opened(name,label)
+ doc=tree(label)
+ raise "Menu did not open #{name}" unless node(doc,name+' select')
+ puts "PRESENT #{Time.now.utc.iso8601(3)} #{name} #{label}"
+ doc
+end
+def close_check(label)
+ doc=tree(label)
+ raise 'Menu remained open' if node(doc,'Leading menu select') || node(doc,'Action menu select') || node(doc,'Nested select')
+ puts "DISMISSED #{Time.now.utc.iso8601(3)} #{label}"
+ doc
+end
+def switch(from,to,label,coords)
+ tap_control(from,tree(label+'-source-idle'))
+ opened(from,label+'-source-open')
+ input('keyevent',4)
+ input('tap',*coords.fetch(to))
+ doc=tree(label+'-immediate-target')
+ puts "IMMEDIATE #{Time.now.utc.iso8601(3)} #{from} -> #{to} presented=#{!!node(doc,to+' select')}"
+ unless node(doc,to+' select')
+  raise 'Unexpected source persisted' if node(doc,from+' select')
+  # A distinct user gesture after observing native dismissal, not a presentation retry.
+  tap_control(to,doc)
+  doc=opened(to,label+'-fresh-target')
+ end
+ shot(label+'-target')
+ tap_control(to+' select',doc)
+ close_check(label+'-selected')
+ puts "PASS switch #{label}"
+end
+def capture_start(label)
+ existing,_,_=Open3.capture3(*ADB,'shell','pidof','screenrecord')
+ raise 'Another recording owns the target' unless existing.strip.empty?
+ path="/sdcard/menu-switch-#{label}.mp4"
+ pid=Process.spawn(*ADB,'shell','screenrecord','--size','640x1428','--bit-rate','600000','--time-limit','180',path,out:"#{label}-recording.log",err:[:child,:out])
+ puts "RECORD #{Time.now.utc.iso8601(3)} start #{path} hostPID=#{pid}"
+ [pid,path]
+end
+def capture_stop(pair,label)
+ pid,path=pair
+ remote,_,_=Open3.capture3(*ADB,'shell','pidof','screenrecord')
+ remote.split.each do |id|
+  command=adb('shell','cat',"/proc/#{id}/cmdline")
+  raise 'Unowned recording; will not signal' unless command.include?(path)
+  adb('shell','kill','-2',id)
+ end
+ Process.wait(pid)
+ adb('pull',path,label+'.mp4')
+ puts "RECORD #{Time.now.utc.iso8601(3)} stopped #{label}"
+end
+content=ARGV.fetch(0)
+
+raise 'Specify icons or avatars' unless %w[icons avatars].include?(content)
+# Start from the fixture's default expanded icon state for icons. The avatars
+# invocation starts expanded after the icons invocation has finished.
+if content=='avatars'
+ tap_control('Toggle avatars',tree('avatars-update'))
+ tap_control('Replace callbacks',tree('avatars-replace-current-callbacks'))
+end
+expected = content=='icons' ? 0 : 18
+%w[expanded collapsed reexpanded].each do |state|
+ label="#{content}-#{state}"
+ capture=capture_start(label)
+ input('swipe',600,1400,600,600,300) if state=='collapsed'
+ 2.times { input('swipe',600,800,600,2000,300) } if state=='reexpanded'
+ idle=tree(label+'-idle')
+ shot(label+'-idle')
+ coords=['Leading menu','Action menu'].to_h { |name|[name,xy(node(idle,name) || raise("Missing #{name}"))] }
+ [['Leading menu','Action menu'],['Action menu','Leading menu']].each do |from,to|
+  stem=label+'-'+from.split.first
+  # When re-expanded, enter collapse with an immediate tap, no idle wait.
+  if state=='reexpanded'
+   input('swipe',600,1400,600,1200,100)
+   input('tap',*coords.fetch(from))
+  else
+   tap_control(from,tree(stem+'-before-submenu'))
+  end
+  doc=opened(from,stem+'-menu')
+  disabled=node(doc,'Disabled export') or raise 'Disabled row missing'
+  raise 'Disabled row is enabled' unless disabled.parent.attributes['enabled']=='false'
+  tap_control('Disabled export',doc,disabled:true)
+  doc=opened(from,stem+'-disabled-noop')
+  tap_control('More',doc)
+  doc=tree(stem+'-child')
+  raise 'Child missing' unless node(doc,'Nested select')
+  shot(stem+'-child')
+  tap_control('Nested select',doc)
+  close_check(stem+'-child-selected')
+  expected+=1
+  tap_control(from,tree(stem+'-reopen-idle'))
+  doc=opened(from,stem+'-reopen')
+  tap_control('More',doc)
+  doc=tree(stem+'-back-child')
+  raise 'Child missing before Back' unless node(doc,'Nested select')
+  input('keyevent',4)
+  doc=tree(stem+'-back-observed')
+  raise 'Child survived Back' if node(doc,'Nested select')
+  if node(doc,from+' select')
+   puts "BACK #{Time.now.utc.iso8601(3)} child returned to parent"
+   input('keyevent',4)
+   close_check(stem+'-back-parent-closed')
+  else
+   puts "BACK #{Time.now.utc.iso8601(3)} complete native menu dismissed"
+  end
+  # Reopen and select once, then switch both ways in separate explicit flows.
+  tap_control(from,tree(stem+'-after-back-idle'))
+  doc=opened(from,stem+'-after-back-open')
+  tap_control(from+' select',doc)
+  close_check(stem+'-after-back-selected')
+  expected+=1
+  switch(from,to,stem+'-switch',coords)
+  expected+=1
+ end
+ # Read the application count without changing title-size/anchor identity.
+ 2.times { input('swipe',600,800,600,2000,300) }
+ doc=tree(label+'-count')
+ counter=doc.get_elements('//node').map { |n|n.attributes['text'] }.find { |t|t.to_s.start_with?('Selections ') }
+ revision=content=='icons' ? 0 : 1
+ raise "Count mismatch #{counter.inspect} expected #{expected}" unless counter=="Selections #{expected} revision #{revision}"
+ puts "PASS #{label} #{counter}"
+ capture_stop(capture,label)
+ # Restore collapsed starting point for the next explicit re-expansion phase.
+ input('swipe',600,1400,600,600,300) if state=='collapsed'
+end
+File.write(content+'-native.log',adb('logcat','-d','-v','epoch','-s','flutter:I'))
+puts "PASS #{content}: 18 exact selections, submenu and switching in all title states"

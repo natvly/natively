@@ -1,0 +1,30 @@
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/universal-darwin26/rbconfig.rb:21: warning: Insecure world writable dir /Users/binemmanuel/Library/Android/sdk/cmdline-tools in PATH, mode 040777
+RECORD 2026-11-06T13:00:48.743Z start /sdcard/menu-switch-native-reference-switch.mp4 hostPID=98847
+TARGET 2026-11-06T13:00:50.748Z Reference leading bounds=[72,222][419,282] enabled=true
+INPUT 2026-11-06T13:00:50.748Z tap 245 252
+INPUT 2026-11-06T13:00:52.897Z keyevent 4
+INPUT 2026-11-06T13:00:52.929Z tap 1045 252
+IMMEDIATE 2026-11-06T13:00:55.094Z Reference leading -> Reference action presented=false
+TARGET 2026-11-06T13:00:55.097Z Reference action bounds=[883,222][1208,282] enabled=true
+INPUT 2026-11-06T13:00:55.097Z tap 1045 252
+TARGET 2026-11-06T13:00:57.239Z Reference action select bounds=[756,372][1208,432] enabled=true
+INPUT 2026-11-06T13:00:57.239Z tap 982 402
+PASS reference-leading separate fresh gesture
+TARGET 2026-11-06T13:01:01.413Z Reference action bounds=[883,222][1208,282] enabled=true
+INPUT 2026-11-06T13:01:01.413Z tap 1045 252
+INPUT 2026-11-06T13:01:03.684Z keyevent 4
+INPUT 2026-11-06T13:01:03.721Z tap 245 252
+IMMEDIATE 2026-11-06T13:01:05.853Z Reference action -> Reference leading presented=false
+TARGET 2026-11-06T13:01:05.854Z Reference leading bounds=[72,222][419,282] enabled=true
+INPUT 2026-11-06T13:01:05.854Z tap 245 252
+TARGET 2026-11-06T13:01:07.936Z Reference leading select bounds=[72,372][547,432] enabled=true
+INPUT 2026-11-06T13:01:07.936Z tap 309 402
+PASS reference-action separate fresh gesture
+TARGET 2026-11-06T13:01:12.213Z Reference leading bounds=[72,222][419,282] enabled=true
+INPUT 2026-11-06T13:01:12.213Z tap 245 252
+TARGET 2026-11-06T13:01:14.339Z More bounds=[72,660][173,720] enabled=true
+INPUT 2026-11-06T13:01:14.340Z tap 122 690
+INPUT 2026-11-06T13:01:16.461Z keyevent 4
+INPUT 2026-11-06T13:01:18.636Z keyevent 4
+RECORD 2026-11-06T13:01:21.106Z stopped native-reference-switch
+PASS independent native dismissal/switching and submenu Back comparison

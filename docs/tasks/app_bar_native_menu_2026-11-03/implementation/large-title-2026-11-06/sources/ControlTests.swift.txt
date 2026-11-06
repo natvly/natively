@@ -1,0 +1,50 @@
+import XCTest
+
+final class ControlTests: XCTestCase {
+    func capture(_ app: XCUIApplication, _ name: String) {
+        print("LARGE TRACE \(name) \(app.debugDescription)")
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+    func openAndSelect(_ app: XCUIApplication, _ state: String) {
+        for name in ["Leading menu", "Action menu"] {
+            app.buttons[name].tap()
+            XCTAssertTrue(app.buttons[name + " select"].waitForExistence(timeout: 3), state + " " + name)
+            capture(app, state + "-" + name)
+            app.buttons[name + " select"].tap()
+            XCTAssertFalse(app.buttons[name + " select"].exists)
+        }
+    }
+    func testLargeAndCompactMenus() {
+        let app = XCUIApplication(bundleIdentifier: "dev.natively.bodymenu")
+        app.launch()
+        XCTAssertTrue(app.buttons["Toggle title"].waitForExistence(timeout: 30))
+        capture(app, "expanded-icons-idle")
+        openAndSelect(app, "expanded-icons")
+        app.scrollViews.firstMatch.swipeUp()
+        capture(app, "collapsed-icons-idle")
+        openAndSelect(app, "collapsed-icons")
+        app.scrollViews.firstMatch.swipeDown()
+        openAndSelect(app, "reexpanded-icons")
+        app.buttons["Replace callbacks"].tap()
+        openAndSelect(app, "replacement-icons")
+        app.buttons["Toggle avatars"].tap()
+        capture(app, "expanded-avatars-idle")
+        openAndSelect(app, "expanded-avatars")
+        app.scrollViews.firstMatch.swipeUp()
+        openAndSelect(app, "collapsed-avatars")
+        app.scrollViews.firstMatch.swipeDown()
+        app.buttons["Toggle enabled"].tap()
+        XCTAssertFalse(app.buttons["Leading menu"].isEnabled)
+        XCTAssertFalse(app.buttons["Action menu"].isEnabled)
+        app.buttons["Toggle enabled"].tap()
+        openAndSelect(app, "reenabled-avatars")
+        app.buttons["Toggle title"].tap()
+        openAndSelect(app, "compact-avatars")
+        app.buttons["Toggle avatars"].tap()
+        openAndSelect(app, "compact-icons")
+        capture(app, "final")
+    }
+}

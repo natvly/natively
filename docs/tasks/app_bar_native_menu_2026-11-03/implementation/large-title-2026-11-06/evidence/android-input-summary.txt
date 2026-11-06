@@ -1,0 +1,61 @@
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/universal-darwin26/rbconfig.rb:21: warning: Insecure world writable dir /Users/binemmanuel/Library/Android/sdk/cmdline-tools in PATH, mode 040777
+INPUT 2026-11-06T12:09:45.887Z Leading menu [0, 180, 144, 324]
+INPUT 2026-11-06T12:09:48.662Z Leading menu select [72, 372, 471, 432]
+PASS expanded-icons Leading menu Selections 1 revision 0
+INPUT 2026-11-06T12:09:53.134Z Action menu [1136, 180, 1280, 324]
+INPUT 2026-11-06T12:09:55.425Z Action menu select [838, 372, 1208, 432]
+PASS expanded-icons Action menu Selections 2 revision 0
+INPUT 2026-11-06T12:10:00.975Z Leading menu [0, 180, 144, 324]
+INPUT 2026-11-06T12:10:03.453Z Leading menu select [72, 372, 471, 432]
+PASS collapsed-icons Leading menu 
+INPUT 2026-11-06T12:10:08.127Z Action menu [1136, 180, 1280, 324]
+INPUT 2026-11-06T12:10:10.750Z Action menu select [838, 372, 1208, 432]
+PASS collapsed-icons Action menu 
+INPUT 2026-11-06T12:10:16.364Z Leading menu [0, 180, 144, 324]
+INPUT 2026-11-06T12:10:18.869Z Leading menu select [72, 372, 471, 432]
+PASS reexpanded-icons Leading menu Selections 5 revision 0
+INPUT 2026-11-06T12:10:23.272Z Action menu [1136, 180, 1280, 324]
+INPUT 2026-11-06T12:10:25.624Z Action menu select [838, 372, 1208, 432]
+PASS reexpanded-icons Action menu Selections 6 revision 0
+INPUT 2026-11-06T12:10:29.816Z Replace callbacks [0, 1017, 1280, 1161]
+INPUT 2026-11-06T12:10:32.172Z Leading menu [0, 180, 144, 324]
+INPUT 2026-11-06T12:10:34.589Z Leading menu select [72, 372, 471, 432]
+PASS replaced-icons Leading menu Selections 7 revision 1
+INPUT 2026-11-06T12:10:38.941Z Action menu [1136, 180, 1280, 324]
+INPUT 2026-11-06T12:10:41.250Z Action menu select [838, 372, 1208, 432]
+PASS replaced-icons Action menu Selections 8 revision 1
+INPUT 2026-11-06T12:10:45.467Z Toggle avatars [0, 729, 1280, 873]
+INPUT 2026-11-06T12:10:47.704Z Leading menu [0, 168, 168, 336]
+INPUT 2026-11-06T12:10:49.970Z Leading menu select [72, 384, 471, 444]
+PASS expanded-avatars Leading menu Selections 9 revision 1
+INPUT 2026-11-06T12:10:54.373Z Action menu [1112, 168, 1280, 336]
+INPUT 2026-11-06T12:10:56.635Z Action menu select [838, 384, 1208, 444]
+PASS expanded-avatars Action menu Selections 10 revision 1
+INPUT 2026-11-06T12:11:01.784Z Leading menu [0, 168, 168, 336]
+INPUT 2026-11-06T12:11:04.204Z Leading menu select [72, 384, 471, 444]
+PASS collapsed-avatars Leading menu 
+INPUT 2026-11-06T12:11:08.752Z Action menu [1112, 168, 1280, 336]
+INPUT 2026-11-06T12:11:11.067Z Action menu select [838, 384, 1208, 444]
+PASS collapsed-avatars Action menu 
+INPUT 2026-11-06T12:11:16.382Z Toggle enabled [0, 873, 1280, 1017]
+INPUT 2026-11-06T12:11:18.621Z Toggle enabled [0, 873, 1280, 1017]
+INPUT 2026-11-06T12:11:20.859Z Leading menu [0, 168, 168, 336]
+INPUT 2026-11-06T12:11:23.193Z Leading menu select [72, 384, 471, 444]
+PASS reenabled-avatars Leading menu Selections 13 revision 1
+INPUT 2026-11-06T12:11:27.579Z Action menu [1112, 168, 1280, 336]
+INPUT 2026-11-06T12:11:29.877Z Action menu select [838, 384, 1208, 444]
+PASS reenabled-avatars Action menu Selections 14 revision 1
+INPUT 2026-11-06T12:11:34.115Z Toggle title [0, 585, 1280, 729]
+INPUT 2026-11-06T12:11:36.421Z Leading menu [0, 168, 168, 336]
+INPUT 2026-11-06T12:11:38.665Z Leading menu select [72, 384, 471, 444]
+PASS compact-avatars Leading menu Selections 15 revision 1
+INPUT 2026-11-06T12:11:43.034Z Action menu [1112, 168, 1280, 336]
+INPUT 2026-11-06T12:11:45.395Z Action menu select [838, 384, 1208, 444]
+PASS compact-avatars Action menu Selections 16 revision 1
+INPUT 2026-11-06T12:11:49.601Z Toggle avatars [0, 543, 1280, 687]
+INPUT 2026-11-06T12:11:51.841Z Leading menu [0, 180, 144, 324]
+INPUT 2026-11-06T12:11:54.077Z Leading menu select [72, 372, 471, 432]
+PASS compact-icons Leading menu Selections 17 revision 1
+INPUT 2026-11-06T12:11:58.497Z Action menu [1136, 180, 1280, 324]
+INPUT 2026-11-06T12:12:00.802Z Action menu select [838, 372, 1208, 432]
+PASS compact-icons Action menu Selections 18 revision 1

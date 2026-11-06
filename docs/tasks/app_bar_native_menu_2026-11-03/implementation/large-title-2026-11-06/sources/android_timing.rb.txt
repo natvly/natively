@@ -1,0 +1,66 @@
+require 'time'
+eval(File.read('android_acceptance.rb').split("menus('expanded-icons')").first, TOPLEVEL_BINDING)
+
+def input(*arguments)
+  puts "INPUT #{Time.now.utc.iso8601(3)} #{arguments.join(' ')}"
+  adb('shell', 'input', *arguments)
+end
+
+def select_open(name, state)
+  doc = tree(state)
+  raise "No application menu #{name}" unless node(doc, name + ' select')
+  picture(state)
+  tap_control(name + ' select', doc)
+  tree(state + '-selected')
+end
+
+# The main acceptance driver leaves compact icons enabled at the top.
+unless ARGV.include?('--resume-large')
+  tap_control('Toggle title', tree('timing-start-compact'))
+end
+tree('timing-resume-large-icons')
+['icons', 'avatars'].each do |content|
+  tap_control('Toggle avatars', tree('timing-avatar-update')) if content == 'avatars'
+  ['Leading menu', 'Action menu'].each do |name|
+    2.times { input('swipe', '600', '800', '600', '2000', '300') }
+    doc = tree("timing-#{content}-#{name.split.first}-before")
+    picture("timing-#{content}-#{name.split.first}-before")
+    trigger = node(doc, name) or raise "Missing #{name}"
+    bounds = trigger.attributes['bounds'].scan(/\d+/).map(&:to_i)
+    input('swipe', '600', '1400', '600', '1200', '100')
+    input('tap', ((bounds[0] + bounds[2]) / 2).to_s, ((bounds[1] + bounds[3]) / 2).to_s)
+    select_open(name, "timing-#{content}-#{name.split.first}-scroll-open")
+
+    tap_control(name, tree('timing-before-reopen'))
+    tree('timing-open-before-back')
+    input('keyevent', '4')
+    input('tap', ((bounds[0] + bounds[2]) / 2).to_s, ((bounds[1] + bounds[3]) / 2).to_s)
+    state = "timing-#{content}-#{name.split.first}-rapid-reopen"
+    doc = tree(state + '-observed')
+    immediate = !!node(doc, name + ' select')
+    puts "OBSERVE #{Time.now.utc.iso8601(3)} immediate reopened=#{immediate}"
+    unless immediate
+      # Separate fresh gesture after observation confirms native dismissal.
+      tap_control(name, doc)
+    end
+    select_open(name, state)
+  end
+end
+
+# Test actual native input against disabled controls, not only their traits.
+2.times { input('swipe', '600', '800', '600', '2000', '300') }
+tap_control('Toggle enabled', tree('timing-before-disable'))
+doc = tree('timing-disabled')
+['Leading menu', 'Action menu'].each do |name|
+  trigger = node(doc, name) or raise "Missing #{name}"
+  raise 'Disabled trait missing' unless trigger.attributes['enabled'] == 'false'
+  bounds = trigger.attributes['bounds'].scan(/\d+/).map(&:to_i)
+  input('tap', ((bounds[0] + bounds[2]) / 2).to_s, ((bounds[1] + bounds[3]) / 2).to_s)
+end
+doc = tree('timing-disabled-after-input')
+raise 'Disabled trigger opened' if node(doc, 'Leading menu select') || node(doc, 'Action menu select')
+picture('timing-disabled-after-input')
+tap_control('Toggle enabled', doc)
+menus('timing-final-reenabled')
+File.write('android-timing-native.log', adb('logcat', '-d', '-v', 'epoch', '-s', 'flutter:I'))
+puts 'PASS timing sequence'

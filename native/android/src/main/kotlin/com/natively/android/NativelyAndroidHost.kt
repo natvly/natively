@@ -3337,7 +3337,9 @@ if (entry is PlatformNode.NativeView) {
         val bar = registry[barId] as? NativelyAppBar ?: return false
         val searchId = (configuredButtonProperties[barId]?.get("searchNode") as? NativelyValue.IntValue)?.value
         val search = searchId?.let { registry[it] as? NativelyAppBarSearch }
-        return bar.isAttachedToWindow && bar.isShown && search?.searchView?.isShowing != true &&
+        // The envelope mounts large-title chrome without attaching its AppBar
+        // identity container. Admission follows the retained native Toolbar.
+        return bar.toolbar.isAttachedToWindow && bar.toolbar.isShown && search?.searchView?.isShowing != true &&
             configuredButtonProperties[id]?.get("enabled") == NativelyValue.BoolValue(true)
     }
 
@@ -3374,7 +3376,9 @@ if (entry is PlatformNode.NativeView) {
         val dark = bar.applicationMenuDarkTheme
         val visible = subtreeSlots[id] ?: entry.control ?: bar.toolbar.findViewById<View>(entry.itemId)
         val anchor = visible?.takeIf { it.isAttachedToWindow && it.isShown } ?: bar.toolbar
-        bar.openApplicationMenu(id, anchor, menu, dark,
+        // As for body menus, the passive Compose host belongs to the existing
+        // root. The visible control independently supplies window anchor bounds.
+        bar.openApplicationMenu(rootView ?: return, id, anchor, menu, dark,
             { selectNativeMenu(id, owner, menu.owner, it) },
             { open ->
                 if (platformNodes[id] === entry && entry.nativeMenu?.owner == menu.owner) {
@@ -5246,6 +5250,7 @@ if (entry is PlatformNode.NativeView) {
 
     fun cleanupNodeResources(nodeId: Long) {
         (registry[nodeId] as? NativelyAppBarSearch)?.teardown()
+        (registry[nodeId] as? NativelyAppBar)?.disposeApplicationMenu()
         (platformNodes[nodeId] as? PlatformNode.NativeItem)?.let { entry ->
             entry.item?.setOnMenuItemClickListener(null)
             entry.parentId?.let { (registry[it] as? NativelyAppBar)?.toolbar?.menu?.removeItem(entry.itemId) }

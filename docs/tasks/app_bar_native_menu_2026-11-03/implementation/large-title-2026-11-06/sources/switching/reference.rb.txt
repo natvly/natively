@@ -1,0 +1,39 @@
+eval(File.read('run.rb').split('content=ARGV.fetch(0)').first, TOPLEVEL_BINDING, 'run-helpers.rb')
+idle=tree('reference-start')
+coords=['Reference leading','Reference action'].to_h { |name|[name,xy(node(idle,name) || raise("Missing #{name}"))] }
+capture=capture_start('native-reference-switch')
+[['Reference leading','Reference action'],['Reference action','Reference leading']].each do |from,to|
+ label='reference-'+from.split.last
+ tap_control(from,tree(label+'-idle'))
+ doc=tree(label+'-source-open')
+ raise 'Reference did not open' unless node(doc,from+' select')
+ input('keyevent',4)
+ input('tap',*coords.fetch(to))
+ doc=tree(label+'-immediate')
+ puts "IMMEDIATE #{Time.now.utc.iso8601(3)} #{from} -> #{to} presented=#{!!node(doc,to+' select')}"
+ raise 'Source menu persisted' if node(doc,from+' select')
+ unless node(doc,to+' select')
+  tap_control(to,doc)
+  doc=tree(label+'-fresh-open')
+ end
+ raise 'Fresh native opening failed' unless node(doc,to+' select')
+ tap_control(to+' select',doc)
+ doc=tree(label+'-selected')
+ raise 'Reference did not close' if node(doc,to+' select')
+ puts "PASS #{label} separate fresh gesture"
+end
+# Match submenu Back: child closes while parent remains, then root closes.
+tap_control('Reference leading',tree('reference-submenu-idle'))
+tap_control('More',tree('reference-submenu-root'))
+doc=tree('reference-submenu-child')
+raise 'No reference child' unless node(doc,'Nested select')
+input('keyevent',4)
+doc=tree('reference-submenu-child-back')
+raise 'Reference child survived Back' if node(doc,'Nested select')
+raise 'Reference parent missing after child Back' unless node(doc,'Reference leading select')
+input('keyevent',4)
+doc=tree('reference-submenu-closed')
+raise 'Reference parent survived Back' if node(doc,'Reference leading select')
+capture_stop(capture,'native-reference-switch')
+File.write('native-reference.log',adb('logcat','-d','-v','epoch','-s','MenuSwitchReference:I'))
+puts 'PASS independent native dismissal/switching and submenu Back comparison'

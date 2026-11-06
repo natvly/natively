@@ -1,0 +1,9 @@
+Preserved compile failure from initial authority-only fixture build (12:57 UTC).
+The disposable MainActivity source generator searched for a semicolon absent from Kotlin and failed to add identityReceiver's property.
+e: MainActivity.kt:72:9 Unresolved reference 'identityReceiver'.
+e: MainActivity.kt:88:59 Unresolved reference 'identityReceiver'.
+e: MainActivity.kt:89:31 Unresolved reference 'identityReceiver'.
+e: MainActivity.kt:236:9 Unresolved reference 'identityReceiver'.
+:app:compileDebugKotlin FAILED. BUILD FAILED in 2s.
+No APK installed, no native input, no production source changed. Added the missing fixture-only property before rebuilding.
+The first full build log was overwritten accidentally by the next build; this retained summary and the tool transcript preserve the failure. This is not a framework failure or an accepted run.

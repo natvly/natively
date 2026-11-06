@@ -1,0 +1,4 @@
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/universal-darwin26/rbconfig.rb:21: warning: Insecure world writable dir /Users/binemmanuel/Library/Android/sdk/cmdline-tools in PATH, mode 040777
+reference.rb:3:in `block in <main>': Missing Reference leading (RuntimeError)
+	from reference.rb:3:in `to_h'
+	from reference.rb:3:in `<main>'

@@ -1,0 +1,9 @@
+Final read-only checks — 2026-11-06
+PASS: exact two production and two test sources equal isolated validated snapshot.
+PASS: retained correction.patch equals current owned diff.
+PASS: owned diff whitespace; index empty.
+PASS: six native XML suites total 170 tests / 0 failures / 0 errors.
+PASS: both baseline XML failures retained; final Dart log reports 273 passed.
+PASS: final APK, external artifacts and iOS input/attachment hashes verified by finalize_report.rb.
+PASS: report local links resolve; retained-file checksums verified below.
+No target input, staging, commits or pushes issued by final checks.

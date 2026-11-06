@@ -19,11 +19,11 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     var applicationMenuOwner: Long? = null
         private set
 
-    fun openApplicationMenu(owner: Long, anchor: android.view.View, menu: NativelyNativeMenu,
+    fun openApplicationMenu(container: ViewGroup, owner: Long, anchor: android.view.View, menu: NativelyNativeMenu,
         dark: Boolean, select: (Long) -> Unit, observe: (Boolean) -> Unit) {
         if (applicationMenuOwner != null) return
         applicationMenuOwner = owner
-        (applicationMenu ?: NativelyAppBarMenu(this).also { applicationMenu = it }).open(anchor, menu, dark, select) { open ->
+        (applicationMenu ?: NativelyAppBarMenu(container).also { applicationMenu = it }).open(anchor, menu, dark, select) { open ->
             if (!open && applicationMenuOwner == owner) applicationMenuOwner = null
             observe(open)
         }
@@ -99,7 +99,9 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
     /** One association path for retained controls and detached intrinsic fitting. */
     fun setLeadingControl(control: android.view.View?) {
         if (leadingControl !== control) {
-            leadingControl?.let { (it.parent as? ViewGroup)?.removeView(it) }
+            // A composed-content update may already have moved the retained
+            // button into its new slot. Only detach the representation we own.
+            leadingControl?.takeIf { it.parent === chrome }?.let { chrome.removeView(it) }
             leadingControl = control
         }
         control?.let {
@@ -361,6 +363,12 @@ internal class NativelyAppBar(context: Context, val toolbar: Toolbar) : FrameLay
 
     init {
         toolbar.id = nativeResource("natively_appbar_toolbar", "id")
+        // In collapsing mode the Toolbar moves into the envelope while this
+        // identity owner stays detached. Follow the actual native chrome.
+        toolbar.addOnAttachStateChangeListener(object : android.view.View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: android.view.View) = Unit
+            override fun onViewDetachedFromWindow(view: android.view.View) { disposeApplicationMenu() }
+        })
         chrome.addView(toolbar, LinearLayout.LayoutParams(0, -2, 1f))
         addView(chrome, LayoutParams(-1, -1))
     }

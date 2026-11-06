@@ -1,0 +1,14 @@
+Analyzing app_bar_native_menu_test.dart, app_bar_envelope_test.dart, app_bar_subtree_test.dart, app_bar_search_test.dart, icon_button_app_bar_test.dart...
+
+warning - test/app_bar_subtree_test.dart:39:24 - A value for optional parameter 'key' isn't ever given. Try removing the unused parameter. - unused_element_parameter
+   info - test/app_bar_search_test.dart:57:5 - Use an initializing formal to assign a parameter to a field. Try using an initializing formal ('this.headings') to initialize the field. - prefer_initializing_formals
+   info - test/app_bar_search_test.dart:365:7 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - test/app_bar_search_test.dart:402:11 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - test/app_bar_search_test.dart:406:11 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - test/app_bar_search_test.dart:433:9 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - test/app_bar_search_test.dart:514:15 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - test/app_bar_search_test.dart:519:21 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - test/app_bar_search_test.dart:537:13 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+   info - test/icon_button_app_bar_test.dart:1573:23 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
+
+10 issues found.

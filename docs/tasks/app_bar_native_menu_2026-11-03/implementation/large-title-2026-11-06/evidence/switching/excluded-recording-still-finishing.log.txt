@@ -1,0 +1,5 @@
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/universal-darwin26/rbconfig.rb:21: warning: Insecure world writable dir /Users/binemmanuel/Library/Android/sdk/cmdline-tools in PATH, mode 040777
+run.rb:71:in `capture_start': Another recording owns the target (RuntimeError)
+	from run.rb:101:in `block in <main>'
+	from run.rb:99:in `each'
+	from run.rb:99:in `<main>'

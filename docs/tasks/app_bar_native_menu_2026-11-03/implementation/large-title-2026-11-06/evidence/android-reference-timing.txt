@@ -1,0 +1,7 @@
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/universal-darwin26/rbconfig.rb:21: warning: Insecure world writable dir /Users/binemmanuel/Library/Android/sdk/cmdline-tools in PATH, mode 040777
+INPUT 2026-11-06T12:13:25.442Z Body menu [532, 354, 748, 414]
+INPUT 2026-11-06T12:13:27.619Z Back
+INPUT 2026-11-06T12:13:27.650Z tap Body menu
+REFERENCE immediate reopened=false
+INPUT 2026-11-06T12:13:29.948Z Body menu [532, 354, 748, 414]
+REFERENCE fresh reopened=true

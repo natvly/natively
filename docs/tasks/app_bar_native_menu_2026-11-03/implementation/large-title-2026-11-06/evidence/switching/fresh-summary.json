@@ -1,0 +1,46 @@
+{
+  "input": {
+    "icons": {
+      "callbacks": 30,
+      "requests": 30,
+      "native_open": 30,
+      "native_close": 30,
+      "selections": 18,
+      "authority_current_selections": 6,
+      "authority_stale_rows_rejected": 4,
+      "authority_disabled_trigger_taps": 2
+    },
+    "avatars": {
+      "callbacks": 30,
+      "requests": 30,
+      "native_open": 30,
+      "native_close": 30,
+      "selections": 18,
+      "authority_current_selections": 6,
+      "authority_stale_rows_rejected": 4,
+      "authority_disabled_trigger_taps": 2
+    }
+  },
+  "native_suites": [
+    {
+      "name": "com.natively.android.AppBarSubtreeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.natively.android.NativeMenuTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.natively.android.NativelyAndroidHostTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "dart_menu_tests": 55,
+  "framework_changes_this_continuation": 0
+}

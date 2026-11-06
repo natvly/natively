@@ -1,0 +1,130 @@
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/universal-darwin26/rbconfig.rb:21: warning: Insecure world writable dir /Users/binemmanuel/Library/Android/sdk/cmdline-tools in PATH, mode 040777
+IDENTITY 2026-11-06T13:01:47.150Z authority-icons-initial [{"name":"Leading menu","identity":123813487,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":176912389,"enabled":true,"attached":true,"parentIdentity":80859226}]
+RECORD 2026-11-06T13:01:47.177Z start /sdcard/menu-switch-authority-icons.mp4 hostPID=1180
+TARGET 2026-11-06T13:01:49.212Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T13:01:49.212Z tap 72 252
+PRESENT 2026-11-06T13:01:51.631Z Leading menu authority-icons-Leading-before-replace
+FIXTURE 2026-11-06T13:01:57.082Z replace {"action":"replace","calls":0,"revision":1,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":true}
+PRESENT 2026-11-06T13:01:59.092Z Leading menu authority-icons-Leading-snapshot-after-replace
+TARGET 2026-11-06T13:01:59.092Z Leading menu select bounds=[72,372][471,432] enabled=true
+INPUT 2026-11-06T13:01:59.093Z tap 271 402
+DISMISSED 2026-11-06T13:02:01.609Z authority-icons-Leading-replaced-selected
+FIXTURE 2026-11-06T13:02:06.955Z snapshot {"action":"snapshot","calls":1,"revision":1,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":true}
+IDENTITY 2026-11-06T13:02:07.247Z authority-icons-Leading-replaced [{"name":"Leading menu","identity":123813487,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":176912389,"enabled":true,"attached":true,"parentIdentity":80859226}]
+TARGET 2026-11-06T13:02:09.297Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T13:02:09.297Z tap 72 252
+PRESENT 2026-11-06T13:02:11.559Z Leading menu authority-icons-Leading-before-disable-row
+FIXTURE 2026-11-06T13:02:16.924Z disableRow {"action":"disableRow","calls":1,"revision":1,"rowEnabled":false,"rowPresent":true,"enabled":true,"triggersPresent":true}
+PRESENT 2026-11-06T13:02:18.906Z Leading menu authority-icons-Leading-disabled-snapshot
+TARGET 2026-11-06T13:02:18.906Z Leading menu select bounds=[72,372][471,432] enabled=true
+INPUT 2026-11-06T13:02:18.906Z tap 271 402
+DISMISSED 2026-11-06T13:02:21.102Z authority-icons-Leading-stale-disabled-selected
+FIXTURE 2026-11-06T13:02:26.384Z snapshot {"action":"snapshot","calls":1,"revision":1,"rowEnabled":false,"rowPresent":true,"enabled":true,"triggersPresent":true}
+FIXTURE 2026-11-06T13:02:31.655Z restoreRows {"action":"restoreRows","calls":1,"revision":1,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":true}
+TARGET 2026-11-06T13:02:35.655Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T13:02:35.656Z tap 72 252
+PRESENT 2026-11-06T13:02:38.051Z Leading menu authority-icons-Leading-before-remove-row
+FIXTURE 2026-11-06T13:02:43.383Z removeRow {"action":"removeRow","calls":1,"revision":1,"rowEnabled":true,"rowPresent":false,"enabled":true,"triggersPresent":true}
+PRESENT 2026-11-06T13:02:45.393Z Leading menu authority-icons-Leading-removed-snapshot
+TARGET 2026-11-06T13:02:45.393Z Leading menu select bounds=[72,372][471,432] enabled=true
+INPUT 2026-11-06T13:02:45.393Z tap 271 402
+DISMISSED 2026-11-06T13:02:47.605Z authority-icons-Leading-stale-removed-selected
+FIXTURE 2026-11-06T13:02:52.875Z snapshot {"action":"snapshot","calls":1,"revision":1,"rowEnabled":true,"rowPresent":false,"enabled":true,"triggersPresent":true}
+FIXTURE 2026-11-06T13:02:58.166Z restoreRows {"action":"restoreRows","calls":1,"revision":1,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":true}
+IDENTITY 2026-11-06T13:03:01.119Z authority-icons-Leading-rows-restored [{"name":"Leading menu","identity":123813487,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":176912389,"enabled":true,"attached":true,"parentIdentity":80859226}]
+TARGET 2026-11-06T13:03:03.138Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T13:03:03.138Z tap 72 252
+PRESENT 2026-11-06T13:03:05.543Z Leading menu authority-icons-Leading-before-disable-trigger
+FIXTURE 2026-11-06T13:03:10.908Z disableTrigger {"action":"disableTrigger","calls":1,"revision":1,"rowEnabled":true,"rowPresent":true,"enabled":false,"triggersPresent":true}
+DISMISSED 2026-11-06T13:03:12.909Z authority-icons-Leading-disabled-trigger-menu-closed
+TARGET 2026-11-06T13:03:12.911Z Leading menu bounds=[0,180][144,324] enabled=false
+INPUT 2026-11-06T13:03:12.911Z tap 72 252
+DISMISSED 2026-11-06T13:03:14.940Z authority-icons-Leading-disabled-trigger-no-open
+FIXTURE 2026-11-06T13:03:20.219Z snapshot {"action":"snapshot","calls":1,"revision":1,"rowEnabled":true,"rowPresent":true,"enabled":false,"triggersPresent":true}
+FIXTURE 2026-11-06T13:03:25.495Z enableTrigger {"action":"enableTrigger","calls":1,"revision":1,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":true}
+IDENTITY 2026-11-06T13:03:27.857Z authority-icons-Leading-reenabled [{"name":"Leading menu","identity":123813487,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":176912389,"enabled":true,"attached":true,"parentIdentity":80859226}]
+TARGET 2026-11-06T13:03:29.860Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T13:03:29.860Z tap 72 252
+PRESENT 2026-11-06T13:03:32.089Z Leading menu authority-icons-Leading-final-reopen
+TARGET 2026-11-06T13:03:32.089Z Leading menu select bounds=[72,372][471,432] enabled=true
+INPUT 2026-11-06T13:03:32.089Z tap 271 402
+DISMISSED 2026-11-06T13:03:34.272Z authority-icons-Leading-final-selected
+FIXTURE 2026-11-06T13:03:34.554Z snapshot {"action":"snapshot","calls":2,"revision":1,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":true}
+PASS authority Leading menu icons
+TARGET 2026-11-06T13:03:36.551Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T13:03:36.551Z tap 1208 252
+PRESENT 2026-11-06T13:03:38.687Z Action menu authority-icons-Action-before-replace
+FIXTURE 2026-11-06T13:03:38.963Z replace {"action":"replace","calls":2,"revision":2,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":true}
+PRESENT 2026-11-06T13:03:40.965Z Action menu authority-icons-Action-snapshot-after-replace
+TARGET 2026-11-06T13:03:40.966Z Action menu select bounds=[838,372][1208,432] enabled=true
+INPUT 2026-11-06T13:03:40.966Z tap 1023 402
+DISMISSED 2026-11-06T13:03:43.171Z authority-icons-Action-replaced-selected
+FIXTURE 2026-11-06T13:03:43.473Z snapshot {"action":"snapshot","calls":3,"revision":2,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":true}
+IDENTITY 2026-11-06T13:03:43.769Z authority-icons-Action-replaced [{"name":"Leading menu","identity":123813487,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":176912389,"enabled":true,"attached":true,"parentIdentity":80859226}]
+TARGET 2026-11-06T13:03:45.767Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T13:03:45.767Z tap 1208 252
+PRESENT 2026-11-06T13:03:47.955Z Action menu authority-icons-Action-before-disable-row
+FIXTURE 2026-11-06T13:03:48.231Z disableRow {"action":"disableRow","calls":3,"revision":2,"rowEnabled":false,"rowPresent":true,"enabled":true,"triggersPresent":true}
+PRESENT 2026-11-06T13:03:50.220Z Action menu authority-icons-Action-disabled-snapshot
+TARGET 2026-11-06T13:03:50.220Z Action menu select bounds=[838,372][1208,432] enabled=true
+INPUT 2026-11-06T13:03:50.220Z tap 1023 402
+DISMISSED 2026-11-06T13:03:52.442Z authority-icons-Action-stale-disabled-selected
+FIXTURE 2026-11-06T13:03:52.715Z snapshot {"action":"snapshot","calls":3,"revision":2,"rowEnabled":false,"rowPresent":true,"enabled":true,"triggersPresent":true}
+FIXTURE 2026-11-06T13:03:52.970Z restoreRows {"action":"restoreRows","calls":3,"revision":2,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":true}
+TARGET 2026-11-06T13:03:57.006Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T13:03:57.006Z tap 1208 252
+PRESENT 2026-11-06T13:03:59.206Z Action menu authority-icons-Action-before-remove-row
+FIXTURE 2026-11-06T13:03:59.492Z removeRow {"action":"removeRow","calls":3,"revision":2,"rowEnabled":true,"rowPresent":false,"enabled":true,"triggersPresent":true}
+PRESENT 2026-11-06T13:04:01.606Z Action menu authority-icons-Action-removed-snapshot
+TARGET 2026-11-06T13:04:01.606Z Action menu select bounds=[838,372][1208,432] enabled=true
+INPUT 2026-11-06T13:04:01.606Z tap 1023 402
+DISMISSED 2026-11-06T13:04:03.862Z authority-icons-Action-stale-removed-selected
+FIXTURE 2026-11-06T13:04:04.249Z snapshot {"action":"snapshot","calls":3,"revision":2,"rowEnabled":true,"rowPresent":false,"enabled":true,"triggersPresent":true}
+FIXTURE 2026-11-06T13:04:04.523Z restoreRows {"action":"restoreRows","calls":3,"revision":2,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":true}
+IDENTITY 2026-11-06T13:04:06.787Z authority-icons-Action-rows-restored [{"name":"Leading menu","identity":123813487,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":176912389,"enabled":true,"attached":true,"parentIdentity":80859226}]
+TARGET 2026-11-06T13:04:08.795Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T13:04:08.795Z tap 1208 252
+PRESENT 2026-11-06T13:04:11.029Z Action menu authority-icons-Action-before-disable-trigger
+FIXTURE 2026-11-06T13:04:11.306Z disableTrigger {"action":"disableTrigger","calls":3,"revision":2,"rowEnabled":true,"rowPresent":true,"enabled":false,"triggersPresent":true}
+DISMISSED 2026-11-06T13:04:13.460Z authority-icons-Action-disabled-trigger-menu-closed
+TARGET 2026-11-06T13:04:13.462Z Action menu bounds=[1136,180][1280,324] enabled=false
+INPUT 2026-11-06T13:04:13.462Z tap 1208 252
+DISMISSED 2026-11-06T13:04:15.487Z authority-icons-Action-disabled-trigger-no-open
+FIXTURE 2026-11-06T13:04:15.754Z snapshot {"action":"snapshot","calls":3,"revision":2,"rowEnabled":true,"rowPresent":true,"enabled":false,"triggersPresent":true}
+FIXTURE 2026-11-06T13:04:16.019Z enableTrigger {"action":"enableTrigger","calls":3,"revision":2,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":true}
+IDENTITY 2026-11-06T13:04:18.351Z authority-icons-Action-reenabled [{"name":"Leading menu","identity":123813487,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":176912389,"enabled":true,"attached":true,"parentIdentity":80859226}]
+TARGET 2026-11-06T13:04:20.458Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T13:04:20.458Z tap 1208 252
+PRESENT 2026-11-06T13:04:22.652Z Action menu authority-icons-Action-final-reopen
+TARGET 2026-11-06T13:04:22.653Z Action menu select bounds=[838,372][1208,432] enabled=true
+INPUT 2026-11-06T13:04:22.653Z tap 1023 402
+DISMISSED 2026-11-06T13:04:24.860Z authority-icons-Action-final-selected
+FIXTURE 2026-11-06T13:04:25.127Z snapshot {"action":"snapshot","calls":4,"revision":2,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":true}
+PASS authority Action menu icons
+TARGET 2026-11-06T13:04:27.123Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T13:04:27.123Z tap 72 252
+PRESENT 2026-11-06T13:04:29.292Z Leading menu authority-before-owner-removal-open
+FIXTURE 2026-11-06T13:04:29.565Z removeTriggers {"action":"removeTriggers","calls":4,"revision":2,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":false}
+DISMISSED 2026-11-06T13:04:31.707Z authority-owner-removed
+IDENTITY 2026-11-06T13:04:31.991Z authority-owners-removed []
+INPUT 2026-11-06T13:04:31.991Z tap 72 252
+DISMISSED 2026-11-06T13:04:34.020Z authority-removed-old-location-no-open
+FIXTURE 2026-11-06T13:04:34.290Z snapshot {"action":"snapshot","calls":4,"revision":2,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":false}
+FIXTURE 2026-11-06T13:04:34.555Z restoreTriggers {"action":"restoreTriggers","calls":4,"revision":2,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":true}
+IDENTITY 2026-11-06T13:04:36.849Z authority-owners-restored [{"name":"Leading menu","identity":78831471,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":253174908,"enabled":true,"attached":true,"parentIdentity":80859226}]
+TARGET 2026-11-06T13:04:38.836Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T13:04:38.836Z tap 72 252
+PRESENT 2026-11-06T13:04:40.919Z Leading menu authority-restored-Leading-open
+TARGET 2026-11-06T13:04:40.919Z Leading menu select bounds=[72,372][471,432] enabled=true
+INPUT 2026-11-06T13:04:40.919Z tap 271 402
+DISMISSED 2026-11-06T13:04:43.096Z authority-restored-Leading-selected
+FIXTURE 2026-11-06T13:04:43.368Z snapshot {"action":"snapshot","calls":5,"revision":2,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":true}
+TARGET 2026-11-06T13:04:45.378Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T13:04:45.378Z tap 1208 252
+PRESENT 2026-11-06T13:04:47.775Z Action menu authority-restored-Action-open
+TARGET 2026-11-06T13:04:47.776Z Action menu select bounds=[838,372][1208,432] enabled=true
+INPUT 2026-11-06T13:04:47.776Z tap 1023 402
+DISMISSED 2026-11-06T13:04:49.959Z authority-restored-Action-selected
+FIXTURE 2026-11-06T13:04:50.226Z snapshot {"action":"snapshot","calls":6,"revision":2,"rowEnabled":true,"rowPresent":true,"enabled":true,"triggersPresent":true}
+RECORD 2026-11-06T13:04:50.295Z stopped authority-icons
+PASS icons authority: 6 current selections; stale disabled/removed actions rejected; retained controls; teardown

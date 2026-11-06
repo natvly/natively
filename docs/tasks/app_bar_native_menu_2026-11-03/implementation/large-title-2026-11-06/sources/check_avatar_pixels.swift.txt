@@ -1,0 +1,16 @@
+import AppKit
+for file in CommandLine.arguments.dropFirst() {
+    let bitmap = NSBitmapImageRep(data: try Data(contentsOf: URL(fileURLWithPath: file)))!
+    var counts: [Int] = []
+    for origin in [36, 1148] {
+        var count = 0
+        for y in 204..<300 {
+            for x in origin..<(origin + 96) {
+                let color = bitmap.colorAt(x: x, y: y)!.usingColorSpace(.deviceRGB)!
+                if color.redComponent > 0.95 && color.greenComponent > 0.95 && color.blueComponent > 0.95 { count += 1 }
+            }
+        }
+        counts.append(count)
+    }
+    print(URL(fileURLWithPath: file).lastPathComponent, counts)
+}

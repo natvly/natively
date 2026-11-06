@@ -1,0 +1,38 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+Future<void> main(List<String> args) async {
+  final socket = await WebSocket.connect(args[0]);
+  var serial = 0;
+  final pending = <int, Completer<Map<String, dynamic>>>{};
+  socket.listen((data) {
+    final message = jsonDecode(data as String) as Map<String, dynamic>;
+    final id = message['id'];
+    if (id is int) pending.remove(id)?.complete(message);
+  });
+
+  Future<Map<String, dynamic>> request(
+      String method, Map<String, Object?> params) async {
+    final id = ++serial;
+    final response = Completer<Map<String, dynamic>>();
+    pending[id] = response;
+    socket.add(jsonEncode(
+        {'jsonrpc': '2.0', 'id': id, 'method': method, 'params': params}));
+    final message = await response.future.timeout(const Duration(seconds: 10));
+    if (message.containsKey('error')) throw StateError(jsonEncode(message));
+    return message['result'] as Map<String, dynamic>;
+  }
+
+  final vm = await request('getVM', {});
+  final isolates = vm['isolates'] as List<dynamic>;
+  final main = isolates
+      .cast<Map<String, dynamic>>()
+      .firstWhere((isolate) => isolate['name'] == 'main');
+  final result = await request(
+      'ext.menuFixture.update', {'isolateId': main['id'], 'action': args[1]});
+  stdout.writeln(jsonEncode(result));
+  socket.close();
+  await stdout.flush();
+  exit(0);
+}

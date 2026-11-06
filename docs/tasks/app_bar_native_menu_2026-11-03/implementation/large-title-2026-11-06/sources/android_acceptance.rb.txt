@@ -1,0 +1,69 @@
+require 'open3'
+require 'rexml/document'
+require 'fileutils'
+$stdout.sync = true
+ADB = ['adb', '-s', 'emulator-5554']
+def adb(*args)
+  out, err, status = Open3.capture3(*ADB, *args)
+  raise "adb #{args.inspect}: #{err}" unless status.success?
+  out
+end
+def tree(name)
+  adb('shell','uiautomator','dump','/sdcard/menu-large-current.xml')
+  xml = adb('shell','cat','/sdcard/menu-large-current.xml')
+  File.write("android-#{name}.xml", xml)
+  doc = REXML::Document.new(xml)
+  raise "Fixture lost foreground" unless doc.get_elements("//node").any? { |e| e.attributes["package"] == "dev.natively.bodymenu" }
+  doc
+end
+def node(doc, name)
+  doc.get_elements('//node').find { |e| e.attributes['text'] == name || e.attributes['content-desc'] == name }
+end
+def tap_control(name, doc)
+  e = node(doc,name) or raise "Missing #{name}"
+  bounds = e.attributes['bounds'].scan(/\d+/).map(&:to_i)
+  raise "Disabled #{name}" unless e.attributes['enabled'] == 'true'
+  puts "INPUT #{Time.now.utc.iso8601(3)} #{name} #{bounds}"
+  adb('shell','input','tap',((bounds[0]+bounds[2])/2).to_s,((bounds[1]+bounds[3])/2).to_s)
+end
+def picture(name)
+  File.binwrite("android-#{name}.png", adb('exec-out','screencap','-p'))
+end
+def menus(state)
+  ['Leading menu','Action menu'].each do |name|
+    doc=tree(state+'-idle')
+    picture(state+'-idle')
+    tap_control(name,doc)
+    doc=tree(state+'-'+name.split.first.downcase+'-open')
+    raise "No menu #{state} #{name}" unless node(doc,name+' select')
+    picture(state+'-'+name.split.first.downcase+'-open')
+    tap_control(name+' select',doc)
+    doc=tree(state+'-selected')
+    raise 'Selection failed to dismiss' if node(doc,name+' select')
+    puts "PASS #{state} #{name} #{doc.get_elements('//node').map { |e| e.attributes['text'] }.find { |s| s.to_s.start_with?('Selections') }}"
+  end
+end
+require 'time'
+menus('expanded-icons')
+adb('shell','input','swipe','600','1400','600','600','500')
+menus('collapsed-icons')
+2.times { adb('shell','input','swipe','600','800','600','2000','500') }
+menus('reexpanded-icons')
+tap_control('Replace callbacks',tree('before-replace'))
+menus('replaced-icons')
+tap_control('Toggle avatars',tree('before-avatar'))
+menus('expanded-avatars')
+adb('shell','input','swipe','600','1400','600','600','500')
+menus('collapsed-avatars')
+2.times { adb('shell','input','swipe','600','800','600','2000','500') }
+tap_control('Toggle enabled',tree('before-disable'))
+doc=tree('disabled')
+['Leading menu','Action menu'].each { |name| raise "Enabled #{name}" unless node(doc,name).attributes['enabled']=='false' }
+picture('disabled')
+tap_control('Toggle enabled',doc)
+menus('reenabled-avatars')
+tap_control('Toggle title',tree('before-compact'))
+menus('compact-avatars')
+tap_control('Toggle avatars',tree('before-compact-icons'))
+menus('compact-icons')
+adb('logcat','-d','-t','6000').then { |log| File.write('android-acceptance-native.log',log) }

@@ -1,0 +1,14 @@
+require 'open3'
+require 'uri'
+require 'json'
+a=%w[adb -s emulator-5554]
+pid,_,status=Open3.capture3(*a,'shell','pidof','dev.natively.bodymenu')
+raise 'Fixture not running' unless status.success?
+log,_,status=Open3.capture3(*a,'logcat','-d','--pid='+pid.strip,'-v','epoch','-s','flutter:I')
+File.write('authority-startup.log',log)
+uri=URI(log.lines.grep(/Dart VM service/).last[/http:\/\/\S+/])
+port,err,status=Open3.capture3(*a,'forward','tcp:0','tcp:'+uri.port.to_s)
+raise err unless status.success?
+uri.scheme='ws';uri.host='127.0.0.1';uri.port=port.to_i;uri.path+='ws'
+File.write('rpc-url.txt',uri.to_s)
+puts "Fixture VM service forwarded on local port #{port.strip}"

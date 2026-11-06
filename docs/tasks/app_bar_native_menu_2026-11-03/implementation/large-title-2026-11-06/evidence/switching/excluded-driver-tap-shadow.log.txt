@@ -1,0 +1,34 @@
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/universal-darwin26/rbconfig.rb:21: warning: Insecure world writable dir /Users/binemmanuel/Library/Android/sdk/cmdline-tools in PATH, mode 040777
+RECORD 2026-11-06T12:50:10.295Z start /sdcard/menu-switch-icons-expanded.mp4 hostPID=75938
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/rexml/parsers/treeparser.rb:84:in `rescue in parse': #<NoMethodError: private method `tap' called for [:xmldecl, "1.0", "UTF-8", "yes"]:Array> (REXML::ParseException)
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/rexml/parsers/baseparser.rb:249:in `pull'
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/rexml/parsers/treeparser.rb:21:in `parse'
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/rexml/document.rb:466:in `build'
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/rexml/document.rb:103:in `initialize'
+run.rb:15:in `new'
+run.rb:15:in `tree'
+run.rb:104:in `block in <main>'
+run.rb:99:in `each'
+run.rb:99:in `<main>'
+...
+private method `tap' called for [:xmldecl, "1.0", "UTF-8", "yes"]:Array
+Line: 1
+Position: 56
+Last 80 unconsumed characters:
+	from /System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/rexml/parsers/treeparser.rb:19:in `parse'
+	from /System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/rexml/document.rb:466:in `build'
+	from /System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/rexml/document.rb:103:in `initialize'
+	from run.rb:15:in `new'
+	from run.rb:15:in `tree'
+	from run.rb:104:in `block in <main>'
+	from run.rb:99:in `each'
+	from run.rb:99:in `<main>'
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/rexml/parsers/baseparser.rb:249:in `pull': private method `tap' called for [:xmldecl, "1.0", "UTF-8", "yes"]:Array (NoMethodError)
+	from /System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/rexml/parsers/treeparser.rb:21:in `parse'
+	from /System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/rexml/document.rb:466:in `build'
+	from /System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/rexml/document.rb:103:in `initialize'
+	from run.rb:15:in `new'
+	from run.rb:15:in `tree'
+	from run.rb:104:in `block in <main>'
+	from run.rb:99:in `each'
+	from run.rb:99:in `<main>'

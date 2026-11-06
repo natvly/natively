@@ -1,0 +1,6 @@
+Fresh 2026-11-06. Native screenshot dimensions 1280×2856.
+Regions x=[36,1148], y=204, width=height=96. Counts of RGB components each >0.95.
+android-expanded-avatars-idle.png [460, 460]
+android-collapsed-avatars-idle.png [460, 460]
+android-collapsed-avatars-leading-open.png [460, 460]
+android-collapsed-avatars-action-open.png [460, 460]

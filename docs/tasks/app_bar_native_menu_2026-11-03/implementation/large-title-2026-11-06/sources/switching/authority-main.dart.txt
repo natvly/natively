@@ -1,0 +1,218 @@
+import 'dart:convert';
+import 'dart:developer';
+import 'package:natively/natively.dart';
+
+void main() => runApp(const NativeApp(home: LargeMenuPage()));
+
+class LargeMenuPage extends StatefulWidget {
+  const LargeMenuPage({super.key});
+
+  @override
+  State<LargeMenuPage> createState() => _LargeMenuPageState();
+}
+
+class _LargeMenuPageState extends State<LargeMenuPage> {
+  bool large = true;
+  bool avatars = false;
+  bool enabled = true;
+  int revision = 0;
+  int calls = 0;
+  bool rowEnabled = true;
+  bool rowPresent = true;
+  bool triggersPresent = true;
+
+  @override
+  void initState() {
+    super.initState();
+    registerExtension('ext.menuFixture.update', (method, parameters) async {
+      final action = parameters['action'] ?? 'snapshot';
+      if (action != 'snapshot') {
+        setState(() {
+          switch (action) {
+            case 'replace':
+              revision++;
+            case 'disableRow':
+              rowEnabled = false;
+            case 'removeRow':
+              rowPresent = false;
+            case 'restoreRows':
+              rowPresent = true;
+              rowEnabled = true;
+            case 'disableTrigger':
+              enabled = false;
+            case 'enableTrigger':
+              enabled = true;
+            case 'removeTriggers':
+              triggersPresent = false;
+            case 'restoreTriggers':
+              triggersPresent = true;
+            default:
+              throw ArgumentError.value(action);
+          }
+        });
+        print(
+          'TRACE fixture update action=$action revision=$revision rowEnabled=$rowEnabled rowPresent=$rowPresent enabled=$enabled triggers=$triggersPresent',
+        );
+      }
+      return ServiceExtensionResponse.result(
+        jsonEncode({
+          'action': action,
+          'calls': calls,
+          'revision': revision,
+          'rowEnabled': rowEnabled,
+          'rowPresent': rowPresent,
+          'enabled': enabled,
+          'triggersPresent': triggersPresent,
+        }),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('Menu fitting'),
+      titleSize: large ? AppBarTitleSize.large : AppBarTitleSize.standard,
+      leading: !triggersPresent
+          ? null
+          : MenuTrigger(
+              name: 'Leading menu',
+              avatar: avatars,
+              enabled: enabled,
+              revision: revision,
+              rowEnabled: rowEnabled,
+              rowPresent: rowPresent,
+              onSelect: () => setState(() => calls++),
+            ),
+      actions: [
+        if (triggersPresent)
+          MenuTrigger(
+            name: 'Action menu',
+            avatar: avatars,
+            enabled: enabled,
+            revision: revision,
+            rowEnabled: rowEnabled,
+            rowPresent: rowPresent,
+            onSelect: () => setState(() => calls++),
+          ),
+      ],
+    ),
+    body: ListView(
+      children: [
+        Text('Selections $calls revision $revision'),
+        TextButton(
+          onPressed: () => setState(() => large = !large),
+          child: const Text('Toggle title'),
+        ),
+        TextButton(
+          onPressed: () => setState(() => avatars = !avatars),
+          child: const Text('Toggle avatars'),
+        ),
+        TextButton(
+          onPressed: () => setState(() => enabled = !enabled),
+          child: const Text('Toggle enabled'),
+        ),
+        TextButton(
+          onPressed: () => setState(() => revision++),
+          child: const Text('Replace callbacks'),
+        ),
+        for (int i = 0; i < 60; i++)
+          SizedBox(height: 80, child: Text('Row $i')),
+      ],
+    ),
+  );
+}
+
+class MenuTrigger extends StatelessWidget {
+  const MenuTrigger({
+    super.key,
+    required this.name,
+    required this.avatar,
+    required this.enabled,
+    required this.revision,
+    required this.onSelect,
+    required this.rowEnabled,
+    required this.rowPresent,
+  });
+
+  final String name;
+  final bool avatar;
+  final bool enabled;
+  final bool rowEnabled;
+  final bool rowPresent;
+  final int revision;
+  final void Function() onSelect;
+
+  @override
+  Widget build(BuildContext context) => MenuAnchor(
+    onOpen: () => print('TRACE $name observed open revision=$revision'),
+    onClose: () => print('TRACE $name observed close revision=$revision'),
+    menuChildren: [
+      if (rowPresent)
+        MenuItemButton(
+          key: ValueKey('$name-primary'),
+          onPressed: !rowEnabled
+              ? null
+              : () {
+                  print('TRACE $name selection revision=$revision');
+                  onSelect();
+                },
+          child: Text('$name select'),
+        ),
+      const MenuItemButton(onPressed: null, child: Text('Disabled export')),
+      SubmenuButton(
+        menuChildren: [
+          MenuItemButton(
+            onPressed: onSelect,
+            child: const Text('Nested select'),
+          ),
+        ],
+        child: const Text('More'),
+      ),
+    ],
+    builder: (context, controller, child) => IconButton.filledTonal(
+      tooltip: name,
+      onPressed: enabled
+          ? () {
+              print('TRACE $name callback revision=$revision');
+              controller.open();
+              print('TRACE $name requested isOpen=${controller.isOpen}');
+            }
+          : null,
+      icon: avatar
+          ? const LiveAvatar()
+          : const Icon.adaptive(
+              material: Icons.more_horiz,
+              sfSymbol: SFSymbols.ellipsis,
+            ),
+    ),
+  );
+}
+
+class LiveAvatar extends StatefulWidget {
+  const LiveAvatar({super.key});
+
+  @override
+  State<LiveAvatar> createState() => _LiveAvatarState();
+}
+
+class _LiveAvatarState extends State<LiveAvatar> {
+  @override
+  void initState() {
+    super.initState();
+    print('TRACE avatar mounted ${identityHashCode(this)}');
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(
+    dimension: 32,
+    child: ClipOval(
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: Color(0xff6750a4)),
+        child: Center(
+          child: Text('BE', style: TextStyle(color: Color(0xffffffff))),
+        ),
+      ),
+    ),
+  );
+}

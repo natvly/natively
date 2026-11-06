@@ -1,0 +1,6 @@
+com.natively.android.AppBarSearchTest 11 0 0
+com.natively.android.AppBarSubtreeTest 5 0 0
+com.natively.android.AppBarTitleDirectionMeasurementTest 1 0 0
+com.natively.android.NativeMenuTest 10 0 0
+com.natively.android.NativelyAndroidHostTest 123 0 0
+com.natively.android.StaticAppBarMeasurementTest 20 0 0

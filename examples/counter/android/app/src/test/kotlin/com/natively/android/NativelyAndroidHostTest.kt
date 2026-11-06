@@ -1945,6 +1945,66 @@ class NativelyAndroidHostTest {
     }
 
     @Test
+    fun largeTitleMenuUsesAttachedChromeAndWindowHostInBothSlots() {
+        val activity = Robolectric.buildActivity(androidx.fragment.app.FragmentActivity::class.java).setup().get()
+        val descriptor = """{"version":2,"owner":"0000000000000007","enabled":true,"iosPreferredElementSize":null,"items":[{"token":"0000000000000001","label":"Select","enabled":true,"checked":null,"icon":null,"iconColor":null}]}"""
+
+        for (leading in listOf(true, false)) {
+            host.reset()
+            setUp()
+            activity.setContentView(rootContainer)
+            val envelope = mountEnvelope()
+            rootContainer.addView(envelope)
+            layOut(envelope)
+            val bar = host.registry.getValue(980L) as NativelyAppBar
+            val toolbar = bar.toolbar
+            assertFalse(bar.isAttachedToWindow)
+            assertTrue(toolbar.isAttachedToWindow)
+            val commands = mutableListOf<NativelyCommand>()
+            if (leading) commands += NativelyCommand.SetProperty(980L, "appBarLeadingId", NativelyValue.IntValue(981))
+            commands += listOf(
+                NativelyCommand.SetProperty(981L, "menuAnchor", NativelyValue.StringValue(descriptor)),
+                NativelyCommand.RegisterEvent(981L, "nativeMenuSelect"),
+                NativelyCommand.RegisterEvent(981L, "nativeMenuLifecycle"),
+                NativelyCommand.MenuActive(981L, 7L, true)
+            )
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(commands)))
+            assertEquals("A visible large-title trigger must admit the explicit request", 981L, bar.applicationMenuOwner)
+            assertTrue((0 until rootContainer.childCount).map(rootContainer::getChildAt)
+                .filterIsInstance<androidx.compose.ui.platform.ComposeView>().single().isAttachedToWindow)
+            val control = if (leading) (toolbar.parent as android.view.ViewGroup).getChildAt(0) else host.nativeItem(981L)
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                NativelyCommand.SetProperty(981L, "semanticsLabel", NativelyValue.StringValue("Current select"))
+            ))))
+            assertSame(control, if (leading) (toolbar.parent as android.view.ViewGroup).getChildAt(0) else host.nativeItem(981L))
+            assertSame(toolbar, bar.toolbar)
+            bar.disposeApplicationMenu()
+
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                NativelyCommand.SetProperty(981L, "enabled", NativelyValue.BoolValue(false)),
+                NativelyCommand.SetProperty(981L, "menuAnchor", NativelyValue.StringValue(descriptor.replace("\"enabled\":true", "\"enabled\":false"))),
+                NativelyCommand.MenuActive(981L, 7L, true)
+            ))))
+            assertNull(bar.applicationMenuOwner)
+            assertEquals(0, (0 until rootContainer.childCount).map(rootContainer::getChildAt)
+                .filterIsInstance<androidx.compose.ui.platform.ComposeView>().size)
+
+            assertEquals(NativelyWireError.OK, host.applyMutations(buildBatch(listOf(
+                NativelyCommand.SetProperty(981L, "enabled", NativelyValue.BoolValue(true)),
+                NativelyCommand.SetProperty(981L, "menuAnchor", NativelyValue.StringValue(descriptor)),
+                NativelyCommand.MenuActive(981L, 7L, true)
+            ))))
+            assertEquals(981L, bar.applicationMenuOwner)
+            rootContainer.removeView(envelope)
+            assertNull("Removing the actual chrome must dispose the root-hosted menu", bar.applicationMenuOwner)
+            assertEquals(0, (0 until rootContainer.childCount).map(rootContainer::getChildAt)
+                .filterIsInstance<androidx.compose.ui.platform.ComposeView>().size)
+        }
+        host.reset()
+        activity.finish()
+    }
+
+    @Test
     fun appBarEnvelopeMountsCollapsingLayoutAndKeepsIdentity() {
         val envelope = mountEnvelope()
         val toolbar = (host.registry.getValue(980L) as NativelyAppBar).toolbar

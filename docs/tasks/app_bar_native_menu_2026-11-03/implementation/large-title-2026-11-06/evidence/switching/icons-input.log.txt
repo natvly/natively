@@ -1,0 +1,255 @@
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/universal-darwin26/rbconfig.rb:21: warning: Insecure world writable dir /Users/binemmanuel/Library/Android/sdk/cmdline-tools in PATH, mode 040777
+RECORD 2026-11-06T12:51:24.025Z start /sdcard/menu-switch-icons-expanded.mp4 hostPID=78853
+TARGET 2026-11-06T12:51:28.216Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T12:51:28.216Z tap 72 252
+PRESENT 2026-11-06T12:51:30.762Z Leading menu icons-expanded-Leading-menu
+TARGET 2026-11-06T12:51:30.762Z Disabled export bounds=[72,516][375,576] enabled=true
+INPUT 2026-11-06T12:51:30.762Z tap 223 546
+PRESENT 2026-11-06T12:51:32.777Z Leading menu icons-expanded-Leading-disabled-noop
+TARGET 2026-11-06T12:51:32.778Z More bounds=[72,660][173,720] enabled=true
+INPUT 2026-11-06T12:51:32.778Z tap 122 690
+TARGET 2026-11-06T12:51:35.072Z Nested select bounds=[567,666][833,726] enabled=true
+INPUT 2026-11-06T12:51:35.072Z tap 700 696
+DISMISSED 2026-11-06T12:51:37.315Z icons-expanded-Leading-child-selected
+TARGET 2026-11-06T12:51:39.309Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T12:51:39.309Z tap 72 252
+PRESENT 2026-11-06T12:51:41.590Z Leading menu icons-expanded-Leading-reopen
+TARGET 2026-11-06T12:51:41.590Z More bounds=[72,660][173,720] enabled=true
+INPUT 2026-11-06T12:51:41.590Z tap 122 690
+INPUT 2026-11-06T12:51:43.648Z keyevent 4
+BACK 2026-11-06T12:51:45.822Z child returned to parent
+INPUT 2026-11-06T12:51:45.822Z keyevent 4
+DISMISSED 2026-11-06T12:51:48.015Z icons-expanded-Leading-back-parent-closed
+TARGET 2026-11-06T12:51:49.995Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T12:51:49.995Z tap 72 252
+PRESENT 2026-11-06T12:51:52.153Z Leading menu icons-expanded-Leading-after-back-open
+TARGET 2026-11-06T12:51:52.153Z Leading menu select bounds=[72,372][471,432] enabled=true
+INPUT 2026-11-06T12:51:52.153Z tap 271 402
+DISMISSED 2026-11-06T12:51:54.390Z icons-expanded-Leading-after-back-selected
+TARGET 2026-11-06T12:51:56.392Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T12:51:56.392Z tap 72 252
+PRESENT 2026-11-06T12:51:58.588Z Leading menu icons-expanded-Leading-switch-source-open
+INPUT 2026-11-06T12:51:58.588Z keyevent 4
+INPUT 2026-11-06T12:51:58.623Z tap 1208 252
+IMMEDIATE 2026-11-06T12:52:00.774Z Leading menu -> Action menu presented=false
+TARGET 2026-11-06T12:52:00.778Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T12:52:00.778Z tap 1208 252
+PRESENT 2026-11-06T12:52:02.957Z Action menu icons-expanded-Leading-switch-fresh-target
+TARGET 2026-11-06T12:52:03.188Z Action menu select bounds=[838,372][1208,432] enabled=true
+INPUT 2026-11-06T12:52:03.188Z tap 1023 402
+DISMISSED 2026-11-06T12:52:05.406Z icons-expanded-Leading-switch-selected
+PASS switch icons-expanded-Leading-switch
+TARGET 2026-11-06T12:52:07.398Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T12:52:07.398Z tap 1208 252
+PRESENT 2026-11-06T12:52:09.613Z Action menu icons-expanded-Action-menu
+TARGET 2026-11-06T12:52:09.614Z Disabled export bounds=[838,516][1141,576] enabled=true
+INPUT 2026-11-06T12:52:09.614Z tap 989 546
+PRESENT 2026-11-06T12:52:11.645Z Action menu icons-expanded-Action-disabled-noop
+TARGET 2026-11-06T12:52:11.645Z More bounds=[838,660][939,720] enabled=true
+INPUT 2026-11-06T12:52:11.645Z tap 888 690
+TARGET 2026-11-06T12:52:13.969Z Nested select bounds=[476,666][742,726] enabled=true
+INPUT 2026-11-06T12:52:13.969Z tap 609 696
+DISMISSED 2026-11-06T12:52:16.283Z icons-expanded-Action-child-selected
+TARGET 2026-11-06T12:52:18.277Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T12:52:18.277Z tap 1208 252
+PRESENT 2026-11-06T12:52:20.425Z Action menu icons-expanded-Action-reopen
+TARGET 2026-11-06T12:52:20.425Z More bounds=[838,660][939,720] enabled=true
+INPUT 2026-11-06T12:52:20.425Z tap 888 690
+INPUT 2026-11-06T12:52:22.473Z keyevent 4
+BACK 2026-11-06T12:52:24.636Z child returned to parent
+INPUT 2026-11-06T12:52:24.636Z keyevent 4
+DISMISSED 2026-11-06T12:52:26.826Z icons-expanded-Action-back-parent-closed
+TARGET 2026-11-06T12:52:28.826Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T12:52:28.826Z tap 1208 252
+PRESENT 2026-11-06T12:52:30.934Z Action menu icons-expanded-Action-after-back-open
+TARGET 2026-11-06T12:52:30.934Z Action menu select bounds=[838,372][1208,432] enabled=true
+INPUT 2026-11-06T12:52:30.934Z tap 1023 402
+DISMISSED 2026-11-06T12:52:33.110Z icons-expanded-Action-after-back-selected
+TARGET 2026-11-06T12:52:35.091Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T12:52:35.091Z tap 1208 252
+PRESENT 2026-11-06T12:52:37.233Z Action menu icons-expanded-Action-switch-source-open
+INPUT 2026-11-06T12:52:37.233Z keyevent 4
+INPUT 2026-11-06T12:52:37.266Z tap 72 252
+IMMEDIATE 2026-11-06T12:52:39.406Z Action menu -> Leading menu presented=false
+TARGET 2026-11-06T12:52:39.410Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T12:52:39.410Z tap 72 252
+PRESENT 2026-11-06T12:52:41.537Z Leading menu icons-expanded-Action-switch-fresh-target
+TARGET 2026-11-06T12:52:41.730Z Leading menu select bounds=[72,372][471,432] enabled=true
+INPUT 2026-11-06T12:52:41.730Z tap 271 402
+DISMISSED 2026-11-06T12:52:43.910Z icons-expanded-Action-switch-selected
+PASS switch icons-expanded-Action-switch
+INPUT 2026-11-06T12:52:43.910Z swipe 600 800 600 2000 300
+INPUT 2026-11-06T12:52:44.265Z swipe 600 800 600 2000 300
+PASS icons-expanded Selections 6 revision 0
+RECORD 2026-11-06T12:52:46.923Z stopped icons-expanded
+RECORD 2026-11-06T12:52:46.961Z start /sdcard/menu-switch-icons-collapsed.mp4 hostPID=81549
+INPUT 2026-11-06T12:52:46.961Z swipe 600 1400 600 600 300
+TARGET 2026-11-06T12:52:51.909Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T12:52:51.909Z tap 72 252
+PRESENT 2026-11-06T12:52:54.073Z Leading menu icons-collapsed-Leading-menu
+TARGET 2026-11-06T12:52:54.074Z Disabled export bounds=[72,516][375,576] enabled=true
+INPUT 2026-11-06T12:52:54.074Z tap 223 546
+PRESENT 2026-11-06T12:52:56.099Z Leading menu icons-collapsed-Leading-disabled-noop
+TARGET 2026-11-06T12:52:56.099Z More bounds=[72,660][173,720] enabled=true
+INPUT 2026-11-06T12:52:56.099Z tap 122 690
+TARGET 2026-11-06T12:52:58.361Z Nested select bounds=[567,666][833,726] enabled=true
+INPUT 2026-11-06T12:52:58.361Z tap 700 696
+DISMISSED 2026-11-06T12:53:00.567Z icons-collapsed-Leading-child-selected
+TARGET 2026-11-06T12:53:02.588Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T12:53:02.588Z tap 72 252
+PRESENT 2026-11-06T12:53:04.761Z Leading menu icons-collapsed-Leading-reopen
+TARGET 2026-11-06T12:53:04.762Z More bounds=[72,660][173,720] enabled=true
+INPUT 2026-11-06T12:53:04.762Z tap 122 690
+INPUT 2026-11-06T12:53:06.832Z keyevent 4
+BACK 2026-11-06T12:53:09.015Z child returned to parent
+INPUT 2026-11-06T12:53:09.015Z keyevent 4
+DISMISSED 2026-11-06T12:53:11.220Z icons-collapsed-Leading-back-parent-closed
+TARGET 2026-11-06T12:53:13.214Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T12:53:13.214Z tap 72 252
+PRESENT 2026-11-06T12:53:15.334Z Leading menu icons-collapsed-Leading-after-back-open
+TARGET 2026-11-06T12:53:15.335Z Leading menu select bounds=[72,372][471,432] enabled=true
+INPUT 2026-11-06T12:53:15.335Z tap 271 402
+DISMISSED 2026-11-06T12:53:17.518Z icons-collapsed-Leading-after-back-selected
+TARGET 2026-11-06T12:53:19.503Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T12:53:19.503Z tap 72 252
+PRESENT 2026-11-06T12:53:21.720Z Leading menu icons-collapsed-Leading-switch-source-open
+INPUT 2026-11-06T12:53:21.720Z keyevent 4
+INPUT 2026-11-06T12:53:21.756Z tap 1208 252
+IMMEDIATE 2026-11-06T12:53:23.887Z Leading menu -> Action menu presented=false
+TARGET 2026-11-06T12:53:23.891Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T12:53:23.891Z tap 1208 252
+PRESENT 2026-11-06T12:53:26.063Z Action menu icons-collapsed-Leading-switch-fresh-target
+TARGET 2026-11-06T12:53:26.389Z Action menu select bounds=[838,372][1208,432] enabled=true
+INPUT 2026-11-06T12:53:26.389Z tap 1023 402
+DISMISSED 2026-11-06T12:53:28.558Z icons-collapsed-Leading-switch-selected
+PASS switch icons-collapsed-Leading-switch
+TARGET 2026-11-06T12:53:30.551Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T12:53:30.551Z tap 1208 252
+PRESENT 2026-11-06T12:53:32.726Z Action menu icons-collapsed-Action-menu
+TARGET 2026-11-06T12:53:32.726Z Disabled export bounds=[838,516][1141,576] enabled=true
+INPUT 2026-11-06T12:53:32.726Z tap 989 546
+PRESENT 2026-11-06T12:53:34.736Z Action menu icons-collapsed-Action-disabled-noop
+TARGET 2026-11-06T12:53:34.736Z More bounds=[838,660][939,720] enabled=true
+INPUT 2026-11-06T12:53:34.736Z tap 888 690
+TARGET 2026-11-06T12:53:37.020Z Nested select bounds=[476,666][742,726] enabled=true
+INPUT 2026-11-06T12:53:37.020Z tap 609 696
+DISMISSED 2026-11-06T12:53:39.206Z icons-collapsed-Action-child-selected
+TARGET 2026-11-06T12:53:41.214Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T12:53:41.215Z tap 1208 252
+PRESENT 2026-11-06T12:53:43.482Z Action menu icons-collapsed-Action-reopen
+TARGET 2026-11-06T12:53:43.483Z More bounds=[838,660][939,720] enabled=true
+INPUT 2026-11-06T12:53:43.483Z tap 888 690
+INPUT 2026-11-06T12:53:45.532Z keyevent 4
+BACK 2026-11-06T12:53:47.700Z child returned to parent
+INPUT 2026-11-06T12:53:47.700Z keyevent 4
+DISMISSED 2026-11-06T12:53:49.865Z icons-collapsed-Action-back-parent-closed
+TARGET 2026-11-06T12:53:51.880Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T12:53:51.880Z tap 1208 252
+PRESENT 2026-11-06T12:53:54.164Z Action menu icons-collapsed-Action-after-back-open
+TARGET 2026-11-06T12:53:54.165Z Action menu select bounds=[838,372][1208,432] enabled=true
+INPUT 2026-11-06T12:53:54.165Z tap 1023 402
+DISMISSED 2026-11-06T12:53:56.355Z icons-collapsed-Action-after-back-selected
+TARGET 2026-11-06T12:53:58.345Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T12:53:58.345Z tap 1208 252
+PRESENT 2026-11-06T12:54:00.512Z Action menu icons-collapsed-Action-switch-source-open
+INPUT 2026-11-06T12:54:00.512Z keyevent 4
+INPUT 2026-11-06T12:54:00.549Z tap 72 252
+IMMEDIATE 2026-11-06T12:54:02.710Z Action menu -> Leading menu presented=false
+TARGET 2026-11-06T12:54:02.714Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T12:54:02.714Z tap 72 252
+PRESENT 2026-11-06T12:54:04.969Z Leading menu icons-collapsed-Action-switch-fresh-target
+TARGET 2026-11-06T12:54:05.161Z Leading menu select bounds=[72,372][471,432] enabled=true
+INPUT 2026-11-06T12:54:05.161Z tap 271 402
+DISMISSED 2026-11-06T12:54:07.344Z icons-collapsed-Action-switch-selected
+PASS switch icons-collapsed-Action-switch
+INPUT 2026-11-06T12:54:07.344Z swipe 600 800 600 2000 300
+INPUT 2026-11-06T12:54:07.687Z swipe 600 800 600 2000 300
+PASS icons-collapsed Selections 12 revision 0
+RECORD 2026-11-06T12:54:10.383Z stopped icons-collapsed
+INPUT 2026-11-06T12:54:10.383Z swipe 600 1400 600 600 300
+RECORD 2026-11-06T12:54:10.768Z start /sdcard/menu-switch-icons-reexpanded.mp4 hostPID=84284
+INPUT 2026-11-06T12:54:10.768Z swipe 600 800 600 2000 300
+INPUT 2026-11-06T12:54:11.131Z swipe 600 800 600 2000 300
+INPUT 2026-11-06T12:54:13.677Z swipe 600 1400 600 1200 100
+INPUT 2026-11-06T12:54:13.813Z tap 72 252
+PRESENT 2026-11-06T12:54:15.974Z Leading menu icons-reexpanded-Leading-menu
+TARGET 2026-11-06T12:54:15.975Z Disabled export bounds=[72,516][375,576] enabled=true
+INPUT 2026-11-06T12:54:15.975Z tap 223 546
+PRESENT 2026-11-06T12:54:17.994Z Leading menu icons-reexpanded-Leading-disabled-noop
+TARGET 2026-11-06T12:54:17.994Z More bounds=[72,660][173,720] enabled=true
+INPUT 2026-11-06T12:54:17.994Z tap 122 690
+TARGET 2026-11-06T12:54:20.279Z Nested select bounds=[567,666][833,726] enabled=true
+INPUT 2026-11-06T12:54:20.279Z tap 700 696
+DISMISSED 2026-11-06T12:54:22.571Z icons-reexpanded-Leading-child-selected
+TARGET 2026-11-06T12:54:24.562Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T12:54:24.562Z tap 72 252
+PRESENT 2026-11-06T12:54:26.705Z Leading menu icons-reexpanded-Leading-reopen
+TARGET 2026-11-06T12:54:26.705Z More bounds=[72,660][173,720] enabled=true
+INPUT 2026-11-06T12:54:26.705Z tap 122 690
+INPUT 2026-11-06T12:54:28.783Z keyevent 4
+BACK 2026-11-06T12:54:30.945Z child returned to parent
+INPUT 2026-11-06T12:54:30.945Z keyevent 4
+DISMISSED 2026-11-06T12:54:33.115Z icons-reexpanded-Leading-back-parent-closed
+TARGET 2026-11-06T12:54:35.100Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T12:54:35.100Z tap 72 252
+PRESENT 2026-11-06T12:54:37.269Z Leading menu icons-reexpanded-Leading-after-back-open
+TARGET 2026-11-06T12:54:37.270Z Leading menu select bounds=[72,372][471,432] enabled=true
+INPUT 2026-11-06T12:54:37.270Z tap 271 402
+DISMISSED 2026-11-06T12:54:39.450Z icons-reexpanded-Leading-after-back-selected
+TARGET 2026-11-06T12:54:41.476Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T12:54:41.476Z tap 72 252
+PRESENT 2026-11-06T12:54:43.667Z Leading menu icons-reexpanded-Leading-switch-source-open
+INPUT 2026-11-06T12:54:43.667Z keyevent 4
+INPUT 2026-11-06T12:54:43.700Z tap 1208 252
+IMMEDIATE 2026-11-06T12:54:45.842Z Leading menu -> Action menu presented=false
+TARGET 2026-11-06T12:54:45.846Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T12:54:45.846Z tap 1208 252
+PRESENT 2026-11-06T12:54:48.001Z Action menu icons-reexpanded-Leading-switch-fresh-target
+TARGET 2026-11-06T12:54:48.186Z Action menu select bounds=[838,372][1208,432] enabled=true
+INPUT 2026-11-06T12:54:48.186Z tap 1023 402
+DISMISSED 2026-11-06T12:54:50.436Z icons-reexpanded-Leading-switch-selected
+PASS switch icons-reexpanded-Leading-switch
+INPUT 2026-11-06T12:54:50.436Z swipe 600 1400 600 1200 100
+INPUT 2026-11-06T12:54:50.617Z tap 1208 252
+PRESENT 2026-11-06T12:54:52.691Z Action menu icons-reexpanded-Action-menu
+TARGET 2026-11-06T12:54:52.692Z Disabled export bounds=[838,516][1141,576] enabled=true
+INPUT 2026-11-06T12:54:52.692Z tap 989 546
+PRESENT 2026-11-06T12:54:54.707Z Action menu icons-reexpanded-Action-disabled-noop
+TARGET 2026-11-06T12:54:54.707Z More bounds=[838,660][939,720] enabled=true
+INPUT 2026-11-06T12:54:54.707Z tap 888 690
+TARGET 2026-11-06T12:54:56.965Z Nested select bounds=[476,666][742,726] enabled=true
+INPUT 2026-11-06T12:54:56.965Z tap 609 696
+DISMISSED 2026-11-06T12:54:59.148Z icons-reexpanded-Action-child-selected
+TARGET 2026-11-06T12:55:01.252Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T12:55:01.252Z tap 1208 252
+PRESENT 2026-11-06T12:55:03.432Z Action menu icons-reexpanded-Action-reopen
+TARGET 2026-11-06T12:55:03.432Z More bounds=[838,660][939,720] enabled=true
+INPUT 2026-11-06T12:55:03.432Z tap 888 690
+INPUT 2026-11-06T12:55:05.514Z keyevent 4
+BACK 2026-11-06T12:55:07.716Z child returned to parent
+INPUT 2026-11-06T12:55:07.716Z keyevent 4
+DISMISSED 2026-11-06T12:55:09.901Z icons-reexpanded-Action-back-parent-closed
+TARGET 2026-11-06T12:55:11.881Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T12:55:11.881Z tap 1208 252
+PRESENT 2026-11-06T12:55:13.996Z Action menu icons-reexpanded-Action-after-back-open
+TARGET 2026-11-06T12:55:13.996Z Action menu select bounds=[838,372][1208,432] enabled=true
+INPUT 2026-11-06T12:55:13.996Z tap 1023 402
+DISMISSED 2026-11-06T12:55:16.207Z icons-reexpanded-Action-after-back-selected
+TARGET 2026-11-06T12:55:18.229Z Action menu bounds=[1136,180][1280,324] enabled=true
+INPUT 2026-11-06T12:55:18.230Z tap 1208 252
+PRESENT 2026-11-06T12:55:20.378Z Action menu icons-reexpanded-Action-switch-source-open
+INPUT 2026-11-06T12:55:20.378Z keyevent 4
+INPUT 2026-11-06T12:55:20.413Z tap 72 252
+IMMEDIATE 2026-11-06T12:55:22.552Z Action menu -> Leading menu presented=false
+TARGET 2026-11-06T12:55:22.556Z Leading menu bounds=[0,180][144,324] enabled=true
+INPUT 2026-11-06T12:55:22.556Z tap 72 252
+PRESENT 2026-11-06T12:55:24.673Z Leading menu icons-reexpanded-Action-switch-fresh-target
+TARGET 2026-11-06T12:55:24.855Z Leading menu select bounds=[72,372][471,432] enabled=true
+INPUT 2026-11-06T12:55:24.855Z tap 271 402
+DISMISSED 2026-11-06T12:55:27.022Z icons-reexpanded-Action-switch-selected
+PASS switch icons-reexpanded-Action-switch
+INPUT 2026-11-06T12:55:27.022Z swipe 600 800 600 2000 300
+INPUT 2026-11-06T12:55:27.368Z swipe 600 800 600 2000 300
+PASS icons-reexpanded Selections 18 revision 0
+RECORD 2026-11-06T12:55:30.096Z stopped icons-reexpanded
+PASS icons: 18 exact selections, submenu and switching in all title states

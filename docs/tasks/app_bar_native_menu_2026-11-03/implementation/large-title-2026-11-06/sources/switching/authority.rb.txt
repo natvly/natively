@@ -1,0 +1,111 @@
+require 'json'
+eval(File.read('run.rb').split('content=ARGV.fetch(0)').first, TOPLEVEL_BINDING, 'run-helpers.rb')
+DART='/Users/binemmanuel/.natively/runtimes/0.1.0-c61ae743ad8c7cf5ebd3152dd62442708f9987c7-f98b486b54eb4fa6237be0c29842fd0ef5c76412/flutter-zero/bin/cache/dart-sdk/bin/dart'
+RPC_URL=ARGV.fetch(0)
+def update(action)
+ out,err,status=Open3.capture3(DART,'rpc.dart',RPC_URL,action)
+ raise "Fixture update failed #{action}: #{out} #{err}" unless status.success?
+ result=JSON.parse(out)
+ puts "FIXTURE #{Time.now.utc.iso8601(3)} #{action} #{JSON.generate(result)}"
+ result
+end
+def identities(label)
+ adb('shell','am','broadcast','-a','dev.natively.bodymenu.IDENTITY','-p','dev.natively.bodymenu')
+ lines=adb('logcat','-d','-v','epoch','-s','MenuFixtureIdentity:I')
+ File.write(label+'-identities.log',lines)
+ data=JSON.parse(lines.lines.grep(/MenuFixtureIdentity/).last.split(': ',2).last)
+ puts "IDENTITY #{Time.now.utc.iso8601(3)} #{label} #{JSON.generate(data)}"
+ data.to_h { |v|[v.fetch('name'),v.fetch('identity')] }
+end
+def expect_calls(expected)
+ state=update('snapshot')
+ raise "Count mismatch #{state}" unless state.fetch('calls')==expected
+end
+count=0
+content=ARGV.fetch(1,'avatars')
+if content=='avatars'
+ tap_control('Toggle avatars',tree('authority-avatars-idle'))
+end
+initial=identities('authority-'+content+'-initial')
+raise 'Missing controls' unless initial.length==2
+capture=capture_start('authority-'+content)
+['Leading menu','Action menu'].each do |name|
+ stem='authority-'+content+'-'+name.split.first
+ tap_control(name,tree(stem+'-idle'))
+ doc=opened(name,stem+'-before-replace')
+ update('replace')
+ doc=opened(name,stem+'-snapshot-after-replace')
+ tap_control(name+' select',doc)
+ close_check(stem+'-replaced-selected')
+ count+=1
+ expect_calls(count)
+ raise 'Native identity changed on callback replacement' unless identities(stem+'-replaced')==initial
+
+ tap_control(name,tree(stem+'-before-disable-row-idle'))
+ opened(name,stem+'-before-disable-row')
+ update('disableRow')
+ doc=opened(name,stem+'-disabled-snapshot')
+ tap_control(name+' select',doc)
+ close_check(stem+'-stale-disabled-selected')
+ expect_calls(count)
+ update('restoreRows')
+ tree(stem+'-restored-after-disable')
+
+ tap_control(name,tree(stem+'-before-remove-row-idle'))
+ opened(name,stem+'-before-remove-row')
+ update('removeRow')
+ doc=opened(name,stem+'-removed-snapshot')
+ tap_control(name+' select',doc)
+ close_check(stem+'-stale-removed-selected')
+ expect_calls(count)
+ update('restoreRows')
+ tree(stem+'-restored-after-remove')
+ raise 'Native identity changed on row updates' unless identities(stem+'-rows-restored')==initial
+
+ tap_control(name,tree(stem+'-before-disable-trigger-idle'))
+ opened(name,stem+'-before-disable-trigger')
+ update('disableTrigger')
+ doc=close_check(stem+'-disabled-trigger-menu-closed')
+ e=node(doc,name) or raise 'Disabled trigger missing'
+ raise 'Disabled trigger enabled' unless e.attributes['enabled']=='false'
+ tap_control(name,doc,disabled:true)
+ close_check(stem+'-disabled-trigger-no-open')
+ expect_calls(count)
+ update('enableTrigger')
+ tree(stem+'-trigger-reenabled')
+ raise 'Native identity changed on disable/re-enable' unless identities(stem+'-reenabled')==initial
+ tap_control(name,tree(stem+'-final-reopen-idle'))
+ doc=opened(name,stem+'-final-reopen')
+ tap_control(name+' select',doc)
+ close_check(stem+'-final-selected')
+ count+=1
+ expect_calls(count)
+ puts "PASS authority #{name} #{content}"
+end
+# Owner removal terminates presentation. Restoring removed owners is a new identity.
+name='Leading menu'
+doc=tree('authority-before-owner-removal')
+old_xy=xy(node(doc,name))
+tap_control(name,doc)
+opened(name,'authority-before-owner-removal-open')
+update('removeTriggers')
+close_check('authority-owner-removed')
+raise 'Removed controls remain' unless identities('authority-owners-removed').empty?
+input('tap',*old_xy)
+close_check('authority-removed-old-location-no-open')
+expect_calls(count)
+update('restoreTriggers')
+restored=tree('authority-owners-restored')
+new_ids=identities('authority-owners-restored')
+raise 'Removed owner identity was unexpectedly retained' if new_ids==initial
+['Leading menu','Action menu'].each do |label|
+ tap_control(label,tree('authority-restored-'+label.split.first+'-idle'))
+ doc=opened(label,'authority-restored-'+label.split.first+'-open')
+ tap_control(label+' select',doc)
+ close_check('authority-restored-'+label.split.first+'-selected')
+ count+=1
+ expect_calls(count)
+end
+capture_stop(capture,'authority-'+content)
+File.write('authority-'+content+'-native.log',adb('logcat','-d','-v','epoch','-s','flutter:I','MenuFixtureIdentity:I'))
+puts "PASS #{content} authority: #{count} current selections; stale disabled/removed actions rejected; retained controls; teardown"

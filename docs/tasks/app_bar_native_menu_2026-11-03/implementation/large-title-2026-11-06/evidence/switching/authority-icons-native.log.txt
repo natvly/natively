@@ -1,0 +1,274 @@
+--------- beginning of main
+         1793969638.224 19290 19290 I flutter : TRACE Action menu callback revision=0
+         1793969638.225 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969638.314 19290 19290 I flutter : TRACE Action menu observed open revision=0
+         1793969640.621 19290 19290 I flutter : TRACE Action menu observed close revision=0
+         1793969642.592 19290 19290 I flutter : TRACE Leading menu callback revision=0
+         1793969642.592 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969642.668 19290 19290 I flutter : TRACE Leading menu observed open revision=0
+         1793969645.031 19290 19290 I flutter : TRACE Leading menu selection revision=0
+         1793969645.263 19290 19290 I flutter : TRACE Leading menu observed close revision=0
+         1793969653.693 19290 19290 I flutter : TRACE Leading menu callback revision=0
+         1793969653.693 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969653.784 19290 19290 I flutter : TRACE Leading menu observed open revision=0
+         1793969660.394 19290 19290 I flutter : TRACE Leading menu observed close revision=0
+         1793969664.443 19290 19290 I flutter : TRACE Leading menu callback revision=0
+         1793969664.444 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969664.503 19290 19290 I flutter : TRACE Leading menu observed open revision=0
+         1793969671.047 19290 19290 I flutter : TRACE Leading menu observed close revision=0
+         1793969674.974 19290 19290 I flutter : TRACE Leading menu callback revision=0
+         1793969674.974 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969675.078 19290 19290 I flutter : TRACE Leading menu observed open revision=0
+         1793969677.140 19290 19290 I flutter : TRACE Leading menu selection revision=0
+         1793969677.362 19290 19290 I flutter : TRACE Leading menu observed close revision=0
+         1793969681.358 19290 19290 I flutter : TRACE Leading menu callback revision=0
+         1793969681.358 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969681.443 19290 19290 I flutter : TRACE Leading menu observed open revision=0
+         1793969683.763 19290 19290 I flutter : TRACE Leading menu observed close revision=0
+         1793969685.727 19290 19290 I flutter : TRACE Action menu callback revision=0
+         1793969685.727 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969685.815 19290 19290 I flutter : TRACE Action menu observed open revision=0
+         1793969688.049 19290 19290 I flutter : TRACE Action menu selection revision=0
+         1793969688.278 19290 19290 I flutter : TRACE Action menu observed close revision=0
+         1793969690.492 19290 19290 I flutter : TRACE Action menu callback revision=0
+         1793969690.493 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969690.535 19290 19290 I flutter : TRACE Action menu observed open revision=0
+         1793969697.080 19290 19290 I flutter : TRACE Action menu observed close revision=0
+         1793969701.124 19290 19290 I flutter : TRACE Action menu callback revision=0
+         1793969701.125 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969701.213 19290 19290 I flutter : TRACE Action menu observed open revision=0
+         1793969707.813 19290 19290 I flutter : TRACE Action menu observed close revision=0
+         1793969711.758 19290 19290 I flutter : TRACE Action menu callback revision=0
+         1793969711.758 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969711.855 19290 19290 I flutter : TRACE Action menu observed open revision=0
+         1793969713.863 19290 19290 I flutter : TRACE Action menu selection revision=0
+         1793969714.110 19290 19290 I flutter : TRACE Action menu observed close revision=0
+         1793969718.107 19290 19290 I flutter : TRACE Action menu callback revision=0
+         1793969718.109 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969718.192 19290 19290 I flutter : TRACE Action menu observed open revision=0
+         1793969720.481 19290 19290 I flutter : TRACE Action menu observed close revision=0
+         1793969722.424 19290 19290 I flutter : TRACE Leading menu callback revision=0
+         1793969722.425 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969722.500 19290 19290 I flutter : TRACE Leading menu observed open revision=0
+         1793969724.720 19290 19290 I flutter : TRACE Leading menu selection revision=0
+         1793969724.946 19290 19290 I flutter : TRACE Leading menu observed close revision=0
+         1793969747.361 19290 19290 I flutter : TRACE avatar mounted 551415425
+         1793969747.366 19290 19290 I flutter : TRACE avatar mounted 817129026
+         1793969753.709 19290 19290 I flutter : TRACE Leading menu callback revision=1
+         1793969753.709 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969753.791 19290 19290 I flutter : TRACE Leading menu observed open revision=1
+         1793969760.626 19290 19290 I flutter : TRACE Leading menu observed close revision=1
+         1793969764.608 19290 19290 I flutter : TRACE Leading menu callback revision=1
+         1793969764.609 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969764.674 19290 19290 I flutter : TRACE Leading menu observed open revision=1
+         1793969771.179 19290 19290 I flutter : TRACE Leading menu observed close revision=1
+         1793969775.108 19290 19290 I flutter : TRACE Leading menu callback revision=1
+         1793969775.109 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969775.185 19290 19290 I flutter : TRACE Leading menu observed open revision=1
+         1793969777.220 19290 19290 I flutter : TRACE Leading menu selection revision=1
+         1793969777.460 19290 19290 I flutter : TRACE Leading menu observed close revision=1
+         1793969781.524 19290 19290 I flutter : TRACE Leading menu callback revision=1
+         1793969781.524 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969781.604 19290 19290 I flutter : TRACE Leading menu observed open revision=1
+         1793969783.914 19290 19290 I flutter : TRACE Leading menu observed close revision=1
+         1793969785.914 19290 19290 I flutter : TRACE Action menu callback revision=1
+         1793969785.915 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969786.072 19290 19290 I flutter : TRACE Action menu observed open revision=1
+         1793969788.369 19290 19290 I flutter : TRACE Action menu selection revision=1
+         1793969788.610 19290 19290 I flutter : TRACE Action menu observed close revision=1
+         1793969792.576 19290 19290 I flutter : TRACE Action menu callback revision=1
+         1793969792.576 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969792.628 19290 19290 I flutter : TRACE Action menu observed open revision=1
+         1793969799.231 19290 19290 I flutter : TRACE Action menu observed close revision=1
+         1793969803.242 19290 19290 I flutter : TRACE Action menu callback revision=1
+         1793969803.242 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969803.309 19290 19290 I flutter : TRACE Action menu observed open revision=1
+         1793969809.877 19290 19290 I flutter : TRACE Action menu observed close revision=1
+         1793969813.841 19290 19290 I flutter : TRACE Action menu callback revision=1
+         1793969813.842 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969813.925 19290 19290 I flutter : TRACE Action menu observed open revision=1
+         1793969815.932 19290 19290 I flutter : TRACE Action menu selection revision=1
+         1793969816.163 19290 19290 I flutter : TRACE Action menu observed close revision=1
+         1793969820.344 19290 19290 I flutter : TRACE Action menu callback revision=1
+         1793969820.345 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969820.438 19290 19290 I flutter : TRACE Action menu observed open revision=1
+         1793969822.794 19290 19290 I flutter : TRACE Action menu observed close revision=1
+         1793969824.759 19290 19290 I flutter : TRACE Leading menu callback revision=1
+         1793969824.759 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969824.849 19290 19290 I flutter : TRACE Leading menu observed open revision=1
+         1793969827.114 19290 19290 I flutter : TRACE Leading menu selection revision=1
+         1793969827.344 19290 19290 I flutter : TRACE Leading menu observed close revision=1
+         1793969837.291 19290 19290 I flutter : TRACE Leading menu callback revision=1
+         1793969837.291 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969837.366 19290 19290 I flutter : TRACE Leading menu observed open revision=1
+         1793969844.102 19290 19290 I flutter : TRACE Leading menu observed close revision=1
+         1793969848.077 19290 19290 I flutter : TRACE Leading menu callback revision=1
+         1793969848.077 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969848.162 19290 19290 I flutter : TRACE Leading menu observed open revision=1
+         1793969854.743 19290 19290 I flutter : TRACE Leading menu observed close revision=1
+         1793969858.708 19290 19290 I flutter : TRACE Leading menu callback revision=1
+         1793969858.708 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969858.783 19290 19290 I flutter : TRACE Leading menu observed open revision=1
+         1793969860.820 19290 19290 I flutter : TRACE Leading menu selection revision=1
+         1793969861.045 19290 19290 I flutter : TRACE Leading menu observed close revision=1
+         1793969864.991 19290 19290 I flutter : TRACE Leading menu callback revision=1
+         1793969864.992 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969865.083 19290 19290 I flutter : TRACE Leading menu observed open revision=1
+         1793969867.327 19290 19290 I flutter : TRACE Leading menu observed close revision=1
+         1793969869.291 19290 19290 I flutter : TRACE Action menu callback revision=1
+         1793969869.292 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969869.348 19290 19290 I flutter : TRACE Action menu observed open revision=1
+         1793969871.545 19290 19290 I flutter : TRACE Action menu selection revision=1
+         1793969871.780 19290 19290 I flutter : TRACE Action menu observed close revision=1
+         1793969875.726 19290 19290 I flutter : TRACE Action menu callback revision=1
+         1793969875.726 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969875.800 19290 19290 I flutter : TRACE Action menu observed open revision=1
+         1793969882.771 19290 19290 I flutter : TRACE Action menu observed close revision=1
+         1793969886.741 19290 19290 I flutter : TRACE Action menu callback revision=1
+         1793969886.742 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969886.805 19290 19290 I flutter : TRACE Action menu observed open revision=1
+         1793969893.413 19290 19290 I flutter : TRACE Action menu observed close revision=1
+         1793969897.425 19290 19290 I flutter : TRACE Action menu callback revision=1
+         1793969897.427 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969897.504 19290 19290 I flutter : TRACE Action menu observed open revision=1
+         1793969899.563 19290 19290 I flutter : TRACE Action menu selection revision=1
+         1793969899.873 19290 19290 I flutter : TRACE Action menu observed close revision=1
+         1793969903.841 19290 19290 I flutter : TRACE Action menu callback revision=1
+         1793969903.841 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969903.902 19290 19290 I flutter : TRACE Action menu observed open revision=1
+         1793969906.176 19290 19290 I flutter : TRACE Action menu observed close revision=1
+         1793969908.141 19290 19290 I flutter : TRACE Leading menu callback revision=1
+         1793969908.142 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969908.230 19290 19290 I flutter : TRACE Leading menu observed open revision=1
+         1793969910.470 19290 19290 I flutter : TRACE Leading menu selection revision=1
+         1793969910.778 19290 19290 I flutter : TRACE Leading menu observed close revision=1
+         1793969919.301 19290 19290 I flutter : TRACE Leading menu callback revision=1
+         1793969919.301 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969919.384 19290 19290 I flutter : TRACE Leading menu observed open revision=1
+         1793969926.059 19290 19290 I flutter : TRACE Leading menu observed close revision=1
+         1793969930.008 19290 19290 I flutter : TRACE Leading menu callback revision=1
+         1793969930.008 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969930.077 19290 19290 I flutter : TRACE Leading menu observed open revision=1
+         1793969936.628 19290 19290 I flutter : TRACE Leading menu observed close revision=1
+         1793969940.577 19290 19290 I flutter : TRACE Leading menu callback revision=1
+         1793969940.578 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969940.700 19290 19290 I flutter : TRACE Leading menu observed open revision=1
+         1793969942.791 19290 19290 I flutter : TRACE Leading menu selection revision=1
+         1793969943.029 19290 19290 I flutter : TRACE Leading menu observed close revision=1
+         1793969946.992 19290 19290 I flutter : TRACE Leading menu callback revision=1
+         1793969946.993 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969947.058 19290 19290 I flutter : TRACE Leading menu observed open revision=1
+         1793969949.333 19290 19290 I flutter : TRACE Leading menu observed close revision=1
+         1793969951.291 19290 19290 I flutter : TRACE Action menu callback revision=1
+         1793969951.291 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969951.348 19290 19290 I flutter : TRACE Action menu observed open revision=1
+         1793969953.631 19290 19290 I flutter : TRACE Action menu selection revision=1
+         1793969953.861 19290 19290 I flutter : TRACE Action menu observed close revision=1
+         1793969955.976 19290 19290 I flutter : TRACE Action menu callback revision=1
+         1793969955.977 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969956.019 19290 19290 I flutter : TRACE Action menu observed open revision=1
+         1793969962.637 19290 19290 I flutter : TRACE Action menu observed close revision=1
+         1793969966.592 19290 19290 I flutter : TRACE Action menu callback revision=1
+         1793969966.592 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969966.660 19290 19290 I flutter : TRACE Action menu observed open revision=1
+         1793969973.180 19290 19290 I flutter : TRACE Action menu observed close revision=1
+         1793969977.124 19290 19290 I flutter : TRACE Action menu callback revision=1
+         1793969977.124 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969977.225 19290 19290 I flutter : TRACE Action menu observed open revision=1
+         1793969979.275 19290 19290 I flutter : TRACE Action menu selection revision=1
+         1793969979.509 19290 19290 I flutter : TRACE Action menu observed close revision=1
+         1793969983.476 19290 19290 I flutter : TRACE Action menu callback revision=1
+         1793969983.476 19290 19290 I flutter : TRACE Action menu requested isOpen=false
+         1793969983.534 19290 19290 I flutter : TRACE Action menu observed open revision=1
+         1793969985.780 19290 19290 I flutter : TRACE Action menu observed close revision=1
+         1793969987.757 19290 19290 I flutter : TRACE Leading menu callback revision=1
+         1793969987.758 19290 19290 I flutter : TRACE Leading menu requested isOpen=false
+         1793969987.813 19290 19290 I flutter : TRACE Leading menu observed open revision=1
+         1793969990.079 19290 19290 I flutter : TRACE Leading menu selection revision=1
+         1793969990.314 19290 19290 I flutter : TRACE Leading menu observed close revision=1
+         1793970012.638 26933 27030 I flutter : The Dart VM service is listening on http://127.0.0.1:36633/X7Vflk44jCw=/
+         1793970012.955 26933 26933 I flutter : Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+         1793970103.530 27897 27928 I flutter : The Dart VM service is listening on http://127.0.0.1:37617/L3Nbbo1fJwQ=/
+         1793970103.719 27897 27897 I flutter : Natively: synchronous lazy-range preparation v1 unavailable; using asynchronous preparation.
+         1793970106.754 27897 27897 I MenuFixtureIdentity: [{"name":"Leading menu","identity":123813487,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":176912389,"enabled":true,"attached":true,"parentIdentity":80859226}]
+         1793970109.097 27897 27897 I flutter : TRACE Leading menu callback revision=0
+         1793970109.098 27897 27897 I flutter : TRACE Leading menu requested isOpen=false
+         1793970109.400 27897 27897 I flutter : TRACE Leading menu observed open revision=0
+         1793970111.884 27897 27897 I flutter : TRACE fixture update action=replace revision=1 rowEnabled=true rowPresent=true enabled=true triggers=true
+         1793970118.967 27897 27897 I flutter : TRACE Leading menu selection revision=1
+         1793970119.283 27897 27897 I flutter : TRACE Leading menu observed close revision=1
+         1793970126.819 27897 27897 I MenuFixtureIdentity: [{"name":"Leading menu","identity":123813487,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":176912389,"enabled":true,"attached":true,"parentIdentity":80859226}]
+         1793970129.177 27897 27897 I flutter : TRACE Leading menu callback revision=1
+         1793970129.178 27897 27897 I flutter : TRACE Leading menu requested isOpen=false
+         1793970129.323 27897 27897 I flutter : TRACE Leading menu observed open revision=1
+         1793970131.733 27897 27897 I flutter : TRACE fixture update action=disableRow revision=1 rowEnabled=false rowPresent=true enabled=true triggers=true
+         1793970139.015 27897 27897 I flutter : TRACE Leading menu observed close revision=1
+         1793970146.464 27897 27897 I flutter : TRACE fixture update action=restoreRows revision=1 rowEnabled=true rowPresent=true enabled=true triggers=true
+         1793970155.524 27897 27897 I flutter : TRACE Leading menu callback revision=1
+         1793970155.524 27897 27897 I flutter : TRACE Leading menu requested isOpen=false
+         1793970155.852 27897 27897 I flutter : TRACE Leading menu observed open revision=1
+         1793970158.191 27897 27897 I flutter : TRACE fixture update action=removeRow revision=1 rowEnabled=true rowPresent=false enabled=true triggers=true
+         1793970165.529 27897 27897 I flutter : TRACE Leading menu observed close revision=1
+         1793970172.965 27897 27897 I flutter : TRACE fixture update action=restoreRows revision=1 rowEnabled=true rowPresent=true enabled=true triggers=true
+         1793970180.652 27897 27897 I MenuFixtureIdentity: [{"name":"Leading menu","identity":123813487,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":176912389,"enabled":true,"attached":true,"parentIdentity":80859226}]
+         1793970183.031 27897 27897 I flutter : TRACE Leading menu callback revision=1
+         1793970183.032 27897 27897 I flutter : TRACE Leading menu requested isOpen=false
+         1793970183.314 27897 27897 I flutter : TRACE Leading menu observed open revision=1
+         1793970185.709 27897 27897 I flutter : TRACE fixture update action=disableTrigger revision=1 rowEnabled=true rowPresent=true enabled=false triggers=true
+         1793970186.092 27897 27897 I flutter : TRACE Leading menu observed close revision=1
+         1793970200.307 27897 27897 I flutter : TRACE fixture update action=enableTrigger revision=1 rowEnabled=true rowPresent=true enabled=true triggers=true
+         1793970207.461 27897 27897 I MenuFixtureIdentity: [{"name":"Leading menu","identity":123813487,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":176912389,"enabled":true,"attached":true,"parentIdentity":80859226}]
+         1793970209.725 27897 27897 I flutter : TRACE Leading menu callback revision=1
+         1793970209.726 27897 27897 I flutter : TRACE Leading menu requested isOpen=false
+         1793970209.851 27897 27897 I flutter : TRACE Leading menu observed open revision=1
+         1793970211.954 27897 27897 I flutter : TRACE Leading menu selection revision=1
+         1793970212.184 27897 27897 I flutter : TRACE Leading menu observed close revision=1
+         1793970216.425 27897 27897 I flutter : TRACE Action menu callback revision=1
+         1793970216.428 27897 27897 I flutter : TRACE Action menu requested isOpen=false
+         1793970216.500 27897 27897 I flutter : TRACE Action menu observed open revision=1
+         1793970218.783 27897 27897 I flutter : TRACE fixture update action=replace revision=2 rowEnabled=true rowPresent=true enabled=true triggers=true
+         1793970220.831 27897 27897 I flutter : TRACE Action menu selection revision=2
+         1793970221.081 27897 27897 I flutter : TRACE Action menu observed close revision=2
+         1793970223.338 27897 27897 I MenuFixtureIdentity: [{"name":"Leading menu","identity":123813487,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":176912389,"enabled":true,"attached":true,"parentIdentity":80859226}]
+         1793970225.642 27897 27897 I flutter : TRACE Action menu callback revision=2
+         1793970225.643 27897 27897 I flutter : TRACE Action menu requested isOpen=false
+         1793970225.753 27897 27897 I flutter : TRACE Action menu observed open revision=2
+         1793970228.045 27897 27897 I flutter : TRACE fixture update action=disableRow revision=2 rowEnabled=false rowPresent=true enabled=true triggers=true
+         1793970230.318 27897 27897 I flutter : TRACE Action menu observed close revision=2
+         1793970232.794 27897 27897 I flutter : TRACE fixture update action=restoreRows revision=2 rowEnabled=true rowPresent=true enabled=true triggers=true
+         1793970236.874 27897 27897 I flutter : TRACE Action menu callback revision=2
+         1793970236.874 27897 27897 I flutter : TRACE Action menu requested isOpen=false
+         1793970236.975 27897 27897 I flutter : TRACE Action menu observed open revision=2
+         1793970239.314 27897 27897 I flutter : TRACE fixture update action=removeRow revision=2 rowEnabled=true rowPresent=false enabled=true triggers=true
+         1793970241.733 27897 27897 I flutter : TRACE Action menu observed close revision=2
+         1793970244.347 27897 27897 I flutter : TRACE fixture update action=restoreRows revision=2 rowEnabled=true rowPresent=true enabled=true triggers=true
+         1793970246.388 27897 27897 I MenuFixtureIdentity: [{"name":"Leading menu","identity":123813487,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":176912389,"enabled":true,"attached":true,"parentIdentity":80859226}]
+         1793970248.676 27897 27897 I flutter : TRACE Action menu callback revision=2
+         1793970248.676 27897 27897 I flutter : TRACE Action menu requested isOpen=false
+         1793970248.807 27897 27897 I flutter : TRACE Action menu observed open revision=2
+         1793970251.126 27897 27897 I flutter : TRACE fixture update action=disableTrigger revision=2 rowEnabled=true rowPresent=true enabled=false triggers=true
+         1793970251.363 27897 27897 I flutter : TRACE Action menu observed close revision=2
+         1793970255.840 27897 27897 I flutter : TRACE fixture update action=enableTrigger revision=2 rowEnabled=true rowPresent=true enabled=true triggers=true
+         1793970257.943 27897 27897 I MenuFixtureIdentity: [{"name":"Leading menu","identity":123813487,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":176912389,"enabled":true,"attached":true,"parentIdentity":80859226}]
+         1793970260.327 27897 27897 I flutter : TRACE Action menu callback revision=2
+         1793970260.328 27897 27897 I flutter : TRACE Action menu requested isOpen=false
+         1793970260.438 27897 27897 I flutter : TRACE Action menu observed open revision=2
+         1793970262.525 27897 27897 I flutter : TRACE Action menu selection revision=2
+         1793970262.768 27897 27897 I flutter : TRACE Action menu observed close revision=2
+         1793970266.991 27897 27897 I flutter : TRACE Leading menu callback revision=2
+         1793970266.991 27897 27897 I flutter : TRACE Leading menu requested isOpen=false
+         1793970267.096 27897 27897 I flutter : TRACE Leading menu observed open revision=2
+         1793970269.387 27897 27897 I flutter : TRACE fixture update action=removeTriggers revision=2 rowEnabled=true rowPresent=true enabled=true triggers=false
+         1793970271.567 27897 27897 I MenuFixtureIdentity: []
+         1793970274.378 27897 27897 I flutter : TRACE fixture update action=restoreTriggers revision=2 rowEnabled=true rowPresent=true enabled=true triggers=true
+         1793970276.442 27897 27897 I MenuFixtureIdentity: [{"name":"Leading menu","identity":78831471,"enabled":true,"attached":true,"parentIdentity":239572860},{"name":"Action menu","identity":253174908,"enabled":true,"attached":true,"parentIdentity":80859226}]
+         1793970278.708 27897 27897 I flutter : TRACE Leading menu callback revision=2
+         1793970278.708 27897 27897 I flutter : TRACE Leading menu requested isOpen=false
+         1793970278.763 27897 27897 I flutter : TRACE Leading menu observed open revision=2
+         1793970280.783 27897 27897 I flutter : TRACE Leading menu selection revision=2
+         1793970281.013 27897 27897 I flutter : TRACE Leading menu observed close revision=2
+         1793970285.276 27897 27897 I flutter : TRACE Action menu callback revision=2
+         1793970285.276 27897 27897 I flutter : TRACE Action menu requested isOpen=false
+         1793970285.334 27897 27897 I flutter : TRACE Action menu observed open revision=2
+         1793970287.640 27897 27897 I flutter : TRACE Action menu selection revision=2
+         1793970287.866 27897 27897 I flutter : TRACE Action menu observed close revision=2

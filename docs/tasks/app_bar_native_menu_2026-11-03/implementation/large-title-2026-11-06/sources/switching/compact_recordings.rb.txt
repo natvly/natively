@@ -1,0 +1,14 @@
+require 'open3'
+require 'json'
+segments=[["expanded",0,18],["collapsed",28,45],["reexpanded",39,56],["reexpanded",64,80]]
+%w[icons avatars].each do |content|
+ args=['ffmpeg','-hide_banner','-loglevel','error','-y']
+ %w[expanded collapsed reexpanded].each { |state|args+=['-i',"#{content}-#{state}.mp4"] }
+ states=%w[expanded collapsed reexpanded]
+ filters=segments.each_with_index.map { |(state,start,finish),i|"[#{states.index(state)}:v]trim=start=#{start}:end=#{finish},setpts=PTS-STARTPTS,crop=640:650:0:0,setsar=1[v#{i}]" }
+ filters << segments.each_index.map { |i|"[v#{i}]" }.join+'concat=n=4:v=1:a=0[out]'
+ args+=['-filter_complex',filters.join(';'),'-map','[out]','-c:v','libx264','-preset','fast','-crf','25','-pix_fmt','yuv420p','-movflags','+faststart',"#{content}-compact.mp4"]
+ out,err,status=Open3.capture3(*args)
+ raise err unless status.success?
+end
+File.write('recording-edits.json',JSON.pretty_generate({'crop'=>'top 640x650 of recorded 640x1428; native pixels, no speed change','segments'=>segments.map { |state,start,finish|{'state'=>state,'in_seconds'=>start,'out_seconds'=>finish} }})+"\n")

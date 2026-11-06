@@ -1,0 +1,2 @@
+Existing style/state/inset/icon inputs compile and resolve.
+MenuItemButton.style is proposed and is not exercised by this check.

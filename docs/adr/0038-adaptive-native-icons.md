@@ -1734,11 +1734,15 @@ Keep the accepted separation rather than silently changing existing callers:
    text/image button must select an appropriate native toolbar-context default;
    standalone defaults are not automatically the hosting default. Measurement
    and construction must use the same context/configuration.
-3. On iOS with `IOSButtonStyle`, preserve the existing explicit-platform branch:
-   shared ButtonStyle and its theme do not also style the control. Null fields
-   retain constructor/native defaults and applicable content values; they do not
-   re-enable a shared style which this branch intentionally isolates. Document
-   this explicitly; an empty iOS style is still a platform-style request.
+3. On iOS with `IOSButtonStyle`, isolate shared geometry/background and other
+   appearance fields. **C1, owner-approved 5 November 2026:** shared/local and
+   component-theme `textStyle`, `foregroundColor`, and `iconColor` remain content
+   inputs. Explicit child Text/Icon values retain precedence over shared values;
+   explicit iOS foregroundColor retains precedence over both. Null/cleared content
+   fields resolve the next applicable source/native default. An empty iOS style
+   remains a platform appearance request, not a request to isolate content.
+   Approval provenance and exact boundary: [C1](../tasks/ordinary_button_styling_2026-11-05/precedence-amendment.md),
+   explicit owner reply “Approve C1”; this is not self-authored approval.
 4. Supplied iOS symbolSize/symbolWeight override Icon.size/fontWeight.
    Supplied iOS foregroundColor overrides common foreground/content color and
    Icon.color for a configured control. Without it, explicit Icon.color remains

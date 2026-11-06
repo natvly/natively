@@ -732,4 +732,4 @@ uint32_t natively_android_app_bar_subtree_abi_version(void) { return 2; }
 extern "C" __attribute__((visibility("default"))) uint32_t natively_android_circular_progress_abi_version(void) { return 2; }
 extern "C" __attribute__((visibility("default"))) uint32_t natively_android_passive_app_bar_actions_abi_version(void) { return 1; }
 
-extern "C" __attribute__((visibility("default"))) uint32_t natively_android_app_bar_menu_abi_version(void) { return 3; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_app_bar_menu_abi_version(void) { return 5; }

@@ -1,0 +1,130 @@
+--- /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/natively_sdk/packages/natively_widgets/lib/src/native_menu.dart	2026-11-05 19:36:02
++++ packages/natively_widgets/lib/src/native_menu.dart	2026-11-05 22:13:24
+@@ -110,6 +110,7 @@
+   });
+ 
+   final VoidCallback? onPressed;
++
+   /// Experimental native row styling; requires menu capability 4.
+   ///
+   /// Android projects foregroundColor (label/image fallback), backgroundColor,
+@@ -125,7 +126,10 @@
+   /// do not throw merely for lacking a mapping; invalid values still fail.
+   ///
+   /// Properties resolve only for {} or {WidgetState.disabled}. Native controls
+-  /// own transient feedback. Image tint precedence is leading Icon.color,
++  /// own transient feedback. A disabled foregroundColor/iconColor override does
++  /// not enable the row. Android applies it to the label/image; UIKit applies
++  /// image tint while retaining its native disabled title color.
++  /// Image tint precedence is leading Icon.color,
+   /// iconColor, foregroundColor, native default. Null fields/resolutions retain
+   /// native defaults. Replace the style without a field, or pass null, to clear;
+   /// copyWith(null) retains. An open menu may keep its native snapshot until
+@@ -447,7 +451,11 @@
+             (element.widget as MenuItemButton).style != null ||
+         element is _MenuRowElement && element.rows.any(styled);
+     final hasStyle = _rows.any(styled);
+-    final version = hasStyle ? 4 : context.appBarMenuVersion == 2 ? 2 : 3;
++    final version = hasStyle
++        ? 4
++        : context.appBarMenuVersion == 2
++        ? 2
++        : 3;
+ 
+     _requireMenuCapability(
+       context,
+@@ -660,8 +668,11 @@
+   final states = enabled ? <WidgetState>{} : {WidgetState.disabled};
+   T? resolve<T>(WidgetStateProperty<T?>? property) => property?.resolve(states);
+   void nonnegative(double? value, {bool infinity = false}) {
+-    if (value != null && (value.isNaN || value < 0 || !infinity && !value.isFinite)) {
+-      throw ArgumentError('Menu style dimensions must be nonnegative and finite.');
++    if (value != null &&
++        (value.isNaN || value < 0 || !infinity && !value.isFinite)) {
++      throw ArgumentError(
++        'Menu style dimensions must be nonnegative and finite.',
++      );
+     }
+   }
+ 
+@@ -678,7 +689,9 @@
+   final iconSize = resolve(style.iconSize);
+   nonnegative(iconSize);
+   final padding = resolve(style.padding)?.resolve(direction);
+-  final insets = padding == null ? null : [padding.left, padding.top, padding.right, padding.bottom];
++  final insets = padding == null
++      ? null
++      : [padding.left, padding.top, padding.right, padding.bottom];
+   insets?.forEach(nonnegative);
+ 
+   // Contextual no-ops still validate current resolved data, without imposing
+@@ -691,7 +704,8 @@
+     nonnegative(size?.width, infinity: size != minimum);
+     nonnegative(size?.height, infinity: size != minimum);
+   }
+-  if (minimum != null && maximum != null &&
++  if (minimum != null &&
++      maximum != null &&
+       (maximum.width < minimum.width || maximum.height < minimum.height)) {
+     throw ArgumentError('Menu style maximumSize is below minimumSize.');
+   }
+@@ -703,31 +717,46 @@
+     _menuColor(side?.color);
+     nonnegative(side?.width);
+   }
++
+   side(resolve(style.side));
+   final shape = resolve(style.shape);
+   side(shape?.side);
+   if (shape is RoundedRectangleBorder) {
+     final radius = shape.borderRadius;
+-    for (final corner in [radius.topLeft, radius.topRight, radius.bottomLeft, radius.bottomRight]) {
++    for (final corner in [
++      radius.topLeft,
++      radius.topRight,
++      radius.bottomLeft,
++      radius.bottomRight,
++    ]) {
+       nonnegative(corner.x);
+       nonnegative(corner.y);
+     }
+   }
+   final density = style.visualDensity;
+-  if (density != null && [density.horizontal, density.vertical].any((v) => !v.isFinite || v < -4 || v > 4)) {
++  if (density != null &&
++      [
++        density.horizontal,
++        density.vertical,
++      ].any((v) => !v.isFinite || v < -4 || v > 4)) {
+     throw ArgumentError('Menu style density must be finite in -4..4.');
+   }
+ 
+-  return ({
+-    'foregroundColor': foreground,
+-    'backgroundColor': background,
+-    'textStyle': text == null ? null : {
+-      'fontSize': text.fontSize,
+-      'fontWeight': weight,
+-      'fontStyle': text.fontStyle?.index,
+-      'fontFamily': text.fontFamily,
++  return (
++    {
++      'foregroundColor': foreground,
++      'backgroundColor': background,
++      'textStyle': text == null
++          ? null
++          : {
++              'fontSize': text.fontSize,
++              'fontWeight': weight,
++              'fontStyle': text.fontStyle?.index,
++              'fontFamily': text.fontFamily,
++            },
++      'padding': insets,
++      'iconSize': iconSize,
+     },
+-    'padding': insets,
+-    'iconSize': iconSize,
+-  }, tint);
++    tint,
++  );
+ }

@@ -303,7 +303,230 @@ class _CallbackUpdatePageState extends State<_CallbackUpdatePage> {
   );
 }
 
+class _ContentStyleButton extends StatelessWidget {
+  const _ContentStyleButton({
+    required this.withIcon,
+    this.style,
+    this.componentStyle,
+    this.ios,
+    this.childStyle,
+    this.iconColor,
+    this.onPressed,
+  });
+
+  final bool withIcon;
+  final ButtonStyle? style;
+  final ButtonStyle? componentStyle;
+  final IOSButtonStyle? ios;
+  final TextStyle? childStyle;
+  final Color? iconColor;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = _StatefulLabel(
+      key: const ValueKey('retained-label'),
+      child: Text('Add', style: childStyle),
+    );
+    return TextButtonTheme(
+      data: TextButtonThemeData(style: componentStyle),
+      child: withIcon
+          ? TextButton.icon(
+              onPressed: onPressed,
+              style: style,
+              ios: ios,
+              label: label,
+              icon: Icon.adaptive(
+                material: Icons.add,
+                sfSymbol: SFSymbols.plus,
+                color: iconColor,
+              ),
+            )
+          : TextButton(
+              onPressed: onPressed,
+              style: style,
+              ios: ios,
+              child: label,
+            ),
+    );
+  }
+}
+
 void main() {
+  for (final withIcon in [false, true]) {
+    test('iOS content precedence and retained clearing icon=$withIcon', () {
+      const ios = IOSButtonStyle(
+        appearance: IOSButtonAppearance.glass,
+        controlSize: IOSControlSize.large,
+      );
+      const context = ConfiguredButtonMeasurementContext(
+        platform: 1,
+        mappingVersion: 9,
+        osMajorVersion: 27,
+        osMinorVersion: 0,
+        osPatchVersion: 0,
+        metricContextSerial: 7,
+        density: 2,
+        locale: 'en',
+        resourceIdentity: 'UIKit/27.0',
+      );
+      var oldCalls = 0;
+      var currentCalls = 0;
+      final fixture = _Fixture(
+        _ContentStyleButton(
+          withIcon: withIcon,
+          ios: ios,
+          onPressed: () => oldCalls++,
+        ),
+        context: context,
+      );
+      addTearDown(fixture.dispose);
+      final identity = fixture.button.id;
+      final state = fixture.elements.whereType<StatefulElement>().single.state;
+      expect(
+        fixture.button.properties['buttonFontSize'],
+        const NativeValue.double(14),
+      );
+
+      fixture.update(
+        _ContentStyleButton(
+          withIcon: withIcon,
+          ios: ios,
+          onPressed: () => currentCalls++,
+          style: TextButton.styleFrom(
+            textStyle: const TextStyle(fontSize: 20),
+            foregroundColor: Colors.red,
+            padding: const EdgeInsets.all(99),
+          ),
+        ),
+      );
+      expect(fixture.service.requests.last.fontSize, 20);
+      expect(
+        fixture.button.properties['buttonFontSize'],
+        const NativeValue.double(20),
+      );
+      expect(
+        fixture.button.properties['textColor'],
+        NativeValue.color(Colors.red.value),
+      );
+      if (withIcon) {
+        expect(
+          fixture.button.properties['buttonIconColor'],
+          NativeValue.color(Colors.red.value),
+        );
+      }
+      expect(
+        fixture.service.requests.last.padding,
+        EdgeInsets.zero,
+        reason: 'C1 does not re-enable shared geometry',
+      );
+
+      fixture.update(
+        _ContentStyleButton(
+          withIcon: withIcon,
+          ios: ios,
+          onPressed: () => currentCalls++,
+          style: TextButton.styleFrom(
+            textStyle: const TextStyle(fontSize: 20),
+            foregroundColor: Colors.red,
+            iconColor: Colors.green,
+          ),
+          childStyle: const TextStyle(fontSize: 26, color: Color(0xff9c27b0)),
+          iconColor: const Color(0xffff9800),
+        ),
+      );
+      expect(fixture.service.requests.last.fontSize, 26);
+      expect(
+        fixture.button.properties['textColor'],
+        NativeValue.color(const Color(0xff9c27b0).value),
+      );
+      if (withIcon) {
+        expect(
+          fixture.button.properties['buttonIconColor'],
+          NativeValue.color(const Color(0xffff9800).value),
+        );
+      }
+
+      fixture.update(
+        _ContentStyleButton(
+          withIcon: withIcon,
+          ios: const IOSButtonStyle(
+            appearance: IOSButtonAppearance.glass,
+            foregroundColor: Colors.green,
+          ),
+          style: TextButton.styleFrom(
+            textStyle: const TextStyle(fontSize: 20),
+            foregroundColor: Colors.red,
+            iconColor: const Color(0xffff9800),
+          ),
+          childStyle: const TextStyle(color: Color(0xff9c27b0)),
+          iconColor: const Color(0xffff9800),
+        ),
+      );
+      expect(fixture.service.requests.last.fontSize, 20);
+      expect(
+        fixture.button.properties['textColor'],
+        NativeValue.color(Colors.green.value),
+      );
+      if (withIcon) {
+        expect(
+          fixture.button.properties['buttonIconColor'],
+          NativeValue.color(Colors.green.value),
+        );
+      }
+      expect(
+        fixture.button.properties['enabled'],
+        const NativeValue.bool(false),
+      );
+
+      fixture.update(
+        _ContentStyleButton(
+          withIcon: withIcon,
+          ios: ios,
+          componentStyle: TextButton.styleFrom(
+            textStyle: const TextStyle(fontSize: 18),
+            foregroundColor: const Color(0xff9c27b0),
+            iconColor: Colors.green,
+          ),
+          style: TextButton.styleFrom(foregroundColor: Colors.red),
+          onPressed: () => currentCalls++,
+        ),
+      );
+      expect(fixture.service.requests.last.fontSize, 18);
+      expect(
+        fixture.button.properties['textColor'],
+        NativeValue.color(Colors.red.value),
+      );
+      if (withIcon) {
+        expect(
+          fixture.button.properties['buttonIconColor'],
+          NativeValue.color(Colors.green.value),
+        );
+      }
+      fixture.root.dispatchEvent(
+        NativeEventDescriptor(nodeId: identity, eventType: 'onPressed'),
+      );
+      expect(oldCalls, 0);
+      expect(currentCalls, 1);
+
+      fixture.update(_ContentStyleButton(withIcon: withIcon, ios: ios));
+      expect(fixture.button.properties['textColor'], isNull);
+      if (withIcon) {
+        expect(fixture.button.properties['buttonIconColor'], isNull);
+        expect(fixture.service.requests.last.fontSize, 14);
+        expect(fixture.button.id, identity);
+        expect(
+          fixture.elements.whereType<StatefulElement>().single.state,
+          same(state),
+        );
+      }
+      fixture.root.dispatchEvent(
+        NativeEventDescriptor(nodeId: identity, eventType: 'onPressed'),
+      );
+      expect(currentCalls, 1);
+    });
+  }
+
   const contentContext = ConfiguredButtonMeasurementContext(
     // Font-glyph projection; unchanged on Android (ADR-0038).
     nativeButtonTypographyVersion: 1,

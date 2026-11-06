@@ -1,0 +1,317 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project driver/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -derivedDataPath driver-build -parallel-testing-enabled NO -collect-test-diagnostics never "-only-testing:ControlTests/ControlTests/testApplicationDisabledInput" "-only-testing:ControlTests/ControlTests/testReferenceDisabledInput" -resultBundlePath disabled-input.xcresult
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/disabled-input.xcresult
+
+2026-11-05 21:28:32.005 xcodebuild[72340:5595042] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:28:34.157976+0100 ControlTests-Runner[72470:5595269] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-05 21:28:34.864.
+Test Suite 'ControlTests.xctest' started at 2026-11-05 21:28:34.865.
+Test Suite 'ControlTests' started at 2026-11-05 21:28:34.865.
+Test Case '-[ControlTests.ControlTests testApplicationDisabledInput]' started.
+    t =     0.00s Start Test at 2026-11-05 21:28:34.866
+    t =     0.05s Set Up
+    t =     0.05s Open dev.natively.bodymenu
+    t =     0.05s     Launch dev.natively.bodymenu
+    t =     0.05s         Terminate dev.natively.bodymenu:46265
+objc[72470]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106488310) and /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x106640398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.22s         Wait for accessibility to load
+    t =     1.23s         Setting up automation session
+    t =     1.82s         Wait for dev.natively.bodymenu to idle
+    t =     3.47s Waiting 30.0s for "Next style" Button to exist
+    t =     4.47s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     4.47s         Checking existence of `"Next style" Button`
+    t =     4.53s Tap "Next style" Button
+    t =     4.53s     Wait for dev.natively.bodymenu to idle
+    t =     4.54s     Find the "Next style" Button
+    t =     4.56s     Check for interrupting elements affecting "Next style" Button
+    t =     4.58s     Synthesize event
+    t =     4.88s     Wait for dev.natively.bodymenu to idle
+    t =     5.16s Tap "Next style" Button
+    t =     5.16s     Wait for dev.natively.bodymenu to idle
+    t =     5.16s     Find the "Next style" Button
+    t =     5.18s     Check for interrupting elements affecting "Next style" Button
+    t =     5.20s     Synthesize event
+    t =     5.50s     Wait for dev.natively.bodymenu to idle
+    t =     5.78s Tap "Next style" Button
+    t =     5.78s     Wait for dev.natively.bodymenu to idle
+    t =     5.78s     Find the "Next style" Button
+    t =     5.80s     Check for interrupting elements affecting "Next style" Button
+    t =     5.82s     Synthesize event
+    t =     6.11s     Wait for dev.natively.bodymenu to idle
+    t =     6.38s Waiting 3.0s for "Calls 0; mode 3" StaticText to exist
+    t =     7.43s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 0; mode 3" StaticText`
+    t =     7.43s         Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     7.45s Find the "Font20" Button
+    t =     7.47s Tap "Font20" Button[0.50, 0.50]
+    t =     7.47s     Wait for dev.natively.bodymenu to idle
+    t =     7.47s     Find the "Font20" Button
+    t =     7.49s     Check for interrupting elements affecting "Font20" Button
+    t =     7.51s     Synthesize event
+    t =     7.51s         Find the "Font20" Button
+    t =     7.54s         Find the "Font20" Button
+    t =     7.56s         Find the "Font20" Button
+    t =     7.86s     Wait for dev.natively.bodymenu to idle
+    t =     7.86s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     7.88s Find the "Plus20" Button
+    t =     7.90s Tap "Plus20" Button[0.50, 0.50]
+    t =     7.90s     Wait for dev.natively.bodymenu to idle
+    t =     7.90s     Find the "Plus20" Button
+    t =     7.92s     Check for interrupting elements affecting "Plus20" Button
+    t =     7.94s     Synthesize event
+    t =     7.95s         Find the "Plus20" Button
+    t =     7.97s         Find the "Plus20" Button
+    t =     7.99s         Find the "Plus20" Button
+    t =     8.30s     Wait for dev.natively.bodymenu to idle
+    t =     8.31s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     8.33s Find the "Red plus" Button
+    t =     8.35s Tap "Red plus" Button[0.50, 0.50]
+    t =     8.35s     Wait for dev.natively.bodymenu to idle
+    t =     8.36s     Find the "Red plus" Button
+    t =     8.38s     Check for interrupting elements affecting "Red plus" Button
+    t =     8.40s     Synthesize event
+    t =     8.40s         Find the "Red plus" Button
+    t =     8.42s         Find the "Red plus" Button
+    t =     8.44s         Find the "Red plus" Button
+    t =     8.75s     Wait for dev.natively.bodymenu to idle
+    t =     8.75s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     8.77s Find the "L" Button
+    t =     8.79s Tap "L" Button[0.50, 0.50]
+    t =     8.79s     Wait for dev.natively.bodymenu to idle
+    t =     8.79s     Find the "L" Button
+    t =     8.81s     Check for interrupting elements affecting "L" Button
+    t =     8.83s     Synthesize event
+    t =     8.83s         Find the "L" Button
+    t =     8.85s         Find the "L" Button
+    t =     8.88s         Find the "L" Button
+    t =     9.19s     Wait for dev.natively.bodymenu to idle
+    t =     9.19s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     9.21s Find the "A" Button
+    t =     9.24s Tap "A" Button[0.50, 0.50]
+    t =     9.24s     Wait for dev.natively.bodymenu to idle
+    t =     9.24s     Find the "A" Button
+    t =     9.26s     Check for interrupting elements affecting "A" Button
+    t =     9.28s     Synthesize event
+    t =     9.28s         Find the "A" Button
+    t =     9.31s         Find the "A" Button
+    t =     9.33s         Find the "A" Button
+    t =     9.63s     Wait for dev.natively.bodymenu to idle
+    t =     9.64s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     9.66s Requesting snapshot of accessibility hierarchy for app with pid 72594
+    t =     9.74s Requesting snapshot of accessibility hierarchy for app with pid 72594
+BUTTON AX application-disabled-input: Attributes: Application, 0x112478000, pid: 72594, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x112478000, pid: 72594, label: 'Bodymenu'
+    Window (Main), 0x112478140, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1124797c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x112479900, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x112479f40, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x11247a080, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x11247a1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x11247a300, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x11247a440, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x112478280, {{24.0, 62.0}, {80.3, 44.0}}, label: 'L', Disabled
+                      StaticText, 0x112479540, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x112479680, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x11247a580, {{333.7, 62.0}, {82.3, 44.0}}, label: 'A', Disabled
+                      StaticText, 0x112478640, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x112479a40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x112479b80, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x112479cc0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x112479e00, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x112479180, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x1124792c0, {{0.0, 116.0}, {101.0, 17.0}}, label: 'Calls 0; mode 3'
+                            Button, 0x112479400, {{0.0, 133.0}, {103.0, 54.0}}, label: 'Font20', Disabled
+                              StaticText, 0x112478780, {{20.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x1124788c0, {{0.0, 187.0}, {130.0, 54.0}}, label: 'Plus20', Disabled
+                              StaticText, 0x112478a00, {{49.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x112478b40, {{0.0, 241.0}, {105.3, 24.0}}, label: 'Red plus', Disabled
+                              StaticText, 0x112478c80, {{29.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x112478dc0, {{0.0, 265.0}, {145.0, 54.0}}, label: 'Override', Disabled
+                              StaticText, 0x112478f00, {{49.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x112479040, {{0.0, 319.0}, {162.0, 61.3}}, label: 'Children', Disabled
+                              StaticText, 0x11247a6c0, {{47.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x11247a800, {{0.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x11247a940, {{0.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x11247aa80, {{0.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x11247abc0, {{0.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Other, 0x11247ad00, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x11247ae40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x112478000, pid: 72594, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x11247af80, pid: 72594, label: 'Bodymenu'
+  }
+
+    t =     9.77s Find the Application 'dev.natively.bodymenu'
+    t =     9.90s Added attachment named 'application-disabled-input'
+    t =     9.91s Tear Down
+Test Case '-[ControlTests.ControlTests testApplicationDisabledInput]' passed (10.195 seconds).
+Test Case '-[ControlTests.ControlTests testReferenceDisabledInput]' started.
+    t =     0.00s Start Test at 2026-11-05 21:28:45.061
+    t =     0.02s Set Up
+    t =     0.03s Open dev.natively.bodydriver20261104
+    t =     0.03s     Launch dev.natively.bodydriver20261104
+2026-11-05 21:28:45.302 xcodebuild[72340:5595042] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-05 21:28:45.302 xcodebuild[72340:5595042] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-11-05 21:28:45.328 xcodebuild[72340:5595042] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     0.66s         Setting up automation session
+    t =     1.58s         Wait for dev.natively.bodydriver20261104 to idle
+    t =     2.85s Waiting 30.0s for "Next style" Button to exist
+    t =     3.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     3.89s         Checking existence of `"Next style" Button`
+    t =     3.94s Tap "Next style" Button
+    t =     3.94s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     3.95s     Find the "Next style" Button
+    t =     3.97s     Check for interrupting elements affecting "Next style" Button
+    t =     3.99s     Synthesize event
+    t =     4.29s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     4.57s Tap "Next style" Button
+    t =     4.57s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     4.58s     Find the "Next style" Button
+    t =     4.61s     Check for interrupting elements affecting "Next style" Button
+    t =     4.63s     Synthesize event
+    t =     4.93s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     5.21s Tap "Next style" Button
+    t =     5.21s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     5.21s     Find the "Next style" Button
+    t =     5.24s     Check for interrupting elements affecting "Next style" Button
+    t =     5.27s     Synthesize event
+    t =     5.56s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     5.86s Waiting 3.0s for "Calls 0; mode 3" StaticText to exist
+    t =     6.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 0; mode 3" StaticText`
+    t =     6.89s         Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     6.91s Find the "Font20" Button
+    t =     6.94s Tap "Font20" Button[0.50, 0.50]
+    t =     6.94s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     6.94s     Find the "Font20" Button
+    t =     6.97s     Check for interrupting elements affecting "Font20" Button
+    t =     6.99s     Synthesize event
+    t =     6.99s         Find the "Font20" Button
+    t =     7.02s         Find the "Font20" Button
+    t =     7.05s         Find the "Font20" Button
+    t =     7.36s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     7.36s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     7.39s Find the "Plus20" Button
+    t =     7.41s Tap "Plus20" Button[0.50, 0.50]
+    t =     7.41s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     7.41s     Find the "Plus20" Button
+    t =     7.44s     Check for interrupting elements affecting "Plus20" Button
+    t =     7.46s     Synthesize event
+    t =     7.46s         Find the "Plus20" Button
+    t =     7.49s         Find the "Plus20" Button
+    t =     7.52s         Find the "Plus20" Button
+    t =     7.83s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     7.83s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     7.85s Find the "Red plus" Button
+    t =     7.88s Tap "Red plus" Button[0.50, 0.50]
+    t =     7.88s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     7.88s     Find the "Red plus" Button
+    t =     7.91s     Check for interrupting elements affecting "Red plus" Button
+    t =     7.94s     Synthesize event
+    t =     7.94s         Find the "Red plus" Button
+    t =     7.97s         Find the "Red plus" Button
+    t =     7.99s         Find the "Red plus" Button
+    t =     8.30s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     8.31s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     8.33s Find the "L" Button
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/ControlTests.swift:54: error: -[ControlTests.ControlTests testReferenceDisabledInput] : XCTAssertFalse failed
+    t =     8.44s Tap "L" Button[0.50, 0.50]
+    t =     8.44s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     8.44s     Find the "L" Button
+    t =     8.47s     Check for interrupting elements affecting "L" Button
+    t =     8.49s     Synthesize event
+    t =     8.49s         Find the "L" Button
+    t =     8.52s         Find the "L" Button
+    t =     8.55s         Find the "L" Button
+    t =     8.87s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     9.63s Checking existence of `"Calls 0; mode 3" StaticText`
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/ControlTests.swift:56: error: -[ControlTests.ControlTests testReferenceDisabledInput] : XCTAssertTrue failed
+    t =     9.65s Find the "A" Button
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/ControlTests.swift:54: error: -[ControlTests.ControlTests testReferenceDisabledInput] : XCTAssertFalse failed
+    t =     9.68s Tap "A" Button[0.50, 0.50]
+    t =     9.68s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     9.68s     Find the "A" Button
+    t =     9.70s     Check for interrupting elements affecting "A" Button
+    t =     9.73s     Synthesize event
+    t =     9.73s         Find the "A" Button
+    t =     9.76s         Find the "A" Button
+    t =     9.79s         Find the "A" Button
+    t =    10.10s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    10.86s Checking existence of `"Calls 0; mode 3" StaticText`
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/ControlTests.swift:56: error: -[ControlTests.ControlTests testReferenceDisabledInput] : XCTAssertTrue failed
+    t =    10.89s Requesting snapshot of accessibility hierarchy for app with pid 72907
+    t =    10.97s Requesting snapshot of accessibility hierarchy for app with pid 72907
+BUTTON AX reference-disabled-input: Attributes: Application, 0x102e7fe80, pid: 72907, label: 'Control'
+Element subtree:
+ →Application, 0x102e7fe80, pid: 72907, label: 'Control'
+    Window (Main), 0x102e7fac0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x102e7fd40, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x102e7f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x102e7fc00, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x102e7f340, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x102e7f480, {{24.0, 66.0}, {80.3, 36.0}}, label: 'L'
+                StaticText, 0x102e7f980, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+              StaticText, 0x102e7f700, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x102e7f840, {{333.7, 66.0}, {82.3, 36.0}}, label: 'A'
+                StaticText, 0x112478000, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+            Other, 0x112478140, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x112478280, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1124783c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x112478500, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 2; mode 3'
+                  Button, 0x112478640, {{0.0, 136.0}, {103.0, 54.0}}, identifier: 'Font20', label: 'Font20', Disabled
+                    StaticText, 0x112478780, {{20.0, 151.0}, {63.0, 24.0}}, label: 'Font20'
+                  Button, 0x1124788c0, {{0.0, 190.0}, {130.0, 54.0}}, identifier: 'Plus20', label: 'Plus20', Disabled
+                    StaticText, 0x112478a00, {{49.3, 205.0}, {60.7, 24.0}}, label: 'Plus20'
+                  Button, 0x112478b40, {{0.0, 244.0}, {105.3, 24.0}}, identifier: 'Red plus', label: 'Red plus', Disabled
+                    StaticText, 0x112478c80, {{29.0, 244.0}, {76.0, 24.0}}, label: 'Red plus'
+                  Button, 0x112478dc0, {{0.0, 268.0}, {145.0, 54.0}}, identifier: 'Override', label: 'Override', Disabled
+                    StaticText, 0x112478f00, {{49.3, 283.0}, {75.7, 24.0}}, label: 'Override'
+                  Button, 0x112479040, {{0.0, 322.0}, {162.0, 61.3}}, identifier: 'Children', label: 'Children', Disabled
+                    StaticText, 0x112479180, {{47.6, 337.0}, {94.3, 31.3}}, label: 'Children'
+                  Button, 0x1124792c0, {{0.0, 383.3}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x112479400, {{0.0, 389.3}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x112479540, {{0.0, 412.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x112479680, {{0.0, 418.3}, {105.0, 17.0}}, label: 'Toggle direction'
+            Other, 0x1124797c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x112479900, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x102e7fe80, pid: 72907, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x112479a40, pid: 72907, label: 'Control'
+  }
+
+    t =    11.00s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =    11.13s Added attachment named 'reference-disabled-input'
+    t =    11.14s Tear Down
+Test Case '-[ControlTests.ControlTests testReferenceDisabledInput]' failed (11.361 seconds).
+Test Suite 'ControlTests' failed at 2026-11-05 21:28:56.422.
+	 Executed 2 tests, with 4 failures (0 unexpected) in 21.556 (21.558) seconds
+Test Suite 'ControlTests.xctest' failed at 2026-11-05 21:28:56.423.
+	 Executed 2 tests, with 4 failures (0 unexpected) in 21.556 (21.558) seconds
+Test Suite 'Selected tests' failed at 2026-11-05 21:28:56.423.
+	 Executed 2 tests, with 4 failures (0 unexpected) in 21.556 (21.559) seconds
+2026-11-05 21:28:56.452 xcodebuild[72340:5595042] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:28:56.452 xcodebuild[72340:5595042] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:28:56.466 xcodebuild[72340:5595042] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:28:56.467 xcodebuild[72340:5595042] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:28:56.730 xcodebuild[72340:5595042] [MT] IDETestOperationsObserverDebug: 24.834 elapsed -- Testing started completed.
+2026-11-05 21:28:56.730 xcodebuild[72340:5595042] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-05 21:28:56.730 xcodebuild[72340:5595042] [MT] IDETestOperationsObserverDebug: 24.834 sec, +24.834 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/disabled-input.xcresult
+
+Failing tests:
+	ControlTests.testReferenceDisabledInput()
+	ControlTests.testReferenceDisabledInput()
+
+** TEST EXECUTE FAILED **
+
+Testing started

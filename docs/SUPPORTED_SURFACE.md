@@ -885,8 +885,12 @@ see [natural-bounds evidence](tasks/stage_3_appbar_evidence/symbol_natural_bound
 
 Unspecified iOS button-symbol size now uses UIKit's native configuration rather
 than inheriting the 24-point leaf default (measurement v7, mapping 5). Explicit
-sizes and text scaling remain explicit. Standard, tonal and outlined IconButtons
-use native glass on iOS 26+, with filled using prominent glass; earlier systems
+sizes and text scaling remain explicit. Standalone standard, tonal and outlined IconButtons
+use native glass on iOS 26+, with filled using prominent glass. Eligible implicit
+AppBar controls instead use the contextual fitting documented in the
+[native-menu section](#experimental-native-menuanchor--adr-0047-4-november-2026),
+including one isolated toolbar background for implicit tonal controls; explicit
+factories and geometry retain their requested mapping. Earlier systems
 use plain/filled. An outline is applied only when explicitly requested. Android's
 Material profiles remain unchanged. Native fitting matches an independent UIKit
 control, and real contact captures show native glass feedback; this does not
@@ -1321,12 +1325,20 @@ text-bearing configured controls in leading and actions. Other system-only cases
 still reject incompatible control settings. Shared
 IOSButtonConfiguration/IOSButtonStyle/IOSButtonAppearance are experimental across
 the existing button variants; deprecated IOSIconButtonConfiguration/Style/Appearance
-typedefs preserve callers. Explicit iOS configuration isolates shared ButtonStyle
-and theme styling. Its foregroundColor overrides both symbol and text/run colors;
-omit that field to request separate Icon.color and label TextStyle.color. Null
+typedefs preserve callers. Explicit iOS configuration isolates shared geometry,
+background and interaction styling. Under owner-approved ADR-0038 C1, shared/local
+and component-theme `textStyle`, `foregroundColor` and `iconColor` still supply
+content styling. Child Text style fields and Icon.color override shared content;
+explicit iOS foregroundColor overrides both symbol and text/run colors.
+Omit that field to request separate icon and label colors. Clearing each override
+resolves the next source; clearing all restores inherited/native defaults. Null
 fields retain applicable content/native defaults. A literal background on glass
 or clearGlass is rejected; use a verified fill factory such as prominentGlass or
 filled instead.
+
+The ordinary-button correction and focused evidence are recorded in
+[the 5 November report](tasks/ordinary_button_styling_2026-11-05/README.md).
+This changes no menu-row styling contract or ordinary null-callback disabling.
 
 Acceptance was reopened after the mixed-button review. Custom-control groups now
 keep system prominent and non-sharing items isolated, preserving their requested
@@ -1797,7 +1809,7 @@ records the bounded implementation and remaining runtime/input gaps.
 [Rapid-reopening evidence](tasks/app_bar_native_menu_2026-11-03/implementation/rapid-reopen-2026-11-04/README.md)
 includes matching native transitions and authorized XS18.7.11 release input. Open snapshots may remain visually unchanged while current
 callbacks, row membership and enabled-state checks reject stale actions. Omitted
-or cleared explicit icon tint restores native defaults. Full MenuStyle/ButtonStyle,
+or cleared explicit icon tint restores native defaults. Full MenuStyle/Flutter row styling,
 arbitrary rows/groups, position, persistent/tristate menus, custom menu
 focus policy and Flutter overlay ownership are not admitted. SubmenuButton admits
 only key, supported leadingIcon, recursive menuChildren and a nonempty plain Text
@@ -1807,7 +1819,7 @@ closeChildren is the approved attached-only no-op for flat declarations; it thro
 UnsupportedError for hierarchical anchors, because native child-only control has
 no admitted mapping. close dismisses the complete native presentation. Root
 isOpen/onOpen/onClose report root activity, never child-navigation state.
-Body/hierarchy requires menu capability3; body composed hosting requires subtree2
+Body/hierarchy requires menu capability3/4/5; body composed hosting requires subtree2
 and NATM/NATR23. Flat AppBar capability2 remains compatible. Unknown capabilities
 reject the request rather than flatten hierarchy or silently drop actions.
 
@@ -1816,8 +1828,8 @@ separate fresh application input from reused independent probes. The owner-appro
 [5 November availability amendment](adr/0047-appbar-application-native-menus.md#accepted-initial-availability-amendment--5-november-2026)
 replaces older-iOS execution as an initial-scope gate; it does not claim16–17.3
 menu support. Native lifecycle, Android TalkBack/keyboard and iOS reload/restart
-evidence are updated in the linked continuation below. Manual UIKit VoiceOver
-and actual hardware-keyboard acceptance remain unverified. Phase15 remains open.
+evidence are updated in the linked continuation below. Manual UIKit keyboard and VoiceOver acceptance is now owner-confirmed on
+5 November; detailed historical logs are not expanded by that confirmation. Phase15 remains open.
 
 [5 November remaining-acceptance evidence](tasks/app_bar_native_menu_2026-11-03/implementation/remaining-acceptance-2026-11-05/README.md)
 updates that earlier evidence boundary without broadening admission. The Android
@@ -1838,6 +1850,41 @@ trigger focus restoration. Right/Left alone do not enter/return in the tested
 official native component; Enter/Back are verified alternatives. UIKit key results
 match independent controls under the same simulator conditions; XCTest does not
 deliver Return/Escape as the expected HID keys. No universal UIKit keyboard
-limitation is inferred. Manual UIKit VoiceOver, actual hardware-keyboard checks
-and older-runtime execution remain outstanding. N1 remains pending; Phase15
+limitation is inferred. The owner subsequently confirmed satisfactory manual UIKit keyboard and
+VoiceOver behavior; no per-case logs are inferred. Older-runtime execution
+remains unverified and outside the accepted initial menu availability. N1 remains pending; Phase15
 remains open.
+
+#### Approved MenuItemButton styling — 5 November 2026
+
+ADR-0047 S1–S3 admits experimental `MenuItemButton.style: ButtonStyle?`, requiring
+known menu capability4/5 and matched Dart/native hosts. This supersedes the earlier
+menu ButtonStyle exclusion only for the exact bounded mapping. Android projects
+foreground/background/icon color, typography, content padding and icon size;
+UIKit projects image tint only. Remaining valid shared fields are documented
+contextual no-ops. Omitted/cleared inputs restore native defaults; only enabled or
+disabled callback state resolves. Open snapshots stay native; current callbacks,
+disabled checks and retained identity remain authoritative. Checkbox/Submenu styles
+and styleFrom are not added. [Complete supported mapping, no-ops and runnable example](NATIVE_MENUS.md#menuitembutton-styling--approved-experimental-subset).
+Owner-confirmed satisfactory manual UIKit keyboard/VoiceOver behavior supersedes
+historical outstanding classifications without inventing per-case evidence.
+Actual iOS16–17.3 menus remain unverified/unavailable in the accepted initial scope.
+N1 remains pending/unimplemented; Phase15 remains open.
+
+#### Approved destructive menu actions — 6 November 2026
+
+ADR-0047 DSTR1–DSTR3 admits experimental `MenuItemButton.destructive`, a
+**Natively-specific** boolean defaulting to false, not a Flutter parameter.
+True requires known menu capability5 and matched Dart/native hosts. Current
+Android hosts and UIKit17.4+ advertise5; UIKit16–17.3 remains unavailable (zero).
+Existing descriptor2/3/4 menus retain their behavior. UIKit adds the public
+UIAction destructive attribute; Android Expressive projects enabled label/icon
+fallback to the current Material error token, without claiming a Compose role.
+Explicit admitted image/foreground styles keep their precedence. Disabled rows
+stay disabled and retain native colors unless an existing explicit state-resolved
+projection applies. UIKit title colors remain platform-owned. False/clearing
+restores ordinary appearance on reopening; native open snapshots remain allowed.
+Root and submenu command leaves are admitted, not checked rows or branches.
+[Exact mapping, precedence and example](NATIVE_MENUS.md#explicit-destructive-commands--natively-extension).
+[Approval, fresh comparisons and limitations](tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/README.md).
+No new presenter, lifecycle or C ABI shape. N1 remains pending; Phase15 stays open.

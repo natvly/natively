@@ -1,0 +1,13 @@
+Analyzing lib...
+
+  error - counter_acceptance_main.dart:8:16 - The name 'CounterApp' isn't a class. Try correcting the name to match an existing class. - creation_with_non_type
+  error - navigation_external_driver_main.dart:1:8 - Target of URI doesn't exist: 'package:external_router_driver/external_router_driver.dart'. Try creating the file referenced by the URI, or try using a URI for a file that does exist. - uri_does_not_exist
+  error - navigation_external_driver_main.dart:5:35 - The function 'ExternalRouterDriver' isn't defined. Try importing the library that defines 'ExternalRouterDriver', correcting the name to the name of an existing function, or defining a function named 'ExternalRouterDriver'. - undefined_function
+  error - navigation_input_acceptance_main.dart:7:16 - The name 'CounterApp' isn't a class. Try correcting the name to match an existing class. - creation_with_non_type
+warning - counter_acceptance_main.dart:3:25 - The library 'package:bodymenu/main.dart' doesn't export a member with the shown name 'CounterApp'. Try removing the name from the list of shown members. - undefined_shown_name
+warning - navigation_input_acceptance_main.dart:3:25 - The library 'package:bodymenu/main.dart' doesn't export a member with the shown name 'CounterApp'. Try removing the name from the list of shown members. - undefined_shown_name
+   info - app_bar_search_acceptance.dart:2:8 - The import of 'package:natively_widgets/natively_widgets.dart' is unnecessary because all of the used elements are also provided by the import of 'package:natively/natively.dart'. Try removing the import directive. - unnecessary_import
+   info - icon_button_app_bar_demo.dart:339:22 - 'IOSIconButtonStyle' is deprecated and shouldn't be used. Use IOSButtonStyle. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - search_bg_variants_acceptance.dart:4:8 - The import of 'package:natively_widgets/natively_widgets.dart' is unnecessary because all of the used elements are also provided by the import of 'package:natively/natively.dart'. Try removing the import directive. - unnecessary_import
+
+9 issues found.

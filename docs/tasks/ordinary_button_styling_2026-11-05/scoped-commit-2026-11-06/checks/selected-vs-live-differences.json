@@ -1,0 +1,10 @@
+[
+  "docs/API_FIDELITY.md",
+  "docs/COMPATIBILITY.md",
+  "docs/FFI_ABI.md",
+  "docs/PLATFORM_CAPABILITIES.md",
+  "docs/ROADMAP.md",
+  "docs/SUPPORTED_SURFACE.md",
+  "docs/adr/0038-adaptive-native-icons.md",
+  "packages/natively_widgets/lib/src/native_control.dart"
+]

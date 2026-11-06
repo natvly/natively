@@ -1,0 +1,27 @@
+[
+  {
+    "path": "application/build/ios/iphonesimulator/Runner.app/Runner",
+    "bytes": 89296,
+    "sha256": "94ed93be23c6e06786c08475106d613430d309acd4db3d3baf613446ad0f691b"
+  },
+  {
+    "path": "application/build/ios/iphonesimulator/Runner.app/Runner.debug.dylib",
+    "bytes": 10982496,
+    "sha256": "826a404b00aacd162fd122b042692ffbf7bd8a2edd267c8ba64f5f7cb5038185"
+  },
+  {
+    "path": "application/build/app/outputs/apk/debug/app-debug.apk",
+    "bytes": 104953011,
+    "sha256": "b08f5c81bbc6b3f4a78c59edd58fa1c85e45dfa56d113543ea9fba5af61efded"
+  },
+  {
+    "path": "before-Runner.app/Runner",
+    "bytes": 89296,
+    "sha256": "b968b3667204134ca126242255c7ff7787f685536b2e90c68cd0512ea0f0632c"
+  },
+  {
+    "path": "before-Runner.app/Runner.debug.dylib",
+    "bytes": 10982496,
+    "sha256": "d61e804501f7a17cec9b5772e368f2ae55a79ffd7d89d7f7c1c025497fe1bb41"
+  }
+]

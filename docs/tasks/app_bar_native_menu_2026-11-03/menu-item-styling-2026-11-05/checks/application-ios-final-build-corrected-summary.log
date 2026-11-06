@@ -1,0 +1,5 @@
+Source: /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/application-ios-final-build-corrected.log
+SHA256: 7f619958335bfefc25c6799e5d1270166ca4776725c20ea3773486f497d87c79
+Selected result/failure lines (not the complete log):
+Xcode build done.                                            7.8s
+✓ Built build/ios/iphonesimulator/Runner.app

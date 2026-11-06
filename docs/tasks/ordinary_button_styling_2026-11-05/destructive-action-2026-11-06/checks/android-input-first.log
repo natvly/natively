@@ -1,0 +1,10 @@
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/universal-darwin26/rbconfig.rb:21: warning: Insecure world writable dir /Users/binemmanuel/Library/Android/sdk/cmdline-tools in PATH, mode 040777
+android-input.rb:52:in `block (4 levels) in <main>': enabled Disabled delete (RuntimeError)
+	from android-input.rb:52:in `each'
+	from android-input.rb:52:in `block (3 levels) in <main>'
+	from android-input.rb:48:in `each'
+	from android-input.rb:48:in `block (2 levels) in <main>'
+	from android-input.rb:39:in `each'
+	from android-input.rb:39:in `block in <main>'
+	from android-input.rb:38:in `each'
+	from android-input.rb:38:in `<main>'

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.natively.android.NativeMenuTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-05T21:03:46.890Z" hostname="MacBookPro" time="5.873">
+  <properties/>
+  <testcase name="associationVersionTwoRequiresPositiveOwner" classname="com.natively.android.NativeMenuTest" time="2.414"/>
+  <testcase name="anchorTracksAncestorScrollClippingDirectionAndRetainedMovement" classname="com.natively.android.NativeMenuTest" time="3.012"/>
+  <testcase name="invalidDescriptorsFailBeforePresentation" classname="com.natively.android.NativeMenuTest" time="0.012"/>
+  <testcase name="anchorUsesControlFrameNotItsScrolledContent" classname="com.natively.android.NativeMenuTest" time="0.156"/>
+  <testcase name="commandStyleFourIsStrictAndDoesNotChangeSelectionAuthority" classname="com.natively.android.NativeMenuTest" time="0.016"/>
+  <testcase name="essentialStatesAndAndroidSizeNoOp" classname="com.natively.android.NativeMenuTest" time="0.012"/>
+  <testcase name="composedBodyV23UsesNativeFittingAndRejectsNoncanonicalContent" classname="com.natively.android.NativeMenuTest" time="0.225"/>
+  <testcase name="hierarchyValidatesWholeTreeAndSelectsOnlyCurrentEnabledLeaves" classname="com.natively.android.NativeMenuTest" time="0.012"/>
+  <testcase name="currentStateColorsDoNotEnableDisabledRowsAndCanClear" classname="com.natively.android.NativeMenuTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

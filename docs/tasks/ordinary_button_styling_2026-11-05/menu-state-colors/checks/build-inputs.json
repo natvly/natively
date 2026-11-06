@@ -1,0 +1,47 @@
+[
+  {
+    "path": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/lib/main.dart",
+    "sha256": "66c4b005c270266c12fb6490933193d6d6a4b1e2e91acb34051cda47286dc6d5",
+    "bytes": 4403
+  },
+  {
+    "path": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/natively_sdk/packages/natively_widgets/lib/src/native_menu.dart",
+    "sha256": "775b4fc9d1156c5727cd3b04a913ffa390bd6e907e50f70a484286b22d79e17e",
+    "bytes": 24836
+  },
+  {
+    "path": "packages/natively_widgets/lib/src/native_menu.dart",
+    "sha256": "8ad664f0addfdc5bb1793d1fee9939d571c10e64516b77f5c5ebb2d65332b9bb",
+    "bytes": 25262
+  },
+  {
+    "path": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+    "sha256": "b999cdae20ff5038e211d37b092cb7d1c8db24b9adbff237cb562de0fe3c03ff",
+    "bytes": 54797
+  },
+  {
+    "path": "native/android/tests/NativeMenuTest.kt",
+    "sha256": "f98c40abc02aa3fbf50010ed0f103da2703774f20fb9a13c1efbb01daafe2b03",
+    "bytes": 14800
+  },
+  {
+    "path": "native/ios/Tests/NativelyIosTests/NativeMenuTests.swift",
+    "sha256": "8b18223f85a80eb2c0b073841bf179ac9046218226135139a542e11822aff742",
+    "bytes": 9008
+  },
+  {
+    "path": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/build/ios/iphonesimulator/Runner.app/Runner",
+    "sha256": "5ed671bcdcfce98a86d06cef9ec3af7d0960cd8de63b73e951f3eef369753a92",
+    "bytes": 89296
+  },
+  {
+    "path": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/App",
+    "sha256": "c2bef118d08eee11bf6348ce048bd79b0822f6aad0a3f3ae0c023901f065b3d1",
+    "bytes": 49568
+  },
+  {
+    "path": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/build/app/outputs/apk/debug/app-debug.apk",
+    "sha256": "dd785efb71d9c8fdbe5e18546c9fb7a04a33bb7058ae76634569d4df1091234d",
+    "bytes": 106742553
+  }
+]

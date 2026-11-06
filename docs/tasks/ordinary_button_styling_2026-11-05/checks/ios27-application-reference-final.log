@@ -1,0 +1,1760 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project driver/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=394B2939-328F-412D-9199-74C45E9164E6" -derivedDataPath driver-build -parallel-testing-enabled NO -collect-test-diagnostics never "-only-testing:ControlTests/ControlTests/testAfterLight" "-only-testing:ControlTests/ControlTests/testAfterDark" "-only-testing:ControlTests/ControlTests/testAfterLarge" "-only-testing:ControlTests/ControlTests/testApplicationDisabledInput" "-only-testing:ControlTests/ControlTests/testReferenceLight" "-only-testing:ControlTests/ControlTests/testReferenceDark" "-only-testing:ControlTests/ControlTests/testReferenceLarge" "-only-testing:ControlTests/ControlTests/testReferenceDisabledInput" -resultBundlePath ios27-application-reference-final.xcresult
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/ios27-application-reference-final.xcresult
+
+2026-11-05 21:55:54.967 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:56:06.584824+0100 ControlTests-Runner[29847:5735178] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-05 21:56:07.401.
+Test Suite 'ControlTests.xctest' started at 2026-11-05 21:56:07.402.
+Test Suite 'ControlTests' started at 2026-11-05 21:56:07.402.
+Test Case '-[ControlTests.ControlTests testAfterDark]' started.
+    t =     0.00s Start Test at 2026-11-05 21:56:07.404
+    t =     0.19s Set Up
+    t =     0.21s Open dev.natively.bodymenu
+    t =     0.21s     Launch dev.natively.bodymenu
+    t =     0.52s         Setting up automation session
+objc[29847]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.8FHHyq/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x108cc8398) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.8FHHyq/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x108dbc310). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     2.87s         Wait for dev.natively.bodymenu to idle
+    t =     5.59s Waiting 30.0s for "Next style" Button to exist
+    t =     6.63s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     6.64s         Checking existence of `"Next style" Button`
+    t =     6.74s Requesting snapshot of accessibility hierarchy for app with pid 30233
+    t =     6.85s Requesting snapshot of accessibility hierarchy for app with pid 30233
+BUTTON AX after-dark-idle: Attributes: Application, 0x10873abc0, pid: 30233, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10873abc0, pid: 30233, label: 'Bodymenu'
+    Window (Main), 0x108738b40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x108739180, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1087392c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x108739900, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x108739e00, {{20.0, 62.0}, {80.3, 44.0}}, label: 'L'
+                      StaticText, 0x10873a1c0, {{69.3, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x10873a300, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x10873a080, {{337.7, 62.0}, {82.3, 44.0}}, label: 'A'
+                      StaticText, 0x10873a440, {{387.0, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x10873a800, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10873a940, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10873a580, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10873aa80, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873ad00, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873ae40, {{0.0, 116.0}, {101.0, 17.0}}, label: 'Calls 0; mode 0'
+                            Button, 0x10873a6c0, {{0.0, 133.0}, {103.0, 54.0}}, label: 'Font20'
+                              StaticText, 0x10873af80, {{20.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x10873b200, {{0.0, 187.0}, {130.0, 54.0}}, label: 'Plus20'
+                              StaticText, 0x10873b340, {{49.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x10873b0c0, {{0.0, 241.0}, {105.3, 24.0}}, label: 'Red plus'
+                              StaticText, 0x10873b480, {{29.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x10873b700, {{0.0, 265.0}, {145.0, 54.0}}, label: 'Override'
+                              StaticText, 0x10873b840, {{49.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x10873b5c0, {{0.0, 319.0}, {162.0, 61.3}}, label: 'Children'
+                              StaticText, 0x10873b980, {{47.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x10873bc00, {{0.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x10873bd40, {{0.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x10873bac0, {{0.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10873be80, {{0.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Toolbar, 0x1087388c0, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x108738dc0, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10873abc0, pid: 30233, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1056afc00, pid: 30233, label: 'Bodymenu'
+  }
+
+    t =     6.88s Find the Application 'dev.natively.bodymenu'
+    t =     7.05s Added attachment named 'after-dark-idle'
+    t =     7.06s Tap "Font20" Button
+    t =     7.06s     Wait for dev.natively.bodymenu to idle
+    t =     7.06s     Find the "Font20" Button
+    t =     7.07s     Check for interrupting elements affecting "Font20" Button
+    t =     7.13s     Synthesize event
+    t =     7.63s     Wait for dev.natively.bodymenu to idle
+    t =     8.34s Waiting 3.0s for "Calls 1; mode 0" StaticText to exist
+    t =     9.39s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 1; mode 0" StaticText`
+    t =     9.39s         Checking existence of `"Calls 1; mode 0" StaticText`
+    t =     9.42s Tap "Plus20" Button
+    t =     9.42s     Wait for dev.natively.bodymenu to idle
+    t =     9.44s     Find the "Plus20" Button
+    t =     9.47s     Check for interrupting elements affecting "Plus20" Button
+    t =     9.51s     Synthesize event
+    t =     9.82s     Wait for dev.natively.bodymenu to idle
+    t =    10.52s Waiting 3.0s for "Calls 2; mode 0" StaticText to exist
+    t =    11.56s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 2; mode 0" StaticText`
+    t =    11.57s         Checking existence of `"Calls 2; mode 0" StaticText`
+    t =    11.58s Tap "Red plus" Button
+    t =    11.58s     Wait for dev.natively.bodymenu to idle
+    t =    11.59s     Find the "Red plus" Button
+    t =    11.61s     Check for interrupting elements affecting "Red plus" Button
+    t =    11.63s     Synthesize event
+    t =    11.92s     Wait for dev.natively.bodymenu to idle
+    t =    12.20s Waiting 3.0s for "Calls 3; mode 0" StaticText to exist
+    t =    13.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 3; mode 0" StaticText`
+    t =    13.25s         Checking existence of `"Calls 3; mode 0" StaticText`
+    t =    13.27s Tap "Override" Button
+    t =    13.27s     Wait for dev.natively.bodymenu to idle
+    t =    13.27s     Find the "Override" Button
+    t =    13.29s     Check for interrupting elements affecting "Override" Button
+    t =    13.31s     Synthesize event
+    t =    13.61s     Wait for dev.natively.bodymenu to idle
+    t =    14.33s Waiting 3.0s for "Calls 4; mode 0" StaticText to exist
+    t =    15.37s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 4; mode 0" StaticText`
+    t =    15.37s         Checking existence of `"Calls 4; mode 0" StaticText`
+    t =    15.39s Tap "Children" Button
+    t =    15.39s     Wait for dev.natively.bodymenu to idle
+    t =    15.39s     Find the "Children" Button
+    t =    15.41s     Check for interrupting elements affecting "Children" Button
+    t =    15.44s     Synthesize event
+    t =    15.73s     Wait for dev.natively.bodymenu to idle
+    t =    16.44s Waiting 3.0s for "Calls 5; mode 0" StaticText to exist
+    t =    17.48s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 5; mode 0" StaticText`
+    t =    17.48s         Checking existence of `"Calls 5; mode 0" StaticText`
+    t =    17.49s Tap "L" Button
+    t =    17.49s     Wait for dev.natively.bodymenu to idle
+    t =    17.50s     Find the "L" Button
+    t =    17.51s     Check for interrupting elements affecting "L" Button
+    t =    17.54s     Synthesize event
+    t =    17.84s     Wait for dev.natively.bodymenu to idle
+    t =    18.54s Waiting 3.0s for "Calls 6; mode 0" StaticText to exist
+    t =    19.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 6; mode 0" StaticText`
+    t =    19.58s         Checking existence of `"Calls 6; mode 0" StaticText`
+    t =    19.60s Tap "A" Button
+    t =    19.60s     Wait for dev.natively.bodymenu to idle
+    t =    19.61s     Find the "A" Button
+    t =    19.63s     Check for interrupting elements affecting "A" Button
+    t =    19.65s     Synthesize event
+    t =    19.95s     Wait for dev.natively.bodymenu to idle
+    t =    20.69s Waiting 3.0s for "Calls 7; mode 0" StaticText to exist
+    t =    21.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 7; mode 0" StaticText`
+    t =    21.73s         Checking existence of `"Calls 7; mode 0" StaticText`
+    t =    21.74s Tap "Next style" Button
+    t =    21.74s     Wait for dev.natively.bodymenu to idle
+    t =    21.75s     Find the "Next style" Button
+    t =    21.77s     Check for interrupting elements affecting "Next style" Button
+    t =    21.79s     Synthesize event
+    t =    22.08s     Wait for dev.natively.bodymenu to idle
+    t =    22.35s Requesting snapshot of accessibility hierarchy for app with pid 30233
+    t =    22.44s Requesting snapshot of accessibility hierarchy for app with pid 30233
+BUTTON AX after-dark-updated: Attributes: Application, 0x10873abc0, pid: 30233, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10873abc0, pid: 30233, label: 'Bodymenu'
+    Window (Main), 0x108738b40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x108739180, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1087392c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x1087388c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x108738dc0, {{20.0, 62.0}, {80.3, 44.0}}, label: 'L'
+                      StaticText, 0x10873a800, {{69.3, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x10873a940, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x10873a580, {{337.7, 62.0}, {82.3, 44.0}}, label: 'A'
+                      StaticText, 0x10873aa80, {{387.0, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x10873ad00, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10873bac0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10873be80, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10873bc00, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873bd40, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873b5c0, {{0.0, 116.0}, {97.0, 17.0}}, label: 'Calls 7; mode 1'
+                            Button, 0x10873b980, {{0.0, 133.0}, {103.0, 54.0}}, label: 'Font20'
+                              StaticText, 0x10873b700, {{20.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x10873b840, {{0.0, 187.0}, {130.0, 54.0}}, label: 'Plus20'
+                              StaticText, 0x10873b0c0, {{49.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x10873b480, {{0.0, 241.0}, {105.3, 24.0}}, label: 'Red plus'
+                              StaticText, 0x10873b200, {{29.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x10873b340, {{0.0, 265.0}, {145.0, 54.0}}, label: 'Override'
+                              StaticText, 0x10873a6c0, {{49.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x10873af80, {{0.0, 319.0}, {162.0, 61.3}}, label: 'Children'
+                              StaticText, 0x10873ae40, {{47.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x108739900, {{0.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x10873a080, {{0.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x10873a440, {{0.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10873a300, {{0.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Toolbar, 0x108739e00, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10873a1c0, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10873abc0, pid: 30233, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1056afc00, pid: 30233, label: 'Bodymenu'
+  }
+
+    t =    22.47s Find the Application 'dev.natively.bodymenu'
+    t =    22.61s Added attachment named 'after-dark-updated'
+    t =    22.61s Tap "Next style" Button
+    t =    22.61s     Wait for dev.natively.bodymenu to idle
+    t =    22.62s     Find the "Next style" Button
+    t =    22.64s     Check for interrupting elements affecting "Next style" Button
+    t =    22.66s     Synthesize event
+    t =    22.95s     Wait for dev.natively.bodymenu to idle
+    t =    23.22s Requesting snapshot of accessibility hierarchy for app with pid 30233
+    t =    23.32s Requesting snapshot of accessibility hierarchy for app with pid 30233
+BUTTON AX after-dark-cleared: Attributes: Application, 0x10873abc0, pid: 30233, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10873abc0, pid: 30233, label: 'Bodymenu'
+    Window (Main), 0x108738b40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x108739180, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1087392c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x108739e00, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x10873a1c0, {{20.0, 62.0}, {79.0, 44.0}}, label: 'L'
+                      StaticText, 0x10873ad00, {{71.0, 75.3}, {8.0, 17.0}}, label: 'L'
+                    StaticText, 0x10873bac0, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x10873be80, {{339.7, 62.0}, {80.3, 44.0}}, label: 'A'
+                      StaticText, 0x10873bc00, {{390.3, 75.3}, {9.3, 17.0}}, label: 'A'
+                  Other, 0x10873bd40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10873a440, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10873a300, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x108739900, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873a080, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873af80, {{0.0, 116.0}, {99.0, 17.0}}, label: 'Calls 7; mode 2'
+                            Button, 0x10873ae40, {{0.0, 133.0}, {86.0, 47.0}}, label: 'Font20'
+                              StaticText, 0x10873b340, {{20.0, 148.0}, {46.0, 17.0}}, label: 'Font20'
+                            Button, 0x10873a6c0, {{0.0, 180.0}, {115.3, 50.3}}, label: 'Plus20'
+                              StaticText, 0x10873b480, {{50.7, 196.7}, {44.3, 17.0}}, label: 'Plus20'
+                            Button, 0x10873b200, {{0.0, 230.3}, {87.0, 21.7}}, label: 'Red plus'
+                              StaticText, 0x10873b840, {{31.0, 232.7}, {56.0, 17.0}}, label: 'Red plus'
+                            Button, 0x10873b0c0, {{0.0, 252.0}, {127.0, 50.3}}, label: 'Override'
+                              StaticText, 0x10873b980, {{51.0, 268.3}, {56.0, 17.0}}, label: 'Override'
+                            Button, 0x10873b700, {{0.0, 302.3}, {125.0, 50.3}}, label: 'Children'
+                              StaticText, 0x10873b5c0, {{51.0, 318.7}, {54.0, 17.0}}, label: 'Children'
+                            Button, 0x1087388c0, {{0.0, 352.7}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x10873a580, {{0.0, 358.7}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x10873aa80, {{0.0, 381.7}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10873a940, {{0.0, 387.7}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Toolbar, 0x108738dc0, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10873a800, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10873abc0, pid: 30233, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1056afc00, pid: 30233, label: 'Bodymenu'
+  }
+
+    t =    23.35s Find the Application 'dev.natively.bodymenu'
+    t =    23.49s Added attachment named 'after-dark-cleared'
+    t =    23.49s Tap "Next style" Button
+    t =    23.49s     Wait for dev.natively.bodymenu to idle
+    t =    23.49s     Find the "Next style" Button
+    t =    23.51s     Check for interrupting elements affecting "Next style" Button
+    t =    23.54s     Synthesize event
+    t =    23.83s     Wait for dev.natively.bodymenu to idle
+    t =    24.10s Find the "Plus20" Button
+    t =    24.12s Requesting snapshot of accessibility hierarchy for app with pid 30233
+    t =    24.22s Requesting snapshot of accessibility hierarchy for app with pid 30233
+BUTTON AX after-dark-disabled: Attributes: Application, 0x10873abc0, pid: 30233, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10873abc0, pid: 30233, label: 'Bodymenu'
+    Window (Main), 0x108738b40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x108739180, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1087392c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x108738dc0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x10873a800, {{20.0, 62.0}, {80.3, 44.0}}, label: 'L', Disabled
+                      StaticText, 0x10873bd40, {{69.3, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x10873a440, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x10873a300, {{337.7, 62.0}, {82.3, 44.0}}, label: 'A', Disabled
+                      StaticText, 0x108739900, {{387.0, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x10873a080, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10873aa80, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10873a940, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x1087388c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873a580, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873b700, {{0.0, 116.0}, {100.0, 17.0}}, label: 'Calls 7; mode 3'
+                            Button, 0x10873b5c0, {{0.0, 133.0}, {103.0, 54.0}}, label: 'Font20', Disabled
+                              StaticText, 0x10873b0c0, {{20.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x10873b980, {{0.0, 187.0}, {130.0, 54.0}}, label: 'Plus20', Disabled
+                              StaticText, 0x10873b200, {{49.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x10873b840, {{0.0, 241.0}, {105.3, 24.0}}, label: 'Red plus', Disabled
+                              StaticText, 0x10873a6c0, {{29.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x10873b480, {{0.0, 265.0}, {145.0, 54.0}}, label: 'Override', Disabled
+                              StaticText, 0x10873ae40, {{49.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x10873b340, {{0.0, 319.0}, {162.0, 61.3}}, label: 'Children', Disabled
+                              StaticText, 0x10873af80, {{47.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x108739e00, {{0.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x10873be80, {{0.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x10873bc00, {{0.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10873bac0, {{0.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Toolbar, 0x10873a1c0, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10873ad00, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10873abc0, pid: 30233, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1056afc00, pid: 30233, label: 'Bodymenu'
+  }
+
+    t =    24.25s Find the Application 'dev.natively.bodymenu'
+    t =    24.40s Added attachment named 'after-dark-disabled'
+    t =    24.40s Tap "Next style" Button
+    t =    24.40s     Wait for dev.natively.bodymenu to idle
+    t =    24.41s     Find the "Next style" Button
+    t =    24.43s     Check for interrupting elements affecting "Next style" Button
+    t =    24.45s     Synthesize event
+    t =    24.74s     Wait for dev.natively.bodymenu to idle
+    t =    25.00s Tap "Toggle direction" Button
+    t =    25.00s     Wait for dev.natively.bodymenu to idle
+    t =    25.01s     Find the "Toggle direction" Button
+    t =    25.03s     Check for interrupting elements affecting "Toggle direction" Button
+    t =    25.05s     Synthesize event
+    t =    25.35s     Wait for dev.natively.bodymenu to idle
+    t =    25.62s Requesting snapshot of accessibility hierarchy for app with pid 30233
+    t =    25.72s Requesting snapshot of accessibility hierarchy for app with pid 30233
+BUTTON AX after-dark-rtl: Attributes: Application, 0x10873abc0, pid: 30233, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10873abc0, pid: 30233, label: 'Bodymenu'
+    Window (Main), 0x108738b40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x108739180, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1087392c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10873a1c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x10873ad00, {{339.7, 62.0}, {80.3, 44.0}}, label: 'L'
+                      StaticText, 0x10873a080, {{360.0, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x10873aa80, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x10873a940, {{20.0, 62.0}, {82.3, 44.0}}, label: 'A'
+                      StaticText, 0x1087388c0, {{40.3, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x10873a580, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10873bc00, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10873bac0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x108739e00, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873be80, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873b340, {{340.0, 116.0}, {100.0, 17.0}}, label: 'Calls 7; mode 0'
+                            Button, 0x10873af80, {{337.0, 133.0}, {103.0, 54.0}}, label: 'Font20'
+                              StaticText, 0x10873b480, {{357.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x10873ae40, {{310.0, 187.0}, {130.0, 54.0}}, label: 'Plus20'
+                              StaticText, 0x10873b840, {{359.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x10873a6c0, {{334.7, 241.0}, {105.3, 24.0}}, label: 'Red plus'
+                              StaticText, 0x10873b980, {{335.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x10873b200, {{295.0, 265.0}, {145.0, 54.0}}, label: 'Override'
+                              StaticText, 0x10873b5c0, {{344.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x10873b0c0, {{278.0, 319.0}, {162.0, 61.3}}, label: 'Children'
+                              StaticText, 0x10873b700, {{325.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x108738dc0, {{375.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x10873a300, {{375.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x108739900, {{335.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10873a440, {{335.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Toolbar, 0x10873a800, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x10873bd40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10873abc0, pid: 30233, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1056afc00, pid: 30233, label: 'Bodymenu'
+  }
+
+    t =    25.75s Find the Application 'dev.natively.bodymenu'
+    t =    25.91s Added attachment named 'after-dark-rtl'
+    t =    25.91s Tap "Red plus" Button
+    t =    25.91s     Wait for dev.natively.bodymenu to idle
+    t =    25.91s     Find the "Red plus" Button
+    t =    25.93s     Check for interrupting elements affecting "Red plus" Button
+    t =    25.95s     Synthesize event
+    t =    26.25s     Wait for dev.natively.bodymenu to idle
+    t =    26.52s Waiting 3.0s for "Calls 8; mode 0" StaticText to exist
+    t =    27.56s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 8; mode 0" StaticText`
+    t =    27.56s         Checking existence of `"Calls 8; mode 0" StaticText`
+    t =    27.58s Tear Down
+Test Case '-[ControlTests.ControlTests testAfterDark]' passed (27.814 seconds).
+Test Case '-[ControlTests.ControlTests testAfterLarge]' started.
+    t =     0.00s Start Test at 2026-11-05 21:56:35.218
+    t =     0.02s Set Up
+    t =     0.02s Open dev.natively.bodymenu
+    t =     0.03s     Launch dev.natively.bodymenu
+    t =     0.03s         Terminate dev.natively.bodymenu:30233
+    t =     1.13s         Setting up automation session
+    t =     3.58s         Wait for dev.natively.bodymenu to idle
+    t =     5.51s Waiting 30.0s for "Next style" Button to exist
+    t =     6.56s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     6.56s         Checking existence of `"Next style" Button`
+    t =     6.61s Requesting snapshot of accessibility hierarchy for app with pid 31173
+    t =     6.70s Requesting snapshot of accessibility hierarchy for app with pid 31173
+BUTTON AX after-light-large-idle: Attributes: Application, 0x108738b40, pid: 31173, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x108738b40, pid: 31173, label: 'Bodymenu'
+    Window (Main), 0x108739180, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1087392c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10873a800, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10873bd40, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x10873a580, {{20.0, 62.0}, {102.3, 44.0}}, label: 'L'
+                      StaticText, 0x10873bc00, {{72.3, 50.3}, {30.0, 67.3}}, label: 'L'
+                    StaticText, 0x10873bac0, {{146.7, 71.3}, {146.3, 25.3}}, label: 'Content styling'
+                    Button, 0x108739e00, {{311.7, 62.0}, {108.3, 44.0}}, label: 'A'
+                      StaticText, 0x10873be80, {{364.0, 50.3}, {36.0, 67.3}}, label: 'A'
+                  Other, 0x108739900, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10873a440, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x108738dc0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10873a300, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873b0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873b700, {{0.0, 116.0}, {262.0, 47.0}}, label: 'Calls 0; mode 0'
+                            Button, 0x10873b200, {{0.0, 163.0}, {232.7, 97.3}}, label: 'Font20'
+                              StaticText, 0x10873b5c0, {{30.0, 177.7}, {172.7, 67.3}}, label: 'Font20'
+                            Button, 0x10873a6c0, {{0.0, 260.3}, {303.3, 97.3}}, label: 'Plus20'
+                              StaticText, 0x10873b980, {{105.7, 275.0}, {167.3, 67.3}}, label: 'Plus20'
+                            Button, 0x10873ae40, {{0.0, 357.7}, {233.0, 68.0}}, label: 'Red plus'
+                              StaticText, 0x10873b840, {{27.0, 357.7}, {206.0, 68.0}}, label: 'Red plus'
+                            Button, 0x10873af80, {{0.0, 425.7}, {340.3, 97.3}}, label: 'Override'
+                              StaticText, 0x10873b480, {{105.7, 440.7}, {204.3, 67.3}}, label: 'Override'
+                            Button, 0x10873b340, {{0.0, 523.0}, {393.7, 117.3}}, label: 'Children'
+                              StaticText, 0x10873a1c0, {{106.0, 538.0}, {257.7, 87.3}}, label: 'Children'
+                            Button, 0x10873a940, {{0.0, 640.3}, {167.0, 59.0}}, label: 'Next style'
+                              StaticText, 0x1087388c0, {{0.0, 646.3}, {167.0, 47.0}}, label: 'Next style'
+                            Button, 0x10873aa80, {{0.0, 699.3}, {267.0, 59.0}}, label: 'Toggle direction'
+                              StaticText, 0x10873ad00, {{0.0, 705.3}, {267.0, 47.0}}, label: 'Toggle direction'
+                  Toolbar, 0x10873a080, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1056afd40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x108738b40, pid: 31173, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1056afc00, pid: 31173, label: 'Bodymenu'
+  }
+
+    t =     6.73s Find the Application 'dev.natively.bodymenu'
+    t =     6.86s Added attachment named 'after-light-large-idle'
+    t =     6.86s Tap "Font20" Button
+    t =     6.86s     Wait for dev.natively.bodymenu to idle
+    t =     6.87s     Find the "Font20" Button
+    t =     6.89s     Check for interrupting elements affecting "Font20" Button
+    t =     6.91s     Synthesize event
+    t =     7.25s     Wait for dev.natively.bodymenu to idle
+    t =     7.96s Waiting 3.0s for "Calls 1; mode 0" StaticText to exist
+    t =     8.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 1; mode 0" StaticText`
+    t =     8.99s         Checking existence of `"Calls 1; mode 0" StaticText`
+    t =     9.01s Tap "Plus20" Button
+    t =     9.01s     Wait for dev.natively.bodymenu to idle
+    t =     9.02s     Find the "Plus20" Button
+    t =     9.04s     Check for interrupting elements affecting "Plus20" Button
+    t =     9.06s     Synthesize event
+    t =     9.35s     Wait for dev.natively.bodymenu to idle
+    t =    10.06s Waiting 3.0s for "Calls 2; mode 0" StaticText to exist
+    t =    11.10s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 2; mode 0" StaticText`
+    t =    11.10s         Checking existence of `"Calls 2; mode 0" StaticText`
+    t =    11.12s Tap "Red plus" Button
+    t =    11.12s     Wait for dev.natively.bodymenu to idle
+    t =    11.13s     Find the "Red plus" Button
+    t =    11.15s     Check for interrupting elements affecting "Red plus" Button
+    t =    11.17s     Synthesize event
+    t =    11.47s     Wait for dev.natively.bodymenu to idle
+    t =    11.74s Waiting 3.0s for "Calls 3; mode 0" StaticText to exist
+    t =    12.78s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 3; mode 0" StaticText`
+    t =    12.78s         Checking existence of `"Calls 3; mode 0" StaticText`
+    t =    12.80s Tap "Override" Button
+    t =    12.80s     Wait for dev.natively.bodymenu to idle
+    t =    12.80s     Find the "Override" Button
+    t =    12.82s     Check for interrupting elements affecting "Override" Button
+    t =    12.84s     Synthesize event
+    t =    13.14s     Wait for dev.natively.bodymenu to idle
+    t =    13.84s Waiting 3.0s for "Calls 4; mode 0" StaticText to exist
+    t =    14.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 4; mode 0" StaticText`
+    t =    14.86s         Checking existence of `"Calls 4; mode 0" StaticText`
+    t =    14.88s Tap "Children" Button
+    t =    14.88s     Wait for dev.natively.bodymenu to idle
+    t =    14.89s     Find the "Children" Button
+    t =    14.90s     Check for interrupting elements affecting "Children" Button
+    t =    14.92s     Synthesize event
+    t =    15.22s     Wait for dev.natively.bodymenu to idle
+    t =    15.93s Waiting 3.0s for "Calls 5; mode 0" StaticText to exist
+    t =    16.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 5; mode 0" StaticText`
+    t =    16.97s         Checking existence of `"Calls 5; mode 0" StaticText`
+    t =    16.99s Tap "L" Button
+    t =    16.99s     Wait for dev.natively.bodymenu to idle
+    t =    16.99s     Find the "L" Button
+    t =    17.02s     Check for interrupting elements affecting "L" Button
+    t =    17.04s     Synthesize event
+    t =    17.35s     Wait for dev.natively.bodymenu to idle
+    t =    18.06s Waiting 3.0s for "Calls 6; mode 0" StaticText to exist
+    t =    19.10s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 6; mode 0" StaticText`
+    t =    19.10s         Checking existence of `"Calls 6; mode 0" StaticText`
+    t =    19.12s Tap "A" Button
+    t =    19.12s     Wait for dev.natively.bodymenu to idle
+    t =    19.12s     Find the "A" Button
+    t =    19.14s     Check for interrupting elements affecting "A" Button
+    t =    19.16s     Synthesize event
+    t =    19.46s     Wait for dev.natively.bodymenu to idle
+    t =    20.18s Waiting 3.0s for "Calls 7; mode 0" StaticText to exist
+    t =    21.21s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 7; mode 0" StaticText`
+    t =    21.22s         Checking existence of `"Calls 7; mode 0" StaticText`
+    t =    21.24s Tap "Next style" Button
+    t =    21.24s     Wait for dev.natively.bodymenu to idle
+    t =    21.25s     Find the "Next style" Button
+    t =    21.26s     Check for interrupting elements affecting "Next style" Button
+    t =    21.29s     Synthesize event
+    t =    21.58s     Wait for dev.natively.bodymenu to idle
+    t =    21.86s Requesting snapshot of accessibility hierarchy for app with pid 31173
+    t =    21.95s Requesting snapshot of accessibility hierarchy for app with pid 31173
+BUTTON AX after-light-large-updated: Attributes: Application, 0x108738b40, pid: 31173, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x108738b40, pid: 31173, label: 'Bodymenu'
+    Window (Main), 0x108739180, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1087392c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10873a800, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10873a080, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x108739900, {{20.0, 62.0}, {102.3, 44.0}}, label: 'L'
+                      StaticText, 0x10873a440, {{72.3, 50.3}, {30.0, 67.3}}, label: 'L'
+                    StaticText, 0x108738dc0, {{146.7, 71.3}, {146.3, 25.3}}, label: 'Content styling'
+                    Button, 0x10873a300, {{311.7, 62.0}, {108.3, 44.0}}, label: 'A'
+                      StaticText, 0x10873b0c0, {{364.0, 50.3}, {36.0, 67.3}}, label: 'A'
+                  Other, 0x10873aa80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10873ad00, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10873a940, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x1087388c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873b340, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873a1c0, {{0.0, 116.0}, {252.0, 47.0}}, label: 'Calls 7; mode 1'
+                            Button, 0x10873af80, {{0.0, 163.0}, {232.7, 97.3}}, label: 'Font20'
+                              StaticText, 0x10873b480, {{30.0, 177.7}, {172.7, 67.3}}, label: 'Font20'
+                            Button, 0x10873ae40, {{0.0, 260.3}, {303.3, 97.3}}, label: 'Plus20'
+                              StaticText, 0x10873b840, {{105.7, 275.0}, {167.3, 67.3}}, label: 'Plus20'
+                            Button, 0x10873a6c0, {{0.0, 357.7}, {233.0, 68.0}}, label: 'Red plus'
+                              StaticText, 0x10873b980, {{27.0, 357.7}, {206.0, 68.0}}, label: 'Red plus'
+                            Button, 0x10873b200, {{0.0, 425.7}, {340.3, 97.3}}, label: 'Override'
+                              StaticText, 0x10873b5c0, {{105.7, 440.7}, {204.3, 67.3}}, label: 'Override'
+                            Button, 0x10873b700, {{0.0, 523.0}, {393.7, 117.3}}, label: 'Children'
+                              StaticText, 0x10873bd40, {{106.0, 538.0}, {257.7, 87.3}}, label: 'Children'
+                            Button, 0x108739e00, {{0.0, 640.3}, {167.0, 59.0}}, label: 'Next style'
+                              StaticText, 0x10873be80, {{0.0, 646.3}, {167.0, 47.0}}, label: 'Next style'
+                            Button, 0x10873bac0, {{0.0, 699.3}, {267.0, 59.0}}, label: 'Toggle direction'
+                              StaticText, 0x10873a580, {{0.0, 705.3}, {267.0, 47.0}}, label: 'Toggle direction'
+                  Toolbar, 0x10873bc00, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1056afd40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x108738b40, pid: 31173, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1056afc00, pid: 31173, label: 'Bodymenu'
+  }
+
+    t =    21.98s Find the Application 'dev.natively.bodymenu'
+    t =    22.13s Added attachment named 'after-light-large-updated'
+    t =    22.13s Tap "Next style" Button
+    t =    22.13s     Wait for dev.natively.bodymenu to idle
+    t =    22.13s     Find the "Next style" Button
+    t =    22.15s     Check for interrupting elements affecting "Next style" Button
+    t =    22.17s     Synthesize event
+    t =    22.47s     Wait for dev.natively.bodymenu to idle
+    t =    22.74s Requesting snapshot of accessibility hierarchy for app with pid 31173
+    t =    22.84s Requesting snapshot of accessibility hierarchy for app with pid 31173
+BUTTON AX after-light-large-cleared: Attributes: Application, 0x108738b40, pid: 31173, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x108738b40, pid: 31173, label: 'Bodymenu'
+    Window (Main), 0x108739180, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1087392c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10873a800, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10873bc00, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x10873aa80, {{20.0, 62.0}, {93.3, 44.0}}, label: 'L'
+                      StaticText, 0x10873ad00, {{72.3, 60.3}, {21.0, 47.0}}, label: 'L'
+                    StaticText, 0x10873a940, {{146.7, 71.3}, {146.3, 25.3}}, label: 'Content styling'
+                    Button, 0x1087388c0, {{322.0, 62.0}, {98.0, 44.0}}, label: 'A'
+                      StaticText, 0x10873b340, {{374.3, 60.3}, {25.7, 47.0}}, label: 'A'
+                  Other, 0x10873bac0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10873a580, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x108739e00, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10873be80, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873b700, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873bd40, {{0.0, 116.0}, {257.0, 47.0}}, label: 'Calls 7; mode 2'
+                            Button, 0x10873b200, {{0.0, 163.0}, {182.0, 77.0}}, label: 'Font20'
+                              StaticText, 0x10873b5c0, {{30.0, 178.0}, {122.0, 47.0}}, label: 'Font20'
+                            Button, 0x10873a6c0, {{0.0, 240.0}, {254.3, 93.0}}, label: 'Plus20'
+                              StaticText, 0x10873b980, {{106.0, 263.0}, {118.3, 47.0}}, label: 'Plus20'
+                            Button, 0x10873ae40, {{0.0, 333.0}, {173.0, 47.0}}, label: 'Red plus'
+                              StaticText, 0x10873b840, {{27.0, 333.0}, {146.0, 47.0}}, label: 'Red plus'
+                            Button, 0x10873af80, {{0.0, 380.0}, {280.3, 93.0}}, label: 'Override'
+                              StaticText, 0x10873b480, {{106.0, 403.0}, {144.3, 47.0}}, label: 'Override'
+                            Button, 0x10873a1c0, {{0.0, 473.0}, {277.3, 93.0}}, label: 'Children'
+                              StaticText, 0x10873a080, {{106.0, 496.0}, {141.3, 47.0}}, label: 'Children'
+                            Button, 0x10873a300, {{0.0, 566.0}, {167.0, 59.0}}, label: 'Next style'
+                              StaticText, 0x10873b0c0, {{0.0, 572.0}, {167.0, 47.0}}, label: 'Next style'
+                            Button, 0x108738dc0, {{0.0, 625.0}, {267.0, 59.0}}, label: 'Toggle direction'
+                              StaticText, 0x108739900, {{0.0, 631.0}, {267.0, 47.0}}, label: 'Toggle direction'
+                  Toolbar, 0x10873a440, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1056afd40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x108738b40, pid: 31173, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1056afc00, pid: 31173, label: 'Bodymenu'
+  }
+
+    t =    22.87s Find the Application 'dev.natively.bodymenu'
+    t =    23.00s Added attachment named 'after-light-large-cleared'
+    t =    23.00s Tap "Next style" Button
+    t =    23.00s     Wait for dev.natively.bodymenu to idle
+    t =    23.00s     Find the "Next style" Button
+    t =    23.02s     Check for interrupting elements affecting "Next style" Button
+    t =    23.04s     Synthesize event
+    t =    23.34s     Wait for dev.natively.bodymenu to idle
+    t =    23.61s Find the "Plus20" Button
+    t =    23.63s Requesting snapshot of accessibility hierarchy for app with pid 31173
+    t =    23.71s Requesting snapshot of accessibility hierarchy for app with pid 31173
+BUTTON AX after-light-large-disabled: Attributes: Application, 0x108738b40, pid: 31173, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x108738b40, pid: 31173, label: 'Bodymenu'
+    Window (Main), 0x108739180, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1087392c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10873a800, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10873a440, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x10873bac0, {{20.0, 62.0}, {102.3, 44.0}}, label: 'L', Disabled
+                      StaticText, 0x10873a580, {{72.3, 50.3}, {30.0, 67.3}}, label: 'L'
+                    StaticText, 0x108739e00, {{146.7, 71.3}, {146.3, 25.3}}, label: 'Content styling'
+                    Button, 0x10873be80, {{311.7, 62.0}, {108.3, 44.0}}, label: 'A', Disabled
+                      StaticText, 0x10873b700, {{364.0, 50.3}, {36.0, 67.3}}, label: 'A'
+                  Other, 0x108738dc0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x108739900, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10873a300, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10873b0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873a1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873a080, {{0.0, 116.0}, {258.0, 47.0}}, label: 'Calls 7; mode 3'
+                            Button, 0x10873af80, {{0.0, 163.0}, {232.7, 97.3}}, label: 'Font20', Disabled
+                              StaticText, 0x10873b480, {{30.0, 177.7}, {172.7, 67.3}}, label: 'Font20'
+                            Button, 0x10873ae40, {{0.0, 260.3}, {303.3, 97.3}}, label: 'Plus20', Disabled
+                              StaticText, 0x10873b840, {{105.7, 275.0}, {167.3, 67.3}}, label: 'Plus20'
+                            Button, 0x10873a6c0, {{0.0, 357.7}, {233.0, 68.0}}, label: 'Red plus', Disabled
+                              StaticText, 0x10873b980, {{27.0, 357.7}, {206.0, 68.0}}, label: 'Red plus'
+                            Button, 0x10873b200, {{0.0, 425.7}, {340.3, 97.3}}, label: 'Override', Disabled
+                              StaticText, 0x10873b5c0, {{105.7, 440.7}, {204.3, 67.3}}, label: 'Override'
+                            Button, 0x10873bd40, {{0.0, 523.0}, {393.7, 117.3}}, label: 'Children', Disabled
+                              StaticText, 0x10873bc00, {{106.0, 538.0}, {257.7, 87.3}}, label: 'Children'
+                            Button, 0x1087388c0, {{0.0, 640.3}, {167.0, 59.0}}, label: 'Next style'
+                              StaticText, 0x10873b340, {{0.0, 646.3}, {167.0, 47.0}}, label: 'Next style'
+                            Button, 0x10873a940, {{0.0, 699.3}, {267.0, 59.0}}, label: 'Toggle direction'
+                              StaticText, 0x10873aa80, {{0.0, 705.3}, {267.0, 47.0}}, label: 'Toggle direction'
+                  Toolbar, 0x10873ad00, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1056afd40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x108738b40, pid: 31173, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1056afc00, pid: 31173, label: 'Bodymenu'
+  }
+
+    t =    23.74s Find the Application 'dev.natively.bodymenu'
+    t =    23.89s Added attachment named 'after-light-large-disabled'
+    t =    23.89s Tap "Next style" Button
+    t =    23.89s     Wait for dev.natively.bodymenu to idle
+    t =    23.90s     Find the "Next style" Button
+    t =    23.93s     Check for interrupting elements affecting "Next style" Button
+    t =    23.98s     Synthesize event
+    t =    24.28s     Wait for dev.natively.bodymenu to idle
+    t =    24.56s Tap "Toggle direction" Button
+    t =    24.56s     Wait for dev.natively.bodymenu to idle
+    t =    24.56s     Find the "Toggle direction" Button
+    t =    24.58s     Check for interrupting elements affecting "Toggle direction" Button
+    t =    24.60s     Synthesize event
+    t =    24.90s     Wait for dev.natively.bodymenu to idle
+    t =    25.29s Requesting snapshot of accessibility hierarchy for app with pid 31173
+    t =    25.39s Requesting snapshot of accessibility hierarchy for app with pid 31173
+BUTTON AX after-light-large-rtl: Attributes: Application, 0x108738b40, pid: 31173, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x108738b40, pid: 31173, label: 'Bodymenu'
+    Window (Main), 0x108739180, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1087392c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10873a800, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10873ad00, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x108738dc0, {{317.7, 62.0}, {102.3, 44.0}}, label: 'L'
+                      StaticText, 0x108739900, {{337.7, 50.3}, {30.0, 67.3}}, label: 'L'
+                    StaticText, 0x10873a300, {{147.0, 71.3}, {146.3, 25.3}}, label: 'Content styling'
+                    Button, 0x10873b0c0, {{20.0, 62.0}, {108.3, 44.0}}, label: 'A'
+                      StaticText, 0x10873a1c0, {{40.0, 50.3}, {36.0, 67.3}}, label: 'A'
+                  Other, 0x10873a940, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10873aa80, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x1087388c0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10873b340, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873bd40, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873bc00, {{181.0, 116.0}, {259.0, 47.0}}, label: 'Calls 7; mode 0'
+                            Button, 0x10873b200, {{207.3, 163.0}, {232.7, 97.3}}, label: 'Font20'
+                              StaticText, 0x10873b5c0, {{237.3, 177.7}, {172.7, 67.3}}, label: 'Font20'
+                            Button, 0x10873a6c0, {{136.7, 260.3}, {303.3, 97.3}}, label: 'Plus20'
+                              StaticText, 0x10873b980, {{242.3, 275.0}, {167.3, 67.3}}, label: 'Plus20'
+                            Button, 0x10873ae40, {{207.0, 357.7}, {233.0, 68.0}}, label: 'Red plus'
+                              StaticText, 0x10873b840, {{207.0, 357.7}, {206.0, 68.0}}, label: 'Red plus'
+                            Button, 0x10873af80, {{99.7, 425.7}, {340.3, 97.3}}, label: 'Override'
+                              StaticText, 0x10873b480, {{205.3, 440.7}, {204.3, 67.3}}, label: 'Override'
+                            Button, 0x10873a080, {{46.3, 523.0}, {393.7, 117.3}}, label: 'Children'
+                              StaticText, 0x10873a440, {{152.3, 538.0}, {257.7, 87.3}}, label: 'Children'
+                            Button, 0x10873be80, {{273.0, 640.3}, {167.0, 59.0}}, label: 'Next style'
+                              StaticText, 0x10873b700, {{273.0, 646.3}, {167.0, 47.0}}, label: 'Next style'
+                            Button, 0x108739e00, {{173.0, 699.3}, {267.0, 59.0}}, label: 'Toggle direction'
+                              StaticText, 0x10873bac0, {{173.0, 705.3}, {267.0, 47.0}}, label: 'Toggle direction'
+                  Toolbar, 0x10873a580, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1056afd40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x108738b40, pid: 31173, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1056afc00, pid: 31173, label: 'Bodymenu'
+  }
+
+    t =    25.41s Find the Application 'dev.natively.bodymenu'
+    t =    25.58s Added attachment named 'after-light-large-rtl'
+    t =    25.58s Tap "Red plus" Button
+    t =    25.58s     Wait for dev.natively.bodymenu to idle
+    t =    25.59s     Find the "Red plus" Button
+    t =    25.61s     Check for interrupting elements affecting "Red plus" Button
+    t =    25.64s     Synthesize event
+    t =    25.96s     Wait for dev.natively.bodymenu to idle
+    t =    26.23s Waiting 3.0s for "Calls 8; mode 0" StaticText to exist
+    t =    27.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 8; mode 0" StaticText`
+    t =    27.26s         Checking existence of `"Calls 8; mode 0" StaticText`
+    t =    27.28s Tear Down
+Test Case '-[ControlTests.ControlTests testAfterLarge]' passed (27.541 seconds).
+Test Case '-[ControlTests.ControlTests testAfterLight]' started.
+    t =     0.00s Start Test at 2026-11-05 21:57:02.760
+    t =     0.03s Set Up
+    t =     0.03s Open dev.natively.bodymenu
+    t =     0.03s     Launch dev.natively.bodymenu
+    t =     0.03s         Terminate dev.natively.bodymenu:31173
+    t =     1.08s         Setting up automation session
+    t =     3.68s         Wait for dev.natively.bodymenu to idle
+    t =     5.66s Waiting 30.0s for "Next style" Button to exist
+    t =     6.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     6.70s         Checking existence of `"Next style" Button`
+    t =     6.77s Requesting snapshot of accessibility hierarchy for app with pid 32072
+    t =     6.91s Requesting snapshot of accessibility hierarchy for app with pid 32072
+BUTTON AX after-light-idle: Attributes: Application, 0x108739180, pid: 32072, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x108739180, pid: 32072, label: 'Bodymenu'
+    Window (Main), 0x1087392c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10873a800, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10873a580, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10873a940, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x10873aa80, {{20.0, 62.0}, {80.3, 44.0}}, label: 'L'
+                      StaticText, 0x1087388c0, {{69.3, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x10873b340, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x10873bd40, {{337.7, 62.0}, {82.3, 44.0}}, label: 'A'
+                      StaticText, 0x108739e00, {{387.0, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x10873bac0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10873be80, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10873b700, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10873a080, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873a440, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873af80, {{0.0, 116.0}, {101.0, 17.0}}, label: 'Calls 0; mode 0'
+                            Button, 0x10873b480, {{0.0, 133.0}, {103.0, 54.0}}, label: 'Font20'
+                              StaticText, 0x10873ae40, {{20.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x10873b840, {{0.0, 187.0}, {130.0, 54.0}}, label: 'Plus20'
+                              StaticText, 0x10873a6c0, {{49.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x10873b980, {{0.0, 241.0}, {105.3, 24.0}}, label: 'Red plus'
+                              StaticText, 0x10873b200, {{29.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x10873b5c0, {{0.0, 265.0}, {145.0, 54.0}}, label: 'Override'
+                              StaticText, 0x10873bc00, {{49.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x10873ad00, {{0.0, 319.0}, {162.0, 61.3}}, label: 'Children'
+                              StaticText, 0x10873b0c0, {{47.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x10873a1c0, {{0.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x10873a300, {{0.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x108738dc0, {{0.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x108739900, {{0.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Toolbar, 0x1056afc00, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1056afd40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x108739180, pid: 32072, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1056ad7c0, pid: 32072, label: 'Bodymenu'
+  }
+
+    t =     6.94s Find the Application 'dev.natively.bodymenu'
+    t =     7.08s Added attachment named 'after-light-idle'
+    t =     7.08s Tap "Font20" Button
+    t =     7.08s     Wait for dev.natively.bodymenu to idle
+    t =     7.09s     Find the "Font20" Button
+    t =     7.11s     Check for interrupting elements affecting "Font20" Button
+    t =     7.13s     Synthesize event
+    t =     7.48s     Wait for dev.natively.bodymenu to idle
+    t =     8.18s Waiting 3.0s for "Calls 1; mode 0" StaticText to exist
+    t =     9.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 1; mode 0" StaticText`
+    t =     9.22s         Checking existence of `"Calls 1; mode 0" StaticText`
+    t =     9.24s Tap "Plus20" Button
+    t =     9.24s     Wait for dev.natively.bodymenu to idle
+    t =     9.25s     Find the "Plus20" Button
+    t =     9.27s     Check for interrupting elements affecting "Plus20" Button
+    t =     9.29s     Synthesize event
+    t =     9.59s     Wait for dev.natively.bodymenu to idle
+    t =    10.30s Waiting 3.0s for "Calls 2; mode 0" StaticText to exist
+    t =    11.35s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 2; mode 0" StaticText`
+    t =    11.35s         Checking existence of `"Calls 2; mode 0" StaticText`
+    t =    11.38s Tap "Red plus" Button
+    t =    11.38s     Wait for dev.natively.bodymenu to idle
+    t =    11.38s     Find the "Red plus" Button
+    t =    11.40s     Check for interrupting elements affecting "Red plus" Button
+    t =    11.42s     Synthesize event
+    t =    11.72s     Wait for dev.natively.bodymenu to idle
+    t =    11.98s Waiting 3.0s for "Calls 3; mode 0" StaticText to exist
+    t =    13.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 3; mode 0" StaticText`
+    t =    13.02s         Checking existence of `"Calls 3; mode 0" StaticText`
+    t =    13.04s Tap "Override" Button
+    t =    13.04s     Wait for dev.natively.bodymenu to idle
+    t =    13.04s     Find the "Override" Button
+    t =    13.06s     Check for interrupting elements affecting "Override" Button
+    t =    13.08s     Synthesize event
+    t =    13.38s     Wait for dev.natively.bodymenu to idle
+    t =    14.09s Waiting 3.0s for "Calls 4; mode 0" StaticText to exist
+    t =    15.11s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 4; mode 0" StaticText`
+    t =    15.11s         Checking existence of `"Calls 4; mode 0" StaticText`
+    t =    15.13s Tap "Children" Button
+    t =    15.13s     Wait for dev.natively.bodymenu to idle
+    t =    15.13s     Find the "Children" Button
+    t =    15.15s     Check for interrupting elements affecting "Children" Button
+    t =    15.17s     Synthesize event
+    t =    15.47s     Wait for dev.natively.bodymenu to idle
+    t =    16.17s Waiting 3.0s for "Calls 5; mode 0" StaticText to exist
+    t =    17.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 5; mode 0" StaticText`
+    t =    17.19s         Checking existence of `"Calls 5; mode 0" StaticText`
+    t =    17.21s Tap "L" Button
+    t =    17.21s     Wait for dev.natively.bodymenu to idle
+    t =    17.21s     Find the "L" Button
+    t =    17.23s     Check for interrupting elements affecting "L" Button
+    t =    17.25s     Synthesize event
+    t =    17.55s     Wait for dev.natively.bodymenu to idle
+    t =    18.25s Waiting 3.0s for "Calls 6; mode 0" StaticText to exist
+    t =    19.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 6; mode 0" StaticText`
+    t =    19.29s         Checking existence of `"Calls 6; mode 0" StaticText`
+    t =    19.31s Tap "A" Button
+    t =    19.31s     Wait for dev.natively.bodymenu to idle
+    t =    19.32s     Find the "A" Button
+    t =    19.33s     Check for interrupting elements affecting "A" Button
+    t =    19.36s     Synthesize event
+    t =    19.66s     Wait for dev.natively.bodymenu to idle
+    t =    20.42s Waiting 3.0s for "Calls 7; mode 0" StaticText to exist
+    t =    21.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 7; mode 0" StaticText`
+    t =    21.45s         Checking existence of `"Calls 7; mode 0" StaticText`
+    t =    21.47s Tap "Next style" Button
+    t =    21.47s     Wait for dev.natively.bodymenu to idle
+    t =    21.48s     Find the "Next style" Button
+    t =    21.49s     Check for interrupting elements affecting "Next style" Button
+    t =    21.51s     Synthesize event
+    t =    21.81s     Wait for dev.natively.bodymenu to idle
+    t =    22.08s Requesting snapshot of accessibility hierarchy for app with pid 32072
+    t =    22.17s Requesting snapshot of accessibility hierarchy for app with pid 32072
+BUTTON AX after-light-updated: Attributes: Application, 0x108739180, pid: 32072, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x108739180, pid: 32072, label: 'Bodymenu'
+    Window (Main), 0x1087392c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10873a800, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10873a580, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10873bac0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x10873be80, {{20.0, 62.0}, {80.3, 44.0}}, label: 'L'
+                      StaticText, 0x10873b700, {{69.3, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x10873a080, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x10873a440, {{337.7, 62.0}, {82.3, 44.0}}, label: 'A'
+                      StaticText, 0x108738dc0, {{387.0, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x108739900, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10873a1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10873a300, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10873ad00, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873b0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873b5c0, {{0.0, 116.0}, {97.0, 17.0}}, label: 'Calls 7; mode 1'
+                            Button, 0x10873bc00, {{0.0, 133.0}, {103.0, 54.0}}, label: 'Font20'
+                              StaticText, 0x10873b980, {{20.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x10873b200, {{0.0, 187.0}, {130.0, 54.0}}, label: 'Plus20'
+                              StaticText, 0x10873b840, {{49.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x10873a6c0, {{0.0, 241.0}, {105.3, 24.0}}, label: 'Red plus'
+                              StaticText, 0x10873b480, {{29.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x10873ae40, {{0.0, 265.0}, {145.0, 54.0}}, label: 'Override'
+                              StaticText, 0x10873af80, {{49.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x10873a940, {{0.0, 319.0}, {162.0, 61.3}}, label: 'Children'
+                              StaticText, 0x10873bd40, {{47.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x108739e00, {{0.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x10873b340, {{0.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x10873aa80, {{0.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x1087388c0, {{0.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Toolbar, 0x1056afc00, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1056afd40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x108739180, pid: 32072, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1056ad7c0, pid: 32072, label: 'Bodymenu'
+  }
+
+    t =    22.19s Find the Application 'dev.natively.bodymenu'
+    t =    22.33s Added attachment named 'after-light-updated'
+    t =    22.33s Tap "Next style" Button
+    t =    22.33s     Wait for dev.natively.bodymenu to idle
+    t =    22.33s     Find the "Next style" Button
+    t =    22.35s     Check for interrupting elements affecting "Next style" Button
+    t =    22.38s     Synthesize event
+    t =    22.67s     Wait for dev.natively.bodymenu to idle
+    t =    22.95s Requesting snapshot of accessibility hierarchy for app with pid 32072
+    t =    23.04s Requesting snapshot of accessibility hierarchy for app with pid 32072
+BUTTON AX after-light-cleared: Attributes: Application, 0x108739180, pid: 32072, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x108739180, pid: 32072, label: 'Bodymenu'
+    Window (Main), 0x1087392c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10873a800, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10873a580, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x108739900, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x10873a1c0, {{20.0, 62.0}, {79.0, 44.0}}, label: 'L'
+                      StaticText, 0x10873a300, {{71.0, 75.3}, {8.0, 17.0}}, label: 'L'
+                    StaticText, 0x10873ad00, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x10873b0c0, {{339.7, 62.0}, {80.3, 44.0}}, label: 'A'
+                      StaticText, 0x10873aa80, {{390.3, 75.3}, {9.3, 17.0}}, label: 'A'
+                  Other, 0x1087388c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x108739e00, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10873b340, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10873a940, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873bd40, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873ae40, {{0.0, 116.0}, {99.0, 17.0}}, label: 'Calls 7; mode 2'
+                            Button, 0x10873af80, {{0.0, 133.0}, {86.0, 47.0}}, label: 'Font20'
+                              StaticText, 0x10873a6c0, {{20.0, 148.0}, {46.0, 17.0}}, label: 'Font20'
+                            Button, 0x10873b480, {{0.0, 180.0}, {115.3, 50.3}}, label: 'Plus20'
+                              StaticText, 0x10873b200, {{50.7, 196.7}, {44.3, 17.0}}, label: 'Plus20'
+                            Button, 0x10873b840, {{0.0, 230.3}, {87.0, 21.7}}, label: 'Red plus'
+                              StaticText, 0x10873bc00, {{31.0, 232.7}, {56.0, 17.0}}, label: 'Red plus'
+                            Button, 0x10873b980, {{0.0, 252.0}, {127.0, 50.3}}, label: 'Override'
+                              StaticText, 0x10873b5c0, {{51.0, 268.3}, {56.0, 17.0}}, label: 'Override'
+                            Button, 0x10873bac0, {{0.0, 302.3}, {125.0, 50.3}}, label: 'Children'
+                              StaticText, 0x10873a440, {{51.0, 318.7}, {54.0, 17.0}}, label: 'Children'
+                            Button, 0x108738dc0, {{0.0, 352.7}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x10873a080, {{0.0, 358.7}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x10873be80, {{0.0, 381.7}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10873b700, {{0.0, 387.7}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Toolbar, 0x1056afc00, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1056afd40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x108739180, pid: 32072, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1056ad7c0, pid: 32072, label: 'Bodymenu'
+  }
+
+    t =    23.06s Find the Application 'dev.natively.bodymenu'
+    t =    23.19s Added attachment named 'after-light-cleared'
+    t =    23.19s Tap "Next style" Button
+    t =    23.19s     Wait for dev.natively.bodymenu to idle
+    t =    23.20s     Find the "Next style" Button
+    t =    23.22s     Check for interrupting elements affecting "Next style" Button
+    t =    23.24s     Synthesize event
+    t =    23.53s     Wait for dev.natively.bodymenu to idle
+    t =    23.80s Find the "Plus20" Button
+    t =    23.81s Requesting snapshot of accessibility hierarchy for app with pid 32072
+    t =    23.90s Requesting snapshot of accessibility hierarchy for app with pid 32072
+BUTTON AX after-light-disabled: Attributes: Application, 0x108739180, pid: 32072, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x108739180, pid: 32072, label: 'Bodymenu'
+    Window (Main), 0x1087392c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10873a800, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10873a580, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x1087388c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x108739e00, {{20.0, 62.0}, {80.3, 44.0}}, label: 'L', Disabled
+                      StaticText, 0x10873b340, {{69.3, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x10873a940, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x10873bd40, {{337.7, 62.0}, {82.3, 44.0}}, label: 'A', Disabled
+                      StaticText, 0x10873be80, {{387.0, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x10873b700, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x108738dc0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10873a080, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10873bac0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873a440, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873b980, {{0.0, 116.0}, {100.0, 17.0}}, label: 'Calls 7; mode 3'
+                            Button, 0x10873b5c0, {{0.0, 133.0}, {103.0, 54.0}}, label: 'Font20', Disabled
+                              StaticText, 0x10873b840, {{20.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x10873bc00, {{0.0, 187.0}, {130.0, 54.0}}, label: 'Plus20', Disabled
+                              StaticText, 0x10873b480, {{49.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x10873b200, {{0.0, 241.0}, {105.3, 24.0}}, label: 'Red plus', Disabled
+                              StaticText, 0x10873af80, {{29.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x10873a6c0, {{0.0, 265.0}, {145.0, 54.0}}, label: 'Override', Disabled
+                              StaticText, 0x10873ae40, {{49.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x108739900, {{0.0, 319.0}, {162.0, 61.3}}, label: 'Children', Disabled
+                              StaticText, 0x10873b0c0, {{47.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x10873aa80, {{0.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x10873ad00, {{0.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x10873a1c0, {{0.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10873a300, {{0.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Toolbar, 0x1056afc00, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1056afd40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x108739180, pid: 32072, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1056ad7c0, pid: 32072, label: 'Bodymenu'
+  }
+
+    t =    23.93s Find the Application 'dev.natively.bodymenu'
+    t =    24.06s Added attachment named 'after-light-disabled'
+    t =    24.06s Tap "Next style" Button
+    t =    24.06s     Wait for dev.natively.bodymenu to idle
+    t =    24.07s     Find the "Next style" Button
+    t =    24.08s     Check for interrupting elements affecting "Next style" Button
+    t =    24.10s     Synthesize event
+    t =    24.40s     Wait for dev.natively.bodymenu to idle
+    t =    24.68s Tap "Toggle direction" Button
+    t =    24.68s     Wait for dev.natively.bodymenu to idle
+    t =    24.69s     Find the "Toggle direction" Button
+    t =    24.71s     Check for interrupting elements affecting "Toggle direction" Button
+    t =    24.73s     Synthesize event
+    t =    25.02s     Wait for dev.natively.bodymenu to idle
+    t =    25.30s Requesting snapshot of accessibility hierarchy for app with pid 32072
+    t =    25.39s Requesting snapshot of accessibility hierarchy for app with pid 32072
+BUTTON AX after-light-rtl: Attributes: Application, 0x108739180, pid: 32072, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x108739180, pid: 32072, label: 'Bodymenu'
+    Window (Main), 0x1087392c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10873a800, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10873a580, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10873b700, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x108738dc0, {{339.7, 62.0}, {80.3, 44.0}}, label: 'L'
+                      StaticText, 0x10873a080, {{360.0, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x10873bac0, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x10873a440, {{20.0, 62.0}, {82.3, 44.0}}, label: 'A'
+                      StaticText, 0x10873a1c0, {{40.3, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x10873a300, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10873aa80, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10873ad00, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x108739900, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873b0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873a6c0, {{340.0, 116.0}, {100.0, 17.0}}, label: 'Calls 7; mode 0'
+                            Button, 0x10873ae40, {{337.0, 133.0}, {103.0, 54.0}}, label: 'Font20'
+                              StaticText, 0x10873b200, {{357.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x10873af80, {{310.0, 187.0}, {130.0, 54.0}}, label: 'Plus20'
+                              StaticText, 0x10873bc00, {{359.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x10873b480, {{334.7, 241.0}, {105.3, 24.0}}, label: 'Red plus'
+                              StaticText, 0x10873b5c0, {{335.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x10873b840, {{295.0, 265.0}, {145.0, 54.0}}, label: 'Override'
+                              StaticText, 0x10873b980, {{344.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x1087388c0, {{278.0, 319.0}, {162.0, 61.3}}, label: 'Children'
+                              StaticText, 0x10873bd40, {{325.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x10873be80, {{375.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x10873a940, {{375.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x108739e00, {{335.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10873b340, {{335.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Toolbar, 0x1056afc00, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x1056afd40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x108739180, pid: 32072, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1056ad7c0, pid: 32072, label: 'Bodymenu'
+  }
+
+    t =    25.42s Find the Application 'dev.natively.bodymenu'
+    t =    25.56s Added attachment named 'after-light-rtl'
+    t =    25.56s Tap "Red plus" Button
+    t =    25.56s     Wait for dev.natively.bodymenu to idle
+    t =    25.57s     Find the "Red plus" Button
+    t =    25.59s     Check for interrupting elements affecting "Red plus" Button
+    t =    25.61s     Synthesize event
+    t =    25.90s     Wait for dev.natively.bodymenu to idle
+    t =    26.18s Waiting 3.0s for "Calls 8; mode 0" StaticText to exist
+    t =    27.20s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 8; mode 0" StaticText`
+    t =    27.20s         Checking existence of `"Calls 8; mode 0" StaticText`
+    t =    27.22s Tear Down
+Test Case '-[ControlTests.ControlTests testAfterLight]' passed (27.433 seconds).
+Test Case '-[ControlTests.ControlTests testApplicationDisabledInput]' started.
+    t =     0.00s Start Test at 2026-11-05 21:57:30.194
+    t =     0.02s Set Up
+    t =     0.02s Open dev.natively.bodymenu
+    t =     0.02s     Launch dev.natively.bodymenu
+    t =     0.02s         Terminate dev.natively.bodymenu:32072
+    t =     1.12s         Setting up automation session
+    t =     3.50s         Wait for dev.natively.bodymenu to idle
+    t =     5.38s Waiting 30.0s for "Next style" Button to exist
+    t =     6.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     6.41s         Checking existence of `"Next style" Button`
+    t =     6.46s Tap "Next style" Button
+    t =     6.46s     Wait for dev.natively.bodymenu to idle
+    t =     6.47s     Find the "Next style" Button
+    t =     6.48s     Check for interrupting elements affecting "Next style" Button
+    t =     6.50s     Synthesize event
+    t =     6.84s     Wait for dev.natively.bodymenu to idle
+    t =     7.12s Tap "Next style" Button
+    t =     7.12s     Wait for dev.natively.bodymenu to idle
+    t =     7.12s     Find the "Next style" Button
+    t =     7.14s     Check for interrupting elements affecting "Next style" Button
+    t =     7.16s     Synthesize event
+    t =     7.45s     Wait for dev.natively.bodymenu to idle
+    t =     7.73s Tap "Next style" Button
+    t =     7.73s     Wait for dev.natively.bodymenu to idle
+    t =     7.74s     Find the "Next style" Button
+    t =     7.76s     Check for interrupting elements affecting "Next style" Button
+    t =     7.78s     Synthesize event
+    t =     8.07s     Wait for dev.natively.bodymenu to idle
+    t =     8.35s Waiting 3.0s for "Calls 0; mode 3" StaticText to exist
+    t =     9.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 0; mode 3" StaticText`
+    t =     9.39s         Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     9.40s Find the "Font20" Button
+    t =     9.42s Tap "Font20" Button[0.50, 0.50]
+    t =     9.42s     Wait for dev.natively.bodymenu to idle
+    t =     9.43s     Find the "Font20" Button
+    t =     9.44s     Check for interrupting elements affecting "Font20" Button
+    t =     9.46s     Synthesize event
+    t =     9.46s         Find the "Font20" Button
+    t =     9.48s         Find the "Font20" Button
+    t =     9.51s         Find the "Font20" Button
+    t =     9.82s     Wait for dev.natively.bodymenu to idle
+    t =     9.82s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     9.83s Find the "Plus20" Button
+    t =     9.85s Tap "Plus20" Button[0.50, 0.50]
+    t =     9.85s     Wait for dev.natively.bodymenu to idle
+    t =     9.86s     Find the "Plus20" Button
+    t =     9.87s     Check for interrupting elements affecting "Plus20" Button
+    t =     9.89s     Synthesize event
+    t =     9.89s         Find the "Plus20" Button
+    t =     9.92s         Find the "Plus20" Button
+    t =     9.94s         Find the "Plus20" Button
+    t =    10.24s     Wait for dev.natively.bodymenu to idle
+    t =    10.25s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =    10.26s Find the "Red plus" Button
+    t =    10.28s Tap "Red plus" Button[0.50, 0.50]
+    t =    10.28s     Wait for dev.natively.bodymenu to idle
+    t =    10.28s     Find the "Red plus" Button
+    t =    10.30s     Check for interrupting elements affecting "Red plus" Button
+    t =    10.32s     Synthesize event
+    t =    10.33s         Find the "Red plus" Button
+    t =    10.35s         Find the "Red plus" Button
+    t =    10.37s         Find the "Red plus" Button
+    t =    10.68s     Wait for dev.natively.bodymenu to idle
+    t =    10.69s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =    10.70s Find the "L" Button
+    t =    10.72s Tap "L" Button[0.50, 0.50]
+    t =    10.72s     Wait for dev.natively.bodymenu to idle
+    t =    10.72s     Find the "L" Button
+    t =    10.74s     Check for interrupting elements affecting "L" Button
+    t =    10.76s     Synthesize event
+    t =    10.76s         Find the "L" Button
+    t =    10.79s         Find the "L" Button
+    t =    10.81s         Find the "L" Button
+    t =    11.12s     Wait for dev.natively.bodymenu to idle
+    t =    11.12s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =    11.14s Find the "A" Button
+    t =    11.15s Tap "A" Button[0.50, 0.50]
+    t =    11.15s     Wait for dev.natively.bodymenu to idle
+    t =    11.16s     Find the "A" Button
+    t =    11.17s     Check for interrupting elements affecting "A" Button
+    t =    11.20s     Synthesize event
+    t =    11.20s         Find the "A" Button
+    t =    11.22s         Find the "A" Button
+    t =    11.24s         Find the "A" Button
+    t =    11.55s     Wait for dev.natively.bodymenu to idle
+    t =    11.56s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =    11.57s Requesting snapshot of accessibility hierarchy for app with pid 33051
+    t =    11.65s Requesting snapshot of accessibility hierarchy for app with pid 33051
+BUTTON AX application-disabled-input: Attributes: Application, 0x1087392c0, pid: 33051, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x1087392c0, pid: 33051, label: 'Bodymenu'
+    Window (Main), 0x108739680, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x108739540, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x108739400, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10873aa80, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10873ad00, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x108739900, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10873b0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x108739e00, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x10873b340, {{20.0, 62.0}, {80.3, 44.0}}, label: 'L', Disabled
+                      StaticText, 0x10873a440, {{69.3, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x10873a1c0, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x10873bac0, {{337.7, 62.0}, {82.3, 44.0}}, label: 'A', Disabled
+                      StaticText, 0x1087388c0, {{387.0, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x1087397c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10873a800, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10873a580, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10873a300, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10873b200, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10873a6c0, {{0.0, 116.0}, {101.0, 17.0}}, label: 'Calls 0; mode 3'
+                            Button, 0x10873b700, {{0.0, 133.0}, {103.0, 54.0}}, label: 'Font20', Disabled
+                              StaticText, 0x10873bd40, {{20.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x10873b840, {{0.0, 187.0}, {130.0, 54.0}}, label: 'Plus20', Disabled
+                              StaticText, 0x10873b980, {{49.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x10873b480, {{0.0, 241.0}, {105.3, 24.0}}, label: 'Red plus', Disabled
+                              StaticText, 0x10873b5c0, {{29.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x10873af80, {{0.0, 265.0}, {145.0, 54.0}}, label: 'Override', Disabled
+                              StaticText, 0x10873bc00, {{49.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x10873ae40, {{0.0, 319.0}, {162.0, 61.3}}, label: 'Children', Disabled
+                              StaticText, 0x108738dc0, {{47.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x10873a080, {{0.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x1056ad7c0, {{0.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x1056afc00, {{0.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x1056afd40, {{0.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Toolbar, 0x1056ad900, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x108b30000, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x1087392c0, pid: 33051, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x108b30140, pid: 33051, label: 'Bodymenu'
+  }
+
+    t =    11.68s Find the Application 'dev.natively.bodymenu'
+    t =    11.82s Added attachment named 'application-disabled-input'
+    t =    11.82s Tear Down
+Test Case '-[ControlTests.ControlTests testApplicationDisabledInput]' passed (12.121 seconds).
+Test Case '-[ControlTests.ControlTests testReferenceDark]' started.
+    t =     0.00s Start Test at 2026-11-05 21:57:42.316
+    t =     0.03s Set Up
+    t =     0.03s Open dev.natively.bodydriver20261104
+    t =     0.03s     Launch dev.natively.bodydriver20261104
+2026-11-05 21:57:42.561 xcodebuild[29484:5734331] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-05 21:57:42.561 xcodebuild[29484:5734331] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-11-05 21:57:42.589 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     0.67s         Setting up automation session
+    t =     3.43s         Wait for dev.natively.bodydriver20261104 to idle
+2026-11-05 21:57:45.769 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:57:45.769 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     3.45s Unable to monitor event loop
+2026-11-05 21:57:45.770 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     4.46s Waiting 30.0s for "Next style" Button to exist
+    t =     5.48s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     5.48s         Checking existence of `"Next style" Button`
+    t =     5.48s         Capturing element debug description
+    t =     6.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     6.51s         Checking existence of `"Next style" Button`
+    t =     6.51s         Capturing element debug description
+    t =     7.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     7.55s         Checking existence of `"Next style" Button`
+    t =     7.55s         Capturing element debug description
+    t =     8.48s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     8.48s         Checking existence of `"Next style" Button`
+    t =     8.48s         Capturing element debug description
+    t =     9.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     9.51s         Checking existence of `"Next style" Button`
+    t =     9.51s         Capturing element debug description
+    t =    10.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    10.54s         Checking existence of `"Next style" Button`
+    t =    10.54s         Capturing element debug description
+    t =    11.47s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    11.47s         Checking existence of `"Next style" Button`
+    t =    11.47s         Capturing element debug description
+    t =    12.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    12.51s         Checking existence of `"Next style" Button`
+    t =    12.51s         Capturing element debug description
+    t =    13.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    13.53s         Checking existence of `"Next style" Button`
+    t =    13.54s         Capturing element debug description
+    t =    14.56s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    14.56s         Checking existence of `"Next style" Button`
+    t =    14.56s         Capturing element debug description
+    t =    15.47s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    15.47s         Checking existence of `"Next style" Button`
+    t =    15.47s         Capturing element debug description
+    t =    16.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    16.49s         Checking existence of `"Next style" Button`
+    t =    16.49s         Capturing element debug description
+    t =    17.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    17.51s         Checking existence of `"Next style" Button`
+    t =    17.51s         Capturing element debug description
+    t =    18.56s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    18.82s         Checking existence of `"Next style" Button`
+    t =    18.82s         Capturing element debug description
+    t =    19.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    19.55s         Checking existence of `"Next style" Button`
+    t =    19.58s         Capturing element debug description
+<unknown>:0: error: -[ControlTests.ControlTests testReferenceDark] : dev.natively.bodydriver20261104 crashed
+    t =    20.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    20.54s         Checking existence of `"Next style" Button`
+    t =    20.54s         Capturing element debug description
+    t =    21.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    21.47s         Checking existence of `"Next style" Button`
+    t =    21.47s         Capturing element debug description
+    t =    22.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    22.50s         Checking existence of `"Next style" Button`
+    t =    22.50s         Capturing element debug description
+    t =    23.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    23.55s         Checking existence of `"Next style" Button`
+    t =    23.55s         Capturing element debug description
+    t =    24.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    24.49s         Checking existence of `"Next style" Button`
+    t =    24.49s         Capturing element debug description
+    t =    25.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    25.51s         Checking existence of `"Next style" Button`
+    t =    25.51s         Capturing element debug description
+    t =    26.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    26.54s         Checking existence of `"Next style" Button`
+    t =    26.55s         Capturing element debug description
+    t =    27.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    27.49s         Checking existence of `"Next style" Button`
+    t =    27.49s         Capturing element debug description
+    t =    28.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    28.50s         Checking existence of `"Next style" Button`
+    t =    28.50s         Capturing element debug description
+    t =    29.52s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    29.52s         Checking existence of `"Next style" Button`
+    t =    29.52s         Capturing element debug description
+    t =    30.55s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    30.55s         Checking existence of `"Next style" Button`
+    t =    30.55s         Capturing element debug description
+    t =    31.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    31.49s         Checking existence of `"Next style" Button`
+    t =    31.49s         Capturing element debug description
+    t =    32.52s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    32.53s         Checking existence of `"Next style" Button`
+    t =    32.53s         Capturing element debug description
+    t =    33.56s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    33.57s         Checking existence of `"Next style" Button`
+    t =    33.57s         Capturing element debug description
+    t =    34.50s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    34.50s         Checking existence of `"Next style" Button`
+    t =    34.50s         Capturing element debug description
+    t =    34.50s     Checking existence of `"Next style" Button`
+    t =    35.51s     Checking existence of `"Next style" Button` (retry 1)
+    t =    36.51s     Checking existence of `"Next style" Button` (retry 2)
+    t =    36.51s Collecting debug information to assist test failure triage
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/ControlTests.swift:16: error: -[ControlTests.ControlTests testReferenceDark] : XCTAssertTrue failed
+BUTTON AX reference-dark-idle: Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/ControlTests.swift:6: error: -[ControlTests.ControlTests testReferenceDark] : Element Target Application 'dev.natively.bodydriver20261104' cannot request screenshot data because it does not exist
+    t =    36.77s Tear Down
+    t =    36.85s Checking for reports corresponding to termination of 1 app(s).
+Test Case '-[ControlTests.ControlTests testReferenceDark]' failed (36.851 seconds).
+Test Case '-[ControlTests.ControlTests testReferenceDisabledInput]' started.
+    t =     0.00s Start Test at 2026-11-05 21:58:19.167
+    t =     0.04s Set Up
+    t =     0.04s Open dev.natively.bodydriver20261104
+    t =     0.04s     Launch dev.natively.bodydriver20261104
+2026-11-05 21:58:19.210 xcodebuild[29484:5734331] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-05 21:58:19.210 xcodebuild[29484:5734331] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-11-05 21:58:19.213 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     0.45s         Setting up automation session
+    t =     3.21s         Wait for dev.natively.bodydriver20261104 to idle
+    t =     3.23s Unable to monitor event loop
+2026-11-05 21:58:22.402 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:58:22.402 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:58:22.403 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     4.24s Waiting 30.0s for "Next style" Button to exist
+<unknown>:0: error: -[ControlTests.ControlTests testReferenceDisabledInput] : dev.natively.bodydriver20261104 crashed
+    t =     5.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     5.28s         Checking existence of `"Next style" Button`
+    t =     5.29s         Capturing element debug description
+    t =     6.31s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     6.31s         Checking existence of `"Next style" Button`
+    t =     6.32s         Capturing element debug description
+    t =     7.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     7.25s         Checking existence of `"Next style" Button`
+    t =     7.25s         Capturing element debug description
+    t =     8.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     8.30s         Checking existence of `"Next style" Button`
+    t =     8.30s         Capturing element debug description
+    t =     9.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     9.33s         Checking existence of `"Next style" Button`
+    t =     9.33s         Capturing element debug description
+    t =    10.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    10.26s         Checking existence of `"Next style" Button`
+    t =    10.26s         Capturing element debug description
+    t =    11.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    11.29s         Checking existence of `"Next style" Button`
+    t =    11.29s         Capturing element debug description
+    t =    12.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    12.32s         Checking existence of `"Next style" Button`
+    t =    12.32s         Capturing element debug description
+    t =    13.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    13.26s         Checking existence of `"Next style" Button`
+    t =    13.26s         Capturing element debug description
+    t =    14.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    14.30s         Checking existence of `"Next style" Button`
+    t =    14.31s         Capturing element debug description
+    t =    15.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    15.34s         Checking existence of `"Next style" Button`
+    t =    15.34s         Capturing element debug description
+    t =    16.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    16.28s         Checking existence of `"Next style" Button`
+    t =    16.28s         Capturing element debug description
+    t =    17.31s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    17.31s         Checking existence of `"Next style" Button`
+    t =    17.31s         Capturing element debug description
+    t =    18.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    18.34s         Checking existence of `"Next style" Button`
+    t =    18.34s         Capturing element debug description
+    t =    19.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    19.26s         Checking existence of `"Next style" Button`
+    t =    19.26s         Capturing element debug description
+    t =    20.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    20.29s         Checking existence of `"Next style" Button`
+    t =    20.30s         Capturing element debug description
+    t =    21.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    21.32s         Checking existence of `"Next style" Button`
+    t =    21.32s         Capturing element debug description
+    t =    22.24s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    22.25s         Checking existence of `"Next style" Button`
+    t =    22.25s         Capturing element debug description
+    t =    23.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    23.28s         Checking existence of `"Next style" Button`
+    t =    23.28s         Capturing element debug description
+    t =    24.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    24.31s         Checking existence of `"Next style" Button`
+    t =    24.31s         Capturing element debug description
+    t =    25.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    25.34s         Checking existence of `"Next style" Button`
+    t =    25.34s         Capturing element debug description
+    t =    26.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    26.27s         Checking existence of `"Next style" Button`
+    t =    26.27s         Capturing element debug description
+    t =    27.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    27.29s         Checking existence of `"Next style" Button`
+    t =    27.29s         Capturing element debug description
+    t =    28.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    28.33s         Checking existence of `"Next style" Button`
+    t =    28.33s         Capturing element debug description
+    t =    29.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    29.26s         Checking existence of `"Next style" Button`
+    t =    29.27s         Capturing element debug description
+    t =    30.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    30.29s         Checking existence of `"Next style" Button`
+    t =    30.29s         Capturing element debug description
+    t =    31.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    31.33s         Checking existence of `"Next style" Button`
+    t =    31.33s         Capturing element debug description
+    t =    32.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    32.27s         Checking existence of `"Next style" Button`
+    t =    32.27s         Capturing element debug description
+    t =    33.31s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    33.31s         Checking existence of `"Next style" Button`
+    t =    33.31s         Capturing element debug description
+    t =    34.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    34.27s         Checking existence of `"Next style" Button`
+    t =    34.27s         Capturing element debug description
+    t =    34.27s     Checking existence of `"Next style" Button`
+    t =    35.28s     Checking existence of `"Next style" Button` (retry 1)
+    t =    36.29s     Checking existence of `"Next style" Button` (retry 2)
+    t =    36.29s Collecting debug information to assist test failure triage
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/ControlTests.swift:49: error: -[ControlTests.ControlTests testReferenceDisabledInput] : XCTAssertTrue failed
+    t =    36.29s Tap "Next style" Button
+    t =    36.30s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    36.30s     Find the "Next style" Button
+    t =    37.30s     Retrying `Tap "Next style" Button` (attempt #2)
+    t =    37.30s         Wait for dev.natively.bodydriver20261104 to idle
+    t =    37.31s         Find the "Next style" Button
+    t =    38.32s     Retrying `Tap "Next style" Button` (attempt #3)
+    t =    38.32s         Wait for dev.natively.bodydriver20261104 to idle
+    t =    38.33s         Find the "Next style" Button
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/ControlTests.swift:50: error: -[ControlTests.ControlTests testReferenceDisabledInput] : Failed to application dev.natively.bodydriver20261104 is not running
+    t =    38.33s Tear Down
+    t =    38.43s Checking for reports corresponding to termination of 1 app(s).
+Test Case '-[ControlTests.ControlTests testReferenceDisabledInput]' failed (38.440 seconds).
+Test Case '-[ControlTests.ControlTests testReferenceLarge]' started.
+    t =     0.00s Start Test at 2026-11-05 21:58:57.609
+    t =     0.02s Set Up
+    t =     0.02s Open dev.natively.bodydriver20261104
+    t =     0.02s     Launch dev.natively.bodydriver20261104
+2026-11-05 21:58:57.632 xcodebuild[29484:5734331] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-05 21:58:57.632 xcodebuild[29484:5734331] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-11-05 21:58:57.634 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     0.23s         Setting up automation session
+    t =     2.85s         Wait for dev.natively.bodydriver20261104 to idle
+2026-11-05 21:59:00.492 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:59:00.492 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     2.88s Unable to monitor event loop
+2026-11-05 21:59:00.493 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     3.89s Waiting 30.0s for "Next style" Button to exist
+<unknown>:0: error: -[ControlTests.ControlTests testReferenceLarge] : dev.natively.bodydriver20261104 crashed
+    t =     4.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     4.97s         Checking existence of `"Next style" Button`
+    t =     4.97s         Capturing element debug description
+    t =     5.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     5.91s         Checking existence of `"Next style" Button`
+    t =     5.91s         Capturing element debug description
+    t =     6.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     6.96s         Checking existence of `"Next style" Button`
+    t =     6.96s         Capturing element debug description
+    t =     7.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     7.91s         Checking existence of `"Next style" Button`
+    t =     7.91s         Capturing element debug description
+    t =     8.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     8.96s         Checking existence of `"Next style" Button`
+    t =     8.96s         Capturing element debug description
+    t =     9.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     9.90s         Checking existence of `"Next style" Button`
+    t =     9.90s         Capturing element debug description
+    t =    10.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    10.94s         Checking existence of `"Next style" Button`
+    t =    10.94s         Capturing element debug description
+    t =    11.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    11.98s         Checking existence of `"Next style" Button`
+    t =    11.98s         Capturing element debug description
+    t =    12.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    12.92s         Checking existence of `"Next style" Button`
+    t =    12.92s         Capturing element debug description
+    t =    13.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    13.96s         Checking existence of `"Next style" Button`
+    t =    13.96s         Capturing element debug description
+    t =    14.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    14.90s         Checking existence of `"Next style" Button`
+    t =    14.90s         Capturing element debug description
+    t =    15.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    15.95s         Checking existence of `"Next style" Button`
+    t =    15.95s         Capturing element debug description
+    t =    16.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    16.99s         Checking existence of `"Next style" Button`
+    t =    16.99s         Capturing element debug description
+    t =    17.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    17.93s         Checking existence of `"Next style" Button`
+    t =    17.94s         Capturing element debug description
+    t =    18.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    18.98s         Checking existence of `"Next style" Button`
+    t =    18.98s         Capturing element debug description
+    t =    19.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    19.92s         Checking existence of `"Next style" Button`
+    t =    19.92s         Capturing element debug description
+    t =    20.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    20.96s         Checking existence of `"Next style" Button`
+    t =    20.96s         Capturing element debug description
+    t =    21.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    21.90s         Checking existence of `"Next style" Button`
+    t =    21.90s         Capturing element debug description
+    t =    22.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    22.94s         Checking existence of `"Next style" Button`
+    t =    22.94s         Capturing element debug description
+    t =    23.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    23.99s         Checking existence of `"Next style" Button`
+    t =    23.99s         Capturing element debug description
+    t =    24.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    24.93s         Checking existence of `"Next style" Button`
+    t =    24.93s         Capturing element debug description
+    t =    25.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    25.97s         Checking existence of `"Next style" Button`
+    t =    25.97s         Capturing element debug description
+    t =    26.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    26.90s         Checking existence of `"Next style" Button`
+    t =    26.90s         Capturing element debug description
+    t =    27.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    27.95s         Checking existence of `"Next style" Button`
+    t =    27.95s         Capturing element debug description
+    t =    28.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    29.00s         Checking existence of `"Next style" Button`
+    t =    29.00s         Capturing element debug description
+    t =    29.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    29.94s         Checking existence of `"Next style" Button`
+    t =    29.94s         Capturing element debug description
+    t =    30.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    30.97s         Checking existence of `"Next style" Button`
+    t =    30.97s         Capturing element debug description
+    t =    31.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    31.91s         Checking existence of `"Next style" Button`
+    t =    31.92s         Capturing element debug description
+    t =    32.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    32.96s         Checking existence of `"Next style" Button`
+    t =    32.96s         Capturing element debug description
+    t =    33.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    33.90s         Checking existence of `"Next style" Button`
+    t =    33.90s         Capturing element debug description
+    t =    33.92s     Checking existence of `"Next style" Button`
+    t =    34.92s     Checking existence of `"Next style" Button` (retry 1)
+    t =    35.94s     Checking existence of `"Next style" Button` (retry 2)
+    t =    35.94s Collecting debug information to assist test failure triage
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/ControlTests.swift:16: error: -[ControlTests.ControlTests testReferenceLarge] : XCTAssertTrue failed
+BUTTON AX reference-light-large-idle: Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/ControlTests.swift:6: error: -[ControlTests.ControlTests testReferenceLarge] : Element Target Application 'dev.natively.bodydriver20261104' cannot request screenshot data because it does not exist
+    t =    35.94s Tear Down
+    t =    35.98s Checking for reports corresponding to termination of 1 app(s).
+Test Case '-[ControlTests.ControlTests testReferenceLarge]' failed (35.991 seconds).
+Test Case '-[ControlTests.ControlTests testReferenceLight]' started.
+    t =     0.00s Start Test at 2026-11-05 21:59:33.600
+    t =     0.02s Set Up
+    t =     0.02s Open dev.natively.bodydriver20261104
+    t =     0.02s     Launch dev.natively.bodydriver20261104
+2026-11-05 21:59:33.625 xcodebuild[29484:5734331] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-05 21:59:33.625 xcodebuild[29484:5734331] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-11-05 21:59:33.627 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     0.23s         Setting up automation session
+    t =     2.83s         Wait for dev.natively.bodydriver20261104 to idle
+    t =     2.85s Unable to monitor event loop
+2026-11-05 21:59:36.453 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:59:36.453 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:59:36.453 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     3.89s Waiting 30.0s for "Next style" Button to exist
+<unknown>:0: error: -[ControlTests.ControlTests testReferenceLight] : dev.natively.bodydriver20261104 crashed
+    t =     4.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     4.93s         Checking existence of `"Next style" Button`
+    t =     4.93s         Capturing element debug description
+    t =     5.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     5.97s         Checking existence of `"Next style" Button`
+    t =     5.97s         Capturing element debug description
+    t =     6.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     6.90s         Checking existence of `"Next style" Button`
+    t =     6.90s         Capturing element debug description
+    t =     7.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     7.94s         Checking existence of `"Next style" Button`
+    t =     7.95s         Capturing element debug description
+    t =     8.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     8.98s         Checking existence of `"Next style" Button`
+    t =     8.98s         Capturing element debug description
+    t =     9.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     9.91s         Checking existence of `"Next style" Button`
+    t =     9.91s         Capturing element debug description
+    t =    10.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    10.94s         Checking existence of `"Next style" Button`
+    t =    10.95s         Capturing element debug description
+    t =    11.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    11.99s         Checking existence of `"Next style" Button`
+    t =    11.99s         Capturing element debug description
+    t =    12.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    12.93s         Checking existence of `"Next style" Button`
+    t =    12.93s         Capturing element debug description
+    t =    13.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    13.96s         Checking existence of `"Next style" Button`
+    t =    13.97s         Capturing element debug description
+    t =    14.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    14.91s         Checking existence of `"Next style" Button`
+    t =    14.91s         Capturing element debug description
+    t =    15.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    15.95s         Checking existence of `"Next style" Button`
+    t =    15.95s         Capturing element debug description
+    t =    16.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    16.98s         Checking existence of `"Next style" Button`
+    t =    16.99s         Capturing element debug description
+    t =    17.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    17.92s         Checking existence of `"Next style" Button`
+    t =    17.93s         Capturing element debug description
+    t =    18.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    18.96s         Checking existence of `"Next style" Button`
+    t =    18.96s         Capturing element debug description
+    t =    19.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    19.90s         Checking existence of `"Next style" Button`
+    t =    19.90s         Capturing element debug description
+    t =    20.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    20.94s         Checking existence of `"Next style" Button`
+    t =    20.94s         Capturing element debug description
+    t =    21.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    21.97s         Checking existence of `"Next style" Button`
+    t =    21.98s         Capturing element debug description
+    t =    22.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    22.90s         Checking existence of `"Next style" Button`
+    t =    22.90s         Capturing element debug description
+    t =    23.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    23.95s         Checking existence of `"Next style" Button`
+    t =    23.95s         Capturing element debug description
+    t =    24.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    24.98s         Checking existence of `"Next style" Button`
+    t =    24.99s         Capturing element debug description
+    t =    25.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    25.92s         Checking existence of `"Next style" Button`
+    t =    25.92s         Capturing element debug description
+    t =    26.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    26.96s         Checking existence of `"Next style" Button`
+    t =    26.96s         Capturing element debug description
+    t =    27.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    27.90s         Checking existence of `"Next style" Button`
+    t =    27.90s         Capturing element debug description
+    t =    28.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    28.94s         Checking existence of `"Next style" Button`
+    t =    28.95s         Capturing element debug description
+    t =    29.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    29.99s         Checking existence of `"Next style" Button`
+    t =    29.99s         Capturing element debug description
+    t =    30.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    30.92s         Checking existence of `"Next style" Button`
+    t =    30.92s         Capturing element debug description
+    t =    31.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    31.96s         Checking existence of `"Next style" Button`
+    t =    31.96s         Capturing element debug description
+    t =    32.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    32.90s         Checking existence of `"Next style" Button`
+    t =    32.90s         Capturing element debug description
+    t =    33.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =    33.91s         Checking existence of `"Next style" Button`
+    t =    33.91s         Capturing element debug description
+    t =    33.91s     Checking existence of `"Next style" Button`
+    t =    34.92s     Checking existence of `"Next style" Button` (retry 1)
+    t =    35.93s     Checking existence of `"Next style" Button` (retry 2)
+    t =    35.93s Collecting debug information to assist test failure triage
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/ControlTests.swift:16: error: -[ControlTests.ControlTests testReferenceLight] : XCTAssertTrue failed
+BUTTON AX reference-light-idle: Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/ControlTests.swift:6: error: -[ControlTests.ControlTests testReferenceLight] : Element Target Application 'dev.natively.bodydriver20261104' cannot request screenshot data because it does not exist
+    t =    35.94s Tear Down
+    t =    35.95s Checking for reports corresponding to termination of 1 app(s).
+Test Case '-[ControlTests.ControlTests testReferenceLight]' failed (35.948 seconds).
+Test Suite 'ControlTests' failed at 2026-11-05 22:00:09.548.
+	 Executed 8 tests, with 12 failures (0 unexpected) in 242.138 (242.146) seconds
+Test Suite 'ControlTests.xctest' failed at 2026-11-05 22:00:09.561.
+	 Executed 8 tests, with 12 failures (0 unexpected) in 242.138 (242.159) seconds
+Test Suite 'Selected tests' failed at 2026-11-05 22:00:09.562.
+	 Executed 8 tests, with 12 failures (0 unexpected) in 242.138 (242.161) seconds
+2026-11-05 22:00:09.616 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:00:09.616 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:00:09.617 xcodebuild[29484:5734331] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:00:09.884 xcodebuild[29484:5734331] [MT] IDETestOperationsObserverDebug: 257.535 elapsed -- Testing started completed.
+2026-11-05 22:00:09.884 xcodebuild[29484:5734331] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-05 22:00:09.884 xcodebuild[29484:5734331] [MT] IDETestOperationsObserverDebug: 257.535 sec, +257.535 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/ios27-application-reference-final.xcresult
+
+Failing tests:
+	ControlTests.testReferenceDark()
+	ControlTests.testReferenceDark()
+	ControlTests.testReferenceDark()
+	ControlTests.testReferenceDisabledInput()
+	ControlTests.testReferenceDisabledInput()
+	ControlTests.testReferenceDisabledInput()
+	ControlTests.testReferenceLarge()
+	ControlTests.testReferenceLarge()
+	ControlTests.testReferenceLarge()
+	ControlTests.testReferenceLight()
+	ControlTests.testReferenceLight()
+	ControlTests.testReferenceLight()
+
+** TEST EXECUTE FAILED **
+
+Testing started

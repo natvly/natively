@@ -3729,7 +3729,7 @@ public final class NativelyIosHost: NSObject {
                 }
 
             case .menuActive(let id, let owner, _):
-                guard natively_ios_app_bar_menu_abi_version() == 3 else { return .unsupportedViewType }
+                guard natively_ios_app_bar_menu_abi_version() == 5 else { return .unsupportedViewType }
                 guard !isInsideHeldBranch(id) else { return .invalidPublication }
                 guard nodes.contains(id) else { return .unknownNodeId }
                 guard ["AppBarIconButton", "IconButton", "TextButton", "UIButton"].contains(types[id] ?? ""), owner > 0, owner <= UInt64(Int64.max) else { return .invalidPropertyType }

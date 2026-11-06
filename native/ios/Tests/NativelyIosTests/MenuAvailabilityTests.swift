@@ -3,7 +3,7 @@ import XCTest
 
 final class MenuAvailabilityTests: XCTestCase {
     func testInitialAvailabilityDoesNotRaiseFrameworkFloor() {
-        for (major, minor, expected) in [(16, 0, 0), (16, 7, 0), (17, 0, 0), (17, 3, 0), (17, 4, 3), (17, 5, 3), (18, 0, 3), (26, 4, 3), (27, 0, 3)] {
+        for (major, minor, expected) in [(16, 0, 0), (16, 7, 0), (17, 0, 0), (17, 3, 0), (17, 4, 5), (17, 5, 5), (18, 0, 5), (26, 4, 5), (27, 0, 5)] {
             let version = OperatingSystemVersion(majorVersion: major, minorVersion: minor, patchVersion: 0)
             XCTAssertEqual(NativelyMeasurementHost.menuVersion(forIOS: version), UInt32(expected))
         }
@@ -11,7 +11,7 @@ final class MenuAvailabilityTests: XCTestCase {
 
     func testExportReflectsOnlyAdmittedMenuAvailability() {
         #if canImport(UIKit)
-        if #available(iOS 17.4, *) { XCTAssertEqual(natively_ios_app_bar_menu_abi_version(), 3) }
+        if #available(iOS 17.4, *) { XCTAssertEqual(natively_ios_app_bar_menu_abi_version(), 5) }
         else { XCTAssertEqual(natively_ios_app_bar_menu_abi_version(), 0) }
         #else
         XCTAssertEqual(natively_ios_app_bar_menu_abi_version(), 0)

@@ -1,0 +1,877 @@
+[
+  {
+    "path": "evidence/historical/after-light-large-rtl-before-final.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/matched-images/CF30C131-5508-4E24-84B8-9C974FC5F2AC.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "CF30C131-5508-4E24-84B8-9C974FC5F2AC.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-light-large-rtl_0_BF76AB89-7578-4466-BDB1-D05F51637EC4.png",
+      "timestamp": 1793909777.778
+    },
+    "role": "application",
+    "status": "failed production fitting, retained before trait correction",
+    "sha256": "b785ce016a61067e8e9bebf5ecf361e85e6c744f78b8c22e47dd739a24288a90"
+  },
+  {
+    "path": "evidence/historical/after-light-large-disabled-before-final.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/matched-images/3B6FFEB6-1A57-46C8-9303-FA2BED108AA3.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "3B6FFEB6-1A57-46C8-9303-FA2BED108AA3.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-light-large-disabled_0_64A50AAC-CDF6-41DC-A665-A2743790CC4C.png",
+      "timestamp": 1793909776.245
+    },
+    "role": "application",
+    "status": "failed production fitting, retained before trait correction",
+    "sha256": "3f22499b25957731c00abadab7ed7ca529ab6f86285880936c946e421cdad0ad"
+  },
+  {
+    "path": "evidence/historical/after-light-large-cleared-before-final.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/matched-images/44600616-7F39-477D-A7D5-568C25CCBF52.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "44600616-7F39-477D-A7D5-568C25CCBF52.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-light-large-cleared_0_BEA1059E-AC57-42D4-B26D-5B8C412C2934.png",
+      "timestamp": 1793909775.323
+    },
+    "role": "application",
+    "status": "failed production fitting, retained before trait correction",
+    "sha256": "ff6ab280a5a5692b4985f4898140dd90b0b773e40e9fcd825772ba95d4712a76"
+  },
+  {
+    "path": "evidence/historical/after-light-large-updated-before-final.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/matched-images/270F0167-DB2D-4110-B40B-02E0C942B462.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "270F0167-DB2D-4110-B40B-02E0C942B462.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-light-large-updated_0_7779A1BD-0B62-4B91-BA6A-7D81E7D817D5.png",
+      "timestamp": 1793909774.426
+    },
+    "role": "application",
+    "status": "failed production fitting, retained before trait correction",
+    "sha256": "82b1d95da25a7e850a2f66862d0b14be8e6cd437e384452b7ca333c470780295"
+  },
+  {
+    "path": "evidence/historical/after-light-large-idle-before-final.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/matched-images/7926C917-FCA4-4271-A2D1-B158EC45BA86.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "7926C917-FCA4-4271-A2D1-B158EC45BA86.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-light-large-idle_0_9965125F-6E0F-4282-A1CA-2801BB69EA14.png",
+      "timestamp": 1793909759.001
+    },
+    "role": "application",
+    "status": "failed production fitting, retained before trait correction",
+    "sha256": "0f42e8a7df7deb92ed2107516afcf0e9bd3714a6a378d3f2b81bb66b33921d77"
+  },
+  {
+    "path": "evidence/reference-dark-rtl.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/E7C7F901-025C-449F-B348-9359FA4D883F.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "E7C7F901-025C-449F-B348-9359FA4D883F.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-dark-rtl_0_EE302070-A160-4902-88B3-CBED2E9DA42A.png",
+      "timestamp": 1793910959.755
+    },
+    "role": "reference",
+    "sha256": "a22ec9cde827d091d5c9c726b79fc80f20be6929bec5a00b2b840838d8329171"
+  },
+  {
+    "path": "evidence/reference-dark-disabled.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/73BD6653-7D54-4E46-8617-C53A61643A9C.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "73BD6653-7D54-4E46-8617-C53A61643A9C.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-dark-disabled_0_2B8A6436-0070-475E-92E6-802D13AD616C.png",
+      "timestamp": 1793910958.116
+    },
+    "role": "reference",
+    "sha256": "9b11495fedddd5291dcd59adce0de7f7997d3af73812f8d960ed6cd679f9e2f0"
+  },
+  {
+    "path": "evidence/reference-dark-cleared.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/083FF097-D164-4072-A407-F4592EF0E799.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "083FF097-D164-4072-A407-F4592EF0E799.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-dark-cleared_0_A5DADCCD-340E-4530-AA83-6A4F0B0F2524.png",
+      "timestamp": 1793910957.186
+    },
+    "role": "reference",
+    "sha256": "8e29b36bf15e83e6fc35e41994ec8767e97896d9e31bd115415834cd1ee6f75f"
+  },
+  {
+    "path": "evidence/reference-dark-updated.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/424C5A48-F32D-4F06-924F-B7570F733BEB.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "424C5A48-F32D-4F06-924F-B7570F733BEB.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-dark-updated_0_AE13DB93-3315-4332-AB48-3599D5118BD2.png",
+      "timestamp": 1793910956.271
+    },
+    "role": "reference",
+    "sha256": "5b273ab95d7b5e2394f3a36d8f1f380238cfd55b85e50f3c88821f5714ca4d45"
+  },
+  {
+    "path": "evidence/reference-dark-idle.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/A0E7E1EA-A50B-41CB-9EB3-F7E8196A44C7.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "A0E7E1EA-A50B-41CB-9EB3-F7E8196A44C7.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-dark-idle_0_908520D7-7950-4477-B73A-D8B43320E2F4.png",
+      "timestamp": 1793910940.723
+    },
+    "role": "reference",
+    "sha256": "5e5e239d0437f4a385ce2ac954aae93f31ccf6fce83cad36f2d06d501e1b251d"
+  },
+  {
+    "path": "evidence/reference-disabled-input.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/190F8226-7959-4FA2-958F-464C843322D5.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "190F8226-7959-4FA2-958F-464C843322D5.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-disabled-input_0_E0DE5658-E837-42AB-9773-9EB13D511117.png",
+      "timestamp": 1793910973.408
+    },
+    "role": "reference",
+    "sha256": "839763134343823e4956af7d002e9bc5331a872e5c4ede757cdd30f4e9ba53fa"
+  },
+  {
+    "path": "evidence/historical/reference-light-large-rtl-before-final.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/C2332F4B-D32B-4CD2-83BF-10250AEF222E.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "C2332F4B-D32B-4CD2-83BF-10250AEF222E.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-light-large-rtl_0_1D988A8D-E152-4F82-8BFD-C2A5222E5BC6.png",
+      "timestamp": 1793910997.302
+    },
+    "role": "reference",
+    "status": "excluded reference: earlier mismatched UIFontMetrics scalar",
+    "sha256": "0ee5cbf53c84a6f26b6e52a3fb55cdfec98d4fb17a46eb3c32802a9852155400"
+  },
+  {
+    "path": "evidence/historical/reference-light-large-disabled-before-final.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/116C4AD8-8D45-4B7E-BC6C-E83ECE3A0BB9.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "116C4AD8-8D45-4B7E-BC6C-E83ECE3A0BB9.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-light-large-disabled_0_E7DE7F7C-EF35-4188-9D29-F709D87DDE3D.png",
+      "timestamp": 1793910995.772
+    },
+    "role": "reference",
+    "status": "excluded reference: earlier mismatched UIFontMetrics scalar",
+    "sha256": "46a1f433de397418cc4feac4e81931a4b59d1deb5d7febea585e25ea541a7108"
+  },
+  {
+    "path": "evidence/historical/reference-light-large-cleared-before-final.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/D54D12F5-67BB-4A9D-A227-34378338FF6D.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "D54D12F5-67BB-4A9D-A227-34378338FF6D.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-light-large-cleared_0_D452396A-E39C-44BE-AED2-8558C8CE55AC.png",
+      "timestamp": 1793910994.852
+    },
+    "role": "reference",
+    "status": "excluded reference: earlier mismatched UIFontMetrics scalar",
+    "sha256": "7420daa097e01a226ee5436f56bd6f3e7eadc83bfd9bf8e8cd23b65b3305bd3b"
+  },
+  {
+    "path": "evidence/historical/reference-light-large-updated-before-final.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/B2B85BBD-A8C6-473B-A12E-08D9E1DF8ED5.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "B2B85BBD-A8C6-473B-A12E-08D9E1DF8ED5.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-light-large-updated_0_887285E6-1CC7-4A04-954B-BEBB47E8A3BF.png",
+      "timestamp": 1793910993.954
+    },
+    "role": "reference",
+    "status": "excluded reference: earlier mismatched UIFontMetrics scalar",
+    "sha256": "68089cb8ea40a53c8cdba821c560807d18d528511f7bb91a49855731950434d4"
+  },
+  {
+    "path": "evidence/historical/reference-light-large-idle-before-final.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/95148BD9-7351-4BC0-B994-A053686E5E6F.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "95148BD9-7351-4BC0-B994-A053686E5E6F.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-light-large-idle_0_9110F63B-A2FB-4CAC-A6AC-7085657AF54C.png",
+      "timestamp": 1793910978.538
+    },
+    "role": "reference",
+    "status": "excluded reference: earlier mismatched UIFontMetrics scalar",
+    "sha256": "c665e023c9369de2690c6a5dfa94bc8be257370070bb9a6e0f0fe6a51b5877e7"
+  },
+  {
+    "path": "evidence/reference-light-rtl.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/65F7932C-74AE-48DF-BC4E-DE992BE5C46C.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "65F7932C-74AE-48DF-BC4E-DE992BE5C46C.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-light-rtl_0_A294347E-F99B-4086-8086-877C83DAB5C6.png",
+      "timestamp": 1793911022.989
+    },
+    "role": "reference",
+    "sha256": "efb9de52a1166fd0442aeb04474fbade3b216590f2dd97e25108cc6c95a16f10"
+  },
+  {
+    "path": "evidence/reference-light-disabled.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/75FF500A-1599-449F-A4AD-91CFCCDBE32A.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "75FF500A-1599-449F-A4AD-91CFCCDBE32A.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-light-disabled_0_FA8D70B9-2376-4589-A3F2-BDFED720C4AC.png",
+      "timestamp": 1793911021.361
+    },
+    "role": "reference",
+    "sha256": "0f81bf441f1c1d6beb1280eadbfc045e9fa50994773d2861245a0fc5a1889007"
+  },
+  {
+    "path": "evidence/reference-light-cleared.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/F2C46AA9-DE10-4A58-AE22-EDEF9316C162.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "F2C46AA9-DE10-4A58-AE22-EDEF9316C162.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-light-cleared_0_CA35C933-8159-4C82-B2D7-4EAC8784BCAF.png",
+      "timestamp": 1793911020.45
+    },
+    "role": "reference",
+    "sha256": "7da47819e292aff881e909068704477c9b7d9a26bc2d64bb93ecca366a59c872"
+  },
+  {
+    "path": "evidence/reference-light-updated.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/4CD24660-5850-4076-8C50-88DE2B37C34B.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "4CD24660-5850-4076-8C50-88DE2B37C34B.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-light-updated_0_8EBEDBD3-8917-4EE2-8820-92B5E9A5DE72.png",
+      "timestamp": 1793911019.564
+    },
+    "role": "reference",
+    "sha256": "8df363df9def2b139939006a84e6e2d8f97c4c0de06339a323b316343347abee"
+  },
+  {
+    "path": "evidence/reference-light-idle.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/reference-precedence-images/3B342C69-BA79-42CA-8700-DE0E18F530C2.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "3B342C69-BA79-42CA-8700-DE0E18F530C2.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-light-idle_0_4E679FAD-D46C-4EB6-94C9-3304A52AF25A.png",
+      "timestamp": 1793911004.128
+    },
+    "role": "reference",
+    "sha256": "5ba1886b54bef25620aa9c86463aac775d980d2b232a37af8c8e170a06bd9801"
+  },
+  {
+    "path": "evidence/before-light-idle.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/before-images/B9CA2DE5-32D0-4F11-8B35-8A30C0263E0E.png",
+    "role": "before",
+    "sha256": "25c6e7cf9dbec573ff8fe5296de473271f80d31f7bb8efd62aff5ef9c4f6185b"
+  },
+  {
+    "path": "evidence/android-application-dark-idle.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/application-dark-idle.png",
+    "role": "android",
+    "sha256": "9787ad5baa2db1f69562877d062fe3c6b5da70caf437d28dd288324b1c5c2c97"
+  },
+  {
+    "path": "evidence/android-reference-dark-rtl.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/reference-dark-rtl.png",
+    "role": "android",
+    "sha256": "240cf46e8ef5504b68a5b29b33996f76ac4a5a1a595bc8c7b97c950ee6e047cd"
+  },
+  {
+    "path": "evidence/android-application-large-disabled.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/application-large-disabled.png",
+    "role": "android",
+    "sha256": "e71a70e9649691893c5e7c4b3233fe5c67b3c481ff99e06d0486e33bcbb9004d"
+  },
+  {
+    "path": "evidence/android-application-dark-disabled.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/application-dark-disabled.png",
+    "role": "android",
+    "sha256": "749dbd5230aa68a69f6c09ad8ca900c7e3fc0f06f7103aef59b92cd1e6080db5"
+  },
+  {
+    "path": "evidence/android-reference-dark-disabled.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/reference-dark-disabled.png",
+    "role": "android",
+    "sha256": "374fd92647f8a954d66e8e8e5c2d3eba06d981b2615549fe6c0d97bd5d6984f7"
+  },
+  {
+    "path": "evidence/android-application-light-rtl.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/application-light-rtl.png",
+    "role": "android",
+    "sha256": "747e17a1ab3a1fc373f84c7253420962b2610c3a7432e6fcfc59206410f0ed2c"
+  },
+  {
+    "path": "evidence/android-reference-large-disabled.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/reference-large-disabled.png",
+    "role": "android",
+    "sha256": "00a2e04de188e140bec1ce0eb041da24052c6bc4ef985432e13ce23997c6f68e"
+  },
+  {
+    "path": "evidence/android-application-large-rtl.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/application-large-rtl.png",
+    "role": "android",
+    "sha256": "dedd89f8c6631120eeddded16658e23591a858d9d13eb7594516bf0208b6c17b"
+  },
+  {
+    "path": "evidence/android-reference-light-updated.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/reference-light-updated.png",
+    "role": "android",
+    "sha256": "0e8c7b8f77995da2de87f456def990c5a22b6a7f6365e6a1beec16aba6c133c5"
+  },
+  {
+    "path": "evidence/android-reference-large-rtl.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/reference-large-rtl.png",
+    "role": "android",
+    "sha256": "bc1b89871fd59a1a95759d74757f46ef4a70d93f466f548e8e51926e6cea8c8b"
+  },
+  {
+    "path": "evidence/android-application-light-updated.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/application-light-updated.png",
+    "role": "android",
+    "sha256": "11987cd2d538843ab6c86c750a5e7898249546af00021d35ce9db9f84b7594a0"
+  },
+  {
+    "path": "evidence/android-application-large-cleared.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/application-large-cleared.png",
+    "role": "android",
+    "sha256": "b4a7b3b30818542c1f386bbbc5861561f2d62d8148afe64e01e608935825c731"
+  },
+  {
+    "path": "evidence/android-reference-light-rtl.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/reference-light-rtl.png",
+    "role": "android",
+    "sha256": "79db35fb7d77fa561a8d6528fbd672393da811b5dc9e5a2baa338bc083bc3ff0"
+  },
+  {
+    "path": "evidence/android-application-dark-updated.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/application-dark-updated.png",
+    "role": "android",
+    "sha256": "31c8add84c33c9ef58686f33407b8b61e730873e1ce6d90fb18f4b931f6221d4"
+  },
+  {
+    "path": "evidence/android-reference-dark-updated.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/reference-dark-updated.png",
+    "role": "android",
+    "sha256": "17b3c2cea406296afe7d0d8170918b0107a4b6f2cb228e0b40ef5bdc60ebf607"
+  },
+  {
+    "path": "evidence/android-reference-light-disabled.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/reference-light-disabled.png",
+    "role": "android",
+    "sha256": "236bcf4608803b125adc7f2261a6d9eed2aa32a0c11cf34fa656106954a13745"
+  },
+  {
+    "path": "evidence/android-reference-large-cleared.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/reference-large-cleared.png",
+    "role": "android",
+    "sha256": "733abb7dfce0e82cc74956c65cb702937e0e15c458b424693e7c33a2fa710198"
+  },
+  {
+    "path": "evidence/android-application-light-cleared.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/application-light-cleared.png",
+    "role": "android",
+    "sha256": "8e9e6a43b9ca3b2d9bb67b2cd407a2019772621bd6799187f022272f782843cc"
+  },
+  {
+    "path": "evidence/android-application-large-idle.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/application-large-idle.png",
+    "role": "android",
+    "sha256": "4077dc5ff97780f9de44a9bf98c075ada78d20405a36fd34b78c31e639a10eb5"
+  },
+  {
+    "path": "evidence/android-application-light-idle.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/application-light-idle.png",
+    "role": "android",
+    "sha256": "2606bf31329380bc0342ce758dd4d6a59de93c337f944493a21cf83eff6cc7f4"
+  },
+  {
+    "path": "evidence/android-reference-light-cleared.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/reference-light-cleared.png",
+    "role": "android",
+    "sha256": "6938b9b27d7abf898b926fe0aac40b709eb998701df0729f3e6843f3d5213469"
+  },
+  {
+    "path": "evidence/android-application-light-disabled.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/application-light-disabled.png",
+    "role": "android",
+    "sha256": "6b4ac2b99f4c52a2b095d58bcd14119ad55fd64e3da670e29ebd88b6aafbe904"
+  },
+  {
+    "path": "evidence/android-reference-large-updated.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/reference-large-updated.png",
+    "role": "android",
+    "sha256": "88a81be0afe4100062051455079043df238cb0b005da034e2f0e4fbbbf19caeb"
+  },
+  {
+    "path": "evidence/android-reference-dark-idle.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/reference-dark-idle.png",
+    "role": "android",
+    "sha256": "635cce07eaaad090bb36276191512965e9b3b705f0b6414e8cd8f5ba331c83ce"
+  },
+  {
+    "path": "evidence/android-reference-large-idle.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/reference-large-idle.png",
+    "role": "android",
+    "sha256": "5861e5331d6deff333b559fe779f8df46316f4373f0332d56167a258248d5166"
+  },
+  {
+    "path": "evidence/android-application-dark-cleared.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/application-dark-cleared.png",
+    "role": "android",
+    "sha256": "92e9d18abdf2b88832354bf12497d4fb55e8238d07a0ed73104ee615852a02f3"
+  },
+  {
+    "path": "evidence/android-application-dark-rtl.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/application-dark-rtl.png",
+    "role": "android",
+    "sha256": "0fdaed271262d42dc261409146026a324f71b8aafa0bcdabe8c5fc20a0bc2cda"
+  },
+  {
+    "path": "evidence/android-reference-dark-cleared.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/reference-dark-cleared.png",
+    "role": "android",
+    "sha256": "a0cc72c7123c4a6f11154b2c554eddf6fb395d877766112dc5ac3bd8d2dd967f"
+  },
+  {
+    "path": "evidence/android-application-large-updated.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/application-large-updated.png",
+    "role": "android",
+    "sha256": "277d8cc139de05c1ca7718a750d5d442a1b45b4a806927ffa206e6106dfda7df"
+  },
+  {
+    "path": "evidence/android-reference-light-idle.png",
+    "source": "/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input/reference-light-idle.png",
+    "role": "android",
+    "sha256": "5044c5b3f5eacd5fe62239576a33b7f399754c3ea09bdd34d7f4acd396bac8de"
+  },
+  {
+    "path": "evidence/after-dark-rtl.png",
+    "source": "./application-scaled-final-images/2093BF18-B0DF-4477-9843-65D387F8A9CD.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "2093BF18-B0DF-4477-9843-65D387F8A9CD.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-dark-rtl_0_A5372090-48A1-4786-BE39-D626D0ABF394.png",
+      "timestamp": 1793911749.135
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "9150d3780784f5d2ebade4b15d2d8b0ee8960722ea8aada359ee000b77f000cb"
+  },
+  {
+    "path": "evidence/after-dark-disabled.png",
+    "source": "./application-scaled-final-images/5559F24B-F186-44FF-AC1C-050C45A27F37.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "5559F24B-F186-44FF-AC1C-050C45A27F37.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-dark-disabled_0_110EDDC5-E249-4842-A4BE-CEE644E92792.png",
+      "timestamp": 1793911747.632
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "0369d1aad3fbed693b59eda8f8631835f6cd99a0df13ec7e10cbe5bce5e4aedd"
+  },
+  {
+    "path": "evidence/after-dark-cleared.png",
+    "source": "./application-scaled-final-images/D52A2CE7-7257-48B2-94AF-AC91EC0EC288.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "D52A2CE7-7257-48B2-94AF-AC91EC0EC288.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-dark-cleared_0_527869C0-B57A-4F62-96C1-7C3A0E13F87B.png",
+      "timestamp": 1793911746.734
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "119cd46246732a84b7da4a8cb2e9ef3dc1f749050b6b533902e5de4c70d3add9"
+  },
+  {
+    "path": "evidence/after-dark-updated.png",
+    "source": "./application-scaled-final-images/E2499133-7B12-4786-8454-7157A0A9B46F.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "E2499133-7B12-4786-8454-7157A0A9B46F.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-dark-updated_0_A44306AA-174B-4636-A117-3655F48B99D5.png",
+      "timestamp": 1793911745.839
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "d4d77e984755869c0d2168a94841964606a8751b4a0930221fb698a1daca1308"
+  },
+  {
+    "path": "evidence/after-dark-idle.png",
+    "source": "./application-scaled-final-images/46F6CC17-8829-48F0-8503-78B52F2276E9.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "46F6CC17-8829-48F0-8503-78B52F2276E9.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-dark-idle_0_9C626AF8-D23B-4343-B4F8-486BF486D64B.png",
+      "timestamp": 1793911730.212
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "49bca429780c4e705328ecfacc3130be66b440a8ed0bfbebe93ae9b49d476404"
+  },
+  {
+    "path": "evidence/after-light-large-rtl.png",
+    "source": "./application-scaled-final-images/3472E047-1EFA-4AAD-AA6E-6C3499736FA6.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "3472E047-1EFA-4AAD-AA6E-6C3499736FA6.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-light-large-rtl_0_9B046F98-2862-4435-B12A-3A13E7C9C5EF.png",
+      "timestamp": 1793911774.746
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "f66147d57cce24ecc01dd0ff4c80869885f2502b43e8f31a878ece87a48fd9c2"
+  },
+  {
+    "path": "evidence/after-light-large-disabled.png",
+    "source": "./application-scaled-final-images/200A6E5D-BD47-4425-87AF-C542AF139823.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "200A6E5D-BD47-4425-87AF-C542AF139823.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-light-large-disabled_0_61C6B1AB-D507-4672-8E22-EAA0D255D3C1.png",
+      "timestamp": 1793911773.256
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "d7160d841e54b004d9c04c78cc2d65185cb8dc8580f66ac3c170560d55258bfd"
+  },
+  {
+    "path": "evidence/after-light-large-cleared.png",
+    "source": "./application-scaled-final-images/926600F3-8751-4C35-9377-D520C42F6ACB.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "926600F3-8751-4C35-9377-D520C42F6ACB.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-light-large-cleared_0_6CDC46E8-BE2D-4549-90E3-59966D44C951.png",
+      "timestamp": 1793911772.369
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "89ac9b3070f17d3daaf499a1a4c50943fae5eecb8e1e4dceabe07f4db3401f96"
+  },
+  {
+    "path": "evidence/after-light-large-updated.png",
+    "source": "./application-scaled-final-images/BCB47E4C-5C68-4CCA-A5D0-721810D42658.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "BCB47E4C-5C68-4CCA-A5D0-721810D42658.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-light-large-updated_0_3CCA31B9-06C6-4BB1-9907-7E68BB60AB59.png",
+      "timestamp": 1793911771.504
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "cbae10b83f526995c00f2cf74c7a5c92815e3f3789c669cb8568c5c5ee53477b"
+  },
+  {
+    "path": "evidence/after-light-large-idle.png",
+    "source": "./application-scaled-final-images/FFDD686D-3C94-4099-A161-60A5F9CE9DA4.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "FFDD686D-3C94-4099-A161-60A5F9CE9DA4.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-light-large-idle_0_6CB874FF-F170-43D5-9FAF-0F365C10687A.png",
+      "timestamp": 1793911756.057
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "0b072acc498edcc2d748dd2272c1803fbafa519d3102778c41cd898f534fe2e5"
+  },
+  {
+    "path": "evidence/after-light-rtl.png",
+    "source": "./application-scaled-final-images/05FA45B2-A288-4A5A-8ECA-4743E2553FA1.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "05FA45B2-A288-4A5A-8ECA-4743E2553FA1.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-light-rtl_0_F5DCDC83-AC40-447B-819C-AFCC6CDD554E.png",
+      "timestamp": 1793911800.163
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "7bf45022d19c9e2a69d915b6233d1a154ce78712f5bd210bc1b49de6870805ea"
+  },
+  {
+    "path": "evidence/after-light-disabled.png",
+    "source": "./application-scaled-final-images/1E3425D9-2EA6-4B27-9336-3DC83836E97D.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "1E3425D9-2EA6-4B27-9336-3DC83836E97D.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-light-disabled_0_DF49128B-492A-4A6F-A80A-723D9F9BFED4.png",
+      "timestamp": 1793911798.621
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "2868727f129ac3398c959ca47e445924be0e8d98896a922b8150598f51f1a8dd"
+  },
+  {
+    "path": "evidence/after-light-cleared.png",
+    "source": "./application-scaled-final-images/8ABD9FE3-FBA2-4AD5-A943-D1844083F70E.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "8ABD9FE3-FBA2-4AD5-A943-D1844083F70E.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-light-cleared_0_3C76F792-4AE9-4C55-887A-5EE6D1B35886.png",
+      "timestamp": 1793911797.677
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "e7b6f328ee071e9dbf5fe0f461f5d0f327e296e4cb6911277780a33cd9530fbf"
+  },
+  {
+    "path": "evidence/after-light-updated.png",
+    "source": "./application-scaled-final-images/CA6843FE-9704-4867-92AF-71C5EA2CACF8.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "CA6843FE-9704-4867-92AF-71C5EA2CACF8.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-light-updated_0_73EFC89B-E192-493E-A834-180A41C2BF4C.png",
+      "timestamp": 1793911796.839
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "c1e4923887ad3cfb9f4ce656887ac5b1856b1f871a87b1b69429a77514db0e14"
+  },
+  {
+    "path": "evidence/after-light-idle.png",
+    "source": "./application-scaled-final-images/74F472F9-ECF8-4324-8A61-9EF8CC3992BA.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "74F472F9-ECF8-4324-8A61-9EF8CC3992BA.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "after-light-idle_0_C9B6081B-438D-42D7-82AA-86131E47C26B.png",
+      "timestamp": 1793911781.408
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "d0a504b6000b507a95dc9d53134484ab5262529a1a2df13ddc14bcc193dac5c5"
+  },
+  {
+    "path": "evidence/application-disabled-input.png",
+    "source": "./application-scaled-final-images/57A8A03E-67F9-4C3D-B265-3A40CE30281C.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "57A8A03E-67F9-4C3D-B265-3A40CE30281C.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "application-disabled-input_0_C52570C2-70B0-43C9-A8CD-76025883F4F8.png",
+      "timestamp": 1793911812.592
+    },
+    "role": "application",
+    "resultBundle": "./application-scaled-final.xcresult",
+    "status": "final",
+    "sha256": "c9065e8719a96759b918ea67ff3540a735db91f4f268f1500b80ca5413cdc92a"
+  },
+  {
+    "path": "evidence/reference-light-large-rtl.png",
+    "source": "./reference-scalar-images/06BF0143-9909-4C40-9A70-2DF941801701.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "06BF0143-9909-4C40-9A70-2DF941801701.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-light-large-rtl_0_64F5D6BC-B166-4B51-BA21-938C5E52896F.png",
+      "timestamp": 1793911196.281
+    },
+    "role": "reference",
+    "resultBundle": "./reference-scalar-final.xcresult",
+    "status": "final",
+    "sha256": "3b46ddb61a30266f5c0e1289e4b3ab49a02e5e1614ae1add271882b5634987fd"
+  },
+  {
+    "path": "evidence/reference-light-large-disabled.png",
+    "source": "./reference-scalar-images/E1AC689C-D0AE-4C6B-956E-C08446645181.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "E1AC689C-D0AE-4C6B-956E-C08446645181.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-light-large-disabled_0_9EB40BD7-69D4-4370-A38E-02F453D265CE.png",
+      "timestamp": 1793911194.713
+    },
+    "role": "reference",
+    "resultBundle": "./reference-scalar-final.xcresult",
+    "status": "final",
+    "sha256": "832f72f092ee101d873cfe5bbc50bc2d42852c1ebffa33a5d51cd900069e2838"
+  },
+  {
+    "path": "evidence/reference-light-large-cleared.png",
+    "source": "./reference-scalar-images/04DFCFFE-1381-4D49-8126-7C9ABEF59369.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "04DFCFFE-1381-4D49-8126-7C9ABEF59369.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-light-large-cleared_0_7E0593ED-0577-4F52-AB03-83F26BD5EBDB.png",
+      "timestamp": 1793911193.776
+    },
+    "role": "reference",
+    "resultBundle": "./reference-scalar-final.xcresult",
+    "status": "final",
+    "sha256": "a3de6bf7b8c6a041ff450d989a37902d9669ebfada08e2cf82e76a2d0db5c7c7"
+  },
+  {
+    "path": "evidence/reference-light-large-updated.png",
+    "source": "./reference-scalar-images/02578D19-83EC-493B-9703-6A977F6CF4E2.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "02578D19-83EC-493B-9703-6A977F6CF4E2.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-light-large-updated_0_42765954-698F-426B-BEA6-8B567FE428BB.png",
+      "timestamp": 1793911192.881
+    },
+    "role": "reference",
+    "resultBundle": "./reference-scalar-final.xcresult",
+    "status": "final",
+    "sha256": "fb32941d3adcb34a5088c9aad1b6cc802507252d29582cea462b1d32e16af71f"
+  },
+  {
+    "path": "evidence/reference-light-large-idle.png",
+    "source": "./reference-scalar-images/73872BA2-3855-4322-B63E-1498AA304C36.png",
+    "attachment": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+      "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+      "exportedFileName": "73872BA2-3855-4322-B63E-1498AA304C36.png",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "reference-light-large-idle_0_E96136B3-EC88-4AA1-9B84-C551168EF53B.png",
+      "timestamp": 1793911177.406
+    },
+    "role": "reference",
+    "resultBundle": "./reference-scalar-final.xcresult",
+    "status": "final",
+    "sha256": "9067bad3222db273a1f57716d66d173f8ca5c0c26c0eec8e16acf6bf46734962"
+  },
+  {
+    "path": "evidence/before-trait-light-large-idle.png",
+    "source": "./matched-images/7926C917-FCA4-4271-A2D1-B158EC45BA86.png",
+    "role": "before",
+    "status": "confirmed production clipping before measurement trait correction",
+    "sha256": "0f42e8a7df7deb92ed2107516afcf0e9bd3714a6a378d3f2b81bb66b33921d77"
+  }
+]

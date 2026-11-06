@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "36D8A499-4EF2-41EF-8440-3593C5CAC4CF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "application-overflow-styled_0_5A1F3F61-C33B-4A6A-B8B0-89CD025B508A.png",
+        "timestamp" : 1793905731.686
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "65AD8414-6210-43E6-895F-DB7D41963487.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "application-overflow-callback_0_D8D7A449-A943-4EFB-84A6-89ADE9E952C7.png",
+        "timestamp" : 1793905729.071
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "3AE8541A-278E-4C43-B13F-803FA0C23AA0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "application-overflow-container_0_9B6E19A5-59BC-4BE9-85BA-9269F10DE696.png",
+        "timestamp" : 1793905727.381
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName" : "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName" : "5B10A184-C629-4F5C-A3E8-9B5F4681E014.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "application-overflow-idle_0_E4819C25-341A-41D0-B755-322559892030.png",
+        "timestamp" : 1793905724.695
+      }
+    ],
+    "testIdentifier" : "ControlTests/testApplicationOverflow()",
+    "testIdentifierURL" : "test://com.apple.xcode/Control/ControlTests/ControlTests/testApplicationOverflow"
+  }
+]

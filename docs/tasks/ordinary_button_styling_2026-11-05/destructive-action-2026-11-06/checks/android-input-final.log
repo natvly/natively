@@ -1,0 +1,16 @@
+PASS application-light mode0 5 callbacks
+PASS application-light mode1 10 callbacks
+PASS application-light mode2 15 callbacks
+PASS application-light mode3 20 callbacks
+PASS application-dark mode0 5 callbacks
+PASS application-dark mode1 10 callbacks
+PASS application-dark mode2 15 callbacks
+PASS application-dark mode3 20 callbacks
+PASS reference-light mode0 2 callbacks
+PASS reference-light mode1 4 callbacks
+PASS reference-light mode2 6 callbacks
+PASS reference-light mode3 8 callbacks
+PASS reference-dark mode0 2 callbacks
+PASS reference-dark mode1 4 callbacks
+PASS reference-dark mode2 6 callbacks
+PASS reference-dark mode3 8 callbacks

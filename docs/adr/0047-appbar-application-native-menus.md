@@ -11,7 +11,9 @@ availability to iOS 17.4 and later.” This supersedes this ADR's earlier mandat
 16–17.3 admission/execution gate for the initial scope, not the historical evidence.
 Natively's minimum iOS remains16; Android's approved mapping is unchanged.
 
-The existing menu capability export reports3 on iOS17.4+ and0 below17.4.
+At initial availability approval the menu capability export reported3 on iOS17.4+
+and0 below17.4. The approved S1–S3 styling amendment below advances admitted
+hosts to capability4, preserving0 below17.4.
 Known2 continues to admit flat AppBar declarations; known3 additionally admits
 body anchors/hierarchy. Existing button/subtree/measurement prerequisites remain.
 Applications inspect the existing root measurement-context capability snapshot
@@ -38,9 +40,9 @@ Actual16–17.3 execution is a tracked future admission requirement, not an init
 scope blocker or a passing check. See the prepared probe/environment follow-up
 and current implementation evidence in the
 [availability report](../tasks/app_bar_native_menu_2026-11-03/implementation/availability-2026-11-05/README.md).
-UIKit hardware-keyboard acceptance and explicitly deferred manual VoiceOver remain
-unverified. These gaps must accompany any scoped experimental commit; they do not
-establish complete menu acceptance or Phase15 completion.
+UIKit hardware-keyboard and manual VoiceOver were unverified at that amendment.
+The later owner confirmation recorded under S1–S3 accepts them as satisfactory,
+without inventing per-case evidence. Full menu/Phase15 completion is not claimed.
 
 The remaining older-runtime requirements below describe superseded decisions
 unless explicitly marked as future follow-up. This amendment is authoritative.
@@ -247,3 +249,22 @@ does not establish hardware-keyboard behavior. Manual UIKit VoiceOver, actual
 hardware-keyboard acceptance and older-runtime admission remain explicit. The
 owner refuses providing/downloading older iOS; that runtime gate remains open. N1 is
 pending and unimplemented; this does not complete Phase15 or full menu acceptance.
+
+## Approved command-row styling amendment — 5 November 2026
+
+The owner explicitly approved S1–S3 in the [exact bounded amendment](../tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/proposed-amendment.md), replying ‘Approve S1–S3’ to call_d44c12596ae243428897afd39df67267. This admits MenuItemButton.style, the six bounded Android projections and UIKit image tint with documented contextual no-ops, current enabled/disabled resolution, and matched-host menu capability/descriptor4. Existing presenters and lifecycle ownership remain. This does not approve N1 or close Phase15.
+
+The owner also confirms manual keyboard and VoiceOver behavior worked satisfactorily. This is owner-confirmed acceptance, not newly collected automated evidence or inferred individual observations. The supplemental iPhone search/grouped-action and retained avatar-to-icon corrections remain required.
+
+## Approved explicit destructive intent — 6 November 2026
+
+The owner explicitly replied **“Approve DSTR1–DSTR3”** to
+`call_3856d35af89642df9560c5a5d2778548` in this chat. The
+[exact bounded amendment](../tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/proposed-amendment.md)
+adds Natively-specific `MenuItemButton.destructive: bool = false`, UIKit's public
+destructive action attribute, Android's enabled Material error-color fallback,
+and descriptor/capability 5. Explicit colors, native disabled defaults, snapshots,
+current callback authority, existing presenters and ownership remain as specified.
+This is implementation authorization, not a claim of completed acceptance. Initial
+iOS 17.4+ availability remains; F1 stays rejected, N1 stays pending/unimplemented,
+and Phase 15 stays open.

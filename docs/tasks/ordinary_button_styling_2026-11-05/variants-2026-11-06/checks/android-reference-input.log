@@ -1,0 +1,13 @@
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/universal-darwin26/rbconfig.rb:21: warning: Insecure world writable dir /Users/binemmanuel/Library/Android/sdk/cmdline-tools in PATH, mode 040777
+PASS reference-light profile1 calls2
+PASS reference-light profile2 calls4
+PASS reference-light profile3 calls6
+PASS reference-light profile4 calls8
+PASS reference-dark profile1 calls2
+PASS reference-dark profile2 calls4
+PASS reference-dark profile3 calls6
+PASS reference-dark profile4 calls8
+PASS reference-large profile1 calls2
+PASS reference-large profile2 calls4
+PASS reference-large profile3 calls6
+PASS reference-large profile4 calls8

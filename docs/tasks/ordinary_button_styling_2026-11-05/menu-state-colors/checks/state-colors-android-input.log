@@ -1,0 +1,26 @@
+2026-11-05T21:06:30.516Z adb shell am start -S -n dev.natively.bodymenu/.LightActivity
+Stopping: dev.natively.bodymenu
+Starting: Intent { cmp=dev.natively.bodymenu/.LightActivity }
+2026-11-05T21:06:32.830Z adb shell input tap 640 470
+2026-11-05T21:06:33.841Z adb shell input tap 800 765
+2026-11-05T21:06:34.820Z adb shell input tap 800 620
+2026-11-05T21:06:35.856Z adb shell input tap 640 1070
+2026-11-05T21:06:36.654Z adb shell input tap 640 470
+2026-11-05T21:06:37.693Z adb shell input tap 800 765
+2026-11-05T21:06:38.694Z adb shell input tap 640 1070
+2026-11-05T21:06:39.490Z adb shell input tap 640 780
+2026-11-05T21:06:40.283Z adb shell input tap 640 470
+2026-11-05T21:06:41.259Z adb shell input tap 800 910
+2026-11-05T21:06:42.234Z adb shell am start -S -n dev.natively.bodymenu/.MainActivity
+Stopping: dev.natively.bodymenu
+Starting: Intent { cmp=dev.natively.bodymenu/.MainActivity }
+2026-11-05T21:06:44.548Z adb shell input tap 640 470
+2026-11-05T21:06:45.529Z adb shell input tap 800 765
+2026-11-05T21:06:46.486Z adb shell input tap 800 620
+2026-11-05T21:06:47.440Z adb shell input tap 640 1070
+2026-11-05T21:06:48.227Z adb shell input tap 640 470
+2026-11-05T21:06:49.201Z adb shell input tap 800 765
+2026-11-05T21:06:50.169Z adb shell input tap 640 1070
+2026-11-05T21:06:50.960Z adb shell input tap 640 780
+2026-11-05T21:06:51.754Z adb shell input tap 640 470
+2026-11-05T21:06:52.731Z adb shell input tap 800 910

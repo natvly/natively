@@ -1,0 +1,118 @@
+--- packages/natively_widgets/lib/src/native_menu.dart	2026-11-05 19:45:16
++++ /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/natively_sdk/packages/natively_widgets/lib/src/native_menu.dart	2026-11-05 19:36:02
+@@ -110,7 +110,6 @@
+   });
+ 
+   final VoidCallback? onPressed;
+-
+   /// Experimental native row styling; requires menu capability 4.
+   ///
+   /// Android projects foregroundColor (label/image fallback), backgroundColor,
+@@ -448,11 +447,7 @@
+             (element.widget as MenuItemButton).style != null ||
+         element is _MenuRowElement && element.rows.any(styled);
+     final hasStyle = _rows.any(styled);
+-    final version = hasStyle
+-        ? 4
+-        : context.appBarMenuVersion == 2
+-        ? 2
+-        : 3;
++    final version = hasStyle ? 4 : context.appBarMenuVersion == 2 ? 2 : 3;
+ 
+     _requireMenuCapability(
+       context,
+@@ -665,11 +660,8 @@
+   final states = enabled ? <WidgetState>{} : {WidgetState.disabled};
+   T? resolve<T>(WidgetStateProperty<T?>? property) => property?.resolve(states);
+   void nonnegative(double? value, {bool infinity = false}) {
+-    if (value != null &&
+-        (value.isNaN || value < 0 || !infinity && !value.isFinite)) {
+-      throw ArgumentError(
+-        'Menu style dimensions must be nonnegative and finite.',
+-      );
++    if (value != null && (value.isNaN || value < 0 || !infinity && !value.isFinite)) {
++      throw ArgumentError('Menu style dimensions must be nonnegative and finite.');
+     }
+   }
+ 
+@@ -686,9 +678,7 @@
+   final iconSize = resolve(style.iconSize);
+   nonnegative(iconSize);
+   final padding = resolve(style.padding)?.resolve(direction);
+-  final insets = padding == null
+-      ? null
+-      : [padding.left, padding.top, padding.right, padding.bottom];
++  final insets = padding == null ? null : [padding.left, padding.top, padding.right, padding.bottom];
+   insets?.forEach(nonnegative);
+ 
+   // Contextual no-ops still validate current resolved data, without imposing
+@@ -701,8 +691,7 @@
+     nonnegative(size?.width, infinity: size != minimum);
+     nonnegative(size?.height, infinity: size != minimum);
+   }
+-  if (minimum != null &&
+-      maximum != null &&
++  if (minimum != null && maximum != null &&
+       (maximum.width < minimum.width || maximum.height < minimum.height)) {
+     throw ArgumentError('Menu style maximumSize is below minimumSize.');
+   }
+@@ -714,46 +703,31 @@
+     _menuColor(side?.color);
+     nonnegative(side?.width);
+   }
+-
+   side(resolve(style.side));
+   final shape = resolve(style.shape);
+   side(shape?.side);
+   if (shape is RoundedRectangleBorder) {
+     final radius = shape.borderRadius;
+-    for (final corner in [
+-      radius.topLeft,
+-      radius.topRight,
+-      radius.bottomLeft,
+-      radius.bottomRight,
+-    ]) {
++    for (final corner in [radius.topLeft, radius.topRight, radius.bottomLeft, radius.bottomRight]) {
+       nonnegative(corner.x);
+       nonnegative(corner.y);
+     }
+   }
+   final density = style.visualDensity;
+-  if (density != null &&
+-      [
+-        density.horizontal,
+-        density.vertical,
+-      ].any((v) => !v.isFinite || v < -4 || v > 4)) {
++  if (density != null && [density.horizontal, density.vertical].any((v) => !v.isFinite || v < -4 || v > 4)) {
+     throw ArgumentError('Menu style density must be finite in -4..4.');
+   }
+ 
+-  return (
+-    {
+-      'foregroundColor': foreground,
+-      'backgroundColor': background,
+-      'textStyle': text == null
+-          ? null
+-          : {
+-              'fontSize': text.fontSize,
+-              'fontWeight': weight,
+-              'fontStyle': text.fontStyle?.index,
+-              'fontFamily': text.fontFamily,
+-            },
+-      'padding': insets,
+-      'iconSize': iconSize,
++  return ({
++    'foregroundColor': foreground,
++    'backgroundColor': background,
++    'textStyle': text == null ? null : {
++      'fontSize': text.fontSize,
++      'fontWeight': weight,
++      'fontStyle': text.fontStyle?.index,
++      'fontFamily': text.fontFamily,
+     },
+-    tint,
+-  );
++    'padding': insets,
++    'iconSize': iconSize,
++  }, tint);
+ }

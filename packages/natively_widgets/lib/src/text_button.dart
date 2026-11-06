@@ -285,8 +285,10 @@ class TextButton extends NativeControl {
   final ValueChanged<bool>? onFocusChange;
   final ButtonStyle? style;
 
-  /// IOSButtonStyle selects standalone native styling instead of Material
-  /// style/theme. IOSBarItemStyle configures an AppBar action. Android preserves
+  /// IOSButtonStyle selects native appearance and geometry. Shared textStyle,
+  /// foregroundColor and iconColor still supply content styling; explicit iOS
+  /// foregroundColor wins. Other shared style/theme fields remain isolated.
+  /// IOSBarItemStyle configures an AppBar action. Android preserves
   /// its Material style sources; either platform rejects a wrong-context case.
   final IOSButtonConfiguration? ios;
 
@@ -1322,19 +1324,19 @@ class _ButtonConfiguration {
     final iosCornerStyle = iosStyle?.cornerStyle == null
         ? 0
         : iosStyle!.cornerStyle!.index + 1;
-    final localStyle = iosStyle != null
-        ? null
-        : iconButton?._localStyle ?? button.style;
-    final themeStyle = iosStyle != null
-        ? null
-        : iconButton == null
+    final contentLocalStyle = iconButton?._localStyle ?? button.style;
+    final contentThemeStyle = iconButton == null
         ? TextButtonTheme.of(element).style
         : IconButtonTheme.of(element).style;
+    // ADR-0038 C1: platform appearance isolates shared geometry/background,
+    // while admitted typography and content colors remain shared inputs.
+    final localStyle = iosStyle == null ? contentLocalStyle : null;
+    final themeStyle = iosStyle == null ? contentThemeStyle : null;
     final composed = element._composedContent != null;
     if (composed &&
         (iosStyle?.foregroundColor != null ||
             iosStyle?.foregroundStateColors != null ||
-            [localStyle, themeStyle].any(
+            [contentLocalStyle, contentThemeStyle].any(
               (style) =>
                   style?.foregroundColor != null ||
                   style?.iconColor != null ||
@@ -1367,7 +1369,7 @@ class _ButtonConfiguration {
       WidgetStateProperty<T?>? inherited,
     ) => local?.resolve(stateSet) ?? inherited?.resolve(stateSet);
     final baseStyle =
-        resolve(localStyle?.textStyle, themeStyle?.textStyle) ??
+        resolve(contentLocalStyle?.textStyle, contentThemeStyle?.textStyle) ??
         (composed ||
                 contentContext.getInheritedWidgetOfExactType<Theme>() == null
             ? null
@@ -1375,7 +1377,10 @@ class _ButtonConfiguration {
         const TextStyle();
     final foreground =
         iosStyle?.foregroundColor ??
-        resolve(localStyle?.foregroundColor, themeStyle?.foregroundColor);
+        resolve(
+          contentLocalStyle?.foregroundColor,
+          contentThemeStyle?.foregroundColor,
+        );
     var effectiveStyle =
         (foreground == null ? baseStyle : baseStyle.copyWith(color: foreground))
             .merge(text?.style);
@@ -1464,7 +1469,7 @@ class _ButtonConfiguration {
     final iconColor =
         iosStyle?.foregroundColor ??
         icon?.color ??
-        resolve(localStyle?.iconColor, themeStyle?.iconColor) ??
+        resolve(contentLocalStyle?.iconColor, contentThemeStyle?.iconColor) ??
         foreground;
     final gapScale = (scale * metrics.fontSize / 14).clamp(1.0, 2.0) - 1;
     final iconGap = nativeIconMetrics

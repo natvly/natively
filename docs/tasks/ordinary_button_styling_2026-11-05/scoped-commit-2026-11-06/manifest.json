@@ -1,0 +1,145 @@
+{
+  "scope": "Fresh staged-snapshot checks and explicit reused evidence provenance",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 8152,
+      "sha256": "bf6f923b874ba20302c9125727ecaebcf0e376174e28a4a0a6d5096470230f6d"
+    },
+    {
+      "path": "checks/analysis.log",
+      "bytes": 261,
+      "sha256": "8abf71856e97e1f473fbd8998a036564428a76322470086ee21889d7e2bc9aea"
+    },
+    {
+      "path": "checks/android-native.log",
+      "bytes": 9350,
+      "sha256": "6758ce6eff67b6cdaaa41b43c87dee0b2bb55f6a987c698c1d212458ffb78560"
+    },
+    {
+      "path": "checks/android-summary.json",
+      "bytes": 551,
+      "sha256": "4e7dd50d6bf1bf3be8d1aa3372e80ec55bed3953a0bef9794c00989c96201f70"
+    },
+    {
+      "path": "checks/apk-provenance.json",
+      "bytes": 439,
+      "sha256": "9f42f5820a1df127df2cf126dfed624c2fd31cbdc354b342a5633e250bcab81d"
+    },
+    {
+      "path": "checks/base-ffi.log",
+      "bytes": 3394,
+      "sha256": "dd8a0008e6316ede3100619b2a96e8f7964648620356b107c3ad193d1594fc9d"
+    },
+    {
+      "path": "checks/base-widgets.log",
+      "bytes": 22858,
+      "sha256": "112c5c636f8561b8c3c8832ab86149400fc945823f4833da8ad930ec5aac725b"
+    },
+    {
+      "path": "checks/built-source-verification.json",
+      "bytes": 19637,
+      "sha256": "77273cf10b8a16668de866425af8bbc37449e2701af2a23db1d96e8d5c470e4b"
+    },
+    {
+      "path": "checks/dart-create.log",
+      "bytes": 486,
+      "sha256": "eae341232edb854022042465bc0c3519b1c9509be1e134829dedd5db0ce576cd"
+    },
+    {
+      "path": "checks/dart-ffi.log",
+      "bytes": 3475,
+      "sha256": "d1c48cafa5eeb846fd0c0e1c35d7a911459e7ad8f1a410add896aa64207e8c99"
+    },
+    {
+      "path": "checks/dart-layout.log",
+      "bytes": 580,
+      "sha256": "da525ba2470d3aa70c06fa09ff63b2456998f72aecef1b0bcbfb2ff222449fa7"
+    },
+    {
+      "path": "checks/dart-widgets.log",
+      "bytes": 44480,
+      "sha256": "a6fae09e33d8f5ca06d93e67dda3366c1b011dcc0bace0fdcafdbc900ef8bdde"
+    },
+    {
+      "path": "checks/evidence-check.json",
+      "bytes": 900,
+      "sha256": "975c552e78ab1482fe63ba40014be7148772063443f40bbc8236af52c45dfd82"
+    },
+    {
+      "path": "checks/format.log",
+      "bytes": 268,
+      "sha256": "3776bb3dd54683841590cd7b6269fe18534bba823c28dd19f93752477cda82ae"
+    },
+    {
+      "path": "checks/native-ios.log",
+      "bytes": 203001,
+      "sha256": "fcf29435813a778f851a4524b2e4804c3bc008dc0f0de6489a45d05177317792"
+    },
+    {
+      "path": "checks/native-summary.json",
+      "bytes": 1026,
+      "sha256": "883b46aec5e89c89230b9e51d483c35a5dbfd6a961fcb20b848722831eb66d96"
+    },
+    {
+      "path": "checks/oracle-pub-get.log",
+      "bytes": 225,
+      "sha256": "140c91be887348ac9d362e6208e5540eb783c747962d3d5de3f7cec67f716bf2"
+    },
+    {
+      "path": "checks/oracle-tests.log",
+      "bytes": 2713,
+      "sha256": "9e26b6accd3da1dec1227f5d6074e03b2cc9ed12d2810344b17579e41be908f2"
+    },
+    {
+      "path": "checks/packaging-supplement.json",
+      "bytes": 547,
+      "sha256": "84ff9001efca087d1628d6af478296aa7b8fb2528e366302f58100e304adb1a5"
+    },
+    {
+      "path": "checks/provenance-exceptions.json",
+      "bytes": 362,
+      "sha256": "9dd2c1e0dce55df3212f85f282376e1652f231ad4e1443c5a84b5b996b20d50c"
+    },
+    {
+      "path": "checks/selected-vs-live-differences.json",
+      "bytes": 267,
+      "sha256": "18fc2007434c907f7b948d790be1e2669f2fed159f2effc93ca21d4464dc3cb4"
+    },
+    {
+      "path": "checks/whitespace-base.log",
+      "bytes": 48516,
+      "sha256": "c65b917be95491137812d24807060993a1425580c0caa75cc38633dcabb7d288"
+    },
+    {
+      "path": "checks/whitespace-source.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "checks/whitespace-style.log",
+      "bytes": 40171,
+      "sha256": "83ada1953368ce41649045442f8ab2a0baf8747315635faf15eed43231158372"
+    },
+    {
+      "path": "inventory-00.json",
+      "bytes": 3045,
+      "sha256": "d21b80ef6cb5c0d7559aa16400c817b4f990556cf95c79fae07680c70413d95e"
+    },
+    {
+      "path": "inventory-01.json",
+      "bytes": 214442,
+      "sha256": "e37919ba0973a8ea701f89558d182c6a23e261cd096433dd147e5b2a9e99a5f9"
+    },
+    {
+      "path": "inventory-02.json",
+      "bytes": 130055,
+      "sha256": "9786f9e03a3a9364d11307d87031d8992231a8124d29b9b04b68f92d02a8f8b1"
+    },
+    {
+      "path": "reproduce.md",
+      "bytes": 2412,
+      "sha256": "772e7be269370e7d229ab05b1bef0e26d0e201bc9eb6c98417659a366afd4044"
+    }
+  ]
+}

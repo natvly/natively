@@ -36,7 +36,7 @@ typedef void (*NativelyEventDispatcher)(
  */
 uint32_t natively_android_abi_version(void);
 
-/** Returns 3 for ADR-0047 flat v2 and recursive v3 MenuAnchor descriptors. */
+/** Returns 5 for ADR-0047 flat v2, recursive v3, styled v4 and destructive v5 MenuAnchor descriptors; 0 on unavailable runtimes. */
 uint32_t natively_android_app_bar_menu_abi_version(void);
 
 /** Returns 2 for ADR-0045 AppBar and finite-constrained body content hosting. */

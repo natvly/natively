@@ -1,0 +1,8 @@
+00:00 +0: loading test/create_test.dart
+00:00 +0: CreateCommand scaffolds complete Natively project in path with spaces outside repository
+00:00 +1: CreateCommand supports --org for Android and iOS application identifiers
+00:01 +2: CreateCommand normalizes --org to lowercase
+00:02 +3: CreateCommand rejects invalid --org values
+00:02 +4: CreateCommand rejects duplicate --org options
+00:02 +5: CreateCommand rejects creating in existing non-empty directory
+00:02 +6: All tests passed!

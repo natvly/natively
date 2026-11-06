@@ -1,0 +1,50 @@
+00:00 +0: loading test/app_bar_native_menu_test.dart
+00:00 +0: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +1: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +2: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +3: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +4: test/app_bar_native_menu_test.dart: older iOS cannot be admitted by a stale host menu capability
+00:00 +5: test/app_bar_native_menu_test.dart: iOS 17.4 retains known flat menu2/menu3 negotiation
+00:00 +6: test/app_bar_native_menu_test.dart: platform 1 menu capability 0 admission
+00:00 +7: test/app_bar_native_menu_test.dart: platform 1 menu capability 1 admission
+00:00 +8: test/app_bar_native_menu_test.dart: platform 1 menu capability 2 admission
+00:00 +9: test/app_bar_native_menu_test.dart: platform 1 menu capability 3 admission
+00:00 +10: test/app_bar_native_menu_test.dart: platform 1 menu capability 4 admission
+00:00 +11: test/app_bar_native_menu_test.dart: platform 1 body avatar subtree capability 0
+00:00 +12: test/app_bar_native_menu_test.dart: platform 1 body avatar subtree capability 1
+00:00 +13: test/app_bar_native_menu_test.dart: platform 1 body avatar subtree capability 2
+00:00 +14: test/app_bar_native_menu_test.dart: platform 1 body avatar subtree capability 3
+00:00 +15: test/app_bar_native_menu_test.dart: platform 2 menu capability 0 admission
+00:00 +16: test/app_bar_native_menu_test.dart: platform 2 menu capability 1 admission
+00:00 +17: test/app_bar_native_menu_test.dart: platform 2 menu capability 2 admission
+00:00 +18: test/app_bar_native_menu_test.dart: platform 2 menu capability 3 admission
+00:00 +19: test/app_bar_native_menu_test.dart: platform 2 menu capability 4 admission
+00:00 +20: test/app_bar_native_menu_test.dart: platform 2 body avatar subtree capability 0
+00:00 +21: test/app_bar_native_menu_test.dart: platform 2 body avatar subtree capability 1
+00:00 +22: test/app_bar_native_menu_test.dart: platform 2 body avatar subtree capability 2
+00:00 +23: test/app_bar_native_menu_test.dart: platform 2 body avatar subtree capability 3
+00:00 +24: test/app_bar_native_menu_test.dart: body live avatar retains content State, button identity and declaration owner
+00:00 +25: test/app_bar_native_menu_test.dart: body avatar requires finite constraints without inventing geometry
+00:00 +26: test/app_bar_native_menu_test.dart: body anchors retain ordinary disabled state and negotiate menu3
+00:00 +27: test/app_bar_native_menu_test.dart: hierarchy keeps current leaf callbacks and ancestor membership
+00:00 +28: test/app_bar_native_menu_test.dart: nonempty branches remain accessible when all descendants are disabled
+00:00 +29: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +30: test/app_bar_native_menu_test.dart: iOS configured avatars preserve their existing AppBar factory
+00:00 +31: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +32: test/app_bar_native_menu_test.dart: platform 1 live route authority gates actions without blocking lifecycle
+00:00 +33: test/app_bar_native_menu_test.dart: platform 1 current callback, keyed membership, checked and disabled
+00:00 +34: test/app_bar_native_menu_test.dart: platform 1 ordinary disabled icon variants cannot activate
+00:00 +35: test/app_bar_native_menu_test.dart: platform 1 explicit opening, asynchronous lifecycle and current callbacks
+00:00 +36: test/app_bar_native_menu_test.dart: platform 1 disabled and empty updates invalidate snapshot selection
+00:00 +37: test/app_bar_native_menu_test.dart: platform 1 trigger replacement retires observed activity
+00:00 +38: test/app_bar_native_menu_test.dart: platform 1 controller replacement and retained avatar
+00:00 +39: test/app_bar_native_menu_test.dart: platform 2 live route authority gates actions without blocking lifecycle
+00:00 +40: test/app_bar_native_menu_test.dart: platform 2 current callback, keyed membership, checked and disabled
+00:00 +41: test/app_bar_native_menu_test.dart: platform 2 ordinary disabled icon variants cannot activate
+00:00 +42: test/app_bar_native_menu_test.dart: platform 2 explicit opening, asynchronous lifecycle and current callbacks
+00:00 +43: test/app_bar_native_menu_test.dart: platform 2 disabled and empty updates invalidate snapshot selection
+00:00 +44: test/app_bar_native_menu_test.dart: platform 2 trigger replacement retires observed activity
+00:00 +45: test/app_bar_native_menu_test.dart: platform 2 controller replacement and retained avatar
+00:00 +46: test/app_bar_native_menu_test.dart: old hosts reject facade rather than dropping essential actions
+00:00 +47: test/app_bar_native_menu_test.dart: row declarations fail outside an anchor; unsupported row content fails clearly
+00:00 +48: All tests passed!

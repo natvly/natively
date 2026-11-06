@@ -1491,10 +1491,10 @@ Pre-effect native validation checks full descriptors/events/source ownership.
 exactly9 bytes (owner u64LE, active u8). Lifecycle completion bypasses the ordinary
 user-action route gate; selection does not. Current association/member/enabled checks
 remain authoritative over native snapshots. Flat AppBar requests require known
-appBarMenuVersion2 or3; body/hierarchy requires3 as specified below. Missing,
+appBarMenuVersion2/3/4; body/hierarchy requires3/4 as specified below. Missing,
 legacy0/1 and unknown versions cannot receive a silent partial fallback. Protocol
 negotiation is also subject to ADR-0047's initial runtime boundary: iOS17.4+
-reports3; iOS16–17.3 reports0 without changing the framework OS floor. Dart
+reports4; iOS16–17.3 reports0 without changing the framework OS floor. Dart
 validates runtime/capability before attaching an anchor; native pre-effect validation
 rejects unavailable menu declarations and MENU_ACTIVE commands. This changes no
 ABI shape, version number or unrelated capability. Native configuration identity
@@ -1529,3 +1529,36 @@ Mapping is iOS9 / Android3, with known subtree2 and existing content capability
 the existing52-byte configured-button result after the16-byte envelope. Mixed
 ordinary/composed batches use the existing measurement exchange for each selected
 wire version and preserve request order. Earlier record versions are unchanged.
+
+### Styled command leaves — ADR-0047 S1–S3
+
+Known menu capability4 includes2/3 and permits descriptor4. Every descriptor4 row
+has the version3 keys plus required `style`: null for unstyled, checked and branch
+rows. A styled command leaf contains exactly `foregroundColor`, `backgroundColor`,
+`textStyle`, `padding`, `iconSize`. Colors are nullable UInt32 ARGB; iconSize is
+nullable finite nonnegative number. padding is null or four finite nonnegative
+physical insets `[left, top, right, bottom]` in logical units, direction-resolved
+in Dart. textStyle is null or exactly `fontSize`, `fontWeight`, `fontStyle`,
+`fontFamily`: nullable finite nonnegative size, integer100–900 by100, integer0/1,
+and string respectively. Final image tint uses existing iconColor. Style on a
+checked/branch row, unknown keys/types/ranges or version4 on an older host fails
+before effects. No new binary record, mutation opcode, event or lifecycle exists.
+All declarations without a style keep strict2/3 descriptors. Any nonnull style,
+including empty/no-op-only, requires4. Matched Dart/native packages are required;
+older Dart must not guess support for4. See [public styling contract](NATIVE_MENUS.md#menuitembutton-styling--approved-experimental-subset).
+
+### Explicit destructive command leaves — ADR-0047 DSTR1–DSTR3
+
+Known menu capability5 includes2/3/4. Current Android/iOS17.4+ hosts report5;
+iOS16–17.3 continues reporting0. New Dart selects descriptor5 only when a command
+leaf explicitly requests destructive:true. Every recursive row then has exactly
+the descriptor4 keys plus required `destructive: bool`; checked rows and submenu
+branches must be false. Style remains nullable with descriptor4 validation.
+Malformed/nonboolean/missing destructive, true on a checked/branch row, unknown
+keys and unsupported versions fail before effects. New hosts retain strict2/3/4
+acceptance. Clearing the last flag returns to the appropriate descriptor3/4 (or2
+on a compatible flat2 host), without changing owner/token identity. A destructive
+request requires5 before publication; no action-dropping fallback is inferred.
+No C ABI shape, binary measurement packet, mutation opcode, event, selection or
+lifecycle payload changes. Matched Dart/native hosts must ship together.
+See [the public role/default/clearing contract](NATIVE_MENUS.md#explicit-destructive-commands--natively-extension).

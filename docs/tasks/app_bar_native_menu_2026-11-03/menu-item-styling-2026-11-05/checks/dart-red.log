@@ -1,0 +1,25 @@
+00:00 +0: loading test/app_bar_native_menu_test.dart
+00:00 +0 -1: loading test/app_bar_native_menu_test.dart [E]
+  Failed to load "test/app_bar_native_menu_test.dart":
+  test/app_bar_native_menu_test.dart:591:11: Error: No named parameter with the name 'style'.
+            style: ButtonStyle(
+            ^^^^^
+  lib/src/native_menu.dart:103:9: Context: Found this candidate, but the arguments don't match.
+    const MenuItemButton({
+          ^^^^^^^^^^^^^^
+  test/app_bar_native_menu_test.dart:607:84: Error: No named parameter with the name 'style'.
+        fixture.update(_MenuBar(controller: controller, items: const [MenuItemButton(style: ButtonStyle(), child: Text('Styled'))]));
+                                                                                     ^^^^^
+  lib/src/native_menu.dart:103:9: Context: Found this candidate, but the arguments don't match.
+    const MenuItemButton({
+          ^^^^^^^^^^^^^^
+  test/app_bar_native_menu_test.dart:625:24: Error: No named parameter with the name 'style'.
+          MenuItemButton(style: ButtonStyle(), child: Text('Style')),
+                         ^^^^^
+  lib/src/native_menu.dart:103:9: Context: Found this candidate, but the arguments don't match.
+    const MenuItemButton({
+          ^^^^^^^^^^^^^^
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  test/app_bar_native_menu_test.dart: loading test/app_bar_native_menu_test.dart

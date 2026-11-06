@@ -1,0 +1,26 @@
+2026-11-05T21:12:04.349Z adb shell am force-stop dev.natively.bodymenu
+2026-11-05T21:12:04.412Z adb shell am start -n dev.natively.bodymenu/.StateColorReferenceActivity --ez dark false
+Starting: Intent { cmp=dev.natively.bodymenu/.StateColorReferenceActivity (has extras) }
+2026-11-05T21:12:06.483Z adb shell input tap 640 240
+2026-11-05T21:12:07.509Z adb shell input tap 700 535
+2026-11-05T21:12:08.483Z adb shell input tap 700 390
+2026-11-05T21:12:09.477Z adb shell input tap 640 382
+2026-11-05T21:12:10.265Z adb shell input tap 640 240
+2026-11-05T21:12:11.243Z adb shell input tap 700 535
+2026-11-05T21:12:12.215Z adb shell input tap 640 382
+2026-11-05T21:12:13.005Z adb shell input tap 640 528
+2026-11-05T21:12:13.799Z adb shell input tap 640 240
+2026-11-05T21:12:14.783Z adb shell input tap 700 678
+2026-11-05T21:12:15.756Z adb shell am force-stop dev.natively.bodymenu
+2026-11-05T21:12:15.810Z adb shell am start -n dev.natively.bodymenu/.StateColorReferenceActivity --ez dark true
+Starting: Intent { cmp=dev.natively.bodymenu/.StateColorReferenceActivity (has extras) }
+2026-11-05T21:12:17.879Z adb shell input tap 640 240
+2026-11-05T21:12:18.868Z adb shell input tap 700 535
+2026-11-05T21:12:19.843Z adb shell input tap 700 390
+2026-11-05T21:12:20.792Z adb shell input tap 640 382
+2026-11-05T21:12:21.579Z adb shell input tap 640 240
+2026-11-05T21:12:22.566Z adb shell input tap 700 535
+2026-11-05T21:12:23.526Z adb shell input tap 640 382
+2026-11-05T21:12:24.327Z adb shell input tap 640 528
+2026-11-05T21:12:25.130Z adb shell input tap 640 240
+2026-11-05T21:12:26.229Z adb shell input tap 700 678

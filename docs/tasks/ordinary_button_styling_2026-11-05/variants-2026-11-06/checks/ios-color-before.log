@@ -1,0 +1,292 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project driver/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -derivedDataPath driver-build -parallel-testing-enabled NO -collect-test-diagnostics never "-only-testing:ControlTests/ControlTests/testColorComparison" -resultBundlePath color-before.xcresult
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-button-variants-20261106/color-before.xcresult
+
+2026-11-06 10:02:40.511 xcodebuild[20212:8488533] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-06 10:02:41.437890+0100 ControlTests-Runner[20404:8488895] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-06 10:02:42.002.
+Test Suite 'ControlTests.xctest' started at 2026-11-06 10:02:42.002.
+Test Suite 'ControlTests' started at 2026-11-06 10:02:42.002.
+Test Case '-[ControlTests.ControlTests testColorComparison]' started.
+    t =     0.00s Start Test at 2026-11-06 10:02:42.003
+    t =     0.03s Set Up
+    t =     0.03s Open dev.natively.bodymenu
+    t =     0.03s     Launch dev.natively.bodymenu
+    t =     0.17s         Setting up automation session
+objc[20404]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10ea5c310) and /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10ebf4398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     0.78s         Wait for dev.natively.bodymenu to idle
+    t =     2.46s Waiting 30.0s for "Next style" Button to exist
+    t =     3.50s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     3.50s         Checking existence of `"Next style" Button`
+    t =     3.57s Tap "Next style" Button
+    t =     3.57s     Wait for dev.natively.bodymenu to idle
+    t =     3.57s     Find the "Next style" Button
+    t =     3.59s     Check for interrupting elements affecting "Next style" Button
+    t =     3.62s     Synthesize event
+    t =     3.91s     Wait for dev.natively.bodymenu to idle
+    t =     4.20s Tap "Next style" Button
+    t =     4.20s     Wait for dev.natively.bodymenu to idle
+    t =     4.20s     Find the "Next style" Button
+    t =     4.22s     Check for interrupting elements affecting "Next style" Button
+    t =     4.25s     Synthesize event
+    t =     4.54s     Wait for dev.natively.bodymenu to idle
+    t =     4.81s Requesting snapshot of accessibility hierarchy for app with pid 20470
+    t =     4.91s Requesting snapshot of accessibility hierarchy for app with pid 20470
+VARIANT AX color-p1-m2: Attributes: Application, 0x10568f0c0, pid: 20470, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10568f0c0, pid: 20470, label: 'Bodymenu'
+    Window (Main), 0x10568f200, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10568f340, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10568f480, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10568f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10568f700, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10568f840, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10568f980, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10568fac0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Variant 1'
+                    Button, 0x10568fc00, {{24.0, 73.0}, {36.0, 22.0}}, label: 'Leading menu'
+                      StaticText, 0x10568fd40, {{24.0, 73.0}, {0.0, 0.0}}
+                    StaticText, 0x10568fe80, {{185.7, 73.7}, {68.7, 20.7}}, label: 'Variant 1'
+                    Button, 0x11a07c000, {{328.0, 73.0}, {36.0, 22.0}}, label: 'Action ordinary'
+                      StaticText, 0x11a07c140, {{328.0, 73.0}, {0.0, 0.0}}
+                    Button, 0x11a07c280, {{380.0, 73.0}, {36.0, 22.0}}, label: 'Action menu'
+                      StaticText, 0x11a07c3c0, {{380.0, 73.0}, {0.0, 0.0}}
+                  Other, 0x11a07c500, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x11a07c640, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x11a07c780, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x11a07c8c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x11a07ca00, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x11a07cb40, {{0.0, 116.0}, {203.0, 17.0}}, label: 'Calls 0; profile 1; mode 2; tick 0'
+                            Button, 0x11a07cc80, {{0.0, 133.0}, {34.3, 34.3}}, label: 'Body ordinary'
+                            Button, 0x11a07cdc0, {{34.3, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x11a07cf00, {{0.0, 167.3}, {64.0, 64.0}}, label: 'Avatar ordinary'
+                              StaticText, 0x11a07d040, {{27.0, 190.8}, {10.0, 17.0}}, label: '0'
+                            Button, 0x11a07d180, {{64.0, 167.3}, {64.0, 64.0}}, label: 'Avatar menu'
+                              StaticText, 0x11a07d2c0, {{91.0, 190.8}, {10.0, 17.0}}, label: '0'
+                            Button, 0x11a07d400, {{0.0, 231.3}, {78.0, 29.0}}, label: 'Next variant'
+                              StaticText, 0x11a07d540, {{0.0, 237.3}, {78.0, 17.0}}, label: 'Next variant'
+                            Button, 0x11a07d680, {{0.0, 260.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x11a07d7c0, {{0.0, 266.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x11a07d900, {{0.0, 289.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x11a07da40, {{0.0, 295.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x11a07db80, {{0.0, 318.3}, {91.0, 29.0}}, label: 'Update avatar'
+                              StaticText, 0x11a07dcc0, {{0.0, 324.3}, {91.0, 17.0}}, label: 'Update avatar'
+                            Button, 0x11a07de00, {{0.0, 347.3}, {140.0, 44.0}}, label: 'Natively Button'
+                              StaticText, 0x11a07df40, {{17.7, 360.3}, {105.0, 18.0}}, label: 'Natively Button'
+                  Other, 0x11a07e080, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x11a07e1c0, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10568f0c0, pid: 20470, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x11a07e300, pid: 20470, label: 'Bodymenu'
+  }
+
+    t =     4.94s Find the Application 'dev.natively.bodymenu'
+    t =     5.08s Added attachment named 'color-p1-m2'
+    t =     5.08s Tap "Next variant" Button
+    t =     5.08s     Wait for dev.natively.bodymenu to idle
+    t =     5.08s     Find the "Next variant" Button
+    t =     5.10s     Check for interrupting elements affecting "Next variant" Button
+    t =     5.13s     Synthesize event
+    t =     5.42s     Wait for dev.natively.bodymenu to idle
+    t =     5.98s Requesting snapshot of accessibility hierarchy for app with pid 20470
+    t =     6.08s Requesting snapshot of accessibility hierarchy for app with pid 20470
+VARIANT AX color-p2-m2: Attributes: Application, 0x11a07e080, pid: 20470, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x11a07e080, pid: 20470, label: 'Bodymenu'
+    Window (Main), 0x11a07e1c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x11a07c500, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x11a07c640, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x11a07c780, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x11a07c8c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x11a07ca00, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x11a07de00, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x11a07df40, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Variant 2'
+                    Button, 0x11a07db80, {{24.0, 73.0}, {36.0, 22.0}}, label: 'Leading menu'
+                      StaticText, 0x11a07dcc0, {{24.0, 73.0}, {0.0, 0.0}}
+                    StaticText, 0x11a07d900, {{184.3, 73.7}, {71.0, 20.7}}, label: 'Variant 2'
+                    Button, 0x11a07da40, {{324.0, 73.0}, {36.0, 22.0}}, label: 'Action ordinary'
+                      StaticText, 0x11a07d680, {{324.0, 73.0}, {0.0, 0.0}}
+                    Button, 0x11a07d7c0, {{380.0, 73.0}, {36.0, 22.0}}, label: 'Action menu'
+                      StaticText, 0x11a07d400, {{380.0, 73.0}, {0.0, 0.0}}
+                  Other, 0x11a07d540, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x11a07d180, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x11a07d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x11a07cf00, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x11a07d040, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x11a07cdc0, {{0.0, 116.0}, {205.0, 17.0}}, label: 'Calls 0; profile 2; mode 2; tick 0'
+                            Button, 0x11a07cc80, {{0.0, 133.0}, {34.3, 34.3}}, label: 'Body ordinary'
+                            Button, 0x11a07cb40, {{34.3, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x11a07c280, {{0.0, 167.3}, {64.0, 64.0}}, label: 'Avatar ordinary'
+                              StaticText, 0x11a07c3c0, {{27.0, 190.8}, {10.0, 17.0}}, label: '0'
+                            Button, 0x11a07c000, {{64.0, 167.3}, {64.0, 64.0}}, label: 'Avatar menu'
+                              StaticText, 0x11a07c140, {{91.0, 190.8}, {10.0, 17.0}}, label: '0'
+                            Button, 0x11a07e440, {{0.0, 231.3}, {78.0, 29.0}}, label: 'Next variant'
+                              StaticText, 0x11a07e580, {{0.0, 237.3}, {78.0, 17.0}}, label: 'Next variant'
+                            Button, 0x11a07e6c0, {{0.0, 260.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x11a07e800, {{0.0, 266.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x11a07e940, {{0.0, 289.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x11a07ea80, {{0.0, 295.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x11a07ebc0, {{0.0, 318.3}, {91.0, 29.0}}, label: 'Update avatar'
+                              StaticText, 0x11a07f700, {{0.0, 324.3}, {91.0, 17.0}}, label: 'Update avatar'
+                            Button, 0x11a07f840, {{0.0, 347.3}, {140.0, 44.0}}, label: 'Natively Button'
+                              StaticText, 0x11a07f980, {{17.7, 360.3}, {105.0, 18.0}}, label: 'Natively Button'
+                  Other, 0x11a07fac0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x11a07fc00, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x11a07e080, pid: 20470, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x11a07e300, pid: 20470, label: 'Bodymenu'
+  }
+
+    t =     6.12s Find the Application 'dev.natively.bodymenu'
+    t =     6.26s Added attachment named 'color-p2-m2'
+    t =     6.26s Tap "Next variant" Button
+    t =     6.26s     Wait for dev.natively.bodymenu to idle
+    t =     6.26s     Find the "Next variant" Button
+    t =     6.29s     Check for interrupting elements affecting "Next variant" Button
+    t =     6.32s     Synthesize event
+    t =     6.61s     Wait for dev.natively.bodymenu to idle
+    t =     7.01s Requesting snapshot of accessibility hierarchy for app with pid 20470
+    t =     7.11s Requesting snapshot of accessibility hierarchy for app with pid 20470
+VARIANT AX color-p3-m2: Attributes: Application, 0x10568f840, pid: 20470, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10568f840, pid: 20470, label: 'Bodymenu'
+    Window (Main), 0x10568f980, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10568fac0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10568fe80, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10568fd40, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10568fc00, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10568f480, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10568f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10568f200, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Variant 3'
+                    Button, 0x10568f340, {{24.0, 73.0}, {36.0, 22.0}}, label: 'Leading menu'
+                      StaticText, 0x10568f0c0, {{24.0, 73.0}, {0.0, 0.0}}
+                    StaticText, 0x11a07c000, {{184.3, 73.7}, {71.3, 20.7}}, label: 'Variant 3'
+                    Button, 0x11a07c140, {{324.0, 73.0}, {36.0, 22.0}}, label: 'Action ordinary'
+                      StaticText, 0x11a07c280, {{324.0, 73.0}, {0.0, 0.0}}
+                    Button, 0x11a07c3c0, {{380.0, 73.0}, {36.0, 22.0}}, label: 'Action menu'
+                      StaticText, 0x11a07c500, {{380.0, 73.0}, {0.0, 0.0}}
+                  Other, 0x11a07c640, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x11a07c780, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x11a07c8c0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x11a07ca00, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x11a07cb40, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x11a07cc80, {{0.0, 116.0}, {205.0, 17.0}}, label: 'Calls 0; profile 3; mode 2; tick 0'
+                            Button, 0x11a07cdc0, {{0.0, 133.0}, {34.3, 34.3}}, label: 'Body ordinary'
+                            Button, 0x11a07cf00, {{34.3, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x11a07d040, {{0.0, 167.3}, {64.0, 64.0}}, label: 'Avatar ordinary'
+                              StaticText, 0x11a07d180, {{27.0, 190.8}, {10.0, 17.0}}, label: '0'
+                            Button, 0x11a07d2c0, {{64.0, 167.3}, {64.0, 64.0}}, label: 'Avatar menu'
+                              StaticText, 0x11a07d400, {{91.0, 190.8}, {10.0, 17.0}}, label: '0'
+                            Button, 0x11a07d540, {{0.0, 231.3}, {78.0, 29.0}}, label: 'Next variant'
+                              StaticText, 0x11a07d680, {{0.0, 237.3}, {78.0, 17.0}}, label: 'Next variant'
+                            Button, 0x11a07d7c0, {{0.0, 260.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x11a07d900, {{0.0, 266.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x11a07da40, {{0.0, 289.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x11a07db80, {{0.0, 295.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x11a07dcc0, {{0.0, 318.3}, {91.0, 29.0}}, label: 'Update avatar'
+                              StaticText, 0x11a07de00, {{0.0, 324.3}, {91.0, 17.0}}, label: 'Update avatar'
+                            Button, 0x11a07df40, {{0.0, 347.3}, {140.0, 44.0}}, label: 'Natively Button'
+                              StaticText, 0x11a07e080, {{17.7, 360.3}, {105.0, 18.0}}, label: 'Natively Button'
+                  Other, 0x11a07e1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x11a07e300, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10568f840, pid: 20470, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x11a07e440, pid: 20470, label: 'Bodymenu'
+  }
+
+    t =     7.15s Find the Application 'dev.natively.bodymenu'
+    t =     7.29s Added attachment named 'color-p3-m2'
+    t =     7.29s Tap "Next variant" Button
+    t =     7.29s     Wait for dev.natively.bodymenu to idle
+    t =     7.29s     Find the "Next variant" Button
+    t =     7.31s     Check for interrupting elements affecting "Next variant" Button
+    t =     7.34s     Synthesize event
+    t =     7.63s     Wait for dev.natively.bodymenu to idle
+    t =     7.91s Requesting snapshot of accessibility hierarchy for app with pid 20470
+    t =     8.01s Requesting snapshot of accessibility hierarchy for app with pid 20470
+VARIANT AX color-p4-m2: Attributes: Application, 0x10568f840, pid: 20470, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10568f840, pid: 20470, label: 'Bodymenu'
+    Window (Main), 0x10568f980, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10568fac0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10568fe80, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10568fd40, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10568fc00, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10568f480, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10568f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10568f200, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Variant 4'
+                    Button, 0x10568f340, {{24.0, 66.7}, {36.0, 34.7}}, label: 'Leading menu'
+                    StaticText, 0x10568f0c0, {{184.0, 73.7}, {71.7, 20.7}}, label: 'Variant 4'
+                    Button, 0x11a07c000, {{324.0, 66.7}, {36.0, 34.7}}, label: 'Action ordinary'
+                    Button, 0x11a07c140, {{380.0, 66.7}, {36.0, 34.7}}, label: 'Action menu'
+                  Other, 0x11a07c280, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x11a07c3c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x11a07c500, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x11a07c640, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x11a07c780, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x11a07c8c0, {{0.0, 116.0}, {206.0, 17.0}}, label: 'Calls 0; profile 4; mode 2; tick 0'
+                            Button, 0x11a07ca00, {{0.0, 133.0}, {34.3, 34.3}}, label: 'Body ordinary'
+                            Button, 0x11a07cb40, {{34.3, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x11a07cc80, {{0.0, 167.3}, {64.0, 64.0}}, label: 'Avatar ordinary'
+                              StaticText, 0x11a07cdc0, {{27.0, 190.8}, {10.0, 17.0}}, label: '0'
+                            Button, 0x11a07cf00, {{64.0, 167.3}, {64.0, 64.0}}, label: 'Avatar menu'
+                              StaticText, 0x11a07d040, {{91.0, 190.8}, {10.0, 17.0}}, label: '0'
+                            Button, 0x11a07d180, {{0.0, 231.3}, {78.0, 29.0}}, label: 'Next variant'
+                              StaticText, 0x11a07d2c0, {{0.0, 237.3}, {78.0, 17.0}}, label: 'Next variant'
+                            Button, 0x11a07d400, {{0.0, 260.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x11a07d540, {{0.0, 266.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x11a07d680, {{0.0, 289.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x11a07d7c0, {{0.0, 295.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x11a07d900, {{0.0, 318.3}, {91.0, 29.0}}, label: 'Update avatar'
+                              StaticText, 0x11a07da40, {{0.0, 324.3}, {91.0, 17.0}}, label: 'Update avatar'
+                            Button, 0x11a07db80, {{0.0, 347.3}, {140.0, 44.0}}, label: 'Natively Button'
+                              StaticText, 0x11a07dcc0, {{17.7, 360.3}, {105.0, 18.0}}, label: 'Natively Button'
+                  Other, 0x11a07de00, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x11a07df40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10568f840, pid: 20470, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x11a07e080, pid: 20470, label: 'Bodymenu'
+  }
+
+    t =     8.05s Find the Application 'dev.natively.bodymenu'
+    t =     8.19s Added attachment named 'color-p4-m2'
+    t =     8.19s Tap "Next variant" Button
+    t =     8.19s     Wait for dev.natively.bodymenu to idle
+    t =     8.19s     Find the "Next variant" Button
+    t =     8.22s     Check for interrupting elements affecting "Next variant" Button
+    t =     8.24s     Synthesize event
+    t =     8.54s     Wait for dev.natively.bodymenu to idle
+    t =     8.81s Tear Down
+Test Case '-[ControlTests.ControlTests testColorComparison]' passed (9.193 seconds).
+Test Suite 'ControlTests' passed at 2026-11-06 10:02:51.196.
+	 Executed 1 test, with 0 failures (0 unexpected) in 9.193 (9.194) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-06 10:02:51.197.
+	 Executed 1 test, with 0 failures (0 unexpected) in 9.193 (9.195) seconds
+Test Suite 'Selected tests' passed at 2026-11-06 10:02:51.198.
+	 Executed 1 test, with 0 failures (0 unexpected) in 9.193 (9.196) seconds
+2026-11-06 10:02:51.231 xcodebuild[20212:8488533] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-06 10:02:51.231 xcodebuild[20212:8488533] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-06 10:02:51.494 xcodebuild[20212:8488533] [MT] IDETestOperationsObserverDebug: 11.125 elapsed -- Testing started completed.
+2026-11-06 10:02:51.494 xcodebuild[20212:8488533] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-06 10:02:51.494 xcodebuild[20212:8488533] [MT] IDETestOperationsObserverDebug: 11.125 sec, +11.125 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-button-variants-20261106/color-before.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

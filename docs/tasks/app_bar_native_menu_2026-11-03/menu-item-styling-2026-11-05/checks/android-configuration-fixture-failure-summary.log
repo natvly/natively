@@ -1,0 +1,11 @@
+Source: /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-configuration-fixture-failure.log
+SHA256: 047dfe672040ed45bcf6653a7611d7b29504fb305b9024ae53b6edbb25748307
+Selected result/failure lines (not the complete log):
+11-05 12:36:33.703 14171 14171 E AndroidRuntime: FATAL EXCEPTION: main
+11-05 12:39:25.121 15990 15990 E AndroidRuntime: FATAL EXCEPTION: main
+11-05 19:57:52.867 11583 11583 E AndroidRuntime: FATAL EXCEPTION: main
+11-05 19:57:52.867 11583 11583 E AndroidRuntime: Caused by: java.lang.IllegalStateException: getResources() or getAssets() has already been called
+11-05 19:57:52.867 11583 11583 E AndroidRuntime: 	at android.view.ContextThemeWrapper.applyOverrideConfiguration(ContextThemeWrapper.java:108)
+11-05 19:58:26.411 11903 11903 E AndroidRuntime: FATAL EXCEPTION: main
+11-05 19:58:26.411 11903 11903 E AndroidRuntime: Caused by: java.lang.IllegalStateException: getResources() or getAssets() has already been called
+11-05 19:58:26.411 11903 11903 E AndroidRuntime: 	at android.view.ContextThemeWrapper.applyOverrideConfiguration(ContextThemeWrapper.java:108)

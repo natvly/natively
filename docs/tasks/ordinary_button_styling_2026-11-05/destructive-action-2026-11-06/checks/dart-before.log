@@ -1,0 +1,37 @@
+00:00 +0: loading test/app_bar_native_menu_test.dart
+00:00 +0 -1: loading test/app_bar_native_menu_test.dart [E]
+  Failed to load "test/app_bar_native_menu_test.dart":
+  test/app_bar_native_menu_test.dart:888:15: Error: No named parameter with the name 'destructive'.
+                destructive: true,
+                ^^^^^^^^^^^
+  lib/src/native_menu.dart:103:9: Context: Found this candidate, but the arguments don't match.
+    const MenuItemButton({
+          ^^^^^^^^^^^^^^
+  test/app_bar_native_menu_test.dart:894:32: Error: No named parameter with the name 'destructive'.
+                  MenuItemButton(destructive: true, child: Text('Disabled delete')),
+                                 ^^^^^^^^^^^
+  lib/src/native_menu.dart:103:9: Context: Found this candidate, but the arguments don't match.
+    const MenuItemButton({
+          ^^^^^^^^^^^^^^
+  test/app_bar_native_menu_test.dart:923:13: Error: No named parameter with the name 'destructive'.
+              destructive: true,
+              ^^^^^^^^^^^
+  lib/src/native_menu.dart:103:9: Context: Found this candidate, but the arguments don't match.
+    const MenuItemButton({
+          ^^^^^^^^^^^^^^
+  test/app_bar_native_menu_test.dart:945:26: Error: No named parameter with the name 'destructive'.
+            MenuItemButton(destructive: true, child: Text('Delete')),
+                           ^^^^^^^^^^^
+  lib/src/native_menu.dart:103:9: Context: Found this candidate, but the arguments don't match.
+    const MenuItemButton({
+          ^^^^^^^^^^^^^^
+  test/app_bar_native_menu_test.dart:970:42: Error: No named parameter with the name 'destructive'.
+              items: const [MenuItemButton(destructive: true, child: Text('Delete'))],
+                                           ^^^^^^^^^^^
+  lib/src/native_menu.dart:103:9: Context: Found this candidate, but the arguments don't match.
+    const MenuItemButton({
+          ^^^^^^^^^^^^^^
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  test/app_bar_native_menu_test.dart: loading test/app_bar_native_menu_test.dart

@@ -1,0 +1,252 @@
+00:00 +0: loading test/button_styling_variants_test.dart
+00:00 +0: local icon foreground beats theme icon platform=1 profile=1 slot=0
+00:00 +0 -1: local icon foreground beats theme icon platform=1 profile=1 slot=0 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +0 -1: retained state/style/clear platform=1 profile=1 slot=0 menu=false
+00:00 +1 -1: retained state/style/clear platform=1 profile=1 slot=0 menu=true
+00:00 +2 -1: local icon foreground beats theme icon platform=1 profile=1 slot=1
+00:00 +2 -2: local icon foreground beats theme icon platform=1 profile=1 slot=1 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +2 -2: retained state/style/clear platform=1 profile=1 slot=1 menu=false
+00:00 +3 -2: retained state/style/clear platform=1 profile=1 slot=1 menu=true
+00:00 +4 -2: local icon foreground beats theme icon platform=1 profile=1 slot=2
+00:00 +4 -3: local icon foreground beats theme icon platform=1 profile=1 slot=2 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +4 -3: retained state/style/clear platform=1 profile=1 slot=2 menu=false
+00:00 +5 -3: retained state/style/clear platform=1 profile=1 slot=2 menu=true
+00:00 +6 -3: local icon foreground beats theme icon platform=1 profile=2 slot=0
+00:00 +6 -4: local icon foreground beats theme icon platform=1 profile=2 slot=0 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +6 -4: retained state/style/clear platform=1 profile=2 slot=0 menu=false
+00:00 +7 -4: retained state/style/clear platform=1 profile=2 slot=0 menu=true
+00:00 +8 -4: local icon foreground beats theme icon platform=1 profile=2 slot=1
+00:00 +8 -5: local icon foreground beats theme icon platform=1 profile=2 slot=1 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +8 -5: retained state/style/clear platform=1 profile=2 slot=1 menu=false
+00:00 +9 -5: retained state/style/clear platform=1 profile=2 slot=1 menu=true
+00:00 +10 -5: local icon foreground beats theme icon platform=1 profile=2 slot=2
+00:00 +10 -6: local icon foreground beats theme icon platform=1 profile=2 slot=2 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +10 -6: retained state/style/clear platform=1 profile=2 slot=2 menu=false
+00:00 +11 -6: retained state/style/clear platform=1 profile=2 slot=2 menu=true
+00:00 +12 -6: local icon foreground beats theme icon platform=1 profile=3 slot=0
+00:00 +12 -7: local icon foreground beats theme icon platform=1 profile=3 slot=0 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +12 -7: retained state/style/clear platform=1 profile=3 slot=0 menu=false
+00:00 +13 -7: retained state/style/clear platform=1 profile=3 slot=0 menu=true
+00:00 +14 -7: local icon foreground beats theme icon platform=1 profile=3 slot=1
+00:00 +14 -8: local icon foreground beats theme icon platform=1 profile=3 slot=1 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +14 -8: retained state/style/clear platform=1 profile=3 slot=1 menu=false
+00:00 +15 -8: retained state/style/clear platform=1 profile=3 slot=1 menu=true
+00:00 +16 -8: local icon foreground beats theme icon platform=1 profile=3 slot=2
+00:00 +16 -9: local icon foreground beats theme icon platform=1 profile=3 slot=2 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +16 -9: retained state/style/clear platform=1 profile=3 slot=2 menu=false
+00:00 +17 -9: retained state/style/clear platform=1 profile=3 slot=2 menu=true
+00:00 +18 -9: local icon foreground beats theme icon platform=1 profile=4 slot=0
+00:00 +18 -10: local icon foreground beats theme icon platform=1 profile=4 slot=0 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +18 -10: retained state/style/clear platform=1 profile=4 slot=0 menu=false
+00:00 +19 -10: retained state/style/clear platform=1 profile=4 slot=0 menu=true
+00:00 +20 -10: local icon foreground beats theme icon platform=1 profile=4 slot=1
+00:00 +20 -11: local icon foreground beats theme icon platform=1 profile=4 slot=1 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +20 -11: retained state/style/clear platform=1 profile=4 slot=1 menu=false
+00:00 +21 -11: retained state/style/clear platform=1 profile=4 slot=1 menu=true
+00:00 +22 -11: local icon foreground beats theme icon platform=1 profile=4 slot=2
+00:00 +22 -12: local icon foreground beats theme icon platform=1 profile=4 slot=2 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +22 -12: retained state/style/clear platform=1 profile=4 slot=2 menu=false
+00:00 +23 -12: retained state/style/clear platform=1 profile=4 slot=2 menu=true
+00:00 +24 -12: local icon foreground beats theme icon platform=2 profile=1 slot=0
+00:00 +24 -13: local icon foreground beats theme icon platform=2 profile=1 slot=0 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +24 -13: retained state/style/clear platform=2 profile=1 slot=0 menu=false
+00:00 +25 -13: retained state/style/clear platform=2 profile=1 slot=0 menu=true
+00:00 +26 -13: local icon foreground beats theme icon platform=2 profile=1 slot=1
+00:00 +26 -14: local icon foreground beats theme icon platform=2 profile=1 slot=1 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +26 -14: retained state/style/clear platform=2 profile=1 slot=1 menu=false
+00:00 +27 -14: retained state/style/clear platform=2 profile=1 slot=1 menu=true
+00:00 +28 -14: local icon foreground beats theme icon platform=2 profile=1 slot=2
+00:00 +28 -15: local icon foreground beats theme icon platform=2 profile=1 slot=2 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +28 -15: retained state/style/clear platform=2 profile=1 slot=2 menu=false
+00:00 +29 -15: retained state/style/clear platform=2 profile=1 slot=2 menu=true
+00:00 +30 -15: local icon foreground beats theme icon platform=2 profile=2 slot=0
+00:00 +30 -16: local icon foreground beats theme icon platform=2 profile=2 slot=0 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +30 -16: retained state/style/clear platform=2 profile=2 slot=0 menu=false
+00:00 +31 -16: retained state/style/clear platform=2 profile=2 slot=0 menu=true
+00:00 +32 -16: local icon foreground beats theme icon platform=2 profile=2 slot=1
+00:00 +32 -17: local icon foreground beats theme icon platform=2 profile=2 slot=1 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +32 -17: retained state/style/clear platform=2 profile=2 slot=1 menu=false
+00:00 +33 -17: retained state/style/clear platform=2 profile=2 slot=1 menu=true
+00:00 +34 -17: local icon foreground beats theme icon platform=2 profile=2 slot=2
+00:00 +34 -18: local icon foreground beats theme icon platform=2 profile=2 slot=2 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +34 -18: retained state/style/clear platform=2 profile=2 slot=2 menu=false
+00:00 +35 -18: retained state/style/clear platform=2 profile=2 slot=2 menu=true
+00:00 +36 -18: local icon foreground beats theme icon platform=2 profile=3 slot=0
+00:00 +36 -19: local icon foreground beats theme icon platform=2 profile=3 slot=0 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +36 -19: retained state/style/clear platform=2 profile=3 slot=0 menu=false
+00:00 +37 -19: retained state/style/clear platform=2 profile=3 slot=0 menu=true
+00:00 +38 -19: local icon foreground beats theme icon platform=2 profile=3 slot=1
+00:00 +38 -20: local icon foreground beats theme icon platform=2 profile=3 slot=1 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +38 -20: retained state/style/clear platform=2 profile=3 slot=1 menu=false
+00:00 +39 -20: retained state/style/clear platform=2 profile=3 slot=1 menu=true
+00:00 +40 -20: local icon foreground beats theme icon platform=2 profile=3 slot=2
+00:00 +40 -21: local icon foreground beats theme icon platform=2 profile=3 slot=2 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +40 -21: retained state/style/clear platform=2 profile=3 slot=2 menu=false
+00:00 +41 -21: retained state/style/clear platform=2 profile=3 slot=2 menu=true
+00:00 +42 -21: local icon foreground beats theme icon platform=2 profile=4 slot=0
+00:00 +42 -22: local icon foreground beats theme icon platform=2 profile=4 slot=0 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +42 -22: retained state/style/clear platform=2 profile=4 slot=0 menu=false
+00:00 +43 -22: retained state/style/clear platform=2 profile=4 slot=0 menu=true
+00:00 +44 -22: local icon foreground beats theme icon platform=2 profile=4 slot=1
+00:00 +44 -23: local icon foreground beats theme icon platform=2 profile=4 slot=1 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +44 -23: retained state/style/clear platform=2 profile=4 slot=1 menu=false
+00:00 +45 -23: retained state/style/clear platform=2 profile=4 slot=1 menu=true
+00:00 +46 -23: local icon foreground beats theme icon platform=2 profile=4 slot=2
+00:00 +46 -24: local icon foreground beats theme icon platform=2 profile=4 slot=2 [E]
+  Expected: NativeColorValue:<NativeColorValue(0xFFFF0000)>
+    Actual: NativeColorValue:<NativeColorValue(0xFF00FF00)>
+  
+  package:matcher                                expect
+  test/button_styling_variants_test.dart 249:13  main.<fn>
+  
+00:00 +46 -24: retained state/style/clear platform=2 profile=4 slot=2 menu=false
+00:00 +47 -24: retained state/style/clear platform=2 profile=4 slot=2 menu=true
+00:00 +48 -24: Some tests failed.
+
+Failing tests:
+  test/button_styling_variants_test.dart: local icon foreground beats theme icon platform=1 profile=1 slot=0
+  test/button_styling_variants_test.dart: local icon foreground beats theme icon platform=1 profile=1 slot=1
+  test/button_styling_variants_test.dart: local icon foreground beats theme icon platform=1 profile=1 slot=2
+  test/button_styling_variants_test.dart: local icon foreground beats theme icon platform=1 profile=2 slot=0
+  ... and 20 more
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

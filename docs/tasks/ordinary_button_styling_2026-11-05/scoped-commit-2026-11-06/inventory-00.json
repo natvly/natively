@@ -1,0 +1,67 @@
+[
+  {
+    "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/extraction-validation-2026-11-05/README.md",
+    "sha256": "dd8e861cb91236bd6badb4748e4a6a2baaab4f90ba4a3d67c0e63ed46409c200",
+    "bytes": 1181
+  },
+  {
+    "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/extraction-validation-2026-11-05/combined-retrieval-manifest.json",
+    "sha256": "c15de04acdfe23440e3979d4107980f1a91b3b93f59e1115d949052232404e97",
+    "bytes": 2083
+  },
+  {
+    "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/extraction-validation-2026-11-05/commands.md",
+    "sha256": "9f2e8fa9634044b502ff606a194236e1eef3018cc7c908ec6da24dc3db9d4e31",
+    "bytes": 4381
+  },
+  {
+    "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/extraction-validation-2026-11-05/dex-metrics.json",
+    "sha256": "67b26d209b22a993fa0d79fab7f17fa82f0f50a8656960d8281151c2073b7e54",
+    "bytes": 1010
+  },
+  {
+    "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/extraction-validation-2026-11-05/dex-provenance.json",
+    "sha256": "12f1ca838422a9ee4425f6883d537de2ee82b9393ec5ffeb757193f8364dafe5",
+    "bytes": 3325
+  },
+  {
+    "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/extraction-validation-2026-11-05/graph-comparison.json",
+    "sha256": "066646da624910bdac2fbad0453245bc261cda75bc074b7ecd1a648a1fb8f2fa",
+    "bytes": 656
+  },
+  {
+    "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/extraction-validation-2026-11-05/original-completion-report.md.txt",
+    "sha256": "d0e76debe8d0aaae679e240f64782660a4e7b8a3617d2537aaa76dbf5da45c6d",
+    "bytes": 10497
+  },
+  {
+    "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/extraction-validation-2026-11-05/original-graph-apk.log",
+    "sha256": "ef41042f8d986a9a4dfe96991c077390a6c3b600daa590ab7971893836e57d4b",
+    "bytes": 2951
+  },
+  {
+    "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/extraction-validation-2026-11-05/original-graph-tests.log",
+    "sha256": "9577510880caed46f4eb275d2d6210c565e4fca80aaccbf23eeb6a66a7c7a65a",
+    "bytes": 7284
+  },
+  {
+    "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/extraction-validation-2026-11-05/source-verification-after.log",
+    "sha256": "d568e27a248acda1fca02290fa86a3ca9ade40784ce517200d01911513891ade",
+    "bytes": 245
+  },
+  {
+    "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/extraction-validation-2026-11-05/source-verification-before.log",
+    "sha256": "d568e27a248acda1fca02290fa86a3ca9ade40784ce517200d01911513891ade",
+    "bytes": 245
+  },
+  {
+    "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/extraction-validation-2026-11-05/test-results.json",
+    "sha256": "0eb1cba0e4e90dcb5503b9aea43da99823c18b77a90b6729ee17b6b5aac98994",
+    "bytes": 8756
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+    "sha256": "79a11958e42314e7032349080ce507c39c8a3f9852714d3ab58f09e8f2829bf7",
+    "bytes": 274241
+  }
+]

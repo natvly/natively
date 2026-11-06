@@ -1,0 +1,30 @@
+[
+  {
+    "suite": "com.natively.android.AppBarSubtreeTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "com.natively.android.NativeButtonIconMetricsTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "com.natively.android.NativeMenuTest",
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "com.natively.android.NativelyAndroidHostTest",
+    "tests": 122,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+]

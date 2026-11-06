@@ -1,0 +1,18 @@
+[
+  {
+    "path": "packages/natively_widgets/lib/src/icon_button.dart",
+    "sha256": "68c5147f1505e49c8115fcdbb5cb1f28bcf2d9de1f8edd09fcb54a84d0b24a57"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+    "sha256": "8ba3d068bd35336b8d7036fa390363937bb381f43a55c8e4a863169e7519ce67"
+  },
+  {
+    "path": "native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift",
+    "sha256": "ea523f141ea928702d38f592c50ae6d7290e3aa5ff175858da7eda0dff5e6b48"
+  },
+  {
+    "path": "packages/natively_widgets/test/button_styling_variants_test.dart",
+    "sha256": "f68109dc2a1934eb1a021f058d89679a03f5afdcb2d7208f81198cb4c66287b4"
+  }
+]

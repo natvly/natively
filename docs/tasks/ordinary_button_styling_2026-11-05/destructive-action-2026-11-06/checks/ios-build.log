@@ -1,0 +1,27 @@
+Building dev.natively.bodymenu for simulator (ios)...
+Running Xcode build...                                          
+Xcode build done.                                           12.3s
+Failed to build iOS app
+Error output from Xcode build:
+↳
+    ** BUILD FAILED **
+
+
+Xcode's output:
+↳
+    Writing result bundle at path:
+    	/var/folders/x4/4pgtj8zd6_595_nccwcd4h_00000gn/T/flutter_tools.x2SlAs/flutter_ios_build_temp_dirD87Tit/temporary_xcresult_bundle
+
+    lib/main.dart:72:9: Error: Type 'VoidCallback' not found.
+      final VoidCallback onSelect;
+            ^^^^^^^^^^^^
+    lib/main.dart:72:9: Error: 'VoidCallback' isn't a type.
+      final VoidCallback onSelect;
+            ^^^^^^^^^^^^
+    Target kernel_snapshot_program failed: Exception
+    Failed to package /Users/binemmanuel/.codex/tmp/natively-menu-destructive-20261106/application.
+    Command PhaseScriptExecution failed with a nonzero exit code
+    note: Run script build phase 'Thin Binary' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Runner' from project 'Runner')
+    note: Run script build phase 'Run Script' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Runner' from project 'Runner')
+
+Encountered error while building for simulator.

@@ -253,9 +253,11 @@ search capabilities. Accepted D1–D4/E1–E4 negotiation is:
 | --- | --- |
 | 2 | Compatible flat AppBar MenuAnchor declarations, controller commands and root lifecycle observations. |
 | 3 | Version 2 behavior plus body anchors and recursive SubmenuButton declarations in either location. |
+| 4 | Version 3 behavior plus styled MenuItemButton command leaves, descriptor4. |
+| 5 | Version 4 behavior plus explicit destructive MenuItemButton command leaves, descriptor5. |
 | Missing, 0, 1 or unknown | Reject requested use before publication; never flatten hierarchy or silently omit actions. |
 
-Current Android and iOS17.4+ hosts report **3**; iOS16–17.3 reports **0** under the
+Current Android and iOS17.4+ hosts report **5**; iOS16–17.3 reports **0** under the
 owner-approved initial availability amendment of5 November2026. Natively's minimum
 iOS16 is unchanged. Known2 compatibility remains; an OS number alone never upgrades
 a missing/unknown protocol. Apps inspect the existing root measurement-context
@@ -269,7 +271,7 @@ Body live IconButton content additionally requires known subtree capability **2*
 finite parent max-width/max-height and configured-button **NATM/NATR23** fitting
 (iOS mapping9/content11, Android mapping3/content5). Subtree2 includes the previous
 AppBar subtree1 behavior; AppBar composition accepts known1/2 and keeps its existing
-button-hosting/fitting prerequisites. Menu3 alone does not authorize composed
+button-hosting/fitting prerequisites. Menu3/4 alone does not authorize composed
 hosting or a measurement request. Plain projected body buttons retain their
 existing configured-button measurement path; they do not require23 merely because
 they are associated with a menu. See [FFI_ABI](FFI_ABI.md#body-menuanchor--recursive-hierarchy--adr-0047-e1e4).

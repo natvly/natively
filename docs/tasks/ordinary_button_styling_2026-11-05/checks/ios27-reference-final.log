@@ -1,0 +1,1364 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project driver/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=394B2939-328F-412D-9199-74C45E9164E6" -derivedDataPath driver-build -parallel-testing-enabled NO -collect-test-diagnostics never IPHONEOS_DEPLOYMENT_TARGET=26.0 "-only-testing:ControlTests/ControlTests/testReferenceLight" "-only-testing:ControlTests/ControlTests/testReferenceDark" "-only-testing:ControlTests/ControlTests/testReferenceLarge" "-only-testing:ControlTests/ControlTests/testReferenceDisabledInput" -resultBundlePath ios27-reference-final.xcresult
+
+Build settings from command line:
+    IPHONEOS_DEPLOYMENT_TARGET = 26.0
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/ios27-reference-final.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'ControlTests' in project 'Control'
+        ➜ Explicit dependency on target 'Control' in project 'Control'
+    Target 'Control' in project 'Control' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 9d2e50633e2d583fb64b320914090f8c
+Build description path: /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/XCBuildData/9d2e50633e2d583fb64b320914090f8c.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/Control.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -o /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+
+SwiftDriver Control normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Control -Onone @/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -F /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex -sdk-module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_const_extract_protocols.json -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-generated-files.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-own-target-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-project-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-Swift.h -working-directory /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver -experimental-emit-module-separately -disable-cmo
+
+SwiftCompile normal arm64 Compiling\ AppDelegate.swift /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/AppDelegate.swift (in target 'Control' from project 'Control')
+
+SwiftCompile normal arm64 /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/AppDelegate.swift (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-SwiftPerFileCompile AppDelegate.swift
+
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/AppDelegate.swift:89:24: warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 87 |                 button.tintColor = iconColor
+ 88 |                 let halfGap = (8 - 4 * (min(max(size / 14, 1), 2) - 1)) / 2
+ 89 |                 button.contentEdgeInsets = .init(top: 0, left: halfGap, bottom: 0, right: halfGap)
+    |                        `- warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 90 |                 button.imageEdgeInsets = .init(top: 0, left: -halfGap, bottom: 0, right: halfGap)
+ 91 |                 button.titleEdgeInsets = .init(top: 0, left: halfGap, bottom: 0, right: -halfGap)
+
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/AppDelegate.swift:90:24: warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 88 |                 let halfGap = (8 - 4 * (min(max(size / 14, 1), 2) - 1)) / 2
+ 89 |                 button.contentEdgeInsets = .init(top: 0, left: halfGap, bottom: 0, right: halfGap)
+ 90 |                 button.imageEdgeInsets = .init(top: 0, left: -halfGap, bottom: 0, right: halfGap)
+    |                        `- warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 91 |                 button.titleEdgeInsets = .init(top: 0, left: halfGap, bottom: 0, right: -halfGap)
+ 92 |             } else {
+
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/AppDelegate.swift:91:24: warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 89 |                 button.contentEdgeInsets = .init(top: 0, left: halfGap, bottom: 0, right: halfGap)
+ 90 |                 button.imageEdgeInsets = .init(top: 0, left: -halfGap, bottom: 0, right: halfGap)
+ 91 |                 button.titleEdgeInsets = .init(top: 0, left: halfGap, bottom: 0, right: -halfGap)
+    |                        `- warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 92 |             } else {
+ 93 |                 var configuration = UIButton.Configuration.glass()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Control (in target 'Control' from project 'Control')
+
+SwiftCompile normal arm64 (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling AppDelegate.swift (in target 'Control' from project 'Control')
+
+SwiftDriver\ Compilation Control normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Control -Onone @/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -F /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex -sdk-module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_const_extract_protocols.json -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-generated-files.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-own-target-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-project-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-Swift.h -working-directory /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Control (in target 'Control' from project 'Control')
+
+SwiftDriver\ Compilation\ Requirements Control normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Control -Onone @/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -F /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex -sdk-module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_const_extract_protocols.json -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-generated-files.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-own-target-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-project-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-Swift.h -working-directory /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources/Control-Swift.h /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-Swift.h (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-swiftHeaderTool -arch arm64 /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-Swift.h -o /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources/Control-Swift.h
+
+Copy /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftdoc (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftdoc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.abi.json (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.abi.json /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftmodule (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftmodule /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftsourceinfo (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftsourceinfo /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Ld /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Control.debug.dylib normal (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -F/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -filelist /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.LinkFileList -install_name @rpath/Control.debug.dylib -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -framework Foundation -o /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Control.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-ExecutorLinkFileList-normal-arm64.txt (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    construct-stub-executor-link-file-list /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Control.debug.dylib /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Control' from project 'Control')
+
+Ld /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Control normal (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.0-simulator -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -F/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-ExecutorLinkFileList-normal-arm64.txt /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Control.debug.dylib -o /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Control
+
+ExtractAppIntentsMetadata (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name Control --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk --xcode-version 27A9275 --platform-family iOS --deployment-target 26.0 --bundle-identifier dev.natively.bodydriver20261104 --output /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app --target-triple arm64-apple-ios26.0-simulator --binary-file /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Control --dependency-file /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_dependency_info.dat --stringsdata-file /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.SwiftFileList --metadata-file-list /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control.DependencyMetadataFileList --static-metadata-file-list /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control.DependencyStaticMetadataFileList --swift-const-vals-list /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-11-05 22:04:18.559 appintentsmetadataprocessor[47307:5777928] Starting appintentsmetadataprocessor export
+2026-11-05 22:04:18.560 appintentsmetadataprocessor[47307:5777928] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+ProcessInfoPlistFile /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Info.plist /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-infoPlistUtility /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist -producttype com.apple.product-type.application -genpkginfo /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Info.plist
+
+CopySwiftLibs /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Control.debug.dylib --scan-folder /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Frameworks --scan-folder /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/PlugIns --scan-folder /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/SystemExtensions --scan-folder /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Extensions --scan-folder /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ProcessInfoPlistFile /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Info.plist /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/empty-ControlTests.plist (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-infoPlistUtility /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/empty-ControlTests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ProductTypeInfoPlistAdditions.plist -o /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Info.plist
+
+CopySwiftLibs /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests --scan-folder /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --scan-folder /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/PlugIns --scan-folder /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/SystemExtensions --scan-folder /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Extensions --scan-folder /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+2026-11-05 22:04:18.717 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:04:23.093296+0100 ControlTests-Runner[47379:5778214] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-05 22:04:28.349.
+Test Suite 'ControlTests.xctest' started at 2026-11-05 22:04:28.349.
+Test Suite 'ControlTests' started at 2026-11-05 22:04:28.350.
+Test Case '-[ControlTests.ControlTests testReferenceDark]' started.
+    t =     0.01s Start Test at 2026-11-05 22:04:28.356
+    t =     0.07s Set Up
+    t =     0.08s Open dev.natively.bodydriver20261104
+    t =     0.08s     Launch dev.natively.bodydriver20261104
+2026-11-05 22:04:28.659 xcodebuild[46909:5777117] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-05 22:04:28.659 xcodebuild[46909:5777117] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-11-05 22:04:28.690 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+objc[47379]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.8FHHyq/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x106ec0398) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.8FHHyq/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1076fc310). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     0.81s         Setting up automation session
+    t =     3.37s         Wait for dev.natively.bodydriver20261104 to idle
+    t =     5.18s Waiting 30.0s for "Next style" Button to exist
+    t =     6.24s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     6.24s         Checking existence of `"Next style" Button`
+    t =     6.32s Requesting snapshot of accessibility hierarchy for app with pid 47622
+    t =     6.43s Requesting snapshot of accessibility hierarchy for app with pid 47622
+BUTTON AX reference-dark-idle: Attributes: Application, 0x10a88cdc0, pid: 47622, label: 'Control'
+Element subtree:
+ →Application, 0x10a88cdc0, pid: 47622, label: 'Control'
+    Window (Main), 0x10a88db80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88d180, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88d040, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88d400, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88d540, {{24.0, 66.0}, {80.3, 36.0}}, label: 'L'
+                StaticText, 0x10a88da40, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+              StaticText, 0x10a88dcc0, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88de00, {{333.7, 66.0}, {82.3, 36.0}}, label: 'A'
+                StaticText, 0x10a88df40, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+            Other, 0x10a88e1c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88e080, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88e440, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88e580, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 0; mode 0'
+                  Button, 0x10a88e300, {{0.0, 136.0}, {103.0, 54.0}}, identifier: 'Font20', label: 'Font20'
+                    StaticText, 0x10a88e6c0, {{20.0, 151.0}, {63.0, 24.0}}, label: 'Font20'
+                  Button, 0x10a88e940, {{0.0, 190.0}, {130.0, 54.0}}, identifier: 'Plus20', label: 'Plus20'
+                    StaticText, 0x10a88ea80, {{49.3, 205.0}, {60.7, 24.0}}, label: 'Plus20'
+                  Button, 0x10a88ed00, {{0.0, 244.0}, {105.3, 24.0}}, identifier: 'Red plus', label: 'Red plus'
+                    StaticText, 0x10a88ebc0, {{29.0, 244.0}, {76.0, 24.0}}, label: 'Red plus'
+                  Button, 0x10a88ee40, {{0.0, 268.0}, {145.0, 54.0}}, identifier: 'Override', label: 'Override'
+                    StaticText, 0x10a88ef80, {{49.3, 283.0}, {75.7, 24.0}}, label: 'Override'
+                  Button, 0x10a88f200, {{0.0, 322.0}, {162.0, 61.3}}, identifier: 'Children', label: 'Children'
+                    StaticText, 0x10a88f0c0, {{47.6, 337.0}, {94.3, 31.3}}, label: 'Children'
+                  Button, 0x10a88f340, {{0.0, 383.3}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88f5c0, {{0.0, 389.3}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88f700, {{0.0, 412.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88f480, {{0.0, 418.3}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88f840, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88fac0, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88cdc0, pid: 47622, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88fc00, pid: 47622, label: 'Control'
+  }
+
+    t =     6.46s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =     6.63s Added attachment named 'reference-dark-idle'
+    t =     6.63s Tap "Font20" Button
+    t =     6.63s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     6.64s     Find the "Font20" Button
+    t =     6.66s     Check for interrupting elements affecting "Font20" Button
+    t =     6.70s     Synthesize event
+    t =     7.06s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     7.76s Waiting 3.0s for "Calls 1; mode 0" StaticText to exist
+    t =     8.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 1; mode 0" StaticText`
+    t =     8.81s         Checking existence of `"Calls 1; mode 0" StaticText`
+    t =     8.83s Tap "Plus20" Button
+    t =     8.83s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     8.83s     Find the "Plus20" Button
+    t =     8.85s     Check for interrupting elements affecting "Plus20" Button
+    t =     8.87s     Synthesize event
+    t =     9.17s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     9.88s Waiting 3.0s for "Calls 2; mode 0" StaticText to exist
+    t =    10.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 2; mode 0" StaticText`
+    t =    10.93s         Checking existence of `"Calls 2; mode 0" StaticText`
+    t =    10.95s Tap "Red plus" Button
+    t =    10.95s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    10.96s     Find the "Red plus" Button
+    t =    10.98s     Check for interrupting elements affecting "Red plus" Button
+    t =    11.00s     Synthesize event
+    t =    11.29s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    11.56s Waiting 3.0s for "Calls 3; mode 0" StaticText to exist
+    t =    12.60s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 3; mode 0" StaticText`
+    t =    12.60s         Checking existence of `"Calls 3; mode 0" StaticText`
+    t =    12.62s Tap "Override" Button
+    t =    12.62s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    12.62s     Find the "Override" Button
+    t =    12.64s     Check for interrupting elements affecting "Override" Button
+    t =    12.67s     Synthesize event
+    t =    12.96s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    13.66s Waiting 3.0s for "Calls 4; mode 0" StaticText to exist
+    t =    14.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 4; mode 0" StaticText`
+    t =    14.71s         Checking existence of `"Calls 4; mode 0" StaticText`
+    t =    14.72s Tap "Children" Button
+    t =    14.72s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    14.73s     Find the "Children" Button
+    t =    14.75s     Check for interrupting elements affecting "Children" Button
+    t =    14.77s     Synthesize event
+    t =    15.07s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    15.78s Waiting 3.0s for "Calls 5; mode 0" StaticText to exist
+    t =    16.82s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 5; mode 0" StaticText`
+    t =    16.82s         Checking existence of `"Calls 5; mode 0" StaticText`
+    t =    16.85s Tap "L" Button
+    t =    16.85s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    16.85s     Find the "L" Button
+    t =    16.87s     Check for interrupting elements affecting "L" Button
+    t =    16.89s     Synthesize event
+    t =    17.19s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    17.89s Waiting 3.0s for "Calls 6; mode 0" StaticText to exist
+    t =    18.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 6; mode 0" StaticText`
+    t =    18.93s         Checking existence of `"Calls 6; mode 0" StaticText`
+    t =    18.96s Tap "A" Button
+    t =    18.96s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    18.96s     Find the "A" Button
+    t =    18.99s     Check for interrupting elements affecting "A" Button
+    t =    19.01s     Synthesize event
+    t =    19.32s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    20.08s Waiting 3.0s for "Calls 7; mode 0" StaticText to exist
+    t =    21.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 7; mode 0" StaticText`
+    t =    21.12s         Checking existence of `"Calls 7; mode 0" StaticText`
+    t =    21.14s Tap "Next style" Button
+    t =    21.14s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    21.15s     Find the "Next style" Button
+    t =    21.17s     Check for interrupting elements affecting "Next style" Button
+    t =    21.20s     Synthesize event
+    t =    21.50s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    21.81s Requesting snapshot of accessibility hierarchy for app with pid 47622
+    t =    21.88s Requesting snapshot of accessibility hierarchy for app with pid 47622
+BUTTON AX reference-dark-updated: Attributes: Application, 0x10a88d180, pid: 47622, label: 'Control'
+Element subtree:
+ →Application, 0x10a88d180, pid: 47622, label: 'Control'
+    Window (Main), 0x10a88d040, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88f840, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88fac0, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88e1c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88e080, {{24.0, 66.0}, {80.3, 36.0}}, label: 'L'
+                StaticText, 0x10a88e440, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+              StaticText, 0x10a88f700, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88f480, {{333.7, 66.0}, {82.3, 36.0}}, label: 'A'
+                StaticText, 0x10a88f340, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+            Other, 0x10a88f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88f200, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88f0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88ee40, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 7; mode 1'
+                  Button, 0x10a88ef80, {{0.0, 136.0}, {103.0, 54.0}}, identifier: 'Font20', label: 'Font20'
+                    StaticText, 0x10a88ed00, {{20.0, 151.0}, {63.0, 24.0}}, label: 'Font20'
+                  Button, 0x10a88ebc0, {{0.0, 190.0}, {130.0, 54.0}}, identifier: 'Plus20', label: 'Plus20'
+                    StaticText, 0x10a88e940, {{49.3, 205.0}, {60.7, 24.0}}, label: 'Plus20'
+                  Button, 0x10a88ea80, {{0.0, 244.0}, {105.3, 24.0}}, identifier: 'Red plus', label: 'Red plus'
+                    StaticText, 0x10a88e300, {{29.0, 244.0}, {76.0, 24.0}}, label: 'Red plus'
+                  Button, 0x10a88e6c0, {{0.0, 268.0}, {145.0, 54.0}}, identifier: 'Override', label: 'Override'
+                    StaticText, 0x10a88e580, {{49.3, 283.0}, {75.7, 24.0}}, label: 'Override'
+                  Button, 0x10a88d400, {{0.0, 322.0}, {162.0, 61.3}}, identifier: 'Children', label: 'Children'
+                    StaticText, 0x10a88de00, {{47.6, 337.0}, {94.3, 31.3}}, label: 'Children'
+                  Button, 0x10a88df40, {{0.0, 383.3}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88dcc0, {{0.0, 389.3}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88d540, {{0.0, 412.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88da40, {{0.0, 418.3}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88f980, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88fd40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88d180, pid: 47622, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88fc00, pid: 47622, label: 'Control'
+  }
+
+    t =    21.91s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =    22.06s Added attachment named 'reference-dark-updated'
+    t =    22.06s Tap "Next style" Button
+    t =    22.06s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    22.06s     Find the "Next style" Button
+    t =    22.09s     Check for interrupting elements affecting "Next style" Button
+    t =    22.11s     Synthesize event
+    t =    22.41s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    22.69s Requesting snapshot of accessibility hierarchy for app with pid 47622
+    t =    22.77s Requesting snapshot of accessibility hierarchy for app with pid 47622
+BUTTON AX reference-dark-cleared: Attributes: Application, 0x10a88d180, pid: 47622, label: 'Control'
+Element subtree:
+ →Application, 0x10a88d180, pid: 47622, label: 'Control'
+    Window (Main), 0x10a88d040, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88f840, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88fac0, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88f980, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88fd40, {{24.0, 66.0}, {79.0, 36.0}}, label: 'L'
+                StaticText, 0x10a88f5c0, {{75.0, 75.3}, {8.0, 17.0}}, label: 'L'
+              StaticText, 0x10a88f200, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88f0c0, {{335.7, 66.0}, {80.3, 36.0}}, label: 'A'
+                StaticText, 0x10a88d540, {{386.3, 75.3}, {9.3, 17.0}}, label: 'A'
+            Other, 0x10a88da40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88df40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88dcc0, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88d400, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 7; mode 2'
+                  Button, 0x10a88de00, {{0.0, 136.0}, {86.0, 47.0}}, identifier: 'Font20', label: 'Font20'
+                    StaticText, 0x10a88e6c0, {{20.0, 151.0}, {46.0, 17.0}}, label: 'Font20'
+                  Button, 0x10a88e580, {{0.0, 183.0}, {115.3, 50.3}}, identifier: 'Plus20', label: 'Plus20'
+                    StaticText, 0x10a88ea80, {{51.0, 199.7}, {44.3, 17.0}}, label: 'Plus20'
+                  Button, 0x10a88e300, {{0.0, 233.3}, {87.0, 21.7}}, identifier: 'Red plus', label: 'Red plus'
+                    StaticText, 0x10a88ebc0, {{31.0, 235.7}, {56.0, 17.0}}, label: 'Red plus'
+                  Button, 0x10a88e940, {{0.0, 255.0}, {127.0, 50.3}}, identifier: 'Override', label: 'Override'
+                    StaticText, 0x10a88ef80, {{51.0, 271.7}, {56.0, 17.0}}, label: 'Override'
+                  Button, 0x10a88ed00, {{0.0, 305.3}, {125.0, 50.3}}, identifier: 'Children', label: 'Children'
+                    StaticText, 0x10a88ee40, {{51.0, 322.0}, {54.0, 17.0}}, label: 'Children'
+                  Button, 0x10a88e1c0, {{0.0, 355.7}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88f480, {{0.0, 361.7}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88f340, {{0.0, 384.7}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88f700, {{0.0, 390.7}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88e080, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88e440, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88d180, pid: 47622, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88fc00, pid: 47622, label: 'Control'
+  }
+
+    t =    22.79s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =    22.94s Added attachment named 'reference-dark-cleared'
+    t =    22.94s Tap "Next style" Button
+    t =    22.94s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    22.94s     Find the "Next style" Button
+    t =    22.96s     Check for interrupting elements affecting "Next style" Button
+    t =    22.98s     Synthesize event
+    t =    23.28s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    23.58s Find the "Plus20" Button
+    t =    23.60s Requesting snapshot of accessibility hierarchy for app with pid 47622
+    t =    23.67s Requesting snapshot of accessibility hierarchy for app with pid 47622
+BUTTON AX reference-dark-disabled: Attributes: Application, 0x10a88d180, pid: 47622, label: 'Control'
+Element subtree:
+ →Application, 0x10a88d180, pid: 47622, label: 'Control'
+    Window (Main), 0x10a88d040, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88f840, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88fac0, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88e080, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88e440, {{24.0, 66.0}, {80.3, 36.0}}, label: 'L', Disabled
+                StaticText, 0x10a88da40, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+              StaticText, 0x10a88df40, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88dcc0, {{333.7, 66.0}, {82.3, 36.0}}, label: 'A', Disabled
+                StaticText, 0x10a88f340, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+            Other, 0x10a88f700, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88e1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88f480, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88ed00, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 7; mode 3'
+                  Button, 0x10a88ee40, {{0.0, 136.0}, {103.0, 54.0}}, identifier: 'Font20', label: 'Font20', Disabled
+                    StaticText, 0x10a88e940, {{20.0, 151.0}, {63.0, 24.0}}, label: 'Font20'
+                  Button, 0x10a88ef80, {{0.0, 190.0}, {130.0, 54.0}}, identifier: 'Plus20', label: 'Plus20', Disabled
+                    StaticText, 0x10a88e300, {{49.3, 205.0}, {60.7, 24.0}}, label: 'Plus20'
+                  Button, 0x10a88ebc0, {{0.0, 244.0}, {105.3, 24.0}}, identifier: 'Red plus', label: 'Red plus', Disabled
+                    StaticText, 0x10a88e580, {{29.0, 244.0}, {76.0, 24.0}}, label: 'Red plus'
+                  Button, 0x10a88ea80, {{0.0, 268.0}, {145.0, 54.0}}, identifier: 'Override', label: 'Override', Disabled
+                    StaticText, 0x10a88de00, {{49.3, 283.0}, {75.7, 24.0}}, label: 'Override'
+                  Button, 0x10a88e6c0, {{0.0, 322.0}, {162.0, 61.3}}, identifier: 'Children', label: 'Children', Disabled
+                    StaticText, 0x10a88d400, {{47.6, 337.0}, {94.3, 31.3}}, label: 'Children'
+                  Button, 0x10a88f980, {{0.0, 383.3}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88f0c0, {{0.0, 389.3}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88d540, {{0.0, 412.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88f200, {{0.0, 418.3}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88fd40, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88d180, pid: 47622, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88fc00, pid: 47622, label: 'Control'
+  }
+
+    t =    23.70s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =    23.84s Added attachment named 'reference-dark-disabled'
+    t =    23.84s Tap "Next style" Button
+    t =    23.84s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    23.85s     Find the "Next style" Button
+    t =    23.87s     Check for interrupting elements affecting "Next style" Button
+    t =    23.89s     Synthesize event
+    t =    24.19s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    24.48s Tap "Toggle direction" Button
+    t =    24.48s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    24.48s     Find the "Toggle direction" Button
+    t =    24.51s     Check for interrupting elements affecting "Toggle direction" Button
+    t =    24.53s     Synthesize event
+    t =    24.83s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    25.11s Requesting snapshot of accessibility hierarchy for app with pid 47622
+    t =    25.18s Requesting snapshot of accessibility hierarchy for app with pid 47622
+BUTTON AX reference-dark-rtl: Attributes: Application, 0x10a88d180, pid: 47622, label: 'Control'
+Element subtree:
+ →Application, 0x10a88d180, pid: 47622, label: 'Control'
+    Window (Main), 0x10a88d040, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88f840, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88fac0, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88fd40, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88f5c0, {{24.0, 66.0}, {80.3, 36.0}}, label: 'L'
+                StaticText, 0x10a88f700, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+              StaticText, 0x10a88e1c0, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88f480, {{333.7, 66.0}, {82.3, 36.0}}, label: 'A'
+                StaticText, 0x10a88d540, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+            Other, 0x10a88f200, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88f980, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88f0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88e6c0, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 7; mode 0'
+                  Button, 0x10a88d400, {{337.0, 136.0}, {103.0, 54.0}}, identifier: 'Font20', label: 'Font20'
+                    StaticText, 0x10a88ea80, {{357.0, 151.0}, {63.0, 24.0}}, label: 'Font20'
+                  Button, 0x10a88de00, {{310.0, 190.0}, {130.0, 54.0}}, identifier: 'Plus20', label: 'Plus20'
+                    StaticText, 0x10a88ebc0, {{359.3, 205.0}, {60.7, 24.0}}, label: 'Plus20'
+                  Button, 0x10a88e580, {{334.7, 244.0}, {105.3, 24.0}}, identifier: 'Red plus', label: 'Red plus'
+                    StaticText, 0x10a88ef80, {{363.7, 244.0}, {76.0, 24.0}}, label: 'Red plus'
+                  Button, 0x10a88e300, {{295.0, 268.0}, {145.0, 54.0}}, identifier: 'Override', label: 'Override'
+                    StaticText, 0x10a88ee40, {{344.3, 283.0}, {75.7, 24.0}}, label: 'Override'
+                  Button, 0x10a88e940, {{278.0, 322.0}, {162.0, 61.3}}, identifier: 'Children', label: 'Children'
+                    StaticText, 0x10a88ed00, {{325.6, 337.0}, {94.3, 31.3}}, label: 'Children'
+                  Button, 0x10a88e080, {{375.0, 383.3}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88dcc0, {{375.0, 389.3}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88f340, {{335.0, 412.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88df40, {{335.0, 418.3}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88e440, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88da40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88d180, pid: 47622, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88fc00, pid: 47622, label: 'Control'
+  }
+
+    t =    25.21s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =    25.36s Added attachment named 'reference-dark-rtl'
+    t =    25.36s Tap "Red plus" Button
+    t =    25.37s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    25.37s     Find the "Red plus" Button
+    t =    25.39s     Check for interrupting elements affecting "Red plus" Button
+    t =    25.41s     Synthesize event
+    t =    25.71s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    25.98s Waiting 3.0s for "Calls 8; mode 0" StaticText to exist
+    t =    27.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 8; mode 0" StaticText`
+    t =    27.02s         Checking existence of `"Calls 8; mode 0" StaticText`
+    t =    27.04s Tear Down
+Test Case '-[ControlTests.ControlTests testReferenceDark]' passed (27.298 seconds).
+Test Case '-[ControlTests.ControlTests testReferenceDisabledInput]' started.
+    t =     0.00s Start Test at 2026-11-05 22:04:55.655
+    t =     0.02s Set Up
+    t =     0.03s Open dev.natively.bodydriver20261104
+    t =     0.03s     Launch dev.natively.bodydriver20261104
+    t =     0.03s         Terminate dev.natively.bodydriver20261104:47622
+2026-11-05 22:04:55.695 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:04:55.696 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:04:55.696 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:04:56.738 xcodebuild[46909:5777117] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-05 22:04:56.739 xcodebuild[46909:5777117] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-11-05 22:04:56.740 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     1.29s         Setting up automation session
+    t =     3.70s         Wait for dev.natively.bodydriver20261104 to idle
+    t =     5.16s Waiting 30.0s for "Next style" Button to exist
+    t =     6.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     6.19s         Checking existence of `"Next style" Button`
+    t =     6.24s Tap "Next style" Button
+    t =     6.24s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     6.25s     Find the "Next style" Button
+    t =     6.27s     Check for interrupting elements affecting "Next style" Button
+    t =     6.30s     Synthesize event
+    t =     6.63s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     6.95s Tap "Next style" Button
+    t =     6.95s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     6.95s     Find the "Next style" Button
+    t =     6.98s     Check for interrupting elements affecting "Next style" Button
+    t =     7.00s     Synthesize event
+    t =     7.30s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     7.60s Tap "Next style" Button
+    t =     7.60s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     7.60s     Find the "Next style" Button
+    t =     7.62s     Check for interrupting elements affecting "Next style" Button
+    t =     7.65s     Synthesize event
+    t =     7.95s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     8.26s Waiting 3.0s for "Calls 0; mode 3" StaticText to exist
+    t =     9.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 0; mode 3" StaticText`
+    t =     9.34s         Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     9.36s Find the "Font20" Button
+    t =     9.39s Tap "Font20" Button[0.50, 0.50]
+    t =     9.39s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     9.39s     Find the "Font20" Button
+    t =     9.42s     Check for interrupting elements affecting "Font20" Button
+    t =     9.45s     Synthesize event
+    t =     9.45s         Find the "Font20" Button
+    t =     9.48s         Find the "Font20" Button
+    t =     9.51s         Find the "Font20" Button
+    t =     9.84s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     9.85s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     9.87s Find the "Plus20" Button
+    t =     9.89s Tap "Plus20" Button[0.50, 0.50]
+    t =     9.89s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     9.89s     Find the "Plus20" Button
+    t =     9.92s     Check for interrupting elements affecting "Plus20" Button
+    t =     9.94s     Synthesize event
+    t =     9.95s         Find the "Plus20" Button
+    t =     9.97s         Find the "Plus20" Button
+    t =    10.00s         Find the "Plus20" Button
+    t =    10.33s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    10.33s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =    10.35s Find the "Red plus" Button
+    t =    10.38s Tap "Red plus" Button[0.50, 0.50]
+    t =    10.38s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    10.38s     Find the "Red plus" Button
+    t =    10.40s     Check for interrupting elements affecting "Red plus" Button
+    t =    10.43s     Synthesize event
+    t =    10.43s         Find the "Red plus" Button
+    t =    10.46s         Find the "Red plus" Button
+    t =    10.49s         Find the "Red plus" Button
+    t =    10.80s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    10.81s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =    10.83s Find the "L" Button
+    t =    10.87s Tap "L" Button[0.50, 0.50]
+    t =    10.87s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    10.87s     Find the "L" Button
+    t =    10.89s     Check for interrupting elements affecting "L" Button
+    t =    10.92s     Synthesize event
+    t =    10.92s         Find the "L" Button
+    t =    10.94s         Find the "L" Button
+    t =    10.97s         Find the "L" Button
+    t =    11.28s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    11.99s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =    12.01s Find the "A" Button
+    t =    12.04s Tap "A" Button[0.50, 0.50]
+    t =    12.04s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    12.05s     Find the "A" Button
+    t =    12.07s     Check for interrupting elements affecting "A" Button
+    t =    12.09s     Synthesize event
+    t =    12.09s         Find the "A" Button
+    t =    12.12s         Find the "A" Button
+    t =    12.15s         Find the "A" Button
+    t =    12.49s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    13.19s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =    13.21s Requesting snapshot of accessibility hierarchy for app with pid 48589
+    t =    13.30s Requesting snapshot of accessibility hierarchy for app with pid 48589
+BUTTON AX reference-disabled-input: Attributes: Application, 0x10a88e440, pid: 48589, label: 'Control'
+Element subtree:
+ →Application, 0x10a88e440, pid: 48589, label: 'Control'
+    Window (Main), 0x10a88da40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88f200, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88fc00, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88f840, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88fac0, {{24.0, 66.0}, {80.3, 36.0}}, label: 'L', Disabled
+                StaticText, 0x10a88e300, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+              StaticText, 0x10a88ee40, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88e580, {{333.7, 66.0}, {82.3, 36.0}}, label: 'A', Disabled
+                StaticText, 0x10a88ef80, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+            Other, 0x10a88d180, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88d040, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88e940, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88ed00, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 0; mode 3'
+                  Button, 0x10a88f340, {{0.0, 136.0}, {103.0, 54.0}}, identifier: 'Font20', label: 'Font20', Disabled
+                    StaticText, 0x10a88df40, {{20.0, 151.0}, {63.0, 24.0}}, label: 'Font20'
+                  Button, 0x10a88e080, {{0.0, 190.0}, {130.0, 54.0}}, identifier: 'Plus20', label: 'Plus20', Disabled
+                    StaticText, 0x10a88dcc0, {{49.3, 205.0}, {60.7, 24.0}}, label: 'Plus20'
+                  Button, 0x10a88de00, {{0.0, 244.0}, {105.3, 24.0}}, identifier: 'Red plus', label: 'Red plus', Disabled
+                    StaticText, 0x10a88ebc0, {{29.0, 244.0}, {76.0, 24.0}}, label: 'Red plus'
+                  Button, 0x10a88d400, {{0.0, 268.0}, {145.0, 54.0}}, identifier: 'Override', label: 'Override', Disabled
+                    StaticText, 0x10a88ea80, {{49.3, 283.0}, {75.7, 24.0}}, label: 'Override'
+                  Button, 0x10a88e6c0, {{0.0, 322.0}, {162.0, 61.3}}, identifier: 'Children', label: 'Children', Disabled
+                    StaticText, 0x10a88fd40, {{47.6, 337.0}, {94.3, 31.3}}, label: 'Children'
+                  Button, 0x10a88f480, {{0.0, 383.3}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88d540, {{0.0, 389.3}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88e1c0, {{0.0, 412.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88f5c0, {{0.0, 418.3}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88f700, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88fe80, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88e440, pid: 48589, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88c640, pid: 48589, label: 'Control'
+  }
+
+    t =    13.33s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =    13.46s Added attachment named 'reference-disabled-input'
+    t =    13.46s Tear Down
+Test Case '-[ControlTests.ControlTests testReferenceDisabledInput]' passed (13.774 seconds).
+Test Case '-[ControlTests.ControlTests testReferenceLarge]' started.
+    t =     0.00s Start Test at 2026-11-05 22:05:09.434
+    t =     0.03s Set Up
+    t =     0.03s Open dev.natively.bodydriver20261104
+    t =     0.03s     Launch dev.natively.bodydriver20261104
+    t =     0.03s         Terminate dev.natively.bodydriver20261104:48589
+2026-11-05 22:05:09.471 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:05:09.471 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:05:09.472 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:05:10.512 xcodebuild[46909:5777117] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-05 22:05:10.512 xcodebuild[46909:5777117] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-11-05 22:05:10.515 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     1.30s         Setting up automation session
+    t =     4.38s         Wait for dev.natively.bodydriver20261104 to idle
+    t =     5.84s Waiting 30.0s for "Next style" Button to exist
+    t =     6.88s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     6.88s         Checking existence of `"Next style" Button`
+    t =     6.95s Requesting snapshot of accessibility hierarchy for app with pid 49173
+    t =     7.02s Requesting snapshot of accessibility hierarchy for app with pid 49173
+BUTTON AX reference-light-large-idle: Attributes: Application, 0x10a88f0c0, pid: 49173, label: 'Control'
+Element subtree:
+ →Application, 0x10a88f0c0, pid: 49173, label: 'Control'
+    Window (Main), 0x10a88c640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88e440, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88da40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88f200, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88fc00, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88d2c0, {{24.0, 66.0}, {97.0, 36.0}}, label: 'L'
+                StaticText, 0x10a88f700, {{71.0, 50.3}, {30.0, 67.3}}, label: 'L'
+              StaticText, 0x10a88fe80, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88d180, {{313.0, 66.0}, {103.0, 36.0}}, label: 'A'
+                StaticText, 0x10a88d040, {{360.0, 50.3}, {36.0, 67.3}}, label: 'A'
+            Other, 0x10a88e940, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88e1c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88f480, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 0; mode 0'
+                  Button, 0x10a88d540, {{0.0, 136.0}, {232.7, 97.3}}, identifier: 'Font20', label: 'Font20'
+                    StaticText, 0x10a88e6c0, {{30.0, 151.0}, {172.7, 67.3}}, label: 'Font20'
+                  Button, 0x10a88fd40, {{0.0, 233.3}, {303.3, 97.3}}, identifier: 'Plus20', label: 'Plus20'
+                    StaticText, 0x10a88d400, {{106.0, 248.3}, {167.3, 67.3}}, label: 'Plus20'
+                  Button, 0x10a88ea80, {{0.0, 330.7}, {282.0, 68.3}}, identifier: 'Red plus', label: 'Red plus'
+                    StaticText, 0x10a88de00, {{51.7, 330.7}, {206.0, 68.0}}, label: 'Red plus'
+                  Button, 0x10a88ebc0, {{0.0, 399.0}, {340.3, 97.3}}, identifier: 'Override', label: 'Override'
+                    StaticText, 0x10a88e080, {{106.0, 414.0}, {204.3, 67.3}}, label: 'Override'
+                  Button, 0x10a88dcc0, {{0.0, 496.3}, {393.7, 117.3}}, identifier: 'Children', label: 'Children'
+                    StaticText, 0x10a88f340, {{106.0, 511.3}, {257.7, 87.3}}, label: 'Children'
+                  Button, 0x10a88df40, {{0.0, 613.7}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88ed00, {{0.0, 619.7}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88f840, {{0.0, 642.7}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88e580, {{0.0, 648.7}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88ef80, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88ee40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88f0c0, pid: 49173, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88fac0, pid: 49173, label: 'Control'
+  }
+
+    t =     7.05s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =     7.27s Added attachment named 'reference-light-large-idle'
+    t =     7.27s Tap "Font20" Button
+    t =     7.27s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     7.27s     Find the "Font20" Button
+    t =     7.30s     Check for interrupting elements affecting "Font20" Button
+    t =     7.32s     Synthesize event
+    t =     7.65s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     8.37s Waiting 3.0s for "Calls 1; mode 0" StaticText to exist
+    t =     9.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 1; mode 0" StaticText`
+    t =     9.41s         Checking existence of `"Calls 1; mode 0" StaticText`
+    t =     9.45s Tap "Plus20" Button
+    t =     9.45s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     9.45s     Find the "Plus20" Button
+    t =     9.48s     Check for interrupting elements affecting "Plus20" Button
+    t =     9.51s     Synthesize event
+    t =     9.83s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    10.54s Waiting 3.0s for "Calls 2; mode 0" StaticText to exist
+    t =    11.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 2; mode 0" StaticText`
+    t =    11.57s         Checking existence of `"Calls 2; mode 0" StaticText`
+    t =    11.59s Tap "Red plus" Button
+    t =    11.59s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    11.59s     Find the "Red plus" Button
+    t =    11.63s     Check for interrupting elements affecting "Red plus" Button
+    t =    11.65s     Synthesize event
+    t =    11.95s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    12.21s Waiting 3.0s for "Calls 3; mode 0" StaticText to exist
+    t =    13.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 3; mode 0" StaticText`
+    t =    13.25s         Checking existence of `"Calls 3; mode 0" StaticText`
+    t =    13.27s Tap "Override" Button
+    t =    13.27s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    13.28s     Find the "Override" Button
+    t =    13.30s     Check for interrupting elements affecting "Override" Button
+    t =    13.32s     Synthesize event
+    t =    13.62s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    14.33s Waiting 3.0s for "Calls 4; mode 0" StaticText to exist
+    t =    15.36s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 4; mode 0" StaticText`
+    t =    15.36s         Checking existence of `"Calls 4; mode 0" StaticText`
+    t =    15.38s Tap "Children" Button
+    t =    15.38s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    15.38s     Find the "Children" Button
+    t =    15.41s     Check for interrupting elements affecting "Children" Button
+    t =    15.43s     Synthesize event
+    t =    15.73s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    16.43s Waiting 3.0s for "Calls 5; mode 0" StaticText to exist
+    t =    17.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 5; mode 0" StaticText`
+    t =    17.47s         Checking existence of `"Calls 5; mode 0" StaticText`
+    t =    17.49s Tap "L" Button
+    t =    17.49s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    17.49s     Find the "L" Button
+    t =    17.51s     Check for interrupting elements affecting "L" Button
+    t =    17.54s     Synthesize event
+    t =    17.83s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    18.55s Waiting 3.0s for "Calls 6; mode 0" StaticText to exist
+    t =    19.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 6; mode 0" StaticText`
+    t =    19.58s         Checking existence of `"Calls 6; mode 0" StaticText`
+    t =    19.62s Tap "A" Button
+    t =    19.62s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    19.62s     Find the "A" Button
+    t =    19.64s     Check for interrupting elements affecting "A" Button
+    t =    19.67s     Synthesize event
+    t =    19.97s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    20.68s Waiting 3.0s for "Calls 7; mode 0" StaticText to exist
+    t =    21.72s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 7; mode 0" StaticText`
+    t =    21.72s         Checking existence of `"Calls 7; mode 0" StaticText`
+    t =    21.75s Tap "Next style" Button
+    t =    21.75s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    21.75s     Find the "Next style" Button
+    t =    21.77s     Check for interrupting elements affecting "Next style" Button
+    t =    21.80s     Synthesize event
+    t =    22.09s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    22.39s Requesting snapshot of accessibility hierarchy for app with pid 49173
+    t =    22.47s Requesting snapshot of accessibility hierarchy for app with pid 49173
+BUTTON AX reference-light-large-updated: Attributes: Application, 0x10a88f0c0, pid: 49173, label: 'Control'
+Element subtree:
+ →Application, 0x10a88f0c0, pid: 49173, label: 'Control'
+    Window (Main), 0x10a88c640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88e440, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88da40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88f200, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88ef80, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88ee40, {{24.0, 66.0}, {97.0, 36.0}}, label: 'L'
+                StaticText, 0x10a88e940, {{71.0, 50.3}, {30.0, 67.3}}, label: 'L'
+              StaticText, 0x10a88e1c0, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88f5c0, {{313.0, 66.0}, {103.0, 36.0}}, label: 'A'
+                StaticText, 0x10a88f840, {{360.0, 50.3}, {36.0, 67.3}}, label: 'A'
+            Other, 0x10a88e580, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88df40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88ed00, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88dcc0, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 7; mode 1'
+                  Button, 0x10a88f340, {{0.0, 136.0}, {232.7, 97.3}}, identifier: 'Font20', label: 'Font20'
+                    StaticText, 0x10a88ebc0, {{30.0, 151.0}, {172.7, 67.3}}, label: 'Font20'
+                  Button, 0x10a88e080, {{0.0, 233.3}, {303.3, 97.3}}, identifier: 'Plus20', label: 'Plus20'
+                    StaticText, 0x10a88ea80, {{106.0, 248.3}, {167.3, 67.3}}, label: 'Plus20'
+                  Button, 0x10a88de00, {{0.0, 330.7}, {282.0, 68.3}}, identifier: 'Red plus', label: 'Red plus'
+                    StaticText, 0x10a88fd40, {{51.7, 330.7}, {206.0, 68.0}}, label: 'Red plus'
+                  Button, 0x10a88d400, {{0.0, 399.0}, {340.3, 97.3}}, identifier: 'Override', label: 'Override'
+                    StaticText, 0x10a88d540, {{106.0, 414.0}, {204.3, 67.3}}, label: 'Override'
+                  Button, 0x10a88e6c0, {{0.0, 496.3}, {393.7, 117.3}}, identifier: 'Children', label: 'Children'
+                    StaticText, 0x10a88f480, {{106.0, 511.3}, {257.7, 87.3}}, label: 'Children'
+                  Button, 0x10a88fc00, {{0.0, 613.7}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88d180, {{0.0, 619.7}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88d040, {{0.0, 642.7}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88fe80, {{0.0, 648.7}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88d2c0, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88f700, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88f0c0, pid: 49173, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88fac0, pid: 49173, label: 'Control'
+  }
+
+    t =    22.50s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =    22.63s Added attachment named 'reference-light-large-updated'
+    t =    22.63s Tap "Next style" Button
+    t =    22.63s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    22.64s     Find the "Next style" Button
+    t =    22.66s     Check for interrupting elements affecting "Next style" Button
+    t =    22.68s     Synthesize event
+    t =    22.98s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    23.27s Requesting snapshot of accessibility hierarchy for app with pid 49173
+    t =    23.34s Requesting snapshot of accessibility hierarchy for app with pid 49173
+BUTTON AX reference-light-large-cleared: Attributes: Application, 0x10a88f0c0, pid: 49173, label: 'Control'
+Element subtree:
+ →Application, 0x10a88f0c0, pid: 49173, label: 'Control'
+    Window (Main), 0x10a88c640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88e440, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88da40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88f200, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88d2c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88f700, {{24.0, 66.0}, {88.0, 36.0}}, label: 'L'
+                StaticText, 0x10a88e580, {{71.0, 60.3}, {21.0, 47.0}}, label: 'L'
+              StaticText, 0x10a88df40, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88ed00, {{323.3, 66.0}, {92.7, 36.0}}, label: 'A'
+                StaticText, 0x10a88d040, {{370.3, 60.3}, {25.7, 47.0}}, label: 'A'
+            Other, 0x10a88fe80, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88fc00, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88d180, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88e6c0, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 7; mode 2'
+                  Button, 0x10a88f480, {{0.0, 136.0}, {182.0, 77.0}}, identifier: 'Font20', label: 'Font20'
+                    StaticText, 0x10a88d400, {{30.0, 151.0}, {122.0, 47.0}}, label: 'Font20'
+                  Button, 0x10a88d540, {{0.0, 213.0}, {254.3, 93.0}}, identifier: 'Plus20', label: 'Plus20'
+                    StaticText, 0x10a88de00, {{106.0, 236.0}, {118.3, 47.0}}, label: 'Plus20'
+                  Button, 0x10a88fd40, {{0.0, 306.0}, {222.0, 66.7}}, identifier: 'Red plus', label: 'Red plus'
+                    StaticText, 0x10a88e080, {{51.7, 316.0}, {146.0, 47.0}}, label: 'Red plus'
+                  Button, 0x10a88ea80, {{0.0, 372.7}, {280.3, 93.0}}, identifier: 'Override', label: 'Override'
+                    StaticText, 0x10a88f340, {{106.0, 395.7}, {144.3, 47.0}}, label: 'Override'
+                  Button, 0x10a88ebc0, {{0.0, 465.7}, {277.3, 93.0}}, identifier: 'Children', label: 'Children'
+                    StaticText, 0x10a88dcc0, {{106.0, 488.7}, {141.3, 47.0}}, label: 'Children'
+                  Button, 0x10a88ef80, {{0.0, 558.7}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88f5c0, {{0.0, 564.7}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88f840, {{0.0, 587.7}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88e1c0, {{0.0, 593.7}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88ee40, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88e940, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88f0c0, pid: 49173, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88fac0, pid: 49173, label: 'Control'
+  }
+
+    t =    23.36s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =    23.50s Added attachment named 'reference-light-large-cleared'
+    t =    23.50s Tap "Next style" Button
+    t =    23.50s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    23.50s     Find the "Next style" Button
+    t =    23.52s     Check for interrupting elements affecting "Next style" Button
+    t =    23.54s     Synthesize event
+    t =    23.83s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    24.14s Find the "Plus20" Button
+    t =    24.15s Requesting snapshot of accessibility hierarchy for app with pid 49173
+    t =    24.22s Requesting snapshot of accessibility hierarchy for app with pid 49173
+BUTTON AX reference-light-large-disabled: Attributes: Application, 0x10a88f0c0, pid: 49173, label: 'Control'
+Element subtree:
+ →Application, 0x10a88f0c0, pid: 49173, label: 'Control'
+    Window (Main), 0x10a88c640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88e440, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88da40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88f200, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88ee40, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88e940, {{24.0, 66.0}, {97.0, 36.0}}, label: 'L', Disabled
+                StaticText, 0x10a88fe80, {{71.0, 50.3}, {30.0, 67.3}}, label: 'L'
+              StaticText, 0x10a88fc00, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88d180, {{313.0, 66.0}, {103.0, 36.0}}, label: 'A', Disabled
+                StaticText, 0x10a88f840, {{360.0, 50.3}, {36.0, 67.3}}, label: 'A'
+            Other, 0x10a88e1c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88ef80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88ebc0, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 7; mode 3'
+                  Button, 0x10a88dcc0, {{0.0, 136.0}, {232.7, 97.3}}, identifier: 'Font20', label: 'Font20', Disabled
+                    StaticText, 0x10a88ea80, {{30.0, 151.0}, {172.7, 67.3}}, label: 'Font20'
+                  Button, 0x10a88f340, {{0.0, 233.3}, {303.3, 97.3}}, identifier: 'Plus20', label: 'Plus20', Disabled
+                    StaticText, 0x10a88fd40, {{106.0, 248.3}, {167.3, 67.3}}, label: 'Plus20'
+                  Button, 0x10a88e080, {{0.0, 330.7}, {282.0, 68.3}}, identifier: 'Red plus', label: 'Red plus', Disabled
+                    StaticText, 0x10a88d540, {{51.7, 330.7}, {206.0, 68.0}}, label: 'Red plus'
+                  Button, 0x10a88de00, {{0.0, 399.0}, {340.3, 97.3}}, identifier: 'Override', label: 'Override', Disabled
+                    StaticText, 0x10a88f480, {{106.0, 414.0}, {204.3, 67.3}}, label: 'Override'
+                  Button, 0x10a88d400, {{0.0, 496.3}, {393.7, 117.3}}, identifier: 'Children', label: 'Children', Disabled
+                    StaticText, 0x10a88e6c0, {{106.0, 511.3}, {257.7, 87.3}}, label: 'Children'
+                  Button, 0x10a88d2c0, {{0.0, 613.7}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88ed00, {{0.0, 619.7}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88d040, {{0.0, 642.7}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88df40, {{0.0, 648.7}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88f700, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88e580, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88f0c0, pid: 49173, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88fac0, pid: 49173, label: 'Control'
+  }
+
+    t =    24.25s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =    24.38s Added attachment named 'reference-light-large-disabled'
+    t =    24.39s Tap "Next style" Button
+    t =    24.39s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    24.39s     Find the "Next style" Button
+    t =    24.41s     Check for interrupting elements affecting "Next style" Button
+    t =    24.43s     Synthesize event
+    t =    24.73s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    25.01s Tap "Toggle direction" Button
+    t =    25.01s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    25.02s     Find the "Toggle direction" Button
+    t =    25.04s     Check for interrupting elements affecting "Toggle direction" Button
+    t =    25.06s     Synthesize event
+    t =    25.36s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    25.64s Requesting snapshot of accessibility hierarchy for app with pid 49173
+    t =    25.73s Requesting snapshot of accessibility hierarchy for app with pid 49173
+BUTTON AX reference-light-large-rtl: Attributes: Application, 0x10a88f0c0, pid: 49173, label: 'Control'
+Element subtree:
+ →Application, 0x10a88f0c0, pid: 49173, label: 'Control'
+    Window (Main), 0x10a88c640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88e440, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88da40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88f200, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88f700, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88e580, {{24.0, 66.0}, {97.0, 36.0}}, label: 'L'
+                StaticText, 0x10a88e1c0, {{71.0, 50.3}, {30.0, 67.3}}, label: 'L'
+              StaticText, 0x10a88ef80, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88f5c0, {{313.0, 66.0}, {103.0, 36.0}}, label: 'A'
+                StaticText, 0x10a88d040, {{360.0, 50.3}, {36.0, 67.3}}, label: 'A'
+            Other, 0x10a88df40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88ed00, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88d400, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 7; mode 0'
+                  Button, 0x10a88e6c0, {{207.3, 136.0}, {232.7, 97.3}}, identifier: 'Font20', label: 'Font20'
+                    StaticText, 0x10a88de00, {{237.3, 151.0}, {172.7, 67.3}}, label: 'Font20'
+                  Button, 0x10a88f480, {{136.7, 233.3}, {303.3, 97.3}}, identifier: 'Plus20', label: 'Plus20'
+                    StaticText, 0x10a88e080, {{242.7, 248.3}, {167.3, 67.3}}, label: 'Plus20'
+                  Button, 0x10a88d540, {{158.0, 330.7}, {282.0, 68.3}}, identifier: 'Red plus', label: 'Red plus'
+                    StaticText, 0x10a88f340, {{209.7, 330.7}, {206.0, 68.0}}, label: 'Red plus'
+                  Button, 0x10a88fd40, {{99.7, 399.0}, {340.3, 97.3}}, identifier: 'Override', label: 'Override'
+                    StaticText, 0x10a88dcc0, {{205.7, 414.0}, {204.3, 67.3}}, label: 'Override'
+                  Button, 0x10a88ea80, {{46.3, 496.3}, {393.7, 117.3}}, identifier: 'Children', label: 'Children'
+                    StaticText, 0x10a88ebc0, {{152.3, 511.3}, {257.7, 87.3}}, label: 'Children'
+                  Button, 0x10a88ee40, {{375.0, 613.7}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88d180, {{375.0, 619.7}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88f840, {{335.0, 642.7}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88fc00, {{335.0, 648.7}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88e940, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88fe80, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88f0c0, pid: 49173, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88fac0, pid: 49173, label: 'Control'
+  }
+
+    t =    25.76s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =    25.92s Added attachment named 'reference-light-large-rtl'
+    t =    25.92s Tap "Red plus" Button
+    t =    25.92s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    25.93s     Find the "Red plus" Button
+    t =    25.95s     Check for interrupting elements affecting "Red plus" Button
+    t =    25.98s     Synthesize event
+    t =    26.29s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    26.55s Waiting 3.0s for "Calls 8; mode 0" StaticText to exist
+    t =    27.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 8; mode 0" StaticText`
+    t =    27.57s         Checking existence of `"Calls 8; mode 0" StaticText`
+    t =    27.60s Tear Down
+Test Case '-[ControlTests.ControlTests testReferenceLarge]' passed (27.831 seconds).
+Test Case '-[ControlTests.ControlTests testReferenceLight]' started.
+    t =     0.00s Start Test at 2026-11-05 22:05:37.262
+    t =     0.03s Set Up
+    t =     0.03s Open dev.natively.bodydriver20261104
+    t =     0.03s     Launch dev.natively.bodydriver20261104
+    t =     0.03s         Terminate dev.natively.bodydriver20261104:49173
+2026-11-05 22:05:37.306 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:05:37.306 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:05:37.306 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:05:38.346 xcodebuild[46909:5777117] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-11-05 22:05:38.346 xcodebuild[46909:5777117] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-11-05 22:05:38.349 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     1.30s         Setting up automation session
+    t =     3.95s         Wait for dev.natively.bodydriver20261104 to idle
+    t =     5.37s Waiting 30.0s for "Next style" Button to exist
+    t =     6.40s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     6.40s         Checking existence of `"Next style" Button`
+    t =     6.47s Requesting snapshot of accessibility hierarchy for app with pid 50131
+    t =     6.54s Requesting snapshot of accessibility hierarchy for app with pid 50131
+BUTTON AX reference-light-idle: Attributes: Application, 0x10a88f0c0, pid: 50131, label: 'Control'
+Element subtree:
+ →Application, 0x10a88f0c0, pid: 50131, label: 'Control'
+    Window (Main), 0x10a88c640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88e440, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88da40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88f200, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88e940, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88fe80, {{24.0, 66.0}, {80.3, 36.0}}, label: 'L'
+                StaticText, 0x10a88df40, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+              StaticText, 0x10a88d2c0, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88ed00, {{333.7, 66.0}, {82.3, 36.0}}, label: 'A'
+                StaticText, 0x10a88f840, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+            Other, 0x10a88fc00, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88ee40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88d180, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88ea80, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 0; mode 0'
+                  Button, 0x10a88ebc0, {{0.0, 136.0}, {103.0, 54.0}}, identifier: 'Font20', label: 'Font20'
+                    StaticText, 0x10a88fd40, {{20.0, 151.0}, {63.0, 24.0}}, label: 'Font20'
+                  Button, 0x10a88dcc0, {{0.0, 190.0}, {130.0, 54.0}}, identifier: 'Plus20', label: 'Plus20'
+                    StaticText, 0x10a88d540, {{49.3, 205.0}, {60.7, 24.0}}, label: 'Plus20'
+                  Button, 0x10a88f340, {{0.0, 244.0}, {105.3, 24.0}}, identifier: 'Red plus', label: 'Red plus'
+                    StaticText, 0x10a88f480, {{29.0, 244.0}, {76.0, 24.0}}, label: 'Red plus'
+                  Button, 0x10a88e080, {{0.0, 268.0}, {145.0, 54.0}}, identifier: 'Override', label: 'Override'
+                    StaticText, 0x10a88e6c0, {{49.3, 283.0}, {75.7, 24.0}}, label: 'Override'
+                  Button, 0x10a88de00, {{0.0, 322.0}, {162.0, 61.3}}, identifier: 'Children', label: 'Children'
+                    StaticText, 0x10a88d400, {{47.6, 337.0}, {94.3, 31.3}}, label: 'Children'
+                  Button, 0x10a88f700, {{0.0, 383.3}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88f5c0, {{0.0, 389.3}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88d040, {{0.0, 412.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88ef80, {{0.0, 418.3}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88e580, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88e1c0, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88f0c0, pid: 50131, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88e300, pid: 50131, label: 'Control'
+  }
+
+    t =     6.57s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =     6.70s Added attachment named 'reference-light-idle'
+    t =     6.70s Tap "Font20" Button
+    t =     6.70s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     6.71s     Find the "Font20" Button
+    t =     6.73s     Check for interrupting elements affecting "Font20" Button
+    t =     6.75s     Synthesize event
+    t =     7.09s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     7.80s Waiting 3.0s for "Calls 1; mode 0" StaticText to exist
+    t =     8.84s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 1; mode 0" StaticText`
+    t =     8.84s         Checking existence of `"Calls 1; mode 0" StaticText`
+    t =     8.87s Tap "Plus20" Button
+    t =     8.87s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     8.87s     Find the "Plus20" Button
+    t =     8.89s     Check for interrupting elements affecting "Plus20" Button
+    t =     8.91s     Synthesize event
+    t =     9.21s     Wait for dev.natively.bodydriver20261104 to idle
+    t =     9.92s Waiting 3.0s for "Calls 2; mode 0" StaticText to exist
+    t =    10.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 2; mode 0" StaticText`
+    t =    10.95s         Checking existence of `"Calls 2; mode 0" StaticText`
+    t =    10.97s Tap "Red plus" Button
+    t =    10.98s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    10.98s     Find the "Red plus" Button
+    t =    11.00s     Check for interrupting elements affecting "Red plus" Button
+    t =    11.03s     Synthesize event
+    t =    11.33s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    11.60s Waiting 3.0s for "Calls 3; mode 0" StaticText to exist
+    t =    12.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 3; mode 0" StaticText`
+    t =    12.62s         Checking existence of `"Calls 3; mode 0" StaticText`
+    t =    12.65s Tap "Override" Button
+    t =    12.65s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    12.66s     Find the "Override" Button
+    t =    12.68s     Check for interrupting elements affecting "Override" Button
+    t =    12.70s     Synthesize event
+    t =    13.00s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    13.70s Waiting 3.0s for "Calls 4; mode 0" StaticText to exist
+    t =    14.72s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 4; mode 0" StaticText`
+    t =    14.72s         Checking existence of `"Calls 4; mode 0" StaticText`
+    t =    14.74s Tap "Children" Button
+    t =    14.74s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    14.74s     Find the "Children" Button
+    t =    14.76s     Check for interrupting elements affecting "Children" Button
+    t =    14.79s     Synthesize event
+    t =    15.08s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    15.78s Waiting 3.0s for "Calls 5; mode 0" StaticText to exist
+    t =    16.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 5; mode 0" StaticText`
+    t =    16.80s         Checking existence of `"Calls 5; mode 0" StaticText`
+    t =    16.82s Tap "L" Button
+    t =    16.82s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    16.83s     Find the "L" Button
+    t =    16.84s     Check for interrupting elements affecting "L" Button
+    t =    16.87s     Synthesize event
+    t =    17.17s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    17.87s Waiting 3.0s for "Calls 6; mode 0" StaticText to exist
+    t =    18.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 6; mode 0" StaticText`
+    t =    18.89s         Checking existence of `"Calls 6; mode 0" StaticText`
+    t =    18.91s Tap "A" Button
+    t =    18.91s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    18.92s     Find the "A" Button
+    t =    18.94s     Check for interrupting elements affecting "A" Button
+    t =    18.96s     Synthesize event
+    t =    19.26s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    19.97s Waiting 3.0s for "Calls 7; mode 0" StaticText to exist
+    t =    21.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 7; mode 0" StaticText`
+    t =    21.00s         Checking existence of `"Calls 7; mode 0" StaticText`
+    t =    21.03s Tap "Next style" Button
+    t =    21.03s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    21.04s     Find the "Next style" Button
+    t =    21.06s     Check for interrupting elements affecting "Next style" Button
+    t =    21.08s     Synthesize event
+    t =    21.38s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    21.68s Requesting snapshot of accessibility hierarchy for app with pid 50131
+    t =    21.76s Requesting snapshot of accessibility hierarchy for app with pid 50131
+BUTTON AX reference-light-updated: Attributes: Application, 0x10a88f0c0, pid: 50131, label: 'Control'
+Element subtree:
+ →Application, 0x10a88f0c0, pid: 50131, label: 'Control'
+    Window (Main), 0x10a88c640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88e440, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88da40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88f200, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88e580, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88e1c0, {{24.0, 66.0}, {80.3, 36.0}}, label: 'L'
+                StaticText, 0x10a88fc00, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+              StaticText, 0x10a88ee40, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88d180, {{333.7, 66.0}, {82.3, 36.0}}, label: 'A'
+                StaticText, 0x10a88d040, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+            Other, 0x10a88ef80, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88f700, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88de00, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 7; mode 1'
+                  Button, 0x10a88d400, {{0.0, 136.0}, {103.0, 54.0}}, identifier: 'Font20', label: 'Font20'
+                    StaticText, 0x10a88e080, {{20.0, 151.0}, {63.0, 24.0}}, label: 'Font20'
+                  Button, 0x10a88e6c0, {{0.0, 190.0}, {130.0, 54.0}}, identifier: 'Plus20', label: 'Plus20'
+                    StaticText, 0x10a88f340, {{49.3, 205.0}, {60.7, 24.0}}, label: 'Plus20'
+                  Button, 0x10a88f480, {{0.0, 244.0}, {105.3, 24.0}}, identifier: 'Red plus', label: 'Red plus'
+                    StaticText, 0x10a88dcc0, {{29.0, 244.0}, {76.0, 24.0}}, label: 'Red plus'
+                  Button, 0x10a88d540, {{0.0, 268.0}, {145.0, 54.0}}, identifier: 'Override', label: 'Override'
+                    StaticText, 0x10a88ebc0, {{49.3, 283.0}, {75.7, 24.0}}, label: 'Override'
+                  Button, 0x10a88fd40, {{0.0, 322.0}, {162.0, 61.3}}, identifier: 'Children', label: 'Children'
+                    StaticText, 0x10a88ea80, {{47.6, 337.0}, {94.3, 31.3}}, label: 'Children'
+                  Button, 0x10a88e940, {{0.0, 383.3}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88ed00, {{0.0, 389.3}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88f840, {{0.0, 412.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88d2c0, {{0.0, 418.3}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88fe80, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88df40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88f0c0, pid: 50131, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88e300, pid: 50131, label: 'Control'
+  }
+
+    t =    21.78s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =    21.90s Added attachment named 'reference-light-updated'
+    t =    21.91s Tap "Next style" Button
+    t =    21.91s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    21.91s     Find the "Next style" Button
+    t =    21.93s     Check for interrupting elements affecting "Next style" Button
+    t =    21.95s     Synthesize event
+    t =    22.25s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    22.54s Requesting snapshot of accessibility hierarchy for app with pid 50131
+    t =    22.61s Requesting snapshot of accessibility hierarchy for app with pid 50131
+BUTTON AX reference-light-cleared: Attributes: Application, 0x10a88f0c0, pid: 50131, label: 'Control'
+Element subtree:
+ →Application, 0x10a88f0c0, pid: 50131, label: 'Control'
+    Window (Main), 0x10a88c640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88e440, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88da40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88f200, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88fe80, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88df40, {{24.0, 66.0}, {79.0, 36.0}}, label: 'L'
+                StaticText, 0x10a88ef80, {{75.0, 75.3}, {8.0, 17.0}}, label: 'L'
+              StaticText, 0x10a88f700, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88f5c0, {{335.7, 66.0}, {80.3, 36.0}}, label: 'A'
+                StaticText, 0x10a88f840, {{386.3, 75.3}, {9.3, 17.0}}, label: 'A'
+            Other, 0x10a88d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88e940, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88ed00, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88fd40, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 7; mode 2'
+                  Button, 0x10a88ea80, {{0.0, 136.0}, {86.0, 47.0}}, identifier: 'Font20', label: 'Font20'
+                    StaticText, 0x10a88d540, {{20.0, 151.0}, {46.0, 17.0}}, label: 'Font20'
+                  Button, 0x10a88ebc0, {{0.0, 183.0}, {115.3, 50.3}}, identifier: 'Plus20', label: 'Plus20'
+                    StaticText, 0x10a88f480, {{51.0, 199.7}, {44.3, 17.0}}, label: 'Plus20'
+                  Button, 0x10a88dcc0, {{0.0, 233.3}, {87.0, 21.7}}, identifier: 'Red plus', label: 'Red plus'
+                    StaticText, 0x10a88e6c0, {{31.0, 235.7}, {56.0, 17.0}}, label: 'Red plus'
+                  Button, 0x10a88f340, {{0.0, 255.0}, {127.0, 50.3}}, identifier: 'Override', label: 'Override'
+                    StaticText, 0x10a88d400, {{51.0, 271.7}, {56.0, 17.0}}, label: 'Override'
+                  Button, 0x10a88e080, {{0.0, 305.3}, {125.0, 50.3}}, identifier: 'Children', label: 'Children'
+                    StaticText, 0x10a88de00, {{51.0, 322.0}, {54.0, 17.0}}, label: 'Children'
+                  Button, 0x10a88e580, {{0.0, 355.7}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88d180, {{0.0, 361.7}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88d040, {{0.0, 384.7}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88ee40, {{0.0, 390.7}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88e1c0, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88fc00, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88f0c0, pid: 50131, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88e300, pid: 50131, label: 'Control'
+  }
+
+    t =    22.64s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =    22.82s Added attachment named 'reference-light-cleared'
+    t =    22.82s Tap "Next style" Button
+    t =    22.82s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    22.83s     Find the "Next style" Button
+    t =    22.85s     Check for interrupting elements affecting "Next style" Button
+    t =    22.87s     Synthesize event
+    t =    23.17s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    23.45s Find the "Plus20" Button
+    t =    23.47s Requesting snapshot of accessibility hierarchy for app with pid 50131
+    t =    23.55s Requesting snapshot of accessibility hierarchy for app with pid 50131
+BUTTON AX reference-light-disabled: Attributes: Application, 0x10a88f0c0, pid: 50131, label: 'Control'
+Element subtree:
+ →Application, 0x10a88f0c0, pid: 50131, label: 'Control'
+    Window (Main), 0x10a88c640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88e440, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88da40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88f200, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88e1c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88fc00, {{24.0, 66.0}, {80.3, 36.0}}, label: 'L', Disabled
+                StaticText, 0x10a88d2c0, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+              StaticText, 0x10a88e940, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88ed00, {{333.7, 66.0}, {82.3, 36.0}}, label: 'A', Disabled
+                StaticText, 0x10a88d040, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+            Other, 0x10a88ee40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88e580, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88d180, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88e080, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 7; mode 3'
+                  Button, 0x10a88de00, {{0.0, 136.0}, {103.0, 54.0}}, identifier: 'Font20', label: 'Font20', Disabled
+                    StaticText, 0x10a88f340, {{20.0, 151.0}, {63.0, 24.0}}, label: 'Font20'
+                  Button, 0x10a88d400, {{0.0, 190.0}, {130.0, 54.0}}, identifier: 'Plus20', label: 'Plus20', Disabled
+                    StaticText, 0x10a88dcc0, {{49.3, 205.0}, {60.7, 24.0}}, label: 'Plus20'
+                  Button, 0x10a88e6c0, {{0.0, 244.0}, {105.3, 24.0}}, identifier: 'Red plus', label: 'Red plus', Disabled
+                    StaticText, 0x10a88ebc0, {{29.0, 244.0}, {76.0, 24.0}}, label: 'Red plus'
+                  Button, 0x10a88f480, {{0.0, 268.0}, {145.0, 54.0}}, identifier: 'Override', label: 'Override', Disabled
+                    StaticText, 0x10a88ea80, {{49.3, 283.0}, {75.7, 24.0}}, label: 'Override'
+                  Button, 0x10a88d540, {{0.0, 322.0}, {162.0, 61.3}}, identifier: 'Children', label: 'Children', Disabled
+                    StaticText, 0x10a88fd40, {{47.6, 337.0}, {94.3, 31.3}}, label: 'Children'
+                  Button, 0x10a88fe80, {{0.0, 383.3}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88f5c0, {{0.0, 389.3}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88f840, {{0.0, 412.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88f700, {{0.0, 418.3}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88df40, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88ef80, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88f0c0, pid: 50131, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88e300, pid: 50131, label: 'Control'
+  }
+
+    t =    23.58s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =    23.71s Added attachment named 'reference-light-disabled'
+    t =    23.71s Tap "Next style" Button
+    t =    23.71s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    23.72s     Find the "Next style" Button
+    t =    23.74s     Check for interrupting elements affecting "Next style" Button
+    t =    23.76s     Synthesize event
+    t =    24.06s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    24.34s Tap "Toggle direction" Button
+    t =    24.34s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    24.35s     Find the "Toggle direction" Button
+    t =    24.38s     Check for interrupting elements affecting "Toggle direction" Button
+    t =    24.40s     Synthesize event
+    t =    24.70s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    24.98s Requesting snapshot of accessibility hierarchy for app with pid 50131
+    t =    25.05s Requesting snapshot of accessibility hierarchy for app with pid 50131
+BUTTON AX reference-light-rtl: Attributes: Application, 0x10a88f0c0, pid: 50131, label: 'Control'
+Element subtree:
+ →Application, 0x10a88f0c0, pid: 50131, label: 'Control'
+    Window (Main), 0x10a88c640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a88e440, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a88da40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a88f200, {{0.0, 0.0}, {440.0, 956.0}}
+            NavigationBar, 0x10a88df40, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+              Button, 0x10a88ef80, {{24.0, 66.0}, {80.3, 36.0}}, label: 'L'
+                StaticText, 0x10a88ee40, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+              StaticText, 0x10a88e580, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+              Button, 0x10a88d180, {{333.7, 66.0}, {82.3, 36.0}}, label: 'A'
+                StaticText, 0x10a88f840, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+            Other, 0x10a88f700, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a88fe80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a88f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  StaticText, 0x10a88d540, {{0.0, 116.0}, {400.0, 20.0}}, label: 'Calls 7; mode 0'
+                  Button, 0x10a88fd40, {{337.0, 136.0}, {103.0, 54.0}}, identifier: 'Font20', label: 'Font20'
+                    StaticText, 0x10a88f480, {{357.0, 151.0}, {63.0, 24.0}}, label: 'Font20'
+                  Button, 0x10a88ea80, {{310.0, 190.0}, {130.0, 54.0}}, identifier: 'Plus20', label: 'Plus20'
+                    StaticText, 0x10a88e6c0, {{359.3, 205.0}, {60.7, 24.0}}, label: 'Plus20'
+                  Button, 0x10a88ebc0, {{334.7, 244.0}, {105.3, 24.0}}, identifier: 'Red plus', label: 'Red plus'
+                    StaticText, 0x10a88d400, {{363.7, 244.0}, {76.0, 24.0}}, label: 'Red plus'
+                  Button, 0x10a88dcc0, {{295.0, 268.0}, {145.0, 54.0}}, identifier: 'Override', label: 'Override'
+                    StaticText, 0x10a88de00, {{344.3, 283.0}, {75.7, 24.0}}, label: 'Override'
+                  Button, 0x10a88f340, {{278.0, 322.0}, {162.0, 61.3}}, identifier: 'Children', label: 'Children'
+                    StaticText, 0x10a88e080, {{325.6, 337.0}, {94.3, 31.3}}, label: 'Children'
+                  Button, 0x10a88e1c0, {{375.0, 383.3}, {65.0, 29.0}}, label: 'Next style'
+                    StaticText, 0x10a88ed00, {{375.0, 389.3}, {65.0, 17.0}}, label: 'Next style'
+                  Button, 0x10a88d040, {{335.0, 412.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                    StaticText, 0x10a88e940, {{335.0, 418.3}, {105.0, 17.0}}, label: 'Toggle direction'
+            Toolbar, 0x10a88fc00, {{0.0, 0.0}, {440.0, 956.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x10a88d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a88f0c0, pid: 50131, label: 'Control'
+Query chain:
+ →Find: Target Application 'dev.natively.bodydriver20261104'
+  Output: {
+    Application, 0x10a88e300, pid: 50131, label: 'Control'
+  }
+
+    t =    25.08s Find the Target Application 'dev.natively.bodydriver20261104'
+    t =    25.22s Added attachment named 'reference-light-rtl'
+    t =    25.22s Tap "Red plus" Button
+    t =    25.22s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    25.22s     Find the "Red plus" Button
+    t =    25.24s     Check for interrupting elements affecting "Red plus" Button
+    t =    25.26s     Synthesize event
+    t =    25.56s     Wait for dev.natively.bodydriver20261104 to idle
+    t =    25.83s Waiting 3.0s for "Calls 8; mode 0" StaticText to exist
+    t =    26.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 8; mode 0" StaticText`
+    t =    26.86s         Checking existence of `"Calls 8; mode 0" StaticText`
+    t =    26.88s Tear Down
+Test Case '-[ControlTests.ControlTests testReferenceLight]' passed (27.099 seconds).
+Test Suite 'ControlTests' passed at 2026-11-05 22:06:04.361.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 96.002 (96.011) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-05 22:06:04.370.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 96.002 (96.021) seconds
+Test Suite 'Selected tests' passed at 2026-11-05 22:06:04.371.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 96.002 (96.022) seconds
+2026-11-05 22:06:04.403 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:06:04.403 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:06:04.403 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:06:04.415 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:06:04.415 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:06:04.415 xcodebuild[46909:5777117] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 22:06:04.676 xcodebuild[46909:5777117] [MT] IDETestOperationsObserverDebug: 106.069 elapsed -- Testing started completed.
+2026-11-05 22:06:04.676 xcodebuild[46909:5777117] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-05 22:06:04.676 xcodebuild[46909:5777117] [MT] IDETestOperationsObserverDebug: 106.069 sec, +106.069 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/ios27-reference-final.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

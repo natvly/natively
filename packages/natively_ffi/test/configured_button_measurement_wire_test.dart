@@ -54,7 +54,7 @@ NativeConfiguredButtonRequest _request(String title) =>
 
 void main() {
   test('menu capability is independent of unchanged measurement records', () {
-    for (final version in [null, 0, 1, 2, 3]) {
+    for (final version in [null, 0, 1, 2, 3, 4, 5, 6]) {
       final bindings = _Bindings(3, menuVersion: version);
       final context = FfiMeasurementTransport(
         bindings: bindings,

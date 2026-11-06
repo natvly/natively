@@ -1,0 +1,22 @@
+[
+  {
+    "path": "packages/natively_widgets/lib/src/text_button.dart",
+    "sha256": "34f5d78fe59f0c424c73df6419617377fd9559d8a5d3f5c3ed0ba8eee2bfb40d",
+    "isolated": "34f5d78fe59f0c424c73df6419617377fd9559d8a5d3f5c3ed0ba8eee2bfb40d"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+    "sha256": "f7268c1e913d5a92d8a9b343b4285dc4793510826cf229ebe01d26e8bc862b1d",
+    "isolated": "f7268c1e913d5a92d8a9b343b4285dc4793510826cf229ebe01d26e8bc862b1d"
+  },
+  {
+    "path": "native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift",
+    "sha256": "34449e63a0da49ea428f8db1001a1df66b4d1b91e1fcf92987f5be869f9a233c",
+    "isolated": "34449e63a0da49ea428f8db1001a1df66b4d1b91e1fcf92987f5be869f9a233c"
+  },
+  {
+    "path": "packages/natively_widgets/test/text_button_projection_test.dart",
+    "sha256": "dfcdd95970cbceaa6a60536ca46f4417b7df5f370e8cb19c98b4a1e3dc5cb59c",
+    "executedFrom": "real checkout, focused Dart unit tests; app SDK test copy is not a compiled app input"
+  }
+]

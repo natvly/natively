@@ -1,0 +1,330 @@
+{
+  "schema": 1,
+  "scope": "Selected actual captures; source manifests include external unretained captures. Comparisons establish row appearance, not identical trigger geometry.",
+  "entries": [
+    {
+      "file": "evidence/ios-application-light.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application-final-selected/FEF41058-8C67-4FA0-AEF8-11A663731827.png",
+      "sha256": "e5870d1a085d7035a1edc59b5ee041c8f68d37a104f78ebff9dea16ac5f8153d",
+      "role": "Actual XCTest attachment, application-light-2-styled",
+      "capture": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName": "FEF41058-8C67-4FA0-AEF8-11A663731827.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "application-light-2-styled_0_653FE041-FD01-4FDF-BE9F-DB1F52AC7D8C.png",
+        "timestamp": 1793905804.079
+      }
+    },
+    {
+      "file": "evidence/ios-application-cleared.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application-final-selected/5EACEDC4-17A5-4B9A-BCEE-8B2ED9AB5B12.png",
+      "sha256": "2578e9d303ed89900d9635295ed65e18532629474bc1cd3ed384527ce3dd425f",
+      "role": "Actual XCTest attachment, application-light-cleared-checked",
+      "capture": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName": "5EACEDC4-17A5-4B9A-BCEE-8B2ED9AB5B12.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "application-light-cleared-checked_0_8D5C3AA2-B226-446E-8A0E-B9502697181F.png",
+        "timestamp": 1793905824.107
+      }
+    },
+    {
+      "file": "evidence/ios-application-submenu.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application-final-selected/73C54ABB-4811-461F-B693-336B5316B027.png",
+      "sha256": "13aab92373dda99adac5ab9e14c97f8cafe723fdd332a3557063e3cab6fe68d7",
+      "role": "Actual XCTest attachment, application-light-submenu",
+      "capture": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName": "73C54ABB-4811-461F-B693-336B5316B027.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "application-light-submenu_0_8107EC10-1B32-44C1-9837-73A6606294ED.png",
+        "timestamp": 1793905815.703
+      }
+    },
+    {
+      "file": "evidence/ios-application-idle.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application-final-selected/1750FD3C-6E41-4397-94E5-816645300542.png",
+      "sha256": "a34303b3e7527ec33b964e06bd2a2854eb02f95ef5bb95192d0a93bde9bb5733",
+      "role": "Actual XCTest attachment, application-light-idle",
+      "capture": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName": "1750FD3C-6E41-4397-94E5-816645300542.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "application-light-idle_0_55E1D139-E63D-4501-B9E4-E92EC2D31B40.png",
+        "timestamp": 1793905791.098
+      }
+    },
+    {
+      "file": "evidence/ios-application-dark-rtl.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application-selected/AAA32347-696B-46A2-8497-AA033A60CA30.png",
+      "sha256": "fdb51bb204da00189c678336ea06e1c9e8f5ac1dcf8100b545b2f63839565c44",
+      "role": "Actual XCTest attachment, application-dark-rtl-2-styled",
+      "capture": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName": "AAA32347-696B-46A2-8497-AA033A60CA30.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "application-dark-rtl-2-styled_0_AE85CE89-DE28-4242-8FD7-523F0EB0BD18.png",
+        "timestamp": 1793904687.598
+      }
+    },
+    {
+      "file": "evidence/ios-application-large-rtl.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application-selected/E000BF2C-E7A9-44DC-8488-554DB4893F4B.png",
+      "sha256": "6b0b058116f713f509150f02228f0aaeb60c911820c674182dec105dde92c04f",
+      "role": "Actual XCTest attachment, application-large-rtl-2-styled",
+      "capture": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName": "E000BF2C-E7A9-44DC-8488-554DB4893F4B.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "application-large-rtl-2-styled_0_E0A1C2AA-7B6E-47F1-AA37-A21B040BC289.png",
+        "timestamp": 1793904729.024
+      }
+    },
+    {
+      "file": "evidence/ios-reference-light.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/reference-selected/F7357A6C-96F8-47A9-A89D-64750FB76E6B.png",
+      "sha256": "77527e4676f3b364805d17c802d4e4fb2d90c9faf6a037d2c5de9fc5222e4425",
+      "role": "Actual XCTest attachment, reference-light-2-styled",
+      "capture": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName": "F7357A6C-96F8-47A9-A89D-64750FB76E6B.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "reference-light-2-styled_0_C44B4D86-0096-4F35-ADDE-E545C7109296.png",
+        "timestamp": 1793904479.858
+      }
+    },
+    {
+      "file": "evidence/ios-reference-dark-rtl.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/reference-selected/6BE151A5-F0DE-4A0E-89DE-350BB825760D.png",
+      "sha256": "3b8d3f3a6e74f8e80085e205e9a24a1cfde1c5c56f9a6a9ca04a19746437e72b",
+      "role": "Actual XCTest attachment, reference-dark-rtl-2-styled",
+      "capture": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName": "6BE151A5-F0DE-4A0E-89DE-350BB825760D.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "reference-dark-rtl-2-styled_0_B4DE7504-B300-4AFC-8F1F-AAACC8C8920F.png",
+        "timestamp": 1793904436.528
+      }
+    },
+    {
+      "file": "evidence/ios-reference-large-rtl.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application-selected/152F684A-5428-4AA1-9481-DD4383D44BCF.png",
+      "sha256": "4668e5256b51c4b8fcd7827823ef974a3079f74b3803ddf9f4025450485c0ba7",
+      "role": "Actual XCTest attachment, reference-large-rtl-2-styled",
+      "capture": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName": "152F684A-5428-4AA1-9481-DD4383D44BCF.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "reference-large-rtl-2-styled_0_37546CBE-57B6-445D-B42C-B54BE4F3DE6A.png",
+        "timestamp": 1793904810.436
+      }
+    },
+    {
+      "file": "evidence/ios-reference-cleared.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/reference-selected/CF36FC43-D54E-458C-8652-B8EA38AAD187.png",
+      "sha256": "d7c7c489acf0a45c30cb34efe289aeb26243d9fc2cbcb1f8ba1803535464bed4",
+      "role": "Actual XCTest attachment, reference-light-cleared-checked",
+      "capture": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName": "CF36FC43-D54E-458C-8652-B8EA38AAD187.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "reference-light-cleared-checked_0_9B9DA8FE-D3B1-453D-A632-60A536501512.png",
+        "timestamp": 1793904502.016
+      }
+    },
+    {
+      "file": "evidence/ios-overflow-styled.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/overflow-selected/36D8A499-4EF2-41EF-8440-3593C5CAC4CF.png",
+      "sha256": "da87a50b3364dc449ff38c500d3806da324df8bc50929fe6c4525438c1a643c2",
+      "role": "Actual XCTest attachment, application-overflow-styled",
+      "capture": {
+        "configurationName": "Test Scheme Action",
+        "deviceId": "21D1D23A-4F67-45D6-8002-4522F9BC3403",
+        "deviceName": "iPhone 17 Pro Max (iOS 26.4)",
+        "exportedFileName": "36D8A499-4EF2-41EF-8440-3593C5CAC4CF.png",
+        "isAssociatedWithFailure": false,
+        "suggestedHumanReadableName": "application-overflow-styled_0_5A1F3F61-C33B-4A6A-B8B0-89CD025B508A.png",
+        "timestamp": 1793905731.686
+      }
+    },
+    {
+      "file": "evidence/android-light-final.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-light-final.png",
+      "sha256": "d5ab0097daf84b0fa9c758cd267670ed3e2108a1760a860e2a7a0f8254a163cb",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-dark-styled.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-dark-styled.png",
+      "sha256": "614272a72a2693606918ccf1cd19f203223aef9eb9edb713ace8d02fd70f0ed0",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-application-dark-rtl.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-application-dark-rtl.png",
+      "sha256": "4844ac02f4c017631fe10b1047866be9e80b3ebfa4e4305fa97c67ac141ce610",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-application-large.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-application-large.png",
+      "sha256": "3fa37b973af657bf9fa6198ad29ae427b7235780d58c58b9b3689c78636a2099",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-reference-light.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-reference-light.png",
+      "sha256": "7f08fc1dd0edfc5cd15e2f235a0ef072087fea26152e76bec484e03114462ac7",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-reference-dark-rtl.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-reference-dark-rtl.png",
+      "sha256": "226f4b6a2c8f2563e2e111bd005420fd5fffe84725aabe06c6bc00ecc5f54961",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-reference-large.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-reference-large.png",
+      "sha256": "3d8db16b488b42865053ce1e4e6952bd0a4fe9c43a3f821b1205c45b998e70cd",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-leading.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-leading.png",
+      "sha256": "d59943f323a513cfbd16808622555fb029a491771750ba43f4a0d7e9ac9e1844",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-action-avatar.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-action-avatar.png",
+      "sha256": "a1855375506e2020d347601c2e4adfd006b17f5df61bf0270e8fddaec800779f",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-body-avatar.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-body-avatar.png",
+      "sha256": "fc9da8ed89a84a5834cc81ff1b41b3cdc7bbbed61dc12f5409589763d4327089",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-disabled-unchanged.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-disabled-unchanged.png",
+      "sha256": "8cf12bd5d2d245f1ab7d5025563c4fa908cfb42b8b192717c3750a7dd2cf0811",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-submenu.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-submenu.png",
+      "sha256": "d61c554b293145ab9e22cba6bfa1a4a3a5fb82e8aa9148192c44568e0ee85d96",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-cleared-checked.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-cleared-checked.png",
+      "sha256": "b94ca2053b29b4c5f3988797492a114a015d4352d2743e9bfa1ff60b79688003",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-reference-cleared.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-reference-cleared.png",
+      "sha256": "ac0d53741b006c52611aba967b9f5e80be296fb086d5caae43ab0632cd76cdfc",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-overflow-container.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-overflow-container.png",
+      "sha256": "57b9d0faafc6e3ca8eac8c60a1e7495e453035b412e60f0b7bbe3b4da7a98daa",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-overflow-styled.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-overflow-styled.png",
+      "sha256": "1f9ec5651e2efc5f6fa3eda9141ae47c57ee43f6b3c3c54cd478297923fed374",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-overflow-selected.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-overflow-selected.png",
+      "sha256": "63d5103ada2c3bbeaa52e2878025922673c72ab996d4ce0b9759ebf075bb7789",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/android-rtl-selected.png",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-rtl-selected.png",
+      "sha256": "8b36dba2819dec697d3993dd7bb2ba021613af7cd14493557b1cf4e6ca6b725f",
+      "role": "Actual adb screen capture; application or independent official native reference as named"
+    },
+    {
+      "file": "evidence/ios-application-motion.mp4",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/ios-application-motion.mp4",
+      "sha256": "d32298081cc1468b21579d432dc1eaa0146039c7d8193461d2fa672266aca93c",
+      "role": "Actual native transition capture; scaled/trimmed media, no generated UI"
+    },
+    {
+      "file": "evidence/ios-reference-motion.mp4",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/ios-reference-motion.mp4",
+      "sha256": "5e6d055ace83622d533535ea9a8fb54571646885637ce8ebff4ef17cc5bcf5c1",
+      "role": "Actual native transition capture; scaled/trimmed media, no generated UI"
+    },
+    {
+      "file": "evidence/android-application-motion.mp4",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-application-motion.mp4",
+      "sha256": "52fe22753bdb44826aef771e5b7fd35f3dac4fda373eb162c91bf15ad894391e",
+      "role": "Actual native transition capture; scaled/trimmed media, no generated UI"
+    },
+    {
+      "file": "evidence/android-reference-motion.mp4",
+      "source": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-reference-motion.mp4",
+      "sha256": "fdc754498c2b3aa1fad8a4b4d7be81510fa896db229e6b8703f2e65b61bb62dd",
+      "role": "Actual native transition capture; scaled/trimmed media, no generated UI"
+    },
+    {
+      "file": "evidence/ios-light-comparison.png",
+      "sha256": "adaefc3b927ef18fb5359e9d50dd94e632d6ed52e723cb64347e9e722bf2f84b",
+      "derived_from": [
+        "evidence/ios-application-light.png",
+        "evidence/ios-reference-light.png"
+      ],
+      "role": "Side-by-side actual screenshots, application left, independent native reference right; compare menu rows only"
+    },
+    {
+      "file": "evidence/android-dark-rtl-comparison.png",
+      "sha256": "b7c4e1428c5de96ff3c111d024f5843ee7e1dc88840296db2f70748cd31da6d9",
+      "derived_from": [
+        "evidence/android-application-dark-rtl.png",
+        "evidence/android-reference-dark-rtl.png"
+      ],
+      "role": "Side-by-side actual screenshots, application left, independent native reference right; compare menu rows only"
+    },
+    {
+      "file": "evidence/android-large-comparison.png",
+      "sha256": "4485e83ecc33d674252af4276f704e21807ec99029d3964fc46e6645d3b9a34a",
+      "derived_from": [
+        "evidence/android-application-large.png",
+        "evidence/android-reference-large.png"
+      ],
+      "role": "Side-by-side actual screenshots, application left, independent native reference right; compare menu rows only"
+    }
+  ]
+}

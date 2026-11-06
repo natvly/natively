@@ -1,0 +1,23 @@
+--- checks/measurement-before-new-image-fix.swift.txt	2026-11-06 10:21:26
++++ /Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift	2026-11-06 10:10:58
+@@ -353,7 +353,10 @@
+                 configuration.image = input.iconImage?.withTintColor(color, renderingMode: .alwaysOriginal)
+             }
+         }
+-        if input.barProminent, input.family == 2, let color = input.iconColor ?? input.foreground {
++        if input.family == 2, let color = input.iconColor ?? input.foreground {
++            // Native glass and toolbar appearance can override template tint.
++            // Resolve explicit image color as for text/image content; omitted
++            // colors keep the template and UIKit's adaptive default.
+             configuration.image = input.iconImage?.withTintColor(color, renderingMode: .alwaysOriginal)
+         }
+         if input.iosNativeStyle {
+@@ -407,7 +410,7 @@
+             }
+             let foreground = color(input.foregroundStates)
+             var configuration = base
+-            if input.hosted, input.family == 1 || input.barProminent, let foreground {
++            if (input.hosted && input.family == 1) || input.family == 2, let foreground {
+                 var stateInput = input
+                 stateInput.foreground = foreground
+                 stateInput.iconColor = foreground

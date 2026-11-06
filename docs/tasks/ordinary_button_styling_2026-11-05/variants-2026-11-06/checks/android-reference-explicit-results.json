@@ -1,0 +1,23 @@
+[
+  {
+    "name": "reference-light",
+    "mode": 3,
+    "profiles": 4,
+    "explicit_padding": "managed vertical insets zero; ceil pixel conversion",
+    "callbacks": "unchanged paths covered by prior reference driver"
+  },
+  {
+    "name": "reference-dark",
+    "mode": 3,
+    "profiles": 4,
+    "explicit_padding": "managed vertical insets zero; ceil pixel conversion",
+    "callbacks": "unchanged paths covered by prior reference driver"
+  },
+  {
+    "name": "reference-large",
+    "mode": 3,
+    "profiles": 4,
+    "explicit_padding": "managed vertical insets zero; ceil pixel conversion",
+    "callbacks": "unchanged paths covered by prior reference driver"
+  }
+]

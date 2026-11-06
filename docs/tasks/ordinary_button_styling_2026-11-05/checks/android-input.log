@@ -1,0 +1,10 @@
+PASS application-light: {name: "application-light", calls: 8, disabled_input: "no callback", states: ["idle", "updated", "cleared", "disabled", "rtl"]}
+PASS application-dark: {name: "application-dark", calls: 8, disabled_input: "no callback", states: ["idle", "updated", "cleared", "disabled", "rtl"]}
+PASS application-large: {name: "application-large", calls: 8, disabled_input: "no callback", states: ["idle", "updated", "cleared", "disabled", "rtl"]}
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input.rb:34:in 'Object#verify': missing state Calls 1; mode 0 (RuntimeError)
+	from /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input.rb:61:in 'block (2 levels) in <main>'
+	from /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input.rb:58:in 'Array#each'
+	from /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input.rb:58:in 'Enumerable#each_with_index'
+	from /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input.rb:58:in 'block in <main>'
+	from /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input.rb:51:in 'Array#each'
+	from /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/android-input.rb:51:in '<main>'

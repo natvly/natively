@@ -1,0 +1,16 @@
+Source: /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/ios-transitions.log
+SHA256: 8fcf1e83ea54c05d730e172ec903890540f5db0b2141b14bae88ba2948946d53
+Selected result/failure lines (not the complete log):
+Test Suite 'Selected tests' started at 2026-11-05 20:00:08.358.
+Test Suite 'ControlTests.xctest' started at 2026-11-05 20:00:08.359.
+Test Suite 'ControlTests' started at 2026-11-05 20:00:08.359.
+Test Case '-[ControlTests.ControlTests testApplicationLight]' started.
+Test Case '-[ControlTests.ControlTests testApplicationLight]' passed (40.622 seconds).
+Test Case '-[ControlTests.ControlTests testReferenceLight]' started.
+Test Case '-[ControlTests.ControlTests testReferenceLight]' passed (42.676 seconds).
+Test Suite 'ControlTests' passed at 2026-11-05 20:01:31.659.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 83.298 (83.300) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-05 20:01:31.660.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 83.298 (83.301) seconds
+Test Suite 'Selected tests' passed at 2026-11-05 20:01:31.661.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 83.298 (83.302) seconds

@@ -1,0 +1,605 @@
+00:00 +0: loading /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart
+00:00 +0: styleFrom retains optional fields and resolves states
+00:00 +1: resolved content and clearing icon=false
+══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+The following assertion was thrown building AnimatedDefaultTextStyle(duration: 200ms, inherit: true,
+color: Color(alpha: 1.0000, red: 0.4039, green: 0.3137, blue: 0.6431, colorSpace: ColorSpace.sRGB),
+size: 20.0, softWrap: wrapping at box width, overflow: clip, dirty, state:
+_AnimatedDefaultTextStyleState#cd7e1(ticker active)):
+Failed to interpolate TextStyles with different inherit values.
+
+The TextStyles being interpolated were:
+from: TextStyle(debugLabel: ((englishLike labelLarge 2021).merge((blackMountainView labelLarge).apply)).copyWith, inherit: false, color: Color(alpha: 1.0000, red: 0.4039, green: 0.3137, blue: 0.6431, colorSpace: ColorSpace.sRGB), family: Roboto, size: 14.0, weight: 500, letterSpacing: 0.1, baseline: alphabetic, height: 1.4x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red: 0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none)
+to: TextStyle(inherit: true, color: Color(alpha: 1.0000, red: 0.4039, green: 0.3137, blue: 0.6431, colorSpace: ColorSpace.sRGB), size: 20.0)
+The following fields are unspecified in both TextStyles:
+"backgroundColor", "wordSpacing", "decorationThickness".
+When "inherit" changes during the transition, these fields may observe abrupt value changes as a
+result, causing "jump"s in the transition.
+
+In general, TextStyle.lerp only works well when both TextStyles have the same "inherit" value, and
+specify the same fields.
+If the TextStyles were directly created by you, consider bringing them to parity to ensure a smooth
+transition.
+
+If one of the TextStyles being lerped is significantly more elaborate than the other, and has
+"inherited" set to false, it is often because it is merged with another TextStyle before being
+lerped. Comparing the "debugLabel"s of the two TextStyles may help identify if that was the case.
+For example, you may see this error message when trying to lerp between "ThemeData()" and
+"Theme.of(context)". This is because TextStyles from "Theme.of(context)" are merged with TextStyles
+from another theme and thus are more elaborate than the TextStyles from "ThemeData()" (which is
+reflected in their "debugLabel"s -- TextStyles from "Theme.of(context)" should have labels in the
+form of "(<A TextStyle>).merge(<Another TextStyle>)"). It is recommended to only lerp ThemeData with
+matching TextStyles.
+
+The relevant error-causing widget was:
+  TextButton-[<'button'>]
+  TextButton:file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:197:17
+
+When the exception was thrown, this was the stack:
+#0      TextStyle.lerp.<anonymous closure> (package:flutter/src/painting/text_style.dart:1241:7)
+#1      TextStyle.lerp (package:flutter/src/painting/text_style.dart:1282:6)
+#2      TextStyleTween.lerp (package:flutter/src/widgets/implicit_animations.dart:223:41)
+#3      Tween.transform (package:flutter/src/animation/tween.dart:369:12)
+#4      Animatable.evaluate (package:flutter/src/animation/tween.dart:71:46)
+#5      _AnimatedDefaultTextStyleState.build (package:flutter/src/widgets/implicit_animations.dart:2153:22)
+#6      StatefulElement.build (package:flutter/src/widgets/framework.dart:5944:27)
+#7      ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5830:15)
+#8      StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5995:11)
+#9      Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+#10     BuildScope._tryRebuild (package:flutter/src/widgets/framework.dart:2763:15)
+#11     BuildScope._flushDirtyElements (package:flutter/src/widgets/framework.dart:2820:11)
+#12     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3124:18)
+#13     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2432:19)
+#14     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#15     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#16     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#17     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#20     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#21     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#22     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#25     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#26     WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#27     main.<anonymous closure>.check (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:68:22)
+<asynchronous suspension>
+#28     main.<anonymous closure> (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:105:7)
+<asynchronous suspension>
+#29     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#30     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+The following assertion was thrown building AnimatedDefaultTextStyle(duration: 200ms, debugLabel:
+((englishLike labelLarge 2021).merge((blackMountainView labelLarge).apply)).copyWith, inherit:
+false, color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.9569, green: 0.2627, blue:
+0.2118, colorSpace: ColorSpace.sRGB)), family: Roboto, size: 14.0, weight: 500, letterSpacing: 0.1,
+baseline: alphabetic, height: 1.4x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red:
+0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none, softWrap:
+wrapping at box width, overflow: clip, dirty, state: _AnimatedDefaultTextStyleState#cd7e1(ticker
+active)):
+Failed to interpolate TextStyles with different inherit values.
+
+The TextStyles being interpolated were:
+from: TextStyle(inherit: true, color: Color(alpha: 1.0000, red: 0.4039, green: 0.3137, blue: 0.6431, colorSpace: ColorSpace.sRGB), size: 20.0)
+to: TextStyle(debugLabel: ((englishLike labelLarge 2021).merge((blackMountainView labelLarge).apply)).copyWith, inherit: false, color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.9569, green: 0.2627, blue: 0.2118, colorSpace: ColorSpace.sRGB)), family: Roboto, size: 14.0, weight: 500, letterSpacing: 0.1, baseline: alphabetic, height: 1.4x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red: 0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none)
+The following fields are unspecified in both TextStyles:
+"backgroundColor", "wordSpacing", "decorationThickness".
+When "inherit" changes during the transition, these fields may observe abrupt value changes as a
+result, causing "jump"s in the transition.
+
+In general, TextStyle.lerp only works well when both TextStyles have the same "inherit" value, and
+specify the same fields.
+If the TextStyles were directly created by you, consider bringing them to parity to ensure a smooth
+transition.
+
+If one of the TextStyles being lerped is significantly more elaborate than the other, and has
+"inherited" set to false, it is often because it is merged with another TextStyle before being
+lerped. Comparing the "debugLabel"s of the two TextStyles may help identify if that was the case.
+For example, you may see this error message when trying to lerp between "ThemeData()" and
+"Theme.of(context)". This is because TextStyles from "Theme.of(context)" are merged with TextStyles
+from another theme and thus are more elaborate than the TextStyles from "ThemeData()" (which is
+reflected in their "debugLabel"s -- TextStyles from "Theme.of(context)" should have labels in the
+form of "(<A TextStyle>).merge(<Another TextStyle>)"). It is recommended to only lerp ThemeData with
+matching TextStyles.
+
+The relevant error-causing widget was:
+  TextButton-[<'button'>]
+  TextButton:file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:197:17
+
+When the exception was thrown, this was the stack:
+#0      TextStyle.lerp.<anonymous closure> (package:flutter/src/painting/text_style.dart:1241:7)
+#1      TextStyle.lerp (package:flutter/src/painting/text_style.dart:1282:6)
+#2      TextStyleTween.lerp (package:flutter/src/widgets/implicit_animations.dart:223:41)
+#3      Tween.transform (package:flutter/src/animation/tween.dart:369:12)
+#4      Animatable.evaluate (package:flutter/src/animation/tween.dart:71:46)
+#5      _AnimatedDefaultTextStyleState.build (package:flutter/src/widgets/implicit_animations.dart:2153:22)
+#6      StatefulElement.build (package:flutter/src/widgets/framework.dart:5944:27)
+#7      ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5830:15)
+#8      StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5995:11)
+#9      Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+#10     BuildScope._tryRebuild (package:flutter/src/widgets/framework.dart:2763:15)
+#11     BuildScope._flushDirtyElements (package:flutter/src/widgets/framework.dart:2820:11)
+#12     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3124:18)
+#13     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2432:19)
+#14     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#15     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#16     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#17     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#20     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#21     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#22     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#25     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#26     WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#27     main.<anonymous closure>.check (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:68:22)
+<asynchronous suspension>
+#28     main.<anonymous closure> (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:110:7)
+<asynchronous suspension>
+#29     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#30     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+The following assertion was thrown building AnimatedDefaultTextStyle(duration: 200ms, inherit: true,
+color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.9569, green: 0.2627, blue: 0.2118,
+colorSpace: ColorSpace.sRGB)), size: 20.0, softWrap: wrapping at box width, overflow: clip, dirty,
+state: _AnimatedDefaultTextStyleState#cd7e1(ticker active)):
+Failed to interpolate TextStyles with different inherit values.
+
+The TextStyles being interpolated were:
+from: TextStyle(debugLabel: ((englishLike labelLarge 2021).merge((blackMountainView labelLarge).apply)).copyWith, inherit: false, color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.9569, green: 0.2627, blue: 0.2118, colorSpace: ColorSpace.sRGB)), family: Roboto, size: 14.0, weight: 500, letterSpacing: 0.1, baseline: alphabetic, height: 1.4x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red: 0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none)
+to: TextStyle(inherit: true, color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.9569, green: 0.2627, blue: 0.2118, colorSpace: ColorSpace.sRGB)), size: 20.0)
+The following fields are unspecified in both TextStyles:
+"backgroundColor", "wordSpacing", "decorationThickness".
+When "inherit" changes during the transition, these fields may observe abrupt value changes as a
+result, causing "jump"s in the transition.
+
+In general, TextStyle.lerp only works well when both TextStyles have the same "inherit" value, and
+specify the same fields.
+If the TextStyles were directly created by you, consider bringing them to parity to ensure a smooth
+transition.
+
+If one of the TextStyles being lerped is significantly more elaborate than the other, and has
+"inherited" set to false, it is often because it is merged with another TextStyle before being
+lerped. Comparing the "debugLabel"s of the two TextStyles may help identify if that was the case.
+For example, you may see this error message when trying to lerp between "ThemeData()" and
+"Theme.of(context)". This is because TextStyles from "Theme.of(context)" are merged with TextStyles
+from another theme and thus are more elaborate than the TextStyles from "ThemeData()" (which is
+reflected in their "debugLabel"s -- TextStyles from "Theme.of(context)" should have labels in the
+form of "(<A TextStyle>).merge(<Another TextStyle>)"). It is recommended to only lerp ThemeData with
+matching TextStyles.
+
+The relevant error-causing widget was:
+  TextButton-[<'button'>]
+  TextButton:file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:197:17
+
+When the exception was thrown, this was the stack:
+#0      TextStyle.lerp.<anonymous closure> (package:flutter/src/painting/text_style.dart:1241:7)
+#1      TextStyle.lerp (package:flutter/src/painting/text_style.dart:1282:6)
+#2      TextStyleTween.lerp (package:flutter/src/widgets/implicit_animations.dart:223:41)
+#3      Tween.transform (package:flutter/src/animation/tween.dart:369:12)
+#4      Animatable.evaluate (package:flutter/src/animation/tween.dart:71:46)
+#5      _AnimatedDefaultTextStyleState.build (package:flutter/src/widgets/implicit_animations.dart:2153:22)
+#6      StatefulElement.build (package:flutter/src/widgets/framework.dart:5944:27)
+#7      ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5830:15)
+#8      StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5995:11)
+#9      Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+#10     BuildScope._tryRebuild (package:flutter/src/widgets/framework.dart:2763:15)
+#11     BuildScope._flushDirtyElements (package:flutter/src/widgets/framework.dart:2820:11)
+#12     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3124:18)
+#13     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2432:19)
+#14     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#15     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#16     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#17     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#20     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#21     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#22     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#25     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#26     WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#27     main.<anonymous closure>.check (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:68:22)
+<asynchronous suspension>
+#28     main.<anonymous closure> (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:125:7)
+<asynchronous suspension>
+#29     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#30     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+The following assertion was thrown building AnimatedDefaultTextStyle(duration: 200ms, debugLabel:
+((englishLike labelLarge 2021).merge((blackMountainView labelLarge).apply)).copyWith, inherit:
+false, color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.6196, green: 0.6196, blue:
+0.6196, colorSpace: ColorSpace.sRGB)), family: Roboto, size: 14.0, weight: 500, letterSpacing: 0.1,
+baseline: alphabetic, height: 1.4x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red:
+0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none, softWrap:
+wrapping at box width, overflow: clip, dirty, state: _AnimatedDefaultTextStyleState#cd7e1(ticker
+active)):
+Failed to interpolate TextStyles with different inherit values.
+
+The TextStyles being interpolated were:
+from: TextStyle(inherit: true, color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.9569, green: 0.2627, blue: 0.2118, colorSpace: ColorSpace.sRGB)), size: 20.0)
+to: TextStyle(debugLabel: ((englishLike labelLarge 2021).merge((blackMountainView labelLarge).apply)).copyWith, inherit: false, color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.6196, green: 0.6196, blue: 0.6196, colorSpace: ColorSpace.sRGB)), family: Roboto, size: 14.0, weight: 500, letterSpacing: 0.1, baseline: alphabetic, height: 1.4x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red: 0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none)
+The following fields are unspecified in both TextStyles:
+"backgroundColor", "wordSpacing", "decorationThickness".
+When "inherit" changes during the transition, these fields may observe abrupt value changes as a
+result, causing "jump"s in the transition.
+
+In general, TextStyle.lerp only works well when both TextStyles have the same "inherit" value, and
+specify the same fields.
+If the TextStyles were directly created by you, consider bringing them to parity to ensure a smooth
+transition.
+
+If one of the TextStyles being lerped is significantly more elaborate than the other, and has
+"inherited" set to false, it is often because it is merged with another TextStyle before being
+lerped. Comparing the "debugLabel"s of the two TextStyles may help identify if that was the case.
+For example, you may see this error message when trying to lerp between "ThemeData()" and
+"Theme.of(context)". This is because TextStyles from "Theme.of(context)" are merged with TextStyles
+from another theme and thus are more elaborate than the TextStyles from "ThemeData()" (which is
+reflected in their "debugLabel"s -- TextStyles from "Theme.of(context)" should have labels in the
+form of "(<A TextStyle>).merge(<Another TextStyle>)"). It is recommended to only lerp ThemeData with
+matching TextStyles.
+
+The relevant error-causing widget was:
+  TextButton-[<'button'>]
+  TextButton:file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:197:17
+
+When the exception was thrown, this was the stack:
+#0      TextStyle.lerp.<anonymous closure> (package:flutter/src/painting/text_style.dart:1241:7)
+#1      TextStyle.lerp (package:flutter/src/painting/text_style.dart:1282:6)
+#2      TextStyleTween.lerp (package:flutter/src/widgets/implicit_animations.dart:223:41)
+#3      Tween.transform (package:flutter/src/animation/tween.dart:369:12)
+#4      Animatable.evaluate (package:flutter/src/animation/tween.dart:71:46)
+#5      _AnimatedDefaultTextStyleState.build (package:flutter/src/widgets/implicit_animations.dart:2153:22)
+#6      StatefulElement.build (package:flutter/src/widgets/framework.dart:5944:27)
+#7      ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5830:15)
+#8      StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5995:11)
+#9      Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+#10     BuildScope._tryRebuild (package:flutter/src/widgets/framework.dart:2763:15)
+#11     BuildScope._flushDirtyElements (package:flutter/src/widgets/framework.dart:2820:11)
+#12     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3124:18)
+#13     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2432:19)
+#14     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#15     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#16     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#17     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#20     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#21     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#22     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#25     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#26     WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#27     main.<anonymous closure>.check (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:68:22)
+<asynchronous suspension>
+#28     main.<anonymous closure> (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:138:7)
+<asynchronous suspension>
+#29     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#30     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+BUTTON_CONTENT_ORACLE={"withIcon":false,"cases":[{"case":"omitted","fontSize":14.0,"label":4284960932,"icon":null,"enabled":true},{"case":"font20","fontSize":20.0,"label":4284960932,"icon":null,"enabled":true},{"case":"foreground","fontSize":14.0,"label":4294198070,"icon":null,"enabled":true},{"case":"icon-override","fontSize":14.0,"label":4294198070,"icon":null,"enabled":true},{"case":"children","fontSize":26.0,"label":4288423856,"icon":null,"enabled":true},{"case":"disabled","fontSize":14.0,"label":4288585374,"icon":null,"enabled":false},{"case":"remove-icon-only","fontSize":14.0,"label":4294198070,"icon":null,"enabled":true},{"case":"clear","fontSize":14.0,"label":4284960932,"icon":null,"enabled":true}]}
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (4) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +1 -1: resolved content and clearing icon=false [E]
+  Test failed. See exception logs above.
+  The test description was: resolved content and clearing icon=false
+  
+00:00 +1 -1: resolved content and clearing icon=true
+══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+The following assertion was thrown building AnimatedDefaultTextStyle(duration: 200ms, inherit: true,
+color: Color(alpha: 1.0000, red: 0.4039, green: 0.3137, blue: 0.6431, colorSpace: ColorSpace.sRGB),
+size: 20.0, softWrap: wrapping at box width, overflow: clip, dirty, state:
+_AnimatedDefaultTextStyleState#2f331(ticker active)):
+Failed to interpolate TextStyles with different inherit values.
+
+The TextStyles being interpolated were:
+from: TextStyle(debugLabel: ((englishLike labelLarge 2021).merge((blackMountainView labelLarge).apply)).copyWith, inherit: false, color: Color(alpha: 1.0000, red: 0.4039, green: 0.3137, blue: 0.6431, colorSpace: ColorSpace.sRGB), family: Roboto, size: 14.0, weight: 500, letterSpacing: 0.1, baseline: alphabetic, height: 1.4x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red: 0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none)
+to: TextStyle(inherit: true, color: Color(alpha: 1.0000, red: 0.4039, green: 0.3137, blue: 0.6431, colorSpace: ColorSpace.sRGB), size: 20.0)
+The following fields are unspecified in both TextStyles:
+"backgroundColor", "wordSpacing", "decorationThickness".
+When "inherit" changes during the transition, these fields may observe abrupt value changes as a
+result, causing "jump"s in the transition.
+
+In general, TextStyle.lerp only works well when both TextStyles have the same "inherit" value, and
+specify the same fields.
+If the TextStyles were directly created by you, consider bringing them to parity to ensure a smooth
+transition.
+
+If one of the TextStyles being lerped is significantly more elaborate than the other, and has
+"inherited" set to false, it is often because it is merged with another TextStyle before being
+lerped. Comparing the "debugLabel"s of the two TextStyles may help identify if that was the case.
+For example, you may see this error message when trying to lerp between "ThemeData()" and
+"Theme.of(context)". This is because TextStyles from "Theme.of(context)" are merged with TextStyles
+from another theme and thus are more elaborate than the TextStyles from "ThemeData()" (which is
+reflected in their "debugLabel"s -- TextStyles from "Theme.of(context)" should have labels in the
+form of "(<A TextStyle>).merge(<Another TextStyle>)"). It is recommended to only lerp ThemeData with
+matching TextStyles.
+
+The relevant error-causing widget was:
+  TextButton-[<'button'>]
+  TextButton:file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:190:28
+
+When the exception was thrown, this was the stack:
+#0      TextStyle.lerp.<anonymous closure> (package:flutter/src/painting/text_style.dart:1241:7)
+#1      TextStyle.lerp (package:flutter/src/painting/text_style.dart:1282:6)
+#2      TextStyleTween.lerp (package:flutter/src/widgets/implicit_animations.dart:223:41)
+#3      Tween.transform (package:flutter/src/animation/tween.dart:369:12)
+#4      Animatable.evaluate (package:flutter/src/animation/tween.dart:71:46)
+#5      _AnimatedDefaultTextStyleState.build (package:flutter/src/widgets/implicit_animations.dart:2153:22)
+#6      StatefulElement.build (package:flutter/src/widgets/framework.dart:5944:27)
+#7      ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5830:15)
+#8      StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5995:11)
+#9      Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+#10     BuildScope._tryRebuild (package:flutter/src/widgets/framework.dart:2763:15)
+#11     BuildScope._flushDirtyElements (package:flutter/src/widgets/framework.dart:2820:11)
+#12     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3124:18)
+#13     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2432:19)
+#14     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#15     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#16     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#17     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#20     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#21     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#22     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#25     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#26     WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#27     main.<anonymous closure>.check (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:68:22)
+<asynchronous suspension>
+#28     main.<anonymous closure> (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:105:7)
+<asynchronous suspension>
+#29     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#30     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+The following assertion was thrown building AnimatedDefaultTextStyle(duration: 200ms, debugLabel:
+((englishLike labelLarge 2021).merge((blackMountainView labelLarge).apply)).copyWith, inherit:
+false, color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.9569, green: 0.2627, blue:
+0.2118, colorSpace: ColorSpace.sRGB)), family: Roboto, size: 14.0, weight: 500, letterSpacing: 0.1,
+baseline: alphabetic, height: 1.4x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red:
+0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none, softWrap:
+wrapping at box width, overflow: clip, dirty, state: _AnimatedDefaultTextStyleState#2f331(ticker
+active)):
+Failed to interpolate TextStyles with different inherit values.
+
+The TextStyles being interpolated were:
+from: TextStyle(inherit: true, color: Color(alpha: 1.0000, red: 0.4039, green: 0.3137, blue: 0.6431, colorSpace: ColorSpace.sRGB), size: 20.0)
+to: TextStyle(debugLabel: ((englishLike labelLarge 2021).merge((blackMountainView labelLarge).apply)).copyWith, inherit: false, color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.9569, green: 0.2627, blue: 0.2118, colorSpace: ColorSpace.sRGB)), family: Roboto, size: 14.0, weight: 500, letterSpacing: 0.1, baseline: alphabetic, height: 1.4x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red: 0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none)
+The following fields are unspecified in both TextStyles:
+"backgroundColor", "wordSpacing", "decorationThickness".
+When "inherit" changes during the transition, these fields may observe abrupt value changes as a
+result, causing "jump"s in the transition.
+
+In general, TextStyle.lerp only works well when both TextStyles have the same "inherit" value, and
+specify the same fields.
+If the TextStyles were directly created by you, consider bringing them to parity to ensure a smooth
+transition.
+
+If one of the TextStyles being lerped is significantly more elaborate than the other, and has
+"inherited" set to false, it is often because it is merged with another TextStyle before being
+lerped. Comparing the "debugLabel"s of the two TextStyles may help identify if that was the case.
+For example, you may see this error message when trying to lerp between "ThemeData()" and
+"Theme.of(context)". This is because TextStyles from "Theme.of(context)" are merged with TextStyles
+from another theme and thus are more elaborate than the TextStyles from "ThemeData()" (which is
+reflected in their "debugLabel"s -- TextStyles from "Theme.of(context)" should have labels in the
+form of "(<A TextStyle>).merge(<Another TextStyle>)"). It is recommended to only lerp ThemeData with
+matching TextStyles.
+
+The relevant error-causing widget was:
+  TextButton-[<'button'>]
+  TextButton:file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:190:28
+
+When the exception was thrown, this was the stack:
+#0      TextStyle.lerp.<anonymous closure> (package:flutter/src/painting/text_style.dart:1241:7)
+#1      TextStyle.lerp (package:flutter/src/painting/text_style.dart:1282:6)
+#2      TextStyleTween.lerp (package:flutter/src/widgets/implicit_animations.dart:223:41)
+#3      Tween.transform (package:flutter/src/animation/tween.dart:369:12)
+#4      Animatable.evaluate (package:flutter/src/animation/tween.dart:71:46)
+#5      _AnimatedDefaultTextStyleState.build (package:flutter/src/widgets/implicit_animations.dart:2153:22)
+#6      StatefulElement.build (package:flutter/src/widgets/framework.dart:5944:27)
+#7      ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5830:15)
+#8      StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5995:11)
+#9      Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+#10     BuildScope._tryRebuild (package:flutter/src/widgets/framework.dart:2763:15)
+#11     BuildScope._flushDirtyElements (package:flutter/src/widgets/framework.dart:2820:11)
+#12     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3124:18)
+#13     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2432:19)
+#14     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#15     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#16     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#17     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#20     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#21     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#22     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#25     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#26     WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#27     main.<anonymous closure>.check (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:68:22)
+<asynchronous suspension>
+#28     main.<anonymous closure> (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:110:7)
+<asynchronous suspension>
+#29     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#30     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+The following assertion was thrown building AnimatedDefaultTextStyle(duration: 200ms, inherit: true,
+color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.9569, green: 0.2627, blue: 0.2118,
+colorSpace: ColorSpace.sRGB)), size: 20.0, softWrap: wrapping at box width, overflow: clip, dirty,
+state: _AnimatedDefaultTextStyleState#2f331(ticker active)):
+Failed to interpolate TextStyles with different inherit values.
+
+The TextStyles being interpolated were:
+from: TextStyle(debugLabel: ((englishLike labelLarge 2021).merge((blackMountainView labelLarge).apply)).copyWith, inherit: false, color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.9569, green: 0.2627, blue: 0.2118, colorSpace: ColorSpace.sRGB)), family: Roboto, size: 14.0, weight: 500, letterSpacing: 0.1, baseline: alphabetic, height: 1.4x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red: 0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none)
+to: TextStyle(inherit: true, color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.9569, green: 0.2627, blue: 0.2118, colorSpace: ColorSpace.sRGB)), size: 20.0)
+The following fields are unspecified in both TextStyles:
+"backgroundColor", "wordSpacing", "decorationThickness".
+When "inherit" changes during the transition, these fields may observe abrupt value changes as a
+result, causing "jump"s in the transition.
+
+In general, TextStyle.lerp only works well when both TextStyles have the same "inherit" value, and
+specify the same fields.
+If the TextStyles were directly created by you, consider bringing them to parity to ensure a smooth
+transition.
+
+If one of the TextStyles being lerped is significantly more elaborate than the other, and has
+"inherited" set to false, it is often because it is merged with another TextStyle before being
+lerped. Comparing the "debugLabel"s of the two TextStyles may help identify if that was the case.
+For example, you may see this error message when trying to lerp between "ThemeData()" and
+"Theme.of(context)". This is because TextStyles from "Theme.of(context)" are merged with TextStyles
+from another theme and thus are more elaborate than the TextStyles from "ThemeData()" (which is
+reflected in their "debugLabel"s -- TextStyles from "Theme.of(context)" should have labels in the
+form of "(<A TextStyle>).merge(<Another TextStyle>)"). It is recommended to only lerp ThemeData with
+matching TextStyles.
+
+The relevant error-causing widget was:
+  TextButton-[<'button'>]
+  TextButton:file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:190:28
+
+When the exception was thrown, this was the stack:
+#0      TextStyle.lerp.<anonymous closure> (package:flutter/src/painting/text_style.dart:1241:7)
+#1      TextStyle.lerp (package:flutter/src/painting/text_style.dart:1282:6)
+#2      TextStyleTween.lerp (package:flutter/src/widgets/implicit_animations.dart:223:41)
+#3      Tween.transform (package:flutter/src/animation/tween.dart:369:12)
+#4      Animatable.evaluate (package:flutter/src/animation/tween.dart:71:46)
+#5      _AnimatedDefaultTextStyleState.build (package:flutter/src/widgets/implicit_animations.dart:2153:22)
+#6      StatefulElement.build (package:flutter/src/widgets/framework.dart:5944:27)
+#7      ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5830:15)
+#8      StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5995:11)
+#9      Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+#10     BuildScope._tryRebuild (package:flutter/src/widgets/framework.dart:2763:15)
+#11     BuildScope._flushDirtyElements (package:flutter/src/widgets/framework.dart:2820:11)
+#12     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3124:18)
+#13     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2432:19)
+#14     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#15     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#16     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#17     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#20     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#21     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#22     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#25     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#26     WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#27     main.<anonymous closure>.check (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:68:22)
+<asynchronous suspension>
+#28     main.<anonymous closure> (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:125:7)
+<asynchronous suspension>
+#29     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#30     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+The following assertion was thrown building AnimatedDefaultTextStyle(duration: 200ms, debugLabel:
+((englishLike labelLarge 2021).merge((blackMountainView labelLarge).apply)).copyWith, inherit:
+false, color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.6196, green: 0.6196, blue:
+0.6196, colorSpace: ColorSpace.sRGB)), family: Roboto, size: 14.0, weight: 500, letterSpacing: 0.1,
+baseline: alphabetic, height: 1.4x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red:
+0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none, softWrap:
+wrapping at box width, overflow: clip, dirty, state: _AnimatedDefaultTextStyleState#2f331(ticker
+active)):
+Failed to interpolate TextStyles with different inherit values.
+
+The TextStyles being interpolated were:
+from: TextStyle(inherit: true, color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.9569, green: 0.2627, blue: 0.2118, colorSpace: ColorSpace.sRGB)), size: 20.0)
+to: TextStyle(debugLabel: ((englishLike labelLarge 2021).merge((blackMountainView labelLarge).apply)).copyWith, inherit: false, color: MaterialColor(primary value: Color(alpha: 1.0000, red: 0.6196, green: 0.6196, blue: 0.6196, colorSpace: ColorSpace.sRGB)), family: Roboto, size: 14.0, weight: 500, letterSpacing: 0.1, baseline: alphabetic, height: 1.4x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red: 0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none)
+The following fields are unspecified in both TextStyles:
+"backgroundColor", "wordSpacing", "decorationThickness".
+When "inherit" changes during the transition, these fields may observe abrupt value changes as a
+result, causing "jump"s in the transition.
+
+In general, TextStyle.lerp only works well when both TextStyles have the same "inherit" value, and
+specify the same fields.
+If the TextStyles were directly created by you, consider bringing them to parity to ensure a smooth
+transition.
+
+If one of the TextStyles being lerped is significantly more elaborate than the other, and has
+"inherited" set to false, it is often because it is merged with another TextStyle before being
+lerped. Comparing the "debugLabel"s of the two TextStyles may help identify if that was the case.
+For example, you may see this error message when trying to lerp between "ThemeData()" and
+"Theme.of(context)". This is because TextStyles from "Theme.of(context)" are merged with TextStyles
+from another theme and thus are more elaborate than the TextStyles from "ThemeData()" (which is
+reflected in their "debugLabel"s -- TextStyles from "Theme.of(context)" should have labels in the
+form of "(<A TextStyle>).merge(<Another TextStyle>)"). It is recommended to only lerp ThemeData with
+matching TextStyles.
+
+The relevant error-causing widget was:
+  TextButton-[<'button'>]
+  TextButton:file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:190:28
+
+When the exception was thrown, this was the stack:
+#0      TextStyle.lerp.<anonymous closure> (package:flutter/src/painting/text_style.dart:1241:7)
+#1      TextStyle.lerp (package:flutter/src/painting/text_style.dart:1282:6)
+#2      TextStyleTween.lerp (package:flutter/src/widgets/implicit_animations.dart:223:41)
+#3      Tween.transform (package:flutter/src/animation/tween.dart:369:12)
+#4      Animatable.evaluate (package:flutter/src/animation/tween.dart:71:46)
+#5      _AnimatedDefaultTextStyleState.build (package:flutter/src/widgets/implicit_animations.dart:2153:22)
+#6      StatefulElement.build (package:flutter/src/widgets/framework.dart:5944:27)
+#7      ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5830:15)
+#8      StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5995:11)
+#9      Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+#10     BuildScope._tryRebuild (package:flutter/src/widgets/framework.dart:2763:15)
+#11     BuildScope._flushDirtyElements (package:flutter/src/widgets/framework.dart:2820:11)
+#12     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3124:18)
+#13     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2432:19)
+#14     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#15     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#16     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#17     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#20     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#21     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#22     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#25     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#26     WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#27     main.<anonymous closure>.check (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:68:22)
+<asynchronous suspension>
+#28     main.<anonymous closure> (file:///Users/binemmanuel/Projects/natively%20(antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart:138:7)
+<asynchronous suspension>
+#29     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#30     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+BUTTON_CONTENT_ORACLE={"withIcon":true,"cases":[{"case":"omitted","fontSize":14.0,"label":4284960932,"icon":4284960932,"enabled":true},{"case":"font20","fontSize":20.0,"label":4284960932,"icon":4284960932,"enabled":true},{"case":"foreground","fontSize":14.0,"label":4294198070,"icon":4294198070,"enabled":true},{"case":"icon-override","fontSize":14.0,"label":4294198070,"icon":4283215696,"enabled":true},{"case":"children","fontSize":26.0,"label":4288423856,"icon":4294940672,"enabled":true},{"case":"disabled","fontSize":14.0,"label":4288585374,"icon":4294940672,"enabled":false},{"case":"remove-icon-only","fontSize":14.0,"label":4294198070,"icon":4294198070,"enabled":true},{"case":"clear","fontSize":14.0,"label":4284960932,"icon":4284960932,"enabled":true}]}
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (4) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +1 -2: resolved content and clearing icon=true [E]
+  Test failed. See exception logs above.
+  The test description was: resolved content and clearing icon=true
+  
+00:00 +1 -2: Some tests failed.
+
+Failing tests:
+  /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart: resolved content and clearing icon=false
+  /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart: resolved content and clearing icon=true

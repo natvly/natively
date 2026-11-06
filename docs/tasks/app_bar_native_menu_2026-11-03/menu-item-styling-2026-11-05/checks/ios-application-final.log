@@ -1,0 +1,808 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 -derivedDataPath /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build -resultBundlePath /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application-final.xcresult "-only-testing:ControlTests/ControlTests/testApplicationLight"
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application-final.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'ControlTests' in project 'Control'
+        ➜ Explicit dependency on target 'Control' in project 'Control'
+    Target 'Control' in project 'Control' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 76d03c9ad86a27c2485d5d50fc55849a
+Build description path: /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/XCBuildData/76d03c9ad86a27c2485d5d50fc55849a.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver/Control.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -o /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+
+ProcessInfoPlistFile /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Info.plist /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    builtin-infoPlistUtility /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist -producttype com.apple.product-type.application -genpkginfo /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Info.plist
+
+CopySwiftLibs /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Control.debug.dylib --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Frameworks --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/PlugIns --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/SystemExtensions --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Extensions --scan-folder /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ProcessInfoPlistFile /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Info.plist /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/empty-ControlTests.plist (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    builtin-infoPlistUtility /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/empty-ControlTests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ProductTypeInfoPlistAdditions.plist -o /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Info.plist
+
+CopySwiftLibs /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/PlugIns --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/SystemExtensions --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Extensions --scan-folder /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/SDKExplicitPrecompiledModules
+
+2026-11-05 20:09:44.609 xcodebuild[11415:5192748] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 20:09:45.628677+0100 ControlTests-Runner[11560:5193138] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-05 20:09:46.434.
+Test Suite 'ControlTests.xctest' started at 2026-11-05 20:09:46.435.
+Test Suite 'ControlTests' started at 2026-11-05 20:09:46.435.
+Test Case '-[ControlTests.ControlTests testApplicationLight]' started.
+    t =     0.00s Start Test at 2026-11-05 20:09:46.436
+    t =     0.02s Set Up
+    t =     0.03s Open dev.natively.bodymenu
+    t =     0.03s     Launch dev.natively.bodymenu
+    t =     0.03s         Terminate dev.natively.bodymenu:9333
+objc[11560]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x109da0310) and /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x109f58398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.21s         Setting up automation session
+    t =     1.76s         Wait for dev.natively.bodymenu to idle
+    t =     3.34s Waiting 30.0s for "Body menu" Button to exist
+    t =     4.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Body menu" Button`
+    t =     4.38s         Checking existence of `"Body menu" Button`
+    t =     4.43s Requesting snapshot of accessibility hierarchy for app with pid 11697
+    t =     4.50s Requesting snapshot of accessibility hierarchy for app with pid 11697
+STYLING AX application-light-idle: Attributes: Application, 0x106a8ee40, pid: 11697, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106a8ee40, pid: 11697, label: 'Bodymenu'
+    Window (Main), 0x106a8ef80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106a8f0c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106a8f200, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106a8f340, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106a8f480, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106a8f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106a8f700, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106a8f840, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu styling'
+                    Button, 0x106a8f980, {{24.0, 75.0}, {36.0, 18.0}}, label: 'Leading menu'
+                      StaticText, 0x106a8fac0, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x106a8fc00, {{169.0, 73.7}, {102.0, 20.7}}, label: 'Menu styling'
+                    Other, 0x106a8fd40, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                      Button, 0x106a8fe80, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                        StaticText, 0x10a44c000, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x10a44c140, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44c280, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10a44c3c0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10a44c500, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10a44c640, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10a44c780, {{141.5, 116.0}, {157.0, 17.0}}, label: 'Selections 0; styled true'
+                            Button, 0x10a44c8c0, {{202.8, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x10a44ca00, {{192.0, 167.3}, {56.0, 56.0}}, label: 'Body avatar'
+                              StaticText, 0x10a44cb40, {{214.5, 185.3}, {11.0, 20.0}}, label: 'A'
+                            Button, 0x10a44cc80, {{175.0, 223.3}, {90.0, 29.0}}, label: 'Toggle styling'
+                              StaticText, 0x10a44cdc0, {{175.0, 229.3}, {90.0, 17.0}}, label: 'Toggle styling'
+                            Button, 0x10a44cf00, {{167.5, 252.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10a44d040, {{167.5, 258.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x10a44d180, {{168.5, 281.3}, {103.0, 29.0}}, label: 'Toggle overflow'
+                              StaticText, 0x10a44d2c0, {{168.5, 287.3}, {103.0, 17.0}}, label: 'Toggle overflow'
+                  Other, 0x10a44d400, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44d540, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106a8ee40, pid: 11697, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10a44d680, pid: 11697, label: 'Bodymenu'
+  }
+
+    t =     4.53s Find the Application 'dev.natively.bodymenu'
+    t =     4.66s Added attachment named 'application-light-idle'
+    t =     4.66s Tap "Leading menu" Button
+    t =     4.66s     Wait for dev.natively.bodymenu to idle
+    t =     4.67s     Find the "Leading menu" Button
+    t =     4.69s     Check for interrupting elements affecting "Leading menu" Button
+    t =     4.71s     Synthesize event
+    t =     5.01s     Wait for dev.natively.bodymenu to idle
+    t =     5.96s Waiting 5.0s for "Profile" Button to exist
+    t =     7.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Profile" Button`
+    t =     7.01s         Checking existence of `"Profile" Button`
+    t =     7.05s Find the "Disabled export" Button
+    t =     7.08s Requesting snapshot of accessibility hierarchy for app with pid 11697
+    t =     7.22s Requesting snapshot of accessibility hierarchy for app with pid 11697
+STYLING AX application-light-0-styled: Attributes: Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+    Window (Main), 0x10a44c280, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44c3c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44c500, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a44c640, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a44d180, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10a44d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a44cf00, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a44d040, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10a44cc80, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu styling'
+                    Button, 0x10a44cdc0, {{24.0, 75.0}, {36.0, 18.0}}, label: 'Leading menu'
+                      StaticText, 0x10a44ca00, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x10a44cb40, {{169.0, 73.7}, {102.0, 20.7}}, label: 'Menu styling'
+                    Other, 0x10a44c8c0, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                      Button, 0x10a44c780, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                        StaticText, 0x10a44c000, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x10a44d7c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44d900, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10a44da40, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10a44db80, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10a44dcc0, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10a44de00, {{141.5, 116.0}, {157.0, 17.0}}, label: 'Selections 0; styled true'
+                            Button, 0x10a44df40, {{202.8, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x10a44fc00, {{192.0, 167.3}, {56.0, 56.0}}, label: 'Body avatar'
+                              StaticText, 0x10a44fd40, {{214.5, 185.3}, {11.0, 20.0}}, label: 'A'
+                            Button, 0x10a44e940, {{175.0, 223.3}, {90.0, 29.0}}, label: 'Toggle styling'
+                              StaticText, 0x10a44ea80, {{175.0, 229.3}, {90.0, 17.0}}, label: 'Toggle styling'
+                            Button, 0x10a44ebc0, {{167.5, 252.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10a44ed00, {{167.5, 258.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x10a44ee40, {{168.5, 281.3}, {103.0, 29.0}}, label: 'Toggle overflow'
+                              StaticText, 0x10a44f980, {{168.5, 287.3}, {103.0, 17.0}}, label: 'Toggle overflow'
+                  Other, 0x10a44fac0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44f700, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44f840, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a44f480, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a44f5c0, {{13.7, 62.0}, {250.0, 188.0}}
+            Other, 0x10a44f200, {{13.7, 62.0}, {250.0, 188.0}}
+              Other, 0x10a44f340, {{13.7, 62.0}, {250.0, 188.0}}
+                Other, 0x10a44f0c0, {{13.7, 62.0}, {250.0, 188.0}}
+                CollectionView, 0x10a44ef80, {{13.7, 62.0}, {250.0, 956.0}}
+                  Cell, 0x10a44e080, {{13.7, 72.0}, {250.0, 42.0}}
+                    Button, 0x10a44e580, {{13.7, 72.0}, {250.0, 42.0}}, label: 'Profile'
+                      Image, 0x10a44e6c0, {{44.3, 84.3}, {18.7, 17.7}}, identifier: 'person', label: 'person'
+                  Cell, 0x10a44e800, {{13.7, 114.0}, {250.0, 42.0}}
+                    Button, 0x10a44e440, {{13.7, 114.0}, {250.0, 42.0}}, label: 'Disabled export', Disabled
+                  Cell, 0x10a44e1c0, {{13.7, 156.0}, {250.0, 42.0}}
+                    Button, 0x10a44e300, {{13.7, 156.0}, {250.0, 42.0}}, label: 'Show completed'
+                  Cell, 0x10a44fe80, {{13.7, 198.0}, {250.0, 42.0}}
+                    Button, 0x106a8ee40, {{13.7, 198.0}, {250.0, 42.0}}, label: 'More'
+                      Image, 0x106a8ef80, {{228.0, 212.7}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Other, 0x106a8f0c0, {{230.7, 92.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f200, {{257.7, 95.0}, {3.0, 122.0}}
+                  Other, 0x106a8f340, {{75.7, 187.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f480, {{78.7, 214.0}, {182.0, 3.0}}
+                  Other, 0x106a8f5c0, {{230.7, 92.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f700, {{257.7, 95.0}, {3.0, 122.0}}
+                  Other, 0x106a8f840, {{75.7, 187.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x106a8fd40, {{78.7, 214.0}, {182.0, 3.0}}
+              Other, 0x106a8fe80, {{13.7, 62.0}, {250.0, 188.0}}
+                Other, 0x106a8fc00, {{13.7, 62.0}, {250.0, 188.0}}
+                  Other, 0x106a8f980, {{13.7, 62.0}, {250.0, 188.0}}
+                    Other, 0x106a8fac0, {{13.7, 62.0}, {250.0, 188.0}}
+                      Other, 0x10a58c000, {{13.7, 62.0}, {250.0, 188.0}}
+                        Other, 0x10a58c140, {{13.7, 62.0}, {250.0, 44.0}}
+                    Other, 0x10a58c280, {{13.7, 62.0}, {250.0, 188.0}}
+                      Other, 0x10a58c3c0, {{13.7, 62.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10a58c500, pid: 11697, label: 'Bodymenu'
+  }
+
+    t =     7.25s Find the Application 'dev.natively.bodymenu'
+    t =     7.39s Added attachment named 'application-light-0-styled'
+    t =     7.39s Tap "Profile" Button
+    t =     7.39s     Wait for dev.natively.bodymenu to idle
+    t =     7.40s     Find the "Profile" Button
+    t =     7.42s     Check for interrupting elements affecting "Profile" Button
+    t =     7.44s     Synthesize event
+    t =     7.74s     Wait for dev.natively.bodymenu to idle
+    t =     8.80s Waiting 5.0s for "Selections 1; styled true" StaticText to exist
+    t =     9.84s     Checking `Expect predicate `existsNoRetry == 1` for object "Selections 1; styled true" StaticText`
+    t =     9.85s         Checking existence of `"Selections 1; styled true" StaticText`
+    t =     9.87s Tap "Action avatar" Button
+    t =     9.87s     Wait for dev.natively.bodymenu to idle
+    t =     9.87s     Find the "Action avatar" Button
+    t =     9.89s     Check for interrupting elements affecting "Action avatar" Button
+    t =     9.91s     Synthesize event
+    t =    10.21s     Wait for dev.natively.bodymenu to idle
+    t =    11.13s Waiting 5.0s for "Profile" Button to exist
+    t =    12.16s     Checking `Expect predicate `existsNoRetry == 1` for object "Profile" Button`
+    t =    12.16s         Checking existence of `"Profile" Button`
+    t =    12.19s Find the "Disabled export" Button
+    t =    12.21s Requesting snapshot of accessibility hierarchy for app with pid 11697
+    t =    12.34s Requesting snapshot of accessibility hierarchy for app with pid 11697
+STYLING AX application-light-1-styled: Attributes: Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+    Window (Main), 0x10a44c280, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44f840, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44f480, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a44f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a44f200, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10a44f340, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a44ef80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a44fe80, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10a44e1c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu styling'
+                    Button, 0x10a44e300, {{24.0, 75.0}, {36.0, 18.0}}, label: 'Leading menu'
+                      StaticText, 0x10a44e800, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x10a44e440, {{169.0, 73.7}, {102.0, 20.7}}, label: 'Menu styling'
+                    Other, 0x10a44e080, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                      Button, 0x10a44e580, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                        StaticText, 0x10a44e6c0, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x10a44f0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44c500, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10a44c640, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10a44d180, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10a44d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10a44cf00, {{142.5, 116.0}, {155.0, 17.0}}, label: 'Selections 1; styled true'
+                            Button, 0x10a44d040, {{202.8, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x10a44fac0, {{192.0, 167.3}, {56.0, 56.0}}, label: 'Body avatar'
+                              StaticText, 0x10a44f700, {{214.5, 185.3}, {11.0, 20.0}}, label: 'A'
+                            Button, 0x10a44d7c0, {{175.0, 223.3}, {90.0, 29.0}}, label: 'Toggle styling'
+                              StaticText, 0x10a44d900, {{175.0, 229.3}, {90.0, 17.0}}, label: 'Toggle styling'
+                            Button, 0x10a44da40, {{167.5, 252.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10a44db80, {{167.5, 258.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x10a44dcc0, {{168.5, 281.3}, {103.0, 29.0}}, label: 'Toggle overflow'
+                              StaticText, 0x10a44ee40, {{168.5, 287.3}, {103.0, 17.0}}, label: 'Toggle overflow'
+                  Other, 0x10a44f980, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44ebc0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44ed00, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a44e940, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a44ea80, {{176.0, 62.0}, {250.0, 188.0}}
+            Other, 0x10a44fc00, {{176.0, 62.0}, {250.0, 188.0}}
+              Other, 0x10a44fd40, {{176.0, 62.0}, {250.0, 188.0}}
+                Other, 0x10a44df40, {{176.0, 62.0}, {250.0, 188.0}}
+                CollectionView, 0x10a44de00, {{176.0, 62.0}, {250.0, 956.0}}
+                  Cell, 0x10a44cc80, {{176.0, 72.0}, {250.0, 42.0}}
+                    Button, 0x10a44c8c0, {{176.0, 72.0}, {250.0, 42.0}}, label: 'Profile'
+                      Image, 0x10a44c780, {{206.7, 84.3}, {18.7, 17.7}}, identifier: 'person', label: 'person'
+                  Cell, 0x10a44c000, {{176.0, 114.0}, {250.0, 42.0}}
+                    Button, 0x10a44cb40, {{176.0, 114.0}, {250.0, 42.0}}, label: 'Disabled export', Disabled
+                  Cell, 0x10a44cdc0, {{176.0, 156.0}, {250.0, 42.0}}
+                    Button, 0x10a44ca00, {{176.0, 156.0}, {250.0, 42.0}}, label: 'Show completed'
+                  Cell, 0x10a44c3c0, {{176.0, 198.0}, {250.0, 42.0}}
+                    Button, 0x106a8fe80, {{176.0, 198.0}, {250.0, 42.0}}, label: 'More'
+                      Image, 0x106a8fc00, {{390.3, 212.7}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Other, 0x106a8f980, {{393.0, 92.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x106a8fac0, {{420.0, 95.0}, {3.0, 122.0}}
+                  Other, 0x106a8f840, {{238.0, 187.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x106a8fd40, {{241.0, 214.0}, {182.0, 3.0}}
+                  Other, 0x106a8f5c0, {{393.0, 92.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f700, {{420.0, 95.0}, {3.0, 122.0}}
+                  Other, 0x106a8f340, {{238.0, 187.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f480, {{241.0, 214.0}, {182.0, 3.0}}
+              Other, 0x106a8f0c0, {{176.0, 62.0}, {250.0, 188.0}}
+                Other, 0x106a8f200, {{176.0, 62.0}, {250.0, 188.0}}
+                  Other, 0x106a8ee40, {{176.0, 62.0}, {250.0, 188.0}}
+                    Other, 0x106a8ef80, {{176.0, 62.0}, {250.0, 188.0}}
+                      Other, 0x10a58c000, {{176.0, 62.0}, {250.0, 188.0}}
+                        Other, 0x10a58c140, {{176.0, 62.0}, {250.0, 44.0}}
+                    Other, 0x10a58c280, {{176.0, 62.0}, {250.0, 188.0}}
+                      Other, 0x10a58c3c0, {{176.0, 62.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10a58c500, pid: 11697, label: 'Bodymenu'
+  }
+
+    t =    12.38s Find the Application 'dev.natively.bodymenu'
+    t =    12.51s Added attachment named 'application-light-1-styled'
+    t =    12.51s Tap "Profile" Button
+    t =    12.51s     Wait for dev.natively.bodymenu to idle
+    t =    12.52s     Find the "Profile" Button
+    t =    12.54s     Check for interrupting elements affecting "Profile" Button
+    t =    12.56s     Synthesize event
+    t =    12.85s     Wait for dev.natively.bodymenu to idle
+    t =    13.92s Waiting 5.0s for "Selections 2; styled true" StaticText to exist
+    t =    14.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Selections 2; styled true" StaticText`
+    t =    14.98s         Checking existence of `"Selections 2; styled true" StaticText`
+    t =    15.00s Tap "Body menu" Button
+    t =    15.00s     Wait for dev.natively.bodymenu to idle
+    t =    15.01s     Find the "Body menu" Button
+    t =    15.02s     Check for interrupting elements affecting "Body menu" Button
+    t =    15.05s     Synthesize event
+    t =    15.34s     Wait for dev.natively.bodymenu to idle
+    t =    16.26s Waiting 5.0s for "Profile" Button to exist
+    t =    17.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Profile" Button`
+    t =    17.30s         Checking existence of `"Profile" Button`
+    t =    17.33s Find the "Disabled export" Button
+    t =    17.35s Requesting snapshot of accessibility hierarchy for app with pid 11697
+    t =    17.47s Requesting snapshot of accessibility hierarchy for app with pid 11697
+STYLING AX application-light-2-styled: Attributes: Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+    Window (Main), 0x10a44c280, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44ed00, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44e940, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a44ea80, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a44fc00, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10a44fd40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a44de00, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a44c3c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10a44cdc0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu styling'
+                    Button, 0x10a44ca00, {{24.0, 75.0}, {36.0, 18.0}}, label: 'Leading menu'
+                      StaticText, 0x10a44c000, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x10a44cb40, {{169.0, 73.7}, {102.0, 20.7}}, label: 'Menu styling'
+                    Other, 0x10a44cc80, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                      Button, 0x10a44c8c0, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                        StaticText, 0x10a44c780, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x10a44df40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44f480, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10a44f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10a44f200, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10a44f340, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10a44ef80, {{141.5, 116.0}, {157.0, 17.0}}, label: 'Selections 2; styled true'
+                            Button, 0x10a44fe80, {{202.8, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x10a44f980, {{192.0, 167.3}, {56.0, 56.0}}, label: 'Body avatar'
+                              StaticText, 0x10a44ebc0, {{214.5, 185.3}, {11.0, 20.0}}, label: 'A'
+                            Button, 0x10a44f0c0, {{175.0, 223.3}, {90.0, 29.0}}, label: 'Toggle styling'
+                              StaticText, 0x10a44c500, {{175.0, 229.3}, {90.0, 17.0}}, label: 'Toggle styling'
+                            Button, 0x10a44c640, {{167.5, 252.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10a44d180, {{167.5, 258.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x10a44d2c0, {{168.5, 281.3}, {103.0, 29.0}}, label: 'Toggle overflow'
+                              StaticText, 0x10a44dcc0, {{168.5, 287.3}, {103.0, 17.0}}, label: 'Toggle overflow'
+                  Other, 0x10a44ee40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44da40, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44db80, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a44d7c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a44d900, {{95.0, 127.3}, {250.0, 188.0}}
+            Other, 0x10a44fac0, {{95.0, 127.3}, {250.0, 188.0}}
+              Other, 0x10a44f700, {{95.0, 127.3}, {250.0, 188.0}}
+                Other, 0x10a44d040, {{95.0, 127.3}, {250.0, 188.0}}
+                CollectionView, 0x10a44cf00, {{95.0, 127.3}, {250.0, 956.0}}
+                  Cell, 0x10a44e1c0, {{95.0, 137.3}, {250.0, 42.0}}
+                    Button, 0x10a44e080, {{95.0, 137.3}, {250.0, 42.0}}, label: 'Profile'
+                      Image, 0x10a44e580, {{125.7, 149.7}, {18.7, 17.7}}, identifier: 'person', label: 'person'
+                  Cell, 0x10a44e6c0, {{95.0, 179.3}, {250.0, 42.0}}
+                    Button, 0x10a44e440, {{95.0, 179.3}, {250.0, 42.0}}, label: 'Disabled export', Disabled
+                  Cell, 0x10a44e300, {{95.0, 221.3}, {250.0, 42.0}}
+                    Button, 0x10a44e800, {{95.0, 221.3}, {250.0, 42.0}}, label: 'Show completed'
+                  Cell, 0x10a44f840, {{95.0, 263.3}, {250.0, 42.0}}
+                    Button, 0x106a8f0c0, {{95.0, 263.3}, {250.0, 42.0}}, label: 'More'
+                      Image, 0x106a8f200, {{309.3, 278.0}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Other, 0x106a8ee40, {{312.0, 157.3}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x106a8ef80, {{339.0, 160.3}, {3.0, 122.0}}
+                  Other, 0x106a8f340, {{157.0, 252.3}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f480, {{160.0, 279.3}, {182.0, 3.0}}
+                  Other, 0x106a8f5c0, {{312.0, 157.3}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f700, {{339.0, 160.3}, {3.0, 122.0}}
+                  Other, 0x106a8f840, {{157.0, 252.3}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x106a8fd40, {{160.0, 279.3}, {182.0, 3.0}}
+              Other, 0x106a8f980, {{95.0, 127.3}, {250.0, 188.0}}
+                Other, 0x106a8fac0, {{95.0, 127.3}, {250.0, 188.0}}
+                  Other, 0x106a8fe80, {{95.0, 127.3}, {250.0, 188.0}}
+                    Other, 0x106a8fc00, {{95.0, 127.3}, {250.0, 188.0}}
+                      Other, 0x10a58c000, {{95.0, 127.3}, {250.0, 188.0}}
+                        Other, 0x10a58c140, {{95.0, 127.3}, {250.0, 44.0}}
+                    Other, 0x10a58c280, {{95.0, 127.3}, {250.0, 188.0}}
+                      Other, 0x10a58c3c0, {{95.0, 127.3}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10a58c500, pid: 11697, label: 'Bodymenu'
+  }
+
+    t =    17.51s Find the Application 'dev.natively.bodymenu'
+    t =    17.64s Added attachment named 'application-light-2-styled'
+    t =    17.64s Tap "Profile" Button
+    t =    17.65s     Wait for dev.natively.bodymenu to idle
+    t =    17.65s     Find the "Profile" Button
+    t =    17.67s     Check for interrupting elements affecting "Profile" Button
+    t =    17.70s     Synthesize event
+    t =    17.99s     Wait for dev.natively.bodymenu to idle
+    t =    19.05s Waiting 5.0s for "Selections 3; styled true" StaticText to exist
+    t =    20.09s     Checking `Expect predicate `existsNoRetry == 1` for object "Selections 3; styled true" StaticText`
+    t =    20.09s         Checking existence of `"Selections 3; styled true" StaticText`
+    t =    20.11s Tap "Body avatar" Button
+    t =    20.11s     Wait for dev.natively.bodymenu to idle
+    t =    20.11s     Find the "Body avatar" Button
+    t =    20.13s     Check for interrupting elements affecting "Body avatar" Button
+    t =    20.15s     Synthesize event
+    t =    20.45s     Wait for dev.natively.bodymenu to idle
+    t =    21.36s Waiting 5.0s for "Profile" Button to exist
+    t =    22.40s     Checking `Expect predicate `existsNoRetry == 1` for object "Profile" Button`
+    t =    22.40s         Checking existence of `"Profile" Button`
+    t =    22.42s Find the "Disabled export" Button
+    t =    22.44s Requesting snapshot of accessibility hierarchy for app with pid 11697
+    t =    22.57s Requesting snapshot of accessibility hierarchy for app with pid 11697
+STYLING AX application-light-3-styled: Attributes: Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+    Window (Main), 0x10a44c280, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44db80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44d7c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a44d900, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a44fac0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10a44f700, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a44cf00, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a44f840, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10a44e300, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu styling'
+                    Button, 0x10a44e800, {{24.0, 75.0}, {36.0, 18.0}}, label: 'Leading menu'
+                      StaticText, 0x10a44e6c0, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x10a44e440, {{169.0, 73.7}, {102.0, 20.7}}, label: 'Menu styling'
+                    Other, 0x10a44e1c0, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                      Button, 0x10a44e080, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                        StaticText, 0x10a44e580, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x10a44d040, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44e940, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10a44ea80, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10a44fc00, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10a44fd40, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10a44de00, {{141.5, 116.0}, {157.0, 17.0}}, label: 'Selections 3; styled true'
+                            Button, 0x10a44c3c0, {{202.8, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x10a44ee40, {{192.0, 167.3}, {56.0, 56.0}}, label: 'Body avatar'
+                              StaticText, 0x10a44da40, {{214.5, 185.3}, {11.0, 20.0}}, label: 'A'
+                            Button, 0x10a44df40, {{175.0, 223.3}, {90.0, 29.0}}, label: 'Toggle styling'
+                              StaticText, 0x10a44f480, {{175.0, 229.3}, {90.0, 17.0}}, label: 'Toggle styling'
+                            Button, 0x10a44f5c0, {{167.5, 252.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10a44f200, {{167.5, 258.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x10a44f340, {{168.5, 281.3}, {103.0, 29.0}}, label: 'Toggle overflow'
+                              StaticText, 0x10a44d2c0, {{168.5, 287.3}, {103.0, 17.0}}, label: 'Toggle overflow'
+                  Other, 0x10a44dcc0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44c640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44d180, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a44f0c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a44c500, {{95.3, 162.0}, {250.0, 188.0}}
+            Other, 0x10a44f980, {{95.3, 162.0}, {250.0, 188.0}}
+              Other, 0x10a44ebc0, {{95.3, 162.0}, {250.0, 188.0}}
+                Other, 0x10a44fe80, {{95.3, 162.0}, {250.0, 188.0}}
+                CollectionView, 0x10a44ef80, {{95.3, 162.0}, {250.0, 956.0}}
+                  Cell, 0x10a44cdc0, {{95.3, 172.0}, {250.0, 42.0}}
+                    Button, 0x10a44cc80, {{95.3, 172.0}, {250.0, 42.0}}, label: 'Profile'
+                      Image, 0x10a44c8c0, {{126.0, 184.3}, {18.7, 17.7}}, identifier: 'person', label: 'person'
+                  Cell, 0x10a44c780, {{95.3, 214.0}, {250.0, 42.0}}
+                    Button, 0x10a44cb40, {{95.3, 214.0}, {250.0, 42.0}}, label: 'Disabled export', Disabled
+                  Cell, 0x10a44ca00, {{95.3, 256.0}, {250.0, 42.0}}
+                    Button, 0x10a44c000, {{95.3, 256.0}, {250.0, 42.0}}, label: 'Show completed'
+                  Cell, 0x10a44ed00, {{95.3, 298.0}, {250.0, 42.0}}
+                    Button, 0x106a8f980, {{95.3, 298.0}, {250.0, 42.0}}, label: 'More'
+                      Image, 0x106a8fac0, {{309.7, 312.7}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Other, 0x106a8fe80, {{312.3, 192.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x106a8fc00, {{339.3, 195.0}, {3.0, 122.0}}
+                  Other, 0x106a8f840, {{157.3, 287.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x106a8fd40, {{160.3, 314.0}, {182.0, 3.0}}
+                  Other, 0x106a8f5c0, {{312.3, 192.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f700, {{339.3, 195.0}, {3.0, 122.0}}
+                  Other, 0x106a8f340, {{157.3, 287.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f480, {{160.3, 314.0}, {182.0, 3.0}}
+              Other, 0x106a8ee40, {{95.3, 162.0}, {250.0, 188.0}}
+                Other, 0x106a8ef80, {{95.3, 162.0}, {250.0, 188.0}}
+                  Other, 0x106a8f0c0, {{95.3, 162.0}, {250.0, 188.0}}
+                    Other, 0x106a8f200, {{95.3, 162.0}, {250.0, 188.0}}
+                      Other, 0x10a58c000, {{95.3, 162.0}, {250.0, 188.0}}
+                        Other, 0x10a58c140, {{95.3, 162.0}, {250.0, 44.0}}
+                    Other, 0x10a58c280, {{95.3, 162.0}, {250.0, 188.0}}
+                      Other, 0x10a58c3c0, {{95.3, 162.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10a58c500, pid: 11697, label: 'Bodymenu'
+  }
+
+    t =    22.60s Find the Application 'dev.natively.bodymenu'
+    t =    22.74s Added attachment named 'application-light-3-styled'
+    t =    22.74s Tap "Profile" Button
+    t =    22.74s     Wait for dev.natively.bodymenu to idle
+    t =    22.74s     Find the "Profile" Button
+    t =    22.76s     Check for interrupting elements affecting "Profile" Button
+    t =    22.79s     Synthesize event
+    t =    23.08s     Wait for dev.natively.bodymenu to idle
+    t =    24.15s Waiting 5.0s for "Selections 4; styled true" StaticText to exist
+    t =    25.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Selections 4; styled true" StaticText`
+    t =    25.19s         Checking existence of `"Selections 4; styled true" StaticText`
+    t =    25.21s Tap "Body menu" Button
+    t =    25.21s     Wait for dev.natively.bodymenu to idle
+    t =    25.21s     Find the "Body menu" Button
+    t =    25.23s     Check for interrupting elements affecting "Body menu" Button
+    t =    25.25s     Synthesize event
+    t =    25.55s     Wait for dev.natively.bodymenu to idle
+    t =    26.43s Tap "More" Button
+    t =    26.43s     Wait for dev.natively.bodymenu to idle
+    t =    26.43s     Find the "More" Button
+    t =    26.46s     Check for interrupting elements affecting "More" Button
+    t =    26.48s     Synthesize event
+    t =    26.77s     Wait for dev.natively.bodymenu to idle
+    t =    27.90s Waiting 5.0s for "Nested profile" Button to exist
+    t =    28.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Nested profile" Button`
+    t =    28.94s         Checking existence of `"Nested profile" Button`
+    t =    28.97s Requesting snapshot of accessibility hierarchy for app with pid 11697
+    t =    29.09s Requesting snapshot of accessibility hierarchy for app with pid 11697
+STYLING AX application-light-submenu: Attributes: Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+    Window (Main), 0x10a44c280, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44d180, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44f0c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a44c500, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a44f980, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10a44ebc0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a44ef80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a44ed00, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10a44ca00, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu styling'
+                    Button, 0x10a44c000, {{24.0, 75.0}, {36.0, 18.0}}, label: 'Leading menu'
+                      StaticText, 0x10a44c780, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x10a44cb40, {{169.0, 73.7}, {102.0, 20.7}}, label: 'Menu styling'
+                    Other, 0x10a44cdc0, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                      Button, 0x10a44cc80, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                        StaticText, 0x10a44c8c0, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x10a44fe80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44d7c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10a44d900, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10a44fac0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10a44f700, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10a44cf00, {{141.5, 116.0}, {157.0, 17.0}}, label: 'Selections 4; styled true'
+                            Button, 0x10a44f840, {{202.8, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x10a44dcc0, {{192.0, 167.3}, {56.0, 56.0}}, label: 'Body avatar'
+                              StaticText, 0x10a44c640, {{214.5, 185.3}, {11.0, 20.0}}, label: 'A'
+                            Button, 0x10a44d040, {{175.0, 223.3}, {90.0, 29.0}}, label: 'Toggle styling'
+                              StaticText, 0x10a44e940, {{175.0, 229.3}, {90.0, 17.0}}, label: 'Toggle styling'
+                            Button, 0x10a44ea80, {{167.5, 252.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10a44fc00, {{167.5, 258.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x10a44fd40, {{168.5, 281.3}, {103.0, 29.0}}, label: 'Toggle overflow'
+                              StaticText, 0x10a44f340, {{168.5, 287.3}, {103.0, 17.0}}, label: 'Toggle overflow'
+                  Other, 0x10a44d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44f200, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a44df40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a44f480, {{95.0, 128.0}, {250.0, 243.9}}
+            Other, 0x10a44ee40, {{95.0, 247.9}, {250.0, 124.0}}
+              Other, 0x10a44da40, {{95.0, 247.9}, {250.0, 124.0}}
+                Other, 0x10a44c3c0, {{95.0, 247.9}, {250.0, 124.0}}
+                CollectionView, 0x10a44de00, {{95.0, 247.9}, {250.0, 956.0}}
+                  Other, 0x10a44e300, {{95.0, 247.9}, {250.0, 62.0}}
+                    Other, 0x10a44e1c0, {{95.0, 247.9}, {250.0, 62.0}}
+                    Button, 0x10a44e080, {{95.0, 257.9}, {250.0, 42.0}}, label: 'More'
+                      Image, 0x10a44e580, {{307.7, 274.3}, {12.7, 9.3}}, identifier: 'chevron.forward', label: 'Forward'
+                    Other, 0x10a44e440, {{119.0, 309.9}, {202.0, 1.0}}
+                      Other, 0x10a44e800, {{119.0, 309.9}, {202.0, 1.0}}
+                  Cell, 0x10a44e6c0, {{95.0, 319.9}, {250.0, 42.0}}
+                    Button, 0x10a44db80, {{95.0, 319.9}, {250.0, 42.0}}, label: 'Nested profile'
+                  Other, 0x106a8ee40, {{312.0, 277.9}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x106a8ef80, {{339.0, 280.9}, {3.0, 122.0}}
+                  Other, 0x106a8f0c0, {{95.0, 372.9}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f200, {{98.0, 399.9}, {244.0, 3.0}}
+                  Other, 0x106a8f340, {{312.0, 277.9}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f480, {{339.0, 280.9}, {3.0, 122.0}}
+                  Other, 0x106a8f5c0, {{95.0, 372.9}, {250.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f700, {{98.0, 399.9}, {244.0, 3.0}}
+              Other, 0x106a8f840, {{95.0, 247.9}, {250.0, 124.0}}
+                Other, 0x106a8fd40, {{95.0, 247.9}, {250.0, 124.0}}
+                  Other, 0x106a8fe80, {{95.0, 247.9}, {250.0, 124.0}}
+                    Other, 0x106a8fc00, {{95.0, 247.9}, {250.0, 124.0}}
+                      Other, 0x106a8f980, {{95.0, 247.9}, {250.0, 124.0}}
+                        Other, 0x106a8fac0, {{95.0, 247.9}, {250.0, 44.0}}
+                    Other, 0x10a58c000, {{95.0, 247.9}, {250.0, 124.0}}
+                      Other, 0x10a58c140, {{95.0, 247.9}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10a58c280, pid: 11697, label: 'Bodymenu'
+  }
+
+    t =    29.13s Find the Application 'dev.natively.bodymenu'
+    t =    29.27s Added attachment named 'application-light-submenu'
+    t =    29.27s Tap "Nested profile" Button
+    t =    29.27s     Wait for dev.natively.bodymenu to idle
+    t =    29.27s     Find the "Nested profile" Button
+    t =    29.29s     Check for interrupting elements affecting "Nested profile" Button
+    t =    29.32s     Synthesize event
+    t =    29.61s     Wait for dev.natively.bodymenu to idle
+    t =    30.68s Waiting 5.0s for "Selections 5; styled true" StaticText to exist
+    t =    31.72s     Checking `Expect predicate `existsNoRetry == 1` for object "Selections 5; styled true" StaticText`
+    t =    31.72s         Checking existence of `"Selections 5; styled true" StaticText`
+    t =    31.74s Tap "Body avatar" Button
+    t =    31.74s     Wait for dev.natively.bodymenu to idle
+    t =    31.74s     Find the "Body avatar" Button
+    t =    31.76s     Check for interrupting elements affecting "Body avatar" Button
+    t =    31.78s     Synthesize event
+    t =    32.07s     Wait for dev.natively.bodymenu to idle
+    t =    33.00s Tap "Show completed" Button
+    t =    33.00s     Wait for dev.natively.bodymenu to idle
+    t =    33.00s     Find the "Show completed" Button
+    t =    33.02s     Check for interrupting elements affecting "Show completed" Button
+    t =    33.05s     Synthesize event
+    t =    33.34s     Wait for dev.natively.bodymenu to idle
+    t =    34.40s Tap "Toggle styling" Button
+    t =    34.41s     Wait for dev.natively.bodymenu to idle
+    t =    34.41s     Find the "Toggle styling" Button
+    t =    34.43s     Check for interrupting elements affecting "Toggle styling" Button
+    t =    34.45s     Synthesize event
+    t =    34.74s     Wait for dev.natively.bodymenu to idle
+    t =    35.02s Tap "Body avatar" Button
+    t =    35.02s     Wait for dev.natively.bodymenu to idle
+    t =    35.03s     Find the "Body avatar" Button
+    t =    35.05s     Check for interrupting elements affecting "Body avatar" Button
+    t =    35.07s     Synthesize event
+    t =    35.37s     Wait for dev.natively.bodymenu to idle
+    t =    36.30s Waiting 5.0s for "Profile" Button to exist
+    t =    37.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Profile" Button`
+    t =    37.34s         Checking existence of `"Profile" Button`
+    t =    37.37s Requesting snapshot of accessibility hierarchy for app with pid 11697
+    t =    37.50s Requesting snapshot of accessibility hierarchy for app with pid 11697
+STYLING AX application-light-cleared-checked: Attributes: Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+    Window (Main), 0x10a44c280, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44f200, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44df40, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a44f480, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a44ee40, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10a44da40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a44de00, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a44e6c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10a44db80, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu styling'
+                    Button, 0x10a44e300, {{24.0, 75.0}, {36.0, 18.0}}, label: 'Leading menu'
+                      StaticText, 0x10a44e440, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x10a44e800, {{169.0, 73.7}, {102.0, 20.7}}, label: 'Menu styling'
+                    Other, 0x10a44e080, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                      Button, 0x10a44e580, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                        StaticText, 0x10a44e1c0, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x10a44c3c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44f0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10a44c500, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10a44f980, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10a44ebc0, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10a44ef80, {{139.5, 116.0}, {161.0, 17.0}}, label: 'Selections 5; styled false'
+                            Button, 0x10a44ed00, {{202.8, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x10a44d2c0, {{192.0, 167.3}, {56.0, 56.0}}, label: 'Body avatar'
+                              StaticText, 0x10a44f5c0, {{214.5, 185.3}, {11.0, 20.0}}, label: 'A'
+                            Button, 0x10a44fe80, {{175.0, 223.3}, {90.0, 29.0}}, label: 'Toggle styling'
+                              StaticText, 0x10a44d7c0, {{175.0, 229.3}, {90.0, 17.0}}, label: 'Toggle styling'
+                            Button, 0x10a44d900, {{167.5, 252.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10a44fac0, {{167.5, 258.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x10a44f700, {{168.5, 281.3}, {103.0, 29.0}}, label: 'Toggle overflow'
+                              StaticText, 0x10a44fd40, {{168.5, 287.3}, {103.0, 17.0}}, label: 'Toggle overflow'
+                  Other, 0x10a44f340, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44ea80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44fc00, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a44d040, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a44e940, {{95.0, 161.0}, {250.0, 188.0}}
+            Other, 0x10a44dcc0, {{95.0, 161.0}, {250.0, 188.0}}
+              Other, 0x10a44c640, {{95.0, 161.0}, {250.0, 188.0}}
+                Other, 0x10a44f840, {{95.0, 161.0}, {250.0, 188.0}}
+                CollectionView, 0x10a44cf00, {{95.0, 161.0}, {250.0, 956.0}}
+                  Cell, 0x10a44ca00, {{95.0, 171.0}, {250.0, 42.0}}
+                    Button, 0x10a44cdc0, {{95.0, 171.0}, {250.0, 42.0}}, label: 'Profile'
+                      Image, 0x10a44cc80, {{140.7, 183.3}, {18.7, 17.7}}, identifier: 'person', label: 'person'
+                  Cell, 0x10a44c8c0, {{95.0, 213.0}, {250.0, 42.0}}
+                    Button, 0x10a44cb40, {{95.0, 213.0}, {250.0, 42.0}}, label: 'Disabled export', Disabled
+                  Cell, 0x10a44c000, {{95.0, 255.0}, {250.0, 42.0}}
+                    Button, 0x10a44c780, {{95.0, 255.0}, {250.0, 42.0}}, label: 'Show completed', Selected
+                      Image, 0x10a44d180, {{116.0, 270.0}, {13.3, 12.3}}, identifier: 'checkmark', label: 'selected'
+                  Cell, 0x106a8f840, {{95.0, 297.0}, {250.0, 42.0}}
+                    Button, 0x106a8fd40, {{95.0, 297.0}, {250.0, 42.0}}, label: 'More'
+                      Image, 0x106a8fe80, {{309.3, 311.7}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Other, 0x106a8fc00, {{312.0, 191.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f980, {{339.0, 194.0}, {3.0, 122.0}}
+                  Other, 0x106a8fac0, {{157.0, 286.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f5c0, {{160.0, 313.0}, {182.0, 3.0}}
+                  Other, 0x106a8f700, {{312.0, 191.0}, {30.0, 128.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f340, {{339.0, 194.0}, {3.0, 122.0}}
+                  Other, 0x106a8f480, {{157.0, 286.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x106a8f0c0, {{160.0, 313.0}, {182.0, 3.0}}
+              Other, 0x106a8f200, {{95.0, 161.0}, {250.0, 188.0}}
+                Other, 0x106a8ee40, {{95.0, 161.0}, {250.0, 188.0}}
+                  Other, 0x106a8ef80, {{95.0, 161.0}, {250.0, 188.0}}
+                    Other, 0x10a58c000, {{95.0, 161.0}, {250.0, 188.0}}
+                      Other, 0x10a58c140, {{95.0, 161.0}, {250.0, 188.0}}
+                        Other, 0x10a58c280, {{95.0, 161.0}, {250.0, 44.0}}
+                    Other, 0x10a58c3c0, {{95.0, 161.0}, {250.0, 188.0}}
+                      Other, 0x10a58c500, {{95.0, 161.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10a58c640, pid: 11697, label: 'Bodymenu'
+  }
+
+    t =    37.53s Find the Application 'dev.natively.bodymenu'
+    t =    37.67s Added attachment named 'application-light-cleared-checked'
+    t =    37.67s Tap "Profile" Button
+    t =    37.67s     Wait for dev.natively.bodymenu to idle
+    t =    37.68s     Find the "Profile" Button
+    t =    37.70s     Check for interrupting elements affecting "Profile" Button
+    t =    37.72s     Synthesize event
+    t =    38.02s     Wait for dev.natively.bodymenu to idle
+    t =    39.08s Waiting 5.0s for "Selections 6; styled false" StaticText to exist
+    t =    40.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Selections 6; styled false" StaticText`
+    t =    40.13s         Checking existence of `"Selections 6; styled false" StaticText`
+    t =    40.16s Requesting snapshot of accessibility hierarchy for app with pid 11697
+    t =    40.24s Requesting snapshot of accessibility hierarchy for app with pid 11697
+STYLING AX application-light-dismissed: Attributes: Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+    Window (Main), 0x10a44c280, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x10a44fc00, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x10a44d040, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x10a44e940, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x10a44dcc0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x10a44c640, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x10a44cf00, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x10a44c000, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu styling'
+                    Button, 0x10a44c780, {{24.0, 75.0}, {36.0, 18.0}}, label: 'Leading menu'
+                      StaticText, 0x10a44d180, {{24.0, 75.0}, {0.0, 0.0}}
+                    StaticText, 0x10a44c8c0, {{169.0, 73.7}, {102.0, 20.7}}, label: 'Menu styling'
+                    Other, 0x10a44cb40, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                      Button, 0x10a44ca00, {{380.0, 68.0}, {36.0, 32.0}}, label: 'Action avatar'
+                        StaticText, 0x10a44cdc0, {{380.0, 68.0}, {0.0, 0.0}}
+                  Other, 0x10a44cc80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44f840, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x10a44df40, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x10a44f480, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x10a44ee40, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x10a44da40, {{139.0, 116.0}, {162.0, 17.0}}, label: 'Selections 6; styled false'
+                            Button, 0x10a44de00, {{202.8, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x10a44e6c0, {{192.0, 167.3}, {56.0, 56.0}}, label: 'Body avatar'
+                              StaticText, 0x10a44f340, {{214.5, 185.3}, {11.0, 20.0}}, label: 'A'
+                            Button, 0x10a44ea80, {{175.0, 223.3}, {90.0, 29.0}}, label: 'Toggle styling'
+                              StaticText, 0x10a44c3c0, {{175.0, 229.3}, {90.0, 17.0}}, label: 'Toggle styling'
+                            Button, 0x10a44f0c0, {{167.5, 252.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x10a44c500, {{167.5, 258.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x10a44f980, {{168.5, 281.3}, {103.0, 29.0}}, label: 'Toggle overflow'
+                              StaticText, 0x10a44ebc0, {{168.5, 287.3}, {103.0, 17.0}}, label: 'Toggle overflow'
+                  Other, 0x10a44f700, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x10a44fd40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x10a44c140, pid: 11697, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x10a44d680, pid: 11697, label: 'Bodymenu'
+  }
+
+    t =    40.26s Find the Application 'dev.natively.bodymenu'
+    t =    40.40s Added attachment named 'application-light-dismissed'
+    t =    40.40s Tear Down
+Test Case '-[ControlTests.ControlTests testApplicationLight]' passed (40.697 seconds).
+Test Suite 'ControlTests' passed at 2026-11-05 20:10:27.133.
+	 Executed 1 test, with 0 failures (0 unexpected) in 40.697 (40.699) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-05 20:10:27.134.
+	 Executed 1 test, with 0 failures (0 unexpected) in 40.697 (40.699) seconds
+Test Suite 'Selected tests' passed at 2026-11-05 20:10:27.134.
+	 Executed 1 test, with 0 failures (0 unexpected) in 40.697 (40.700) seconds
+2026-11-05 20:10:27.160 xcodebuild[11415:5192748] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 20:10:27.160 xcodebuild[11415:5192748] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 20:10:27.423 xcodebuild[11415:5192748] [MT] IDETestOperationsObserverDebug: 42.919 elapsed -- Testing started completed.
+2026-11-05 20:10:27.423 xcodebuild[11415:5192748] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-05 20:10:27.423 xcodebuild[11415:5192748] [MT] IDETestOperationsObserverDebug: 42.919 sec, +42.919 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application-final.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

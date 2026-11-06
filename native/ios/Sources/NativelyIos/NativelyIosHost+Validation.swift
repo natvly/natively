@@ -79,7 +79,7 @@ extension NativelyIosHost {
         }
         if name == "menuAnchor" {
             if value == .nullValue { return ["AppBarIconButton", "IconButton", "TextButton", "UIButton"].contains(viewType ?? "") }
-            guard natively_ios_app_bar_menu_abi_version() == 3 else { return false }
+            guard natively_ios_app_bar_menu_abi_version() == 5 else { return false }
             guard ["AppBarIconButton", "IconButton", "TextButton", "UIButton"].contains(viewType ?? ""), case .stringValue(let encoded) = value else { return false }
             return (try? NativelyNativeMenu.parse(encoded,
                 minimumVersion: viewType == "AppBarIconButton" ? 2 : 3)) != nil
@@ -552,6 +552,7 @@ struct NativelyNativeMenu {
         let checked: Bool?
         let image: UIImage?
         var children: [Row]? = nil
+        var destructive: Bool = false
     }
 
     let enabled: Bool
@@ -588,11 +589,44 @@ struct NativelyNativeMenu {
                   !["f", "d"].contains(String(cString: number.objCType)), number.int64Value >= 0 else { try fail() }
             return number.uint64Value
         }
+        func dimension(_ value: Any?) throws {
+            if value is NSNull { return }
+            guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+                  number.doubleValue.isFinite, number.doubleValue >= 0 else { try fail() }
+        }
+        func validateStyle(_ value: Any) throws {
+            let style = try object(value, ["foregroundColor", "backgroundColor", "textStyle", "padding", "iconSize"])
+            for key in ["foregroundColor", "backgroundColor"] where !(style[key] is NSNull) {
+                guard try integer(style[key]) <= UInt64(UInt32.max) else { try fail() }
+            }
+            try dimension(style["iconSize"])
+            if !(style["padding"] is NSNull) {
+                guard let insets = style["padding"] as? [Any], insets.count == 4 else { try fail() }
+                for inset in insets {
+                    guard !(inset is NSNull) else { try fail() }
+                    try dimension(inset)
+                }
+            }
+            if !(style["textStyle"] is NSNull) {
+                let text = try object(style["textStyle"]!, ["fontSize", "fontWeight", "fontStyle", "fontFamily"])
+                try dimension(text["fontSize"])
+                if !(text["fontWeight"] is NSNull) {
+                    let weight = try integer(text["fontWeight"])
+                    guard (100...900).contains(weight), weight % 100 == 0 else { try fail() }
+                }
+                if !(text["fontStyle"] is NSNull) {
+                    guard try integer(text["fontStyle"]) <= 1 else { try fail() }
+                }
+                guard text["fontFamily"] is NSNull || text["fontFamily"] is String else { try fail() }
+            }
+        }
+
         let data = Data(encoded.utf8)
+
         let raw = try JSONSerialization.jsonObject(with: data)
         guard let fields = raw as? [String: Any] else { try fail() }
         let version = try integer(fields["version"])
-        guard (minimumVersion...3).contains(version) else { try fail() }
+        guard (minimumVersion...5).contains(version) else { try fail() }
         let json = try object(raw, ["version", "owner", "enabled", "iosPreferredElementSize", "items"])
         guard let items = json["items"] as? [Any] else { try fail() }
         guard let text = json["owner"] as? String, text.range(of: "^[0-7][0-9a-f]{15}$", options: .regularExpression) != nil,
@@ -606,7 +640,10 @@ struct NativelyNativeMenu {
         }
         var tokens = Set<UInt64>()
         func parseRows(_ items: [Any]) throws -> [Row] { try items.map { item -> Row in
-            let row = try object(item, version == 3 ? ["token", "label", "enabled", "checked", "icon", "iconColor", "children"] : ["token", "label", "enabled", "checked", "icon", "iconColor"])
+            let keys: Set<String> = version >= 3 ? ["token", "label", "enabled", "checked", "icon", "iconColor", "children"] : ["token", "label", "enabled", "checked", "icon", "iconColor"]
+            let styledKeys = version >= 4 ? keys.union(["style"]) : keys
+            let row = try object(item, version == 5 ? styledKeys.union(["destructive"]) : styledKeys)
+
             guard let text = row["token"] as? String, text.range(of: "^[0-7][0-9a-f]{15}$", options: .regularExpression) != nil,
                   let token = UInt64(text, radix: 16), token > 0, tokens.insert(token).inserted,
                   let label = row["label"] as? String, !label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { try fail() }
@@ -628,12 +665,21 @@ struct NativelyNativeMenu {
             guard size != 1 || image != nil else { try fail() }
             let enabled = try boolean(row["enabled"])
             var children: [Row]?
-            if version == 3, !(row["children"] is NSNull) {
+            if version >= 3, !(row["children"] is NSNull) {
                 guard let nested = row["children"] as? [Any], checked == nil,
                       enabled == !nested.isEmpty else { try fail() }
                 children = try parseRows(nested)
             }
-            return Row(token: token, label: label, enabled: enabled, checked: checked, image: image, children: children)
+            if version >= 4, !(row["style"] is NSNull) {
+                guard checked == nil, children == nil else { try fail() }
+                // Public UIAction has no arbitrary title/geometry/background
+                // styling. Validate neutral data; final image tint is above.
+                try validateStyle(row["style"]!)
+            }
+            let destructive = version == 5 ? try boolean(row["destructive"]) : false
+            guard !destructive || (checked == nil && children == nil) else { try fail() }
+            return Row(token: token, label: label, enabled: enabled, checked: checked, image: image, children: children, destructive: destructive)
+
         }
         }
         return NativelyNativeMenu(enabled: try boolean(json["enabled"]), owner: owner, elementSize: size, rows: try parseRows(items))
@@ -645,7 +691,9 @@ struct NativelyNativeMenu {
                 if let children = row.children, !children.isEmpty {
                     return UIMenu(title: row.label, image: row.image, children: elements(children))
                 }
-                return UIAction(title: row.label, image: row.image, attributes: row.enabled ? [] : .disabled,
+                var attributes: UIMenuElement.Attributes = row.enabled ? [] : .disabled
+                if row.destructive { attributes.insert(.destructive) }
+                return UIAction(title: row.label, image: row.image, attributes: attributes,
                     state: row.checked == true ? .on : .off) { _ in select(row.token) }
             }
         }

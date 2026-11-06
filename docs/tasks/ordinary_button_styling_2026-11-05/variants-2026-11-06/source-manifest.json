@@ -1,0 +1,6 @@
+{
+  "captured_at": "2026-11-06T09:59:09Z",
+  "note": "Historical variant build snapshot retained in checks/source-final.json and source comparisons. This manifest hashes final reports and retained material; later DSTR changes are not retroactively claimed to be in the variant binary.",
+  "historical_build_sources": "checks/source-final.json",
+  "historical_build_artifacts": "checks/build-artifacts.json"
+}

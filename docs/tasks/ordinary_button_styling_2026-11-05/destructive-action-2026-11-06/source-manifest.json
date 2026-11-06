@@ -1,0 +1,114 @@
+{
+  "captured_at": "2026-11-06T09:59:09Z",
+  "repository": "/Users/binemmanuel/Projects/natively (antigravity)",
+  "branch": "phase/15-theme-adaptive-design",
+  "head": "f98b218b2deb5e50b9140cb88ce71763717ddd91",
+  "note": "Exact reviewed dirty-worktree file bytes, not whole-file change ownership. Native build source comparison and fixture-only JNI prefix substitutions are separate retained checks. No staging or commit. The availability example is the current capability5 revision; earlier availability manifests remain historical snapshots.",
+  "files": [
+    {
+      "path": "packages/natively_widgets/lib/src/native_menu.dart",
+      "bytes": 26499,
+      "sha256": "2e171c682772e6bb89dfac671ce3ffda8ea606fba28c555a4735e380c93dfabe"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/icon_button.dart",
+      "bytes": 14960,
+      "sha256": "68c5147f1505e49c8115fcdbb5cb1f28bcf2d9de1f8edd09fcb54a84d0b24a57"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt",
+      "bytes": 19396,
+      "sha256": "66a32203736b72c8f2b1d54278628d5b40567f4c12ec39a64f29a794aeafca46"
+    },
+    {
+      "path": "native/android/src/main/cpp/natively_android_jni.cpp",
+      "bytes": 24433,
+      "sha256": "2f74258eaefb3f2abb5a23b7ee47c74133a24377c404001cd1791f6e4990dc61"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift",
+      "bytes": 33635,
+      "sha256": "b72780ebb4e381668f650f90ca3c20dac94a55fb733b2e2287bb9d43545b5a47"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "bytes": 324971,
+      "sha256": "76d01729bf430ba64ed019f01a9be227e7fedfcb7e6031b746b51f953419c459"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "bytes": 108568,
+      "sha256": "6aa38111c53a290ba81b66060b57bf1636087b98c3a6cada8d1760f18b977eee"
+    },
+    {
+      "path": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+      "bytes": 62237,
+      "sha256": "fee25ed318bd7821b96a4ff2f6972c97f3a35b554da68220f8aaf664da2b1dae"
+    },
+    {
+      "path": "packages/natively_widgets/test/button_styling_variants_test.dart",
+      "bytes": 13872,
+      "sha256": "f68109dc2a1934eb1a021f058d89679a03f5afdcb2d7208f81198cb4c66287b4"
+    },
+    {
+      "path": "native/android/tests/NativeMenuTest.kt",
+      "bytes": 17315,
+      "sha256": "49c5be4836f1d7d0db9b6ae3f635d549800a0fd3be1c317f8e013e72c3dc9248"
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/NativeMenuTests.swift",
+      "bytes": 12452,
+      "sha256": "b015496ac435b7a0abefc20a1dbed8409a2f12454e702e4738d5e6f8646e1675"
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/MenuAvailabilityTests.swift",
+      "bytes": 1995,
+      "sha256": "fee0a27e92ca815a352663811385cfe4b2e8333e08547811399bdf4243b2c9dc"
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift",
+      "bytes": 71385,
+      "sha256": "ea523f141ea928702d38f592c50ae6d7290e3aa5ff175858da7eda0dff5e6b48"
+    },
+    {
+      "path": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+      "bytes": 28901,
+      "sha256": "569b9c64b55eba925ed4206ac8d6768c3d420d91309a45493af52628c0923171"
+    },
+    {
+      "path": "docs/NATIVE_MENUS.md",
+      "bytes": 12575,
+      "sha256": "99eb7fa5c6d9960875951d59387f4504cb7ac1ed41a947431e08d8518886ba34"
+    },
+    {
+      "path": "docs/SUPPORTED_SURFACE.md",
+      "bytes": 162880,
+      "sha256": "2231b15535f2f9abec2f80e4b76fee9dbbb1208c468e345b1d0c7b905bc14b53"
+    },
+    {
+      "path": "docs/PLATFORM_CAPABILITIES.md",
+      "bytes": 14599,
+      "sha256": "5e693d43e4915135a21268d4a1dee6b2680bcb18b6b5afd0ede7e7a0f5afcca6"
+    },
+    {
+      "path": "docs/FFI_ABI.md",
+      "bytes": 104619,
+      "sha256": "ea0b7bca876091d74e5ad9e9ed8dc0d9013cc4cb8643b25e716c5cf1078fcb3e"
+    },
+    {
+      "path": "docs/API_FIDELITY.md",
+      "bytes": 167925,
+      "sha256": "2c9a5427d610e6ac49c491b40891ae7da539f419ddb0e72e9c750487cdcd2f6d"
+    },
+    {
+      "path": "docs/adr/0047-appbar-application-native-menus.md",
+      "bytes": 27651,
+      "sha256": "5d0edd2d71b33918b644aa9dad2825f6b16124098a8a912dcd81c32d1e16b51e"
+    },
+    {
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/availability-2026-11-05/examples/availability_fallback.dart",
+      "bytes": 3221,
+      "sha256": "8984cf545fe4eeb2d54195e4e1493f3794c46826e2d736aaa0a3e8986b43e9de"
+    }
+  ]
+}

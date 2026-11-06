@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-11-05T19:20:53+01:00",
+  "repository": "/Users/binemmanuel/Projects/natively (antigravity)",
+  "branch": "phase/15-theme-adaptive-design",
+  "head": "f98b218b2deb5e50b9140cb88ce71763717ddd91",
+  "scope": "Documentation and baseline/input checks only; no styling implementation, new native input, or isolated commit snapshot validation",
+  "execution_dart": "Dart SDK version: 3.13.5 (stable) (Tue Sep 29 01:00:52 2026 -0700) on \"macos_arm64\"",
+  "compatibility_baseline": {
+    "flutter": "3.47.2",
+    "dart": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "source_blobs": [
+      {
+        "path": "packages/flutter/lib/src/material/menu_anchor.dart",
+        "revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+        "sha256": "b7756dea56e08f4142819ce8428c83834669c018ebcff9e55e338505c49b9e67"
+      },
+      {
+        "path": "packages/flutter/lib/src/material/button_style.dart",
+        "revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+        "sha256": "eac9125974d51521b7435ffca12feca7ded911fddfa774d50f1f9fb58cc8bf47"
+      },
+      {
+        "path": "packages/flutter/lib/src/material/button_style_button.dart",
+        "revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+        "sha256": "528dc03be305b9ea12bcc1bcfde9d02b83a6c12c06b024a966a5e023ecdbf5dc"
+      },
+      {
+        "path": "packages/flutter/lib/src/widgets/widget_state.dart",
+        "revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+        "sha256": "5caa69ece300d67a1984df9cb1ea7456fce7b30dc339c0a804540443242e916a"
+      }
+    ]
+  },
+  "checked_unchanged_owners_and_index": [
+    {
+      "path": ".git/index",
+      "before_documentation_sha256": "dadb6989eb11c0ab24360f0e7af96d228a6f64492400ff1595b1c1494c9b4c38",
+      "current_sha256": "dadb6989eb11c0ab24360f0e7af96d228a6f64492400ff1595b1c1494c9b4c38",
+      "unchanged": true
+    },
+    {
+      "path": "AGENTS.md",
+      "before_documentation_sha256": "d5dc2be06cb98e38e6507c1c83b7ac8f5ce404a8f581585e31fdbebd2669a375",
+      "current_sha256": "d5dc2be06cb98e38e6507c1c83b7ac8f5ce404a8f581585e31fdbebd2669a375",
+      "unchanged": true
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/native_menu.dart",
+      "before_documentation_sha256": "102797e7ff59004c87b4c1920ea6e67b7692c75d892a9d0e04ec05b65b37b803",
+      "current_sha256": "102797e7ff59004c87b4c1920ea6e67b7692c75d892a9d0e04ec05b65b37b803",
+      "unchanged": true
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt",
+      "before_documentation_sha256": "6237ae46c00c558a1970e95a7b018eda452562bba8aff77ec0883f430480cf48",
+      "current_sha256": "6237ae46c00c558a1970e95a7b018eda452562bba8aff77ec0883f430480cf48",
+      "unchanged": true
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift",
+      "before_documentation_sha256": "e728d2adf60139850f6c06dcb1c094297cbf18f5d5fd6351ceb3c8d75b17daec",
+      "current_sha256": "e728d2adf60139850f6c06dcb1c094297cbf18f5d5fd6351ceb3c8d75b17daec",
+      "unchanged": true
+    }
+  ],
+  "inspected_source_identities": [
+    {
+      "path": "packages/natively_widgets/lib/src/button_style.dart",
+      "sha256": "e35cd1e43392d382cd5cf752110345832ece36094ebb6c8c0311a07535d9fea4"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/widget_state.dart",
+      "sha256": "7c8ed66e9c3b48fd348b0b24ee8b7c4a04ad4090082a6709a97b3d593dad4f6a"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/text_style.dart",
+      "sha256": "c6136f3e51047f2511b88c40573104896959d8ecce1540d70dee7f382784ad9e"
+    },
+    {
+      "path": "packages/natively_widgets/lib/src/text_button.dart",
+      "sha256": "01a8826641e849895188b01e5c1708df5db0f06f2bec9964797c91054ceee9e7"
+    },
+    {
+      "path": "packages/natively_geometry/lib/src/edge_insets_directional.dart",
+      "sha256": "9f344f74a1d2bf72bd66fa1194e5e3fa14b70aea37fdfa1634de22364be4f98e"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyTextStyleResolver.kt",
+      "sha256": "02e6c7bdce18a8a0a1aa0e848e1e94412ec4e8b0ee1193d7b19145695fb2ef48"
+    },
+    {
+      "path": "native/android/src/main/cpp/natively_android_jni.cpp",
+      "sha256": "4ccc280894c44feffb98efd10af841c3763257e5793057ba9306b0817b76b62f"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "sha256": "b7f70d82bafc9e7f792fdcd7559f67b9c4cfc18f5c71a07a7aafa8e3b3e04c2e"
+    }
+  ],
+  "native_api_evidence": {
+    "material3": {
+      "version": "1.5.0-beta02",
+      "source_jar": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/material3-android-sources.jar",
+      "sha256": "124c8c15190772daf273007dbf54524ef4f66e0a4afa9f3c6a25190ca13d0387",
+      "official_source": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-android/1.5.0-beta02/material3-android-1.5.0-beta02-sources.jar"
+    },
+    "uikit_public_headers": [
+      {
+        "path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIAction.h",
+        "real_path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIAction.h",
+        "sha256": "923180861288e5e201ad7139d09bb56f18c0a2ec36e4be12ef93f8caee0c2f46"
+      },
+      {
+        "path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIMenuElement.h",
+        "real_path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIMenuElement.h",
+        "sha256": "1fcf7c6be67a26cdffce7440e525f2bf4d01883cb6a0f3f060c0f7c82c88d9df"
+      }
+    ]
+  },
+  "preserved_external_baseline": {
+    "sealed_manifest": "/Users/binemmanuel/.codex/tmp/natively-menu-candidate-20261105/candidate-manifest.json",
+    "parent_snapshot_sha256": "2c108f27c461edc5f317121ac51244bc0e68074bb19bbd40b0442fb3422cf051",
+    "supplemental_manifest": "/Users/binemmanuel/.codex/tmp/natively-menu-candidate-20261105/manual-iphone-acceptance-20261105/retained-correction/correction-candidate-manifest.json",
+    "supplemental_snapshot_sha256": "622332fc09130bdf482319f86a1a22dd3d8df81a20e348d024a758a4a8b74040",
+    "supplemental_patch": "/Users/binemmanuel/.codex/tmp/natively-menu-candidate-20261105/manual-iphone-acceptance-20261105/retained-correction/supplemental-correction.patch",
+    "supplemental_patch_sha256": "b0b1ca2256042200e8771260b8200b767509d93fd53a619a096a9b18c60b517a",
+    "verification_limit": "Read manifest and verified patch bytes; did not re-run full sealed snapshot verification or modify its files"
+  },
+  "owner_acceptance": {
+    "source": "/Users/binemmanuel/.codex/attachments/7b714c7a-142b-4c32-bab0-b2757c06bcf1/Pasted text.txt",
+    "statement": "I confirm that the manual keyboard and VoiceOver behavior worked satisfactorily.",
+    "scope": "Owner-confirmed acceptance; no additional individual observations or log evidence inferred"
+  },
+  "fresh_checks": [
+    {
+      "cwd": "packages/natively_widgets",
+      "command": "dart test test/app_bar_native_menu_test.dart test/button_state_test.dart --reporter expanded",
+      "exit_code": 0,
+      "result": "48 passed",
+      "log": "checks/baseline-widgets.log",
+      "log_sha256": "95db27b6c3467a3a70068c5b1d2b0f17b0035ce6c4fd9f373966b7d30cc8043f"
+    },
+    {
+      "cwd": "packages/natively_widgets",
+      "command": "dart analyze lib/src/native_menu.dart lib/src/button_style.dart lib/src/widget_state.dart",
+      "exit_code": 0,
+      "result": "No issues",
+      "log": "checks/baseline-analysis.log",
+      "log_sha256": "a6c31c310be696f7a87d7d4b54c8f4bfd6b88fdc124726992e7b2b1d17fb8148"
+    },
+    {
+      "cwd": ".",
+      "command": "dart format --output=none --set-exit-if-changed packages/natively_widgets/lib/src/native_menu.dart packages/natively_widgets/lib/src/button_style.dart packages/natively_widgets/lib/src/widget_state.dart",
+      "exit_code": 0,
+      "result": "3 files, 0 changed",
+      "log": "checks/baseline-format.log",
+      "log_sha256": "45677745de22edb703c8d6f33aa97667c853d61fd53a4d91027d6116d8b5d32f"
+    },
+    {
+      "cwd": ".",
+      "command": "dart --packages=.dart_tool/package_config.json docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/proposal-inputs.dart",
+      "executed_path": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/proposal-inputs.dart",
+      "exit_code": 0,
+      "result": "Existing value inputs compile; proposed MenuItemButton.style not exercised",
+      "log": "checks/proposal-inputs.log",
+      "log_sha256": "a1919d1d3721caff1db320fba6d761679be2d14337931af83976ee2dcfaf064d"
+    }
+  ],
+  "limitations": [
+    "Styling S1-S3 not approved or implemented",
+    "No styled native reference or application acceptance executed",
+    "No new Flutter oracle execution; pinned source audit reused and checked",
+    "N1 pending and unimplemented; Phase 15 open",
+    "Older iOS 16-17.3 execution remains unverified, outside accepted initial menu availability"
+  ]
+}

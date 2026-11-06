@@ -1,0 +1,465 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 -derivedDataPath /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build -resultBundlePath /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/overflow-corrected.xcresult "-only-testing:ControlTests/ControlTests/testApplicationOverflow"
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/overflow-corrected.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'ControlTests' in project 'Control'
+        ➜ Explicit dependency on target 'Control' in project 'Control'
+    Target 'Control' in project 'Control' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 688080596b193581697e74bd2fa69f43
+Build description path: /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/XCBuildData/688080596b193581697e74bd2fa69f43.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver/Control.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -o /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+
+ProcessInfoPlistFile /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Info.plist /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    builtin-infoPlistUtility /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/empty-Control.plist -producttype com.apple.product-type.application -genpkginfo /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Info.plist
+
+SwiftDriver ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/ModuleCache.noindex -sdk-module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver -experimental-emit-module-separately -disable-cmo
+
+CopySwiftLibs /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Control.debug.dylib --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Frameworks --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/PlugIns --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/SystemExtensions --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Extensions --scan-folder /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/Control.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ProcessInfoPlistFile /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Info.plist /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/empty-ControlTests.plist (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    builtin-infoPlistUtility /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/empty-ControlTests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ProductTypeInfoPlistAdditions.plist -o /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Info.plist
+
+SwiftCompile normal arm64 Compiling\ ControlTests.swift /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver/ControlTests.swift (in target 'ControlTests' from project 'Control')
+
+SwiftCompile normal arm64 /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver/ControlTests.swift (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    builtin-SwiftPerFileCompile ControlTests.swift
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ ControlTests (in target 'ControlTests' from project 'Control')
+
+SwiftCompile normal arm64 (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for ControlTests (in target 'ControlTests' from project 'Control')
+
+SwiftDriver\ Compilation\ Requirements ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/ModuleCache.noindex -sdk-module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftsourceinfo (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftsourceinfo /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Copy /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.abi.json (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.abi.json /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+SwiftDriverJobDiscovery normal arm64 Compiling ControlTests.swift (in target 'ControlTests' from project 'Control')
+
+SwiftDriver\ Compilation ControlTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ControlTests -Onone @/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/ModuleCache.noindex -sdk-module-cache-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-generated-files.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-own-target-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests-project-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests-Swift.h -working-directory /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests normal (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -filelist /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -framework Foundation -o /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests
+
+CopySwiftLibs /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/PlugIns --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/SystemExtensions --scan-folder /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Extensions --scan-folder /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'ControlTests' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name ControlTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk --xcode-version 27A9275 --platform-family iOS --deployment-target 18.0 --bundle-identifier dev.natively.bodydriver20261104.tests --output /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/ControlTests-Runner.app/PlugIns/ControlTests.xctest/ControlTests --dependency-file /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests_dependency_info.dat --stringsdata-file /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftFileList --metadata-file-list /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyMetadataFileList --static-metadata-file-list /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/ControlTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/ControlTests.build/Objects-normal/arm64/ControlTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-11-05 20:08:37.378 appintentsmetadataprocessor[9262:5186870] Starting appintentsmetadataprocessor export
+2026-11-05 20:08:37.380 appintentsmetadataprocessor[9262:5186870] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/driver-build/SDKExplicitPrecompiledModules
+
+2026-11-05 20:08:37.506 xcodebuild[9053:5186688] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 20:08:38.463093+0100 ControlTests-Runner[9264:5187010] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-05 20:08:39.368.
+Test Suite 'ControlTests.xctest' started at 2026-11-05 20:08:39.368.
+Test Suite 'ControlTests' started at 2026-11-05 20:08:39.368.
+Test Case '-[ControlTests.ControlTests testApplicationOverflow]' started.
+    t =     0.00s Start Test at 2026-11-05 20:08:39.369
+    t =     0.02s Set Up
+    t =     0.02s Open dev.natively.bodymenu
+    t =     0.02s     Launch dev.natively.bodymenu
+    t =     0.02s         Terminate dev.natively.bodymenu:7369
+objc[9264]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10810c310) and /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10828c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.17s         Setting up automation session
+    t =     1.76s         Wait for dev.natively.bodymenu to idle
+    t =     3.35s Waiting 30.0s for "Toggle overflow" Button to exist
+    t =     4.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Toggle overflow" Button`
+    t =     4.44s         Checking existence of `"Toggle overflow" Button`
+    t =     4.49s Tap "Toggle overflow" Button
+    t =     4.49s     Wait for dev.natively.bodymenu to idle
+    t =     4.49s     Find the "Toggle overflow" Button
+    t =     4.51s     Check for interrupting elements affecting "Toggle overflow" Button
+    t =     4.54s     Synthesize event
+    t =     4.83s     Wait for dev.natively.bodymenu to idle
+    t =     5.11s Requesting snapshot of accessibility hierarchy for app with pid 9333
+    t =     5.18s Requesting snapshot of accessibility hierarchy for app with pid 9333
+STYLING AX application-overflow-idle: Attributes: Application, 0x104e7f0c0, pid: 9333, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x104e7f0c0, pid: 9333, label: 'Bodymenu'
+    Window (Main), 0x104e7f200, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x104e7f340, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x104e7f480, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x104e7f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x104e7f700, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x104e7f840, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x104e7f980, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x104e7fac0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu styling'
+                    Button, 0x104e7fc00, {{24.0, 75.0}, {36.0, 18.0}}, label: 'Leading menu'
+                      StaticText, 0x104e7fd40, {{24.0, 75.0}, {0.0, 0.0}}
+                    Button, 0x104e7fe80, {{380.0, 66.0}, {36.0, 36.0}}, identifier: 'OverflowBarButtonItem', label: 'More'
+                  Other, 0x113880000, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x113880140, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x113880280, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x1138803c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x113880500, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x113880640, {{141.5, 116.0}, {157.0, 17.0}}, label: 'Selections 0; styled true'
+                            Button, 0x113880780, {{202.8, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x1138808c0, {{192.0, 167.3}, {56.0, 56.0}}, label: 'Body avatar'
+                              StaticText, 0x113880a00, {{214.5, 185.3}, {11.0, 20.0}}, label: 'A'
+                            Button, 0x113880b40, {{175.0, 223.3}, {90.0, 29.0}}, label: 'Toggle styling'
+                              StaticText, 0x113880c80, {{175.0, 229.3}, {90.0, 17.0}}, label: 'Toggle styling'
+                            Button, 0x113880dc0, {{167.5, 252.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x113880f00, {{167.5, 258.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x113881040, {{168.5, 281.3}, {103.0, 29.0}}, label: 'Toggle overflow'
+                              StaticText, 0x113881180, {{168.5, 287.3}, {103.0, 17.0}}, label: 'Toggle overflow'
+                  Other, 0x1138812c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x113881400, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x104e7f0c0, pid: 9333, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x113881540, pid: 9333, label: 'Bodymenu'
+  }
+
+    t =     5.20s Find the Application 'dev.natively.bodymenu'
+    t =     5.33s Added attachment named 'application-overflow-idle'
+    t =     5.33s Waiting 5.0s for "More" Button to exist
+    t =     6.41s     Checking `Expect predicate `existsNoRetry == 1` for object "More" Button`
+    t =     6.41s         Checking existence of `"More" Button`
+    t =     6.43s Tap "More" Button
+    t =     6.43s     Wait for dev.natively.bodymenu to idle
+    t =     6.43s     Find the "More" Button
+    t =     6.45s     Check for interrupting elements affecting "OverflowBarButtonItem" Button
+    t =     6.47s     Synthesize event
+    t =     6.77s     Wait for dev.natively.bodymenu to idle
+    t =     7.69s Requesting snapshot of accessibility hierarchy for app with pid 9333
+    t =     7.84s Requesting snapshot of accessibility hierarchy for app with pid 9333
+STYLING AX application-overflow-container: Attributes: Application, 0x1138812c0, pid: 9333, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x1138812c0, pid: 9333, label: 'Bodymenu'
+    Window (Main), 0x113881400, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x113880000, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x113880140, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x113880280, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1138803c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x113880500, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x113881040, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x113881180, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x113880dc0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu styling'
+                    Button, 0x113881a40, {{24.0, 75.0}, {36.0, 18.0}}, label: 'Leading menu'
+                      StaticText, 0x113881b80, {{24.0, 75.0}, {0.0, 0.0}}
+                    Button, 0x113881cc0, {{380.0, 66.0}, {36.0, 36.0}}, identifier: 'OverflowBarButtonItem', label: 'More'
+                  Other, 0x113881e00, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x113883700, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x113883840, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x113882440, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x113882580, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x1138826c0, {{141.5, 116.0}, {157.0, 17.0}}, label: 'Selections 0; styled true'
+                            Button, 0x113882800, {{202.8, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x113882940, {{192.0, 167.3}, {56.0, 56.0}}, label: 'Body avatar'
+                              StaticText, 0x113883480, {{214.5, 185.3}, {11.0, 20.0}}, label: 'A'
+                            Button, 0x1138835c0, {{175.0, 223.3}, {90.0, 29.0}}, label: 'Toggle styling'
+                              StaticText, 0x113883200, {{175.0, 229.3}, {90.0, 17.0}}, label: 'Toggle styling'
+                            Button, 0x113883340, {{167.5, 252.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x113882f80, {{167.5, 258.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x1138830c0, {{168.5, 281.3}, {103.0, 29.0}}, label: 'Toggle overflow'
+                              StaticText, 0x113882d00, {{168.5, 287.3}, {103.0, 17.0}}, label: 'Toggle overflow'
+                  Other, 0x113882e40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x113882bc0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x113882a80, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x113881f40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x113882300, {{176.0, 62.0}, {250.0, 356.0}}
+            Other, 0x113882080, {{176.0, 62.0}, {250.0, 356.0}}
+              Other, 0x1138821c0, {{176.0, 62.0}, {250.0, 356.0}}
+                Other, 0x113883980, {{176.0, 62.0}, {250.0, 356.0}}
+                CollectionView, 0x113883ac0, {{176.0, 62.0}, {250.0, 956.0}}
+                  Cell, 0x113883c00, {{176.0, 72.0}, {250.0, 42.0}}
+                    Button, 0x113883d40, {{176.0, 72.0}, {250.0, 42.0}}, label: 'Action avatar'
+                  Cell, 0x113883e80, {{176.0, 114.0}, {250.0, 42.0}}
+                    Button, 0x104e7f0c0, {{176.0, 114.0}, {250.0, 42.0}}, label: 'Extra menu 0'
+                      Image, 0x104e7f200, {{207.0, 132.7}, {18.3, 5.3}}, identifier: 'ellipsis', label: 'More'
+                  Cell, 0x104e7f340, {{176.0, 156.0}, {250.0, 42.0}}
+                    Button, 0x104e7f480, {{176.0, 156.0}, {250.0, 42.0}}, label: 'Extra menu 1'
+                      Image, 0x104e7f5c0, {{207.0, 174.7}, {18.3, 5.3}}, identifier: 'ellipsis', label: 'More'
+                  Cell, 0x104e7f700, {{176.0, 198.0}, {250.0, 42.0}}
+                    Button, 0x104e7f840, {{176.0, 198.0}, {250.0, 42.0}}, label: 'Extra menu 2'
+                      Image, 0x104e7f980, {{207.0, 216.7}, {18.3, 5.3}}, identifier: 'ellipsis', label: 'More'
+                  Cell, 0x104e7fac0, {{176.0, 240.0}, {250.0, 42.0}}
+                    Button, 0x104e7fe80, {{176.0, 240.0}, {250.0, 42.0}}, label: 'Extra menu 3'
+                      Image, 0x104e7fc00, {{207.0, 258.7}, {18.3, 5.3}}, identifier: 'ellipsis', label: 'More'
+                  Cell, 0x104e7fd40, {{176.0, 282.0}, {250.0, 42.0}}
+                    Button, 0x1139f0000, {{176.0, 282.0}, {250.0, 42.0}}, label: 'Extra menu 4'
+                      Image, 0x1139f0140, {{207.0, 300.7}, {18.3, 5.3}}, identifier: 'ellipsis', label: 'More'
+                  Cell, 0x1139f0280, {{176.0, 324.0}, {250.0, 42.0}}
+                    Button, 0x1139f03c0, {{176.0, 324.0}, {250.0, 42.0}}, label: 'Extra menu 5'
+                      Image, 0x1139f0500, {{207.0, 342.7}, {18.3, 5.3}}, identifier: 'ellipsis', label: 'More'
+                  Cell, 0x1139f0640, {{176.0, 366.0}, {250.0, 42.0}}
+                    Button, 0x1139f0780, {{176.0, 366.0}, {250.0, 42.0}}, label: 'Extra menu 6'
+                      Image, 0x1139f08c0, {{207.0, 384.7}, {18.3, 5.3}}, identifier: 'ellipsis', label: 'More'
+                  Other, 0x1139f0a00, {{393.0, 92.0}, {30.0, 296.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1139f0b40, {{420.0, 95.0}, {3.0, 290.0}}
+                  Other, 0x1139f0c80, {{238.0, 355.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1139f0dc0, {{241.0, 382.0}, {182.0, 3.0}}
+                  Other, 0x1139f0f00, {{393.0, 92.0}, {30.0, 296.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1139f1040, {{420.0, 95.0}, {3.0, 290.0}}
+                  Other, 0x1139f1180, {{238.0, 355.0}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1139f12c0, {{241.0, 382.0}, {182.0, 3.0}}
+              Other, 0x1139f1400, {{176.0, 62.0}, {250.0, 356.0}}
+                Other, 0x1139f1540, {{176.0, 62.0}, {250.0, 356.0}}
+                  Other, 0x1139f1680, {{176.0, 62.0}, {250.0, 356.0}}
+                    Other, 0x1139f17c0, {{176.0, 62.0}, {250.0, 356.0}}
+                      Other, 0x1139f1900, {{176.0, 62.0}, {250.0, 356.0}}
+                        Other, 0x1139f1a40, {{176.0, 62.0}, {250.0, 44.0}}
+                    Other, 0x1139f1b80, {{176.0, 62.0}, {250.0, 356.0}}
+                      Other, 0x1139f1cc0, {{176.0, 62.0}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x1138812c0, pid: 9333, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1139f1e00, pid: 9333, label: 'Bodymenu'
+  }
+
+    t =     7.88s Find the Application 'dev.natively.bodymenu'
+    t =     8.01s Added attachment named 'application-overflow-container'
+    t =     8.01s Tap "Extra menu 0" Button
+    t =     8.01s     Wait for dev.natively.bodymenu to idle
+    t =     8.02s     Find the "Extra menu 0" Button
+    t =     8.04s     Check for interrupting elements affecting "Extra menu 0" Button
+    t =     8.06s     Synthesize event
+    t =     8.35s     Wait for dev.natively.bodymenu to idle
+    t =     9.43s Requesting snapshot of accessibility hierarchy for app with pid 9333
+    t =     9.54s Requesting snapshot of accessibility hierarchy for app with pid 9333
+STYLING AX application-overflow-callback: Attributes: Application, 0x1138812c0, pid: 9333, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x1138812c0, pid: 9333, label: 'Bodymenu'
+    Window (Main), 0x113881400, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x113882a80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x113881f40, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x113882300, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x113882080, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x1138821c0, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x113883ac0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x113883e80, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x113883c00, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu styling'
+                    Button, 0x113883d40, {{24.0, 75.0}, {36.0, 18.0}}, label: 'Leading menu'
+                      StaticText, 0x113883980, {{24.0, 75.0}, {0.0, 0.0}}
+                    Button, 0x113880140, {{380.0, 66.0}, {36.0, 36.0}}, identifier: 'OverflowBarButtonItem', label: 'More'
+                  Other, 0x113880280, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x1138803c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x113880500, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x113881040, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x113881180, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x113882e40, {{141.5, 116.0}, {157.0, 17.0}}, label: 'Selections 0; styled true'
+                            Button, 0x113882bc0, {{202.8, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x113881e00, {{192.0, 167.3}, {56.0, 56.0}}, label: 'Body avatar'
+                              StaticText, 0x113883700, {{214.5, 185.3}, {11.0, 20.0}}, label: 'A'
+                            Button, 0x113883840, {{175.0, 223.3}, {90.0, 29.0}}, label: 'Toggle styling'
+                              StaticText, 0x113882440, {{175.0, 229.3}, {90.0, 17.0}}, label: 'Toggle styling'
+                            Button, 0x113882580, {{167.5, 252.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x1138830c0, {{167.5, 258.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x113882d00, {{168.5, 281.3}, {103.0, 29.0}}, label: 'Toggle overflow'
+                              StaticText, 0x113883340, {{168.5, 287.3}, {103.0, 17.0}}, label: 'Toggle overflow'
+                  Other, 0x113882f80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x1138835c0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x113883200, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x113882940, {{158.7, 131.0}, {122.7, 44.0}}
+          Other, 0x113883480, {{158.7, 131.0}, {130.7, 44.0}}
+            Other, 0x113882800, {{158.7, 131.0}, {122.7, 44.0}}
+              Other, 0x1138826c0, {{162.7, 131.0}, {122.7, 44.0}}
+                CollectionView, 0x113880dc0, {{158.7, 131.0}, {130.7, 44.0}}
+                  MenuItem, 0x113881cc0, {{162.7, 131.0}, {122.7, 44.0}}, label: 'Extra menu 0'
+                    Other, 0x113881a40, {{178.7, 144.0}, {90.7, 18.0}}
+                      StaticText, 0x113881b80, {{178.7, 144.0}, {90.7, 18.0}}, label: 'Extra menu 0'
+              Button, 0x113880000, {{127.7, 135.0}, {36.0, 36.0}}, label: 'Back'
+              Button, 0x104e7fd40, {{285.3, 135.0}, {36.0, 36.0}}, label: 'Forward'
+              Other, 0x104e7fac0, {{158.7, 131.0}, {0.0, 0.0}}
+                Other, 0x104e7fe80, {{158.7, 131.0}, {0.0, 0.0}}
+            Other, 0x104e7fc00, {{158.7, 131.0}, {130.7, 44.0}}
+              Other, 0x104e7f700, {{158.7, 131.0}, {130.7, 44.0}}
+                Other, 0x104e7f840, {{158.7, 131.0}, {130.7, 44.0}}
+                  Other, 0x104e7f980, {{158.7, 131.0}, {130.7, 44.0}}
+                    Other, 0x104e7f340, {{158.7, 131.0}, {130.7, 44.0}}
+                      Other, 0x104e7f480, {{158.7, 131.0}, {130.7, 44.0}}
+                  Other, 0x104e7f5c0, {{158.7, 131.0}, {130.7, 44.0}}
+                    Other, 0x104e7f0c0, {{158.7, 131.0}, {130.7, 44.0}}
+Path to element:
+ →Application, 0x1138812c0, pid: 9333, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x104e7f200, pid: 9333, label: 'Bodymenu'
+  }
+
+    t =     9.57s Find the Application 'dev.natively.bodymenu'
+    t =     9.70s Added attachment named 'application-overflow-callback'
+    t =     9.70s Checking existence of `"Profile" Button`
+    t =     9.72s Tap "Extra menu 0" MenuItem
+    t =     9.72s     Wait for dev.natively.bodymenu to idle
+    t =     9.72s     Find the "Extra menu 0" MenuItem
+    t =     9.74s     Check for interrupting elements affecting "Extra menu 0" MenuItem
+    t =     9.76s     Synthesize event
+    t =    10.05s     Wait for dev.natively.bodymenu to idle
+    t =    10.96s Waiting 5.0s for "Profile" Button to exist
+    t =    12.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Profile" Button`
+    t =    12.00s         Checking existence of `"Profile" Button`
+    t =    12.03s Requesting snapshot of accessibility hierarchy for app with pid 9333
+    t =    12.16s Requesting snapshot of accessibility hierarchy for app with pid 9333
+STYLING AX application-overflow-styled: Attributes: Application, 0x104e7fc00, pid: 9333, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x104e7fc00, pid: 9333, label: 'Bodymenu'
+    Window (Main), 0x104e7f700, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x104e7f840, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x104e7f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x104e7f0c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x104e7f980, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x104e7f340, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x104e7f480, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x104e7fac0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x104e7fe80, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Menu styling'
+                    Button, 0x104e7fd40, {{24.0, 75.0}, {36.0, 18.0}}, label: 'Leading menu'
+                      StaticText, 0x1138812c0, {{24.0, 75.0}, {0.0, 0.0}}
+                    Button, 0x113881400, {{380.0, 66.0}, {36.0, 36.0}}, identifier: 'OverflowBarButtonItem', label: 'More'
+                  Other, 0x113883200, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x113882940, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x113883480, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x113882800, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x113880000, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x1138826c0, {{141.5, 116.0}, {157.0, 17.0}}, label: 'Selections 0; styled true'
+                            Button, 0x113880dc0, {{202.8, 133.0}, {34.3, 34.3}}, label: 'Body menu'
+                            Button, 0x113881cc0, {{192.0, 167.3}, {56.0, 56.0}}, label: 'Body avatar'
+                              StaticText, 0x113881a40, {{214.5, 185.3}, {11.0, 20.0}}, label: 'A'
+                            Button, 0x113881b80, {{175.0, 223.3}, {90.0, 29.0}}, label: 'Toggle styling'
+                              StaticText, 0x113881f40, {{175.0, 229.3}, {90.0, 17.0}}, label: 'Toggle styling'
+                            Button, 0x113882300, {{167.5, 252.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x113882080, {{167.5, 258.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                            Button, 0x1138821c0, {{168.5, 281.3}, {103.0, 29.0}}, label: 'Toggle overflow'
+                              StaticText, 0x113883ac0, {{168.5, 287.3}, {103.0, 17.0}}, label: 'Toggle overflow'
+                  Other, 0x113883e80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x113882f80, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1138835c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x113880280, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1138803c0, {{44.7, 129.3}, {250.0, 228.3}}
+            Other, 0x113880500, {{44.7, 129.3}, {250.0, 228.3}}
+              Other, 0x113881040, {{44.7, 129.3}, {250.0, 228.3}}
+                Other, 0x113881180, {{44.7, 129.3}, {250.0, 228.3}}
+                CollectionView, 0x113882d00, {{44.7, 129.3}, {250.0, 956.0}}
+                  Other, 0x113883340, {{44.7, 129.3}, {250.0, 40.3}}
+                    Other, 0x113882580, {{44.7, 129.3}, {250.0, 40.3}}
+                    StaticText, 0x1138830c0, {{72.7, 149.3}, {182.0, 15.7}}, label: 'Extra menu 0'
+                  Cell, 0x113883840, {{44.7, 179.7}, {250.0, 42.0}}
+                    Button, 0x113882440, {{44.7, 179.7}, {250.0, 42.0}}, label: 'Profile'
+                      Image, 0x113881e00, {{75.3, 192.0}, {18.7, 17.7}}, identifier: 'person', label: 'person'
+                  Cell, 0x113883700, {{44.7, 221.7}, {250.0, 42.0}}
+                    Button, 0x113882bc0, {{44.7, 221.7}, {250.0, 42.0}}, label: 'Disabled export', Disabled
+                  Cell, 0x113882e40, {{44.7, 263.7}, {250.0, 42.0}}
+                    Button, 0x113883c00, {{44.7, 263.7}, {250.0, 42.0}}, label: 'Show completed'
+                  Cell, 0x113880140, {{44.7, 305.7}, {250.0, 42.0}}
+                    Button, 0x113883d40, {{44.7, 305.7}, {250.0, 42.0}}, label: 'More'
+                      Image, 0x113883980, {{259.0, 320.3}, {9.3, 12.7}}, identifier: 'chevron.forward', label: 'Forward'
+                  Other, 0x113882a80, {{261.7, 159.3}, {30.0, 168.3}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x113881540, {{288.7, 162.3}, {3.0, 162.3}}
+                  Other, 0x1139f0000, {{106.7, 294.7}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1139f0140, {{109.7, 321.7}, {182.0, 3.0}}
+                  Other, 0x1139f0280, {{261.7, 159.3}, {30.0, 168.3}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                    Other, 0x1139f03c0, {{288.7, 162.3}, {3.0, 162.3}}
+                  Other, 0x1139f0500, {{106.7, 294.7}, {188.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                    Other, 0x1139f0640, {{109.7, 321.7}, {182.0, 3.0}}
+              Other, 0x1139f0780, {{44.7, 129.3}, {250.0, 228.3}}
+                Other, 0x1139f08c0, {{44.7, 129.3}, {250.0, 228.3}}
+                  Other, 0x1139f0a00, {{44.7, 129.3}, {250.0, 228.3}}
+                    Other, 0x1139f0b40, {{44.7, 129.3}, {250.0, 228.3}}
+                      Other, 0x1139f0c80, {{44.7, 129.3}, {250.0, 228.3}}
+                        Other, 0x1139f0dc0, {{44.7, 129.3}, {250.0, 44.0}}
+                    Other, 0x1139f0f00, {{44.7, 129.3}, {250.0, 228.3}}
+                      Other, 0x1139f1040, {{44.7, 129.3}, {250.0, 44.0}}
+Path to element:
+ →Application, 0x104e7fc00, pid: 9333, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x1139f1180, pid: 9333, label: 'Bodymenu'
+  }
+
+    t =    12.19s Find the Application 'dev.natively.bodymenu'
+    t =    12.32s Added attachment named 'application-overflow-styled'
+    t =    12.32s Tap "Profile" Button
+    t =    12.32s     Wait for dev.natively.bodymenu to idle
+    t =    12.32s     Find the "Profile" Button
+    t =    12.34s     Check for interrupting elements affecting "Profile" Button
+    t =    12.36s     Synthesize event
+    t =    12.65s     Wait for dev.natively.bodymenu to idle
+    t =    14.05s Waiting 5.0s for "Selections 1; styled true" StaticText to exist
+    t =    15.09s     Checking `Expect predicate `existsNoRetry == 1` for object "Selections 1; styled true" StaticText`
+    t =    15.10s         Checking existence of `"Selections 1; styled true" StaticText`
+    t =    15.12s Tear Down
+Test Case '-[ControlTests.ControlTests testApplicationOverflow]' passed (15.404 seconds).
+Test Suite 'ControlTests' passed at 2026-11-05 20:08:54.773.
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.404 (15.405) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-05 20:08:54.773.
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.404 (15.405) seconds
+Test Suite 'Selected tests' passed at 2026-11-05 20:08:54.774.
+	 Executed 1 test, with 0 failures (0 unexpected) in 15.404 (15.406) seconds
+2026-11-05 20:08:54.800 xcodebuild[9053:5186688] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 20:08:54.800 xcodebuild[9053:5186688] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 20:08:55.065 xcodebuild[9053:5186688] [MT] IDETestOperationsObserverDebug: 17.679 elapsed -- Testing started completed.
+2026-11-05 20:08:55.065 xcodebuild[9053:5186688] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-05 20:08:55.065 xcodebuild[9053:5186688] [MT] IDETestOperationsObserverDebug: 17.679 sec, +17.679 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/overflow-corrected.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

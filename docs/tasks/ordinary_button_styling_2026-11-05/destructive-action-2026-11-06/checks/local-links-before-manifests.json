@@ -1,0 +1,12 @@
+{
+  "checked_roots": [
+    "docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06",
+    "docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06"
+  ],
+  "missing": [
+    {
+      "file": "docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/README.md",
+      "url": "artifact-manifest.json"
+    }
+  ]
+}

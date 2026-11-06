@@ -4,6 +4,129 @@ import UIKit
 @testable import NativelyIos
 
 final class NativeMenuTests: XCTestCase {
+    func testDestructiveFiveUsesPublicAttributesAndRetainsDisabledAuthority() throws {
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(valid.utf8)) as? [String: Any])
+        json["version"] = 5
+        var rows = try XCTUnwrap(json["items"] as? [[String: Any]])
+        for index in rows.indices {
+            rows[index]["children"] = NSNull()
+            rows[index]["style"] = NSNull()
+            rows[index]["checked"] = NSNull()
+            rows[index]["destructive"] = true
+        }
+        func encoded(_ rows: [[String: Any]]) throws -> String {
+            var copy = json; copy["items"] = rows
+            return String(decoding: try JSONSerialization.data(withJSONObject: copy), as: UTF8.self)
+        }
+        let menu = try NativelyNativeMenu.parse(encoded(rows))
+        let actions = menu.menu { _ in }.children.compactMap { $0 as? UIAction }
+        let reference = UIAction(title: "Show Completed", image: UIImage(systemName: "person"), attributes: .destructive) { _ in }
+        XCTAssertEqual(actions[0].attributes, reference.attributes)
+        XCTAssertEqual(actions[0].image?.pngData(), reference.image?.pngData())
+        XCTAssertEqual(actions[1].attributes, [.destructive, .disabled])
+        XCTAssertTrue(menu.selectable(1))
+        XCTAssertFalse(menu.selectable(2))
+
+        rows[0]["iconColor"] = UInt32(0xff0000ff)
+        let styled = try XCTUnwrap(NativelyNativeMenu.parse(encoded(rows)).menu { _ in }.children.first as? UIAction)
+        let explicitReference = UIImage(systemName: "person")?.withTintColor(.blue, renderingMode: .alwaysOriginal)
+        XCTAssertEqual(styled.image?.pngData(), explicitReference?.pngData())
+        XCTAssertTrue(styled.attributes.contains(.destructive))
+
+        var branch = rows[0]
+        branch["token"] = "0000000000000003"
+        branch["destructive"] = false
+        branch["children"] = [rows[0]]
+        let nativeBranch = try XCTUnwrap(NativelyNativeMenu.parse(encoded([branch])).menu { _ in }.children.first as? UIMenu)
+        XCTAssertTrue((nativeBranch.children.first as? UIAction)?.attributes.contains(.destructive) == true)
+        branch["destructive"] = true
+        XCTAssertThrowsError(try NativelyNativeMenu.parse(encoded([branch])))
+
+        for invalid in [NSNull(), "true", 1] as [Any] {
+            rows[0]["destructive"] = invalid
+            XCTAssertThrowsError(try NativelyNativeMenu.parse(encoded(rows)))
+        }
+        rows[0].removeValue(forKey: "destructive")
+        XCTAssertThrowsError(try NativelyNativeMenu.parse(encoded(rows)))
+        rows[0]["destructive"] = true; rows[0]["checked"] = true
+        XCTAssertThrowsError(try NativelyNativeMenu.parse(encoded(rows)))
+        rows[0]["checked"] = NSNull(); rows[0]["destructive"] = false
+        let cleared = try XCTUnwrap(NativelyNativeMenu.parse(encoded(rows)).menu { _ in }.children.first as? UIAction)
+        XCTAssertFalse(cleared.attributes.contains(.destructive))
+        XCTAssertEqual(cleared.image?.pngData(), explicitReference?.pngData())
+        for index in rows.indices { rows[index].removeValue(forKey: "destructive") }
+        json["version"] = 4
+        XCTAssertFalse(try NativelyNativeMenu.parse(encoded(rows)).rows[0].destructive)
+        for index in rows.indices { rows[index].removeValue(forKey: "style") }
+        json["version"] = 3
+        XCTAssertFalse(try NativelyNativeMenu.parse(encoded(rows)).rows[0].destructive)
+    }
+
+    func testStateTintDisabledAuthorityAndClearingUsePublicNativeImages() throws {
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(valid.utf8)) as? [String: Any])
+        json["version"] = 4
+        var rows = try XCTUnwrap(json["items"] as? [[String: Any]])
+        for index in rows.indices { rows[index]["children"] = NSNull(); rows[index]["style"] = NSNull() }
+        rows[0]["checked"] = NSNull()
+        for (enabled, tint) in [(true, UInt32(0xffff0000)), (false, UInt32(0xffef9a9a)),
+                                (false, UInt32(0xff81c784)), (true, UInt32(0xff2457a6))] {
+            rows[0]["enabled"] = enabled
+            rows[0]["iconColor"] = tint
+            rows[0]["style"] = ["foregroundColor": tint, "backgroundColor": NSNull(),
+                "textStyle": NSNull(), "padding": NSNull(), "iconSize": NSNull()]
+            json["items"] = rows
+            let encoded = String(decoding: try JSONSerialization.data(withJSONObject: json), as: UTF8.self)
+            let menu = try NativelyNativeMenu.parse(encoded)
+            let action = try XCTUnwrap(menu.menu { _ in }.children.first as? UIAction)
+            let red = CGFloat((tint >> 16) & 255) / 255
+            let green = CGFloat((tint >> 8) & 255) / 255
+            let blue = CGFloat(tint & 255) / 255
+            let reference = UIImage(systemName: "person")?.withTintColor(
+                UIColor(red: red, green: green, blue: blue, alpha: 1), renderingMode: .alwaysOriginal)
+            XCTAssertEqual(action.image?.pngData(), reference?.pngData())
+            XCTAssertEqual(action.attributes.contains(.disabled), !enabled)
+            XCTAssertEqual(menu.selectable(1), enabled)
+            XCTAssertFalse(action.attributes.contains(.destructive))
+        }
+        rows[0]["iconColor"] = NSNull(); rows[0]["style"] = NSNull(); json["items"] = rows
+        let encoded = String(decoding: try JSONSerialization.data(withJSONObject: json), as: UTF8.self)
+        let cleared = try XCTUnwrap(NativelyNativeMenu.parse(encoded).menu { _ in }.children.first as? UIAction)
+        XCTAssertEqual(cleared.image?.pngData(), UIImage(systemName: "person")?.pngData())
+    }
+
+    func testStyleFourValidatesNoOpsAndRetainsNativeActionDefaults() throws {
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(valid.utf8)) as? [String: Any])
+        json["version"] = 4
+        var rows = try XCTUnwrap(json["items"] as? [[String: Any]])
+        for index in rows.indices { rows[index]["children"] = NSNull(); rows[index]["style"] = NSNull() }
+        rows[0]["checked"] = NSNull()
+        rows[0]["iconColor"] = UInt32(0xff123456)
+        let style: [String: Any] = ["foregroundColor": UInt32(0xff123456), "backgroundColor": UInt32(0xffeeeeee),
+            "textStyle": ["fontSize": 18, "fontWeight": 700, "fontStyle": 1, "fontFamily": "serif"],
+            "padding": [2, 4, 8, 6], "iconSize": 30]
+        rows[0]["style"] = style
+        func encoded(_ rows: [[String: Any]]) throws -> String {
+            var copy = json; copy["items"] = rows
+            return String(decoding: try JSONSerialization.data(withJSONObject: copy, options: [.sortedKeys]), as: UTF8.self)
+        }
+        let native = try NativelyNativeMenu.parse(encoded(rows)).menu { _ in }
+        let action = try XCTUnwrap(native.children.first as? UIAction)
+        XCTAssertEqual(action.title, "Show Completed")
+        XCTAssertFalse(action.attributes.contains(.destructive))
+        XCTAssertEqual(action.image?.renderingMode, .alwaysOriginal)
+        XCTAssertTrue((native.children.last as? UIAction)?.attributes.contains(.disabled) == true)
+        for (key, value) in [("iconSize", -1 as Any), ("foregroundColor", true), ("padding", [1, 2, 3]),
+                             ("textStyle", ["fontSize": false, "fontWeight": 700, "fontStyle": 1, "fontFamily": "serif"])] {
+            var malformed = rows; var invalid = style; invalid[key] = value; malformed[0]["style"] = invalid
+            XCTAssertThrowsError(try NativelyNativeMenu.parse(encoded(malformed)))
+        }
+        var checked = rows; checked[0]["checked"] = true
+        XCTAssertThrowsError(try NativelyNativeMenu.parse(encoded(checked)))
+        rows[0]["style"] = NSNull(); rows[0]["iconColor"] = NSNull()
+        let cleared = try NativelyNativeMenu.parse(encoded(rows)).menu { _ in }
+        XCTAssertEqual((cleared.children.first as? UIAction)?.image?.renderingMode, UIImage(systemName: "person")?.renderingMode)
+    }
+
     private let valid = #"{"version":2,"owner":"0000000000000007","enabled":true,"iosPreferredElementSize":null,"items":[{"token":"0000000000000001","label":"Show Completed","enabled":true,"checked":false,"icon":{"kind":"symbol","name":"person"},"iconColor":null},{"token":"0000000000000002","label":"Export","enabled":false,"checked":true,"icon":null,"iconColor":null}]}"#
 
     func testRecursiveHierarchyUsesNativeMenusAndOnlyEnabledLeavesSelect() throws {

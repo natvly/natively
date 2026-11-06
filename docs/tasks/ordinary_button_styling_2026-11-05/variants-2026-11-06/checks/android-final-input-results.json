@@ -1,0 +1,29 @@
+[
+  {
+    "name": "application-light",
+    "callbacks": 34,
+    "disabled": "eight triggers x four profiles no callbacks",
+    "states": 6,
+    "profiles": 4,
+    "rtl": true,
+    "live_avatar_update": true
+  },
+  {
+    "name": "application-dark",
+    "callbacks": 34,
+    "disabled": "eight triggers x four profiles no callbacks",
+    "states": 6,
+    "profiles": 4,
+    "rtl": true,
+    "live_avatar_update": true
+  },
+  {
+    "name": "application-large",
+    "callbacks": 34,
+    "disabled": "eight triggers x four profiles no callbacks",
+    "states": 6,
+    "profiles": 4,
+    "rtl": true,
+    "live_avatar_update": true
+  }
+]

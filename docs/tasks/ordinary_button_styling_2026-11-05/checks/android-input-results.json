@@ -1,0 +1,110 @@
+[
+  {
+    "name": "application-light",
+    "calls": 8,
+    "disabled_input": "no callback",
+    "states": [
+      "idle",
+      "updated",
+      "cleared",
+      "disabled",
+      "rtl"
+    ]
+  },
+  {
+    "name": "application-dark",
+    "calls": 8,
+    "disabled_input": "no callback",
+    "states": [
+      "idle",
+      "updated",
+      "cleared",
+      "disabled",
+      "rtl"
+    ]
+  },
+  {
+    "name": "application-large",
+    "calls": 8,
+    "disabled_input": "no callback",
+    "states": [
+      "idle",
+      "updated",
+      "cleared",
+      "disabled",
+      "rtl"
+    ]
+  },
+  {
+    "name": "reference-light",
+    "calls": 6,
+    "disabled_input": "no callback",
+    "states": [
+      "idle",
+      "updated",
+      "cleared",
+      "disabled",
+      "rtl"
+    ]
+  },
+  {
+    "name": "reference-dark",
+    "calls": 6,
+    "disabled_input": "no callback",
+    "states": [
+      "idle",
+      "updated",
+      "cleared",
+      "disabled",
+      "rtl"
+    ]
+  },
+  {
+    "name": "reference-large",
+    "calls": 6,
+    "disabled_input": "no callback",
+    "states": [
+      "idle",
+      "updated",
+      "cleared",
+      "disabled",
+      "rtl"
+    ]
+  },
+  {
+    "name": "reference-light",
+    "calls": 6,
+    "disabled_input": "no callback",
+    "states": [
+      "idle",
+      "updated",
+      "cleared",
+      "disabled",
+      "rtl"
+    ]
+  },
+  {
+    "name": "reference-dark",
+    "calls": 6,
+    "disabled_input": "no callback",
+    "states": [
+      "idle",
+      "updated",
+      "cleared",
+      "disabled",
+      "rtl"
+    ]
+  },
+  {
+    "name": "reference-large",
+    "calls": 6,
+    "disabled_input": "no callback",
+    "states": [
+      "idle",
+      "updated",
+      "cleared",
+      "disabled",
+      "rtl"
+    ]
+  }
+]

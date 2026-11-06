@@ -1,0 +1,438 @@
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/android-latest-build-tests.log:2: trailing whitespace.
++Daemon will be stopped at the end of the build 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/android-latest-build-tests.log:22: trailing whitespace.
++Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/gradle/wrapper/gradle-wrapper.properties. 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/android-latest-build-tests.log:28: trailing whitespace.
++Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/settings.gradle), by a plugin with the id of com.android.application. 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/android-latest-build-tests.log:34: trailing whitespace.
++Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/android-reference-matched-build.log:2: trailing whitespace.
++Daemon will be stopped at the end of the build 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/android-reference-matched-build.log:22: trailing whitespace.
++Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/gradle/wrapper/gradle-wrapper.properties. 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/android-reference-matched-build.log:28: trailing whitespace.
++Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/settings.gradle), by a plugin with the id of com.android.application. 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/android-reference-matched-build.log:34: trailing whitespace.
++Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/dart-formatting.diff:5: trailing whitespace.
++ 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/dart-formatting.diff:21: trailing whitespace.
++ 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/dart-formatting.diff:37: trailing whitespace.
++ 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/dart-formatting.diff:47: trailing whitespace.
++ 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/dart-formatting.diff:89: trailing whitespace.
++ 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/ios-overflow-corrected.log:67: trailing whitespace.
++    
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/ios-overflow-final.log:57: trailing whitespace.
++    
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/jni-fixture-package.diff:5: trailing whitespace.
++ 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/jni-fixture-package.diff:13: trailing whitespace.
++ 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/jni-fixture-package.diff:21: trailing whitespace.
++ 
+docs/tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/jni-fixture-package.diff:30: trailing whitespace.
++ 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/android-build-tests.log:2: trailing whitespace.
++Daemon will be stopped at the end of the build 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/android-build-tests.log:22: trailing whitespace.
++Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/application/android/gradle/wrapper/gradle-wrapper.properties. 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/android-build-tests.log:28: trailing whitespace.
++Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/application/android/settings.gradle), by a plugin with the id of com.android.application. 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/android-build-tests.log:34: trailing whitespace.
++Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/application/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/app-scaled-build-verified.log:2: trailing whitespace.
++Running Xcode build...                                          
+docs/tasks/ordinary_button_styling_2026-11-05/checks/app-scaled-build.log:2: trailing whitespace.
++Running Xcode build...                                          
+docs/tasks/ordinary_button_styling_2026-11-05/checks/dart-before-valid.log:6: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/checks/dart-before-valid.log:9: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/checks/dart-before-valid.log:14: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/checks/dart-before-valid.log:17: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/checks/ios27-reference-final.log:82: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/ios27-reference-scene.log:48: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/ios27-reference-scene.log:77: trailing whitespace.
++ 18 | 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/ios27-reference-scene.log:84: trailing whitespace.
++ 57 | 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/ios27-reference-scene.log:100: trailing whitespace.
++ 18 | 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/ios27-reference-scene.log:107: trailing whitespace.
++ 57 | 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-final-corrected-tests.log:144: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-final-corrected-tests.log:182: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-final-corrected-tests.log:184: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-final-scaled.log:55: trailing whitespace.
++ 102 | 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-final-scaled.log:256: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-final-scaled.log:308: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-final-scaled.log:391: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-final-scaled.log:393: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-final-scaled.log:432: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-final-scaled.log:434: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-before.log:144: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-before.log:186: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-before.log:188: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-minimal.log:55: trailing whitespace.
++ 102 | 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-minimal.log:256: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-minimal.log:306: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-minimal.log:308: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-minimal.log:323: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-minimal.log:325: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-traits-updated.log:57: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-traits-updated.log:61: trailing whitespace.
++ 102 | 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-traits-updated.log:306: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-traits-updated.log:308: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-traits-updated.log:323: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-traits-updated.log:325: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-traits.log:55: trailing whitespace.
++ 102 | 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-traits.log:256: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-traits.log:306: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-traits.log:308: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-traits.log:323: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/native-scaled-traits.log:325: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/oracle-corrected.log:301: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/checks/oracle-corrected.log:600: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/checks/owned-dart.diff:6: trailing whitespace.
++ 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/owned-dart.diff:15: trailing whitespace.
++ 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/owned-native.diff:30: trailing whitespace.
++ 
+docs/tasks/ordinary_button_styling_2026-11-05/checks/reference-scalar-build.log:48: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/checks/reference-scalar-build.log:161: new blank line at EOF.
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/android-build-tests-after.log:2: trailing whitespace.
++Daemon will be stopped at the end of the build 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/android-build-tests-after.log:22: trailing whitespace.
++Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /Users/binemmanuel/.codex/tmp/natively-menu-destructive-20261106/application/android/gradle/wrapper/gradle-wrapper.properties. 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/android-build-tests-after.log:28: trailing whitespace.
++Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-destructive-20261106/application/android/settings.gradle), by a plugin with the id of com.android.application. 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/android-build-tests-after.log:34: trailing whitespace.
++Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-destructive-20261106/application/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/android-build-tests.log:2: trailing whitespace.
++Daemon will be stopped at the end of the build 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/android-build-tests.log:22: trailing whitespace.
++Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /Users/binemmanuel/.codex/tmp/natively-menu-destructive-20261106/application/android/gradle/wrapper/gradle-wrapper.properties. 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/android-build-tests.log:28: trailing whitespace.
++Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-destructive-20261106/application/android/settings.gradle), by a plugin with the id of com.android.application. 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/android-build-tests.log:34: trailing whitespace.
++Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-destructive-20261106/application/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/android-reference-rebuild.log:2: trailing whitespace.
++Daemon will be stopped at the end of the build 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/android-reference-rebuild.log:22: trailing whitespace.
++Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /Users/binemmanuel/.codex/tmp/natively-menu-destructive-20261106/application/android/gradle/wrapper/gradle-wrapper.properties. 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/android-reference-rebuild.log:28: trailing whitespace.
++Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-destructive-20261106/application/android/settings.gradle), by a plugin with the id of com.android.application. 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/android-reference-rebuild.log:34: trailing whitespace.
++Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-destructive-20261106/application/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/built-vs-current-doc-only.diff:6: trailing whitespace.
++ 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/ios-build-after.log:2: trailing whitespace.
++Running Xcode build...                                          
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/ios-build.log:2: trailing whitespace.
++Running Xcode build...                                          
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/ios-build.log:13: space before tab in indent.
++    	/var/folders/x4/4pgtj8zd6_595_nccwcd4h_00000gn/T/flutter_tools.x2SlAs/flutter_ios_build_temp_dirD87Tit/temporary_xcresult_bundle
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-after.log:69: trailing whitespace.
++149 | 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-after.log:94: trailing whitespace.
++ 102 | 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-after.log:329: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-after.log:385: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-after.log:482: trailing whitespace.
++1004 | 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-after.log:497: trailing whitespace.
++1004 | 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-after.log:540: trailing whitespace.
++1549 | 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-after.log:699: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-after.log:701: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-after.log:717: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-after.log:719: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-before.log:311: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-before.log:320: trailing whitespace.
++149 | 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-before.log:394: trailing whitespace.
++ 102 | 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-before.log:655: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-before.log:678: trailing whitespace.
++ 64 | 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-before.log:730: trailing whitespace.
++1004 | 
+docs/tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/checks/native-before.log:745: trailing whitespace.
++1004 | 
+docs/tasks/ordinary_button_styling_2026-11-05/evidence/README.md:78: new blank line at EOF.
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/menu-source-versus-application.diff:5: trailing whitespace.
++ 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/menu-source-versus-application.diff:33: trailing whitespace.
++ 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/menu-source-versus-application.diff:49: trailing whitespace.
++ 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/menu-source-versus-application.diff:59: trailing whitespace.
++ 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/menu-source-versus-application.diff:101: trailing whitespace.
++ 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-android-build.log:2: trailing whitespace.
++Daemon will be stopped at the end of the build 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-android-build.log:22: trailing whitespace.
++Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/gradle/wrapper/gradle-wrapper.properties. 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-android-build.log:28: trailing whitespace.
++Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/settings.gradle), by a plugin with the id of com.android.application. 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-android-build.log:34: trailing whitespace.
++Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-application-reference.log:54: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-application-reference.log:82: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-ios-build.log:2: trailing whitespace.
++Running Xcode build...                                          
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-native-ios.log:115: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-native-ios.log:125: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-native-ios.log:127: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-native-ios.log:174: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-native-ios.log:176: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-reference-android-build.log:2: trailing whitespace.
++Daemon will be stopped at the end of the build 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-reference-android-build.log:22: trailing whitespace.
++Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/gradle/wrapper/gradle-wrapper.properties. 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-reference-android-build.log:28: trailing whitespace.
++Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/settings.gradle), by a plugin with the id of com.android.application. 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-reference-android-build.log:34: trailing whitespace.
++Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-reference-final-build.log:2: trailing whitespace.
++Daemon will be stopped at the end of the build 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-reference-final-build.log:22: trailing whitespace.
++Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/gradle/wrapper/gradle-wrapper.properties. 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-reference-final-build.log:28: trailing whitespace.
++Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/settings.gradle), by a plugin with the id of com.android.application. 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-reference-final-build.log:34: trailing whitespace.
++Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-reference-theme-build.log:2: trailing whitespace.
++Daemon will be stopped at the end of the build 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-reference-theme-build.log:22: trailing whitespace.
++Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/gradle/wrapper/gradle-wrapper.properties. 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-reference-theme-build.log:28: trailing whitespace.
++Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/settings.gradle), by a plugin with the id of com.android.application. 
+docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/state-colors-reference-theme-build.log:34: trailing whitespace.
++Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/android-build-jni-reference.log:2: trailing whitespace.
++Daemon will be stopped at the end of the build 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/android-build-jni-reference.log:22: trailing whitespace.
++Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /Users/binemmanuel/.codex/tmp/natively-button-variants-20261106/application/android/gradle/wrapper/gradle-wrapper.properties. 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/android-build-jni-reference.log:28: trailing whitespace.
++Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-button-variants-20261106/application/android/settings.gradle), by a plugin with the id of com.android.application. 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/android-build-jni-reference.log:34: trailing whitespace.
++Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-button-variants-20261106/application/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/android-native.log:2: trailing whitespace.
++Daemon will be stopped at the end of the build 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/android-native.log:22: trailing whitespace.
++Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /Users/binemmanuel/.codex/tmp/natively-button-variants-20261106/application/android/gradle/wrapper/gradle-wrapper.properties. 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/android-native.log:28: trailing whitespace.
++Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-button-variants-20261106/application/android/settings.gradle), by a plugin with the id of com.android.application. 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/android-native.log:34: trailing whitespace.
++Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-button-variants-20261106/application/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/android-reference-color-build.log:2: trailing whitespace.
++Daemon will be stopped at the end of the build 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/android-reference-color-build.log:22: trailing whitespace.
++Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /Users/binemmanuel/.codex/tmp/natively-button-variants-20261106/application/android/gradle/wrapper/gradle-wrapper.properties. 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/android-reference-color-build.log:28: trailing whitespace.
++Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-button-variants-20261106/application/android/settings.gradle), by a plugin with the id of com.android.application. 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/android-reference-color-build.log:34: trailing whitespace.
++Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-button-variants-20261106/application/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/android-reference-insets-build.log:20: trailing whitespace.
++Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at /Users/binemmanuel/.codex/tmp/natively-button-variants-20261106/application/android/gradle/wrapper/gradle-wrapper.properties. 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/android-reference-insets-build.log:26: trailing whitespace.
++Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-button-variants-20261106/application/android/settings.gradle), by a plugin with the id of com.android.application. 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/android-reference-insets-build.log:32: trailing whitespace.
++Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (/Users/binemmanuel/.codex/tmp/natively-button-variants-20261106/application/android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:6: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:9: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:16: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:19: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:26: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:29: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:36: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:39: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:46: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:49: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:56: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:59: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:66: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:69: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:76: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:79: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:86: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:89: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:96: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:99: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:106: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:109: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:116: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:119: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:126: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:129: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:136: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:139: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:146: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:149: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:156: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:159: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:166: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:169: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:176: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:179: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:186: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:189: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:196: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:199: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:206: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:209: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:216: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:219: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:226: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:229: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:236: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/dart-before-semantic.log:239: trailing whitespace.
++  
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/ios-before-build.log:2: trailing whitespace.
++Running Xcode build...                                          
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/ios-final-image-build.log:2: trailing whitespace.
++Running Xcode build...                                          
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-after.log:57: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-after.log:61: trailing whitespace.
++ 102 | 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-after.log:306: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-after.log:308: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-after.log:323: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-after.log:325: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-before-correct-cwd.log:335: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-before-correct-cwd.log:349: trailing whitespace.
++ 102 | 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-before-correct-cwd.log:567: trailing whitespace.
++149 | 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-before-correct-cwd.log:655: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-before-correct-cwd.log:664: trailing whitespace.
++1549 | 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-before-correct-cwd.log:688: trailing whitespace.
++1004 | 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-before-correct-cwd.log:703: trailing whitespace.
++1004 | 
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-before-correct-cwd.log:973: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-before-correct-cwd.log:975: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-before-correct-cwd.log:991: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/native-icon-before-correct-cwd.log:993: trailing whitespace.
++    
+docs/tasks/ordinary_button_styling_2026-11-05/variants-2026-11-06/checks/owned-icon.diff:26: trailing whitespace.
++ 

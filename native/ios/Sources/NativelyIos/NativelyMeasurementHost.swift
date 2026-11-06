@@ -116,7 +116,7 @@ public enum NativelyMeasurementHost {
     // Feature admission, not the framework deployment floor. Kept numeric so
     // both availability branches can be unit tested without claiming execution.
     static func menuVersion(forIOS version: OperatingSystemVersion) -> UInt32 {
-        version.majorVersion > 17 || (version.majorVersion == 17 && version.minorVersion >= 4) ? 3 : 0
+        version.majorVersion > 17 || (version.majorVersion == 17 && version.minorVersion >= 4) ? 5 : 0
     }
 
     // One ceiling for the advertised content wire protocol, property admission,
@@ -276,7 +276,7 @@ public enum NativelyMeasurementHost {
         }
         button.contentEdgeInsets = insets
         button.backgroundColor = buttonBackground(input.background, overlay: input.overlay)
-        button.imageView?.tintColor = input.iconColor ?? input.foreground
+        button.tintColor = input.iconColor ?? input.foreground
         button.layer.borderWidth = CGFloat(input.borderWidth)
         button.layer.borderColor = input.borderColor?.cgColor
         button.layer.cornerRadius = CGFloat(input.cornerRadius)
@@ -353,9 +353,10 @@ public enum NativelyMeasurementHost {
                 configuration.image = input.iconImage?.withTintColor(color, renderingMode: .alwaysOriginal)
             }
         }
-        if input.barProminent, input.family == 2, let color = input.iconColor ?? input.foreground {
-            // The bar can override a template glyph's base foreground. Use the
-            // same resolved-image contrast policy as prominent text/icon content.
+        if input.family == 2, let color = input.iconColor ?? input.foreground {
+            // Native glass and toolbar appearance can override template tint.
+            // Resolve explicit image color as for text/image content; omitted
+            // colors keep the template and UIKit's adaptive default.
             configuration.image = input.iconImage?.withTintColor(color, renderingMode: .alwaysOriginal)
         }
         if input.iosNativeStyle {
@@ -409,7 +410,7 @@ public enum NativelyMeasurementHost {
             }
             let foreground = color(input.foregroundStates)
             var configuration = base
-            if input.hosted, input.family == 1 || input.barProminent, let foreground {
+            if (input.hosted && input.family == 1) || input.family == 2, let foreground {
                 var stateInput = input
                 stateInput.foreground = foreground
                 stateInput.iconColor = foreground
@@ -479,6 +480,7 @@ public enum NativelyMeasurementHost {
             // the same native defaults as a newly constructed one.
             button.configurationUpdateHandler = nil
             button.configuration = nil
+            button.tintColor = nil
             button.setAttributedTitle(nil, for: .normal)
             button.setImage(nil, for: .normal)
             button.setTitle(input.title, for: .normal)
@@ -561,7 +563,7 @@ public enum NativelyMeasurementHost {
         }
         if iconChanged {
             button.setImage(template.image(for: .normal), for: .normal)
-            button.imageView?.tintColor = input.iconColor ?? input.foreground
+            button.tintColor = input.iconColor ?? input.foreground
         }
         if button.imageEdgeInsets != template.imageEdgeInsets { button.imageEdgeInsets = template.imageEdgeInsets }
         if button.titleEdgeInsets != template.titleEdgeInsets { button.titleEdgeInsets = template.titleEdgeInsets }
@@ -970,6 +972,13 @@ public enum NativelyMeasurementHost {
 
         let prepared = try prepareButtonContent(input)
         let button = makeConfiguredButton(prepared)
+        // The detached fitting control must use the content-size category that
+        // already identifies its measurement context. UIKit also uses this trait
+        // for native configuration insets and symbol sizing, beyond font points.
+        if #available(iOS 17.0, *), let root = NativelyIosHost.shared.rootView {
+            button.traitOverrides.preferredContentSizeCategory = root.traitCollection.preferredContentSizeCategory
+            button.updateTraitsIfNeeded()
+        }
         defer {
             button.configurationUpdateHandler = nil
         }

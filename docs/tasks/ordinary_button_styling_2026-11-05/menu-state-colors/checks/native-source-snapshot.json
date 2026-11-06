@@ -1,0 +1,202 @@
+[
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidBridge.kt",
+    "current": "a3b125792f60b50422f3df8f5db5517781fa80914124eaa0be33e9a7e5b08319",
+    "application": "a3b125792f60b50422f3df8f5db5517781fa80914124eaa0be33e9a7e5b08319"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAndroidHost.kt",
+    "current": "c92add600542a3798c5e94727e5c0ce400e7d1db41c8769ff880750e28a5b62d",
+    "application": "c92add600542a3798c5e94727e5c0ce400e7d1db41c8769ff880750e28a5b62d"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAppBar.kt",
+    "current": "d4e6dc282f1c25f8c612b2fb121ed7554ddbaf37f88c66c7a031caa3352d3722",
+    "application": "d4e6dc282f1c25f8c612b2fb121ed7554ddbaf37f88c66c7a031caa3352d3722"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAppBarEnvelope.kt",
+    "current": "f7c981675474a295d40ff3acea961e94732619d10c2a277124e5be72785b41b5",
+    "application": "f7c981675474a295d40ff3acea961e94732619d10c2a277124e5be72785b41b5"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyAppBarSearch.kt",
+    "current": "eebabcfba03e16a5572a29438bef412b24ba0106ec9a5b2542bc91ba17d3ba06",
+    "application": "eebabcfba03e16a5572a29438bef412b24ba0106ec9a5b2542bc91ba17d3ba06"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyBoxDecorationDrawable.kt",
+    "current": "dfc9e16620ad921d69cf21d8c8a848756c420036b1cc6964b06aeb073ea02ea0",
+    "application": "dfc9e16620ad921d69cf21d8c8a848756c420036b1cc6964b06aeb073ea02ea0"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyCircularProgress.kt",
+    "current": "852f7e4b16a3587979915c99f44325624c4f953e62384a41e4efae1a1daff3f4",
+    "application": "852f7e4b16a3587979915c99f44325624c4f953e62384a41e4efae1a1daff3f4"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyDensity.kt",
+    "current": "8ca210b58df3afb038841b219a6f3535350b0860758f59640bf3d3c7789a569c",
+    "application": "8ca210b58df3afb038841b219a6f3535350b0860758f59640bf3d3c7789a569c"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyEnvironment.kt",
+    "current": "63ab8cc8a54c05c29dcea4a7d3d34220130942c42e1eb8f145c7363d0e3ee488",
+    "application": "63ab8cc8a54c05c29dcea4a7d3d34220130942c42e1eb8f145c7363d0e3ee488"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyHostValidation.kt",
+    "current": "b67f3473d6f3f182790f00c28d1b9cfb4ca01124f711f8331935c47e2f1bbf8c",
+    "application": "b67f3473d6f3f182790f00c28d1b9cfb4ca01124f711f8331935c47e2f1bbf8c"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyMeasurementHost.kt",
+    "current": "d699bc8c4c9d228521b8a70639643a9f72eaa203efaa9c7f589e1c078e305579",
+    "application": "d699bc8c4c9d228521b8a70639643a9f72eaa203efaa9c7f589e1c078e305579"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt",
+    "current": "159972573ab0af4323dc0749290c9fc3acbab80fc2439018094dc6a47910893d",
+    "application": "159972573ab0af4323dc0749290c9fc3acbab80fc2439018094dc6a47910893d"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyNavigationTransaction.kt",
+    "current": "5fe1db2d7bd8783306be4df9569f74540f27b899fa34b9a105d704c5c750fdcd",
+    "application": "5fe1db2d7bd8783306be4df9569f74540f27b899fa34b9a105d704c5c750fdcd"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyNavigatorOwnerFragment.kt",
+    "current": "a7bf0e36b8c7246f644374adfa97366af16b01086da53bd766417a315a0390a6",
+    "application": "a7bf0e36b8c7246f644374adfa97366af16b01086da53bd766417a315a0390a6"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyPageNavigation.kt",
+    "current": "1256961ea6d11a74d79e36c6b1603f7119fa0e0476d924c28c228ecef2ecced8",
+    "application": "1256961ea6d11a74d79e36c6b1603f7119fa0e0476d924c28c228ecef2ecced8"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyRouteFragment.kt",
+    "current": "09a831c1d5121f08f6cef24294516b647bd7892af461e1897acea241427cbae7",
+    "application": "09a831c1d5121f08f6cef24294516b647bd7892af461e1897acea241427cbae7"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyScrollView.kt",
+    "current": "5003de6cc40b730b875c0666d1c5ffd5e00e49886f6349d31c9e44ca1c6c7b80",
+    "application": "5003de6cc40b730b875c0666d1c5ffd5e00e49886f6349d31c9e44ca1c6c7b80"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelySheetFragment.kt",
+    "current": "737051638aee3abd082bd09f992c8068e484eba613838720d083bb19a1e57e04",
+    "application": "737051638aee3abd082bd09f992c8068e484eba613838720d083bb19a1e57e04"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyTextControls.kt",
+    "current": "6ddade01f128997010ceeab910f0b210a917d85a8b5ace6716abc4920b0e8aad",
+    "application": "6ddade01f128997010ceeab910f0b210a917d85a8b5ace6716abc4920b0e8aad"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyTextStyleResolver.kt",
+    "current": "02e6c7bdce18a8a0a1aa0e848e1e94412ec4e8b0ee1193d7b19145695fb2ef48",
+    "application": "02e6c7bdce18a8a0a1aa0e848e1e94412ec4e8b0ee1193d7b19145695fb2ef48"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyViewGroup.kt",
+    "current": "5504bd3dd23f6cbd0dc4efff1e8de2170b3730748fd0f25403082e3dbcf1c31e",
+    "application": "5504bd3dd23f6cbd0dc4efff1e8de2170b3730748fd0f25403082e3dbcf1c31e"
+  },
+  {
+    "path": "native/android/src/main/kotlin/com/natively/android/NativelyWireDecoder.kt",
+    "current": "5636da077c1c695dd8a4b91910305fa4addba768041f7d1cfabba300d176f80e",
+    "application": "5636da077c1c695dd8a4b91910305fa4addba768041f7d1cfabba300d176f80e"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyAppBarSearch.swift",
+    "current": "6f5fa197934a3aaf0e3a87b05ec0039030ff1d789887c1466f9f47a5bd196130",
+    "application": "6f5fa197934a3aaf0e3a87b05ec0039030ff1d789887c1466f9f47a5bd196130",
+    "nativeTests": "6f5fa197934a3aaf0e3a87b05ec0039030ff1d789887c1466f9f47a5bd196130"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyEnvironmentEvents.swift",
+    "current": "db48274c8df02da5b622864dd16fab90fcdca38e517693444ba39a0dd87dc04b",
+    "application": "db48274c8df02da5b622864dd16fab90fcdca38e517693444ba39a0dd87dc04b",
+    "nativeTests": "db48274c8df02da5b622864dd16fab90fcdca38e517693444ba39a0dd87dc04b"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIngressStore.swift",
+    "current": "35843e860c9248bfabf7adfefd2fe3051d9cbc9c7979f42f3c3ccaaa7ae10c0a",
+    "application": "35843e860c9248bfabf7adfefd2fe3051d9cbc9c7979f42f3c3ccaaa7ae10c0a",
+    "nativeTests": "35843e860c9248bfabf7adfefd2fe3051d9cbc9c7979f42f3c3ccaaa7ae10c0a"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift",
+    "current": "0eef344397d29955fa7b9df7ded82c8121fd9cd5fb5ae7366bf1396372d1e8cd",
+    "application": "0eef344397d29955fa7b9df7ded82c8121fd9cd5fb5ae7366bf1396372d1e8cd",
+    "nativeTests": "0eef344397d29955fa7b9df7ded82c8121fd9cd5fb5ae7366bf1396372d1e8cd"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift",
+    "current": "4fa9bb3c7f5efb36866aa716c4c4ed9ef688d26baf282400c02b04a3c76cb66c",
+    "application": "4fa9bb3c7f5efb36866aa716c4c4ed9ef688d26baf282400c02b04a3c76cb66c",
+    "nativeTests": "4fa9bb3c7f5efb36866aa716c4c4ed9ef688d26baf282400c02b04a3c76cb66c"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+    "current": "b6408662ce648bc1de12a7bf7b317ff1f957a406bcf2bde3d885b71defd979e2",
+    "application": "b6408662ce648bc1de12a7bf7b317ff1f957a406bcf2bde3d885b71defd979e2",
+    "nativeTests": "b6408662ce648bc1de12a7bf7b317ff1f957a406bcf2bde3d885b71defd979e2"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+    "current": "f7268c1e913d5a92d8a9b343b4285dc4793510826cf229ebe01d26e8bc862b1d",
+    "application": "f7268c1e913d5a92d8a9b343b4285dc4793510826cf229ebe01d26e8bc862b1d",
+    "nativeTests": "6cd2f1c2a40b0ba56abddfa219f8bc70de3c00080b3e4d9f533b2f4692899cdd"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyNavigationTransaction.swift",
+    "current": "d01977fe64837df79b53c5cfb1b548b3d7766b89184ce2d2f23423d95d0199f1",
+    "application": "d01977fe64837df79b53c5cfb1b548b3d7766b89184ce2d2f23423d95d0199f1",
+    "nativeTests": "d01977fe64837df79b53c5cfb1b548b3d7766b89184ce2d2f23423d95d0199f1"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyPageNavigation.swift",
+    "current": "688fd66819d19fd35315df2e05027d74e470dc513de2a3fb762021cfe0d026dd",
+    "application": "688fd66819d19fd35315df2e05027d74e470dc513de2a3fb762021cfe0d026dd",
+    "nativeTests": "688fd66819d19fd35315df2e05027d74e470dc513de2a3fb762021cfe0d026dd"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyPlatformStubs.swift",
+    "current": "dde1c6d63daaf856d1c4e136983efb3a5f62b67be1161d170cdab48ef3e46e9f",
+    "application": "dde1c6d63daaf856d1c4e136983efb3a5f62b67be1161d170cdab48ef3e46e9f",
+    "nativeTests": "dde1c6d63daaf856d1c4e136983efb3a5f62b67be1161d170cdab48ef3e46e9f"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyScrolling.swift",
+    "current": "0f2aab13b0000fa0265a31029ef5e72d504ad17031eff4cdded406fc83677b67",
+    "application": "0f2aab13b0000fa0265a31029ef5e72d504ad17031eff4cdded406fc83677b67",
+    "nativeTests": "0f2aab13b0000fa0265a31029ef5e72d504ad17031eff4cdded406fc83677b67"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelySymbolCatalogue.generated.swift",
+    "current": "bbbea3c279c1bbb8aa97db55071aac199570866e0abaf61c841c795a712cabca",
+    "application": "bbbea3c279c1bbb8aa97db55071aac199570866e0abaf61c841c795a712cabca",
+    "nativeTests": "bbbea3c279c1bbb8aa97db55071aac199570866e0abaf61c841c795a712cabca"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyTextControls.swift",
+    "current": "7f543cfd00b3f54565c9e971e5e5822b629c1c2cbb909171fe99543acbad1598",
+    "application": "7f543cfd00b3f54565c9e971e5e5822b629c1c2cbb909171fe99543acbad1598",
+    "nativeTests": "7f543cfd00b3f54565c9e971e5e5822b629c1c2cbb909171fe99543acbad1598"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyTextStyleResolver.swift",
+    "current": "580eca368ff4a23048f9d8ae610c1f60f1b42c27d79ab46281a42d45baa94aff",
+    "application": "580eca368ff4a23048f9d8ae610c1f60f1b42c27d79ab46281a42d45baa94aff",
+    "nativeTests": "580eca368ff4a23048f9d8ae610c1f60f1b42c27d79ab46281a42d45baa94aff"
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyWire.swift",
+    "current": "fa682059b97a5816fdcbe3c4cbfdc78b529e64960ba86620d0fc810064a95906",
+    "application": "fa682059b97a5816fdcbe3c4cbfdc78b529e64960ba86620d0fc810064a95906",
+    "nativeTests": "fa682059b97a5816fdcbe3c4cbfdc78b529e64960ba86620d0fc810064a95906"
+  }
+]

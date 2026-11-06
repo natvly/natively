@@ -1,0 +1,428 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:natively_engine/natively_engine.dart';
+import 'package:natively_foundation/natively_foundation.dart';
+import 'package:natively_framework/natively_framework.dart';
+import 'package:natively_layout/natively_layout.dart';
+import 'package:natively_native_model/natively_native_model.dart';
+import 'package:natively_widgets/natively_widgets.dart' hide VoidCallback;
+import 'package:test/test.dart';
+
+class _Measurement extends IntrinsicMeasurementService {
+  @override
+  MeasurementResult measure(MeasurementRequest request) =>
+      const MeasurementResult(size: Size(40, 20));
+
+  @override
+  List<MeasurementResult> measureBatch(List<MeasurementRequest> requests) =>
+      requests.map(measure).toList();
+
+  @override
+  List<MeasurementResult> measureButtonBatch(
+    List<ConfiguredButtonMeasurementRequest> requests,
+  ) =>
+      requests.map((_) => const MeasurementResult(size: Size(48, 48))).toList();
+
+  @override
+  MeasurementResult measureAppBar(StaticAppBarMeasurementRequest request) =>
+      MeasurementResult(size: Size(request.width, 64));
+}
+
+class _Consumer implements MutationConsumer {
+  @override
+  void consume(MutationBatch batch) {}
+}
+
+class _Fixture {
+  _Fixture(
+    Widget child, {
+    int platform = 2,
+    int capability = 2,
+    int subtreeCapability = 1,
+    int? iosMajor,
+    int iosMinor = 0,
+  }) {
+    engine = NativelyEngine(layoutOwner: owner, consumer: _Consumer());
+    root =
+        NativeControlRoot(
+            measurementService: measurement,
+            child: _TestEnvironment(direction: direction, child: child),
+          ).createElement()
+          ..assignScheduler(engine.dirtyQueue)
+          ..updateMeasurementContext(
+            ConfiguredButtonMeasurementContext(
+              platform: platform,
+              mappingVersion: platform == 2 ? 3 : 9,
+              osMajorVersion: platform == 2 ? 36 : iosMajor ?? 27,
+              osMinorVersion: platform == 2 ? 0 : iosMinor,
+              osPatchVersion: 0,
+              metricContextSerial: 7,
+              density: 2,
+              locale: 'en',
+              resourceIdentity: 'menu-test',
+              appBarMenuVersion: capability,
+              appBarButtonHostingVersion: 1,
+              appBarSubtreeVersion: subtreeCapability,
+              staticAppBarMeasurementVersion: 4,
+              nativeButtonTypographyVersion: 1,
+              nativeButtonIconMetricsVersion: 1,
+            ),
+          )
+          ..mount(null, null);
+    engine.rootElement = root;
+    engine.materializer = DelegateNativeTreeMaterializer(
+      root.materialise,
+      materialiseIncrementalCallback: (_, previous) =>
+          NativeMaterializationResult(
+            snapshot: root.materialiseIncremental(previous),
+            changeSet: root.changeSet,
+          ),
+    );
+    owner.rootNode = root.layoutNode;
+    owner.stageRootConstraints(BoxConstraints.tight(const Size(400, 800)));
+    engine.flush();
+  }
+
+  final direction = TextDirection.ltr;
+
+  final owner = LayoutOwner();
+  final measurement = _Measurement();
+  late final NativelyEngine engine;
+  late final NativeControlRootElement root;
+
+  NativeNode get trigger => engine.committedSnapshot.nodes.values.singleWhere(
+    (n) =>
+        n.properties['semanticsLabel'] == const NativeValue.string('Subject'),
+  );
+  Map<String, dynamic> get descriptor =>
+      jsonDecode((trigger.properties['menuAnchor'] as NativeStringValue).value)
+          as Map<String, dynamic>;
+  List<Map<String, dynamic>> get rows =>
+      (descriptor['items'] as List).cast<Map<String, dynamic>>();
+
+  String get token => rows.first['token'] as String;
+
+  void dispose() {
+    owner.rootNode = null;
+    root.deactivate();
+    root.unmount();
+  }
+
+  void select(String token) => root.dispatchEvent(
+    NativeEventDescriptor(nodeId: trigger.id, eventType: 'nativeMenuSelect'),
+    (ByteData(8)..setUint64(0, int.parse(token, radix: 16), Endian.little))
+        .buffer
+        .asUint8List(),
+  );
+
+  void update(Widget child) {
+    root.update(
+      NativeControlRoot(
+        measurementService: measurement,
+        child: _TestEnvironment(direction: direction, child: child),
+      ),
+    );
+    engine.flush();
+  }
+}
+
+class _TestEnvironment extends StatelessWidget {
+  const _TestEnvironment({required this.direction, required this.child});
+
+  final TextDirection direction;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: direction,
+    child: MediaQuery(
+      data: const MediaQueryData(size: Size(400, 800)),
+      child: child,
+    ),
+  );
+}
+
+class _Case extends StatelessWidget {
+  const _Case({
+    required this.profile,
+    required this.slot,
+    this.menu = false,
+    this.enabled = true,
+    this.selected = false,
+    this.style,
+    this.themeStyle,
+    this.iconColor,
+    this.ios,
+    this.states,
+    this.callback,
+  });
+
+  final int profile;
+  final int slot;
+  final bool menu;
+  final bool enabled;
+  final bool selected;
+  final ButtonStyle? style;
+  final ButtonStyle? themeStyle;
+  final Color? iconColor;
+  final IOSButtonConfiguration? ios;
+  final WidgetStatesController? states;
+  final void Function()? callback;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = Icon.adaptive(
+      material: Icons.add,
+      sfSymbol: SFSymbols.plus,
+      color: iconColor,
+    );
+    final action = enabled ? callback ?? () {} : null;
+    final button = switch (profile) {
+      1 => IconButton(
+        onPressed: action,
+        icon: icon,
+        tooltip: 'Subject',
+        style: style,
+        ios: ios,
+        isSelected: selected,
+        statesController: states,
+      ),
+      2 => IconButton.filled(
+        onPressed: action,
+        icon: icon,
+        tooltip: 'Subject',
+        style: style,
+        ios: ios,
+        isSelected: selected,
+        statesController: states,
+      ),
+      3 => IconButton.filledTonal(
+        onPressed: action,
+        icon: icon,
+        tooltip: 'Subject',
+        style: style,
+        ios: ios,
+        isSelected: selected,
+        statesController: states,
+      ),
+      _ => IconButton.outlined(
+        onPressed: action,
+        icon: icon,
+        tooltip: 'Subject',
+        style: style,
+        ios: ios,
+        isSelected: selected,
+        statesController: states,
+      ),
+    };
+    final subject = menu
+        ? MenuAnchor(
+            menuChildren: [
+              MenuItemButton(onPressed: () {}, child: const Text('Select')),
+            ],
+            child: button,
+          )
+        : button;
+    return IconButtonTheme(
+      data: IconButtonThemeData(style: themeStyle),
+      child: slot == 0
+          ? subject
+          : Scaffold(
+              appBar: AppBar(
+                leading: slot == 1 ? subject : null,
+                actions: slot == 2 ? [subject] : const [],
+              ),
+            ),
+    );
+  }
+}
+
+void main() {
+  for (final platform in [1, 2]) {
+    for (var profile = 1; profile <= 4; profile++) {
+      for (var slot = 0; slot <= 2; slot++) {
+        test(
+          'local icon foreground beats theme icon platform=$platform profile=$profile slot=$slot',
+          () {
+            final fixture = _Fixture(
+              _Case(
+                profile: profile,
+                slot: slot,
+                style: IconButton.styleFrom(foregroundColor: Colors.red),
+                themeStyle: const ButtonStyle(
+                  iconColor: WidgetStatePropertyAll(Colors.green),
+                ),
+              ),
+              platform: platform,
+              capability: 4,
+            );
+            addTearDown(fixture.dispose);
+            expect(
+              fixture.trigger.properties['buttonIconColor'],
+              NativeValue.color(Colors.red.value),
+            );
+          },
+        );
+
+        test(
+          'menu association leaves native style unchanged platform=$platform profile=$profile slot=$slot',
+          () {
+            const style = ButtonStyle(
+              foregroundColor: WidgetStatePropertyAll(Colors.red),
+              padding: WidgetStatePropertyAll(EdgeInsets.all(10)),
+              side: WidgetStatePropertyAll(
+                BorderSide(color: Colors.green, width: 2),
+              ),
+            );
+            final ordinary = _Fixture(
+              _Case(profile: profile, slot: slot, style: style),
+              platform: platform,
+              capability: 4,
+            );
+            final menu = _Fixture(
+              _Case(profile: profile, slot: slot, style: style, menu: true),
+              platform: platform,
+              capability: 4,
+            );
+            addTearDown(ordinary.dispose);
+            addTearDown(menu.dispose);
+            final properties = Map.of(menu.trigger.properties)
+              ..remove('menuAnchor');
+            expect(properties, ordinary.trigger.properties);
+            expect(menu.trigger.dartFrame, ordinary.trigger.dartFrame);
+            expect(
+              menu.trigger.hasNativeOwnedGeometry,
+              ordinary.trigger.hasNativeOwnedGeometry,
+            );
+          },
+        );
+
+        for (final menu in [false, true]) {
+          test(
+            'retained state/style/clear platform=$platform profile=$profile slot=$slot menu=$menu',
+            () {
+              final states = WidgetStatesController();
+              addTearDown(states.dispose);
+              var calls = 0;
+              final foreground = const WidgetStateProperty<Color?>.fromMap({
+                WidgetState.disabled: Color(0xffef9a9a),
+                WidgetState.selected: Colors.blue,
+                WidgetState.focused: Color(0xffff9800),
+                WidgetState.pressed: Color(0xff9c27b0),
+                WidgetState.any: Colors.red,
+              });
+              final style = ButtonStyle(
+                foregroundColor: foreground,
+                iconSize: const WidgetStatePropertyAll(30),
+                padding: const WidgetStatePropertyAll(EdgeInsets.all(10)),
+                side: const WidgetStatePropertyAll(
+                  BorderSide(color: Colors.green, width: 2),
+                ),
+              );
+              final fixture = _Fixture(
+                _Case(
+                  profile: profile,
+                  slot: slot,
+                  menu: menu,
+                  states: states,
+                  style: style,
+                  callback: () => calls++,
+                ),
+                platform: platform,
+                capability: 4,
+              );
+              addTearDown(fixture.dispose);
+              void update({
+                ButtonStyle? local,
+                ButtonStyle? theme,
+                Color? icon,
+                bool enabled = true,
+                bool selected = false,
+                IOSButtonConfiguration? ios,
+              }) => fixture.update(
+                _Case(
+                  profile: profile,
+                  slot: slot,
+                  menu: menu,
+                  enabled: enabled,
+                  selected: selected,
+                  states: states,
+                  style: local,
+                  themeStyle: theme,
+                  iconColor: icon,
+                  ios: ios,
+                  callback: () => calls++,
+                ),
+              );
+              final id = fixture.trigger.id;
+              void color(Color expected) {
+                expect(fixture.trigger.id, id);
+                expect(
+                  fixture.trigger.properties['buttonIconColor'],
+                  NativeValue.color(expected.value),
+                );
+              }
+
+              color(Colors.red);
+              expect(
+                fixture.trigger.properties['buttonIconSize'],
+                const NativeValue.double(30),
+              );
+              expect(
+                fixture.trigger.properties['buttonBorderWidth'],
+                const NativeValue.double(2),
+              );
+              states.update(WidgetState.pressed, true);
+              fixture.engine.flush();
+              color(const Color(0xff9c27b0));
+              states.update(WidgetState.pressed, false);
+              states.update(WidgetState.focused, true);
+              fixture.engine.flush();
+              color(const Color(0xffff9800));
+              update(local: style, selected: true);
+              color(Colors.blue);
+              update(local: style, enabled: false, selected: true);
+              color(const Color(0xffef9a9a));
+              fixture.root.dispatchEvent(
+                NativeEventDescriptor(nodeId: id, eventType: 'onPressed'),
+              );
+              expect(calls, 0);
+              update(local: style, icon: Colors.green);
+              color(Colors.green);
+              fixture.root.dispatchEvent(
+                NativeEventDescriptor(nodeId: id, eventType: 'onPressed'),
+              );
+              expect(calls, 1);
+              states.update(WidgetState.focused, false);
+              update(theme: style);
+              color(Colors.red);
+              if (platform == 1) {
+                update(
+                  local: style,
+                  icon: Colors.green,
+                  ios: const IOSButtonStyle(foregroundColor: Colors.blue),
+                );
+                color(Colors.blue);
+              }
+              update();
+              expect(fixture.trigger.id, id);
+              expect(
+                fixture.trigger.properties,
+                isNot(contains('buttonIconColor')),
+              );
+              expect(
+                fixture.trigger.properties,
+                isNot(contains('buttonBorderWidth')),
+              );
+              expect(
+                fixture.trigger.properties['buttonIconSize'],
+                NativeValue.double(platform == 1 ? 0 : -1),
+              );
+            },
+          );
+        }
+      }
+    }
+  }
+}

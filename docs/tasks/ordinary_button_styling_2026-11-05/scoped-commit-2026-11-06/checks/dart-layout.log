@@ -1,0 +1,8 @@
+00:00 +0: loading test/configured_button_measurement_cache_test.dart
+00:00 +0: body preferred dimensions are independent cache inputs
+00:00 +1: disjoint keys preserve legacy height equality and every admitted metric input
+00:00 +2: one LRU deduplicates misses, shares eviction and never queries context on hits
+00:00 +3: one invalid miss publishes none, preserving an earlier valid entry
+00:00 +4: Dart constrains native preferred information in both axes without another query
+00:00 +5: text-only services explicitly reject nonempty button operations
+00:00 +6: All tests passed!

@@ -1,0 +1,1522 @@
+[
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 1,
+    "image": "217B1847-F3F6-4227-8E4F-D0D733EB6642.png",
+    "label": "Leading menu",
+    "nativeFramePoints": [
+      24.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      72,
+      186,
+      168,
+      132
+    ],
+    "painted": "Leading menu: green [72,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 1,
+    "image": "217B1847-F3F6-4227-8E4F-D0D733EB6642.png",
+    "label": "Action ordinary",
+    "nativeFramePoints": [
+      284.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      852,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action ordinary: green [852,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 1,
+    "image": "217B1847-F3F6-4227-8E4F-D0D733EB6642.png",
+    "label": "Action menu",
+    "nativeFramePoints": [
+      360.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      1080,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action menu: green [1080,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 1,
+    "image": "217B1847-F3F6-4227-8E4F-D0D733EB6642.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,399,168,168] pixels=3127"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 1,
+    "image": "217B1847-F3F6-4227-8E4F-D0D733EB6642.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,399,168,168] pixels=3137"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 2,
+    "image": "6B06F242-FC95-4F8C-ABA7-1C61C8E4FEF1.png",
+    "label": "Leading menu",
+    "nativeFramePoints": [
+      24.0,
+      66.0,
+      51.7,
+      36.0
+    ],
+    "scannedFramePixels": [
+      72,
+      198,
+      155,
+      108
+    ],
+    "painted": "Leading menu: green [72,198,155,108] pixels=2492"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 2,
+    "image": "6B06F242-FC95-4F8C-ABA7-1C61C8E4FEF1.png",
+    "label": "Action ordinary",
+    "nativeFramePoints": [
+      292.7,
+      66.0,
+      51.7,
+      36.0
+    ],
+    "scannedFramePixels": [
+      878,
+      198,
+      155,
+      108
+    ],
+    "painted": "Action ordinary: green [878,198,155,108] pixels=2492"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 2,
+    "image": "6B06F242-FC95-4F8C-ABA7-1C61C8E4FEF1.png",
+    "label": "Action menu",
+    "nativeFramePoints": [
+      364.3,
+      66.0,
+      51.7,
+      36.0
+    ],
+    "scannedFramePixels": [
+      1093,
+      198,
+      155,
+      108
+    ],
+    "painted": "Action menu: green [1093,198,155,108] pixels=2492"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 2,
+    "image": "6B06F242-FC95-4F8C-ABA7-1C61C8E4FEF1.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,399,168,168] pixels=2961"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 2,
+    "image": "6B06F242-FC95-4F8C-ABA7-1C61C8E4FEF1.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,399,168,168] pixels=2961"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 3,
+    "image": "7DC741CA-BB46-4A38-B1FA-1693ACB74771.png",
+    "label": "Leading menu",
+    "nativeFramePoints": [
+      24.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      72,
+      186,
+      168,
+      132
+    ],
+    "painted": "Leading menu: green [72,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 3,
+    "image": "7DC741CA-BB46-4A38-B1FA-1693ACB74771.png",
+    "label": "Action ordinary",
+    "nativeFramePoints": [
+      284.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      852,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action ordinary: green [852,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 3,
+    "image": "7DC741CA-BB46-4A38-B1FA-1693ACB74771.png",
+    "label": "Action menu",
+    "nativeFramePoints": [
+      360.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      1080,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action menu: green [1080,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 3,
+    "image": "7DC741CA-BB46-4A38-B1FA-1693ACB74771.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,399,168,168] pixels=3128"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 3,
+    "image": "7DC741CA-BB46-4A38-B1FA-1693ACB74771.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,399,168,168] pixels=3137"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 4,
+    "image": "7FB41849-4EFA-4DD7-A4AB-1E636D017D80.png",
+    "label": "Leading menu",
+    "nativeFramePoints": [
+      24.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      72,
+      186,
+      168,
+      132
+    ],
+    "painted": "Leading menu: green [72,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 4,
+    "image": "7FB41849-4EFA-4DD7-A4AB-1E636D017D80.png",
+    "label": "Action ordinary",
+    "nativeFramePoints": [
+      284.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      852,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action ordinary: green [852,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 4,
+    "image": "7FB41849-4EFA-4DD7-A4AB-1E636D017D80.png",
+    "label": "Action menu",
+    "nativeFramePoints": [
+      360.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      1080,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action menu: green [1080,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 4,
+    "image": "7FB41849-4EFA-4DD7-A4AB-1E636D017D80.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,399,168,168] pixels=3127"
+  },
+  {
+    "source": "application",
+    "theme": "light",
+    "profile": 4,
+    "image": "7FB41849-4EFA-4DD7-A4AB-1E636D017D80.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,399,168,168] pixels=3137"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 1,
+    "image": "C115F216-AB5C-42FB-80E6-FD9447C0563F.png",
+    "label": "Leading menu",
+    "nativeFramePoints": [
+      24.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      72,
+      186,
+      168,
+      132
+    ],
+    "painted": "Leading menu: green [72,186,168,132] pixels=2668"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 1,
+    "image": "C115F216-AB5C-42FB-80E6-FD9447C0563F.png",
+    "label": "Action ordinary",
+    "nativeFramePoints": [
+      284.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      852,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action ordinary: green [852,186,168,132] pixels=2668"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 1,
+    "image": "C115F216-AB5C-42FB-80E6-FD9447C0563F.png",
+    "label": "Action menu",
+    "nativeFramePoints": [
+      360.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      1080,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action menu: green [1080,186,168,132] pixels=2668"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 1,
+    "image": "C115F216-AB5C-42FB-80E6-FD9447C0563F.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,399,168,168] pixels=2934"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 1,
+    "image": "C115F216-AB5C-42FB-80E6-FD9447C0563F.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,399,168,168] pixels=2936"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 2,
+    "image": "2C15A9C5-D317-4A1C-B1FE-E30DCEE363D0.png",
+    "label": "Leading menu",
+    "nativeFramePoints": [
+      24.0,
+      66.0,
+      51.7,
+      36.0
+    ],
+    "scannedFramePixels": [
+      72,
+      198,
+      155,
+      108
+    ],
+    "painted": "Leading menu: green [72,198,155,108] pixels=2500"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 2,
+    "image": "2C15A9C5-D317-4A1C-B1FE-E30DCEE363D0.png",
+    "label": "Action ordinary",
+    "nativeFramePoints": [
+      292.7,
+      66.0,
+      51.7,
+      36.0
+    ],
+    "scannedFramePixels": [
+      878,
+      198,
+      155,
+      108
+    ],
+    "painted": "Action ordinary: green [878,198,155,108] pixels=2500"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 2,
+    "image": "2C15A9C5-D317-4A1C-B1FE-E30DCEE363D0.png",
+    "label": "Action menu",
+    "nativeFramePoints": [
+      364.3,
+      66.0,
+      51.7,
+      36.0
+    ],
+    "scannedFramePixels": [
+      1093,
+      198,
+      155,
+      108
+    ],
+    "painted": "Action menu: green [1093,198,155,108] pixels=2500"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 2,
+    "image": "2C15A9C5-D317-4A1C-B1FE-E30DCEE363D0.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,399,168,168] pixels=2942"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 2,
+    "image": "2C15A9C5-D317-4A1C-B1FE-E30DCEE363D0.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,399,168,168] pixels=2945"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 3,
+    "image": "9C10A9FE-15BD-4614-9B63-8A5126838ECB.png",
+    "label": "Leading menu",
+    "nativeFramePoints": [
+      24.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      72,
+      186,
+      168,
+      132
+    ],
+    "painted": "Leading menu: green [72,186,168,132] pixels=2668"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 3,
+    "image": "9C10A9FE-15BD-4614-9B63-8A5126838ECB.png",
+    "label": "Action ordinary",
+    "nativeFramePoints": [
+      284.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      852,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action ordinary: green [852,186,168,132] pixels=2668"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 3,
+    "image": "9C10A9FE-15BD-4614-9B63-8A5126838ECB.png",
+    "label": "Action menu",
+    "nativeFramePoints": [
+      360.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      1080,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action menu: green [1080,186,168,132] pixels=2668"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 3,
+    "image": "9C10A9FE-15BD-4614-9B63-8A5126838ECB.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,399,168,168] pixels=2934"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 3,
+    "image": "9C10A9FE-15BD-4614-9B63-8A5126838ECB.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,399,168,168] pixels=2936"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 4,
+    "image": "12748FD9-9FC5-4BEB-90E0-D763B75D2037.png",
+    "label": "Leading menu",
+    "nativeFramePoints": [
+      24.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      72,
+      186,
+      168,
+      132
+    ],
+    "painted": "Leading menu: green [72,186,168,132] pixels=2668"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 4,
+    "image": "12748FD9-9FC5-4BEB-90E0-D763B75D2037.png",
+    "label": "Action ordinary",
+    "nativeFramePoints": [
+      284.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      852,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action ordinary: green [852,186,168,132] pixels=2668"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 4,
+    "image": "12748FD9-9FC5-4BEB-90E0-D763B75D2037.png",
+    "label": "Action menu",
+    "nativeFramePoints": [
+      360.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      1080,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action menu: green [1080,186,168,132] pixels=2668"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 4,
+    "image": "12748FD9-9FC5-4BEB-90E0-D763B75D2037.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,399,168,168] pixels=2934"
+  },
+  {
+    "source": "application",
+    "theme": "dark",
+    "profile": 4,
+    "image": "12748FD9-9FC5-4BEB-90E0-D763B75D2037.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      133.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      399,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,399,168,168] pixels=2936"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 1,
+    "image": "0AC57265-B9B3-4454-A7E6-DDB63C7CBE5E.png",
+    "label": "Leading menu",
+    "nativeFramePoints": [
+      24.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      72,
+      186,
+      168,
+      132
+    ],
+    "painted": "Leading menu: green [72,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 1,
+    "image": "0AC57265-B9B3-4454-A7E6-DDB63C7CBE5E.png",
+    "label": "Action ordinary",
+    "nativeFramePoints": [
+      284.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      852,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action ordinary: green [852,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 1,
+    "image": "0AC57265-B9B3-4454-A7E6-DDB63C7CBE5E.png",
+    "label": "Action menu",
+    "nativeFramePoints": [
+      360.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      1080,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action menu: green [1080,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 1,
+    "image": "0AC57265-B9B3-4454-A7E6-DDB63C7CBE5E.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      210.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      630,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,630,168,168] pixels=3122"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 1,
+    "image": "0AC57265-B9B3-4454-A7E6-DDB63C7CBE5E.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      210.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      630,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,630,168,168] pixels=3132"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 2,
+    "image": "8CA7BF9E-B347-4020-A2D1-D49122E5DC56.png",
+    "label": "Leading menu",
+    "nativeFramePoints": [
+      24.0,
+      66.0,
+      51.7,
+      36.0
+    ],
+    "scannedFramePixels": [
+      72,
+      198,
+      155,
+      108
+    ],
+    "painted": "Leading menu: green [72,198,155,108] pixels=2484"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 2,
+    "image": "8CA7BF9E-B347-4020-A2D1-D49122E5DC56.png",
+    "label": "Action ordinary",
+    "nativeFramePoints": [
+      292.7,
+      66.0,
+      51.7,
+      36.0
+    ],
+    "scannedFramePixels": [
+      878,
+      198,
+      155,
+      108
+    ],
+    "painted": "Action ordinary: green [878,198,155,108] pixels=2484"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 2,
+    "image": "8CA7BF9E-B347-4020-A2D1-D49122E5DC56.png",
+    "label": "Action menu",
+    "nativeFramePoints": [
+      364.3,
+      66.0,
+      51.7,
+      36.0
+    ],
+    "scannedFramePixels": [
+      1093,
+      198,
+      155,
+      108
+    ],
+    "painted": "Action menu: green [1093,198,155,108] pixels=2484"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 2,
+    "image": "8CA7BF9E-B347-4020-A2D1-D49122E5DC56.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      210.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      630,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,630,168,168] pixels=2960"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 2,
+    "image": "8CA7BF9E-B347-4020-A2D1-D49122E5DC56.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      210.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      630,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,630,168,168] pixels=2960"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 3,
+    "image": "A60461F3-BE21-4116-BA40-E755C24C32A7.png",
+    "label": "Leading menu",
+    "nativeFramePoints": [
+      24.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      72,
+      186,
+      168,
+      132
+    ],
+    "painted": "Leading menu: green [72,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 3,
+    "image": "A60461F3-BE21-4116-BA40-E755C24C32A7.png",
+    "label": "Action ordinary",
+    "nativeFramePoints": [
+      284.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      852,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action ordinary: green [852,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 3,
+    "image": "A60461F3-BE21-4116-BA40-E755C24C32A7.png",
+    "label": "Action menu",
+    "nativeFramePoints": [
+      360.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      1080,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action menu: green [1080,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 3,
+    "image": "A60461F3-BE21-4116-BA40-E755C24C32A7.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      210.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      630,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,630,168,168] pixels=3121"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 3,
+    "image": "A60461F3-BE21-4116-BA40-E755C24C32A7.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      210.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      630,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,630,168,168] pixels=3131"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 4,
+    "image": "D180CCE4-D2D4-4405-91A3-2FB324CE8312.png",
+    "label": "Leading menu",
+    "nativeFramePoints": [
+      24.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      72,
+      186,
+      168,
+      132
+    ],
+    "painted": "Leading menu: green [72,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 4,
+    "image": "D180CCE4-D2D4-4405-91A3-2FB324CE8312.png",
+    "label": "Action ordinary",
+    "nativeFramePoints": [
+      284.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      852,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action ordinary: green [852,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 4,
+    "image": "D180CCE4-D2D4-4405-91A3-2FB324CE8312.png",
+    "label": "Action menu",
+    "nativeFramePoints": [
+      360.0,
+      62.0,
+      56.0,
+      44.0
+    ],
+    "scannedFramePixels": [
+      1080,
+      186,
+      168,
+      132
+    ],
+    "painted": "Action menu: green [1080,186,168,132] pixels=2902"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 4,
+    "image": "D180CCE4-D2D4-4405-91A3-2FB324CE8312.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      210.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      630,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,630,168,168] pixels=3121"
+  },
+  {
+    "source": "application",
+    "theme": "light-large",
+    "profile": 4,
+    "image": "D180CCE4-D2D4-4405-91A3-2FB324CE8312.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      210.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      630,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,630,168,168] pixels=3131"
+  },
+  {
+    "source": "reference",
+    "theme": "light",
+    "profile": 1,
+    "image": "898AEFE1-5F32-47BC-85A6-77C01212C7D6.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,366,168,168] pixels=3124"
+  },
+  {
+    "source": "reference",
+    "theme": "light",
+    "profile": 1,
+    "image": "898AEFE1-5F32-47BC-85A6-77C01212C7D6.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,366,168,168] pixels=3132"
+  },
+  {
+    "source": "reference",
+    "theme": "light",
+    "profile": 2,
+    "image": "076EB35A-02DD-4DD5-B4E5-3C28A9BBBE45.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,366,168,168] pixels=2960"
+  },
+  {
+    "source": "reference",
+    "theme": "light",
+    "profile": 2,
+    "image": "076EB35A-02DD-4DD5-B4E5-3C28A9BBBE45.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,366,168,168] pixels=2960"
+  },
+  {
+    "source": "reference",
+    "theme": "light",
+    "profile": 3,
+    "image": "B2AA1796-9221-426F-86B0-62655AB8881B.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,366,168,168] pixels=3124"
+  },
+  {
+    "source": "reference",
+    "theme": "light",
+    "profile": 3,
+    "image": "B2AA1796-9221-426F-86B0-62655AB8881B.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,366,168,168] pixels=3132"
+  },
+  {
+    "source": "reference",
+    "theme": "light",
+    "profile": 4,
+    "image": "5EE04B22-0AC1-4FFF-A6DF-F35CCAB50ADB.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,366,168,168] pixels=3124"
+  },
+  {
+    "source": "reference",
+    "theme": "light",
+    "profile": 4,
+    "image": "5EE04B22-0AC1-4FFF-A6DF-F35CCAB50ADB.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,366,168,168] pixels=3132"
+  },
+  {
+    "source": "reference",
+    "theme": "dark",
+    "profile": 1,
+    "image": "1507AE7A-B113-411D-BB6D-E5020D950C01.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,366,168,168] pixels=2931"
+  },
+  {
+    "source": "reference",
+    "theme": "dark",
+    "profile": 1,
+    "image": "1507AE7A-B113-411D-BB6D-E5020D950C01.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,366,168,168] pixels=2932"
+  },
+  {
+    "source": "reference",
+    "theme": "dark",
+    "profile": 2,
+    "image": "1286EE0C-1B08-4F54-8F4A-6FCE14AF7F32.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,366,168,168] pixels=2940"
+  },
+  {
+    "source": "reference",
+    "theme": "dark",
+    "profile": 2,
+    "image": "1286EE0C-1B08-4F54-8F4A-6FCE14AF7F32.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,366,168,168] pixels=2941"
+  },
+  {
+    "source": "reference",
+    "theme": "dark",
+    "profile": 3,
+    "image": "8F38ECCF-E20C-4BC1-B40F-73EBFC17C05E.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,366,168,168] pixels=2931"
+  },
+  {
+    "source": "reference",
+    "theme": "dark",
+    "profile": 3,
+    "image": "8F38ECCF-E20C-4BC1-B40F-73EBFC17C05E.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,366,168,168] pixels=2932"
+  },
+  {
+    "source": "reference",
+    "theme": "dark",
+    "profile": 4,
+    "image": "71A5FADB-5950-4D2D-974C-8D7C4DC69B60.png",
+    "label": "Body ordinary",
+    "nativeFramePoints": [
+      0.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      0,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body ordinary: green [0,366,168,168] pixels=2931"
+  },
+  {
+    "source": "reference",
+    "theme": "dark",
+    "profile": 4,
+    "image": "71A5FADB-5950-4D2D-974C-8D7C4DC69B60.png",
+    "label": "Body menu",
+    "nativeFramePoints": [
+      56.0,
+      122.0,
+      56.0,
+      56.0
+    ],
+    "scannedFramePixels": [
+      168,
+      366,
+      168,
+      168
+    ],
+    "painted": "Body menu: green [168,366,168,168] pixels=2932"
+  }
+]

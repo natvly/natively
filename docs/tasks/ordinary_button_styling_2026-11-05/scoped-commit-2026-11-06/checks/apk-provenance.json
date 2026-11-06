@@ -1,0 +1,6 @@
+{
+  "artifact": "/Users/binemmanuel/.codex/tmp/natively-menu-scoped-commit-20261106/application/build/app/outputs/apk/debug/app-debug.apk",
+  "bytes": 103883152,
+  "sha256": "5df334033223c9dc218eacb1c9152c64a5c67228467a90c1bd20805a1b6fd9bc",
+  "build": "Offline final staged production native sources; fixture JNI package substitutions; debug-only artifact, not committed; not the original extraction graph or release-size measurement."
+}

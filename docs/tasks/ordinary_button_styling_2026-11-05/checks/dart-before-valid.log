@@ -1,0 +1,25 @@
+00:00 +0: loading test/text_button_projection_test.dart
+00:00 +0: iOS content precedence and retained clearing icon=false
+00:00 +0 -1: iOS content precedence and retained clearing icon=false [E]
+  Expected: <20>
+    Actual: <14.0>
+  
+  package:matcher                              expect
+  test/text_button_projection_test.dart 394:7  main.<fn>
+  
+00:00 +0 -1: iOS content precedence and retained clearing icon=true
+00:00 +0 -2: iOS content precedence and retained clearing icon=true [E]
+  Expected: <20>
+    Actual: <14.0>
+  
+  package:matcher                              expect
+  test/text_button_projection_test.dart 394:7  main.<fn>
+  
+00:00 +0 -2: Some tests failed.
+
+Failing tests:
+  test/text_button_projection_test.dart: iOS content precedence and retained clearing icon=false
+  test/text_button_projection_test.dart: iOS content precedence and retained clearing icon=true
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

@@ -2080,4 +2080,19 @@ This supersedes older-runtime execution as a blocker for the initial scope, not
 its unproven mapping/execution. The [current availability report](tasks/app_bar_native_menu_2026-11-03/implementation/availability-2026-11-05/README.md)
 tracks the prepared older-runtime follow-up and distinguishes fresh checks from
 reused overlap/native evidence. Manual UIKit VoiceOver and hardware-keyboard
-acceptance remain unverified. N1 stays pending/unimplemented; Phase15 stays open.
+acceptance were unverified at that amendment; the later owner confirmation below
+accepts them as satisfactory without inferred per-case evidence. N1 stays
+pending/unimplemented; Phase15 stays open.
+
+### Phase15 MenuItemButton styling continuation — 5 November 2026
+
+Owner-approved ADR-0047 S1–S3 adds the bounded native ButtonStyle projection and
+menu descriptor/capability4 through existing owners. The [consolidated styling report](tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/README.md)
+records the implemented per-platform mapping, defaults, no-ops and clearing,
+52 Dart / 27 transport / 8 Android / 60 UIKit passing tests, and inspected actual
+application/native-reference input and visuals. It is not an exported commit validation.
+Checkbox/Submenu styles and full Flutter menu styling remain outside admission.
+The supplemental search-group/retained-avatar fixes remain part of the baseline.
+Manual UIKit keyboard and VoiceOver are owner-confirmed; no individual results are
+invented. Initial Android24+/UIKit17.4+ availability is unchanged. N1 remains
+pending and unimplemented. This does not complete Phase15.

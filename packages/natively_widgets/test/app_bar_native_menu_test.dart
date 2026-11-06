@@ -45,6 +45,7 @@ class _Fixture {
     int subtreeCapability = 1,
     int? iosMajor,
     int iosMinor = 0,
+    this.direction = TextDirection.ltr,
   }) {
     engine = NativelyEngine(layoutOwner: owner, consumer: _Consumer());
     root = config(child).createElement()
@@ -83,6 +84,8 @@ class _Fixture {
     engine.flush();
   }
 
+  final TextDirection direction;
+
   final owner = LayoutOwner();
   final measurement = _Measurement();
   late final NativelyEngine engine;
@@ -91,7 +94,7 @@ class _Fixture {
   NativeControlRoot config(Widget child) => NativeControlRoot(
     measurementService: measurement,
     child: Directionality(
-      textDirection: TextDirection.ltr,
+      textDirection: direction,
       child: MediaQuery(
         data: const MediaQueryData(size: Size(400, 800)),
         child: child,
@@ -182,6 +185,23 @@ class _MenuBar extends StatelessWidget {
     ),
     body: const Text('Body'),
   );
+}
+
+class _DestructivePage extends StatelessWidget {
+  const _DestructivePage({
+    required this.body,
+    required this.controller,
+    required this.items,
+  });
+
+  final bool body;
+  final MenuController controller;
+  final List<Widget> items;
+
+  @override
+  Widget build(BuildContext context) => body
+      ? _BodyMenu(controller: controller, items: items)
+      : _MenuBar(controller: controller, items: items);
 }
 
 class _Avatar extends StatefulWidget {
@@ -583,10 +603,522 @@ class _AvailabilityPage extends StatelessWidget {
 
 void main() {
   test(
+    'menu no-ops validate values without ordinary button mapping restrictions',
+    () {
+      for (final platform in [1, 2]) {
+        final seen = <Set<WidgetState>>[];
+        final fixture = _Fixture(
+          _BodyMenu(
+            controller: MenuController(),
+            items: [
+              MenuItemButton(
+                style: ButtonStyle(
+                  foregroundColor: WidgetStateProperty.resolveWith((states) {
+                    seen.add(Set.of(states));
+                    return null;
+                  }),
+                  padding: const WidgetStatePropertyAll(
+                    EdgeInsetsDirectional.fromSTEB(3, 5, 9, 7),
+                  ),
+                  alignment: const Alignment(0.25, 0.4),
+                  shape: const WidgetStatePropertyAll(StadiumBorder()),
+                  fixedSize: const WidgetStatePropertyAll(
+                    Size(double.infinity, 40),
+                  ),
+                ),
+                child: const Text('Disabled'),
+              ),
+            ],
+          ),
+          platform: platform,
+          capability: 4,
+          direction: TextDirection.rtl,
+        );
+        expect(seen, isNotEmpty);
+        expect(seen, everyElement({WidgetState.disabled}));
+        expect((fixture.rows.first['style'] as Map)['padding'], [9, 5, 3, 7]);
+        expect(
+          (fixture.rows.first['style'] as Map).keys,
+          unorderedEquals([
+            'foregroundColor',
+            'backgroundColor',
+            'textStyle',
+            'padding',
+            'iconSize',
+          ]),
+        );
+        expect(fixture.rows.first['iconColor'], isNull);
+        for (final invalid in [
+          const ButtonStyle(iconSize: WidgetStatePropertyAll(-1)),
+          const ButtonStyle(
+            padding: WidgetStatePropertyAll(EdgeInsets.all(-1)),
+          ),
+          const ButtonStyle(
+            overlayColor: WidgetStatePropertyAll(Color(0x100000000)),
+          ),
+          const ButtonStyle(
+            textStyle: WidgetStatePropertyAll(TextStyle(fontSize: double.nan)),
+          ),
+          const ButtonStyle(alignment: Alignment(double.infinity, 0)),
+        ]) {
+          expect(
+            () => _Fixture(
+              _MenuBar(
+                controller: MenuController(),
+                items: [
+                  MenuItemButton(style: invalid, child: const Text('Invalid')),
+                ],
+              ),
+              platform: platform,
+              capability: 4,
+            ),
+            throwsArgumentError,
+          );
+        }
+      }
+    },
+  );
+
+  test(
+    'styled nested leaves retain checkbox and branch declarations and explicit icon tint',
+    () {
+      for (final platform in [1, 2]) {
+        final fixture = _Fixture(
+          _MenuBar(
+            controller: MenuController(),
+            items: [
+              SubmenuButton(
+                menuChildren: [
+                  const MenuItemButton(
+                    style: ButtonStyle(
+                      iconColor: WidgetStatePropertyAll(Color(0xff00ff00)),
+                    ),
+                    leadingIcon: Icon.adaptive(
+                      material: Icons.person,
+                      sfSymbol: SFSymbols.person,
+                      color: Color(0xffff0000),
+                    ),
+                    child: Text('Nested'),
+                  ),
+                  CheckboxMenuButton(
+                    value: true,
+                    onChanged: (_) {},
+                    child: const Text('Checked'),
+                  ),
+                ],
+                child: const Text('More'),
+              ),
+            ],
+          ),
+          platform: platform,
+          capability: 4,
+        );
+        expect(fixture.descriptor['version'], 4);
+        final branch = fixture.rows.single;
+        expect(branch['style'], isNull);
+        final children = (branch['children'] as List)
+            .cast<Map<String, Object?>>();
+        expect(children.first['iconColor'], 0xffff0000);
+        expect(children.last['checked'], true);
+        expect(children.last['style'], isNull);
+      }
+    },
+  );
+
+  test(
+    'styled commands resolve current state, tint and clearing without replacing trigger',
+    () {
+      for (final platform in [1, 2]) {
+        var count = 0;
+        final controller = MenuController();
+        final fixture = _Fixture(
+          _MenuBar(
+            controller: controller,
+            items: [
+              MenuItemButton(
+                onPressed: () => count++,
+                style: ButtonStyle(
+                  foregroundColor: WidgetStateProperty.resolveWith(
+                    (states) => states.contains(WidgetState.disabled)
+                        ? const Color(0xff777777)
+                        : const Color(0xff123456),
+                  ),
+                  backgroundColor: const WidgetStatePropertyAll(
+                    Color(0xffeeeeee),
+                  ),
+                  iconSize: const WidgetStatePropertyAll(30),
+                  padding: const WidgetStatePropertyAll(
+                    EdgeInsetsDirectional.fromSTEB(2, 4, 8, 6),
+                  ),
+                  textStyle: const WidgetStatePropertyAll(
+                    TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                child: const Text('Styled'),
+              ),
+            ],
+          ),
+          platform: platform,
+          capability: 4,
+        );
+        final identity = fixture.trigger.id;
+        expect(fixture.descriptor['version'], 4);
+        expect(fixture.rows.first['iconColor'], 0xff123456);
+        final style = fixture.rows.first['style'] as Map;
+        expect(style['padding'], [2, 4, 8, 6]);
+        expect(style['iconSize'], 30);
+        fixture.select(fixture.token);
+        expect(count, 1);
+        fixture.update(
+          _MenuBar(
+            controller: controller,
+            items: const [
+              MenuItemButton(style: ButtonStyle(), child: Text('Styled')),
+            ],
+          ),
+        );
+        expect(fixture.trigger.id, identity);
+        expect(fixture.rows.first['enabled'], false);
+        expect(
+          (fixture.rows.first['style'] as Map).values,
+          everyElement(isNull),
+        );
+        fixture.select(fixture.token);
+        expect(count, 1);
+        fixture.update(
+          _MenuBar(
+            controller: controller,
+            items: [
+              MenuItemButton(
+                onPressed: () => count += 10,
+                child: const Text('Styled'),
+              ),
+            ],
+          ),
+        );
+        expect(fixture.descriptor['version'], 3);
+        expect(fixture.rows.first.containsKey('style'), false);
+        expect(fixture.trigger.id, identity);
+        fixture.select(fixture.token);
+        expect(count, 11);
+      }
+    },
+  );
+
+  test(
+    'menu state maps preserve disabled color, icon precedence and clearing',
+    () {
+      for (final platform in [1, 2]) {
+        for (final body in [false, true]) {
+          var calls = 0;
+          final controller = MenuController();
+          final colors = const WidgetStateProperty<Color?>.fromMap({
+            WidgetState.disabled: Color(0xffef9a9a),
+            WidgetState.any: Colors.red,
+          });
+          final icons = const WidgetStateProperty<Color?>.fromMap({
+            WidgetState.disabled: Color(0xff81c784),
+            WidgetState.any: Color(0xff2457a6),
+          });
+          final fixture = _Fixture(
+            _ColorMenuCase(
+              controller: controller,
+              body: body,
+              enabled: true,
+              style: ButtonStyle(foregroundColor: colors),
+              onSelected: () => calls++,
+            ),
+            platform: platform,
+            capability: 4,
+          );
+          final identity = fixture.trigger.id;
+          expect(
+            (fixture.rows.first['style'] as Map)['foregroundColor'],
+            0xffff0000,
+          );
+          expect(fixture.rows.first['iconColor'], 0xffff0000);
+          final oldToken = fixture.token;
+          fixture.select(oldToken);
+          expect(calls, 1);
+          for (final phase in [0, 1, 2, 3, 4, 5]) {
+            final enabled = phase == 2 || phase == 5;
+            fixture.update(
+              _ColorMenuCase(
+                controller: controller,
+                body: body,
+                enabled: enabled,
+                onSelected: () => calls += 10,
+                explicit: phase == 3,
+                style: phase == 4
+                    ? null
+                    : ButtonStyle(
+                        foregroundColor: colors,
+                        iconColor: phase >= 1 && phase <= 3 ? icons : null,
+                      ),
+              ),
+            );
+            expect(fixture.trigger.id, identity);
+            expect(fixture.rows.first['enabled'], enabled);
+            if (phase == 4) {
+              expect(fixture.rows.first['iconColor'], isNull);
+              expect(fixture.rows.first.containsKey('style'), false);
+            } else {
+              expect(
+                (fixture.rows.first['style'] as Map)['foregroundColor'],
+                enabled ? 0xffff0000 : 0xffef9a9a,
+              );
+              expect(
+                fixture.rows.first['iconColor'],
+                [
+                  0xffef9a9a,
+                  0xff81c784,
+                  0xff2457a6,
+                  0xff9c27b0,
+                  null,
+                  0xffff0000,
+                ][phase],
+              );
+            }
+            final before = calls;
+            if (!enabled) fixture.select(oldToken);
+            fixture.select(fixture.token);
+            expect(calls, before + (enabled ? 10 : 0));
+          }
+          expect(calls, 21);
+        }
+      }
+    },
+  );
+
+  test(
+    'destructive intent negotiates five and preserves current authority',
+    () {
+      for (final platform in [1, 2]) {
+        for (final body in [false, true]) {
+          final controller = MenuController();
+          var calls = 0;
+
+          final fixture = _Fixture(
+            _DestructivePage(
+              body: body,
+              controller: controller,
+              items: [
+                MenuItemButton(
+                  destructive: true,
+                  onPressed: () => calls++,
+                  child: const Text('Delete'),
+                ),
+                const SubmenuButton(
+                  menuChildren: [
+                    MenuItemButton(
+                      destructive: true,
+                      child: Text('Disabled delete'),
+                    ),
+                  ],
+                  child: Text('More'),
+                ),
+                CheckboxMenuButton(
+                  value: true,
+                  onChanged: (_) {},
+                  child: const Text('Checked'),
+                ),
+              ],
+            ),
+            platform: platform,
+            capability: 5,
+          );
+          final identity = fixture.trigger.id;
+          final token = fixture.token;
+          expect(fixture.descriptor['version'], 5);
+          expect(fixture.rows.first['destructive'], true);
+          expect(fixture.rows.first['iconColor'], isNull);
+          expect(fixture.rows.first['style'], isNull);
+          expect(fixture.rows[1]['destructive'], false);
+          final nested = (fixture.rows[1]['children'] as List).single as Map;
+          expect(nested['destructive'], true);
+          expect(fixture.rows.last['destructive'], false);
+          fixture.select(nested['token'] as String);
+          fixture.select(token);
+          expect(calls, 1);
+
+          fixture.update(
+            _DestructivePage(
+              body: body,
+              controller: controller,
+              items: [
+                MenuItemButton(
+                  destructive: true,
+                  onPressed: () => calls += 10,
+                  leadingIcon: const Icon.adaptive(
+                    material: Icons.delete,
+                    sfSymbol: SFSymbols.trash,
+                    color: Color(0xff0000ff),
+                  ),
+                  style: const ButtonStyle(
+                    foregroundColor: WidgetStatePropertyAll(Color(0xffff0000)),
+                    iconColor: WidgetStatePropertyAll(Color(0xff00ff00)),
+                  ),
+                  child: const Text('Delete'),
+                ),
+              ],
+            ),
+          );
+          expect(fixture.trigger.id, identity);
+          expect(fixture.token, token);
+          expect(fixture.rows.first['iconColor'], 0xff0000ff);
+          expect(
+            (fixture.rows.first['style'] as Map)['foregroundColor'],
+            0xffff0000,
+          );
+          fixture.select(token);
+          expect(calls, 11);
+
+          fixture.update(
+            _DestructivePage(
+              body: body,
+              controller: controller,
+              items: const [
+                MenuItemButton(destructive: true, child: Text('Delete')),
+              ],
+            ),
+          );
+          fixture.select(token);
+          expect(calls, 11);
+          fixture.update(
+            _DestructivePage(
+              body: body,
+              controller: controller,
+              items: [
+                MenuItemButton(
+                  onPressed: () => calls += 100,
+                  child: const Text('Delete'),
+                ),
+              ],
+            ),
+          );
+          expect(fixture.descriptor['version'], 3);
+          expect(fixture.rows.first.containsKey('destructive'), false);
+          expect(fixture.trigger.id, identity);
+          fixture.select(fixture.token);
+          expect(calls, 111);
+          fixture.update(
+            _DestructivePage(
+              body: body,
+              controller: controller,
+              items: const [],
+            ),
+          );
+          fixture.select(token);
+          expect(calls, 111);
+        }
+      }
+    },
+  );
+
+  test(
+    'destructive rows preserve state maps and explicit image precedence',
+    () {
+      for (final platform in [1, 2]) {
+        final controller = MenuController();
+        final fixture = _Fixture(
+          _DestructivePage(body: true, controller: controller, items: const []),
+          platform: platform,
+          capability: 5,
+        );
+        var calls = 0;
+        for (final enabled in [true, false, true]) {
+          for (final explicit in [false, true]) {
+            fixture.update(
+              _DestructivePage(
+                body: true,
+                controller: controller,
+                items: [
+                  MenuItemButton(
+                    destructive: true,
+                    onPressed: enabled ? () => calls++ : null,
+                    style: const ButtonStyle(
+                      foregroundColor: WidgetStateProperty.fromMap({
+                        WidgetState.disabled: Color(0xffef9a9a),
+                        WidgetState.any: Color(0xffff0000),
+                      }),
+                      iconColor: WidgetStateProperty.fromMap({
+                        WidgetState.disabled: Color(0xff81c784),
+                        WidgetState.any: Color(0xff2457a6),
+                      }),
+                    ),
+                    leadingIcon: Icon.adaptive(
+                      material: Icons.delete,
+                      sfSymbol: SFSymbols.trash,
+                      color: explicit ? const Color(0xff9c27b0) : null,
+                    ),
+                    child: const Text('Delete'),
+                  ),
+                ],
+              ),
+            );
+            final row = fixture.rows.single;
+            expect(row['enabled'], enabled);
+            expect(row['destructive'], true);
+            expect(
+              (row['style'] as Map)['foregroundColor'],
+              enabled ? 0xffff0000 : 0xffef9a9a,
+            );
+            expect(
+              row['iconColor'],
+              explicit
+                  ? 0xff9c27b0
+                  : enabled
+                  ? 0xff2457a6
+                  : 0xff81c784,
+            );
+            final before = calls;
+            fixture.select(fixture.token);
+            expect(calls, before + (enabled ? 1 : 0));
+          }
+        }
+      }
+    },
+  );
+
+  test('destructive intent requires capability five before publication', () {
+    for (final capability in [2, 3, 4, 6]) {
+      expect(
+        () => _Fixture(
+          _MenuBar(
+            controller: MenuController(),
+            items: const [
+              MenuItemButton(destructive: true, child: Text('Delete')),
+            ],
+          ),
+          capability: capability,
+        ),
+        throwsUnsupportedError,
+      );
+    }
+  });
+
+  test('styling requires capability four even for empty or no-op style', () {
+    for (final capability in [2, 3]) {
+      expect(
+        () => _Fixture(
+          _MenuBar(
+            controller: MenuController(),
+            items: const [
+              MenuItemButton(style: ButtonStyle(), child: Text('Style')),
+            ],
+          ),
+          capability: capability,
+        ),
+        throwsUnsupportedError,
+      );
+    }
+  });
+
+  test(
     'capability example selects a meaningful ordinary action before menus',
     () {
       for (final runtime in [(16, 7), (17, 3), (17, 4), (27, 0)]) {
-        for (final capability in [0, 1, 2, 3, 4]) {
+        for (final capability in [0, 1, 2, 3, 4, 5]) {
           var changed = 0;
           void onChanged(bool? value) {
             expect(value, true);
@@ -602,7 +1134,10 @@ void main() {
           );
           final usesMenu =
               (runtime.$1 > 17 || runtime.$1 == 17 && runtime.$2 >= 4) &&
-              (capability == 2 || capability == 3);
+              (capability == 2 ||
+                  capability == 3 ||
+                  capability == 4 ||
+                  capability == 5);
           final trigger = fixture.trigger;
           expect(trigger.properties.containsKey('menuAnchor'), usesMenu);
           fixture.root.dispatchEvent(
@@ -668,14 +1203,14 @@ void main() {
         iosMajor: 17,
         iosMinor: 4,
       );
-      expect(fixture.descriptor['version'], capability);
+      expect(fixture.descriptor['version'], capability >= 4 ? 3 : capability);
     }
   });
 
   // D1–D4 admits flat AppBar protocol 2. E1–E4 adds body/hierarchy at 3;
   // a protocol fixture does not establish the separate older-iOS runtime gate.
   for (final platform in [1, 2]) {
-    for (final capability in [0, 1, 2, 3, 4]) {
+    for (final capability in [0, 1, 2, 3, 4, 5]) {
       test('platform $platform menu capability $capability admission', () {
         final flat = _MenuBar(
           controller: MenuController(),
@@ -695,13 +1230,19 @@ void main() {
           ],
         );
 
-        if (capability == 2 || capability == 3) {
+        if (capability == 2 ||
+            capability == 3 ||
+            capability == 4 ||
+            capability == 5) {
           final fixture = _Fixture(
             flat,
             platform: platform,
             capability: capability,
           );
-          expect(fixture.descriptor['version'], capability);
+          expect(
+            fixture.descriptor['version'],
+            capability >= 4 ? 3 : capability,
+          );
           expect(fixture.rows.single['label'], 'Export');
           final controller = flat.controller;
           _observe(fixture, true);
@@ -716,7 +1257,7 @@ void main() {
         }
 
         for (final declaration in [body, hierarchy]) {
-          if (capability == 3) {
+          if (capability >= 3) {
             final fixture = _Fixture(
               declaration,
               platform: platform,
@@ -1494,4 +2035,41 @@ void main() {
       );
     },
   );
+}
+
+class _ColorMenuCase extends StatelessWidget {
+  const _ColorMenuCase({
+    required this.controller,
+    required this.body,
+    required this.enabled,
+    required this.style,
+    required this.onSelected,
+    this.explicit = false,
+  });
+
+  final MenuController controller;
+  final bool body;
+  final bool enabled;
+  final ButtonStyle? style;
+  final VoidCallback onSelected;
+  final bool explicit;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      MenuItemButton(
+        onPressed: enabled ? onSelected : null,
+        style: style,
+        leadingIcon: Icon.adaptive(
+          material: Icons.person,
+          sfSymbol: SFSymbols.person,
+          color: explicit ? const Color(0xff9c27b0) : null,
+        ),
+        child: const Text('Command'),
+      ),
+    ];
+    return body
+        ? _BodyMenu(controller: controller, items: items)
+        : _MenuBar(controller: controller, items: items);
+  }
 }

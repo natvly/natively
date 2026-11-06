@@ -1,0 +1,382 @@
+00:00 +0: loading test/text_button_projection_test.dart
+00:00 +0: test/text_button_projection_test.dart: iOS content precedence and retained clearing icon=false
+00:00 +1: test/text_button_projection_test.dart: iOS content precedence and retained clearing icon=false
+00:00 +2: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +3: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +4: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +5: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +6: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +7: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +8: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +9: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +10: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +11: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +12: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +13: test/icon_button_app_bar_test.dart: subtitle availability is distinct from projection protocol
+00:00 +14: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +15: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +16: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +17: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +18: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +19: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +20: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +21: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +22: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +23: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +24: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +25: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +26: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +27: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +28: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +29: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +30: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +31: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +32: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +33: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +34: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +35: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +36: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +37: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +38: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +39: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +40: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +41: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +42: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +43: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +44: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +45: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +46: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +47: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +48: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +49: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +50: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +51: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +52: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +53: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +54: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +55: test/app_bar_native_menu_test.dart: menu no-ops validate values without ordinary button mapping restrictions
+00:00 +56: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=1 slot=0 menu=false
+00:00 +57: test/icon_button_app_bar_test.dart: filled toolbar default and explicit overrides in leading false
+00:00 +58: test/icon_button_app_bar_test.dart: filled toolbar default and explicit overrides in leading false
+00:00 +59: test/icon_button_app_bar_test.dart: filled toolbar default and explicit overrides in leading false
+00:00 +60: test/app_bar_native_menu_test.dart: styled nested leaves retain checkbox and branch declarations and explicit icon tint
+00:00 +61: test/app_bar_native_menu_test.dart: styled nested leaves retain checkbox and branch declarations and explicit icon tint
+00:00 +62: test/app_bar_native_menu_test.dart: styled nested leaves retain checkbox and branch declarations and explicit icon tint
+00:00 +63: test/app_bar_native_menu_test.dart: styled nested leaves retain checkbox and branch declarations and explicit icon tint
+00:00 +64: test/app_bar_native_menu_test.dart: styled nested leaves retain checkbox and branch declarations and explicit icon tint
+00:00 +65: test/app_bar_native_menu_test.dart: styled nested leaves retain checkbox and branch declarations and explicit icon tint
+00:00 +66: test/app_bar_native_menu_test.dart: styled nested leaves retain checkbox and branch declarations and explicit icon tint
+00:00 +67: test/app_bar_native_menu_test.dart: styled nested leaves retain checkbox and branch declarations and explicit icon tint
+00:00 +68: test/app_bar_native_menu_test.dart: styled nested leaves retain checkbox and branch declarations and explicit icon tint
+00:00 +69: test/app_bar_native_menu_test.dart: styled nested leaves retain checkbox and branch declarations and explicit icon tint
+00:00 +70: test/app_bar_native_menu_test.dart: styled nested leaves retain checkbox and branch declarations and explicit icon tint
+00:00 +71: test/button_styling_variants_test.dart: local icon foreground beats theme icon platform=1 profile=1 slot=1
+00:00 +72: test/icon_button_app_bar_test.dart: filled requested features retain configured hosting leading false
+00:00 +73: test/text_button_projection_test.dart: component wrappers retain State and project the current terminal before publication
+00:00 +74: test/app_bar_native_menu_test.dart: styled commands resolve current state, tint and clearing without replacing trigger
+00:00 +75: test/app_bar_native_menu_test.dart: styled commands resolve current state, tint and clearing without replacing trigger
+00:00 +76: test/app_bar_native_menu_test.dart: styled commands resolve current state, tint and clearing without replacing trigger
+00:00 +77: test/app_bar_native_menu_test.dart: styled commands resolve current state, tint and clearing without replacing trigger
+00:00 +78: test/app_bar_native_menu_test.dart: styled commands resolve current state, tint and clearing without replacing trigger
+00:00 +79: test/app_bar_native_menu_test.dart: styled commands resolve current state, tint and clearing without replacing trigger
+00:00 +80: test/app_bar_native_menu_test.dart: styled commands resolve current state, tint and clearing without replacing trigger
+00:00 +81: test/app_bar_native_menu_test.dart: styled commands resolve current state, tint and clearing without replacing trigger
+00:00 +82: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured false
+00:00 +83: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured false
+00:00 +84: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured false
+00:00 +85: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured false
+00:00 +86: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured false
+00:00 +87: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured false
+00:00 +88: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured false
+00:00 +89: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured false
+00:00 +90: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured false
+00:00 +91: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured false
+00:00 +92: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured false
+00:00 +93: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured false
+00:00 +94: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured false
+00:00 +95: test/app_bar_native_menu_test.dart: menu state maps preserve disabled color, icon precedence and clearing
+00:00 +96: test/app_bar_native_menu_test.dart: menu state maps preserve disabled color, icon precedence and clearing
+00:00 +97: test/app_bar_native_menu_test.dart: menu state maps preserve disabled color, icon precedence and clearing
+00:00 +98: test/app_bar_native_menu_test.dart: menu state maps preserve disabled color, icon precedence and clearing
+00:00 +99: test/app_bar_native_menu_test.dart: menu state maps preserve disabled color, icon precedence and clearing
+00:00 +100: test/app_bar_native_menu_test.dart: menu state maps preserve disabled color, icon precedence and clearing
+00:00 +101: test/app_bar_native_menu_test.dart: menu state maps preserve disabled color, icon precedence and clearing
+00:00 +102: test/app_bar_native_menu_test.dart: menu state maps preserve disabled color, icon precedence and clearing
+00:00 +103: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured true
+00:00 +104: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured true
+00:00 +105: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured true
+00:00 +106: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading false configured true
+00:00 +107: test/app_bar_native_menu_test.dart: destructive intent negotiates five and preserves current authority
+00:00 +108: test/app_bar_native_menu_test.dart: destructive intent negotiates five and preserves current authority
+00:00 +109: test/app_bar_native_menu_test.dart: destructive intent negotiates five and preserves current authority
+00:00 +110: test/app_bar_native_menu_test.dart: destructive intent negotiates five and preserves current authority
+00:00 +111: test/app_bar_native_menu_test.dart: destructive intent negotiates five and preserves current authority
+00:00 +112: test/app_bar_native_menu_test.dart: destructive intent negotiates five and preserves current authority
+00:00 +113: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=2 slot=1 menu=false
+00:00 +114: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading true configured true
+00:00 +115: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading true configured true
+00:00 +116: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading true configured true
+00:00 +117: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading true configured true
+00:00 +118: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 1 leading true configured true
+00:00 +119: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +120: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +121: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +122: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +123: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +124: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +125: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +126: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +127: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +128: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +129: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +130: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +131: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +132: test/app_bar_native_menu_test.dart: capability example selects a meaningful ordinary action before menus
+00:00 +133: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=3 slot=1 menu=true
+00:00 +134: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured false
+00:00 +135: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured false
+00:00 +136: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured false
+00:00 +137: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured false
+00:00 +138: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured false
+00:00 +139: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured false
+00:00 +140: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured false
+00:00 +141: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=3 slot=2 menu=true
+00:00 +142: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=3 slot=2 menu=true
+00:00 +143: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured true
+00:00 +144: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured true
+00:00 +145: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured true
+00:00 +146: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured true
+00:00 +147: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured true
+00:00 +148: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured true
+00:00 +149: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured true
+00:00 +150: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured true
+00:00 +151: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured true
+00:00 +152: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured true
+00:00 +153: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured true
+00:00 +154: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured true
+00:00 +155: test/icon_button_app_bar_test.dart: bar appearance overrides constructor platform 2 leading true configured true
+00:00 +156: test/app_bar_native_menu_test.dart: platform 1 body avatar subtree capability 2
+00:00 +157: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=4 slot=1 menu=false
+00:00 +158: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=4 slot=1 menu=false
+00:00 +159: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=4 slot=1 menu=false
+00:00 +160: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=4 slot=1 menu=false
+00:00 +161: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=4 slot=1 menu=false
+00:00 +162: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=4 slot=1 menu=false
+00:00 +163: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=4 slot=1 menu=false
+00:00 +164: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=4 slot=1 menu=false
+00:00 +165: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=4 slot=1 menu=false
+00:00 +166: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=4 slot=1 menu=false
+00:00 +167: test/app_bar_native_menu_test.dart: platform 2 menu capability 4 admission
+00:00 +168: test/app_bar_native_menu_test.dart: platform 2 menu capability 4 admission
+00:00 +169: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=4 slot=1 menu=true
+00:00 +170: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=4 slot=1 menu=true
+00:00 +171: test/app_bar_native_menu_test.dart: platform 2 menu capability 5 admission
+00:00 +172: test/app_bar_native_menu_test.dart: platform 2 menu capability 5 admission
+00:00 +173: test/app_bar_native_menu_test.dart: platform 2 menu capability 5 admission
+00:00 +174: test/app_bar_native_menu_test.dart: platform 2 menu capability 5 admission
+00:00 +175: test/app_bar_native_menu_test.dart: platform 2 menu capability 5 admission
+00:00 +176: test/app_bar_native_menu_test.dart: platform 2 menu capability 5 admission
+00:00 +177: test/button_styling_variants_test.dart: retained state/style/clear platform=1 profile=4 slot=2 menu=false
+00:00 +178: test/icon_button_app_bar_test.dart: iOS 18 flow builds the home bar and then the next page's explicit glass buttons
+00:00 +179: test/icon_button_app_bar_test.dart: iOS 18 flow builds the home bar and then the next page's explicit glass buttons
+00:00 +180: test/icon_button_app_bar_test.dart: iOS 18 flow builds the home bar and then the next page's explicit glass buttons
+00:00 +181: test/icon_button_app_bar_test.dart: iOS 18 flow builds the home bar and then the next page's explicit glass buttons
+00:00 +182: test/icon_button_app_bar_test.dart: iOS 18 flow builds the home bar and then the next page's explicit glass buttons
+00:00 +183: test/icon_button_app_bar_test.dart: iOS 18 flow builds the home bar and then the next page's explicit glass buttons
+00:00 +184: test/button_styling_variants_test.dart: local icon foreground beats theme icon platform=2 profile=1 slot=0
+00:00 +185: test/app_bar_native_menu_test.dart: body live avatar retains content State, button identity and declaration owner
+00:00 +186: test/icon_button_app_bar_test.dart: prominent text falls back to its own filled appearance before iOS 26 and is ignored on Android
+00:00 +187: test/icon_button_app_bar_test.dart: prominent text falls back to its own filled appearance before iOS 26 and is ignored on Android
+00:00 +188: test/app_bar_native_menu_test.dart: body avatar requires finite constraints without inventing geometry
+00:00 +189: test/app_bar_native_menu_test.dart: body avatar requires finite constraints without inventing geometry
+00:00 +190: test/app_bar_native_menu_test.dart: body avatar requires finite constraints without inventing geometry
+00:00 +191: test/app_bar_native_menu_test.dart: body avatar requires finite constraints without inventing geometry
+00:00 +192: test/app_bar_native_menu_test.dart: body avatar requires finite constraints without inventing geometry
+00:00 +193: test/app_bar_native_menu_test.dart: body avatar requires finite constraints without inventing geometry
+00:00 +194: test/button_styling_variants_test.dart: local icon foreground beats theme icon platform=2 profile=1 slot=1
+00:00 +195: test/icon_button_app_bar_test.dart: hosting variant 0 in leading, platform 1
+00:00 +196: test/app_bar_native_menu_test.dart: body anchors retain ordinary disabled state and negotiate menu3
+00:00 +197: test/app_bar_native_menu_test.dart: body anchors retain ordinary disabled state and negotiate menu3
+00:00 +198: test/icon_button_app_bar_test.dart: hosting variant 1 in actions, platform 1
+00:00 +199: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=1 slot=1 menu=false
+00:00 +200: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=1 slot=1 menu=false
+00:00 +201: test/app_bar_native_menu_test.dart: hierarchy keeps current leaf callbacks and ancestor membership
+00:00 +202: test/icon_button_app_bar_test.dart: hosting variant 2 in actions, platform 1
+00:00 +203: test/icon_button_app_bar_test.dart: hosting variant 2 in actions, platform 1
+00:00 +204: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=1 slot=1 menu=true
+00:00 +205: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=1 slot=1 menu=true
+00:00 +206: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +207: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +208: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +209: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +210: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +211: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +212: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +213: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +214: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +215: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +216: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +217: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +218: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +219: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +220: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +221: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +222: test/app_bar_native_menu_test.dart: iOS AppBar fitting inputs remain contextual in leading and actions
+00:00 +223: test/icon_button_app_bar_test.dart: mixed configured actions reorder without replacing native IDs, platform 1
+00:00 +224: test/icon_button_app_bar_test.dart: mixed configured actions reorder without replacing native IDs, platform 1
+00:00 +225: test/app_bar_native_menu_test.dart: iOS configured avatars preserve their existing AppBar factory
+00:00 +226: test/app_bar_native_menu_test.dart: iOS configured avatars preserve their existing AppBar factory
+00:00 +227: test/app_bar_native_menu_test.dart: iOS configured avatars preserve their existing AppBar factory
+00:00 +228: test/app_bar_native_menu_test.dart: iOS configured avatars preserve their existing AppBar factory
+00:00 +229: test/app_bar_native_menu_test.dart: iOS configured avatars preserve their existing AppBar factory
+00:00 +230: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=2 slot=1 menu=false
+00:00 +231: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=2 slot=1 menu=false
+00:00 +232: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +233: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +234: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +235: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +236: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +237: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +238: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +239: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +240: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +241: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +242: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +243: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +244: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +245: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +246: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +247: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +248: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +249: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +250: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +251: test/app_bar_native_menu_test.dart: Android menu association preserves ordinary button configuration
+00:00 +252: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=3 slot=0 menu=false
+00:00 +253: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=3 slot=0 menu=false
+00:00 +254: test/icon_button_app_bar_test.dart: mixed configured actions reorder without replacing native IDs, platform 2
+00:00 +255: test/app_bar_native_menu_test.dart: platform 1 current callback, keyed membership, checked and disabled
+00:00 +256: test/app_bar_native_menu_test.dart: platform 1 current callback, keyed membership, checked and disabled
+00:00 +257: test/app_bar_native_menu_test.dart: platform 1 current callback, keyed membership, checked and disabled
+00:00 +258: test/app_bar_native_menu_test.dart: platform 1 current callback, keyed membership, checked and disabled
+00:00 +259: test/app_bar_native_menu_test.dart: platform 1 current callback, keyed membership, checked and disabled
+00:00 +260: test/app_bar_native_menu_test.dart: platform 1 current callback, keyed membership, checked and disabled
+00:00 +261: test/app_bar_native_menu_test.dart: platform 1 current callback, keyed membership, checked and disabled
+00:00 +262: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +263: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +264: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +265: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +266: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +267: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +268: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +269: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +270: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +271: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +272: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +273: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +274: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +275: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +276: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +277: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +278: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +279: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +280: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +281: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +282: test/icon_button_app_bar_test.dart: large iOS titles reject unsupported scroll composition
+00:00 +283: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=1 menu=false
+00:00 +284: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=1 menu=false
+00:00 +285: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=1 menu=false
+00:00 +286: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=1 menu=false
+00:00 +287: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=1 menu=false
+00:00 +288: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=1 menu=false
+00:00 +289: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=1 menu=false
+00:00 +290: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=1 menu=false
+00:00 +291: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=1 menu=false
+00:00 +292: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=1 menu=false
+00:00 +293: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=1 menu=false
+00:00 +294: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=1 menu=true
+00:00 +295: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=1 menu=true
+00:00 +296: test/icon_button_app_bar_test.dart: failed AppBar reports once, withholds unrelated input and recovers
+00:00 +297: test/icon_button_app_bar_test.dart: failed AppBar reports once, withholds unrelated input and recovers
+00:00 +298: test/icon_button_app_bar_test.dart: failed AppBar reports once, withholds unrelated input and recovers
+00:00 +299: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=2 menu=false
+00:00 +300: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=2 menu=false
+00:00 +301: test/icon_button_app_bar_test.dart: failed AppBar recovers through subtree removal
+00:00 +302: test/button_styling_variants_test.dart: retained state/style/clear platform=2 profile=4 slot=2 menu=true
+00:00 +303: test/icon_button_app_bar_test.dart: failed AppBar recovers through widget update
+00:00 +304: test/icon_button_app_bar_test.dart: prominent rejects Icon.color on platform 1
+00:00 +305: test/icon_button_app_bar_test.dart: prominent rejects IconButton.color on platform 1
+00:00 +306: test/icon_button_app_bar_test.dart: prominent rejects textColor on platform 1
+00:00 +307: test/icon_button_app_bar_test.dart: prominent rejects Icon.color on platform 2
+00:00 +308: test/icon_button_app_bar_test.dart: prominent rejects IconButton.color on platform 2
+00:00 +309: test/icon_button_app_bar_test.dart: prominent rejects textColor on platform 2
+00:00 +310: test/icon_button_app_bar_test.dart: prominent fill is explicit and clearing retains identity
+00:00 +311: test/icon_button_app_bar_test.dart: Android ignores every hosted iOS style including fill
+00:00 +312: test/icon_button_app_bar_test.dart: standalone rejects hosted case Instance of 'IOSBarItemStyle' actionably
+00:00 +313: test/icon_button_app_bar_test.dart: standalone rejects hosted case Instance of 'IOSBarItemStyle' actionably
+00:00 +314: test/icon_button_app_bar_test.dart: standalone rejects hosted case Instance of 'IOSBarItemStyle' actionably
+00:00 +315: test/icon_button_app_bar_test.dart: standalone configurations compare by all values
+00:00 +316: test/icon_button_app_bar_test.dart: group styles have ordered value equality
+00:00 +317: test/icon_button_app_bar_test.dart: IOSBarItemStyle.prominent true checks iOS 16.7.1 before transport
+00:00 +318: test/icon_button_app_bar_test.dart: IOSAppBarStyle.actionGroups checks iOS 16.7.1 before transport
+00:00 +319: test/icon_button_app_bar_test.dart: IOSBarItemStyle.standalone checks iOS 16.7.1 before transport
+00:00 +320: test/icon_button_app_bar_test.dart: IOSBarItemStyle.prominent true checks iOS 25.0 before transport
+00:00 +321: test/icon_button_app_bar_test.dart: IOSAppBarStyle.actionGroups checks iOS 25.0 before transport
+00:00 +322: test/icon_button_app_bar_test.dart: IOSBarItemStyle.standalone checks iOS 25.0 before transport
+00:00 +323: test/icon_button_app_bar_test.dart: IOSBarItemStyle.prominent true checks iOS 26.0 before transport
+00:00 +324: test/icon_button_app_bar_test.dart: IOSAppBarStyle.actionGroups checks iOS 26.0 before transport
+00:00 +325: test/icon_button_app_bar_test.dart: IOSBarItemStyle.standalone checks iOS 26.0 before transport
+00:00 +326: test/icon_button_app_bar_test.dart: IOSBarItemStyle.prominent true checks iOS 27.1 before transport
+00:00 +327: test/icon_button_app_bar_test.dart: IOSAppBarStyle.actionGroups checks iOS 27.1 before transport
+00:00 +328: test/icon_button_app_bar_test.dart: IOSBarItemStyle.standalone checks iOS 27.1 before transport
+00:00 +329: test/icon_button_app_bar_test.dart: shared style needs no iOS 26 capability and emits no override
+00:00 +330: test/icon_button_app_bar_test.dart: unknown host version rejects requested grouping actionably
+00:00 +331: test/icon_button_app_bar_test.dart: Android rejects invalid partitions and contradictory isolation
+00:00 +332: test/icon_button_app_bar_test.dart: keyed iOS groups project through wrappers and clear without replacing actions
+00:00 +333: test/icon_button_app_bar_test.dart: iOS group partition rejects missing, duplicate, unknown, reordered and empty keys
+00:00 +334: test/icon_button_app_bar_test.dart: iOS-only group configuration leaves Android menu properties identical
+00:00 +335: test/icon_button_app_bar_test.dart: prominent emits only on iOS and clears without replacing actions
+00:00 +336: test/icon_button_app_bar_test.dart: prominent requires singleton explicit group on platform 1
+00:00 +337: test/icon_button_app_bar_test.dart: prominent requires singleton explicit group on platform 2
+00:00 +338: test/icon_button_app_bar_test.dart: prominent rejects older hosts without numeric OS metadata
+00:00 +339: test/icon_button_app_bar_test.dart: matching group updates preserve keyed action identity on reorder
+00:00 +340: test/icon_button_app_bar_test.dart: bar item styling is rejected on a standalone button
+00:00 +341: test/icon_button_app_bar_test.dart: review findings 2026-10-21 state-colour-only IconButton overlays resolve every state
+00:00 +342: test/icon_button_app_bar_test.dart: review findings 2026-10-21 state-colour-only IconButton publishes native defaults when unpressed
+00:00 +343: test/icon_button_app_bar_test.dart: review findings 2026-10-21 constructor state colours publish native defaults outside their state
+00:00 +344: test/icon_button_app_bar_test.dart: review findings 2026-10-21 compatible AppBar title updates enforce the creation contract
+00:00 +345: test/icon_button_app_bar_test.dart: review findings 2026-10-21 extracted AppBar uses the same managed-chrome ownership non-scroll body with explicit SafeArea, behind=false
+00:00 +346: test/icon_button_app_bar_test.dart: review findings 2026-10-21 extracted AppBar uses the same managed-chrome ownership non-scroll body with explicit SafeArea, behind=true
+00:00 +347: test/icon_button_app_bar_test.dart: review findings 2026-10-21 extracted AppBar uses the same managed-chrome ownership primary scroll body fills the route under managed chrome
+00:00 +348: test/icon_button_app_bar_test.dart: review findings 2026-10-21 extracted AppBar uses the same managed-chrome ownership chrome changes keep geometry and an extracted bar keeps its State
+00:00 +349: test/icon_button_app_bar_test.dart: review findings 2026-10-21 extracted AppBar uses the same managed-chrome ownership an extracted bar switching itself reclassifies the slot
+00:00 +350: test/icon_button_app_bar_test.dart: Android titles preserve unspecified native font fields and identity
+00:00 +351: test/icon_button_app_bar_test.dart: iOS title defaults preserve UIKit typography and explicit font clears
+00:00 +352: test/icon_button_app_bar_test.dart: iOS managed chrome leaves non-scroll media for explicit SafeArea
+00:00 +353: test/icon_button_app_bar_test.dart: primary selection is first eligible non-nested scroll and updates retained views
+00:00 +354: test/icon_button_app_bar_test.dart: lazy range shifts leave retained primary layout nodes clean
+00:00 +355: test/icon_button_app_bar_test.dart: platform changes invalidate primary layout, metric-only changes do not
+00:00 +356: test/icon_button_app_bar_test.dart: large title rejects a nested scroll entering the lazy window
+00:00 +357: test/icon_button_app_bar_test.dart: primary selection follows candidate mount and removal
+00:00 +358: test/icon_button_app_bar_test.dart: primary selection follows retained keyed branch order
+00:00 +359: test/icon_button_app_bar_test.dart: primary selection follows managed AppBar insertion and removal
+00:00 +360: test/icon_button_app_bar_test.dart: retained scrolls validate a change to large-title configuration
+00:00 +361: test/icon_button_app_bar_test.dart: primary true with controller fails before native materialisation
+00:00 +362: test/icon_button_app_bar_test.dart: each presentation retains its own primary selection
+00:00 +363: test/icon_button_app_bar_test.dart: iOS rejects toolbarHeight while Android retains its local Toolbar
+00:00 +364: test/icon_button_app_bar_test.dart: hosted item removal stays in the ordinary ordered batch
+00:00 +365: test/icon_button_app_bar_test.dart: rebuilt AppBar title publishes ambient direction changes
+00:00 +366: test/icon_button_app_bar_test.dart: retained AppBar title tracks ambient direction changes
+00:00 +367: test/icon_button_app_bar_test.dart: titleless AppBar publishes and tracks ambient bar direction
+00:00 +368: test/icon_button_app_bar_test.dart: keyed hosted actions keep inherited subscriptions after reordering
+00:00 +369: test/icon_button_app_bar_test.dart: explicit icon state overlays preserve native-platform precedence
+00:00 +370: test/icon_button_app_bar_test.dart: four standalone profiles use native fitting and retain their node
+00:00 +371: test/icon_button_app_bar_test.dart: explicit style takes precedence over legacy icon properties
+00:00 +372: test/icon_button_app_bar_test.dart: keyed actions retain State, node IDs and callbacks through reorder
+00:00 +373: test/icon_button_app_bar_test.dart: callback-only and unchanged rebuilds emit no native configuration
+00:00 +374: test/icon_button_app_bar_test.dart: selected disabled and title updates remain property-only; removal cleans events
+00:00 +375: test/icon_button_app_bar_test.dart: old host rejects configured action ios: IOSIconButtonStyle
+00:00 +376: test/icon_button_app_bar_test.dart: old host rejects configured action style
+00:00 +377: test/icon_button_app_bar_test.dart: old host rejects configured action padding
+00:00 +378: test/icon_button_app_bar_test.dart: title and action keys are independent; invalid prominent tint fails before commit
+00:01 +379: test/icon_button_app_bar_test.dart: bar follows ambient direction while title direction stays text-only
+00:01 +380: All tests passed!

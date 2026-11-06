@@ -1,0 +1,4 @@
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/universal-darwin26/rbconfig.rb:21: warning: Insecure world writable dir /Users/binemmanuel/Library/Android/sdk/cmdline-tools in PATH, mode 040777
+PASS reference-light: {:name=>"reference-light", :calls=>6, :disabled_input=>"no callback", :states=>["idle", "updated", "cleared", "disabled", "rtl"]}
+PASS reference-dark: {:name=>"reference-dark", :calls=>6, :disabled_input=>"no callback", :states=>["idle", "updated", "cleared", "disabled", "rtl"]}
+PASS reference-large: {:name=>"reference-large", :calls=>6, :disabled_input=>"no callback", :states=>["idle", "updated", "cleared", "disabled", "rtl"]}

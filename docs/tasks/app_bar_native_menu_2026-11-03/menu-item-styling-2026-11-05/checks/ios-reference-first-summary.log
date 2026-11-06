@@ -1,0 +1,16 @@
+Source: /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/ios-reference-first.log
+SHA256: 38e28e592780d7f9b1365aff2ace1828b71f6e354585a78a88dbeb6b5561ccbf
+Selected result/failure lines (not the complete log):
+Test Suite 'Selected tests' started at 2026-11-05 19:46:58.307.
+Test Suite 'ControlTests.xctest' started at 2026-11-05 19:46:58.307.
+Test Suite 'ControlTests' started at 2026-11-05 19:46:58.307.
+Test Case '-[ControlTests.ControlTests testReferenceDarkRTL]' started.
+Test Case '-[ControlTests.ControlTests testReferenceDarkRTL]' passed (43.842 seconds).
+Test Case '-[ControlTests.ControlTests testReferenceLight]' started.
+Test Case '-[ControlTests.ControlTests testReferenceLight]' passed (43.113 seconds).
+Test Suite 'ControlTests' passed at 2026-11-05 19:48:25.265.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 86.955 (86.957) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-05 19:48:25.266.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 86.955 (86.959) seconds
+Test Suite 'Selected tests' passed at 2026-11-05 19:48:25.267.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 86.955 (86.961) seconds

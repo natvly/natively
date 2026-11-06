@@ -1,0 +1,15 @@
+{
+  "reason": "Reviewed variant oracle source and original checksum list omitted by the older parent artifact manifest",
+  "files": [
+    {
+      "path": "docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/icon_variants_test.dart",
+      "bytes": 3620,
+      "sha256": "0c024042d68db5c40a6bad7e21839c05fa6fb0faab56721849c85fec265d5895"
+    },
+    {
+      "path": "docs/tasks/ordinary_button_styling_2026-11-05/SHA256SUMS",
+      "bytes": 30964,
+      "sha256": "b900ddf595b9c11ad011bfa44e32f150be711e37b0e24518a58d9f5ecf2f7057"
+    }
+  ]
+}

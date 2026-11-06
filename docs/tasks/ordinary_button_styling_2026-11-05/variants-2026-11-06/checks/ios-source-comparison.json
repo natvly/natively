@@ -1,0 +1,92 @@
+[
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyAppBarSearch.swift",
+    "current": "6f5fa197934a3aaf0e3a87b05ec0039030ff1d789887c1466f9f47a5bd196130",
+    "validated_copy": "6f5fa197934a3aaf0e3a87b05ec0039030ff1d789887c1466f9f47a5bd196130",
+    "match": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyEnvironmentEvents.swift",
+    "current": "db48274c8df02da5b622864dd16fab90fcdca38e517693444ba39a0dd87dc04b",
+    "validated_copy": "db48274c8df02da5b622864dd16fab90fcdca38e517693444ba39a0dd87dc04b",
+    "match": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIngressStore.swift",
+    "current": "35843e860c9248bfabf7adfefd2fe3051d9cbc9c7979f42f3c3ccaaa7ae10c0a",
+    "validated_copy": "35843e860c9248bfabf7adfefd2fe3051d9cbc9c7979f42f3c3ccaaa7ae10c0a",
+    "match": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost+AppBarContent.swift",
+    "current": "0eef344397d29955fa7b9df7ded82c8121fd9cd5fb5ae7366bf1396372d1e8cd",
+    "validated_copy": "0eef344397d29955fa7b9df7ded82c8121fd9cd5fb5ae7366bf1396372d1e8cd",
+    "match": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift",
+    "current": "4fa9bb3c7f5efb36866aa716c4c4ed9ef688d26baf282400c02b04a3c76cb66c",
+    "validated_copy": "4fa9bb3c7f5efb36866aa716c4c4ed9ef688d26baf282400c02b04a3c76cb66c",
+    "match": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+    "current": "b6408662ce648bc1de12a7bf7b317ff1f957a406bcf2bde3d885b71defd979e2",
+    "validated_copy": "b6408662ce648bc1de12a7bf7b317ff1f957a406bcf2bde3d885b71defd979e2",
+    "match": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+    "current": "8ba3d068bd35336b8d7036fa390363937bb381f43a55c8e4a863169e7519ce67",
+    "validated_copy": "8ba3d068bd35336b8d7036fa390363937bb381f43a55c8e4a863169e7519ce67",
+    "match": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyNavigationTransaction.swift",
+    "current": "d01977fe64837df79b53c5cfb1b548b3d7766b89184ce2d2f23423d95d0199f1",
+    "validated_copy": "d01977fe64837df79b53c5cfb1b548b3d7766b89184ce2d2f23423d95d0199f1",
+    "match": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyPageNavigation.swift",
+    "current": "688fd66819d19fd35315df2e05027d74e470dc513de2a3fb762021cfe0d026dd",
+    "validated_copy": "688fd66819d19fd35315df2e05027d74e470dc513de2a3fb762021cfe0d026dd",
+    "match": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyPlatformStubs.swift",
+    "current": "dde1c6d63daaf856d1c4e136983efb3a5f62b67be1161d170cdab48ef3e46e9f",
+    "validated_copy": "dde1c6d63daaf856d1c4e136983efb3a5f62b67be1161d170cdab48ef3e46e9f",
+    "match": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyScrolling.swift",
+    "current": "0f2aab13b0000fa0265a31029ef5e72d504ad17031eff4cdded406fc83677b67",
+    "validated_copy": "0f2aab13b0000fa0265a31029ef5e72d504ad17031eff4cdded406fc83677b67",
+    "match": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelySymbolCatalogue.generated.swift",
+    "current": "bbbea3c279c1bbb8aa97db55071aac199570866e0abaf61c841c795a712cabca",
+    "validated_copy": "bbbea3c279c1bbb8aa97db55071aac199570866e0abaf61c841c795a712cabca",
+    "match": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyTextControls.swift",
+    "current": "7f543cfd00b3f54565c9e971e5e5822b629c1c2cbb909171fe99543acbad1598",
+    "validated_copy": "7f543cfd00b3f54565c9e971e5e5822b629c1c2cbb909171fe99543acbad1598",
+    "match": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyTextStyleResolver.swift",
+    "current": "580eca368ff4a23048f9d8ae610c1f60f1b42c27d79ab46281a42d45baa94aff",
+    "validated_copy": "580eca368ff4a23048f9d8ae610c1f60f1b42c27d79ab46281a42d45baa94aff",
+    "match": true
+  },
+  {
+    "path": "native/ios/Sources/NativelyIos/NativelyWire.swift",
+    "current": "fa682059b97a5816fdcbe3c4cbfdc78b529e64960ba86620d0fc810064a95906",
+    "validated_copy": "fa682059b97a5816fdcbe3c4cbfdc78b529e64960ba86620d0fc810064a95906",
+    "match": true
+  }
+]

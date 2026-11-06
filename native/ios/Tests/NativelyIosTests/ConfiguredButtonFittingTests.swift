@@ -4,6 +4,43 @@ import UIKit
 @testable import NativelyIos
 
 final class ConfiguredButtonFittingTests: XCTestCase {
+    func testIconExplicitImageColorSurvivesGlassAndClearsOnRetainedControl() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Glass requires iOS 26") }
+        let image = try XCTUnwrap(UIImage(systemName: "plus"))
+
+        for profile: UInt16 in [1, 2, 3, 4] {
+            var input = NativelyMeasurementHost.ButtonConfiguration(title: "", family: 2,
+                profile: profile, iconTag: 4, iconImage: image)
+            let button = NativelyMeasurementHost.makeConfiguredButton(input)
+            let identity = ObjectIdentifier(button)
+            button.menu = UIMenu(children: [UIAction(title: "Current") { _ in }])
+
+            for color: UIColor? in [.red, .blue, nil] {
+                input.iconColor = color
+                let template = NativelyMeasurementHost.makeConfiguredButton(input)
+                NativelyMeasurementHost.applyConfiguredButton(button, template: template, input: input,
+                    foregroundChanged: true, iconChanged: true)
+                var reference: UIButton.Configuration = profile == 2 ? .prominentGlass() : .glass()
+                reference.image = color.map { image.withTintColor($0, renderingMode: .alwaysOriginal) } ?? image
+                reference.baseForegroundColor = color
+
+                XCTAssertEqual(button.configuration?.image?.renderingMode, reference.image?.renderingMode,
+                    "Explicit image color must survive the glass factory, not only reach baseForegroundColor")
+                XCTAssertEqual(button.configuration?.baseForegroundColor, reference.baseForegroundColor)
+                XCTAssertEqual(ObjectIdentifier(button), identity)
+                XCTAssertEqual(button.menu?.children.first?.title, "Current")
+            }
+
+            input.foregroundStates = ["Disabled": .systemPink]
+            let template = NativelyMeasurementHost.makeConfiguredButton(input)
+            NativelyMeasurementHost.applyConfiguredButton(button, template: template, input: input)
+            button.isEnabled = false
+            button.configurationUpdateHandler?(button)
+            XCTAssertEqual(button.configuration?.image?.renderingMode, .alwaysOriginal)
+            XCTAssertEqual(button.configuration?.baseForegroundColor, .systemPink)
+        }
+    }
+
     func testImplicitTonalAppBarUsesNativeContentFittingAndPreservesExplicitFactories() throws {
         guard #available(iOS 26.0, *) else { throw XCTSkip("Contextual glass requires iOS 26") }
         let image = try XCTUnwrap(UIImage(systemName: "ellipsis", withConfiguration: UIImage.SymbolConfiguration(weight: .regular)))
@@ -924,6 +961,165 @@ final class ConfiguredButtonFittingTests: XCTestCase {
             XCTAssertEqual(reference.frame, .zero)
             XCTAssertNil(reference.superview)
         }
+    }
+
+    func testLegacyTextImageForegroundUsesControlTintAcrossRetainedUpdates() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 430, height: 800))
+        let controller = UIViewController()
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        controller.view.tintColor = .systemBlue
+        defer { window.isHidden = true }
+
+        let image = try XCTUnwrap(UIImage(systemName: "plus"))
+        var input = NativelyMeasurementHost.ButtonConfiguration(title: "Add", fontSize: 20,
+            foreground: .red, iconTag: 4, iconGap: 8, iconImage: image, iconColor: .red)
+        let button = NativelyMeasurementHost.makeConfiguredButton(input)
+        let identity = ObjectIdentifier(button)
+        let reference = UIButton(type: .system)
+        reference.setTitle("Add", for: .normal)
+        reference.titleLabel?.font = .systemFont(ofSize: 20)
+        reference.setImage(image, for: .normal)
+        reference.setTitleColor(.red, for: .normal)
+        reference.tintColor = .red
+        for (index, control) in [button, reference].enumerated() {
+            control.frame = CGRect(x: 20, y: 100 + index * 80, width: 240, height: 60)
+            controller.view.addSubview(control)
+        }
+
+        for dark in [false, true] {
+            controller.overrideUserInterfaceStyle = dark ? .dark : .light
+            for color: UIColor? in [.red, .systemGreen, nil] {
+                input.foreground = color == nil ? nil : .red
+                input.iconColor = color
+                let template = NativelyMeasurementHost.makeConfiguredButton(input)
+                NativelyMeasurementHost.applyConfiguredButton(button, template: template, input: input,
+                    foregroundChanged: true, iconChanged: true)
+                reference.tintColor = color
+                reference.setTitleColor(input.foreground, for: .normal)
+                controller.view.layoutIfNeeded()
+                for enabled in [true, false] {
+                    button.isEnabled = enabled
+                    reference.isEnabled = enabled
+                    button.layoutIfNeeded()
+                    reference.layoutIfNeeded()
+                    XCTAssertEqual(button.imageView?.tintColor, reference.imageView?.tintColor,
+                        "The image inherits the UIButton tint, not a transient UIImageView override")
+                    XCTAssertEqual(button.titleLabel?.textColor, reference.titleLabel?.textColor)
+                    XCTAssertEqual(ObjectIdentifier(button), identity)
+                    XCTAssertNil(button.configuration)
+                }
+            }
+        }
+    }
+
+    func testGlassTitleFontMatchesIndependentMeasurementAndDrawing() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Glass requires iOS 26") }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 430, height: 800))
+        let controller = UIViewController()
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+
+        for withIcon in [false, true] {
+            for size in [14.0, 20.0, 26.0] {
+                let image = withIcon ? UIImage(systemName: "plus") : nil
+                let input = NativelyMeasurementHost.ButtonConfiguration(
+                    title: "Continue", fontSize: size, foreground: .red,
+                    iconTag: withIcon ? 4 : 0, iconSymbol: withIcon ? "plus" : "",
+                    iconSymbolWeight: 400,
+                    iosControlSize: 4, iosAppearance: 9, iosNativeStyle: true,
+                    iconGap: 8, iconImage: image, iconColor: withIcon ? .red : nil)
+                let button = NativelyMeasurementHost.makeConfiguredButton(input)
+                var configuration = UIButton.Configuration.glass()
+                configuration.buttonSize = .large
+                configuration.title = "Continue"
+                configuration.baseForegroundColor = .red
+                configuration.image = image?.withTintColor(.red, renderingMode: .alwaysOriginal)
+                configuration.imagePadding = 8
+                configuration.titleTextAttributesTransformer = .init { incoming in
+                    var outgoing = incoming
+                    outgoing.font = .systemFont(ofSize: size)
+                    return outgoing
+                }
+                let reference = UIButton(configuration: configuration)
+                for control in [button, reference] {
+                    controller.view.addSubview(control)
+                    control.sizeToFit()
+                    control.layoutIfNeeded()
+                }
+                XCTAssertEqual(try NativelyMeasurementHost.fitButton(input), reference.intrinsicContentSize)
+                XCTAssertEqual(button.titleLabel?.font.pointSize, CGFloat(size))
+                XCTAssertEqual(button.titleLabel?.font, reference.titleLabel?.font)
+                XCTAssertEqual(button.titleLabel?.bounds.size, reference.titleLabel?.bounds.size)
+                button.removeFromSuperview()
+                reference.removeFromSuperview()
+            }
+        }
+    }
+
+    func testGlassScaledFittingMatchesLiveTraitEnvironment() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Glass requires iOS 26") }
+        let host = NativelyIosHost.shared
+        let oldRoot = host.rootView
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 440, height: 956))
+        let controller = UIViewController()
+        controller.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        host.rootView = controller.view
+        defer {
+            host.rootView = oldRoot
+            window.isHidden = true
+        }
+
+        let scale = UIFontMetrics.default.scaledValue(for: 14, compatibleWith: controller.traitCollection) / 14
+        for withIcon in [false, true] {
+            for size in [14.0, 20.0, 26.0] {
+                let image = withIcon ? UIImage(systemName: "plus") : nil
+                let input = NativelyMeasurementHost.ButtonConfiguration(
+                    title: "Continue", fontSize: size, textScale: Double(scale), foreground: .red,
+                    iconTag: withIcon ? 4 : 0, iconSymbol: withIcon ? "plus" : "",
+                    iconSymbolWeight: 400, iosControlSize: 4, iosAppearance: 9, iosNativeStyle: true,
+                    iconGap: 4, iconImage: image, iconColor: withIcon ? .red : nil)
+                var configuration = UIButton.Configuration.glass()
+                configuration.buttonSize = .large
+                configuration.title = "Continue"
+                configuration.image = image?.withTintColor(.red, renderingMode: .alwaysOriginal)
+                configuration.imagePadding = 4
+                configuration.titleTextAttributesTransformer = .init { incoming in
+                    var outgoing = incoming
+                    outgoing.font = .systemFont(ofSize: size * scale)
+                    return outgoing
+                }
+                let reference = UIButton(configuration: configuration)
+                controller.view.addSubview(reference)
+                reference.sizeToFit()
+                reference.layoutIfNeeded()
+                let fitted = try NativelyMeasurementHost.fitButton(input)
+                print("SCALED FIT \(size) icon=\(withIcon) scale=\(scale) measured=\(fitted) native=\(reference.intrinsicContentSize)")
+                XCTAssertEqual(fitted, reference.intrinsicContentSize,
+                    "Measurement must use the same native content-size traits as live drawing")
+                reference.removeFromSuperview()
+            }
+        }
+    }
+
+    func testLegacyImageTintClearsWhenReturningToGenericButton() {
+        let button = NativelyMeasurementHost.makeConfiguredButton(
+            .init(title: "Add", foreground: .red, iconTag: 4,
+                iconImage: UIImage(systemName: "plus"), iconColor: .red))
+        let parent = UIView()
+        parent.tintColor = .systemGreen
+        parent.addSubview(button)
+
+        let generic = NativelyMeasurementHost.ButtonConfiguration(title: "Continue", family: 0)
+        let template = NativelyMeasurementHost.makeConfiguredButton(generic)
+        NativelyMeasurementHost.applyConfiguredButton(button, template: template, input: generic)
+
+        XCTAssertEqual(button.tintColor, .systemGreen)
+        XCTAssertNil(button.image(for: .normal))
+        XCTAssertNil(button.configuration)
     }
 
     func testSystemForegroundClearingAndNativeTintInheritance() throws {

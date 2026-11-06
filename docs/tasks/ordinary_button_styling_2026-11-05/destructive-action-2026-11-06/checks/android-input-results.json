@@ -1,0 +1,30 @@
+[
+  {
+    "name": "application-light",
+    "callbacks": 21,
+    "modes": 4,
+    "disabled_inputs": 4,
+    "real_input": "public adb taps"
+  },
+  {
+    "name": "application-dark",
+    "callbacks": 21,
+    "modes": 4,
+    "disabled_inputs": 4,
+    "real_input": "public adb taps"
+  },
+  {
+    "name": "reference-light",
+    "callbacks": 8,
+    "modes": 4,
+    "disabled_inputs": 4,
+    "real_input": "public adb taps"
+  },
+  {
+    "name": "reference-dark",
+    "callbacks": 8,
+    "modes": 4,
+    "disabled_inputs": 4,
+    "real_input": "public adb taps"
+  }
+]

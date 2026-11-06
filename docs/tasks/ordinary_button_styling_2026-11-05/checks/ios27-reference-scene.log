@@ -1,0 +1,157 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project driver/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=394B2939-328F-412D-9199-74C45E9164E6" -derivedDataPath driver-build -parallel-testing-enabled NO -collect-test-diagnostics never "-only-testing:ControlTests/ControlTests/testReferenceLight" "-only-testing:ControlTests/ControlTests/testReferenceDark" "-only-testing:ControlTests/ControlTests/testReferenceLarge" "-only-testing:ControlTests/ControlTests/testReferenceDisabledInput" -resultBundlePath ios27-reference-scene.xcresult
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/ios27-reference-scene.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'ControlTests' in project 'Control'
+        ➜ Explicit dependency on target 'Control' in project 'Control'
+    Target 'Control' in project 'Control' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: fef05b90e1a3919b514e6fe3bd6fecad
+Build description path: /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/XCBuildData/fef05b90e1a3919b514e6fe3bd6fecad.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/Control.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -o /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache
+
+SwiftDriver Control normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Control -Onone @/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -F /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex -sdk-module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_const_extract_protocols.json -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-generated-files.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-own-target-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-project-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-Swift.h -working-directory /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Control (in target 'Control' from project 'Control')
+
+SwiftCompile normal arm64 (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    
+
+SwiftCompile normal arm64 Compiling\ AppDelegate.swift /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/AppDelegate.swift (in target 'Control' from project 'Control')
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/AppDelegate.swift:78:24: warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 76 |                 button.tintColor = iconColor
+ 77 |                 let halfGap = (8 - 4 * (min(max(size / 14, 1), 2) - 1)) / 2
+ 78 |                 button.contentEdgeInsets = .init(top: 0, left: halfGap, bottom: 0, right: halfGap)
+    |                        `- warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 79 |                 button.imageEdgeInsets = .init(top: 0, left: -halfGap, bottom: 0, right: halfGap)
+ 80 |                 button.titleEdgeInsets = .init(top: 0, left: halfGap, bottom: 0, right: -halfGap)
+
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/AppDelegate.swift:79:24: warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 77 |                 let halfGap = (8 - 4 * (min(max(size / 14, 1), 2) - 1)) / 2
+ 78 |                 button.contentEdgeInsets = .init(top: 0, left: halfGap, bottom: 0, right: halfGap)
+ 79 |                 button.imageEdgeInsets = .init(top: 0, left: -halfGap, bottom: 0, right: halfGap)
+    |                        `- warning: 'imageEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 80 |                 button.titleEdgeInsets = .init(top: 0, left: halfGap, bottom: 0, right: -halfGap)
+ 81 |             } else {
+
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/AppDelegate.swift:80:24: warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 78 |                 button.contentEdgeInsets = .init(top: 0, left: halfGap, bottom: 0, right: halfGap)
+ 79 |                 button.imageEdgeInsets = .init(top: 0, left: -halfGap, bottom: 0, right: halfGap)
+ 80 |                 button.titleEdgeInsets = .init(top: 0, left: halfGap, bottom: 0, right: -halfGap)
+    |                        `- warning: 'titleEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 81 |             } else {
+ 82 |                 var configuration = UIButton.Configuration.glass()
+
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/AppDelegate.swift:82:60: error: 'glass()' is only available in iOS 26.0 or newer
+ 17 | }
+ 18 | 
+ 19 | final class ReferenceController: UIViewController {
+    |             `- note: add '@available' attribute to enclosing class
+ 20 |     private var mode = 0
+ 21 |     private var calls = 0
+    :
+ 56 |     private func select() { calls += 1; count.text = "Calls \(calls); mode \(mode)" }
+ 57 | 
+ 58 |     private func configure() {
+    |                  `- note: add '@available' attribute to enclosing instance method
+ 59 |         view.semanticContentAttribute = rtl ? .forceRightToLeft : .forceLeftToRight
+ 60 |         count.text = "Calls \(calls); mode \(mode)"
+    :
+ 80 |                 button.titleEdgeInsets = .init(top: 0, left: halfGap, bottom: 0, right: -halfGap)
+ 81 |             } else {
+ 82 |                 var configuration = UIButton.Configuration.glass()
+    |                                                            |- error: 'glass()' is only available in iOS 26.0 or newer
+    |                                                            `- note: add 'if #available' version check
+ 83 |                 configuration.buttonSize = .large
+ 84 |                 // Omitted insets preserve the large glass factory defaults.
+
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/AppDelegate.swift:101:56: error: 'glass()' is only available in iOS 26.0 or newer
+ 17 | }
+ 18 | 
+ 19 | final class ReferenceController: UIViewController {
+    |             `- note: add '@available' attribute to enclosing class
+ 20 |     private var mode = 0
+ 21 |     private var calls = 0
+    :
+ 56 |     private func select() { calls += 1; count.text = "Calls \(calls); mode \(mode)" }
+ 57 | 
+ 58 |     private func configure() {
+    |                  `- note: add '@available' attribute to enclosing instance method
+ 59 |         view.semanticContentAttribute = rtl ? .forceRightToLeft : .forceLeftToRight
+ 60 |         count.text = "Calls \(calls); mode \(mode)"
+    :
+ 99 |         }
+100 |         for (name, leading) in [("L", true), ("A", false)] {
+101 |             var configuration = UIButton.Configuration.glass()
+    |                                                        |- error: 'glass()' is only available in iOS 26.0 or newer
+    |                                                        `- note: add 'if #available' version check
+102 |             configuration.buttonSize = .large
+103 |             // Omitted insets preserve the large glass factory defaults.
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+Failed frontend command:
+
+SwiftCompile normal arm64 /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/AppDelegate.swift (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-SwiftPerFileCompile AppDelegate.swift
+
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c -primary-file /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/AppDelegate.swift -emit-dependencies-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/AppDelegate.d -emit-const-values-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/AppDelegate.swiftconstvalues -emit-reference-dependencies-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/AppDelegate.swiftdeps -serialize-diagnostics-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/AppDelegate.dia -target arm64-apple-ios18.0-simulator -disable-cross-import-overlay-search -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libPreviewsMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#PreviewsMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftUIMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftUIMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-dependencies-1.json -Xllvm -aarch64-use-tbi -enable-objc-interop -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -I /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -F /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -no-color-diagnostics -Xcc -fno-color-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=5 -swift-version 5 -Onone -D DEBUG -serialize-debugging-options -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver -enable-anonymous-context-mangled-names -file-compilation-dir /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-generated-files.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-own-target-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-project-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources -Xcc -DDEBUG\=1 -no-auto-bridging-header-chaining -module-name Control -const-gather-protocols-file /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_const_extract_protocols.json -disable-clang-spi -clang-target arm64-apple-ios27.1-simulator -target-sdk-version 27.1 -target-sdk-name iphonesimulator27.1 -in-process-plugin-server-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -parse-as-library -o /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/AppDelegate.o -debug-module-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftmodule -index-unit-output-path /Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/AppDelegate.o -index-store-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Index.noindex/DataStore -index-system-modules
+SwiftDriverJobDiscovery normal arm64 Emitting module for Control (in target 'Control' from project 'Control')
+
+SwiftDriver\ Compilation\ Requirements Control normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Control' from project 'Control')
+    cd /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Control -Onone @/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -F /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-35d3147121984ba087c28d913653d626.sdkstatcache -output-file-map /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex -sdk-module-cache-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control_const_extract_protocols.json -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-generated-files.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-own-target-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-all-target-headers.hmap -Xcc -iquote -Xcc /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Control-project-headers.hmap -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources-normal/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources/arm64 -Xcc -I/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/Control.build/Debug-iphonesimulator/Control.build/Objects-normal/arm64/Control-Swift.h -working-directory /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver -experimental-emit-module-separately -disable-cmo
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver-build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/ios27-reference-scene.xcresult
+
+Testing failed:
+	'glass()' is only available in iOS 26.0 or newer
+	'glass()' is only available in iOS 26.0 or newer
+	Testing cancelled because the build failed.
+
+** TEST FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal arm64 /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/AppDelegate.swift (in target 'Control' from project 'Control')
+	SwiftCompile normal arm64 Compiling\ AppDelegate.swift /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/driver/AppDelegate.swift (in target 'Control' from project 'Control')
+	Testing project Control with scheme Control
+(3 failures)

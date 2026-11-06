@@ -1,0 +1,21 @@
+{
+  "root": "/Users/binemmanuel/.codex/tmp/natively-menu-destructive-20261106",
+  "note": "Disposable debug verification artifacts; size is not a release-size measurement.",
+  "files": [
+    {
+      "path": "application/build/app/outputs/flutter-apk/app-debug.apk",
+      "bytes": 104106480,
+      "sha256": "40f3348e89513b39b357d19d6c457c88d8e1ff7b840b79540168ed35fa9ce789"
+    },
+    {
+      "path": "application/build/ios/iphonesimulator/Runner.app/Runner",
+      "bytes": 89296,
+      "sha256": "641c174e938623e44c1469f1c36a5bb82fdd74ed6ff2f7173d818ab07d1d34a9"
+    },
+    {
+      "path": "application/build/ios/iphonesimulator/Runner.app/Runner.debug.dylib",
+      "bytes": 10983760,
+      "sha256": "a0723d9d348b9487685a3ce9a216458b2f48f1e66dc516218aae00ab3b96aeeb"
+    }
+  ]
+}

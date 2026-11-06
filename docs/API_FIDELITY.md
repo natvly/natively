@@ -1918,9 +1918,14 @@ Evidence and precise runtime limits: [hosting implementation](tasks/stage_3_appb
 
 Shared IOSButtonConfiguration/IOSButtonStyle/IOSButtonAppearance are owner-approved
 experimental Natively extensions, with deprecated aliases preserving icon-button
-callers. Explicit iOS configuration isolates shared ButtonStyle/theme styling;
-its foregroundColor takes precedence over both Icon.color and text/run colors.
-Omit it for separate symbol and label colors. Android keeps its existing Material
+callers. Owner-approved ADR-0038 C1 retains isolation for shared geometry/background
+and interaction styling, while allowing shared/local and component-theme textStyle,
+foregroundColor and iconColor to supply content. Child Text style fields and
+Icon.color override shared content; explicit iOS foregroundColor takes precedence
+over both Icon.color and text/run colors. Clearing resolves the next source.
+Omit iOS foregroundColor for separate symbol and label colors. The fresh
+[pinned oracle and classification](tasks/ordinary_button_styling_2026-11-05/api-audit.md)
+cover this bounded correction. Android keeps its existing Material
 style resolution. Existing Flutter parameter classifications are unchanged.
 
 Focused corrections verify native plain/adaptive hosted text-image foreground
@@ -2048,3 +2053,25 @@ A fresh pinned Flutter oracle verifies the disabled button, enabled getters and
 checked-callback baseline only. It is not proof of native presentation equivalence.
 [Results and remaining gates](tasks/app_bar_native_menu_2026-11-03/implementation/README.md)
 keep experimental implementation separate from cross-runtime acceptance and Phase15.
+
+### MenuItemButton styling amendment — 5 November 2026
+
+Owner-approved ADR-0047 S1–S3 admits `style: ButtonStyle?` as a bounded experimental
+native projection. The [complete decision-specific audit](tasks/app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/api-audit.md)
+accounts for all17 MenuItemButton parameters, enabled/members,26 styleFrom inputs,
+25 ButtonStyle fields/methods and8 WidgetState values against the same pinned
+3.47.2 baseline. It supersedes earlier menu-row style exclusions only. Android
+projects six property groups; UIKit projects image tint only. Other valid existing
+ButtonStyle properties have documented contextual no-op behavior. This is not full
+Flutter menu rendering, state/theme merging, focus or styleFrom compatibility.
+Checkbox/Submenu public styling is unchanged. See [exact mapping/defaults/clearing](NATIVE_MENUS.md#menuitembutton-styling--approved-experimental-subset).
+
+### Explicit destructive MenuItemButton intent — 6 November 2026
+
+Owner-approved ADR-0047 DSTR1 adds experimental `destructive: bool = false` as a
+**Natively-specific extension**. It is not present in pinned Flutter3.47.2's17-entry
+MenuItemButton constructor or relevant public members. The complete S1 audit
+above remains the baseline classification; none of its omitted Flutter parameters
+is newly admitted. Descriptor/capability5 and the native public mappings are in
+[the approved bounded amendment](tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/proposed-amendment.md).
+This does not imply Flutter role semantics, custom menu rendering or full parity.

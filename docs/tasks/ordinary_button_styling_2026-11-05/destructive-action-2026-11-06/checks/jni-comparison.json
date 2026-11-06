@@ -1,0 +1,7 @@
+{
+  "path": "native/android/src/main/cpp/natively_android_jni.cpp",
+  "source_sha256": "2f74258eaefb3f2abb5a23b7ee47c74133a24377c404001cd1791f6e4990dc61",
+  "built_sha256": "584956f20cba36530ceb800e6b5b053e7e6d1f5ce71c89cf3df650a12042233a",
+  "fixture_prefix_substitutions": 4,
+  "identical_after_fixture_prefix": true
+}

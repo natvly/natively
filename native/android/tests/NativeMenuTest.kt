@@ -11,6 +11,102 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], manifest = Config.NONE, application = android.app.Application::class)
 class NativeMenuTest {
+    @Test fun destructiveFiveIsExplicitStrictAndKeepsDisabledAuthority() {
+        val json = org.json.JSONObject(valid).put("version", 5)
+        val rows = json.getJSONArray("items")
+        for (index in 0 until rows.length()) rows.getJSONObject(index)
+            .put("children", org.json.JSONObject.NULL).put("style", org.json.JSONObject.NULL)
+            .put("checked", org.json.JSONObject.NULL).put("destructive", true)
+        val menu = parse(json.toString())
+        assertTrue(menu.rows[0].destructive)
+        assertTrue(menu.rows[1].destructive)
+        assertTrue(menu.selectable(1))
+        assertFalse(menu.selectable(2))
+        assertNull(menu.rows[0].tint)
+        assertNull(menu.rows[0].style)
+
+        val branch = org.json.JSONObject(rows.getJSONObject(0).toString())
+            .put("token", "0000000000000003").put("destructive", false)
+            .put("children", org.json.JSONArray().put(rows.getJSONObject(0)))
+        json.put("items", org.json.JSONArray().put(branch))
+        val nested = parse(json.toString())
+        assertFalse(nested.rows[0].destructive)
+        assertTrue(nested.rows[0].children!![0].destructive)
+        assertTrue(nested.selectable(1))
+        assertFalse(nested.selectable(3))
+        branch.put("destructive", true)
+        try { parse(json.toString()); fail("Destructive branch accepted") } catch (_: Exception) { }
+
+        json.put("items", rows)
+        val row = rows.getJSONObject(0)
+        for (value in listOf<Any>(org.json.JSONObject.NULL, "true", 1)) {
+            row.put("destructive", value)
+            try { parse(json.toString()); fail("Invalid destructive boolean accepted") } catch (_: Exception) { }
+        }
+        row.remove("destructive")
+        try { parse(json.toString()); fail("Missing destructive boolean accepted") } catch (_: Exception) { }
+        row.put("destructive", true).put("checked", true)
+        try { parse(json.toString()); fail("Destructive check accepted") } catch (_: Exception) { }
+        row.put("checked", org.json.JSONObject.NULL).put("destructive", false)
+        assertFalse(parse(json.toString()).rows[0].destructive)
+        for (index in 0 until rows.length()) rows.getJSONObject(index).remove("destructive")
+        json.put("version", 4)
+        assertFalse(parse(json.toString()).rows[0].destructive)
+        json.put("version", 3)
+        for (index in 0 until rows.length()) rows.getJSONObject(index).remove("style")
+        assertFalse(parse(json.toString()).rows[0].destructive)
+    }
+
+    @Test fun currentStateColorsDoNotEnableDisabledRowsAndCanClear() {
+        val json = org.json.JSONObject(valid).put("version", 4)
+        val rows = json.getJSONArray("items")
+        for (index in 0 until rows.length()) rows.getJSONObject(index)
+            .put("children", org.json.JSONObject.NULL).put("style", org.json.JSONObject.NULL)
+        val row = rows.getJSONObject(0).put("checked", org.json.JSONObject.NULL)
+        for ((enabled, color) in listOf(true to 0xffff0000L, false to 0xffef9a9aL,
+                                       false to 0xff81c784L, true to 0xff2457a6L)) {
+            row.put("enabled", enabled).put("iconColor", color)
+            row.put("style", org.json.JSONObject().put("foregroundColor", color)
+                .put("backgroundColor", org.json.JSONObject.NULL).put("textStyle", org.json.JSONObject.NULL)
+                .put("padding", org.json.JSONObject.NULL).put("iconSize", org.json.JSONObject.NULL))
+            val menu = parse(json.toString())
+            assertEquals(color.toInt(), menu.rows[0].tint)
+            assertEquals(color.toInt(), menu.rows[0].style!!.foregroundColor)
+            assertEquals(enabled, menu.selectable(1))
+        }
+        row.put("iconColor", org.json.JSONObject.NULL).put("style", org.json.JSONObject.NULL)
+        val cleared = parse(json.toString())
+        assertNull(cleared.rows[0].tint)
+        assertNull(cleared.rows[0].style)
+    }
+
+    @Test fun commandStyleFourIsStrictAndDoesNotChangeSelectionAuthority() {
+        val json = org.json.JSONObject(valid).put("version", 4)
+        val items = json.getJSONArray("items")
+        for (index in 0 until items.length()) items.getJSONObject(index)
+            .put("children", org.json.JSONObject.NULL).put("style", org.json.JSONObject.NULL)
+        items.getJSONObject(0).put("checked", org.json.JSONObject.NULL)
+        val style = org.json.JSONObject("""{"foregroundColor":4279383126,"backgroundColor":4293848814,"textStyle":{"fontSize":18,"fontWeight":700,"fontStyle":1,"fontFamily":"serif"},"padding":[2,4,8,6],"iconSize":30}""")
+        items.getJSONObject(0).put("style", style)
+        val menu = parse(json.toString())
+        assertEquals(18.0, menu.rows[0].style!!.textStyle!!.fontSize)
+        assertEquals(listOf(2.0, 4.0, 8.0, 6.0), menu.rows[0].style!!.padding)
+        assertTrue(menu.selectable(1))
+        assertFalse(menu.selectable(2))
+        for (malformed in listOf(
+            json.toString().replace("\"iconSize\":30", "\"iconSize\":-1"),
+            json.toString().replace("\"foregroundColor\":4279383126", "\"foregroundColor\":true"),
+            json.toString().replace("\"fontWeight\":700", "\"fontWeight\":650"),
+            json.toString().replace("\"fontSize\":18", "\"fontSize\":false"),
+            json.toString().replace("\"checked\":null", "\"checked\":true"),
+            json.toString().replace("\"iconSize\":30", "\"unknown\":null,\"iconSize\":30")
+        )) {
+            try { parse(malformed); fail("Invalid style accepted") } catch (_: Exception) { }
+        }
+        items.getJSONObject(0).put("style", org.json.JSONObject.NULL)
+        assertNull(parse(json.toString()).rows[0].style)
+    }
+
     @Test fun anchorUsesControlFrameNotItsScrolledContent() {
         val activity = org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().get()
         val root = android.widget.FrameLayout(activity)

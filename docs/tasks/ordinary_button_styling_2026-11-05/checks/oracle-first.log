@@ -1,0 +1,18 @@
+00:00 +0: loading /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart
+test/content_test.dart:31:47: Error: Property 'fontSize' cannot be accessed on 'TextStyle?' because it is potentially null.
+ - 'TextStyle' is from 'package:flutter/src/painting/text_style.dart' ('../../../../../flutter-3.47.2-oracle/packages/flutter/lib/src/painting/text_style.dart').
+Try accessing using ?. instead.
+      expect(style.textStyle!.resolve(states).fontSize, 20);
+                                              ^^^^^^^^
+00:00 +0 -1: loading /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart [E]
+  Failed to load "/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart":
+  Compilation failed for testPath=/Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart: test/content_test.dart:31:47: Error: Property 'fontSize' cannot be accessed on 'TextStyle?' because it is potentially null.
+   - 'TextStyle' is from 'package:flutter/src/painting/text_style.dart' ('../../../../../flutter-3.47.2-oracle/packages/flutter/lib/src/painting/text_style.dart').
+  Try accessing using ?. instead.
+        expect(style.textStyle!.resolve(states).fontSize, 20);
+                                                ^^^^^^^^
+  .
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart: loading /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/ordinary_button_styling_2026-11-05/oracle/test/content_test.dart

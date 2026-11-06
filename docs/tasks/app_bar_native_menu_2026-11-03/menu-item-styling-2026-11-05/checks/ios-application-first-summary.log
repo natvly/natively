@@ -1,0 +1,20 @@
+Source: /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/ios-application-first.log
+SHA256: eef50679f64fd8922d7a0e24f11b29647e27fb7f1fb4197ff54aa738970d758c
+Selected result/failure lines (not the complete log):
+Test Suite 'Selected tests' started at 2026-11-05 19:51:10.309.
+Test Suite 'ControlTests.xctest' started at 2026-11-05 19:51:10.309.
+Test Suite 'ControlTests' started at 2026-11-05 19:51:10.309.
+Test Case '-[ControlTests.ControlTests testApplicationDarkRTL]' started.
+Test Case '-[ControlTests.ControlTests testApplicationDarkRTL]' passed (40.403 seconds).
+Test Case '-[ControlTests.ControlTests testApplicationLargeRTL]' started.
+Test Case '-[ControlTests.ControlTests testApplicationLargeRTL]' passed (41.414 seconds).
+Test Case '-[ControlTests.ControlTests testApplicationLight]' started.
+Test Case '-[ControlTests.ControlTests testApplicationLight]' passed (40.555 seconds).
+Test Case '-[ControlTests.ControlTests testReferenceLargeRTL]' started.
+Test Case '-[ControlTests.ControlTests testReferenceLargeRTL]' passed (43.360 seconds).
+Test Suite 'ControlTests' passed at 2026-11-05 19:53:56.046.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 165.731 (165.737) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-05 19:53:56.047.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 165.731 (165.737) seconds
+Test Suite 'Selected tests' passed at 2026-11-05 19:53:56.047.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 165.731 (165.738) seconds

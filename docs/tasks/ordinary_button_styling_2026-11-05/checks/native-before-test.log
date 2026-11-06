@@ -1,0 +1,44 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -scheme NativelyIos -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -derivedDataPath ../ios-tests-build -parallel-testing-enabled NO "-only-testing:NativelyIosTests/ConfiguredButtonFittingTests/testLegacyTextImageForegroundUsesControlTintAcrossRetainedUpdates"
+
+Resolve Package Graph
+2026-11-05 21:03:35.361 xcodebuild[15448:5443687] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+
+
+Resolved source packages:
+  NativelyIos: /Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/native-ios
+
+2026-11-05 21:03:35.666 xcodebuild[15448:5443687] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+Test Suite 'Selected tests' started at 2026-11-05 21:03:36.731.
+Test Suite 'NativelyIosTests.xctest' started at 2026-11-05 21:03:36.734.
+Test Suite 'ConfiguredButtonFittingTests' started at 2026-11-05 21:03:36.734.
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testLegacyTextImageForegroundUsesControlTintAcrossRetainedUpdates]' started.
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/native-ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:969: error: -[NativelyIosTests.ConfiguredButtonFittingTests testLegacyTextImageForegroundUsesControlTintAcrossRetainedUpdates] : XCTAssertEqual failed: ("Optional(<UIDynamicProviderColor: 0x1053cbc00; provider = <__NSMallocBlock__: 0x1053ab390>>)") is not equal to ("Optional(<UIDynamicProviderColor: 0x1053cbde0; provider = <__NSMallocBlock__: 0x1053ab780>>)") - The image inherits the UIButton tint, not a transient UIImageView override
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/native-ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:969: error: -[NativelyIosTests.ConfiguredButtonFittingTests testLegacyTextImageForegroundUsesControlTintAcrossRetainedUpdates] : XCTAssertEqual failed: ("Optional(<UIDynamicProviderColor: 0x1053cbc00; provider = <__NSMallocBlock__: 0x1053ab390>>)") is not equal to ("Optional(<UIDynamicProviderColor: 0x1088b8360; provider = <__NSMallocBlock__: 0x114df10e0>>)") - The image inherits the UIButton tint, not a transient UIImageView override
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/native-ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:969: error: -[NativelyIosTests.ConfiguredButtonFittingTests testLegacyTextImageForegroundUsesControlTintAcrossRetainedUpdates] : XCTAssertEqual failed: ("Optional(<UIDynamicCatalogSystemColor: 0x10520dd00; name = systemBlueColor>)") is not equal to ("Optional(UIExtendedSRGBColorSpace 1 0 0 1)") - The image inherits the UIButton tint, not a transient UIImageView override
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/native-ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:969: error: -[NativelyIosTests.ConfiguredButtonFittingTests testLegacyTextImageForegroundUsesControlTintAcrossRetainedUpdates] : XCTAssertEqual failed: ("Optional(<UIDynamicProviderColor: 0x1053cbc00; provider = <__NSMallocBlock__: 0x1053ab390>>)") is not equal to ("Optional(<UIDynamicProviderColor: 0x1053cbde0; provider = <__NSMallocBlock__: 0x1053ab780>>)") - The image inherits the UIButton tint, not a transient UIImageView override
+/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/native-ios/Tests/NativelyIosTests/ConfiguredButtonFittingTests.swift:969: error: -[NativelyIosTests.ConfiguredButtonFittingTests testLegacyTextImageForegroundUsesControlTintAcrossRetainedUpdates] : XCTAssertEqual failed: ("Optional(<UIDynamicProviderColor: 0x1053cbc00; provider = <__NSMallocBlock__: 0x1053ab390>>)") is not equal to ("Optional(<UIDynamicProviderColor: 0x1088b8360; provider = <__NSMallocBlock__: 0x114df10e0>>)") - The image inherits the UIButton tint, not a transient UIImageView override
+Test Case '-[NativelyIosTests.ConfiguredButtonFittingTests testLegacyTextImageForegroundUsesControlTintAcrossRetainedUpdates]' failed (0.741 seconds).
+Test Suite 'ConfiguredButtonFittingTests' failed at 2026-11-05 21:03:37.477.
+	 Executed 1 test, with 5 failures (0 unexpected) in 0.741 (0.742) seconds
+Test Suite 'NativelyIosTests.xctest' failed at 2026-11-05 21:03:37.477.
+	 Executed 1 test, with 5 failures (0 unexpected) in 0.741 (0.743) seconds
+Test Suite 'Selected tests' failed at 2026-11-05 21:03:37.478.
+	 Executed 1 test, with 5 failures (0 unexpected) in 0.741 (0.747) seconds
+2026-11-05 21:03:37.493 xcodebuild[15448:5443687] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:03:37.493 xcodebuild[15448:5443687] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:03:56.686 xcodebuild[15448:5443687] [MT] IDETestOperationsObserverDebug: 21.232 elapsed -- Testing started completed.
+2026-11-05 21:03:56.686 xcodebuild[15448:5443687] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-05 21:03:56.686 xcodebuild[15448:5443687] [MT] IDETestOperationsObserverDebug: 21.232 sec, +21.232 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/ios-tests-build/Logs/Test/Test-NativelyIos-2026.11.05_21-03-35-+0100.xcresult
+
+Failing tests:
+	ConfiguredButtonFittingTests.testLegacyTextImageForegroundUsesControlTintAcrossRetainedUpdates()
+	ConfiguredButtonFittingTests.testLegacyTextImageForegroundUsesControlTintAcrossRetainedUpdates()
+	ConfiguredButtonFittingTests.testLegacyTextImageForegroundUsesControlTintAcrossRetainedUpdates()
+
+** TEST EXECUTE FAILED **
+
+Testing started

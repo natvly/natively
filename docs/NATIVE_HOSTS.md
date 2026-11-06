@@ -549,7 +549,7 @@ native popups own geometry, edge avoidance, animation, focus and dismissal. Chil
 popups are focusable, matching the approved independent keyboard probe. Automatic
 overflow remains AppCompat. UIKit reuses NativelyMenuPresentation, the retained
 UIButton/UIMenu association and public primary-action path with R1 authority.
-The initial feature is admitted only on iOS17.4+ (capability3); iOS16–17.3
+The initial feature is admitted only on iOS17.4+ (capability5); iOS16–17.3
 reports0 while the framework minimum remains16. The visible edit-wrapper fallback
 is removed. Native prevalidation refuses unavailable declarations/commands before
 effects; applications select an alternative through the existing root capability
@@ -566,3 +566,17 @@ Recursive descriptors are validated before effects. Open native snapshots may
 persist; current leaf/ancestor authority rejects removed or disabled actions.
 Root lifecycle observations do not expose child navigation. Native scroll/clip,
 attachment, route publication and reset owners handle availability/teardown.
+
+ADR-0047 S1–S3 extends the existing immutable menu row to descriptor4, advertised
+as capability4 on Android24+/UIKit17.4+. Android supplies validated current-state
+colors, text attributes, padding and icon size to official Expressive command-row
+slots; omitted fields inherit native defaults. UIKit validates the same payload,
+projects existing image tint and intentionally leaves unsupported row properties
+native. Checked/branch component calls and all presentation/lifecycle/fitting
+owners are unchanged. No new dependency, renderer or synchronization mechanism.
+See [the public contract](NATIVE_MENUS.md#menuitembutton-styling--approved-experimental-subset).
+
+The approved destructive-action extension advances current hosts to capability5,
+accepting descriptors2/3/4/5. UIKit uses UIAction.destructive; Android uses the
+enabled Material error color fallback with explicit style precedence. This adds
+no presenter or lifecycle owner. See the [destructive-action report](tasks/ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/README.md).

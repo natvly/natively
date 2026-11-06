@@ -1,0 +1,10 @@
+[
+  {
+    "path": "examples/counter/lib/icon_button.dart",
+    "sha256": "328e1440fb30baafbcaa44c02de46b7326f5f7853d3cd0fe297dcba6f14e37d7"
+  },
+  {
+    "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+    "sha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea"
+  }
+]

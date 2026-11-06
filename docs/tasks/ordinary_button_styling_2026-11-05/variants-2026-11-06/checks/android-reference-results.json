@@ -1,0 +1,26 @@
+[
+  {
+    "name": "reference-light",
+    "calls": 8,
+    "disabled": "no callbacks",
+    "profiles": 4,
+    "modes": 6,
+    "reference": "independent MDC button appearance/input; not a menu presenter"
+  },
+  {
+    "name": "reference-dark",
+    "calls": 8,
+    "disabled": "no callbacks",
+    "profiles": 4,
+    "modes": 6,
+    "reference": "independent MDC button appearance/input; not a menu presenter"
+  },
+  {
+    "name": "reference-large",
+    "calls": 8,
+    "disabled": "no callbacks",
+    "profiles": 4,
+    "modes": 6,
+    "reference": "independent MDC button appearance/input; not a menu presenter"
+  }
+]

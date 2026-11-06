@@ -1,0 +1,21 @@
+--- /Users/binemmanuel/.codex/tmp/natively-menu-destructive-20261106/application/natively_sdk/packages/natively_widgets/lib/src/native_menu.dart	2026-11-06 10:37:31
++++ packages/natively_widgets/lib/src/native_menu.dart	2026-11-06 10:47:20
+@@ -122,7 +122,7 @@
+   /// ordinary appearance on reopening; an open native menu may keep a snapshot.
+   final bool destructive;
+ 
+-  /// Experimental native row styling; requires menu capability 4.
++  /// Experimental native row styling; requires menu capability 4 or 5.
+   ///
+   /// Android projects foregroundColor (label/image fallback), backgroundColor,
+   /// iconColor, textStyle (fontSize/weight/style/family), padding (directional
+@@ -141,7 +141,8 @@
+   /// not enable the row. Android applies it to the label/image; UIKit applies
+   /// image tint while retaining its native disabled title color.
+   /// Image tint precedence is leading Icon.color,
+-  /// iconColor, foregroundColor, native default. Null fields/resolutions retain
++  /// iconColor, foregroundColor, Android destructive fallback, native default.
++  /// Null fields/resolutions retain
+   /// native defaults. Replace the style without a field, or pass null, to clear;
+   /// copyWith(null) retains. An open menu may keep its native snapshot until
+   /// reopened; callback membership/enabled authority remains current.

@@ -103,13 +103,53 @@ class MenuItemButton extends Widget {
   const MenuItemButton({
     super.key,
     this.onPressed,
+    this.style,
+    this.destructive = false,
     this.leadingIcon,
     this.closeOnActivate = true,
     this.child,
   });
 
   final VoidCallback? onPressed;
+
+  /// Natively-specific destructive intent; requires native menu capability 5.
+  ///
+  /// UIKit uses UIAction's destructive attribute. Android uses the current
+  /// Material error color for enabled labels/icons unless explicitly styled;
+  /// Compose has no destructive action role. Disabled rows retain native colors
+  /// unless an admitted state-resolved override applies. This never enables an
+  /// item, changes its callback or adds confirmation. False/clearing restores
+  /// ordinary appearance on reopening; an open native menu may keep a snapshot.
+  final bool destructive;
+
+  /// Experimental native row styling; requires menu capability 4 or 5.
+  ///
+  /// Android projects foregroundColor (label/image fallback), backgroundColor,
+  /// iconColor, textStyle (fontSize/weight/style/family), padding (directional
+  /// logical dp) and iconSize. UIKit projects only image tint; foregroundColor
+  /// is an image fallback and does not color the title. UIKit keeps native row
+  /// typography, padding, background and image sizing. TextStyle.color is a
+  /// no-op on both; use foregroundColor for Android labels.
+  ///
+  /// overlayColor, minimumSize, fixedSize, maximumSize, alignment,
+  /// iconAlignment, side, shape, visualDensity, tapTargetSize and enableFeedback
+  /// are intentional contextual no-ops on both platforms. Valid shared styles
+  /// do not throw merely for lacking a mapping; invalid values still fail.
+  ///
+  /// Properties resolve only for {} or {WidgetState.disabled}. Native controls
+  /// own transient feedback. A disabled foregroundColor/iconColor override does
+  /// not enable the row. Android applies it to the label/image; UIKit applies
+  /// image tint while retaining its native disabled title color.
+  /// Image tint precedence is leading Icon.color,
+  /// iconColor, foregroundColor, Android destructive fallback, native default.
+  /// Null fields/resolutions retain
+  /// native defaults. Replace the style without a field, or pass null, to clear;
+  /// copyWith(null) retains. An open menu may keep its native snapshot until
+  /// reopened; callback membership/enabled authority remains current.
+  final ButtonStyle? style;
+
   final Widget? leadingIcon;
+
   final bool closeOnActivate;
   final Widget? child;
 
@@ -171,6 +211,8 @@ bool _isMenuDeclaration(Widget widget) =>
 void _requireMenuCapability(
   ConfiguredButtonMeasurementContext? context, {
   bool requiresVersion3 = false,
+  bool requiresVersion4 = false,
+  bool requiresVersion5 = false,
 }) {
   final version = context?.appBarMenuVersion;
   final runtimeAdmitted =
@@ -180,10 +222,12 @@ void _requireMenuCapability(
               (context?.osMajorVersion == 17 &&
                   (context?.osMinorVersion ?? 0) >= 4)));
   if (!runtimeAdmitted ||
-      version != 2 && version != 3 ||
-      (requiresVersion3 && version != 3)) {
+      version != 2 && version != 3 && version != 4 && version != 5 ||
+      (requiresVersion3 && version != 3 && version != 4 && version != 5) ||
+      (requiresVersion4 && version != 4 && version != 5) ||
+      (requiresVersion5 && version != 5)) {
     throw UnsupportedError(
-      'MenuAnchor requires Android or iOS 17.4+ with native menu capability 2/3 (3 for body anchors/submenus). Check the root measurementContext before constructing it and provide an application alternative; upgrade incompatible native hosts.',
+      'MenuAnchor requires Android or iOS 17.4+ with native menu capability 2/3/4/5 (3+ for body anchors/submenus; 4+ for MenuItemButton.style; 5 for destructive intent). Check the root measurementContext before constructing it and provide an application alternative; upgrade incompatible native hosts.',
     );
   }
 }
@@ -416,10 +460,29 @@ class _MenuAnchorScopeElement extends InheritedElement {
 
   NativeValue _descriptor(_ConfiguredButtonElement button) {
     final context = button.root.measurementContext!;
-    final version = context.appBarMenuVersion;
+    bool styled(Element element) =>
+        element.widget is MenuItemButton &&
+            (element.widget as MenuItemButton).style != null ||
+        element is _MenuRowElement && element.rows.any(styled);
+    final hasStyle = _rows.any(styled);
+    bool destructive(Element element) =>
+        element.widget is MenuItemButton &&
+            (element.widget as MenuItemButton).destructive ||
+        element is _MenuRowElement && element.rows.any(destructive);
+    final hasDestructive = _rows.any(destructive);
+    final version = hasDestructive
+        ? 5
+        : hasStyle
+        ? 4
+        : context.appBarMenuVersion == 2
+        ? 2
+        : 3;
+
     _requireMenuCapability(
       context,
       requiresVersion3: !button.hosted || _hierarchical,
+      requiresVersion4: hasStyle,
+      requiresVersion5: hasDestructive,
     );
     if (button.button.iconButton != null &&
         button.button.iconButton!.tooltip?.trim().isNotEmpty != true) {
@@ -516,6 +579,9 @@ class _MenuAnchorScopeElement extends InheritedElement {
       this,
       _button!.root.measurementContext,
     );
+    final projection = row is MenuItemButton && row.style != null
+        ? _resolveMenuStyle(row.style!, enabled, direction)
+        : null;
     return {
       'token': _hex(element.token),
       'label': label.data,
@@ -533,14 +599,16 @@ class _MenuAnchorScopeElement extends InheritedElement {
           : resource?.symbol != null
           ? {'kind': 'symbol', 'name': resource!.symbol}
           : null,
-      'iconColor': icon?.color?.value,
-      if (version == 3)
+      'iconColor': _menuColor(icon?.color) ?? projection?.$2,
+      if (version >= 3)
         'children': row is SubmenuButton
             ? [
                 for (final child in element.rows)
                   _row(child as _MenuRowElement, platform, direction, version),
               ]
             : null,
+      if (version >= 4) 'style': projection?.$1,
+      if (version >= 5) 'destructive': row is MenuItemButton && row.destructive,
     };
   }
 
@@ -604,4 +672,114 @@ class _MenuAnchorScopeElement extends InheritedElement {
     _retire();
     super.unmount();
   }
+}
+
+int? _menuColor(Color? color) {
+  final value = color?.value;
+  if (value != null && (value < 0 || value > 0xffffffff)) {
+    throw ArgumentError('Menu style colors must be UInt32 ARGB.');
+  }
+  return value;
+}
+
+/// Resolves only observable command state, never native transient interaction.
+(Map<String, Object?>, int?) _resolveMenuStyle(
+  ButtonStyle style,
+  bool enabled,
+  TextDirection direction,
+) {
+  final states = enabled ? <WidgetState>{} : {WidgetState.disabled};
+  T? resolve<T>(WidgetStateProperty<T?>? property) => property?.resolve(states);
+  void nonnegative(double? value, {bool infinity = false}) {
+    if (value != null &&
+        (value.isNaN || value < 0 || !infinity && !value.isFinite)) {
+      throw ArgumentError(
+        'Menu style dimensions must be nonnegative and finite.',
+      );
+    }
+  }
+
+  final foreground = _menuColor(resolve(style.foregroundColor));
+  final background = _menuColor(resolve(style.backgroundColor));
+  final tint = _menuColor(resolve(style.iconColor)) ?? foreground;
+  final text = resolve(style.textStyle);
+  _menuColor(text?.color);
+  nonnegative(text?.fontSize);
+  final weight = text?.fontWeight?.value;
+  if (weight != null && (weight < 100 || weight > 900 || weight % 100 != 0)) {
+    throw ArgumentError('Invalid menu font weight.');
+  }
+  final iconSize = resolve(style.iconSize);
+  nonnegative(iconSize);
+  final padding = resolve(style.padding)?.resolve(direction);
+  final insets = padding == null
+      ? null
+      : [padding.left, padding.top, padding.right, padding.bottom];
+  insets?.forEach(nonnegative);
+
+  // Contextual no-ops still validate current resolved data, without imposing
+  // ordinary button mapping restrictions or observing unavailable states.
+  _menuColor(resolve(style.overlayColor));
+  final minimum = resolve(style.minimumSize);
+  final maximum = resolve(style.maximumSize);
+  final fixed = resolve(style.fixedSize);
+  for (final size in [minimum, maximum, fixed]) {
+    nonnegative(size?.width, infinity: size != minimum);
+    nonnegative(size?.height, infinity: size != minimum);
+  }
+  if (minimum != null &&
+      maximum != null &&
+      (maximum.width < minimum.width || maximum.height < minimum.height)) {
+    throw ArgumentError('Menu style maximumSize is below minimumSize.');
+  }
+  final alignment = style.alignment?.resolve(direction);
+  if (alignment != null && (!alignment.x.isFinite || !alignment.y.isFinite)) {
+    throw ArgumentError('Menu style alignment must be finite.');
+  }
+  void side(BorderSide? side) {
+    _menuColor(side?.color);
+    nonnegative(side?.width);
+  }
+
+  side(resolve(style.side));
+  final shape = resolve(style.shape);
+  side(shape?.side);
+  if (shape is RoundedRectangleBorder) {
+    final radius = shape.borderRadius;
+    for (final corner in [
+      radius.topLeft,
+      radius.topRight,
+      radius.bottomLeft,
+      radius.bottomRight,
+    ]) {
+      nonnegative(corner.x);
+      nonnegative(corner.y);
+    }
+  }
+  final density = style.visualDensity;
+  if (density != null &&
+      [
+        density.horizontal,
+        density.vertical,
+      ].any((v) => !v.isFinite || v < -4 || v > 4)) {
+    throw ArgumentError('Menu style density must be finite in -4..4.');
+  }
+
+  return (
+    {
+      'foregroundColor': foreground,
+      'backgroundColor': background,
+      'textStyle': text == null
+          ? null
+          : {
+              'fontSize': text.fontSize,
+              'fontWeight': weight,
+              'fontStyle': text.fontStyle?.index,
+              'fontFamily': text.fontFamily,
+            },
+      'padding': insets,
+      'iconSize': iconSize,
+    },
+    tint,
+  );
 }

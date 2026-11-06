@@ -1,0 +1,74 @@
+{
+  "source": "/Users/binemmanuel/Library/Logs/DiagnosticReports/qemu-system-aarch64-2026-11-05-200843.ips",
+  "incident": "9923D0A2-3A65-4FDA-A1C1-9F590808A6F6",
+  "captureTime": "2026-11-05 20:08:40.7852 +0100",
+  "process": "qemu-system-aarch64",
+  "exception": {
+    "codes": "0x0000000000000001, 0x0000000000000000",
+    "rawCodes": [
+      1,
+      0
+    ],
+    "type": "EXC_BAD_ACCESS",
+    "signal": "SIGSEGV",
+    "subtype": "KERN_INVALID_ADDRESS at 0x0000000000000000"
+  },
+  "termination": {
+    "flags": 0,
+    "code": 11,
+    "namespace": "SIGNAL",
+    "indicator": "Segmentation fault: 11",
+    "byProc": "exc handler",
+    "byPid": 83905
+  },
+  "faultingFrames": [
+    {
+      "imageOffset": 24666360,
+      "symbol": "android::crashreport::CrashReporter::GenerateDumpAndDie(char const*)",
+      "symbolLocation": 52,
+      "imageIndex": 0
+    },
+    {
+      "imageOffset": 24674864,
+      "symbol": "_ZZN7android11crashreport13CrashReporter12hangDetectorEvENK3$_0clINSt3__117basic_string_viewIcNS4_11char_traitsIcEEEEEEDaT_",
+      "symbolLocation": 68,
+      "imageIndex": 0
+    },
+    {
+      "imageOffset": 24674684,
+      "symbol": "std::__1::__function::__func<android::crashreport::CrashReporter::hangDetector()::$_0, std::__1::allocator<android::crashreport::CrashReporter::hangDetector()::$_0>, void (std::__1::basic_string_view<char, std::__1::char_traits<char>>)>::operator()(std::__1::basic_string_view<char, std::__1::char_traits<char>>&&)",
+      "symbolLocation": 16,
+      "imageIndex": 0
+    },
+    {
+      "imageOffset": 24679552,
+      "symbol": "std::__1::function<void (std::__1::basic_string_view<char, std::__1::char_traits<char>>)>::operator()(std::__1::basic_string_view<char, std::__1::char_traits<char>>) const",
+      "symbolLocation": 40,
+      "imageIndex": 0
+    },
+    {
+      "imageOffset": 24679328,
+      "symbol": "android::crashreport::HangDetector::LooperWatcher::process(std::__1::function<void (std::__1::basic_string_view<char, std::__1::char_traits<char>>)> const&)",
+      "symbolLocation": 824,
+      "imageIndex": 0
+    },
+    {
+      "imageOffset": 24681892,
+      "symbol": "android::crashreport::HangDetector::workerThread()",
+      "symbolLocation": 520,
+      "imageIndex": 0
+    },
+    {
+      "imageOffset": 24684088,
+      "symbol": "std::__1::__function::__func<android::base::FunctorThread::FunctorThread<android::crashreport::HangDetector::HangDetector(std::__1::function<void (std::__1::basic_string_view<char, std::__1::char_traits<char>>)>&&, android::crashreport::HangDetector::Timing)::$_0, void*>(android::crashreport::HangDetector::HangDetector(std::__1::function<void (std::__1::basic_string_view<char, std::__1::char_traits<char>>)>&&, android::crashreport::HangDetector::Timing)::$_0&&, android::base::ThreadFlags)::'lambda'(), std::__1::allocator<android::base::FunctorThread::FunctorThread<android::crashreport::HangDetector::HangDetector(std::__1::function<void (std::__1::basic_string_view<char, std::__1::char_traits<char>>)>&&, android::crashreport::HangDetector::Timing)::$_0, void*>(android::crashreport::HangDetector::HangDetector(std::__1::function<void (std::__1::basic_string_view<char, std::__1::char_traits<char>>)>&&, android::crashreport::HangDetector::Timing)::$_0&&, android::base::ThreadFlags)::'lambda'()>, long ()>::operator()()",
+      "symbolLocation": 16,
+      "imageIndex": 0
+    },
+    {
+      "imageOffset": 2059184,
+      "symbol": "android::base::Thread::thread_main(void*)",
+      "symbolLocation": 156,
+      "imageIndex": 10
+    }
+  ]
+}

@@ -198,6 +198,10 @@ final class IOSBarItemStyle extends IOSButtonConfiguration {
 /// Passive live content also works in the body when the parent supplies finite
 /// maximum width and height, for example with ConstrainedBox. Dart owns its outer
 /// frame; the existing native button fitter allocates its content. See ADR-0045.
+/// A local style foreground also supplies its icon color before the nearest
+/// IconButtonTheme is merged. Explicit icon color and iOS content overrides keep
+/// their existing precedence. Clearing overrides restores the next native/theme
+/// source; a null onPressed keeps the control disabled, including menu triggers.
 class IconButton extends NativeControl {
   const IconButton({
     super.key,
@@ -395,7 +399,12 @@ class IconButton extends NativeControl {
       minimumSize: bounds?.smallest,
       maximumSize: bounds?.biggest,
     );
-    return style?.merge(legacy) ?? legacy;
+    final resolved = style?.merge(legacy) ?? legacy;
+    // Flutter's IconButton promotes its local foreground into iconColor before
+    // merging the nearest theme. A theme icon color must not mask that override.
+    return resolved.iconColor == null
+        ? resolved.copyWith(iconColor: resolved.foregroundColor)
+        : resolved;
   }
 
   void _validatePlatformStyle() {

@@ -1,0 +1,36 @@
+--- native/android/src/main/cpp/natively_android_jni.cpp	2026-11-05 19:37:55
++++ /Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/natively_sdk/native/android/src/main/cpp/natively_android_jni.cpp	2026-11-05 19:41:19
+@@ -131,21 +131,21 @@
+ }
+ 
+ JNIEXPORT void JNICALL
+-Java_com_natively_counter_MainActivity_nativeIngressBeginHost(
++Java_dev_natively_bodymenu_MainActivity_nativeIngressBeginHost(
+     JNIEnv*, jobject
+ ) {
+     s_ingress_store.begin_host(new_ingress_incarnation());
+ }
+ 
+ JNIEXPORT void JNICALL
+-Java_com_natively_counter_MainActivity_nativeIngressEndHost(
++Java_dev_natively_bodymenu_MainActivity_nativeIngressEndHost(
+     JNIEnv*, jobject
+ ) {
+     s_ingress_store.end_host();
+ }
+ 
+ JNIEXPORT jboolean JNICALL
+-Java_com_natively_counter_MainActivity_nativeIngressCapture(
++Java_dev_natively_bodymenu_MainActivity_nativeIngressCapture(
+     JNIEnv* env, jobject, jbyteArray uri_bytes, jboolean cold
+ ) {
+     if (uri_bytes == nullptr) return JNI_FALSE;
+@@ -161,7 +161,7 @@
+ }
+ 
+ JNIEXPORT void JNICALL
+-Java_com_natively_counter_MainActivity_nativeIngressRejectMalformedInitial(
++Java_dev_natively_bodymenu_MainActivity_nativeIngressRejectMalformedInitial(
+     JNIEnv*, jobject
+ ) {
+     s_ingress_store.reject_malformed_initial();

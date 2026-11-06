@@ -1,0 +1,189 @@
+{
+  "schema": 2,
+  "recorded_at": "2026-11-05T20:25:58+01:00",
+  "repository": "/Users/binemmanuel/Projects/natively (antigravity)",
+  "branch": "phase/15-theme-adaptive-design",
+  "head": "f98b218b2deb5e50b9140cb88ce71763717ddd91",
+  "scope": "Approved S1–S3 styling implementation; isolated native/application checks with current copied host extraction, not a staged/exported candidate validation",
+  "approval": {
+    "decisions": "S1–S3",
+    "question_call": "call_d44c12596ae243428897afd39df67267",
+    "reply": "Approve S1–S3"
+  },
+  "compatibility_baseline": {
+    "flutter": "3.47.2",
+    "dart": "3.13.2",
+    "framework_revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+    "source_blobs": [
+      {
+        "path": "packages/flutter/lib/src/material/menu_anchor.dart",
+        "revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+        "sha256": "b7756dea56e08f4142819ce8428c83834669c018ebcff9e55e338505c49b9e67"
+      },
+      {
+        "path": "packages/flutter/lib/src/material/button_style.dart",
+        "revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+        "sha256": "eac9125974d51521b7435ffca12feca7ded911fddfa774d50f1f9fb58cc8bf47"
+      },
+      {
+        "path": "packages/flutter/lib/src/material/button_style_button.dart",
+        "revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+        "sha256": "528dc03be305b9ea12bcc1bcfde9d02b83a6c12c06b024a966a5e023ecdbf5dc"
+      },
+      {
+        "path": "packages/flutter/lib/src/widgets/widget_state.dart",
+        "revision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+        "sha256": "5caa69ece300d67a1984df9cb1ea7456fce7b30dc339c0a804540443242e916a"
+      }
+    ]
+  },
+  "native_api_evidence": {
+    "material3": {
+      "version": "1.5.0-beta02",
+      "source_jar": "/Users/binemmanuel/.codex/tmp/natively-menu-acceptance-20261105/material3-android-sources.jar",
+      "sha256": "124c8c15190772daf273007dbf54524ef4f66e0a4afa9f3c6a25190ca13d0387",
+      "official_source": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3-android/1.5.0-beta02/material3-android-1.5.0-beta02-sources.jar"
+    },
+    "uikit_public_headers": [
+      {
+        "path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIAction.h",
+        "real_path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIAction.h",
+        "sha256": "923180861288e5e201ad7139d09bb56f18c0a2ec36e4be12ef93f8caee0c2f46"
+      },
+      {
+        "path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIMenuElement.h",
+        "real_path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIMenuElement.h",
+        "sha256": "1fcf7c6be67a26cdffce7440e525f2bf4d01883cb6a0f3f060c0f7c82c88d9df"
+      }
+    ]
+  },
+  "isolated_area": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105",
+  "source_comparison": "checks/tested-source-manifest.json",
+  "comparison_counts": {
+    "total": 136,
+    "identical": 134,
+    "classified_exceptions": 2
+  },
+  "styling_touched_sources": [
+    {
+      "path": "packages/natively_widgets/lib/src/native_menu.dart",
+      "sha256": "d7696a7fa9126ed8ecf92c3d53c9b0257ca6a55d7e8498946566788874cc2716",
+      "scope": "Styling-owned hunks only; other dirty hunks are not claimed"
+    },
+    {
+      "path": "packages/natively_widgets/test/app_bar_native_menu_test.dart",
+      "sha256": "90f412ce45c543e2129be3b06b56b656e698ba45fffe2e904f0a6366ef6db1e4",
+      "scope": "Styling-owned hunks only; other dirty hunks are not claimed"
+    },
+    {
+      "path": "native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt",
+      "sha256": "159972573ab0af4323dc0749290c9fc3acbab80fc2439018094dc6a47910893d",
+      "scope": "Styling-owned hunks only; other dirty hunks are not claimed"
+    },
+    {
+      "path": "native/android/tests/NativeMenuTest.kt",
+      "sha256": "c91f001a871eb3926b60c281d7457e5d50e89432cf2f645b98e21194a83b5be0",
+      "scope": "Styling-owned hunks only; other dirty hunks are not claimed"
+    },
+    {
+      "path": "native/android/src/main/cpp/natively_android_jni.cpp",
+      "sha256": "418e301067ad0d0acfdf5fcd6c5028a5eae10a4ecdd351c99a6c88987f3946dd",
+      "scope": "Styling-owned hunks only; other dirty hunks are not claimed"
+    },
+    {
+      "path": "native/android/include/natively_android.h",
+      "sha256": "d48b67b1aeb1b56082e3afb2517592efadb958dc86e5cf5f697847ae7b51b6d1",
+      "scope": "Styling-owned hunks only; other dirty hunks are not claimed"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift",
+      "sha256": "4fa9bb3c7f5efb36866aa716c4c4ed9ef688d26baf282400c02b04a3c76cb66c",
+      "scope": "Styling-owned hunks only; other dirty hunks are not claimed"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyIosHost.swift",
+      "sha256": "b6408662ce648bc1de12a7bf7b317ff1f957a406bcf2bde3d885b71defd979e2",
+      "scope": "Styling-owned hunks only; other dirty hunks are not claimed"
+    },
+    {
+      "path": "native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift",
+      "sha256": "6cd2f1c2a40b0ba56abddfa219f8bc70de3c00080b3e4d9f533b2f4692899cdd",
+      "scope": "Styling-owned hunks only; other dirty hunks are not claimed"
+    },
+    {
+      "path": "native/ios/Tests/NativelyIosTests/NativeMenuTests.swift",
+      "sha256": "bfba9f5f0b3f559038e724825dcff97afbfa1eed2e6b6a4207c36aad84453481",
+      "scope": "Styling-owned hunks only; other dirty hunks are not claimed"
+    },
+    {
+      "path": "native/ios/include/natively_ios.h",
+      "sha256": "e5a201be72158e1126bffb0980de8a01f905d701489216c3cb7fe47d3369f8f7",
+      "scope": "Styling-owned hunks only; other dirty hunks are not claimed"
+    },
+    {
+      "path": "packages/natively_ffi/test/configured_button_measurement_wire_test.dart",
+      "sha256": "cff3f22b926765abf7b7d93cf34d6d8750dd1e6a5bb1ccbe44e61ecd96e9f6d9",
+      "scope": "Styling-owned hunks only; other dirty hunks are not claimed"
+    }
+  ],
+  "protected_files": [
+    {
+      "path": ".git/index",
+      "before_sha256": "dadb6989eb11c0ab24360f0e7af96d228a6f64492400ff1595b1c1494c9b4c38",
+      "current_sha256": "dadb6989eb11c0ab24360f0e7af96d228a6f64492400ff1595b1c1494c9b4c38",
+      "unchanged": true
+    },
+    {
+      "path": "examples/counter/lib/icon_button.dart",
+      "before_sha256": "2158f387d09f178a4d1f547677346d27657c16dc06cce653180beabbf204aff3",
+      "current_sha256": "e54742b4abcbf1cf8a2e330c81ab7f6565d3ed8c23508d041e3a3786dc5b2bfa",
+      "unchanged": false,
+      "note": "Changed concurrently after earlier matching check; not edited or restored by this task"
+    },
+    {
+      "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+      "before_sha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+      "current_sha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+      "unchanged": true
+    }
+  ],
+  "external_raw_results": [
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/ios-reference-first.log",
+      "sha256": "38e28e592780d7f9b1365aff2ace1828b71f6e354585a78a88dbeb6b5561ccbf",
+      "bytes": 95838
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/ios-application-first.log",
+      "sha256": "eef50679f64fd8922d7a0e24f11b29647e27fb7f1fb4197ff54aa738970d758c",
+      "bytes": 202688
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/ios-transitions.log",
+      "sha256": "8fcf1e83ea54c05d730e172ec903890540f5db0b2141b14bae88ba2948946d53",
+      "bytes": 99918
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/ios-styling-transitions.mov",
+      "sha256": "9cee11f4d02301a7c6fa621c3d5a57984a05b230f61ea0178b24a7b1db742a7b",
+      "bytes": 19533413
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/checks/android-configuration-fixture-failure.log",
+      "sha256": "047dfe672040ed45bcf6653a7611d7b29504fb305b9024ae53b6edbb25748307",
+      "bytes": 49550800
+    },
+    {
+      "path": "/Users/binemmanuel/.codex/tmp/natively-menu-item-styling-20261105/application/build/app/outputs/flutter-apk/app-debug.apk",
+      "sha256": "e32986c6e61fafcdcddd800fa47291417d3e7cbb8710a59c464c9fe6852e8e0d",
+      "bytes": 106736958
+    }
+  ],
+  "limitations": [
+    "No full dirty-checkout or staged snapshot validation",
+    "No new pinned Flutter row-rendering oracle",
+    "Owner-confirmed manual accessibility/keyboard; no new individual evidence inferred",
+    "N1 pending, Phase15 open",
+    "Actual iOS16–17.3 outside initial feature admission; unexecuted"
+  ]
+}

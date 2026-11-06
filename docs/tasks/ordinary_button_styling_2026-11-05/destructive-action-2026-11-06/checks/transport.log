@@ -1,0 +1,27 @@
+00:00 +0: loading test/configured_button_measurement_wire_test.dart
+00:00 +0: test/configured_button_measurement_wire_test.dart: menu capability is independent of unchanged measurement records
+00:00 +1: test/configured_button_measurement_wire_test.dart: subtree capability is independent, missing and unknown stay explicit
+00:00 +2: test/configured_button_measurement_wire_test.dart: scroll dismissal capability does not upgrade measurement or button mapping
+00:00 +3: test/configured_button_measurement_wire_test.dart: hidden release capability is independent and missing means zero
+00:00 +4: test/configured_button_measurement_wire_test.dart: results lifetime capability is independent of measurement and button mapping
+00:00 +5: test/configured_button_measurement_wire_test.dart: v10 numeric version is separate and mandatory; legacy context omits it
+00:00 +6: test/menu_active_wire_test.dart: MENU_ACTIVE literal fixture encodes and decodes canonically
+00:00 +7: test/menu_active_wire_test.dart: MENU_ACTIVE literal fixture encodes and decodes canonically
+00:00 +8: test/configured_button_measurement_wire_test.dart: body extent negotiates v23 and mixed batches retain request order
+00:00 +9: test/menu_active_wire_test.dart: MENU_ACTIVE rejects invalid bool, zero/oversized owner and truncation
+00:00 +10: test/menu_active_wire_test.dart: MENU_ACTIVE rejects invalid bool, zero/oversized owner and truncation
+00:00 +11: test/configured_button_measurement_wire_test.dart: v4 exact asymmetric padding golden and versioned context/results
+00:00 +12: test/configured_button_measurement_wire_test.dart: v4 padding validation and legacy profile cannot carry styled padding
+00:00 +13: test/configured_button_measurement_wire_test.dart: context, empty title, Unicode and two-fit independent golden bytes
+00:00 +14: test/configured_button_measurement_wire_test.dart: independently recorded context and fit responses
+00:00 +15: test/configured_button_measurement_wire_test.dart: framing, reserved fields, stale context, UTF-8 and finite result failures
+00:00 +16: test/configured_button_measurement_wire_test.dart: unbounded encoding, invalid numeric input and oversized strings fail
+00:00 +17: test/configured_button_measurement_wire_test.dart: AppBar hosting is independently negotiated without changing wire records
+00:00 +18: test/configured_button_measurement_wire_test.dart: missing/wrong capability and empty batches never invoke fitting
+00:00 +19: test/configured_button_measurement_wire_test.dart: styled capability negotiates v4 while v3 clients keep their profile
+00:00 +20: test/configured_button_measurement_wire_test.dart: optional native-title capability uses v5 without changing legacy clients
+00:00 +21: test/configured_button_measurement_wire_test.dart: newer content host negotiates v11 without downgrading resources
+00:00 +22: test/configured_button_measurement_wire_test.dart: v7 native size is distinct from an empty icon and gates old hosts
+00:00 +23: test/configured_button_measurement_wire_test.dart: ADR-0038 v6 capability carries a system symbol as its own kind
+00:00 +24: test/configured_button_measurement_wire_test.dart: capacity is validated before reading native response memory
+00:00 +25: All tests passed!

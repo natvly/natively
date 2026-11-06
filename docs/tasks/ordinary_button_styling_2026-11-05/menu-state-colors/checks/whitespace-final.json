@@ -1,0 +1,13 @@
+{
+  "current_source_issues": [],
+  "historical_evidence_not_rewritten": [
+    "docs/tasks/ordinary_button_styling_2026-11-05/checks/owned-dart.diff:6",
+    "docs/tasks/ordinary_button_styling_2026-11-05/checks/owned-dart.diff:15",
+    "docs/tasks/ordinary_button_styling_2026-11-05/checks/owned-native.diff:30",
+    "docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/menu-source-versus-application.diff:5",
+    "docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/menu-source-versus-application.diff:33",
+    "docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/menu-source-versus-application.diff:49",
+    "docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/menu-source-versus-application.diff:59",
+    "docs/tasks/ordinary_button_styling_2026-11-05/menu-state-colors/checks/menu-source-versus-application.diff:101"
+  ]
+}

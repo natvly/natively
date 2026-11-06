@@ -1,0 +1,42 @@
+--- baseline/NativelyMeasurementHost.swift	2026-11-05 21:11:26
++++ /Users/binemmanuel/Projects/natively (antigravity)/native/ios/Sources/NativelyIos/NativelyMeasurementHost.swift	2026-11-05 21:45:57
+@@ -276,7 +276,7 @@
+         }
+         button.contentEdgeInsets = insets
+         button.backgroundColor = buttonBackground(input.background, overlay: input.overlay)
+-        button.imageView?.tintColor = input.iconColor ?? input.foreground
++        button.tintColor = input.iconColor ?? input.foreground
+         button.layer.borderWidth = CGFloat(input.borderWidth)
+         button.layer.borderColor = input.borderColor?.cgColor
+         button.layer.cornerRadius = CGFloat(input.cornerRadius)
+@@ -479,6 +479,7 @@
+             // the same native defaults as a newly constructed one.
+             button.configurationUpdateHandler = nil
+             button.configuration = nil
++            button.tintColor = nil
+             button.setAttributedTitle(nil, for: .normal)
+             button.setImage(nil, for: .normal)
+             button.setTitle(input.title, for: .normal)
+@@ -561,7 +562,7 @@
+         }
+         if iconChanged {
+             button.setImage(template.image(for: .normal), for: .normal)
+-            button.imageView?.tintColor = input.iconColor ?? input.foreground
++            button.tintColor = input.iconColor ?? input.foreground
+         }
+         if button.imageEdgeInsets != template.imageEdgeInsets { button.imageEdgeInsets = template.imageEdgeInsets }
+         if button.titleEdgeInsets != template.titleEdgeInsets { button.titleEdgeInsets = template.titleEdgeInsets }
+@@ -970,6 +971,13 @@
+ 
+         let prepared = try prepareButtonContent(input)
+         let button = makeConfiguredButton(prepared)
++        // The detached fitting control must use the content-size category that
++        // already identifies its measurement context. UIKit also uses this trait
++        // for native configuration insets and symbol sizing, beyond font points.
++        if #available(iOS 17.0, *), let root = NativelyIosHost.shared.rootView {
++            button.traitOverrides.preferredContentSizeCategory = root.traitCollection.preferredContentSizeCategory
++            button.updateTraitsIfNeeded()
++        }
+         defer {
+             button.configurationUpdateHandler = nil
+         }

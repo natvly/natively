@@ -69,7 +69,7 @@ class MenuAvailabilityAction extends StatelessWidget {
                     (host?.osMinorVersion ?? 0) >= 4)));
     final hasFlatAppBarMenu =
         admittedRuntime &&
-        (version == 2 || version == 3) &&
+        (version == 2 || version == 3 || version == 4 || version == 5) &&
         host?.appBarButtonHostingVersion == 1;
 
     if (!hasFlatAppBarMenu) {

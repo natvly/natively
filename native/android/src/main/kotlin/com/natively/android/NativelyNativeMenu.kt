@@ -11,12 +11,17 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
@@ -29,7 +34,12 @@ import org.json.JSONObject
 /** Immutable projection prepared before live mutations; callbacks stay with the existing host. */
 internal data class NativelyNativeMenu(val enabled: Boolean, val rows: List<Row>, val owner: Long) {
     data class Row(val token: Long, val label: String, val enabled: Boolean,
-        val checked: Boolean?, val icon: Drawable?, val tint: Int?, val children: List<Row>? = null)
+        val checked: Boolean?, val icon: Drawable?, val tint: Int?, val children: List<Row>? = null,
+        val style: Style? = null, val destructive: Boolean = false)
+
+    data class Typography(val fontSize: Double?, val fontWeight: Int?, val fontStyle: Int?, val fontFamily: String?)
+    data class Style(val foregroundColor: Int?, val backgroundColor: Int?, val textStyle: Typography?,
+        val padding: List<Double>?, val iconSize: Double?)
 
     fun selectable(token: Long): Boolean {
         fun contains(rows: List<Row>): Boolean = rows.any { it.enabled && (it.children?.let { child -> contains(child) } ?: (it.token == token)) }
@@ -48,10 +58,34 @@ internal data class NativelyNativeMenu(val enabled: Boolean, val rows: List<Row>
             is Long -> v
             else -> error("Expected integer")
         }
+        private fun JSONObject.dimension(name: String): Double? {
+            if (isNull(name)) return null
+            val value = get(name) as? Number ?: error("Expected number")
+            return value.toDouble().also { require(it.isFinite() && it >= 0) }
+        }
+        private fun JSONObject.color(name: String): Int? = if (isNull(name)) null else
+            integer(name).also { require(it in 0L..0xffffffffL) }.toInt()
+
+        private fun parseStyle(json: JSONObject): Style {
+            json.exact("foregroundColor", "backgroundColor", "textStyle", "padding", "iconSize")
+            val text = if (json.isNull("textStyle")) null else json.getJSONObject("textStyle").let {
+                it.exact("fontSize", "fontWeight", "fontStyle", "fontFamily")
+                val weight = if (it.isNull("fontWeight")) null else it.integer("fontWeight").also { v -> require(v in 100L..900L && v % 100L == 0L) }.toInt()
+                val style = if (it.isNull("fontStyle")) null else it.integer("fontStyle").also { v -> require(v in 0L..1L) }.toInt()
+                val family = if (it.isNull("fontFamily")) null else it.get("fontFamily") as? String ?: error("Expected family")
+                Typography(it.dimension("fontSize"), weight, style, family)
+            }
+            val padding = if (json.isNull("padding")) null else json.getJSONArray("padding").let { array ->
+                require(array.length() == 4)
+                (0..3).map { (array.get(it) as? Number ?: error("Expected inset")).toDouble().also { v -> require(v.isFinite() && v >= 0) } }
+            }
+            return Style(json.color("foregroundColor"), json.color("backgroundColor"), text, padding, json.dimension("iconSize"))
+        }
+
         fun parse(context: Context, encoded: String, minimumVersion: Int = 2): NativelyNativeMenu {
             val json = JSONObject(encoded)
             val version = json.integer("version")
-            require(version in minimumVersion.toLong()..3L)
+            require(version in minimumVersion.toLong()..5L)
             json.exact("version", "owner", "enabled", "iosPreferredElementSize", "items")
             val text = json.get("owner") as? String ?: error("Expected owner")
             require(text.matches(Regex("[0-7][0-9a-f]{15}")))
@@ -61,7 +95,9 @@ internal data class NativelyNativeMenu(val enabled: Boolean, val rows: List<Row>
             val tokens = HashSet<Long>()
             fun rows(array: org.json.JSONArray): List<Row> = (0 until array.length()).map { index ->
                 val row = array.getJSONObject(index)
-                if (version == 3L) row.exact("token", "label", "enabled", "checked", "icon", "iconColor", "children")
+                if (version == 5L) row.exact("token", "label", "enabled", "checked", "icon", "iconColor", "children", "style", "destructive")
+                else if (version == 4L) row.exact("token", "label", "enabled", "checked", "icon", "iconColor", "children", "style")
+                else if (version == 3L) row.exact("token", "label", "enabled", "checked", "icon", "iconColor", "children")
                 else row.exact("token", "label", "enabled", "checked", "icon", "iconColor")
                 val tokenText = row.get("token") as? String ?: error("Expected token")
                 require(tokenText.matches(Regex("[0-7][0-9a-f]{15}")))
@@ -81,9 +117,16 @@ internal data class NativelyNativeMenu(val enabled: Boolean, val rows: List<Row>
                         code.toInt(), 24.0, resource.bool("mirror"), context.resources.displayMetrics.density)
                 }
                 val enabled = row.bool("enabled")
-                val children = if (version == 3L && !row.isNull("children")) rows(row.getJSONArray("children")) else null
+                val children = if (version >= 3L && !row.isNull("children")) rows(row.getJSONArray("children")) else null
                 require(children == null || checked == null && enabled == children.isNotEmpty())
-                Row(token, label, enabled, checked, icon, tint, children)
+                val style = if (version >= 4L && !row.isNull("style")) {
+                    require(checked == null && children == null)
+                    parseStyle(row.getJSONObject("style"))
+                } else null
+                val destructive = version == 5L && row.bool("destructive")
+                require(!destructive || checked == null && children == null)
+                Row(token, label, enabled, checked, icon, tint, children, style, destructive)
+
             }
             return NativelyNativeMenu(json.bool("enabled"), rows(array), owner)
         }
@@ -161,8 +204,9 @@ internal class NativelyAppBarMenu(private val bar: ViewGroup) {
             rows.forEachIndexed { index, row -> key(row.token) {
                 val leading: (@Composable () -> Unit)? = (row.icon as? BitmapDrawable)?.let { drawable ->
                     { Icon(BitmapPainter(drawable.bitmap.asImageBitmap()), null,
-                        Modifier.size(MenuDefaults.LeadingIconSize),
-                        tint = row.tint?.let { androidx.compose.ui.graphics.Color(it) } ?: LocalContentColor.current) }
+                        Modifier.size(row.style?.iconSize?.toFloat()?.dp ?: MenuDefaults.LeadingIconSize),
+                        tint = row.tint?.let { androidx.compose.ui.graphics.Color(it) }
+                            ?: if (row.destructive && row.enabled) MaterialTheme.colorScheme.error else LocalContentColor.current) }
                 }
                 if (row.children != null) {
                     Box {
@@ -188,8 +232,37 @@ internal class NativelyAppBarMenu(private val bar: ViewGroup) {
                         leadingIcon = leading, enabled = row.enabled,
                         trailingContent = if (row.checked) { { NativeMenuGlyph(0xe156, MenuDefaults.TrailingIconSize) } } else null)
                 } else {
-                    DropdownMenuItem(onClick = { select(row.token) }, text = { Text(row.label) },
-                        shape = MenuDefaults.itemShape(index, rows.size).shape, leadingIcon = leading, enabled = row.enabled)
+                    val style = row.style
+                    val typography = style?.textStyle
+                    val context = LocalContext.current
+                    val defaults = MenuDefaults.itemColors()
+                    val colors = defaults.copy(
+                        textColor = style?.foregroundColor?.let { androidx.compose.ui.graphics.Color(it) }
+                            ?: if (row.destructive) MaterialTheme.colorScheme.error else defaults.textColor,
+                        disabledTextColor = style?.foregroundColor?.let { androidx.compose.ui.graphics.Color(it) } ?: defaults.disabledTextColor,
+                        containerColor = style?.backgroundColor?.let { androidx.compose.ui.graphics.Color(it) } ?: defaults.containerColor,
+                        disabledContainerColor = style?.backgroundColor?.let { androidx.compose.ui.graphics.Color(it) } ?: defaults.disabledContainerColor)
+                    val padding = style?.padding?.let {
+                        PaddingValues.Absolute(it[0].toFloat().dp, it[1].toFloat().dp,
+                            it[2].toFloat().dp, it[3].toFloat().dp)
+                    } ?: MenuDefaults.DropdownMenuSelectableItemContentPadding
+                    DropdownMenuItem(onClick = { select(row.token) }, text = {
+                        val baseText = LocalTextStyle.current
+                        val textStyle = baseText.copy(
+                            fontSize = typography?.fontSize?.toFloat()?.sp ?: baseText.fontSize,
+                            fontWeight = typography?.fontWeight?.let { FontWeight(it) } ?: baseText.fontWeight,
+                            fontStyle = typography?.fontStyle?.let {
+                                if (it == 1) FontStyle.Italic else FontStyle.Normal
+                            } ?: baseText.fontStyle,
+                            fontFamily = typography?.fontFamily?.let {
+                                FontFamily(NativelyTextStyleResolver.resolveTypeface(context, it,
+                                    typography.fontWeight ?: 0, typography.fontStyle ?: 0, null))
+                            } ?: baseText.fontFamily)
+                        Text(row.label, style = textStyle)
+                    },
+                        shape = MenuDefaults.itemShape(index, rows.size).shape, leadingIcon = leading, enabled = row.enabled,
+                        colors = colors, contentPadding = padding)
+
                 }
             } }
         }

@@ -1,0 +1,1268 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project driver/Control.xcodeproj -scheme Control -destination "platform=iOS Simulator,id=21D1D23A-4F67-45D6-8002-4522F9BC3403" -derivedDataPath driver-build -parallel-testing-enabled NO -collect-test-diagnostics never "-only-testing:ControlTests/ControlTests/testAfterLight" "-only-testing:ControlTests/ControlTests/testAfterDark" "-only-testing:ControlTests/ControlTests/testAfterLarge" "-only-testing:ControlTests/ControlTests/testApplicationDisabledInput" -resultBundlePath application-scaled-final.xcresult
+
+Writing result bundle at path:
+	/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/application-scaled-final.xcresult
+
+2026-11-05 21:48:44.237 xcodebuild[14376:5694154] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:48:45.297458+0100 ControlTests-Runner[14555:5694450] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-05 21:48:46.281.
+Test Suite 'ControlTests.xctest' started at 2026-11-05 21:48:46.282.
+Test Suite 'ControlTests' started at 2026-11-05 21:48:46.282.
+Test Case '-[ControlTests.ControlTests testAfterDark]' started.
+    t =     0.00s Start Test at 2026-11-05 21:48:46.283
+    t =     0.07s Set Up
+    t =     0.07s Open dev.natively.bodymenu
+    t =     0.08s     Launch dev.natively.bodymenu
+    t =     0.27s         Setting up automation session
+objc[14555]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10658c310) and /Library/Developer/CoreSimulator/Volumes/iOS_23E244/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x106744398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     0.82s         Wait for dev.natively.bodymenu to idle
+    t =     2.54s Waiting 30.0s for "Next style" Button to exist
+    t =     3.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     3.62s         Checking existence of `"Next style" Button`
+    t =     3.68s Requesting snapshot of accessibility hierarchy for app with pid 14620
+    t =     3.76s Requesting snapshot of accessibility hierarchy for app with pid 14620
+BUTTON AX after-dark-idle: Attributes: Application, 0x1032a3200, pid: 14620, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x1032a3200, pid: 14620, label: 'Bodymenu'
+    Window (Main), 0x1032a3340, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1032a3480, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1032a35c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1032a3700, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x1032a3840, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1032a3980, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1032a3ac0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x1032a3c00, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x1032a3d40, {{24.0, 62.0}, {80.3, 44.0}}, label: 'L'
+                      StaticText, 0x1032a3e80, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x106c24000, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x106c24140, {{333.7, 62.0}, {82.3, 44.0}}, label: 'A'
+                      StaticText, 0x106c24280, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x106c243c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c24500, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c24640, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c24a00, {{0.0, 116.0}, {101.0, 17.0}}, label: 'Calls 0; mode 0'
+                            Button, 0x106c24b40, {{0.0, 133.0}, {103.0, 54.0}}, label: 'Font20'
+                              StaticText, 0x106c24c80, {{20.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x106c24dc0, {{0.0, 187.0}, {130.0, 54.0}}, label: 'Plus20'
+                              StaticText, 0x106c24f00, {{49.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x106c25040, {{0.0, 241.0}, {105.3, 24.0}}, label: 'Red plus'
+                              StaticText, 0x106c25180, {{29.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x106c252c0, {{0.0, 265.0}, {145.0, 54.0}}, label: 'Override'
+                              StaticText, 0x106c25400, {{49.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x106c25540, {{0.0, 319.0}, {162.0, 61.3}}, label: 'Children'
+                              StaticText, 0x106c25680, {{47.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x106c257c0, {{0.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x106c25900, {{0.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x106c25a40, {{0.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c25b80, {{0.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Other, 0x106c25cc0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c25e00, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x1032a3200, pid: 14620, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c25f40, pid: 14620, label: 'Bodymenu'
+  }
+
+    t =     3.79s Find the Application 'dev.natively.bodymenu'
+    t =     3.93s Added attachment named 'after-dark-idle'
+    t =     3.93s Tap "Font20" Button
+    t =     3.93s     Wait for dev.natively.bodymenu to idle
+    t =     3.93s     Find the "Font20" Button
+    t =     3.95s     Check for interrupting elements affecting "Font20" Button
+    t =     3.98s     Synthesize event
+    t =     4.29s     Wait for dev.natively.bodymenu to idle
+    t =     5.00s Waiting 3.0s for "Calls 1; mode 0" StaticText to exist
+    t =     6.07s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 1; mode 0" StaticText`
+    t =     6.07s         Checking existence of `"Calls 1; mode 0" StaticText`
+    t =     6.09s Tap "Plus20" Button
+    t =     6.09s     Wait for dev.natively.bodymenu to idle
+    t =     6.09s     Find the "Plus20" Button
+    t =     6.11s     Check for interrupting elements affecting "Plus20" Button
+    t =     6.13s     Synthesize event
+    t =     6.42s     Wait for dev.natively.bodymenu to idle
+    t =     7.14s Waiting 3.0s for "Calls 2; mode 0" StaticText to exist
+    t =     8.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 2; mode 0" StaticText`
+    t =     8.22s         Checking existence of `"Calls 2; mode 0" StaticText`
+    t =     8.24s Tap "Red plus" Button
+    t =     8.24s     Wait for dev.natively.bodymenu to idle
+    t =     8.24s     Find the "Red plus" Button
+    t =     8.27s     Check for interrupting elements affecting "Red plus" Button
+    t =     8.29s     Synthesize event
+    t =     8.59s     Wait for dev.natively.bodymenu to idle
+    t =     8.86s Waiting 3.0s for "Calls 3; mode 0" StaticText to exist
+    t =     9.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 3; mode 0" StaticText`
+    t =     9.94s         Checking existence of `"Calls 3; mode 0" StaticText`
+    t =     9.96s Tap "Override" Button
+    t =     9.96s     Wait for dev.natively.bodymenu to idle
+    t =     9.97s     Find the "Override" Button
+    t =     9.99s     Check for interrupting elements affecting "Override" Button
+    t =    10.02s     Synthesize event
+    t =    10.31s     Wait for dev.natively.bodymenu to idle
+    t =    11.03s Waiting 3.0s for "Calls 4; mode 0" StaticText to exist
+    t =    12.10s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 4; mode 0" StaticText`
+    t =    12.10s         Checking existence of `"Calls 4; mode 0" StaticText`
+    t =    12.12s Tap "Children" Button
+    t =    12.12s     Wait for dev.natively.bodymenu to idle
+    t =    12.12s     Find the "Children" Button
+    t =    12.14s     Check for interrupting elements affecting "Children" Button
+    t =    12.16s     Synthesize event
+    t =    12.46s     Wait for dev.natively.bodymenu to idle
+    t =    13.17s Waiting 3.0s for "Calls 5; mode 0" StaticText to exist
+    t =    14.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 5; mode 0" StaticText`
+    t =    14.25s         Checking existence of `"Calls 5; mode 0" StaticText`
+    t =    14.27s Tap "L" Button
+    t =    14.27s     Wait for dev.natively.bodymenu to idle
+    t =    14.28s     Find the "L" Button
+    t =    14.30s     Check for interrupting elements affecting "L" Button
+    t =    14.32s     Synthesize event
+    t =    14.61s     Wait for dev.natively.bodymenu to idle
+    t =    15.38s Waiting 3.0s for "Calls 6; mode 0" StaticText to exist
+    t =    16.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 6; mode 0" StaticText`
+    t =    16.45s         Checking existence of `"Calls 6; mode 0" StaticText`
+    t =    16.48s Tap "A" Button
+    t =    16.48s     Wait for dev.natively.bodymenu to idle
+    t =    16.48s     Find the "A" Button
+    t =    16.50s     Check for interrupting elements affecting "A" Button
+    t =    16.52s     Synthesize event
+    t =    16.82s     Wait for dev.natively.bodymenu to idle
+    t =    17.56s Waiting 3.0s for "Calls 7; mode 0" StaticText to exist
+    t =    18.64s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 7; mode 0" StaticText`
+    t =    18.64s         Checking existence of `"Calls 7; mode 0" StaticText`
+    t =    18.66s Tap "Next style" Button
+    t =    18.66s     Wait for dev.natively.bodymenu to idle
+    t =    18.67s     Find the "Next style" Button
+    t =    18.69s     Check for interrupting elements affecting "Next style" Button
+    t =    18.71s     Synthesize event
+    t =    19.00s     Wait for dev.natively.bodymenu to idle
+    t =    19.28s Requesting snapshot of accessibility hierarchy for app with pid 14620
+    t =    19.38s Requesting snapshot of accessibility hierarchy for app with pid 14620
+BUTTON AX after-dark-updated: Attributes: Application, 0x106c243c0, pid: 14620, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106c243c0, pid: 14620, label: 'Bodymenu'
+    Window (Main), 0x106c24500, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106c24640, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106c25a40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106c25b80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106c257c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106c25900, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x106c25540, {{24.0, 62.0}, {80.3, 44.0}}, label: 'L'
+                      StaticText, 0x106c25680, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x106c252c0, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x106c25400, {{333.7, 62.0}, {82.3, 44.0}}, label: 'A'
+                      StaticText, 0x106c25040, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x106c25180, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c24dc0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c24f00, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c24b40, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c24c80, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c24a00, {{0.0, 116.0}, {97.0, 17.0}}, label: 'Calls 7; mode 1'
+                            Button, 0x106c24140, {{0.0, 133.0}, {103.0, 54.0}}, label: 'Font20'
+                              StaticText, 0x106c24280, {{20.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x106c24000, {{0.0, 187.0}, {130.0, 54.0}}, label: 'Plus20'
+                              StaticText, 0x106c26080, {{49.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x106c261c0, {{0.0, 241.0}, {105.3, 24.0}}, label: 'Red plus'
+                              StaticText, 0x106c26300, {{29.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x106c26440, {{0.0, 265.0}, {145.0, 54.0}}, label: 'Override'
+                              StaticText, 0x106c26580, {{49.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x106c266c0, {{0.0, 319.0}, {162.0, 61.3}}, label: 'Children'
+                              StaticText, 0x106c26800, {{47.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x106c270c0, {{0.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x106c27200, {{0.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x106c27340, {{0.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c27480, {{0.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Other, 0x106c275c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c27d40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106c243c0, pid: 14620, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c25f40, pid: 14620, label: 'Bodymenu'
+  }
+
+    t =    19.41s Find the Application 'dev.natively.bodymenu'
+    t =    19.56s Added attachment named 'after-dark-updated'
+    t =    19.56s Tap "Next style" Button
+    t =    19.56s     Wait for dev.natively.bodymenu to idle
+    t =    19.56s     Find the "Next style" Button
+    t =    19.58s     Check for interrupting elements affecting "Next style" Button
+    t =    19.61s     Synthesize event
+    t =    19.90s     Wait for dev.natively.bodymenu to idle
+    t =    20.18s Requesting snapshot of accessibility hierarchy for app with pid 14620
+    t =    20.27s Requesting snapshot of accessibility hierarchy for app with pid 14620
+BUTTON AX after-dark-cleared: Attributes: Application, 0x106c243c0, pid: 14620, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106c243c0, pid: 14620, label: 'Bodymenu'
+    Window (Main), 0x106c24500, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106c24640, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106c25a40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106c25b80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106c257c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106c275c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x106c27d40, {{24.0, 62.0}, {79.0, 44.0}}, label: 'L'
+                      StaticText, 0x106c25180, {{75.0, 75.3}, {8.0, 17.0}}, label: 'L'
+                    StaticText, 0x106c24dc0, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x106c24f00, {{335.7, 62.0}, {80.3, 44.0}}, label: 'A'
+                      StaticText, 0x106c24b40, {{386.3, 75.3}, {9.3, 17.0}}, label: 'A'
+                  Other, 0x106c24c80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c27340, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c27480, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c270c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c27200, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c266c0, {{0.0, 116.0}, {99.0, 17.0}}, label: 'Calls 7; mode 2'
+                            Button, 0x106c26800, {{0.0, 133.0}, {86.0, 47.0}}, label: 'Font20'
+                              StaticText, 0x106c26440, {{20.0, 148.0}, {46.0, 17.0}}, label: 'Font20'
+                            Button, 0x106c26580, {{0.0, 180.0}, {115.3, 50.3}}, label: 'Plus20'
+                              StaticText, 0x106c261c0, {{50.7, 196.7}, {44.3, 17.0}}, label: 'Plus20'
+                            Button, 0x106c26300, {{0.0, 230.3}, {87.0, 21.7}}, label: 'Red plus'
+                              StaticText, 0x106c24000, {{31.0, 232.7}, {56.0, 17.0}}, label: 'Red plus'
+                            Button, 0x106c26080, {{0.0, 252.0}, {127.0, 50.3}}, label: 'Override'
+                              StaticText, 0x106c24140, {{51.0, 268.3}, {56.0, 17.0}}, label: 'Override'
+                            Button, 0x106c24280, {{0.0, 302.3}, {125.0, 50.3}}, label: 'Children'
+                              StaticText, 0x106c24a00, {{51.0, 318.7}, {54.0, 17.0}}, label: 'Children'
+                            Button, 0x106c25900, {{0.0, 352.7}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x106c25400, {{0.0, 358.7}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x106c25040, {{0.0, 381.7}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c252c0, {{0.0, 387.7}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Other, 0x106c25540, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c25680, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106c243c0, pid: 14620, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c25f40, pid: 14620, label: 'Bodymenu'
+  }
+
+    t =    20.30s Find the Application 'dev.natively.bodymenu'
+    t =    20.45s Added attachment named 'after-dark-cleared'
+    t =    20.45s Tap "Next style" Button
+    t =    20.45s     Wait for dev.natively.bodymenu to idle
+    t =    20.46s     Find the "Next style" Button
+    t =    20.48s     Check for interrupting elements affecting "Next style" Button
+    t =    20.50s     Synthesize event
+    t =    20.80s     Wait for dev.natively.bodymenu to idle
+    t =    21.08s Find the "Plus20" Button
+    t =    21.10s Requesting snapshot of accessibility hierarchy for app with pid 14620
+    t =    21.18s Requesting snapshot of accessibility hierarchy for app with pid 14620
+BUTTON AX after-dark-disabled: Attributes: Application, 0x106c243c0, pid: 14620, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106c243c0, pid: 14620, label: 'Bodymenu'
+    Window (Main), 0x106c24500, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106c24640, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106c25a40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106c25b80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106c257c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106c25540, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x106c25680, {{24.0, 62.0}, {80.3, 44.0}}, label: 'L', Disabled
+                      StaticText, 0x106c24c80, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x106c27340, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x106c27480, {{333.7, 62.0}, {82.3, 44.0}}, label: 'A', Disabled
+                      StaticText, 0x106c270c0, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x106c27200, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c25040, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c252c0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c25900, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c25400, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c24280, {{0.0, 116.0}, {100.0, 17.0}}, label: 'Calls 7; mode 3'
+                            Button, 0x106c24a00, {{0.0, 133.0}, {103.0, 54.0}}, label: 'Font20', Disabled
+                              StaticText, 0x106c26080, {{20.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x106c24140, {{0.0, 187.0}, {130.0, 54.0}}, label: 'Plus20', Disabled
+                              StaticText, 0x106c26300, {{49.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x106c24000, {{0.0, 241.0}, {105.3, 24.0}}, label: 'Red plus', Disabled
+                              StaticText, 0x106c26580, {{29.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x106c261c0, {{0.0, 265.0}, {145.0, 54.0}}, label: 'Override', Disabled
+                              StaticText, 0x106c26800, {{49.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x106c26440, {{0.0, 319.0}, {162.0, 61.3}}, label: 'Children', Disabled
+                              StaticText, 0x106c266c0, {{47.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x106c275c0, {{0.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x106c24f00, {{0.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x106c24b40, {{0.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c24dc0, {{0.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Other, 0x106c27d40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c25180, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106c243c0, pid: 14620, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c25f40, pid: 14620, label: 'Bodymenu'
+  }
+
+    t =    21.21s Find the Application 'dev.natively.bodymenu'
+    t =    21.35s Added attachment named 'after-dark-disabled'
+    t =    21.35s Tap "Next style" Button
+    t =    21.35s     Wait for dev.natively.bodymenu to idle
+    t =    21.35s     Find the "Next style" Button
+    t =    21.37s     Check for interrupting elements affecting "Next style" Button
+    t =    21.39s     Synthesize event
+    t =    21.69s     Wait for dev.natively.bodymenu to idle
+    t =    21.96s Tap "Toggle direction" Button
+    t =    21.96s     Wait for dev.natively.bodymenu to idle
+    t =    21.96s     Find the "Toggle direction" Button
+    t =    21.98s     Check for interrupting elements affecting "Toggle direction" Button
+    t =    22.00s     Synthesize event
+    t =    22.30s     Wait for dev.natively.bodymenu to idle
+    t =    22.58s Requesting snapshot of accessibility hierarchy for app with pid 14620
+    t =    22.67s Requesting snapshot of accessibility hierarchy for app with pid 14620
+BUTTON AX after-dark-rtl: Attributes: Application, 0x106c243c0, pid: 14620, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106c243c0, pid: 14620, label: 'Bodymenu'
+    Window (Main), 0x106c24500, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106c24640, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106c25a40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106c25b80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106c257c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106c27d40, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x106c25180, {{335.7, 62.0}, {80.3, 44.0}}, label: 'L'
+                      StaticText, 0x106c27200, {{356.0, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x106c25040, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x106c252c0, {{24.0, 62.0}, {82.3, 44.0}}, label: 'A'
+                      StaticText, 0x106c25900, {{44.3, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x106c25400, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c24b40, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c24dc0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c275c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c24f00, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c26440, {{340.0, 116.0}, {100.0, 17.0}}, label: 'Calls 7; mode 0'
+                            Button, 0x106c266c0, {{337.0, 133.0}, {103.0, 54.0}}, label: 'Font20'
+                              StaticText, 0x106c261c0, {{357.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x106c26800, {{310.0, 187.0}, {130.0, 54.0}}, label: 'Plus20'
+                              StaticText, 0x106c24000, {{359.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x106c26580, {{334.7, 241.0}, {105.3, 24.0}}, label: 'Red plus'
+                              StaticText, 0x106c24140, {{335.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x106c26300, {{295.0, 265.0}, {145.0, 54.0}}, label: 'Override'
+                              StaticText, 0x106c24a00, {{344.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x106c26080, {{278.0, 319.0}, {162.0, 61.3}}, label: 'Children'
+                              StaticText, 0x106c24280, {{325.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x106c25540, {{375.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x106c27480, {{375.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x106c270c0, {{335.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c27340, {{335.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Other, 0x106c25680, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c24c80, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106c243c0, pid: 14620, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c25f40, pid: 14620, label: 'Bodymenu'
+  }
+
+    t =    22.70s Find the Application 'dev.natively.bodymenu'
+    t =    22.85s Added attachment named 'after-dark-rtl'
+    t =    22.85s Tap "Red plus" Button
+    t =    22.85s     Wait for dev.natively.bodymenu to idle
+    t =    22.86s     Find the "Red plus" Button
+    t =    22.88s     Check for interrupting elements affecting "Red plus" Button
+    t =    22.90s     Synthesize event
+    t =    23.19s     Wait for dev.natively.bodymenu to idle
+    t =    23.55s Waiting 3.0s for "Calls 8; mode 0" StaticText to exist
+    t =    24.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 8; mode 0" StaticText`
+    t =    24.62s         Checking existence of `"Calls 8; mode 0" StaticText`
+    t =    24.64s Tear Down
+Test Case '-[ControlTests.ControlTests testAfterDark]' passed (24.895 seconds).
+Test Case '-[ControlTests.ControlTests testAfterLarge]' started.
+    t =     0.00s Start Test at 2026-11-05 21:49:11.178
+    t =     0.02s Set Up
+    t =     0.03s Open dev.natively.bodymenu
+    t =     0.03s     Launch dev.natively.bodymenu
+    t =     0.03s         Terminate dev.natively.bodymenu:14620
+    t =     1.27s         Wait for accessibility to load
+    t =     1.27s         Setting up automation session
+    t =     1.85s         Wait for dev.natively.bodymenu to idle
+    t =     3.49s Waiting 30.0s for "Next style" Button to exist
+    t =     4.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     4.58s         Checking existence of `"Next style" Button`
+    t =     4.63s Requesting snapshot of accessibility hierarchy for app with pid 15458
+    t =     4.71s Requesting snapshot of accessibility hierarchy for app with pid 15458
+BUTTON AX after-light-large-idle: Attributes: Application, 0x106c243c0, pid: 15458, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106c243c0, pid: 15458, label: 'Bodymenu'
+    Window (Main), 0x106c24500, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106c24640, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106c25a40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106c25b80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106c257c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106c25680, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x106c24c80, {{24.0, 62.0}, {102.3, 44.0}}, label: 'L'
+                      StaticText, 0x106c25400, {{76.3, 50.3}, {30.0, 67.3}}, label: 'L'
+                    StaticText, 0x106c24b40, {{142.3, 71.3}, {146.3, 25.3}}, label: 'Content styling'
+                    Button, 0x106c24dc0, {{307.7, 62.0}, {108.3, 44.0}}, label: 'A'
+                      StaticText, 0x106c275c0, {{360.0, 50.3}, {36.0, 67.3}}, label: 'A'
+                  Other, 0x106c24f00, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c270c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c27340, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c25540, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c27480, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c26080, {{0.0, 116.0}, {262.0, 47.0}}, label: 'Calls 0; mode 0'
+                            Button, 0x106c24280, {{0.0, 163.0}, {232.7, 97.3}}, label: 'Font20'
+                              StaticText, 0x106c26300, {{30.0, 177.7}, {172.7, 67.3}}, label: 'Font20'
+                            Button, 0x106c24a00, {{0.0, 260.3}, {303.3, 97.3}}, label: 'Plus20'
+                              StaticText, 0x106c26580, {{105.7, 275.0}, {167.3, 67.3}}, label: 'Plus20'
+                            Button, 0x106c24140, {{0.0, 357.7}, {233.0, 68.0}}, label: 'Red plus'
+                              StaticText, 0x106c26800, {{27.0, 357.7}, {206.0, 68.0}}, label: 'Red plus'
+                            Button, 0x106c24000, {{0.0, 425.7}, {340.3, 97.3}}, label: 'Override'
+                              StaticText, 0x106c266c0, {{105.7, 440.7}, {204.3, 67.3}}, label: 'Override'
+                            Button, 0x106c261c0, {{0.0, 523.0}, {393.7, 117.3}}, label: 'Children'
+                              StaticText, 0x106c26440, {{106.0, 538.0}, {257.7, 87.3}}, label: 'Children'
+                            Button, 0x106c27d40, {{0.0, 640.3}, {167.0, 59.0}}, label: 'Next style'
+                              StaticText, 0x106c252c0, {{0.0, 646.3}, {167.0, 47.0}}, label: 'Next style'
+                            Button, 0x106c25900, {{0.0, 699.3}, {267.0, 59.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c25040, {{0.0, 705.3}, {267.0, 47.0}}, label: 'Toggle direction'
+                  Other, 0x106c25180, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c27200, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106c243c0, pid: 15458, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c25f40, pid: 15458, label: 'Bodymenu'
+  }
+
+    t =     4.74s Find the Application 'dev.natively.bodymenu'
+    t =     4.88s Added attachment named 'after-light-large-idle'
+    t =     4.88s Tap "Font20" Button
+    t =     4.88s     Wait for dev.natively.bodymenu to idle
+    t =     4.88s     Find the "Font20" Button
+    t =     4.90s     Check for interrupting elements affecting "Font20" Button
+    t =     4.92s     Synthesize event
+    t =     5.22s     Wait for dev.natively.bodymenu to idle
+    t =     5.93s Waiting 3.0s for "Calls 1; mode 0" StaticText to exist
+    t =     6.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 1; mode 0" StaticText`
+    t =     6.98s         Checking existence of `"Calls 1; mode 0" StaticText`
+    t =     7.00s Tap "Plus20" Button
+    t =     7.00s     Wait for dev.natively.bodymenu to idle
+    t =     7.01s     Find the "Plus20" Button
+    t =     7.03s     Check for interrupting elements affecting "Plus20" Button
+    t =     7.05s     Synthesize event
+    t =     7.35s     Wait for dev.natively.bodymenu to idle
+    t =     8.05s Waiting 3.0s for "Calls 2; mode 0" StaticText to exist
+    t =     9.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 2; mode 0" StaticText`
+    t =     9.12s         Checking existence of `"Calls 2; mode 0" StaticText`
+    t =     9.14s Tap "Red plus" Button
+    t =     9.14s     Wait for dev.natively.bodymenu to idle
+    t =     9.14s     Find the "Red plus" Button
+    t =     9.16s     Check for interrupting elements affecting "Red plus" Button
+    t =     9.19s     Synthesize event
+    t =     9.48s     Wait for dev.natively.bodymenu to idle
+    t =     9.76s Waiting 3.0s for "Calls 3; mode 0" StaticText to exist
+    t =    10.83s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 3; mode 0" StaticText`
+    t =    10.83s         Checking existence of `"Calls 3; mode 0" StaticText`
+    t =    10.85s Tap "Override" Button
+    t =    10.85s     Wait for dev.natively.bodymenu to idle
+    t =    10.85s     Find the "Override" Button
+    t =    10.87s     Check for interrupting elements affecting "Override" Button
+    t =    10.89s     Synthesize event
+    t =    11.19s     Wait for dev.natively.bodymenu to idle
+    t =    11.90s Waiting 3.0s for "Calls 4; mode 0" StaticText to exist
+    t =    12.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 4; mode 0" StaticText`
+    t =    12.98s         Checking existence of `"Calls 4; mode 0" StaticText`
+    t =    13.00s Tap "Children" Button
+    t =    13.00s     Wait for dev.natively.bodymenu to idle
+    t =    13.00s     Find the "Children" Button
+    t =    13.02s     Check for interrupting elements affecting "Children" Button
+    t =    13.04s     Synthesize event
+    t =    13.33s     Wait for dev.natively.bodymenu to idle
+    t =    14.05s Waiting 3.0s for "Calls 5; mode 0" StaticText to exist
+    t =    15.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 5; mode 0" StaticText`
+    t =    15.14s         Checking existence of `"Calls 5; mode 0" StaticText`
+    t =    15.16s Tap "L" Button
+    t =    15.16s     Wait for dev.natively.bodymenu to idle
+    t =    15.16s     Find the "L" Button
+    t =    15.19s     Check for interrupting elements affecting "L" Button
+    t =    15.21s     Synthesize event
+    t =    15.50s     Wait for dev.natively.bodymenu to idle
+    t =    16.21s Waiting 3.0s for "Calls 6; mode 0" StaticText to exist
+    t =    17.29s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 6; mode 0" StaticText`
+    t =    17.29s         Checking existence of `"Calls 6; mode 0" StaticText`
+    t =    17.32s Tap "A" Button
+    t =    17.32s     Wait for dev.natively.bodymenu to idle
+    t =    17.32s     Find the "A" Button
+    t =    17.34s     Check for interrupting elements affecting "A" Button
+    t =    17.36s     Synthesize event
+    t =    17.66s     Wait for dev.natively.bodymenu to idle
+    t =    18.37s Waiting 3.0s for "Calls 7; mode 0" StaticText to exist
+    t =    19.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 7; mode 0" StaticText`
+    t =    19.45s         Checking existence of `"Calls 7; mode 0" StaticText`
+    t =    19.47s Tap "Next style" Button
+    t =    19.47s     Wait for dev.natively.bodymenu to idle
+    t =    19.47s     Find the "Next style" Button
+    t =    19.49s     Check for interrupting elements affecting "Next style" Button
+    t =    19.51s     Synthesize event
+    t =    19.81s     Wait for dev.natively.bodymenu to idle
+    t =    20.08s Requesting snapshot of accessibility hierarchy for app with pid 15458
+    t =    20.16s Requesting snapshot of accessibility hierarchy for app with pid 15458
+BUTTON AX after-light-large-updated: Attributes: Application, 0x106c243c0, pid: 15458, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106c243c0, pid: 15458, label: 'Bodymenu'
+    Window (Main), 0x106c24500, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106c24640, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106c25a40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106c25b80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106c257c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106c25180, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x106c27200, {{24.0, 62.0}, {102.3, 44.0}}, label: 'L'
+                      StaticText, 0x106c24f00, {{76.3, 50.3}, {30.0, 67.3}}, label: 'L'
+                    StaticText, 0x106c270c0, {{142.3, 71.3}, {146.3, 25.3}}, label: 'Content styling'
+                    Button, 0x106c27340, {{307.7, 62.0}, {108.3, 44.0}}, label: 'A'
+                      StaticText, 0x106c25540, {{360.0, 50.3}, {36.0, 67.3}}, label: 'A'
+                  Other, 0x106c27480, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c25900, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c25040, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c27d40, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c252c0, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c261c0, {{0.0, 116.0}, {252.0, 47.0}}, label: 'Calls 7; mode 1'
+                            Button, 0x106c26440, {{0.0, 163.0}, {232.7, 97.3}}, label: 'Font20'
+                              StaticText, 0x106c24000, {{30.0, 177.7}, {172.7, 67.3}}, label: 'Font20'
+                            Button, 0x106c266c0, {{0.0, 260.3}, {303.3, 97.3}}, label: 'Plus20'
+                              StaticText, 0x106c24140, {{105.7, 275.0}, {167.3, 67.3}}, label: 'Plus20'
+                            Button, 0x106c26800, {{0.0, 357.7}, {233.0, 68.0}}, label: 'Red plus'
+                              StaticText, 0x106c24a00, {{27.0, 357.7}, {206.0, 68.0}}, label: 'Red plus'
+                            Button, 0x106c26580, {{0.0, 425.7}, {340.3, 97.3}}, label: 'Override'
+                              StaticText, 0x106c24280, {{105.7, 440.7}, {204.3, 67.3}}, label: 'Override'
+                            Button, 0x106c26300, {{0.0, 523.0}, {393.7, 117.3}}, label: 'Children'
+                              StaticText, 0x106c26080, {{106.0, 538.0}, {257.7, 87.3}}, label: 'Children'
+                            Button, 0x106c25680, {{0.0, 640.3}, {167.0, 59.0}}, label: 'Next style'
+                              StaticText, 0x106c24dc0, {{0.0, 646.3}, {167.0, 47.0}}, label: 'Next style'
+                            Button, 0x106c275c0, {{0.0, 699.3}, {267.0, 59.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c24b40, {{0.0, 705.3}, {267.0, 47.0}}, label: 'Toggle direction'
+                  Other, 0x106c24c80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c25400, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106c243c0, pid: 15458, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c25f40, pid: 15458, label: 'Bodymenu'
+  }
+
+    t =    20.19s Find the Application 'dev.natively.bodymenu'
+    t =    20.33s Added attachment named 'after-light-large-updated'
+    t =    20.33s Tap "Next style" Button
+    t =    20.33s     Wait for dev.natively.bodymenu to idle
+    t =    20.33s     Find the "Next style" Button
+    t =    20.35s     Check for interrupting elements affecting "Next style" Button
+    t =    20.37s     Synthesize event
+    t =    20.67s     Wait for dev.natively.bodymenu to idle
+    t =    20.95s Requesting snapshot of accessibility hierarchy for app with pid 15458
+    t =    21.03s Requesting snapshot of accessibility hierarchy for app with pid 15458
+BUTTON AX after-light-large-cleared: Attributes: Application, 0x106c243c0, pid: 15458, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106c243c0, pid: 15458, label: 'Bodymenu'
+    Window (Main), 0x106c24500, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106c24640, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106c25a40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106c25b80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106c257c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106c24c80, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x106c25400, {{24.0, 62.0}, {93.3, 44.0}}, label: 'L'
+                      StaticText, 0x106c27480, {{76.3, 60.3}, {21.0, 47.0}}, label: 'L'
+                    StaticText, 0x106c25900, {{146.7, 71.3}, {146.3, 25.3}}, label: 'Content styling'
+                    Button, 0x106c25040, {{318.0, 62.0}, {98.0, 44.0}}, label: 'A'
+                      StaticText, 0x106c27d40, {{370.3, 60.3}, {25.7, 47.0}}, label: 'A'
+                  Other, 0x106c252c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c275c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c24b40, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c25680, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c24dc0, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c26300, {{0.0, 116.0}, {257.0, 47.0}}, label: 'Calls 7; mode 2'
+                            Button, 0x106c26080, {{0.0, 163.0}, {182.0, 77.0}}, label: 'Font20'
+                              StaticText, 0x106c26580, {{30.0, 178.0}, {122.0, 47.0}}, label: 'Font20'
+                            Button, 0x106c24280, {{0.0, 240.0}, {254.3, 93.0}}, label: 'Plus20'
+                              StaticText, 0x106c26800, {{106.0, 263.0}, {118.3, 47.0}}, label: 'Plus20'
+                            Button, 0x106c24a00, {{0.0, 333.0}, {173.0, 47.0}}, label: 'Red plus'
+                              StaticText, 0x106c266c0, {{27.0, 333.0}, {146.0, 47.0}}, label: 'Red plus'
+                            Button, 0x106c24140, {{0.0, 380.0}, {280.3, 93.0}}, label: 'Override'
+                              StaticText, 0x106c26440, {{106.0, 403.0}, {144.3, 47.0}}, label: 'Override'
+                            Button, 0x106c24000, {{0.0, 473.0}, {277.3, 93.0}}, label: 'Children'
+                              StaticText, 0x106c261c0, {{106.0, 496.0}, {141.3, 47.0}}, label: 'Children'
+                            Button, 0x106c25180, {{0.0, 566.0}, {167.0, 59.0}}, label: 'Next style'
+                              StaticText, 0x106c27340, {{0.0, 572.0}, {167.0, 47.0}}, label: 'Next style'
+                            Button, 0x106c25540, {{0.0, 625.0}, {267.0, 59.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c270c0, {{0.0, 631.0}, {267.0, 47.0}}, label: 'Toggle direction'
+                  Other, 0x106c27200, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c24f00, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106c243c0, pid: 15458, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c25f40, pid: 15458, label: 'Bodymenu'
+  }
+
+    t =    21.06s Find the Application 'dev.natively.bodymenu'
+    t =    21.19s Added attachment named 'after-light-large-cleared'
+    t =    21.19s Tap "Next style" Button
+    t =    21.19s     Wait for dev.natively.bodymenu to idle
+    t =    21.20s     Find the "Next style" Button
+    t =    21.22s     Check for interrupting elements affecting "Next style" Button
+    t =    21.24s     Synthesize event
+    t =    21.54s     Wait for dev.natively.bodymenu to idle
+    t =    21.81s Find the "Plus20" Button
+    t =    21.84s Requesting snapshot of accessibility hierarchy for app with pid 15458
+    t =    21.91s Requesting snapshot of accessibility hierarchy for app with pid 15458
+BUTTON AX after-light-large-disabled: Attributes: Application, 0x106c243c0, pid: 15458, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106c243c0, pid: 15458, label: 'Bodymenu'
+    Window (Main), 0x106c24500, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106c24640, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106c25a40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106c25b80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106c257c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106c27200, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x106c24f00, {{24.0, 62.0}, {102.3, 44.0}}, label: 'L', Disabled
+                      StaticText, 0x106c252c0, {{76.3, 50.3}, {30.0, 67.3}}, label: 'L'
+                    StaticText, 0x106c275c0, {{142.3, 71.3}, {146.3, 25.3}}, label: 'Content styling'
+                    Button, 0x106c24b40, {{307.7, 62.0}, {108.3, 44.0}}, label: 'A', Disabled
+                      StaticText, 0x106c25680, {{360.0, 50.3}, {36.0, 67.3}}, label: 'A'
+                  Other, 0x106c24dc0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c25540, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c270c0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c25180, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c27340, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c24000, {{0.0, 116.0}, {258.0, 47.0}}, label: 'Calls 7; mode 3'
+                            Button, 0x106c261c0, {{0.0, 163.0}, {232.7, 97.3}}, label: 'Font20', Disabled
+                              StaticText, 0x106c24140, {{30.0, 177.7}, {172.7, 67.3}}, label: 'Font20'
+                            Button, 0x106c26440, {{0.0, 260.3}, {303.3, 97.3}}, label: 'Plus20', Disabled
+                              StaticText, 0x106c24a00, {{105.7, 275.0}, {167.3, 67.3}}, label: 'Plus20'
+                            Button, 0x106c266c0, {{0.0, 357.7}, {233.0, 68.0}}, label: 'Red plus', Disabled
+                              StaticText, 0x106c24280, {{27.0, 357.7}, {206.0, 68.0}}, label: 'Red plus'
+                            Button, 0x106c26800, {{0.0, 425.7}, {340.3, 97.3}}, label: 'Override', Disabled
+                              StaticText, 0x106c26080, {{105.7, 440.7}, {204.3, 67.3}}, label: 'Override'
+                            Button, 0x106c26580, {{0.0, 523.0}, {393.7, 117.3}}, label: 'Children', Disabled
+                              StaticText, 0x106c26300, {{106.0, 538.0}, {257.7, 87.3}}, label: 'Children'
+                            Button, 0x106c24c80, {{0.0, 640.3}, {167.0, 59.0}}, label: 'Next style'
+                              StaticText, 0x106c25040, {{0.0, 646.3}, {167.0, 47.0}}, label: 'Next style'
+                            Button, 0x106c27d40, {{0.0, 699.3}, {267.0, 59.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c25900, {{0.0, 705.3}, {267.0, 47.0}}, label: 'Toggle direction'
+                  Other, 0x106c25400, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c27480, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106c243c0, pid: 15458, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c25f40, pid: 15458, label: 'Bodymenu'
+  }
+
+    t =    21.94s Find the Application 'dev.natively.bodymenu'
+    t =    22.08s Added attachment named 'after-light-large-disabled'
+    t =    22.08s Tap "Next style" Button
+    t =    22.08s     Wait for dev.natively.bodymenu to idle
+    t =    22.08s     Find the "Next style" Button
+    t =    22.10s     Check for interrupting elements affecting "Next style" Button
+    t =    22.12s     Synthesize event
+    t =    22.41s     Wait for dev.natively.bodymenu to idle
+    t =    22.70s Tap "Toggle direction" Button
+    t =    22.70s     Wait for dev.natively.bodymenu to idle
+    t =    22.70s     Find the "Toggle direction" Button
+    t =    22.73s     Check for interrupting elements affecting "Toggle direction" Button
+    t =    22.75s     Synthesize event
+    t =    23.04s     Wait for dev.natively.bodymenu to idle
+    t =    23.31s Requesting snapshot of accessibility hierarchy for app with pid 15458
+    t =    23.39s Requesting snapshot of accessibility hierarchy for app with pid 15458
+BUTTON AX after-light-large-rtl: Attributes: Application, 0x106c243c0, pid: 15458, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106c243c0, pid: 15458, label: 'Bodymenu'
+    Window (Main), 0x106c24500, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106c24640, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106c25a40, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106c25b80, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106c257c0, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106c25400, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x106c27480, {{313.7, 62.0}, {102.3, 44.0}}, label: 'L'
+                      StaticText, 0x106c24dc0, {{333.7, 50.3}, {30.0, 67.3}}, label: 'L'
+                    StaticText, 0x106c25540, {{151.3, 71.3}, {146.3, 25.3}}, label: 'Content styling'
+                    Button, 0x106c270c0, {{24.0, 62.0}, {108.3, 44.0}}, label: 'A'
+                      StaticText, 0x106c25180, {{44.0, 50.3}, {36.0, 67.3}}, label: 'A'
+                  Other, 0x106c27340, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c27d40, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c25900, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c24c80, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c25040, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c26580, {{181.0, 116.0}, {259.0, 47.0}}, label: 'Calls 7; mode 0'
+                            Button, 0x106c26300, {{207.3, 163.0}, {232.7, 97.3}}, label: 'Font20'
+                              StaticText, 0x106c26800, {{237.3, 177.7}, {172.7, 67.3}}, label: 'Font20'
+                            Button, 0x106c26080, {{136.7, 260.3}, {303.3, 97.3}}, label: 'Plus20'
+                              StaticText, 0x106c266c0, {{242.3, 275.0}, {167.3, 67.3}}, label: 'Plus20'
+                            Button, 0x106c24280, {{207.0, 357.7}, {233.0, 68.0}}, label: 'Red plus'
+                              StaticText, 0x106c26440, {{207.0, 357.7}, {206.0, 68.0}}, label: 'Red plus'
+                            Button, 0x106c24a00, {{99.7, 425.7}, {340.3, 97.3}}, label: 'Override'
+                              StaticText, 0x106c261c0, {{205.3, 440.7}, {204.3, 67.3}}, label: 'Override'
+                            Button, 0x106c24140, {{46.3, 523.0}, {393.7, 117.3}}, label: 'Children'
+                              StaticText, 0x106c24000, {{152.3, 538.0}, {257.7, 87.3}}, label: 'Children'
+                            Button, 0x106c27200, {{273.0, 640.3}, {167.0, 59.0}}, label: 'Next style'
+                              StaticText, 0x106c24b40, {{273.0, 646.3}, {167.0, 47.0}}, label: 'Next style'
+                            Button, 0x106c25680, {{173.0, 699.3}, {267.0, 59.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c275c0, {{173.0, 705.3}, {267.0, 47.0}}, label: 'Toggle direction'
+                  Other, 0x106c24f00, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c252c0, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106c243c0, pid: 15458, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c25f40, pid: 15458, label: 'Bodymenu'
+  }
+
+    t =    23.42s Find the Application 'dev.natively.bodymenu'
+    t =    23.57s Added attachment named 'after-light-large-rtl'
+    t =    23.57s Tap "Red plus" Button
+    t =    23.57s     Wait for dev.natively.bodymenu to idle
+    t =    23.57s     Find the "Red plus" Button
+    t =    23.59s     Check for interrupting elements affecting "Red plus" Button
+    t =    23.61s     Synthesize event
+    t =    23.91s     Wait for dev.natively.bodymenu to idle
+    t =    24.18s Waiting 3.0s for "Calls 8; mode 0" StaticText to exist
+    t =    25.21s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 8; mode 0" StaticText`
+    t =    25.21s         Checking existence of `"Calls 8; mode 0" StaticText`
+    t =    25.24s Tear Down
+Test Case '-[ControlTests.ControlTests testAfterLarge]' passed (25.538 seconds).
+Test Case '-[ControlTests.ControlTests testAfterLight]' started.
+    t =     0.00s Start Test at 2026-11-05 21:49:36.718
+    t =     0.03s Set Up
+    t =     0.03s Open dev.natively.bodymenu
+    t =     0.03s     Launch dev.natively.bodymenu
+    t =     0.03s         Terminate dev.natively.bodymenu:15458
+    t =     1.23s         Setting up automation session
+    t =     1.79s         Wait for dev.natively.bodymenu to idle
+    t =     3.34s Waiting 30.0s for "Next style" Button to exist
+    t =     4.40s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     4.41s         Checking existence of `"Next style" Button`
+    t =     4.46s Requesting snapshot of accessibility hierarchy for app with pid 16174
+    t =     4.54s Requesting snapshot of accessibility hierarchy for app with pid 16174
+BUTTON AX after-light-idle: Attributes: Application, 0x106c24500, pid: 16174, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106c24500, pid: 16174, label: 'Bodymenu'
+    Window (Main), 0x106c24640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106c25a40, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106c25b80, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106c257c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106c24f00, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106c252c0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x106c27340, {{24.0, 62.0}, {80.3, 44.0}}, label: 'L'
+                      StaticText, 0x106c27d40, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x106c25900, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x106c24c80, {{333.7, 62.0}, {82.3, 44.0}}, label: 'A'
+                      StaticText, 0x106c25040, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x106c25680, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c275c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c27200, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c24b40, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c24140, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c24000, {{0.0, 116.0}, {101.0, 17.0}}, label: 'Calls 0; mode 0'
+                            Button, 0x106c24a00, {{0.0, 133.0}, {103.0, 54.0}}, label: 'Font20'
+                              StaticText, 0x106c261c0, {{20.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x106c24280, {{0.0, 187.0}, {130.0, 54.0}}, label: 'Plus20'
+                              StaticText, 0x106c26440, {{49.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x106c26080, {{0.0, 241.0}, {105.3, 24.0}}, label: 'Red plus'
+                              StaticText, 0x106c266c0, {{29.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x106c26300, {{0.0, 265.0}, {145.0, 54.0}}, label: 'Override'
+                              StaticText, 0x106c26800, {{49.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x106c26580, {{0.0, 319.0}, {162.0, 61.3}}, label: 'Children'
+                              StaticText, 0x106c25400, {{47.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x106c270c0, {{0.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x106c25180, {{0.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x106c25540, {{0.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c27480, {{0.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Other, 0x106c24dc0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c25f40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106c24500, pid: 16174, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c27e80, pid: 16174, label: 'Bodymenu'
+  }
+
+    t =     4.57s Find the Application 'dev.natively.bodymenu'
+    t =     4.69s Added attachment named 'after-light-idle'
+    t =     4.69s Tap "Font20" Button
+    t =     4.69s     Wait for dev.natively.bodymenu to idle
+    t =     4.69s     Find the "Font20" Button
+    t =     4.71s     Check for interrupting elements affecting "Font20" Button
+    t =     4.73s     Synthesize event
+    t =     5.03s     Wait for dev.natively.bodymenu to idle
+    t =     5.74s Waiting 3.0s for "Calls 1; mode 0" StaticText to exist
+    t =     6.82s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 1; mode 0" StaticText`
+    t =     6.82s         Checking existence of `"Calls 1; mode 0" StaticText`
+    t =     6.84s Tap "Plus20" Button
+    t =     6.84s     Wait for dev.natively.bodymenu to idle
+    t =     6.85s     Find the "Plus20" Button
+    t =     6.87s     Check for interrupting elements affecting "Plus20" Button
+    t =     6.89s     Synthesize event
+    t =     7.18s     Wait for dev.natively.bodymenu to idle
+    t =     7.89s Waiting 3.0s for "Calls 2; mode 0" StaticText to exist
+    t =     8.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 2; mode 0" StaticText`
+    t =     8.95s         Checking existence of `"Calls 2; mode 0" StaticText`
+    t =     8.97s Tap "Red plus" Button
+    t =     8.97s     Wait for dev.natively.bodymenu to idle
+    t =     8.98s     Find the "Red plus" Button
+    t =     9.00s     Check for interrupting elements affecting "Red plus" Button
+    t =     9.02s     Synthesize event
+    t =     9.32s     Wait for dev.natively.bodymenu to idle
+    t =     9.59s Waiting 3.0s for "Calls 3; mode 0" StaticText to exist
+    t =    10.64s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 3; mode 0" StaticText`
+    t =    10.64s         Checking existence of `"Calls 3; mode 0" StaticText`
+    t =    10.66s Tap "Override" Button
+    t =    10.66s     Wait for dev.natively.bodymenu to idle
+    t =    10.66s     Find the "Override" Button
+    t =    10.68s     Check for interrupting elements affecting "Override" Button
+    t =    10.70s     Synthesize event
+    t =    11.00s     Wait for dev.natively.bodymenu to idle
+    t =    11.71s Waiting 3.0s for "Calls 4; mode 0" StaticText to exist
+    t =    12.77s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 4; mode 0" StaticText`
+    t =    12.77s         Checking existence of `"Calls 4; mode 0" StaticText`
+    t =    12.80s Tap "Children" Button
+    t =    12.80s     Wait for dev.natively.bodymenu to idle
+    t =    12.80s     Find the "Children" Button
+    t =    12.82s     Check for interrupting elements affecting "Children" Button
+    t =    12.84s     Synthesize event
+    t =    13.14s     Wait for dev.natively.bodymenu to idle
+    t =    13.84s Waiting 3.0s for "Calls 5; mode 0" StaticText to exist
+    t =    14.88s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 5; mode 0" StaticText`
+    t =    14.89s         Checking existence of `"Calls 5; mode 0" StaticText`
+    t =    14.91s Tap "L" Button
+    t =    14.91s     Wait for dev.natively.bodymenu to idle
+    t =    14.91s     Find the "L" Button
+    t =    14.93s     Check for interrupting elements affecting "L" Button
+    t =    14.96s     Synthesize event
+    t =    15.26s     Wait for dev.natively.bodymenu to idle
+    t =    15.96s Waiting 3.0s for "Calls 6; mode 0" StaticText to exist
+    t =    17.04s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 6; mode 0" StaticText`
+    t =    17.04s         Checking existence of `"Calls 6; mode 0" StaticText`
+    t =    17.06s Tap "A" Button
+    t =    17.06s     Wait for dev.natively.bodymenu to idle
+    t =    17.07s     Find the "A" Button
+    t =    17.09s     Check for interrupting elements affecting "A" Button
+    t =    17.11s     Synthesize event
+    t =    17.41s     Wait for dev.natively.bodymenu to idle
+    t =    18.18s Waiting 3.0s for "Calls 7; mode 0" StaticText to exist
+    t =    19.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 7; mode 0" StaticText`
+    t =    19.22s         Checking existence of `"Calls 7; mode 0" StaticText`
+    t =    19.25s Tap "Next style" Button
+    t =    19.25s     Wait for dev.natively.bodymenu to idle
+    t =    19.25s     Find the "Next style" Button
+    t =    19.27s     Check for interrupting elements affecting "Next style" Button
+    t =    19.30s     Synthesize event
+    t =    19.59s     Wait for dev.natively.bodymenu to idle
+    t =    19.88s Requesting snapshot of accessibility hierarchy for app with pid 16174
+    t =    19.96s Requesting snapshot of accessibility hierarchy for app with pid 16174
+BUTTON AX after-light-updated: Attributes: Application, 0x106c24500, pid: 16174, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106c24500, pid: 16174, label: 'Bodymenu'
+    Window (Main), 0x106c24640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106c25a40, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106c25b80, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106c257c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106c24f00, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106c24dc0, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x106c25f40, {{24.0, 62.0}, {80.3, 44.0}}, label: 'L'
+                      StaticText, 0x106c25680, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x106c275c0, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x106c27200, {{333.7, 62.0}, {82.3, 44.0}}, label: 'A'
+                      StaticText, 0x106c24b40, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x106c24140, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c25540, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c27480, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c270c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c25180, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c26580, {{0.0, 116.0}, {97.0, 17.0}}, label: 'Calls 7; mode 1'
+                            Button, 0x106c25400, {{0.0, 133.0}, {103.0, 54.0}}, label: 'Font20'
+                              StaticText, 0x106c26300, {{20.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x106c26800, {{0.0, 187.0}, {130.0, 54.0}}, label: 'Plus20'
+                              StaticText, 0x106c26080, {{49.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x106c266c0, {{0.0, 241.0}, {105.3, 24.0}}, label: 'Red plus'
+                              StaticText, 0x106c24280, {{29.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x106c26440, {{0.0, 265.0}, {145.0, 54.0}}, label: 'Override'
+                              StaticText, 0x106c24a00, {{49.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x106c261c0, {{0.0, 319.0}, {162.0, 61.3}}, label: 'Children'
+                              StaticText, 0x106c24000, {{47.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x106c252c0, {{0.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x106c24c80, {{0.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x106c25040, {{0.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c25900, {{0.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Other, 0x106c27340, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c27d40, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106c24500, pid: 16174, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c27e80, pid: 16174, label: 'Bodymenu'
+  }
+
+    t =    19.99s Find the Application 'dev.natively.bodymenu'
+    t =    20.12s Added attachment named 'after-light-updated'
+    t =    20.12s Tap "Next style" Button
+    t =    20.12s     Wait for dev.natively.bodymenu to idle
+    t =    20.13s     Find the "Next style" Button
+    t =    20.14s     Check for interrupting elements affecting "Next style" Button
+    t =    20.16s     Synthesize event
+    t =    20.46s     Wait for dev.natively.bodymenu to idle
+    t =    20.72s Requesting snapshot of accessibility hierarchy for app with pid 16174
+    t =    20.80s Requesting snapshot of accessibility hierarchy for app with pid 16174
+BUTTON AX after-light-cleared: Attributes: Application, 0x106c24500, pid: 16174, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106c24500, pid: 16174, label: 'Bodymenu'
+    Window (Main), 0x106c24640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106c25a40, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106c25b80, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106c257c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106c24f00, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106c27340, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x106c27d40, {{24.0, 62.0}, {79.0, 44.0}}, label: 'L'
+                      StaticText, 0x106c24140, {{75.0, 75.3}, {8.0, 17.0}}, label: 'L'
+                    StaticText, 0x106c25540, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x106c27480, {{335.7, 62.0}, {80.3, 44.0}}, label: 'A'
+                      StaticText, 0x106c270c0, {{386.3, 75.3}, {9.3, 17.0}}, label: 'A'
+                  Other, 0x106c25180, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c25040, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c25900, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c252c0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c24c80, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c261c0, {{0.0, 116.0}, {99.0, 17.0}}, label: 'Calls 7; mode 2'
+                            Button, 0x106c24000, {{0.0, 133.0}, {86.0, 47.0}}, label: 'Font20'
+                              StaticText, 0x106c26440, {{20.0, 148.0}, {46.0, 17.0}}, label: 'Font20'
+                            Button, 0x106c24a00, {{0.0, 180.0}, {115.3, 50.3}}, label: 'Plus20'
+                              StaticText, 0x106c266c0, {{50.7, 196.7}, {44.3, 17.0}}, label: 'Plus20'
+                            Button, 0x106c24280, {{0.0, 230.3}, {87.0, 21.7}}, label: 'Red plus'
+                              StaticText, 0x106c26800, {{31.0, 232.7}, {56.0, 17.0}}, label: 'Red plus'
+                            Button, 0x106c26080, {{0.0, 252.0}, {127.0, 50.3}}, label: 'Override'
+                              StaticText, 0x106c25400, {{51.0, 268.3}, {56.0, 17.0}}, label: 'Override'
+                            Button, 0x106c26300, {{0.0, 302.3}, {125.0, 50.3}}, label: 'Children'
+                              StaticText, 0x106c26580, {{51.0, 318.7}, {54.0, 17.0}}, label: 'Children'
+                            Button, 0x106c24dc0, {{0.0, 352.7}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x106c27200, {{0.0, 358.7}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x106c24b40, {{0.0, 381.7}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c275c0, {{0.0, 387.7}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Other, 0x106c25f40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c25680, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106c24500, pid: 16174, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c27e80, pid: 16174, label: 'Bodymenu'
+  }
+
+    t =    20.83s Find the Application 'dev.natively.bodymenu'
+    t =    20.96s Added attachment named 'after-light-cleared'
+    t =    20.96s Tap "Next style" Button
+    t =    20.96s     Wait for dev.natively.bodymenu to idle
+    t =    20.96s     Find the "Next style" Button
+    t =    20.98s     Check for interrupting elements affecting "Next style" Button
+    t =    21.00s     Synthesize event
+    t =    21.30s     Wait for dev.natively.bodymenu to idle
+    t =    21.57s Find the "Plus20" Button
+    t =    21.59s Requesting snapshot of accessibility hierarchy for app with pid 16174
+    t =    21.73s Requesting snapshot of accessibility hierarchy for app with pid 16174
+BUTTON AX after-light-disabled: Attributes: Application, 0x106c24500, pid: 16174, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106c24500, pid: 16174, label: 'Bodymenu'
+    Window (Main), 0x106c24640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106c25a40, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106c25b80, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106c257c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106c24f00, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106c25f40, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x106c25680, {{24.0, 62.0}, {80.3, 44.0}}, label: 'L', Disabled
+                      StaticText, 0x106c25180, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x106c25040, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x106c25900, {{333.7, 62.0}, {82.3, 44.0}}, label: 'A', Disabled
+                      StaticText, 0x106c252c0, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x106c24c80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c24b40, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c275c0, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c24dc0, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c27200, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c26300, {{0.0, 116.0}, {100.0, 17.0}}, label: 'Calls 7; mode 3'
+                            Button, 0x106c26580, {{0.0, 133.0}, {103.0, 54.0}}, label: 'Font20', Disabled
+                              StaticText, 0x106c26080, {{20.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x106c25400, {{0.0, 187.0}, {130.0, 54.0}}, label: 'Plus20', Disabled
+                              StaticText, 0x106c24280, {{49.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x106c26800, {{0.0, 241.0}, {105.3, 24.0}}, label: 'Red plus', Disabled
+                              StaticText, 0x106c24a00, {{29.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x106c266c0, {{0.0, 265.0}, {145.0, 54.0}}, label: 'Override', Disabled
+                              StaticText, 0x106c24000, {{49.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x106c26440, {{0.0, 319.0}, {162.0, 61.3}}, label: 'Children', Disabled
+                              StaticText, 0x106c261c0, {{47.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x106c27340, {{0.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x106c27480, {{0.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x106c270c0, {{0.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c25540, {{0.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Other, 0x106c27d40, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c24140, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106c24500, pid: 16174, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c27e80, pid: 16174, label: 'Bodymenu'
+  }
+
+    t =    21.77s Find the Application 'dev.natively.bodymenu'
+    t =    21.90s Added attachment named 'after-light-disabled'
+    t =    21.90s Tap "Next style" Button
+    t =    21.90s     Wait for dev.natively.bodymenu to idle
+    t =    21.91s     Find the "Next style" Button
+    t =    21.92s     Check for interrupting elements affecting "Next style" Button
+    t =    21.94s     Synthesize event
+    t =    22.23s     Wait for dev.natively.bodymenu to idle
+    t =    22.50s Tap "Toggle direction" Button
+    t =    22.51s     Wait for dev.natively.bodymenu to idle
+    t =    22.51s     Find the "Toggle direction" Button
+    t =    22.54s     Check for interrupting elements affecting "Toggle direction" Button
+    t =    22.57s     Synthesize event
+    t =    22.87s     Wait for dev.natively.bodymenu to idle
+    t =    23.14s Requesting snapshot of accessibility hierarchy for app with pid 16174
+    t =    23.24s Requesting snapshot of accessibility hierarchy for app with pid 16174
+BUTTON AX after-light-rtl: Attributes: Application, 0x106c24500, pid: 16174, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106c24500, pid: 16174, label: 'Bodymenu'
+    Window (Main), 0x106c24640, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106c25a40, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106c25b80, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106c257c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106c24f00, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106c27d40, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x106c24140, {{335.7, 62.0}, {80.3, 44.0}}, label: 'L'
+                      StaticText, 0x106c24c80, {{356.0, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x106c24b40, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x106c275c0, {{24.0, 62.0}, {82.3, 44.0}}, label: 'A'
+                      StaticText, 0x106c24dc0, {{44.3, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x106c27200, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c270c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c25540, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c27340, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c27480, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c26440, {{340.0, 116.0}, {100.0, 17.0}}, label: 'Calls 7; mode 0'
+                            Button, 0x106c261c0, {{337.0, 133.0}, {103.0, 54.0}}, label: 'Font20'
+                              StaticText, 0x106c266c0, {{357.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x106c24000, {{310.0, 187.0}, {130.0, 54.0}}, label: 'Plus20'
+                              StaticText, 0x106c26800, {{359.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x106c24a00, {{334.7, 241.0}, {105.3, 24.0}}, label: 'Red plus'
+                              StaticText, 0x106c25400, {{335.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x106c24280, {{295.0, 265.0}, {145.0, 54.0}}, label: 'Override'
+                              StaticText, 0x106c26580, {{344.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x106c26080, {{278.0, 319.0}, {162.0, 61.3}}, label: 'Children'
+                              StaticText, 0x106c26300, {{325.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x106c25f40, {{375.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x106c25900, {{375.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x106c252c0, {{335.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c25040, {{335.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Other, 0x106c25680, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c25180, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106c24500, pid: 16174, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c27e80, pid: 16174, label: 'Bodymenu'
+  }
+
+    t =    23.27s Find the Application 'dev.natively.bodymenu'
+    t =    23.45s Added attachment named 'after-light-rtl'
+    t =    23.45s Tap "Red plus" Button
+    t =    23.45s     Wait for dev.natively.bodymenu to idle
+    t =    23.45s     Find the "Red plus" Button
+    t =    23.48s     Check for interrupting elements affecting "Red plus" Button
+    t =    23.51s     Synthesize event
+    t =    23.81s     Wait for dev.natively.bodymenu to idle
+    t =    24.09s Waiting 3.0s for "Calls 8; mode 0" StaticText to exist
+    t =    25.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 8; mode 0" StaticText`
+    t =    25.14s         Checking existence of `"Calls 8; mode 0" StaticText`
+    t =    25.18s Tear Down
+Test Case '-[ControlTests.ControlTests testAfterLight]' passed (25.402 seconds).
+Test Case '-[ControlTests.ControlTests testApplicationDisabledInput]' started.
+    t =     0.00s Start Test at 2026-11-05 21:50:02.121
+    t =     0.02s Set Up
+    t =     0.03s Open dev.natively.bodymenu
+    t =     0.03s     Launch dev.natively.bodymenu
+    t =     0.03s         Terminate dev.natively.bodymenu:16174
+    t =     1.57s         Setting up automation session
+    t =     1.98s         Wait for dev.natively.bodymenu to idle
+    t =     3.59s Waiting 30.0s for "Next style" Button to exist
+    t =     4.63s     Checking `Expect predicate `existsNoRetry == 1` for object "Next style" Button`
+    t =     4.63s         Checking existence of `"Next style" Button`
+    t =     4.67s Tap "Next style" Button
+    t =     4.67s     Wait for dev.natively.bodymenu to idle
+    t =     4.68s     Find the "Next style" Button
+    t =     4.69s     Check for interrupting elements affecting "Next style" Button
+    t =     4.71s     Synthesize event
+    t =     5.01s     Wait for dev.natively.bodymenu to idle
+    t =     5.29s Tap "Next style" Button
+    t =     5.29s     Wait for dev.natively.bodymenu to idle
+    t =     5.29s     Find the "Next style" Button
+    t =     5.31s     Check for interrupting elements affecting "Next style" Button
+    t =     5.33s     Synthesize event
+    t =     5.62s     Wait for dev.natively.bodymenu to idle
+    t =     5.91s Tap "Next style" Button
+    t =     5.91s     Wait for dev.natively.bodymenu to idle
+    t =     5.91s     Find the "Next style" Button
+    t =     5.93s     Check for interrupting elements affecting "Next style" Button
+    t =     5.95s     Synthesize event
+    t =     6.25s     Wait for dev.natively.bodymenu to idle
+    t =     6.52s Waiting 3.0s for "Calls 0; mode 3" StaticText to exist
+    t =     7.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Calls 0; mode 3" StaticText`
+    t =     7.58s         Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     7.60s Find the "Font20" Button
+    t =     7.62s Tap "Font20" Button[0.50, 0.50]
+    t =     7.62s     Wait for dev.natively.bodymenu to idle
+    t =     7.62s     Find the "Font20" Button
+    t =     7.64s     Check for interrupting elements affecting "Font20" Button
+    t =     7.66s     Synthesize event
+    t =     7.66s         Find the "Font20" Button
+    t =     7.68s         Find the "Font20" Button
+    t =     7.70s         Find the "Font20" Button
+    t =     8.01s     Wait for dev.natively.bodymenu to idle
+    t =     8.02s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     8.03s Find the "Plus20" Button
+    t =     8.05s Tap "Plus20" Button[0.50, 0.50]
+    t =     8.05s     Wait for dev.natively.bodymenu to idle
+    t =     8.05s     Find the "Plus20" Button
+    t =     8.07s     Check for interrupting elements affecting "Plus20" Button
+    t =     8.09s     Synthesize event
+    t =     8.09s         Find the "Plus20" Button
+    t =     8.11s         Find the "Plus20" Button
+    t =     8.14s         Find the "Plus20" Button
+    t =     8.44s     Wait for dev.natively.bodymenu to idle
+    t =     8.45s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     8.47s Find the "Red plus" Button
+    t =     8.50s Tap "Red plus" Button[0.50, 0.50]
+    t =     8.50s     Wait for dev.natively.bodymenu to idle
+    t =     8.53s     Find the "Red plus" Button
+    t =     8.58s     Check for interrupting elements affecting "Red plus" Button
+    t =     8.62s     Synthesize event
+    t =     8.62s         Find the "Red plus" Button
+    t =     8.66s         Find the "Red plus" Button
+    t =     8.69s         Find the "Red plus" Button
+    t =     9.01s     Wait for dev.natively.bodymenu to idle
+    t =     9.01s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     9.04s Find the "L" Button
+    t =     9.06s Tap "L" Button[0.50, 0.50]
+    t =     9.06s     Wait for dev.natively.bodymenu to idle
+    t =     9.07s     Find the "L" Button
+    t =     9.09s     Check for interrupting elements affecting "L" Button
+    t =     9.13s     Synthesize event
+    t =     9.13s         Find the "L" Button
+    t =     9.16s         Find the "L" Button
+    t =     9.20s         Find the "L" Button
+    t =     9.54s     Wait for dev.natively.bodymenu to idle
+    t =     9.55s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =     9.57s Find the "A" Button
+    t =     9.60s Tap "A" Button[0.50, 0.50]
+    t =     9.60s     Wait for dev.natively.bodymenu to idle
+    t =     9.61s     Find the "A" Button
+    t =     9.63s     Check for interrupting elements affecting "A" Button
+    t =     9.66s     Synthesize event
+    t =     9.67s         Find the "A" Button
+    t =     9.72s         Find the "A" Button
+    t =     9.76s         Find the "A" Button
+    t =    10.09s     Wait for dev.natively.bodymenu to idle
+    t =    10.10s Checking existence of `"Calls 0; mode 3" StaticText`
+    t =    10.12s Requesting snapshot of accessibility hierarchy for app with pid 17010
+    t =    10.29s Requesting snapshot of accessibility hierarchy for app with pid 17010
+BUTTON AX application-disabled-input: Attributes: Application, 0x106c24640, pid: 17010, label: 'Bodymenu'
+Element subtree:
+ →Application, 0x106c24640, pid: 17010, label: 'Bodymenu'
+    Window (Main), 0x106c24780, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x106c248c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x106c25a40, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x106c25180, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x106c27200, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x106c270c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x106c25540, {{0.0, 0.0}, {440.0, 956.0}}
+                  NavigationBar, 0x106c27340, {{0.0, 62.0}, {440.0, 54.0}}, identifier: 'Content styling'
+                    Button, 0x106c27480, {{24.0, 62.0}, {80.3, 44.0}}, label: 'L', Disabled
+                      StaticText, 0x106c26440, {{73.3, 72.0}, {11.0, 24.0}}, label: 'L'
+                    StaticText, 0x106c27d40, {{159.3, 73.7}, {121.3, 20.7}}, label: 'Content styling'
+                    Button, 0x106c275c0, {{333.7, 62.0}, {82.3, 44.0}}, label: 'A', Disabled
+                      StaticText, 0x106c25f40, {{383.0, 72.0}, {13.0, 24.0}}, label: 'A'
+                  Other, 0x106c25b80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c257c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x106c24f00, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x106c25680, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x106c26800, {{0.0, 0.0}, {440.0, 956.0}}
+                            StaticText, 0x106c261c0, {{0.0, 116.0}, {101.0, 17.0}}, label: 'Calls 0; mode 3'
+                            Button, 0x106c266c0, {{0.0, 133.0}, {103.0, 54.0}}, label: 'Font20', Disabled
+                              StaticText, 0x106c25900, {{20.0, 148.0}, {63.0, 24.0}}, label: 'Font20'
+                            Button, 0x106c26080, {{0.0, 187.0}, {130.0, 54.0}}, label: 'Plus20', Disabled
+                              StaticText, 0x106c26300, {{49.3, 202.0}, {60.7, 24.0}}, label: 'Plus20'
+                            Button, 0x106c24280, {{0.0, 241.0}, {105.3, 24.0}}, label: 'Red plus', Disabled
+                              StaticText, 0x106c26580, {{29.0, 241.0}, {76.0, 24.0}}, label: 'Red plus'
+                            Button, 0x106c24a00, {{0.0, 265.0}, {145.0, 54.0}}, label: 'Override', Disabled
+                              StaticText, 0x106c25400, {{49.3, 280.0}, {75.7, 24.0}}, label: 'Override'
+                            Button, 0x106c24000, {{0.0, 319.0}, {162.0, 61.3}}, label: 'Children', Disabled
+                              StaticText, 0x106c24dc0, {{47.6, 333.7}, {94.3, 31.3}}, label: 'Children'
+                            Button, 0x106c24b40, {{0.0, 380.3}, {65.0, 29.0}}, label: 'Next style'
+                              StaticText, 0x106c24140, {{0.0, 386.3}, {65.0, 17.0}}, label: 'Next style'
+                            Button, 0x106c24c80, {{0.0, 409.3}, {105.0, 29.0}}, label: 'Toggle direction'
+                              StaticText, 0x106c27e80, {{0.0, 415.3}, {105.0, 17.0}}, label: 'Toggle direction'
+                  Other, 0x106c27ac0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x106c27c00, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x106c24640, pid: 17010, label: 'Bodymenu'
+Query chain:
+ →Find: Application 'dev.natively.bodymenu'
+  Output: {
+    Application, 0x106c27840, pid: 17010, label: 'Bodymenu'
+  }
+
+    t =    10.32s Find the Application 'dev.natively.bodymenu'
+    t =    10.47s Added attachment named 'application-disabled-input'
+    t =    10.47s Tear Down
+Test Case '-[ControlTests.ControlTests testApplicationDisabledInput]' passed (11.622 seconds).
+Test Suite 'ControlTests' passed at 2026-11-05 21:50:13.743.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 87.458 (87.461) seconds
+Test Suite 'ControlTests.xctest' passed at 2026-11-05 21:50:13.744.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 87.458 (87.463) seconds
+Test Suite 'Selected tests' passed at 2026-11-05 21:50:13.746.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 87.458 (87.464) seconds
+2026-11-05 21:50:13.778 xcodebuild[14376:5694154] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:50:13.779 xcodebuild[14376:5694154] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-11-05 21:50:14.046 xcodebuild[14376:5694154] [MT] IDETestOperationsObserverDebug: 89.924 elapsed -- Testing started completed.
+2026-11-05 21:50:14.046 xcodebuild[14376:5694154] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-05 21:50:14.046 xcodebuild[14376:5694154] [MT] IDETestOperationsObserverDebug: 89.924 sec, +89.924 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/binemmanuel/.codex/tmp/natively-ordinary-button-styling-20261105/application-scaled-final.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

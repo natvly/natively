@@ -2035,6 +2035,105 @@ AppBar/IconButton audit](reports/appbar-avatar-api-audit-2026-11-03.md). Its thr
 pinned-oracle tests establish only the composition/State/constraint claims named
 there; native fitting and appearance are separate evidence.
 
+## Standalone SearchBar — proposed API audit (2026-11-03)
+
+**Planning only. No SearchBar API is implemented or admitted by this audit.**
+This is the pre-implementation inventory for the
+[Phase 15 roadmap](ROADMAP.md#stage-3-follow-up-standalone-searchbar) and
+[existing composition plan](reports/appbar-widget-composition-scope-2026-11-03.md#standalone-searchbar--planning-and-native-mapping-assessment).
+ADR-0044 remains authoritative for existing AppBar search. Repeat this entire
+audit after implementation and independent validation before any admission or
+completion claim; Phase 15 remains open.
+
+Flutter API verified: `material.SearchBar`, its unnamed constructor and all
+31 constructor parameters / corresponding public fields, including inherited
+`key`, in `packages/flutter/lib/src/material/search_anchor.dart` at the exact
+local Git object for Flutter **3.47.2**,
+`d3b14c876900e553bc736ca19295fc09e3853e8e` (repository Dart baseline **3.13.2**).
+[Pinned public source](https://github.com/flutter/flutter/blob/d3b14c876900e553bc736ca19295fc09e3853e8e/packages/flutter/lib/src/material/search_anchor.dart).
+The installed SDK is newer; it was not used as this inventory's oracle and no
+Flutter fixture was executed. The baseline class extends StatefulWidget;
+`createState` and inherited Widget diagnostic/identity members add no separate
+SearchBar configuration properties. `SearchAnchor`, `SearchController`,
+`SearchBarTheme` and `SearchViewTheme` are not admitted by naming this widget.
+
+**Proposed admission** below means an approval candidate, never “admitted now.”
+**Deferred** names a concrete native path and later Phase 15 search-input or
+affordance slice; it is outside the initial standalone-entry slice.
+**Not admitted** means the complete Flutter property has no approved mapping;
+a similar static native setter alone is insufficient. No unaudited remainder is
+implicitly supported. The classifications apply to the owning constructor;
+the proposed entry-only constructor deliberately has a smaller surface.
+
+| Pinned parameter / public property (type; default) | Classification | Mapping, reason or explicit deviation |
+| --- | --- | --- |
+| `key` (`Key?`; null, inherited) | Proposed admission | Ordinary Element identity and compatible State/native-entry retention. No new key semantics. |
+| `controller` (`TextEditingController?`; null creates an internal controller) | Proposed admission, narrowed | Require the existing `AppBarSearchController`, a TextEditingController subtype, explicitly owned/disposed by application State. Reuse query/value/events and open/close; no implicit controller or second SearchController. Full Flutter optional-controller source compatibility is not proposed. |
+| `focusNode` (`FocusNode?`; null) | Deferred — Phase 15 search-input configuration | Existing Phase 13 focus attachment and native first-responder/editor focus provide a path, but the entry is not the active editor. Define attachment, native activation and observable focus against the existing search owner before exposing it; do not focus the idle entry as a second editor. |
+| `hintText` (`String?`; null) | Proposed admission | Reuse owner hint for entry and active editor; compatible updates and clearing restore each current native hint behavior. Borrowed entry inherits it. No Flutter hint layout/animation promise. |
+| `leading` (`Widget?`; null) | Not admitted | Arbitrary widget composition inside the native search control has no approved mapping. Android's default native magnifier is present even though Flutter's omitted leading is null. Native icon selectors would be a separate, narrower proposal, not this Widget property. |
+| `trailing` (`Iterable<Widget>?`; null) | Not admitted | Native entry menus and active-editor clear/cancel controls do not accept an arbitrary widget iterable with Flutter layout/gesture semantics. ADR-0045 toolbar hosting does not admit search internals. A later native affordance assessment needs its own scope. |
+| `onTap` (`GestureTapCallback?`; null) | Deferred — Phase 15 search-entry affordances | Native SearchBar click / UIKit entry activation delegate supplies a concrete activation event. Define user activation versus programmatic open, disabled state and ordering first. Do not conflate completed `onActiveChanged` with tap or expose Flutter's inline-editor tap contract unchanged. |
+| `onTapOutside` (`TapRegionCallback?`; null) | Not admitted | Flutter TapRegion membership and PointerDownEvent delivery do not map to native modal dismissal. Native outside dismissal remains owned by the platform; no parallel pointer-region detector. |
+| `onChanged` (`ValueChanged<String>?`; null) | Proposed admission | Existing active-editor user-query event; controller updated first, no programmatic echo, current callback after retained updates. Not a callback from a second entry editor. |
+| `onSubmitted` (`ValueChanged<String>?`; null) | Proposed admission | Existing native editor submission; no automatic navigation, query clearing or dismissal added. |
+| `constraints` (`BoxConstraints?`; theme then 360 minimum / 800 maximum width, 56 minimum height) | Proposed admission, native sizing deviation | Ordinary Dart parent/child constraint contract plus native intrinsic entry measurement. Null uses native information, not Flutter SearchBarTheme or copied constants; invalid constraints fail clearly. No native ownership of structural layout. |
+| `elevation` (`WidgetStateProperty<double?>?`; theme / 6) | Not admitted | MDC has native elevation; UIKit has no equivalent SearchBar elevation/state contract. Arbitrary Flutter state resolution and Flutter's shadow metrics are not approved. Native component elevation remains a default, not an accepted parameter ignored on iOS. |
+| `backgroundColor` (`WidgetStateProperty<Color?>?`; theme / surfaceContainerHigh) | Not admitted | Native MDC tint and UIKit bar/field backgrounds are different surfaces with different materials/state handling. No approved complete WidgetStateProperty mapping. Static native overrides require a narrower API decision and clearing/theme tests. |
+| `shadowColor` (`WidgetStateProperty<Color?>?`; theme / shadow) | Not admitted | No equivalent cross-platform native search shadow/state contract; do not custom-render Flutter shadows. |
+| `surfaceTintColor` (`WidgetStateProperty<Color?>?`; theme / transparent) | Not admitted | Flutter's elevation/surface-tint model is not UIKit material or MDC native component ownership. Do not accept it as a silent no-op. |
+| `overlayColor` (`WidgetStateProperty<Color?>?`; null / theme and InkWell feedback fallback) | Not admitted | Flutter InkWell hover/focus/pressed overlay is not the native SearchBar/editor feedback contract. Native state feedback remains platform-owned. |
+| `side` (`WidgetStateProperty<BorderSide?>?`; theme / no side) | Not admitted | MDC stroke exists, but UIKit SearchBar has no equivalent arbitrary per-state border contract. No custom border rendering or partial WidgetStateProperty acceptance. |
+| `shape` (`WidgetStateProperty<OutlinedBorder?>?`; theme / StadiumBorder) | Not admitted | Arbitrary Flutter OutlinedBorder is not an approved native search shape. MDC's native outlined/centered styles are alternatives to assess separately; do not override UIKit's material geometry. |
+| `padding` (`WidgetStateProperty<EdgeInsetsGeometry?>?`; theme / horizontal 16) | Not admitted | This controls Flutter internal icon/editor layout by state. Dart may position the whole native entry with existing Padding; it does not own native search internal spacing. |
+| `textStyle` (`WidgetStateProperty<TextStyle?>?`; theme / bodyLarge, onSurface) | Not admitted | Full stateful Flutter text styling of the inline field has no approved native entry/editor mapping. Reuse the intentionally differently named, active-only `queryTextStyle` subset instead; it is not this property's implementation. |
+| `hintStyle` (`WidgetStateProperty<TextStyle?>?`; theme / textStyle fallback then bodyLarge, onSurfaceVariant) | Not admitted | No complete stateful hint/entry/editor typography contract. Native hint traits and their theme clearing remain defaults; queryTextStyle does not style idle hints. |
+| `textCapitalization` (`TextCapitalization?`; theme / none) | Deferred — Phase 15 search-input configuration | Existing Phase 13 input-trait mapping to UIKit autocapitalization / Android input flags is a concrete path for the active editor. Search-specific precedence, updates and retained composition must be validated separately. |
+| `enabled` (`bool`; true) | Proposed admission, explicit scope | Owner false disables native entry activation and active-editor input without clearing query/results or becoming a close command. Entry-only false gates that affordance only. Native disabled focus/IME behavior requires proof; do not promise Flutter opacity or blur behavior. |
+| `autoFocus` (`bool`; false) | Deferred — Phase 15 search-input configuration | Existing native open/first-responder path is the candidate. Decide whether mounting requests activation and how native presentation readiness supplies focus without a new queue. Initial standalone candidate never activates on mount/rebuild; do not add Flutter TextField's differently spelled `autofocus`. |
+| `textInputAction` (`TextInputAction?`; null / keyboard-dependent TextField default) | Deferred — Phase 15 search-input configuration | Reuse Phase 13 native return/IME-action mapping on the single active search editor, then define search submission versus traversal. Initial search keeps its existing native Search action; do not silently accept traversal actions as Search. |
+| `keyboardType` (`TextInputType?`; null / text) | Deferred — Phase 15 search-input configuration | Phase 13 UIKit keyboard traits / Android input flags provide a concrete path, but their search-field interaction, action precedence and supported combinations need validation. |
+| `scrollPadding` (`EdgeInsets`; all 20) | Not admitted | Flutter scroll-into-view geometry for the inline editable is not native modal/editor keyboard avoidance. No second keyboard inset consumer or forced entry scrolling. |
+| `contextMenuBuilder` (`EditableTextContextMenuBuilder?`; default platform context menu where supported, otherwise adaptive toolbar) | Not admitted | Flutter EditableText callbacks and custom selection overlays have no approved native search mapping. UIKit/Android own selection/menu actions; preserve native menus. |
+| `readOnly` (`bool`; false) | Not admitted | A nonediting entry that opens an editor is not Flutter's selectable read-only inline field. No verified full search-editor read-only/selection/keyboard mapping is established; `enabled` is not a substitute. Native control availability alone does not justify admission. |
+| `smartDashesType` (`SmartDashesType?`; enabled) | Not admitted | As in the existing Phase 13 audit, UIKit exposes the trait but Android lacks an equivalent independent native switch. No approved cross-platform/no-op contract; preserve native search defaults without exposing this property. |
+| `smartQuotesType` (`SmartQuotesType?`; enabled) | Not admitted | Same independent-native-trait gap as smartDashesType. An intentional iOS-only trait with Android no-op would require a separate approved, documented/tested contract, not an invented omission here. |
+
+Intentional deviations: a native content entry activates the existing native
+search presentation rather than editing in place; required narrowed controller,
+native intrinsic/default styling, separate entry/editor surfaces and the enabled
+scopes above. Android/iOS appearance and transitions need not match each other
+or Flutter. Neither platform's native default magnifier/hint alignment is an
+invented baseline `leading` or `textAlign` parameter. There is no `textAlign`,
+`hideNavigationIcon`, `entry` or `placement` parameter in the pinned Flutter
+SearchBar constructor.
+
+Natively-only proposed inputs on the owning constructor reuse **existing**
+AppBarSearch contracts: `Widget? results` / `Widget Function(BuildContext,
+String)? resultsBuilder` (exactly one), `TextStyle? queryTextStyle` (existing
+active-only subset), `ValueChanged<bool>? onActiveChanged`, and
+`bool retainResultsOnClose = false`. Existing hint/query/change/submit/controller
+behavior is reused to the extent proposed above; no new search engine is implied.
+`SearchBar.entry` is a Natively-only proposed constructor with required
+AppBarSearchController controller and only key/constraints/enabled, borrowing
+the exact same-page owner. No duplicate visible entry is allowed; AppBar search
+must explicitly select its existing `entry: none` for a body reference. Existing
+AppBar.search defaults, all entry/placement combinations and construction-only
+entry policy remain unchanged. Exact signatures, enabled scope, association,
+native-capability/wire and runtime decisions still need the approvals listed in
+the composition plan.
+
+Deferred, separately: focusNode, onTap, textCapitalization, autoFocus,
+textInputAction and keyboardType in the named later Phase 15 search slices.
+Not admitted, separately: leading, trailing, onTapOutside, all ten stateful
+visual/style properties, scrollPadding, contextMenuBuilder, readOnly,
+smartDashesType and smartQuotesType. There are **seven proposed-admission**,
+**six deferred** and **eighteen not-admitted** baseline parameters, totaling 31.
+No standalone conformance/native/input/accessibility/lifecycle tests ran in
+this documentation task. Their required independent evidence and precise bounded
+probes are specified in the composition plan; existing AppBar evidence is reused
+only for unchanged mechanisms. No SUPPORTED_SURFACE status changes are authorized.
+
 ## MenuAnchor declaration/controller subset — ADR-0047, 4 November 2026
 
 Flutter API verified: MenuAnchor (19 constructor parameters), MenuController's

@@ -91,9 +91,9 @@ class AppBar extends NativeControl {
 
   final Widget? title;
 
-  /// Secondary plain Text. iOS 16–25 intentionally displays neither its content
-  /// nor styling. Query the measurement context's supportsAppBarSubtitle when
-  /// supplying alternative content; no prompt or custom titleView is installed.
+  /// Secondary plain Text. Supported iOS versions earlier than 26 display neither
+  /// its content nor styling. Query the measurement context's supportsAppBarSubtitle
+  /// when supplying alternative content; no prompt or custom titleView is installed.
   final Widget? subtitle;
 
   /// Compact native title placement; null preserves the native default.

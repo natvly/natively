@@ -1758,7 +1758,7 @@ The [identity correction](tasks/native_circular_progress_identity_2026-11-03/REA
 retains the native leaf across nullable padding/constraint updates; its initial
 UIKit transient animation observation is qualified there.
 
-## Experimental native MenuAnchor — ADR-0047, 4 November 2026
+### Experimental native MenuAnchor — ADR-0047, 4 November 2026
 
 Owner-approved D1–D4 is implemented as a **bounded experimental API with incomplete
 runtime acceptance**, not complete Phase15 admission. Ordinary IconButton (all

@@ -1688,6 +1688,41 @@ Exit criteria:
 - built-in and third-party routers remain independent of visual design components
 - supported surface documentation distinguishes implemented APIs from proposals
 
+### Stage 3 follow-up: standalone SearchBar
+
+**Status: PLANNED — documentation and bounded native-mapping assessment only,
+2026-11-03. No implementation or API admission approved. Phase 15 remains open.**
+
+Allow an application-positioned search entry in ordinary content, including a
+screen without `AppBar.search` or an AppBar. Preserve every existing AppBar search
+default, placement/entry option and behavior. Reuse the current search controller,
+query events, results composition, retention/disposal and native presentation;
+do not add a search engine, results renderer, navigation coordinator or
+synchronization mechanism.
+
+The [existing AppBar composition plan](reports/appbar-widget-composition-scope-2026-11-03.md#standalone-searchbar--planning-and-native-mapping-assessment)
+contains proposed usage, entry/editor/results distinctions, ownership,
+duplicate-entry rules, platform mappings, runtime limits, bounded probes and the
+approval ledger. The [complete pinned SearchBar audit](API_FIDELITY.md#standalone-searchbar--proposed-api-audit-2026-11-03)
+classifies the Flutter surface; proposed admission is not implemented support.
+ADR-0044's [planning addendum](adr/0044-adaptive-native-appbar-search.md#standalone-searchbar-planning-addendum-2026-11-03--not-approved)
+preserves its accepted decisions, especially retirement of the iOS inline title
+field. Standalone content placement does not admit SearchBar in toolbar slots.
+
+Dependencies: Stage 1 theme/intrinsic invalidation, ordinary Dart layout and
+reconciliation, Phase 13 editing, ADR-0044 search/results/cleanup and Phase 14's
+existing route/presentation ownership. ADR-0045 hosting is relevant precedent,
+not permission to host another editor in an AppBar slot.
+
+Completion requires later approval of the exact public API, content-owner and
+entry association, capability/wire and native compatibility decisions; resolution
+of the listed narrow mapping questions; independent Flutter semantics and native
+references; actual input/accessibility, retained-update, teardown, theme and
+reload/restart evidence on both platforms and declared runtime branches. Repeat
+the complete API audit and update supported-surface status only after checks
+pass. Record deferred/not-admitted properties separately. No checkbox or Phase 15
+exit criterion is completed by this planning entry.
+
 ### Separate follow-up: framework error content
 
 **Status: PLANNED; separate investigation and implementation approval required.**

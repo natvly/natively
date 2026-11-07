@@ -8,6 +8,26 @@
   ADR-0041 leading/navigation; ADR-0042 title/subtitle, fitting and native defaults.
 - Owner approved the three scoped decisions below on 2026-10-27. No broader navigation, scheduling or rendering change is approved.
 
+## Standalone SearchBar planning addendum (2026-11-03) — NOT APPROVED
+
+The owner authorized documentation and a bounded native-mapping assessment for
+standalone application-content SearchBar in Phase 15. This authorizes neither
+production implementation nor a change to this ADR's accepted contracts.
+See the [existing roadmap](../ROADMAP.md#stage-3-follow-up-standalone-searchbar),
+[composition plan and approval ledger](../reports/appbar-widget-composition-scope-2026-11-03.md#standalone-searchbar--planning-and-native-mapping-assessment)
+and [complete Flutter API audit](../API_FIDELITY.md#standalone-searchbar--proposed-api-audit-2026-11-03).
+
+The proposal separates the content entry from the native active editor and
+application results, extending existing search ownership rather than creating a
+second subsystem. Existing AppBar search defaults, placement/entry choices,
+construction-only entry rule, query behavior and results lifetime stay accepted
+and unchanged. The 2026-11-01 retirement of the iOS navigation-title field remains
+binding: content placement does not authorize `navigationItem.titleView` search,
+an inline replacement or the withdrawn alignment proposal. Extending exact
+route/controller/results association beyond an AppBar, entry references,
+measurement and capability/wire semantics requires a separately approved amendment
+before implementation. No identifiers are allocated here. Phase 15 remains open.
+
 ## Owner decision — 2026-10-27
 
 The owner approved the three bounded changes below together. Native search without visible,
@@ -263,7 +283,7 @@ supported iOS versions. The owner clarified on 2026-10-30 that app-bar integrati
 must be an explicit developer option, not a replacement of that default. The
 brief default-changing candidate was withdrawn; its native comparisons remain
 proposal evidence, not authorization or proof of a shipped option. See the
-[proposed opt-in amendment](#proposed-amendment--explicit-app-bar-search-placement-2026-10-30).
+[accepted opt-in amendment](#accepted-amendment--explicit-app-bar-search-placement-2026-10-30).
 
 Title/subtitle/large-title, leading/actions and overflow remain on the same
 navigation item; UIKit decides visibility during search. No conversion to prompt,

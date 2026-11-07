@@ -954,8 +954,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     owner.visitChildren((child) {
       if (child.slot == admission.removedSlot) children.add(child);
     });
-    if (children.isEmpty)
+    if (children.isEmpty) {
       return const {}; // An ordinary removal still has no candidate.
+    }
 
     // Removing a child shifts retained suffix Elements into earlier list slots.
     // A reused numeric slot is not a fresh same-slot replacement. Leave these
@@ -1020,14 +1021,14 @@ class NativeControlRootElement extends SingleChildLayoutElement {
     if (roots.length != 1 || old == null || boundary == null) reject();
     final candidate = desired[roots.single];
     final nextBoundary = desired[admission.boundaryId];
-    if (old!.viewType.value != 'UIView' ||
-        boundary!.viewType.value != 'UIView' ||
+    if (old.viewType.value != 'UIView' ||
+        boundary.viewType.value != 'UIView' ||
         candidate == null ||
         candidate.viewType.value != 'UIView' ||
         candidate.parentId != boundary.id ||
         nextBoundary == null ||
         boundary.copyWith(children: nextBoundary.children) != nextBoundary ||
-        boundary.children.indexOf(old.id) < 0 ||
+        !boundary.children.contains(old.id) ||
         boundary.children.indexOf(old.id) !=
             nextBoundary.children.indexOf(candidate.id)) {
       reject();
@@ -1044,7 +1045,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
 
     collect(old.id);
     final leased = _leasedNativeIds();
-    if (!candidateIds.contains(candidate!.id) ||
+    if (!candidateIds.contains(candidate.id) ||
         candidateIds.any(
           (id) => previous.contains(id) || leased.contains(id),
         ) ||
@@ -1082,8 +1083,9 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       if (desired[node.id] != node) reject();
     }
     for (final node in desired.nodes.values) {
-      if (!previous.contains(node.id) && !candidateIds.contains(node.id))
+      if (!previous.contains(node.id) && !candidateIds.contains(node.id)) {
         reject();
+      }
       if (oldIds.contains(node.id)) reject();
     }
 
@@ -2981,8 +2983,10 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       ancestor != null;
       ancestor = ancestor.parent
     ) {
-      if (ancestor is NativeControlElement && !ancestor.publishesNativeChildren)
+      if (ancestor is NativeControlElement &&
+          !ancestor.publishesNativeChildren) {
         return false;
+      }
     }
     return true;
   }

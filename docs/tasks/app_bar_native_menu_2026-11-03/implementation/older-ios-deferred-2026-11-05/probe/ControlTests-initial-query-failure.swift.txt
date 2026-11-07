@@ -1,0 +1,48 @@
+import XCTest
+
+final class ControlTests: XCTestCase {
+    private func capture(_ app: XCUIApplication, _ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+        print("P1AX \(name)\n\(app.debugDescription)")
+    }
+
+    private func exercise(_ mode: String) {
+        let app = XCUIApplication()
+        app.launchArguments = ["mode=\(mode)"]
+        app.launch()
+        app.buttons["trigger"].tap()
+        let completed = app.buttons["Completed"]
+        XCTAssertTrue(completed.waitForExistence(timeout: 5))
+        capture(app, "\(mode)-open")
+        XCTAssertFalse(app.buttons["Export"].isEnabled)
+        completed.tap()
+        capture(app, "\(mode)-selected")
+        XCTAssertTrue(app.staticTexts["status"].label.contains("selected=1"))
+        app.buttons["trigger"].tap()
+        XCTAssertTrue(completed.waitForExistence(timeout: 5))
+        capture(app, "\(mode)-reopened")
+        app.buttons["Account"].tap()
+        XCTAssertTrue(app.buttons["Profile"].waitForExistence(timeout: 5))
+        capture(app, "\(mode)-submenu")
+        app.buttons["Profile"].tap()
+        capture(app, "\(mode)-dismissed")
+    }
+
+    func testEager() { exercise("eager") }
+    func testDeferredImmediate() { exercise("deferred-immediate") }
+    func testDeferredAsync() { exercise("deferred-async") }
+
+    func testDecline() {
+        let app = XCUIApplication()
+        app.launchArguments = ["mode=deferred-immediate", "decline"]
+        app.launch()
+        app.buttons["trigger"].tap()
+        capture(app, "declined")
+        XCTAssertTrue(app.staticTexts["status"].label.contains("callbacks=1"))
+        XCTAssertTrue(app.staticTexts["status"].label.contains("providers=0"))
+        XCTAssertFalse(app.buttons["Completed"].exists)
+    }
+}

@@ -1,0 +1,155 @@
+import UIKit
+
+@main
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = UINavigationController(rootViewController: ProbeController())
+        window.makeKeyAndVisible()
+        self.window = window
+        return true
+    }
+}
+
+// Independent native boundary probe. No Natively presenter or runtime is linked.
+final class ProbeController: UIViewController, UIEditMenuInteractionDelegate {
+    private let trigger = UIButton(configuration: .plain())
+    private let status = UILabel()
+    private var interaction: UIEditMenuInteraction!
+    private var callbacks = 0
+    private var providers = 0
+    private var selections = 0
+    private var presentations = 0
+    private var dismissals = 0
+    private var checked = true
+    private var currentAction = 1
+
+    private var mode: String {
+        ProcessInfo.processInfo.arguments.first(where: { $0.hasPrefix("mode=") })?.dropFirst(5).description ?? "eager"
+    }
+
+    private var declined: Bool { ProcessInfo.processInfo.arguments.contains("decline") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "P1 deferred root / \(mode)"
+        view.backgroundColor = .systemBackground
+        trigger.setImage(UIImage(systemName: "ellipsis"), for: .normal)
+        trigger.accessibilityLabel = "Task options"
+        trigger.accessibilityIdentifier = "trigger"
+        trigger.translatesAutoresizingMaskIntoConstraints = false
+        status.numberOfLines = 0
+        status.font = .preferredFont(forTextStyle: .caption1)
+        status.accessibilityIdentifier = "status"
+        status.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(trigger)
+        view.addSubview(status)
+        NSLayoutConstraint.activate([
+            trigger.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            trigger.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 160),
+            status.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 24),
+            status.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -24),
+            status.topAnchor.constraint(equalTo: trigger.bottomAnchor, constant: 180)
+        ])
+        interaction = UIEditMenuInteraction(delegate: self)
+        trigger.addInteraction(interaction)
+        trigger.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            callbacks += 1
+            record("callback authorized=\(!declined)")
+            if !declined {
+                // Explicit callback intent presents immediately; no automatic menu activation.
+                interaction.presentEditMenu(with: UIEditMenuConfiguration(
+                    identifier: nil, sourcePoint: CGPoint(x: trigger.bounds.midX, y: trigger.bounds.maxY)))
+            }
+        }, for: .touchUpInside)
+        record("launch os=\(UIDevice.current.systemVersion)")
+    }
+
+    private func rows() -> [UIMenuElement] {
+        let completed = UIAction(title: "Completed", image: UIImage(systemName: "checkmark.circle"),
+                                 state: checked ? .on : .off) { [weak self] _ in
+            guard let self else { return }
+            selections += 1
+            checked.toggle()
+            record("selected Completed current=\(currentAction)")
+        }
+        let export = UIAction(title: "Export", image: UIImage(systemName: "square.and.arrow.up"),
+                              attributes: .disabled) { [weak self] _ in
+            self?.record("ERROR disabled action invoked")
+        }
+        let profile = UIAction(title: "Profile", image: UIImage(systemName: "person")) { [weak self] _ in
+            self?.record("selected Profile")
+        }
+        return [completed, export, UIMenu(title: "Account", image: UIImage(systemName: "person.crop.circle"),
+                                         children: [profile])]
+    }
+
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction,
+                             menuFor configuration: UIEditMenuConfiguration,
+                             suggestedActions: [UIMenuElement]) -> UIMenu? {
+        record("menuFor")
+        if mode == "eager" {
+            return UIMenu(children: rows())
+        }
+        let deferred = UIDeferredMenuElement.uncached { [weak self] completion in
+            guard let self else { completion([]); return }
+            providers += 1
+            record("provider called")
+            let resolve = { [self] in
+                self.record("provider completing")
+                completion(self.rows())
+            }
+            if mode == "deferred-async" {
+                // Exercise the public asynchronous provider completion, without a timer or retry.
+                DispatchQueue.main.async(execute: resolve)
+            } else {
+                resolve()
+            }
+        }
+        return UIMenu(children: [deferred])
+    }
+
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction,
+                             targetRectFor configuration: UIEditMenuConfiguration) -> CGRect {
+        trigger.bounds
+    }
+
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction,
+                             willPresentMenuFor configuration: UIEditMenuConfiguration,
+                             animator: any UIEditMenuInteractionAnimating) {
+        record("willPresent")
+        animator.addCompletion { [weak self] in
+            guard let self else { return }
+            presentations += 1
+            record("presented")
+        }
+    }
+
+    func editMenuInteraction(_ interaction: UIEditMenuInteraction,
+                             willDismissMenuFor configuration: UIEditMenuConfiguration,
+                             animator: any UIEditMenuInteractionAnimating) {
+        record("willDismiss")
+        animator.addCompletion { [weak self] in
+            guard let self else { return }
+            dismissals += 1
+            record("dismissed")
+        }
+    }
+
+    private func record(_ message: String) {
+        let line = "\(Date().timeIntervalSince1970) \(mode) \(message)"
+        print("P1PROBE \(line)")
+        status.text = "mode=\(mode) callbacks=\(callbacks) providers=\(providers) selected=\(selections) presented=\(presentations) dismissed=\(dismissals) checked=\(checked)"
+        let path = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("trace.txt")
+        if !FileManager.default.fileExists(atPath: path.path) { FileManager.default.createFile(atPath: path.path, contents: nil) }
+        if let file = try? FileHandle(forWritingTo: path) {
+            _ = try? file.seekToEnd()
+            try? file.write(contentsOf: Data((line + "\n").utf8))
+            try? file.close()
+        }
+    }
+}

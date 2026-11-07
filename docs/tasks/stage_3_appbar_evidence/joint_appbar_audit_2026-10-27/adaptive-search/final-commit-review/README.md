@@ -24,7 +24,7 @@ from unrelated project edits. No commit or push is authorized by this review.
 | Packaging dependency, not a production defect | `examples/counter/ios/Runner.xcodeproj/project.pbxproj:26` | Four additions register `NativelyAppBarSearch.swift` as a source. They are necessary for the normal Counter build. The same file contains unrelated symbol-catalogue ordering edits. Leave the protected file untouched now; include only those four additions in later authorized selective packaging. Do not include the whole file or omit the required registration. |
 | Unresolved historical observation | [Automated reproduction audit](../automated-reproduction-audit.md) | The original pre-tap publication rejection is real; its input/acknowledgement trigger remains unexplained. Owner manual flows and corrected ordinary-input runs pass. Driver defects do not explain away that rejection. No supersession or guard change follows from this record. |
 | Separate framework restriction | [Root replacement excerpt](../query-retention/root-replacement-observation.txt) | Replacing the entire application root with Text reaches `Publication boundary disappeared before OPEN`. This is not the admitted close/reopen, query update or search-owner/page/sheet removal path; those have separate evidence. Arbitrary root replacement remains unfixed. |
-| Original composition, subsequent correction | [Original ordinary-Column reproduction](../results-lifecycle/ordinary-column-publication-reproduction.dart) | This review originally did not prove it. The later accepted [Column correction](../acceptance-extended-2026-10-29/column-publication-fix/README.md) now verifies that original flow; no new publication admission. |
+| Original composition, subsequent correction | [Original ordinary-Column reproduction](../results-lifecycle/ordinary-column-publication-reproduction.dart.txt) | This review originally did not prove it. The later accepted [Column correction](../acceptance-extended-2026-10-29/column-publication-fix/README.md) now verifies that original flow; no new publication admission. |
 
 The last three rows are not silently accepted as fixed. They prevent claims of
 unrestricted asynchronous composition or complete search acceptance. No additional
@@ -188,3 +188,11 @@ project.pbxproj cd44e4a5524b9c12a4ee318c36577da3efa1efea2fb10227773ea8a2eabb5aa7
 
 No protected-file restoration, physical-device operations, staging, commits or
 pushes. No owner recording or excluded evidence was removed.
+
+## Source packaging note — 3 November 2026
+
+The linked `.dart.txt` sources preserve the recorded Dart bytes. Copy their
+contents to the `.dart` destination when reproducing. Historical manifest entries
+retain their original paths and hashes; the [supplementary migration manifest and
+validation](../../../../dart_analysis_2026-11-03/README.md) explicitly resolve them. Recorded native evidence was
+not regenerated.

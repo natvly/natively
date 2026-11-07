@@ -78,7 +78,7 @@ Ownership analysis:
 
 ## Geometry and input evidence
 
-The dedicated source is [search_corrections_acceptance.dart](sources/search_corrections_acceptance.dart).
+The dedicated source is [search_corrections_acceptance.dart.txt](sources/search_corrections_acceptance.dart.txt).
 It uses a non-resizing results Scaffold and the requested MediaQuery list padding,
 not the owner's subsequently edited vertical-20 padding. The owner example was
 read only. It has a system-brightness Theme; the visible legacy “Theme” button's
@@ -221,3 +221,11 @@ entry reconfiguration and independent capability 2. The current construction-onl
 rule remains authoritative. Separately, the precise owner-specific accumulating
 top-space trigger is not explained by this controlled reproduction. Broader
 search visual/assistive/runtime acceptance and Phase 15 remain open.
+
+## Source packaging note — 3 November 2026
+
+The linked `.dart.txt` sources preserve the recorded Dart bytes. Copy their
+contents to the `.dart` destination when reproducing. Historical manifest entries
+retain their original paths and hashes; the [supplementary migration manifest and
+validation](../../../../dart_analysis_2026-11-03/README.md) explicitly resolve them. Recorded native evidence was
+not regenerated.

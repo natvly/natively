@@ -154,7 +154,7 @@ keeps one real native action. Raw passive status never gets its own callback.
 
 ## Executed oracle and intentional deviations
 
-The retained [pinned oracle](reference/flutter_progress_oracle_test.dart) passed
+The retained [pinned oracle](reference/flutter_progress_oracle_test.dart.txt) passed
 2 tests. It verifies finite clamping (2→100, −.5→0), explicit numeric semantic
 value, empty-label behavior, retained keyed State across value/mode changes and
 disposal, directional Padding outside constraints and parent-bound authority.

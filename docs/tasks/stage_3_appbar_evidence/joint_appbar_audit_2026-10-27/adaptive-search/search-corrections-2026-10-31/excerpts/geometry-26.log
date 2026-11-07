@@ -1,0 +1,51 @@
+Correlated light run: 2026-10-31 14:15:24–14:17:00 UTC+01; selected changes, not every frame.
+--- correction-environment.log ---
+ENV time=1793452528.912794 root=ObjectIdentifier(REDACTED) bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 62.0, left: 0.0, bottom: 34.0, right: 0.0) keyboard=nil viBottom=0.0
+ENV time=1793452529.186377 root=ObjectIdentifier(REDACTED) bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 187.33333333333334, left: 0.0, bottom: 34.0, right: 0.0) keyboard=nil viBottom=0.0
+ENV time=1793452534.100487 root=ObjectIdentifier(REDACTED) bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 187.33333333333334, left: 0.0, bottom: 34.0, right: 0.0) keyboard=Optional((0.0, 611.0, 440.0, 345.0)) viBottom=345.0
+ENV time=1793452539.087774 root=ObjectIdentifier(REDACTED) bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 178.33333333333334, left: 0.0, bottom: 34.0, right: 0.0) keyboard=Optional((0.0, 611.0, 440.0, 345.0)) viBottom=345.0
+ENV time=1793452539.102622 root=ObjectIdentifier(REDACTED) bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 124.33333333333333, left: 0.0, bottom: 34.0, right: 0.0) keyboard=Optional((0.0, 611.0, 440.0, 345.0)) viBottom=345.0
+ENV time=1793452539.120745 root=ObjectIdentifier(REDACTED) bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 124.33333333333333, left: 0.0, bottom: 34.0, right: 0.0) keyboard=nil viBottom=0.0
+ENV time=1793452539.135237 root=ObjectIdentifier(REDACTED) bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 116.0, left: 0.0, bottom: 34.0, right: 0.0) keyboard=nil viBottom=0.0
+ENV time=1793452541.662283 root=ObjectIdentifier(REDACTED) bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 116.0, left: 0.0, bottom: 34.0, right: 0.0) keyboard=Optional((0.0, 611.0, 440.0, 345.0)) viBottom=345.0
+ENV time=1793452543.193657 root=ObjectIdentifier(REDACTED) bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 116.0, left: 0.0, bottom: 34.0, right: 0.0) keyboard=nil viBottom=0.0
+ENV time=1793452565.4837918 root=ObjectIdentifier(REDACTED) bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 187.33333333333334, left: 0.0, bottom: 34.0, right: 0.0) keyboard=nil viBottom=0.0
+ENV time=1793452576.977916 root=ObjectIdentifier(REDACTED) bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 187.33333333333334, left: 0.0, bottom: 34.0, right: 0.0) keyboard=Optional((0.0, 611.0, 440.0, 345.0)) viBottom=345.0
+ENV time=1793452578.73834 root=ObjectIdentifier(REDACTED) bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 176.66666666666666, left: 0.0, bottom: 34.0, right: 0.0) keyboard=nil viBottom=0.0
+ENV time=1793452565.4837918 root=ObjectIdentifier(REDACTED) bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 187.33333333333334, left: 0.0, bottom: 34.0, right: 0.0) keyboard=nil viBottom=0.0
+ENV time=1793452576.977916 root=ObjectIdentifier(REDACTED) bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 187.33333333333334, left: 0.0, bottom: 34.0, right: 0.0) keyboard=Optional((0.0, 611.0, 440.0, 345.0)) viBottom=345.0
+ENV time=1793452578.73834 root=ObjectIdentifier(REDACTED) bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 176.66666666666666, left: 0.0, bottom: 34.0, right: 0.0) keyboard=nil viBottom=0.0
+--- correction-native.log ---
+NATIVE time=1793452531.3437881 bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 187.33333333333334, left: 0.0, bottom: 34.0, right: 0.0)
+NATIVE time=1793452539.082963 bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 178.33333333333334, left: 0.0, bottom: 34.0, right: 0.0) scroll=(0.0, 0.0, 440.0, 956.0) offset=(0.0, 3.0) inset=UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0) adjusted=UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0) size=(440.0, 3951.3333333333335)
+NATIVE time=1793452546.6093512 bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 116.0, left: 0.0, bottom: 34.0, right: 0.0) scroll=(0.0, 0.0, 440.0, 956.0) offset=(0.0, 276.6666666666667) inset=UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0) adjusted=UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0) size=(440.0, 3569.0)
+NATIVE time=1793452552.6217241 bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 116.0, left: 0.0, bottom: 34.0, right: 0.0) scroll=(0.0, 0.0, 440.0, 956.0) offset=(0.0, 276.6666666666667) inset=UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0) adjusted=UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0) size=(440.0, 3569.0)
+NATIVE time=1793452558.68777 bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 116.0, left: 0.0, bottom: 34.0, right: 0.0) scroll=(0.0, 0.0, 440.0, 956.0) offset=(0.0, 276.6666666666667) inset=UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0) adjusted=UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0) size=(440.0, 3569.0)
+NATIVE time=1793452552.6217241 bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 116.0, left: 0.0, bottom: 34.0, right: 0.0) scroll=(0.0, 0.0, 440.0, 956.0) offset=(0.0, 276.6666666666667) inset=UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0) adjusted=UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0) size=(440.0, 3569.0)
+NATIVE time=1793452558.68777 bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 116.0, left: 0.0, bottom: 34.0, right: 0.0) scroll=(0.0, 0.0, 440.0, 956.0) offset=(0.0, 276.6666666666667) inset=UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0) adjusted=UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0) size=(440.0, 3569.0)
+NATIVE time=1793452565.483454 bounds=(0.0, 0.0, 440.0, 956.0) safe=UIEdgeInsets(top: 187.33333333333334, left: 0.0, bottom: 34.0, right: 0.0) scroll=(0.0, 0.0, 440.0, 956.0) offset=(0.0, 0.0) inset=UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0) adjusted=UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0) size=(440.0, 3633.0)
+--- correction-dart.log ---
+2026-10-31T14:15:31.350105 CORRECTION results mount
+2026-10-31T14:15:31.733685 CORRECTION active=true retain=true
+2026-10-31T14:15:43.883600 CORRECTION active=false retain=true
+2026-10-31T14:15:46.997072 CORRECTION active=true retain=true
+2026-10-31T14:15:50.009484 CORRECTION active=false retain=true
+2026-10-31T14:15:53.015493 CORRECTION active=true retain=true
+2026-10-31T14:15:56.060576 CORRECTION active=false retain=true
+2026-10-31T14:15:59.080673 CORRECTION active=true retain=true
+2026-10-31T14:16:02.155361 CORRECTION active=false retain=true
+2026-10-31T14:16:04.750686 CORRECTION results dispose
+2026-10-31T14:16:05.459048 CORRECTION results mount
+2026-10-31T14:16:05.882645 CORRECTION active=true retain=false
+2026-10-31T14:16:08.567920 CORRECTION active=false retain=false
+2026-10-31T14:16:08.574555 CORRECTION results dispose
+2026-10-31T14:16:11.192380 CORRECTION results mount
+2026-10-31T14:16:11.606683 CORRECTION active=true retain=false
+2026-10-31T14:16:14.320650 CORRECTION active=false retain=false
+2026-10-31T14:16:14.329724 CORRECTION results dispose
+2026-10-31T14:15:31.354451 CORRECTION query= padding=EdgeInsets.fromLTRB(0.0, 187.3, 0.0, 34.0) keyboard=EdgeInsets.zero
+2026-10-31T14:15:34.104570 CORRECTION query= padding=EdgeInsets.fromLTRB(0.0, 187.3, 0.0, 0.0) keyboard=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 345.0)
+2026-10-31T14:15:36.261813 CORRECTION query=R padding=EdgeInsets.fromLTRB(0.0, 187.3, 0.0, 0.0) keyboard=EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 345.0)
+2026-10-31T14:16:05.459492 CORRECTION query= padding=EdgeInsets.fromLTRB(0.0, 116.0, 0.0, 34.0) keyboard=EdgeInsets.zero
+2026-10-31T14:16:05.488039 CORRECTION query= padding=EdgeInsets.fromLTRB(0.0, 187.3, 0.0, 34.0) keyboard=EdgeInsets.zero
+2026-10-31T14:16:11.192828 CORRECTION query= padding=EdgeInsets.fromLTRB(0.0, 187.3, 0.0, 34.0) keyboard=EdgeInsets.zero

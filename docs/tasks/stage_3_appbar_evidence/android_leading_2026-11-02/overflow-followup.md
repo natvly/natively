@@ -35,7 +35,7 @@ menu inflation; it is not retained as the correction.
 | --- | --- |
 | `native/android/src/main/kotlin/com/natively/android/NativelyAppBar.kt` | Pass the actual Expressive context to MaterialToolbar; return the ordinary theme context without a zero-style wrapper; refresh retained popup context on existing brightness invalidation. Rebase and apply native theme/overlay style IDs within its Resources, including MaterialToolbar's public AppCompat overlay. |
 | `examples/counter/android/app/src/test/kotlin/com/natively/android/StaticAppBarMeasurementTest.kt` | Two permanent regressions: independent cold-dark popup defaults and standard/medium/large retained light → dark → light native state-list equivalence, preserving Toolbar/menu/leading identity. |
-| `overflow/application/main.dart`, `OverflowAcceptanceTest.kt` | Dedicated full-Dart fixture and pointer-input driver for native overflow, explicit/partial/cleared visible styling, updates, disabled state and RTL. |
+| `overflow/application/main.dart.txt`, `OverflowAcceptanceTest.kt` | Dedicated full-Dart fixture and pointer-input driver for native overflow, explicit/partial/cleared visible styling, updates, disabled state and RTL. |
 | `overflow/reference/*` | Minimal independently constructed MDC 1.14.0 controls, public theme update, actual native popup and input comparison; compact build/manifest/style configuration. |
 | ADR-0041, `docs/SUPPORTED_SURFACE.md`, leading implementation report and this report | Correct the formerly unclassified observation and record the bounded evidence. |
 
@@ -199,3 +199,11 @@ protected files pass and the staging area remains empty. A whole-tree diff check
 also sees trailing whitespace in the concurrent owner example; it was not repaired
 or included as this task's failure. Unrelated files and the owner change are
 preserved. No physical-device operations, staging, commits or pushes.
+
+## Source packaging note — 3 November 2026
+
+The linked `.dart.txt` sources preserve the recorded Dart bytes. Copy their
+contents to the `.dart` destination when reproducing. Historical manifest entries
+retain their original paths and hashes; the [supplementary migration manifest and
+validation](../../dart_analysis_2026-11-03/README.md) explicitly resolve them. Recorded native evidence was
+not regenerated.

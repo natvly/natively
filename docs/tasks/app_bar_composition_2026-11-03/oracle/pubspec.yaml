@@ -3,6 +3,7 @@ publish_to: none
 environment:
   sdk: ^3.13.2
 dev_dependencies:
+  lints: ^6.1.0
   flutter_test:
     sdk: flutter
 dependencies:

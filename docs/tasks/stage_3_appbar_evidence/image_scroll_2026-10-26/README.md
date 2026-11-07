@@ -29,7 +29,7 @@ for all 100,000 rows. No resampling/quality or BoxFit change is made.
 ## Controlled fixture and actual runs
 
 The owner's example and Xcode project were preserved. A separate
-[fixture](fixture.dart) uses 100,000 fixed 180-point rows, identical toolbar and
+[fixture](fixture.dart.txt) uses 100,000 fixed 180-point rows, identical toolbar and
 layout, and switches only the child of a 100 × 100 rounded decorated box between
 empty and the repeated asset (`assets/running 5.jpg`, BoxFit.cover). Alternating
 red/blue row backgrounds expose missing coverage. It is intentionally not the
@@ -175,7 +175,7 @@ suite claim. No shared Dart/image semantics or Android code changed, so unrelate
 Android suites and already-passing toolbar matrices were not rerun.
 
 Reproduction sources are retained, not installed framework code:
-- Copy fixture.dart temporarily to `examples/counter/lib/image_scroll_probe.dart`;
+- Copy fixture.dart.txt temporarily to `examples/counter/lib/image_scroll_probe.dart`;
   build that target with the pinned runtime and existing example iOS project.
 - Integrate driver.swift temporarily with the existing Control test target.
 - host-probe.patch is the disposable instrumentation patch against 10e5372, with
@@ -233,3 +233,11 @@ Remaining limits: physical release performance and display hitches were not
 measured; exact Dart/dispatch attribution, strict image-memory budget, memory
 pressure eviction behavior and every owner-recording white exposure remain
 unproven. No architectural follow-up is implemented here.
+
+## Source packaging note — 3 November 2026
+
+The linked `.dart.txt` sources preserve the recorded Dart bytes. Copy their
+contents to the `.dart` destination when reproducing. Historical manifest entries
+retain their original paths and hashes; the [supplementary migration manifest and
+validation](../../dart_analysis_2026-11-03/README.md) explicitly resolve them. Recorded native evidence was
+not regenerated.

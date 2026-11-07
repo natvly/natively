@@ -1,0 +1,2 @@
+examples/counter/lib/icon_button.dart:111: trailing whitespace.
++          /* 

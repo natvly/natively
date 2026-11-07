@@ -1,0 +1,283 @@
+{
+  "date": "2026-11-07",
+  "status": "PASS for focused scope; broader historical task analysis and native acceptance limitations remain explicit",
+  "toolchain": "See sdk.json: Flutter 3.47.2 / Dart 3.13.2, exact framework and engine revisions",
+  "source_validation_tree": "4cfa09cb4b484d2b71d346f06e43f9427ccfaf37",
+  "snapshot_note": "Source was exported from this index tree, excluding owner application changes. Four unchanged historical log dependencies and final review metadata were added after source validation; final document/checksum audits validate those additions. Git metadata was supplied to the disposable export for CreateCommand source inventory.",
+  "fresh_checks": [
+    {
+      "command": "dart pub get --enforce-lockfile",
+      "scope": "repository and exported staged snapshot",
+      "result": "PASS"
+    },
+    {
+      "command": "dart test --reporter expanded",
+      "cwd": "packages/natively_cli",
+      "scope": "working tree and staged export",
+      "tests": 104,
+      "result": "PASS"
+    },
+    {
+      "command": "dart test test/create_test.dart --reporter expanded",
+      "cwd": "packages/natively_cli",
+      "scope": "staged export with exact index inventory supplied through Git metadata",
+      "result": "PASS"
+    },
+    {
+      "command": "dart test test/publication_open_admission_test.dart test/column_loading_publication_test.dart test/unopened_same_slot_replacement_test.dart test/circular_progress_test.dart test/app_bar_subtree_test.dart --reporter expanded",
+      "cwd": "packages/natively_widgets",
+      "scope": "working tree and staged export",
+      "tests": 73,
+      "result": "PASS"
+    },
+    {
+      "command": "dart tool/evidence/task_oracles.dart --flutter /tmp/natively-review-flutter3472/bin/flutter",
+      "scope": "working tree and staged export",
+      "analyses": 3,
+      "tests": 7,
+      "result": "PASS"
+    },
+    {
+      "command": "dart tool/evidence/task_oracles.dart --flutter /Users/binemmanuel/development/flutter/bin/flutter",
+      "scope": "wrong SDK negative check before pub commands",
+      "exit_code": 1,
+      "result": "Expected rejection"
+    },
+    {
+      "command": "dart tool/evidence/task_sources.dart",
+      "scope": "working tree and staged export",
+      "archived_reproductions": 7,
+      "result": "PASS"
+    },
+    {
+      "command": "dart tool/evidence/analysis_test.dart",
+      "scope": "working tree and staged export",
+      "independent_checks": 21,
+      "result": "PASS"
+    },
+    {
+      "command": "dart analyze packages/natively_cli packages/natively_widgets/lib/src/native_control.dart packages/natively_widgets/lib/src/app_bar.dart tool/evidence/task_oracles.dart tool/evidence/task_sources.dart docs/tasks/cli_distribution_2026-11-03",
+      "scope": "working tree and staged export",
+      "result": "No issues found"
+    },
+    {
+      "command": "dart format --output=none --set-exit-if-changed [11 touched maintained Dart files]",
+      "result": "11 files, 0 changed"
+    },
+    {
+      "command": "xcrun swiftc -frontend -parse examples/counter/ios/RunnerTests/RunnerTests.swift",
+      "scope": "working tree and staged export",
+      "result": "PASS syntax only; existing Xcode source registration and tracked fixture checked separately"
+    },
+    {
+      "command": "dart tool/evidence/audit.dart docs/tasks/repository_review_2026-11-07/document-audit-config.json OUTPUT.json",
+      "result": "PASS; see document-audit.json",
+      "checks": 59,
+      "links": 454
+    },
+    {
+      "command": "shasum -a 256 -c docs/tasks/dart_analysis_2026-11-03/repair-checksums.sha256; shasum -a 256 -c docs/tasks/dart_analysis_2026-11-03/historical-source-checksums.sha256",
+      "result": "PASS"
+    },
+    {
+      "command": "ruby docs/tasks/app_bar_native_menu_2026-11-03/implementation/older-ios-deferred-2026-11-05/verify.rb",
+      "scope": "working tree and staged export",
+      "result": "PASS: 33 retained files, 28 local links, 27 whitespace checks"
+    },
+    {
+      "command": "bash -n [retained older-iOS reproduce.sh]; ruby -c [two archived instruction-limit Ruby probes]",
+      "result": "PASS; no device script executed"
+    },
+    {
+      "command": "Independent file-length and SHA-256 verification against Android instruction-limit artifact-manifest.json",
+      "result": "PASS: 63 entries"
+    },
+    {
+      "command": "Compare eight deleted HEAD source blobs with retained .dart.txt replacements",
+      "result": "PASS: all byte-identical"
+    },
+    {
+      "command": "Measurement tool synthetic ZIP/application-directory checks and retained JSON arithmetic",
+      "result": "PASS: duplicates, groups, ZIP totals, regular files and symlink exclusion; five historical reports"
+    },
+    {
+      "command": "Compare complete SearchBar constructor in exact pinned local Flutter source with planning inventory",
+      "result": "PASS: 31 classified entries; no implementation or admission"
+    },
+    {
+      "command": "Protected example fingerprints and partial-file reconstruction",
+      "result": "640 non-owned files checked; 639 unchanged, one external icon_button.dart update preserved. Removing only the two opt-in guards restores the initial complete hosted-test file fingerprint."
+    }
+  ],
+  "known_nonpassing_or_setup_checks": [
+    {
+      "command": "dart analyze docs/tasks",
+      "exit_code": 2,
+      "diagnostics": 20,
+      "scope": "unchanged, previously committed later menu/button task material",
+      "details": "Analyzing tasks...\n\nwarning - app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/proposal-inputs.dart:23:7 - Unnecessary type check; the result is always 'false'. Try correcting the type check, or removing the type check. - unnecessary_type_check\n   info - app_bar_native_menu_2026-11-03/implementation/manual-iphone-acceptance-2026-11-05/retained-correction/application-corrected/lib/manual_acceptance.dart:2:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering\n   info - app_bar_native_menu_2026-11-03/implementation/manual-iphone-acceptance-2026-11-05/retained-correction/application-corrected/lib/manual_acceptance.dart:4:8 - The imported package 'natively' isn't a dependency of the importing package. Try adding a dependency for 'natively' in the 'pubspec.yaml' file. - depend_on_referenced_packages\n   info - app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/proposal-inputs.dart:1:1 - The file name 'proposal-inputs.dart' isn't a lower_case_with_underscores identifier. Try changing the name to follow the lower_case_with_underscores style. - file_names\n   info - app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/checks/proposal-inputs.dart:1:8 - The imported package 'natively' isn't a dependency of the importing package. Try adding a dependency for 'natively' in the 'pubspec.yaml' file. - depend_on_referenced_packages\n   info - app_bar_native_menu_2026-11-03/menu-item-styling-2026-11-05/examples/main.dart:1:8 - The imported package 'natively' isn't a dependency of the importing package. Try adding a dependency for 'natively' in the 'pubspec.yaml' file. - depend_on_referenced_packages\n   info - ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/examples/delete.dart:1:8 - The imported package 'natively' isn't a dependency of the importing package. Try adding a dependency for 'natively' in the 'pubspec.yaml' file. - depend_on_referenced_packages\n   info - ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/examples/main.dart:1:8 - The imported package 'natively' isn't a dependency of the importing package. Try adding a dependency for 'natively' in the 'pubspec.yaml' file. - depend_on_referenced_packages\n   info - ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/examples/main.dart:111:15 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors\n   info - ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/examples/main.dart:112:34 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors\n   info - ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/examples/main.dart:116:28 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors\n   info - ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/examples/main.dart:132:15 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors\n   info - ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/examples/main.dart:133:34 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors\n   info - ordinary_button_styling_2026-11-05/destructive-action-2026-11-06/examples/main.dart:137:28 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors\n   info - ordinary_button_styling_2026-11-05/examples/main.dart:1:8 - The imported package 'natively' isn't a dependency of the importing package. Try adding a dependency for 'natively' in the 'pubspec.yaml' file. - depend_on_referenced_packages\n   info - ordinary_button_styling_2026-11-05/menu-state-colors/examples/main.dart:1:8 - The imported package 'natively' isn't a dependency of the importing package. Try adding a dependency for 'natively' in the 'pubspec.yaml' file. - depend_on_referenced_packages\n   info - ordinary_button_styling_2026-11-05/menu-state-colors/examples/main.dart:22:24 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors\n   info - ordinary_button_styling_2026-11-05/menu-state-colors/examples/main.dart:26:24 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors\n   info - ordinary_button_styling_2026-11-05/variants-2026-11-06/examples/main.dart:1:8 - The imported package 'natively' isn't a dependency of the importing package. Try adding a dependency for 'natively' in the 'pubspec.yaml' file. - depend_on_referenced_packages\n   info - ordinary_button_styling_2026-11-05/variants-2026-11-06/examples/main.dart:146:30 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors\n\n20 issues found.\n"
+    },
+    {
+      "command": "Original historical analyzer audit",
+      "result": "Stops at changed owner icon_button.dart checkpoint; historical hash retained, current scoped audit excludes mutable owner source"
+    },
+    {
+      "command": "First staged CLI export run",
+      "result": "Three CreateCommand tests failed because git archive lacks Git metadata; corrected test environment, then all 104 tests passed"
+    },
+    {
+      "command": "First staged document audit",
+      "result": "Failed on four ignored linked geometry excerpts; verified original SHA256SUMS and included the 17,686-byte dependencies, then passed"
+    }
+  ],
+  "whitespace_policy": {
+    "result": "Source and documentation pass staged whitespace checks",
+    "exceptions": [
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/after-build.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/after-process.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/after-tests.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/before-build.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/before-menu-probe-build.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/before-process.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/before-tests.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/current-graph-extraction.diff.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/diff-check.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-async-owner-process.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-before-layout-process.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-composed-title-process.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-envelope-owner-process.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-idle-launch-process.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-registry-filter-process.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-title-registry-process.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/hot-reload-cli.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/hot-reload-process.log.txt",
+      "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/observer-build.log.txt",
+      "docs/tasks/dart_analysis_2026-11-03/evidence/diff-check.txt",
+      "docs/tasks/dart_analysis_2026-11-03/evidence/flutter-oracles-first-attempt.txt",
+      "docs/tasks/dart_analysis_2026-11-03/evidence/flutter-oracles.txt"
+    ],
+    "reason": "Byte-identical historical terminal captures retained without normalizing their original whitespace"
+  },
+  "reused_evidence": [
+    "CLI release archive/export and size measurements",
+    "Progress native/VM/device captures",
+    "Android DEX, native and runtime observations",
+    "Older-iOS negative probe"
+  ],
+  "acceptance_limitations": [
+    "Hosted Swift runtime/typecheck acceptance was not run",
+    "No fresh release or size measurement",
+    "Progress VoiceOver/focus, older runtimes, Live Dev and broader motion/visual acceptance remain open",
+    "Android retained before/after full suites share two recycling failures",
+    "Older-iOS P1 negative candidate remains unresolved",
+    "N1 pending and unimplemented; Phase 15 open"
+  ],
+  "fresh_log_fingerprints": {
+    "analyze.txt": {
+      "sha256": "faeaae59d104fdc0876c2ba4142161e46f94a528c9f782c4bbc57bc46aa9948f",
+      "bytes": 6170
+    },
+    "broad-analysis-final.txt": {
+      "sha256": "0230c90ee19267c8f9d68f11a627495947d235de06beb65068f335cb8a71afbb",
+      "bytes": 5249
+    },
+    "checksums.txt": {
+      "sha256": "05c53bb620ccf5dc7c2c875c70690117a7d5b38b9753e5f6ffc6b3e283740282",
+      "bytes": 3061
+    },
+    "cli-tests.txt": {
+      "sha256": "e671176580b9249abe431ffcbaf5c569be5d1dafede83468cec8361b4ee0890b",
+      "bytes": 12245
+    },
+    "evidence-tests.txt": {
+      "sha256": "dac12e69d44de31d4f3847cfb76082c252d8cafe711ff302780d123aa61e349f",
+      "bytes": 88
+    },
+    "format.txt": {
+      "sha256": "bcad863c9a90825f1b9eceef0091948f1fda6e9ac77089f1e491e9c9da4fa26a",
+      "bytes": 48
+    },
+    "historical-compile.txt": {
+      "sha256": "b3b5e8ec17ab1a71f065ec85a4be174c4f826aca0c244b900210092fead8a2e1",
+      "bytes": 1440
+    },
+    "older-ios.txt": {
+      "sha256": "75a1b6f367daab937dbdb6acf722beff8ad9c5d86ade3b99fa56e2383777c9f4",
+      "bytes": 242
+    },
+    "oracles.txt": {
+      "sha256": "d15a659ad98a371d0155df5898e18db62cd09f3ead7acf182a3c7d34c30ef771",
+      "bytes": 4734
+    },
+    "owned-analysis.txt": {
+      "sha256": "7d5fec5867f584c264a18cd6ff68e307d36c7e163db08ffd20e1deb4376d6515",
+      "bytes": 116
+    },
+    "pub.txt": {
+      "sha256": "c60e9d1105ba22c974e006f890f6123e1b2504d367d158a5f7344493829c2c21",
+      "bytes": 686
+    },
+    "snapshot-analysis.txt": {
+      "sha256": "bdc4a2aab129a2ce03e69ebc1abb7022fbc57b51ce6e5f71a5684302e0b7166d",
+      "bytes": 145
+    },
+    "snapshot-cli.txt": {
+      "sha256": "b2d94b2d123283ce49bd64b57fcc597cf2822414affae49ee97ef9dd813ca7eb",
+      "bytes": 12156
+    },
+    "snapshot-create-tests.txt": {
+      "sha256": "eae341232edb854022042465bc0c3519b1c9509be1e134829dedd5db0ce576cd",
+      "bytes": 486
+    },
+    "snapshot-evidence-tests.txt": {
+      "sha256": "dac12e69d44de31d4f3847cfb76082c252d8cafe711ff302780d123aa61e349f",
+      "bytes": 88
+    },
+    "snapshot-historical.txt": {
+      "sha256": "b3b5e8ec17ab1a71f065ec85a4be174c4f826aca0c244b900210092fead8a2e1",
+      "bytes": 1440
+    },
+    "snapshot-older-ios.txt": {
+      "sha256": "75a1b6f367daab937dbdb6acf722beff8ad9c5d86ade3b99fa56e2383777c9f4",
+      "bytes": 242
+    },
+    "snapshot-oracles.txt": {
+      "sha256": "8fe469d824ffb17c9cb065162d857f12db9f48489cd0e43d9bcd605d5ba0168b",
+      "bytes": 3634
+    },
+    "snapshot-pub.txt": {
+      "sha256": "c60e9d1105ba22c974e006f890f6123e1b2504d367d158a5f7344493829c2c21",
+      "bytes": 686
+    },
+    "snapshot-widgets.txt": {
+      "sha256": "ba18ac75ec0cb9ecbd59541168f79aa7f70cd42441980e86c36e952113d0663f",
+      "bytes": 8617
+    },
+    "staged-whitespace.txt": {
+      "sha256": "ec58a7846e2426b43ba0230deff78773d739dd74c16b9910908941bbdc420888",
+      "bytes": 121015
+    },
+    "task-analysis.txt": {
+      "sha256": "9ff8d427304cf83586e932194fe49d747530e6b997a153a7d6d6ff10c0c34df7",
+      "bytes": 120
+    },
+    "widgets-tests.txt": {
+      "sha256": "405ba56489c86237a2e6330b21bd1d4e1d581426a4a1021c9131bd450634e9f8",
+      "bytes": 8569
+    },
+    "wrong-sdk.txt": {
+      "sha256": "0631e86128d4923121ef165c8de6afc332b73cc3388679cbd8870ca68f9dc25c",
+      "bytes": 573
+    }
+  },
+  "final_preservation": {
+    "remaining_nonignored_files": 17,
+    "concurrent_planning_additions": 8,
+    "protected_nonowned_files_unchanged": 639,
+    "concurrent_owner_source_updates": 1,
+    "index": "empty before final review-record amendment",
+    "details": "See remaining-uncommitted.json; current Swift minus only the two opt-in guards still equals its initial fingerprint.",
+    "concurrent_task_additions": 9,
+    "checkpoint_note": "Concurrent tasks remain active; the preserved inventory is a checkpoint, not a claim that concurrent work has ended."
+  }
+}

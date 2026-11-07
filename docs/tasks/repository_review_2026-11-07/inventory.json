@@ -1,0 +1,1657 @@
+{
+  "initial_head": "ca5cc2a42f044609ed1347475aa86e7774568542",
+  "initial_index": "empty",
+  "files": [
+    {
+      "status": " M",
+      "path": ".gitignore",
+      "group": "policy",
+      "sha256": "9ff44d5ffbcaa7c54adffab7890be19944a787d33bf82e4313e5e341ac552c62",
+      "bytes": 4169,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "9ff44d5ffbcaa7c54adffab7890be19944a787d33bf82e4313e5e341ac552c62"
+    },
+    {
+      "status": " M",
+      "path": "AGENTS.md",
+      "group": "policy",
+      "sha256": "d5dc2be06cb98e38e6507c1c83b7ac8f5ce404a8f581585e31fdbebd2669a375",
+      "bytes": 26212,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "d5dc2be06cb98e38e6507c1c83b7ac8f5ce404a8f581585e31fdbebd2669a375"
+    },
+    {
+      "status": " M",
+      "path": "docs/API_FIDELITY.md",
+      "group": "appbar-search-planning",
+      "sha256": "f027212a110e6953c7e18e273dda4acdd0e5762015eecf8745933ba5df7b4b2f",
+      "bytes": 167954,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "f027212a110e6953c7e18e273dda4acdd0e5762015eecf8745933ba5df7b4b2f"
+    },
+    {
+      "status": " M",
+      "path": "docs/CLI.md",
+      "group": "cli-distribution",
+      "sha256": "67f40df19e2f854ce7a77c00ce7943586aa1393a62e9eacfce39e3f8b3312474",
+      "bytes": 10623,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "67f40df19e2f854ce7a77c00ce7943586aa1393a62e9eacfce39e3f8b3312474"
+    },
+    {
+      "status": " M",
+      "path": "docs/ROADMAP.md",
+      "group": "appbar-search-planning",
+      "sha256": "c7567b338a0e7dcf6a6ab9bd104ad3a5d10bddcae3e9b24be58709f34ef65a3e",
+      "bytes": 98694,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "c7567b338a0e7dcf6a6ab9bd104ad3a5d10bddcae3e9b24be58709f34ef65a3e"
+    },
+    {
+      "status": " M",
+      "path": "docs/SUPPORTED_SURFACE.md",
+      "group": "appbar-documentation",
+      "sha256": "391fb2a77d2a4975ac2dc5c6e4608c8320cf4909fd9a4e8aaf6e4d3c85dbc287",
+      "bytes": 163267,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "391fb2a77d2a4975ac2dc5c6e4608c8320cf4909fd9a4e8aaf6e4d3c85dbc287"
+    },
+    {
+      "status": " M",
+      "path": "docs/adr/0044-adaptive-native-appbar-search.md",
+      "group": "appbar-search-planning",
+      "sha256": "aca1488bc4e66fcb5e0335e595c58047306a8a8bf06bc5f264b97effdabfcb4b",
+      "bytes": 175461,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "7ff935062e2bc86e552dc0659267a15abf5e3c7f94d14c7b43f9e226eb9b68fa"
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/app_bar_avatar_2026-11-03/oracle/pubspec.lock",
+      "group": "analyzer-oracle-repair",
+      "sha256": "4267bd083c004cae650d225b5cc0dee603525d94e73f0ba65a5d30fd046afb5b",
+      "bytes": 5605,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "4267bd083c004cae650d225b5cc0dee603525d94e73f0ba65a5d30fd046afb5b"
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/app_bar_avatar_2026-11-03/oracle/pubspec.yaml",
+      "group": "analyzer-oracle-repair",
+      "sha256": "88e1069430d1b9e5a7b87ab468676c76e1f6778156af319d55d770d3a5e36410",
+      "bytes": 182,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "88e1069430d1b9e5a7b87ab468676c76e1f6778156af319d55d770d3a5e36410"
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/app_bar_avatar_2026-11-03/oracle/test/composition_test.dart",
+      "group": "analyzer-oracle-repair",
+      "sha256": "48baef8726f4ef25ac8574a9afb66e6912d8d3a1675578d9af2bc34b777debc6",
+      "bytes": 4569,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "48baef8726f4ef25ac8574a9afb66e6912d8d3a1675578d9af2bc34b777debc6"
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/artifact-manifest.json",
+      "group": "analyzer-oracle-repair",
+      "sha256": "d8960395263eddf65d076e17f4a7c78ba6161fac5253ff84d1fae1bc12d26be5",
+      "bytes": 12876,
+      "disposition": "resolved: retain committed historical manifest; pending regression removed after initial hash check",
+      "reviewed_sha256": "20c5e94e7de65d830c5b1f5f40e654478353fac9ae04c7648521d59dfdb3f532"
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/app_bar_composition_2026-11-03/evidence/source-manifest.json",
+      "group": "analyzer-oracle-repair",
+      "sha256": "7b7f531556a976d9256d1253a7a4ef4d1abcefbca40cfbecbfe7dc143a7add9c",
+      "bytes": 6058,
+      "disposition": "resolved: retain committed historical manifest; pending regression removed after initial hash check",
+      "reviewed_sha256": "7d10c1e236c3a30401ebb286e6d9aad44ba01fe7b3309f5f7c3072f9cfd82634"
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/app_bar_composition_2026-11-03/oracle/pubspec.lock",
+      "group": "analyzer-oracle-repair",
+      "sha256": "4267bd083c004cae650d225b5cc0dee603525d94e73f0ba65a5d30fd046afb5b",
+      "bytes": 5605,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "4267bd083c004cae650d225b5cc0dee603525d94e73f0ba65a5d30fd046afb5b"
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/app_bar_composition_2026-11-03/oracle/pubspec.yaml",
+      "group": "analyzer-oracle-repair",
+      "sha256": "cd4d6e9768828e2134c47e31a16aeafb35865cd8ff2a2b82047e8c83601dedb2",
+      "bytes": 187,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "cd4d6e9768828e2134c47e31a16aeafb35865cd8ff2a2b82047e8c83601dedb2"
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/native_circular_progress_2026-11-03/api-audit.md",
+      "group": "analyzer-oracle-repair",
+      "sha256": "ed14ef730b5d1fd5ca9e6e190d8257f702f5e2d506333bcfdf3433528203082e",
+      "bytes": 14888,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "ed14ef730b5d1fd5ca9e6e190d8257f702f5e2d506333bcfdf3433528203082e"
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/native_circular_progress_2026-11-03/reference/README.md",
+      "group": "analyzer-oracle-repair",
+      "sha256": "483a043771fd03f3c2bd39ebfd7d7169ad4a206a468fa1fa25e90c7b54150bfa",
+      "bytes": 6947,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "22d388b8a8d9ff1a6a183b529dc10b1f2a500938853bbe8af42f872b647927d3"
+    },
+    {
+      "status": " D",
+      "path": "docs/tasks/native_circular_progress_2026-11-03/reference/flutter_progress_oracle_test.dart",
+      "group": "analyzer-oracle-repair",
+      "sha256": null,
+      "bytes": null,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/application/main.dart",
+      "group": "analyzer-oracle-repair",
+      "sha256": null,
+      "bytes": null,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": null
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/implementation-followup.md",
+      "group": "analyzer-oracle-repair",
+      "sha256": "28e9bd4d60d57b23d4866a6d1192f141f5f21444551a3d29eee021e65cb6b389",
+      "bytes": 15681,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "28e9bd4d60d57b23d4866a6d1192f141f5f21444551a3d29eee021e65cb6b389"
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/overflow-followup.md",
+      "group": "analyzer-oracle-repair",
+      "sha256": "638edc7c1c099e0e00310e164454ff3a3d37d193ffa0a896ca7c5eae66ee404d",
+      "bytes": 14344,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "638edc7c1c099e0e00310e164454ff3a3d37d193ffa0a896ca7c5eae66ee404d"
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/overflow/README.md",
+      "group": "analyzer-oracle-repair",
+      "sha256": "0230e68881388a44c6a73fbc60717ed1cfb7d29596ed61a3cbbad1c148c4513b",
+      "bytes": 4266,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "0230e68881388a44c6a73fbc60717ed1cfb7d29596ed61a3cbbad1c148c4513b"
+    },
+    {
+      "status": " D",
+      "path": "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/overflow/application/main.dart",
+      "group": "analyzer-oracle-repair",
+      "sha256": null,
+      "bytes": null,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": null
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/stage_3_appbar_evidence/image_scroll_2026-10-26/README.md",
+      "group": "analyzer-oracle-repair",
+      "sha256": "66782d089463ef8b103f6707e66b3504073c14d8d7617fbf70e83458e4af7ad6",
+      "bytes": 14835,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "66782d089463ef8b103f6707e66b3504073c14d8d7617fbf70e83458e4af7ad6"
+    },
+    {
+      "status": " D",
+      "path": "docs/tasks/stage_3_appbar_evidence/image_scroll_2026-10-26/fixture.dart",
+      "group": "analyzer-oracle-repair",
+      "sha256": null,
+      "bytes": null,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": null
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/final-commit-review/README.md",
+      "group": "analyzer-oracle-repair",
+      "sha256": "6c26acb58ac4bf72c028d28ce6d276ff3928d3d39923c5203bb246cb6804d3ee",
+      "bytes": 20452,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "6c26acb58ac4bf72c028d28ce6d276ff3928d3d39923c5203bb246cb6804d3ee"
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/results-lifecycle-implementation.md",
+      "group": "analyzer-oracle-repair",
+      "sha256": "f4e4eb379ca2e81d835232a680bbc14f04b5772cac3e2593b4c2ffdd65c1cfc7",
+      "bytes": 19657,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "f4e4eb379ca2e81d835232a680bbc14f04b5772cac3e2593b4c2ffdd65c1cfc7"
+    },
+    {
+      "status": " D",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/results-lifecycle/ordinary-column-publication-reproduction.dart",
+      "group": "analyzer-oracle-repair",
+      "sha256": null,
+      "bytes": null,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": null
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/README.md",
+      "group": "analyzer-oracle-repair",
+      "sha256": "c926256b2223da8f3c2c1be91911e4e74ab81c32997336dc2f46ba7911450a28",
+      "bytes": 16986,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "c926256b2223da8f3c2c1be91911e4e74ab81c32997336dc2f46ba7911450a28"
+    },
+    {
+      "status": " M",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/keyboard-spacing-alignment-followup.md",
+      "group": "analyzer-oracle-repair",
+      "sha256": "c21911f700689e51f8efb2f1d382687ad99595313259817ea2443f68e6bce439",
+      "bytes": 19517,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "c21911f700689e51f8efb2f1d382687ad99595313259817ea2443f68e6bce439"
+    },
+    {
+      "status": " D",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/followup_keyboard_policy_acceptance.dart",
+      "group": "analyzer-oracle-repair",
+      "sha256": null,
+      "bytes": null,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/followup_search_entry_acceptance.dart",
+      "group": "analyzer-oracle-repair",
+      "sha256": null,
+      "bytes": null,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/search_corrections_acceptance.dart",
+      "group": "analyzer-oracle-repair",
+      "sha256": null,
+      "bytes": null,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": null
+    },
+    {
+      "status": " M",
+      "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+      "group": "EXCLUDE owner application/project/assets or heap dump",
+      "sha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+      "bytes": 35774,
+      "disposition": "excluded: preserve owner application/assets/project or heap dump; never staged",
+      "reviewed_sha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea"
+    },
+    {
+      "status": " M",
+      "path": "examples/counter/ios/RunnerTests/RunnerTests.swift",
+      "group": "progress-acceptance (partial: exclude unrelated blank line)",
+      "sha256": "c204bbec0aa262b86bfd4eb53b998c6c011579f9f265bc6ed39b22af23f809d7",
+      "bytes": 567288,
+      "disposition": "partial: commit the two progress tests with explicit opt-in guards; exclude unrelated blank line in testAppBarAvatarLifecycleInspection",
+      "reviewed_sha256": "c6392fa4b40fcde44c74d2446b1336f841e187acb1a02219e7aecc8ad3b22d51"
+    },
+    {
+      "status": " M",
+      "path": "examples/counter/lib/icon_button.dart",
+      "group": "EXCLUDE owner application/project/assets or heap dump",
+      "sha256": "d420c7a761afc6f3781e365afb8d7956b0e006a994480b0ec2ee5725386252c4",
+      "bytes": 23453,
+      "disposition": "excluded: preserve owner application/assets/project or heap dump; never staged",
+      "reviewed_sha256": "3f9da74a1edf096876255ca4458461e58ce73792ffb7abcf7c4c8d7621625239"
+    },
+    {
+      "status": " M",
+      "path": "packages/natively_cli/lib/src/commands/build.dart",
+      "group": "cli-distribution",
+      "sha256": "18ca1f71206b52cf3f880542401b06f2a23889123cbfdb67a4117b121d9c14ad",
+      "bytes": 3657,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "18ca1f71206b52cf3f880542401b06f2a23889123cbfdb67a4117b121d9c14ad"
+    },
+    {
+      "status": " M",
+      "path": "packages/natively_cli/test/asset_command_test.dart",
+      "group": "cli-distribution",
+      "sha256": "b24ca83b3e544887083d186da8065498cd7cd5ef143f23f246ee5ce336f8fc82",
+      "bytes": 7595,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "b24ca83b3e544887083d186da8065498cd7cd5ef143f23f246ee5ce336f8fc82"
+    },
+    {
+      "status": " M",
+      "path": "packages/natively_cli/test/command_runner_test.dart",
+      "group": "cli-distribution",
+      "sha256": "e0dc7352f436ac6602e2c1d2c340d70b0747dcbcb0ea8a70240c799bb9739fed",
+      "bytes": 3599,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "e0dc7352f436ac6602e2c1d2c340d70b0747dcbcb0ea8a70240c799bb9739fed"
+    },
+    {
+      "status": " M",
+      "path": "packages/natively_widgets/lib/src/app_bar.dart",
+      "group": "appbar-documentation",
+      "sha256": "920159808d5d3573bc32f1e1e3817d331472f2d912b97568edc2ce8f38387386",
+      "bytes": 31376,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "a278d11d5e889fc9bc8c3bbe52405a7f21a32af035d05ec074227c1847429139"
+    },
+    {
+      "status": " M",
+      "path": "packages/natively_widgets/lib/src/native_control.dart",
+      "group": "analyzer-repair",
+      "sha256": "582e4c4f706dadd0655e93246c3e78771d37e707acfca3948d392cf53dd96f0d",
+      "bytes": 117154,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "f12ac048fc2593ed55fd40e33c1e7c5f50f9f74f13c78c3ae4e489de3eb0b4f1"
+    },
+    {
+      "status": "??",
+      "path": "docs/reports/appbar-widget-composition-assessment-2026-11-02.md",
+      "group": "appbar-search-planning",
+      "sha256": "4b26e1aa1fc01faf6724776264c74b45acf71e756aed881c94fc843ccfc12b58",
+      "bytes": 5472,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "4b26e1aa1fc01faf6724776264c74b45acf71e756aed881c94fc843ccfc12b58"
+    },
+    {
+      "status": "??",
+      "path": "docs/reports/appbar-widget-composition-scope-2026-11-03.md",
+      "group": "appbar-search-planning",
+      "sha256": "bfd959738f3407400cd43a89c79dffe06f84d8356ce6a2cbed98f5231922eab7",
+      "bytes": 38725,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "bfd959738f3407400cd43a89c79dffe06f84d8356ce6a2cbed98f5231922eab7"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/README.md",
+      "group": "android-instruction-evidence",
+      "sha256": "335b8ae8cf9fbda8edc7393e10cb7ff6a8dd348fd2fbe8a9bb6e146f82cf7ef2",
+      "bytes": 16899,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "335b8ae8cf9fbda8edc7393e10cb7ff6a8dd348fd2fbe8a9bb6e146f82cf7ef2"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/artifact-manifest.json",
+      "group": "android-instruction-evidence",
+      "sha256": "00800b81a56bd5f3dcaa541cf33dfc49f72d4e2462842a3c6cd8db6f52f66112",
+      "bytes": 10062,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "00800b81a56bd5f3dcaa541cf33dfc49f72d4e2462842a3c6cd8db6f52f66112"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/HostInstructionLimitAcceptanceTest.kt.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "eb5eabdd9c57e1f02e23ab947610ffcd52bf35c500993cfb496eca3f3a40d41c",
+      "bytes": 7990,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "eb5eabdd9c57e1f02e23ab947610ffcd52bf35c500993cfb496eca3f3a40d41c"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/after-build.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "dbb6a9aa3146b9ad1d748e5d37d2de28108dd48cbd5bc84288e28eb212a340a5",
+      "bytes": 2862,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "dbb6a9aa3146b9ad1d748e5d37d2de28108dd48cbd5bc84288e28eb212a340a5"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/after-process.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "2d0f69f8372c7a6c9f411bcb1ba9a787ab0281f69782f6f89b8462cd7793fc9f",
+      "bytes": 51334,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "2d0f69f8372c7a6c9f411bcb1ba9a787ab0281f69782f6f89b8462cd7793fc9f"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/after-scroll.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "4307504153ee26155ec21f9d6f8909464d40e7d0029e436ed064c47b571f71e3",
+      "bytes": 801,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "4307504153ee26155ec21f9d6f8909464d40e7d0029e436ed064c47b571f71e3"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/after-scroll.png",
+      "group": "android-instruction-evidence",
+      "sha256": "07afa11ae21e1b4c3352f0d1bff3086192b3ddf0e357683b7ab75fc901ae9e91",
+      "bytes": 683363,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "07afa11ae21e1b4c3352f0d1bff3086192b3ddf0e357683b7ab75fc901ae9e91"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/after-tests.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "aeb5111edbaa8ebd7b0ca373660fd3d6f1dede7bf88fd2d179dbacadae8cfe4a",
+      "bytes": 6806,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "aeb5111edbaa8ebd7b0ca373660fd3d6f1dede7bf88fd2d179dbacadae8cfe4a"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/after-unit-results.json",
+      "group": "android-instruction-evidence",
+      "sha256": "98d9fdd1268932fc0759bda1df987612021f7c4ece032f63088f5fffb3dde39b",
+      "bytes": 4350,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "98d9fdd1268932fc0759bda1df987612021f7c4ece032f63088f5fffb3dde39b"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/analysis.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "ec09464e5f6c85a1dbf275f940e89a2f65a94d1b882f2f86a77b1c31cb4ed62c",
+      "bytes": 1210,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "ec09464e5f6c85a1dbf275f940e89a2f65a94d1b882f2f86a77b1c31cb4ed62c"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/artifact-hashes.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "64d08eb7c55e2be60dd648a0ae1f6edac0dc7324b8127f5467c828ffdc89677c",
+      "bytes": 432,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "64d08eb7c55e2be60dd648a0ae1f6edac0dc7324b8127f5467c828ffdc89677c"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/before-build.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "e661eea6f146b3ba0b320b2d2c060743e8aad0b57d7fc5cc79b05e4d0f6c1194",
+      "bytes": 3113,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "e661eea6f146b3ba0b320b2d2c060743e8aad0b57d7fc5cc79b05e4d0f6c1194"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/before-menu-probe-build.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "4acae7f0fcc8504e9951cfb25cbfb7dc04f4ad5563d4cd5b7349291ed4469b6e",
+      "bytes": 8939,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "4acae7f0fcc8504e9951cfb25cbfb7dc04f4ad5563d4cd5b7349291ed4469b6e"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/before-process.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "97d2f6230d8761fb4570ceca0d68ea642a1fbee880d032ce7608ca790735bea1",
+      "bytes": 85734,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "97d2f6230d8761fb4570ceca0d68ea642a1fbee880d032ce7608ca790735bea1"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/before-scroll.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "581fcdca9143b576e42ecd046a52661b3048e4c72616a4aae484d9c4c5db20d6",
+      "bytes": 800,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "581fcdca9143b576e42ecd046a52661b3048e4c72616a4aae484d9c4c5db20d6"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/before-scroll.png",
+      "group": "android-instruction-evidence",
+      "sha256": "67da9fd445be38c03297cf191666ac23319e970678a966ab553d1b3ce5de1384",
+      "bytes": 712314,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "67da9fd445be38c03297cf191666ac23319e970678a966ab553d1b3ce5de1384"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/before-tests.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "3c58eb4e243d7c300109ecb7946cd62bf870f2f5e6a47a2dd204422428763255",
+      "bytes": 8500,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "3c58eb4e243d7c300109ecb7946cd62bf870f2f5e6a47a2dd204422428763255"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/before-unit-results.json",
+      "group": "android-instruction-evidence",
+      "sha256": "ec4fd0cc9d0f69c5436bc712ffbbb8ef1ce75c43bfe998f514ba4473a67337da",
+      "bytes": 4189,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "ec4fd0cc9d0f69c5436bc712ffbbb8ef1ce75c43bfe998f514ba4473a67337da"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/create.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "39ac1f6f32faae24b6069cde41738634b58ff3302d2c94f0233aea1e945f9237",
+      "bytes": 119,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "39ac1f6f32faae24b6069cde41738634b58ff3302d2c94f0233aea1e945f9237"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/current-graph-extraction.diff.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "3a9aa7fedda17c927858e6123d58e9d60bc608ea7810175eae06df3307fb2db4",
+      "bytes": 40000,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "3a9aa7fedda17c927858e6123d58e9d60bc608ea7810175eae06df3307fb2db4"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/dex-metrics.json",
+      "group": "android-instruction-evidence",
+      "sha256": "39ec84a87ef76c5f7a8d63926291d34a75a607938dcdf15160aeac475eff7e4a",
+      "bytes": 2012,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "39ec84a87ef76c5f7a8d63926291d34a75a607938dcdf15160aeac475eff7e4a"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/diff-check.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "40da79c7d78c68ad6b95b66801e069a1c59fe5e8a0d3cd7739e35a55ccbb4750",
+      "bytes": 322,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "40da79c7d78c68ad6b95b66801e069a1c59fe5e8a0d3cd7739e35a55ccbb4750"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/engine-tests.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "96c7e5ff4008dafd870c8431b83e1cded7dadc2d39ffc3cd2a8a85973661fc6c",
+      "bytes": 10694,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "96c7e5ff4008dafd870c8431b83e1cded7dadc2d39ffc3cd2a8a85973661fc6c"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-async-owner-process.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "9899d093b122644cbd995a58dfb83036379ee52d6262c4fcafe543d7c89d80bd",
+      "bytes": 51286,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "9899d093b122644cbd995a58dfb83036379ee52d6262c4fcafe543d7c89d80bd"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-async-owner.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "5af4e25261a0606ccb23ac21a32800f885c2d75fb8a053aac9abf6540aa30276",
+      "bytes": 2268,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "5af4e25261a0606ccb23ac21a32800f885c2d75fb8a053aac9abf6540aa30276"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-before-layout-process.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "fe9e8d99f46dee8b8c5a9c43c36ef7f79b55d9e0622ef7c80a16b3fabbd4c53e",
+      "bytes": 13931,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "fe9e8d99f46dee8b8c5a9c43c36ef7f79b55d9e0622ef7c80a16b3fabbd4c53e"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-before-layout.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "f23de751ad375beaa31a99e13a85524169bedc73b267bf95b2d24302bef53d43",
+      "bytes": 5045,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "f23de751ad375beaa31a99e13a85524169bedc73b267bf95b2d24302bef53d43"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-composed-title-process.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "38f3ab979d31450999eeb5ae8ad305b6ccc796da38e8199190d3857b782238d3",
+      "bytes": 34783,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "38f3ab979d31450999eeb5ae8ad305b6ccc796da38e8199190d3857b782238d3"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-composed-title.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "563f43c28dd31af23f3de4bca3cfcdeffba6837f0020e1fa2a03c9689797b240",
+      "bytes": 2264,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "563f43c28dd31af23f3de4bca3cfcdeffba6837f0020e1fa2a03c9689797b240"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-envelope-owner-process.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "460bf708a968e0db7389ac8dceaeb99d869dd31ea0144a520c695054c074b942",
+      "bytes": 17672,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "460bf708a968e0db7389ac8dceaeb99d869dd31ea0144a520c695054c074b942"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-envelope-owner.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "62d900b9d15c1be32e204583ecaf22eb2e4dc68bd425ba9acfd2e8c078aa6d73",
+      "bytes": 2271,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "62d900b9d15c1be32e204583ecaf22eb2e4dc68bd425ba9acfd2e8c078aa6d73"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-idle-launch-process.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "224ecdb1d36ebc97b0d0d65ed9266c5cc123aaed2d8d4e14d80aae9315604064",
+      "bytes": 80651,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "224ecdb1d36ebc97b0d0d65ed9266c5cc123aaed2d8d4e14d80aae9315604064"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-idle-launch.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "2cf7250b2f294fc94719d77de5101e52635ce5fd5b2b08fada8f8f1adc2f6fab",
+      "bytes": 3972,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "2cf7250b2f294fc94719d77de5101e52635ce5fd5b2b08fada8f8f1adc2f6fab"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-registry-filter-process.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "67b470c0e8e2c73d98874f2ac083f6cc24a093eb84a9f706b5765c4b780f6b20",
+      "bytes": 16207,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "67b470c0e8e2c73d98874f2ac083f6cc24a093eb84a9f706b5765c4b780f6b20"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-registry-filter.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "15c69f64b365c87da929769358cfe1b6bb0dbccf1f8785816654709cddc53524",
+      "bytes": 2270,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "15c69f64b365c87da929769358cfe1b6bb0dbccf1f8785816654709cddc53524"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-title-registry-process.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "5d9270a0fc083f0b81b8517e288150a000a7c5e80f83aa63aa66cdd7666e3afa",
+      "bytes": 32781,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "5d9270a0fc083f0b81b8517e288150a000a7c5e80f83aa63aa66cdd7666e3afa"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/excluded/probe-title-registry.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "76bce796a3391457c1c8f3cb996b43e96f5460a014a19df0007fb8e3ab57f688",
+      "bytes": 2266,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "76bce796a3391457c1c8f3cb996b43e96f5460a014a19df0007fb8e3ab57f688"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/ffi-tests.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "8c36811c08ddc739defdacd54cd7847f08ae53b69de69d6b00e12723a316d62b",
+      "bytes": 6414,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "8c36811c08ddc739defdacd54cd7847f08ae53b69de69d6b00e12723a316d62b"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/hot-reload-after.xml",
+      "group": "android-instruction-evidence",
+      "sha256": "ebcf1c55f737da96fa56667450c64696757281ab0763b54bc0b417cc501c665c",
+      "bytes": 2624,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "ebcf1c55f737da96fa56667450c64696757281ab0763b54bc0b417cc501c665c"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/hot-reload-callback-after.xml",
+      "group": "android-instruction-evidence",
+      "sha256": "a4ffc53092ac9d17295df575da524d3d1bb43cdb955c3b3fac6929d6d292df72",
+      "bytes": 2624,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "a4ffc53092ac9d17295df575da524d3d1bb43cdb955c3b3fac6929d6d292df72"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/hot-reload-cli.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "f17d456d34f0d61a5d056af717e1a904d895a5faed6b549bae49265343426d19",
+      "bytes": 4257,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "f17d456d34f0d61a5d056af717e1a904d895a5faed6b549bae49265343426d19"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/hot-reload-count40.xml",
+      "group": "android-instruction-evidence",
+      "sha256": "16fb06c204e3c4e8f196c33069d2f44a550764f11f0c11c9e5a4e479d3f3dc9c",
+      "bytes": 2615,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "16fb06c204e3c4e8f196c33069d2f44a550764f11f0c11c9e5a4e479d3f3dc9c"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/hot-reload-counter-after.dart.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "eb59c70aa8fed8fe75a2df3cbe4ecf2ea3e4f94a4ea3c4c56cb3c191cf4a18e1",
+      "bytes": 887,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "eb59c70aa8fed8fe75a2df3cbe4ecf2ea3e4f94a4ea3c4c56cb3c191cf4a18e1"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/hot-reload-counter-before.dart.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "7f18bb90daa9dca7403e4d7a784ba014e2d4a58f05e8f3eaa8b87548fa6533ce",
+      "bytes": 878,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "7f18bb90daa9dca7403e4d7a784ba014e2d4a58f05e8f3eaa8b87548fa6533ce"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/hot-reload-initial.xml",
+      "group": "android-instruction-evidence",
+      "sha256": "8ca4e8df4f8462f33d1c9897edb6dba6816792de84efe029d70663281ccbc216",
+      "bytes": 2614,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "8ca4e8df4f8462f33d1c9897edb6dba6816792de84efe029d70663281ccbc216"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/hot-reload-main.dart.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "957b29ac0a6eacf2a8f8a722f433f1d9cfdc7960db271a94611f261c9dfbc687",
+      "bytes": 282,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "957b29ac0a6eacf2a8f8a722f433f1d9cfdc7960db271a94611f261c9dfbc687"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/hot-reload-native-provenance.json",
+      "group": "android-instruction-evidence",
+      "sha256": "4bfe0ff05b4f3272a373a2f18da0b9d8b1ec2ce48e28df373066b0028c3d31ef",
+      "bytes": 339,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "4bfe0ff05b4f3272a373a2f18da0b9d8b1ec2ce48e28df373066b0028c3d31ef"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/hot-reload-pid-after.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "ab0427d0f41bbe4ea60219e381d58f1fb9bc813154f460c9c8819317245b780c",
+      "bytes": 5,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "ab0427d0f41bbe4ea60219e381d58f1fb9bc813154f460c9c8819317245b780c"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/hot-reload-pid-before.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "ab0427d0f41bbe4ea60219e381d58f1fb9bc813154f460c9c8819317245b780c",
+      "bytes": 5,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "ab0427d0f41bbe4ea60219e381d58f1fb9bc813154f460c9c8819317245b780c"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/hot-reload-process.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "7a9c02a0835d27a809fbe124dca1d3f994a7d1a1982fe662f5d97d720f078fdd",
+      "bytes": 6920,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "7a9c02a0835d27a809fbe124dca1d3f994a7d1a1982fe662f5d97d720f078fdd"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/hot-reload-summary.json",
+      "group": "android-instruction-evidence",
+      "sha256": "9b119cc895b5e53e5f7ff954deedd8d0570bbfc0d562ee9fc2491a491651d6e5",
+      "bytes": 214,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "9b119cc895b5e53e5f7ff954deedd8d0570bbfc0d562ee9fc2491a491651d6e5"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/inline.rb.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "67f29950885686021e72d9fa3345d53c57b7f3786dade88a6460a3038de1fcd3",
+      "bytes": 1678,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "67f29950885686021e72d9fa3345d53c57b7f3786dade88a6460a3038de1fcd3"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/inventory.json",
+      "group": "android-instruction-evidence",
+      "sha256": "581d720e9a0ef29bddf061c9411be77d548369bac80b6159557928b9f8bbf9dd",
+      "bytes": 421,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "581d720e9a0ef29bddf061c9411be77d548369bac80b6159557928b9f8bbf9dd"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/main-opcodes.json",
+      "group": "android-instruction-evidence",
+      "sha256": "ba22c5f44dcd8a244f1690e9817e5d5beef2936080fe0cab533f4481eada7ed2",
+      "bytes": 3427,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "ba22c5f44dcd8a244f1690e9817e5d5beef2936080fe0cab533f4481eada7ed2"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/method-sizes.rb.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "99acf031f4a03f1fa84aef3a4ffde537afe18cb61d02b50ea15cb8e26d0056ba",
+      "bytes": 819,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "99acf031f4a03f1fa84aef3a4ffde537afe18cb61d02b50ea15cb8e26d0056ba"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/native-model-tests.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "7dc7c839dc807381db25a34b957aa17be4593da22d97840f8b05477ffe7f1b56",
+      "bytes": 4523,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "7dc7c839dc807381db25a34b957aa17be4593da22d97840f8b05477ffe7f1b56"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/native-test-cases.json",
+      "group": "android-instruction-evidence",
+      "sha256": "1a397c512647b622bd5c7bc8fd523a9395b40515e67aa223ee55bceeb16042ed",
+      "bytes": 51456,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "1a397c512647b622bd5c7bc8fd523a9395b40515e67aa223ee55bceeb16042ed"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/observer-build.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "dc5a09d2cb38814173d928b92054da06687269ded67f590b1046a65c262c6ab1",
+      "bytes": 7286,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "dc5a09d2cb38814173d928b92054da06687269ded67f590b1046a65c262c6ab1"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/protected-before.sha256",
+      "group": "android-instruction-evidence",
+      "sha256": "30b82d802be3405df454d7777234d8607898e05369999c46f93d2db00902b303",
+      "bytes": 224,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "30b82d802be3405df454d7777234d8607898e05369999c46f93d2db00902b303"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/runtime-summary.json",
+      "group": "android-instruction-evidence",
+      "sha256": "ca13bff2c198eea0a7a429d085c8c55045d3dac5994c550ff156e0f4d44209d3",
+      "bytes": 1405,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "ca13bff2c198eea0a7a429d085c8c55045d3dac5994c550ff156e0f4d44209d3"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/runtime-tests.log.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "4e33bee532e7456e0e5fb3c6f159c86c4f41dda675ebe4408a19051e81cb19a2",
+      "bytes": 845,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "4e33bee532e7456e0e5fb3c6f159c86c4f41dda675ebe4408a19051e81cb19a2"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/source-checks.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "fb2fc46163a1e3d2c1319630a030daa490965a8ec77e0db8063c199f059188f0",
+      "bytes": 441,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "fb2fc46163a1e3d2c1319630a030daa490965a8ec77e0db8063c199f059188f0"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/source-manifest.json",
+      "group": "android-instruction-evidence",
+      "sha256": "272d0ac03737196e5f2563aef6339e5df5130a1ef148b5906fc549e66047c6a7",
+      "bytes": 15162,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "272d0ac03737196e5f2563aef6339e5df5130a1ef148b5906fc549e66047c6a7"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/android_host_instruction_limit_2026-11-06/evidence/user-supplied-warning.txt",
+      "group": "android-instruction-evidence",
+      "sha256": "c3a2dfe7fb28dcc19dbb09e8b88fb863f0d6da23f95cdcbb9509864ab2702d74",
+      "bytes": 6873,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "c3a2dfe7fb28dcc19dbb09e8b88fb863f0d6da23f95cdcbb9509864ab2702d74"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_avatar_2026-11-03/oracle/analysis_options.yaml",
+      "group": "analyzer-oracle-repair",
+      "sha256": "986b663d52cd19595d06c88de142070f2c215f287853e605c51c68b8db81abfb",
+      "bytes": 152,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "986b663d52cd19595d06c88de142070f2c215f287853e605c51c68b8db81abfb"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_avatar_2026-11-03/oracle/reference/composition_test.dart.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "f717691aead9ed885d59f2782ddef5b10a5ff31ada840d24314a1206c5c12053",
+      "bytes": 4557,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "f717691aead9ed885d59f2782ddef5b10a5ff31ada840d24314a1206c5c12053"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_avatar_2026-11-03/oracle/reference/pubspec.lock.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "154adb3cd7ef34b71e2b90a5a722b2a77cac7f18f5646f7ad16599b71f370870",
+      "bytes": 5382,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "154adb3cd7ef34b71e2b90a5a722b2a77cac7f18f5646f7ad16599b71f370870"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_avatar_2026-11-03/oracle/reference/pubspec.yaml.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "4b2cf272400aaac56feb5716d7045972c6590443de84c10df94b6df0e75cfbf0",
+      "bytes": 166,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "4b2cf272400aaac56feb5716d7045972c6590443de84c10df94b6df0e75cfbf0"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_composition_2026-11-03/oracle/analysis_options.yaml",
+      "group": "analyzer-oracle-repair",
+      "sha256": "986b663d52cd19595d06c88de142070f2c215f287853e605c51c68b8db81abfb",
+      "bytes": 152,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "986b663d52cd19595d06c88de142070f2c215f287853e605c51c68b8db81abfb"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_composition_2026-11-03/oracle/reference/pubspec.lock.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "154adb3cd7ef34b71e2b90a5a722b2a77cac7f18f5646f7ad16599b71f370870",
+      "bytes": 5382,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "154adb3cd7ef34b71e2b90a5a722b2a77cac7f18f5646f7ad16599b71f370870"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_composition_2026-11-03/oracle/reference/pubspec.yaml.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "60eed17adbc27f17ba1dae402da197ac8079f26176b3dac71d84b54c6552c137",
+      "bytes": 171,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "60eed17adbc27f17ba1dae402da197ac8079f26176b3dac71d84b54c6552c137"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/older-ios-deferred-2026-11-05/installed-runtimes.json",
+      "group": "menu-older-ios-evidence",
+      "sha256": "782b97b2d997c8998cf949d2c04943548a85495edba3f7f13699d03c1a73376c",
+      "bytes": 42167,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "782b97b2d997c8998cf949d2c04943548a85495edba3f7f13699d03c1a73376c"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/older-ios-deferred-2026-11-05/logs/analyze.log.txt",
+      "group": "menu-older-ios-evidence",
+      "sha256": "33457cf355e6f58e7a605718fbd9126448553ec865049c3b0c839fbf76974518",
+      "bytes": 60,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "33457cf355e6f58e7a605718fbd9126448553ec865049c3b0c839fbf76974518"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/older-ios-deferred-2026-11-05/logs/dart-tests.log.txt",
+      "group": "menu-older-ios-evidence",
+      "sha256": "0b68ae9e46efd5632c6e6d444d353814ad8188144965adf59f29e945b33e1411",
+      "bytes": 23701,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "0b68ae9e46efd5632c6e6d444d353814ad8188144965adf59f29e945b33e1411"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/older-ios-deferred-2026-11-05/logs/format.log.txt",
+      "group": "menu-older-ios-evidence",
+      "sha256": "ebf8691cd9669b02dd9d748aaf543551b337b2beb44f2d128dc7ffbfa0318f03",
+      "bytes": 46,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "ebf8691cd9669b02dd9d748aaf543551b337b2beb44f2d128dc7ffbfa0318f03"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/older-ios-deferred-2026-11-05/logs/transport-tests.log.txt",
+      "group": "menu-older-ios-evidence",
+      "sha256": "ab06623e48bcaba3400f0cc1a935c036526968c6fa0d8bfecc9329b8fb692e11",
+      "bytes": 574,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "ab06623e48bcaba3400f0cc1a935c036526968c6fa0d8bfecc9329b8fb692e11"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/older-ios-deferred-2026-11-05/manifest.json",
+      "group": "menu-older-ios-evidence",
+      "sha256": "9a556c88cf68ee23e873507a39c60400f128f3273484443de5a1123ab9411c09",
+      "bytes": 5429,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "9a556c88cf68ee23e873507a39c60400f128f3273484443de5a1123ab9411c09"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/older-ios-deferred-2026-11-05/probe/AppDelegate.swift.txt",
+      "group": "menu-older-ios-evidence",
+      "sha256": "168247dacb206117b719ae75dac95cc21b13444bf83628623ed6bfac8bd2aba2",
+      "bytes": 7047,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "168247dacb206117b719ae75dac95cc21b13444bf83628623ed6bfac8bd2aba2"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/older-ios-deferred-2026-11-05/probe/Control.xcscheme.txt",
+      "group": "menu-older-ios-evidence",
+      "sha256": "16b3547ad82023e04bb92e6891c4180d6ac3fe3118a168fd7655e7b347fdd105",
+      "bytes": 2230,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "16b3547ad82023e04bb92e6891c4180d6ac3fe3118a168fd7655e7b347fdd105"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/older-ios-deferred-2026-11-05/probe/ControlTests-initial-query-failure.swift.txt",
+      "group": "menu-older-ios-evidence",
+      "sha256": "84bb98baa5e7c0eb827ede809307be66f843993f4865b6f1a524433734f0821f",
+      "bytes": 1850,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "84bb98baa5e7c0eb827ede809307be66f843993f4865b6f1a524433734f0821f"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/app_bar_native_menu_2026-11-03/implementation/older-ios-deferred-2026-11-05/probe/project.pbxproj.txt",
+      "group": "menu-older-ios-evidence",
+      "sha256": "64b58f03939819252d83f7e95c14224f869cdb1962d2cf58f36ced57586c2370",
+      "bytes": 15048,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "64b58f03939819252d83f7e95c14224f869cdb1962d2cf58f36ced57586c2370"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/cli_distribution_2026-11-03/README.md",
+      "group": "cli-distribution",
+      "sha256": "910f89793e4c5e9f058ab21ece18638d1c6b449bf35ef91adc34b2ec8212a7de",
+      "bytes": 19431,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "29de4a3c285f1d88db4f136d15b4fb651f62076f094fb66078c6cd1044355da4"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/cli_distribution_2026-11-03/evidence/android-device-master.json",
+      "group": "cli-distribution",
+      "sha256": "872650a2bf1765a2787a1d7c297e2073b284a49d7637b3ffe198ad5e500d5540",
+      "bytes": 7460,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "872650a2bf1765a2787a1d7c297e2073b284a49d7637b3ffe198ad5e500d5540"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/cli_distribution_2026-11-03/evidence/android-size.json",
+      "group": "cli-distribution",
+      "sha256": "5d67da534de9c68c0991471d37d58ed86c78c778c00227f30ad78ee4e9541fff",
+      "bytes": 8737,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "5d67da534de9c68c0991471d37d58ed86c78c778c00227f30ad78ee4e9541fff"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/cli_distribution_2026-11-03/evidence/device-spec.json",
+      "group": "cli-distribution",
+      "sha256": "4959727effe884cfc47c54a74b02190cfced3f7909a4ee6450fb03052f1d8012",
+      "bytes": 94,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "4959727effe884cfc47c54a74b02190cfced3f7909a4ee6450fb03052f1d8012"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/cli_distribution_2026-11-03/evidence/ios-exported-app-size.json",
+      "group": "cli-distribution",
+      "sha256": "90811e5315030e31b841a17b68e0df09d2442b51244ccf949713da3ba24b72fd",
+      "bytes": 4554,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "90811e5315030e31b841a17b68e0df09d2442b51244ccf949713da3ba24b72fd"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/cli_distribution_2026-11-03/evidence/ios-ipa-size.json",
+      "group": "cli-distribution",
+      "sha256": "81b2738707b8c089acaf2e3d1badfcde47294b06635fecd4126d2160f931038b",
+      "bytes": 8513,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "81b2738707b8c089acaf2e3d1badfcde47294b06635fecd4126d2160f931038b"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/cli_distribution_2026-11-03/evidence/ios-size.json",
+      "group": "cli-distribution",
+      "sha256": "454612ad52bbbe92e910ab3237034abf00d08032efc177cf221db9f2a83a63de",
+      "bytes": 4547,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "454612ad52bbbe92e910ab3237034abf00d08032efc177cf221db9f2a83a63de"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/cli_distribution_2026-11-03/measure.dart",
+      "group": "cli-distribution",
+      "sha256": "81e2f5f300404b53f6c6506ee814e7691d5521148e79db1b64837ec9e62e8fcd",
+      "bytes": 6558,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "81e2f5f300404b53f6c6506ee814e7691d5521148e79db1b64837ec9e62e8fcd"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/README.md",
+      "group": "analyzer-oracle-repair",
+      "sha256": "1a7dbeb04cd7c279303801e78da4c71a667c3d8f5549f5361c844edb6418368b",
+      "bytes": 11015,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "684f865bb9e37b4b6f85ed8b768565a0f9330fa4d3976fc02b5c9fa2d6b550b4"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/audit.json",
+      "group": "analyzer-oracle-repair",
+      "sha256": "f53dff4ace019bdb9992491757223604786bcc40dc5e8583edbebc2bd117e815",
+      "bytes": 13958,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "29460d11bc976df073e55c2994a3cfa1c31fa36a673840fb2d11ccbbcd98eec8"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/evidence/analysis-after.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "bc0ccaf321a3d5d4f1e371d6cea81c7d83a6e0332218b6f1f39cbe855ab03d7d",
+      "bytes": 74,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "bc0ccaf321a3d5d4f1e371d6cea81c7d83a6e0332218b6f1f39cbe855ab03d7d"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/evidence/analysis-before.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "f60a40e76c0ebec7e1ea43cd8bf1a9a05c404ce8781b0f89307b7ebe9b26604c",
+      "bytes": 25628,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "f60a40e76c0ebec7e1ea43cd8bf1a9a05c404ce8781b0f89307b7ebe9b26604c"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/evidence/analysis-current-path-sdk.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/evidence/audit-output.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/evidence/audit-result.json",
+      "group": "analyzer-oracle-repair",
+      "sha256": "34b9f204c9da4eb8ada48f030dd36804487085fb2e27a89f50d7228bfbcf2fbd",
+      "bytes": 56,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "34b9f204c9da4eb8ada48f030dd36804487085fb2e27a89f50d7228bfbcf2fbd"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/evidence/audit-tests.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "dac12e69d44de31d4f3847cfb76082c252d8cafe711ff302780d123aa61e349f",
+      "bytes": 88,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "dac12e69d44de31d4f3847cfb76082c252d8cafe711ff302780d123aa61e349f"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/evidence/diff-check.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "f6bb69f65336500997f771a0ba265c82e33de9607d8f8de14bf3269d793cbba5",
+      "bytes": 79,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "f6bb69f65336500997f771a0ba265c82e33de9607d8f8de14bf3269d793cbba5"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/evidence/flutter-oracles-first-attempt.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "71b0e6891a58e32c5f1e9c68b30308f25d04ba810b36e7c87ba97960d078b86b",
+      "bytes": 2528,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "71b0e6891a58e32c5f1e9c68b30308f25d04ba810b36e7c87ba97960d078b86b"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/evidence/flutter-oracles.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "ace8070b2716f87635ce83f27e9443f271fc9bcef03df8a5115420bfe250ad85",
+      "bytes": 3664,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "ace8070b2716f87635ce83f27e9443f271fc9bcef03df8a5115420bfe250ad85"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/evidence/format.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "e8c7a2f0198cd5d58e3095d1d9ccef288d15d0099e8f27eed3d3e509ce78c155",
+      "bytes": 47,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "e8c7a2f0198cd5d58e3095d1d9ccef288d15d0099e8f27eed3d3e509ce78c155"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/evidence/historical-compile.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "b3b5e8ec17ab1a71f065ec85a4be174c4f826aca0c244b900210092fead8a2e1",
+      "bytes": 1440,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "b3b5e8ec17ab1a71f065ec85a4be174c4f826aca0c244b900210092fead8a2e1"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/evidence/scoped-diff-check.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/evidence/wrong-sdk.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "0631e86128d4923121ef165c8de6afc332b73cc3388679cbd8870ca68f9dc25c",
+      "bytes": 573,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "0631e86128d4923121ef165c8de6afc332b73cc3388679cbd8870ca68f9dc25c"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/historical-source-checksums.sha256",
+      "group": "analyzer-oracle-repair",
+      "sha256": "e61a2948060e5ed9300833815cb81e88e2fc284a686b0bd79f92018f213dbe84",
+      "bytes": 1546,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "e61a2948060e5ed9300833815cb81e88e2fc284a686b0bd79f92018f213dbe84"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/provenance.json",
+      "group": "analyzer-oracle-repair",
+      "sha256": "980348a213a79664319e7a9a0b35fa9a21aa6f6eabe458124436fe4b2dbc8804",
+      "bytes": 22807,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "8e38e6dc73efea463ce8a67c739f73c9b533e26ee37bcc871f601f05e7aa5e6a"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/dart_analysis_2026-11-03/repair-checksums.sha256",
+      "group": "analyzer-oracle-repair",
+      "sha256": "5172eff3d3369520680a11495272c44b7e47ab270919a3dc4952a584a02fb045",
+      "bytes": 5603,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "eacaba9ae5e43c214844ecc9ac15385988e396251c3b4e4e71586022b1fd8aa4"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/native_circular_progress_2026-11-03/oracle/analysis_options.yaml",
+      "group": "analyzer-oracle-repair",
+      "sha256": "986b663d52cd19595d06c88de142070f2c215f287853e605c51c68b8db81abfb",
+      "bytes": 152,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "986b663d52cd19595d06c88de142070f2c215f287853e605c51c68b8db81abfb"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/native_circular_progress_2026-11-03/oracle/pubspec.lock",
+      "group": "analyzer-oracle-repair",
+      "sha256": "4267bd083c004cae650d225b5cc0dee603525d94e73f0ba65a5d30fd046afb5b",
+      "bytes": 5605,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "4267bd083c004cae650d225b5cc0dee603525d94e73f0ba65a5d30fd046afb5b"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/native_circular_progress_2026-11-03/oracle/pubspec.yaml",
+      "group": "analyzer-oracle-repair",
+      "sha256": "74c01ab0b149c052141ab9f19b58ab6add3398b46b8fe5215b0400c20e674638",
+      "bytes": 195,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "74c01ab0b149c052141ab9f19b58ab6add3398b46b8fe5215b0400c20e674638"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/native_circular_progress_2026-11-03/oracle/test/flutter_progress_oracle_test.dart",
+      "group": "analyzer-oracle-repair",
+      "sha256": "f6799f936b864a1f0c528f18b76f9ec22e948acb8a8184d91dbd39891eaf43a0",
+      "bytes": 3067,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "f6799f936b864a1f0c528f18b76f9ec22e948acb8a8184d91dbd39891eaf43a0"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/native_circular_progress_2026-11-03/reference/flutter_progress_oracle_test.dart.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "2ad57c6332ba3b10ecef2300b5c5e800a18032b4a72e5570968ae707e5f4335f",
+      "bytes": 3189,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "2ad57c6332ba3b10ecef2300b5c5e800a18032b4a72e5570968ae707e5f4335f"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/application/main.dart.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "0110d4b1d3b1311d3b1896182972ec66cda2c4209a674b555528c110a54ff29d",
+      "bytes": 6613,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "0110d4b1d3b1311d3b1896182972ec66cda2c4209a674b555528c110a54ff29d"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/overflow/application/main.dart.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "ab2783f5a442d16efa01141ee8fcc699903a645a8f6f73de2f815a4aae2d59ad",
+      "bytes": 7098,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "ab2783f5a442d16efa01141ee8fcc699903a645a8f6f73de2f815a4aae2d59ad"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/stage_3_appbar_evidence/image_scroll_2026-10-26/fixture.dart.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "d2dbd4812893925386a0b6f20eb266323ce24f0e8c6d36c811777a6835f016b5",
+      "bytes": 2463,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "d2dbd4812893925386a0b6f20eb266323ce24f0e8c6d36c811777a6835f016b5"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/results-lifecycle/ordinary-column-publication-reproduction.dart.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "6bff659e871d512a2f7a50b3d785ac028fb90dcfcc3fb64c56a5cf2f20246ed5",
+      "bytes": 4327,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "6bff659e871d512a2f7a50b3d785ac028fb90dcfcc3fb64c56a5cf2f20246ed5"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/followup_keyboard_policy_acceptance.dart.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "e17670989c598470b11504c64f9ae269ea77a58b8a58a4f1bc183dd60628accd",
+      "bytes": 4448,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "e17670989c598470b11504c64f9ae269ea77a58b8a58a4f1bc183dd60628accd"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/followup_search_entry_acceptance.dart.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "c8b49b8ad6771137d24636a181cc2e5c3c01f97a78d9e547de7ab7216d1a1168",
+      "bytes": 11650,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "c8b49b8ad6771137d24636a181cc2e5c3c01f97a78d9e547de7ab7216d1a1168"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/search_corrections_acceptance.dart.txt",
+      "group": "analyzer-oracle-repair",
+      "sha256": "9558c2e9a37c3e57e89ec5af6538fb3352b8035e7065252ff58829bc9cfab37a",
+      "bytes": 4999,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "9558c2e9a37c3e57e89ec5af6538fb3352b8035e7065252ff58829bc9cfab37a"
+    },
+    {
+      "status": "??",
+      "path": "examples/counter/android/java_pid22472.hprof",
+      "group": "EXCLUDE owner application/project/assets or heap dump",
+      "sha256": "b95298a5d38e13a522ab7f68bfe957c92167fce8b422e35f80c0d7cd2f2ad147",
+      "bytes": 222237062,
+      "disposition": "excluded: preserve owner application/assets/project or heap dump; never staged",
+      "reviewed_sha256": "b95298a5d38e13a522ab7f68bfe957c92167fce8b422e35f80c0d7cd2f2ad147"
+    },
+    {
+      "status": "??",
+      "path": "examples/counter/assets/sitting 1.png",
+      "group": "EXCLUDE owner application/project/assets or heap dump",
+      "sha256": "3afc16ea5e79f2d132ca856d9bcb147be8572ac08c4edf0d562a77ef21808a0e",
+      "bytes": 460953,
+      "disposition": "excluded: preserve owner application/assets/project or heap dump; never staged",
+      "reviewed_sha256": "3afc16ea5e79f2d132ca856d9bcb147be8572ac08c4edf0d562a77ef21808a0e"
+    },
+    {
+      "status": "??",
+      "path": "examples/counter/assets/smile-gb3f5a94c1_1280.jpg",
+      "group": "EXCLUDE owner application/project/assets or heap dump",
+      "sha256": "81e238e82d3f063b5a2e277460de4aceb25a09628a5d8c85f57df1b9421d4797",
+      "bytes": 254933,
+      "disposition": "excluded: preserve owner application/assets/project or heap dump; never staged",
+      "reviewed_sha256": "81e238e82d3f063b5a2e277460de4aceb25a09628a5d8c85f57df1b9421d4797"
+    },
+    {
+      "status": "??",
+      "path": "examples/counter/lib/form_page.dart",
+      "group": "EXCLUDE owner application/project/assets or heap dump",
+      "sha256": "dac34f0fcfd08ba578063afe6c4aa05033fb32fb35718f58917e5f9a56ee2bb8",
+      "bytes": 2615,
+      "disposition": "excluded: preserve owner application/assets/project or heap dump; never staged",
+      "reviewed_sha256": "dac34f0fcfd08ba578063afe6c4aa05033fb32fb35718f58917e5f9a56ee2bb8"
+    },
+    {
+      "status": "??",
+      "path": "tool/evidence/task_oracles.dart",
+      "group": "analyzer-oracle-repair",
+      "sha256": "a6c4139d923da68a96ef142e5cb8ee4f7d563b369b136d22c28b193c975c4de8",
+      "bytes": 1498,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "a6c4139d923da68a96ef142e5cb8ee4f7d563b369b136d22c28b193c975c4de8"
+    },
+    {
+      "status": "??",
+      "path": "tool/evidence/task_sources.dart",
+      "group": "analyzer-oracle-repair",
+      "sha256": "d000c7386e10b15bcb556a406ba90c381b755f746473bab625522e71e0a8ab7c",
+      "bytes": 1367,
+      "disposition": "include in named logical group",
+      "reviewed_sha256": "d000c7386e10b15bcb556a406ba90c381b755f746473bab625522e71e0a8ab7c"
+    }
+  ],
+  "discovered_ignored_dependencies": [
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/excerpts/followup-owner-dart-geometry.log",
+      "linked_from": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/keyboard-spacing-alignment-followup.md",
+      "bytes": 2283,
+      "sha256": "61d8067a26adfaab91c9b7f22b83d2472dfdbb719b71a2a4dfadb88c2b69c734",
+      "disposition": "include: compact ignored historical excerpt required by reviewed documentation",
+      "group": "analyzer-oracle-repair",
+      "historical_checksum_verified": true
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/excerpts/followup-owner-geometry.log",
+      "linked_from": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/keyboard-spacing-alignment-followup.md",
+      "bytes": 168,
+      "sha256": "8e27b1eb38511ffa5ebb49cfd90ae62601b13ab47ea62eaa7da1cb02a504af53",
+      "disposition": "include: compact ignored historical excerpt required by reviewed documentation",
+      "group": "analyzer-oracle-repair",
+      "historical_checksum_verified": true
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/excerpts/geometry-26.log",
+      "linked_from": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/README.md",
+      "bytes": 7733,
+      "sha256": "802bd33aae1530973811c0df3d6f68df00f26150253af4398447333672683ca1",
+      "disposition": "include: compact ignored historical excerpt required by reviewed documentation",
+      "group": "analyzer-oracle-repair",
+      "historical_checksum_verified": true
+    },
+    {
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/excerpts/geometry-27.log",
+      "linked_from": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/README.md",
+      "bytes": 7502,
+      "sha256": "4c22d04ba232615cc1e19fc692bedab1fe5230e5005833237484373bc87dc6af",
+      "disposition": "include: compact ignored historical excerpt required by reviewed documentation",
+      "group": "analyzer-oracle-repair",
+      "historical_checksum_verified": true
+    }
+  ],
+  "review_created_files": [
+    {
+      "path": "docs/tasks/native_circular_progress_2026-11-03/maintained-hosted-tests.md",
+      "group": "progress-acceptance"
+    },
+    {
+      "path": "docs/tasks/repository_review_2026-11-07/README.md",
+      "group": "final-review-record"
+    },
+    {
+      "path": "docs/tasks/repository_review_2026-11-07/concurrent-owner-changes.json",
+      "group": "final-review-record"
+    },
+    {
+      "path": "docs/tasks/repository_review_2026-11-07/document-audit-config.json",
+      "group": "final-review-record"
+    },
+    {
+      "path": "docs/tasks/repository_review_2026-11-07/document-audit.json",
+      "group": "final-review-record"
+    },
+    {
+      "path": "docs/tasks/repository_review_2026-11-07/inventory.json",
+      "group": "final-review-record"
+    },
+    {
+      "path": "docs/tasks/repository_review_2026-11-07/sdk.json",
+      "group": "final-review-record"
+    },
+    {
+      "path": "docs/tasks/repository_review_2026-11-07/validation.json",
+      "group": "final-review-record"
+    },
+    {
+      "path": "docs/tasks/repository_review_2026-11-07/remaining-uncommitted.json",
+      "group": "final-review-record"
+    }
+  ],
+  "concurrent_additions": [
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/api-audit.md",
+      "sha256": "75a632092dbdeca2660218b1292843067b9fd32dd46cba537c5267f6624d26af",
+      "bytes": 9846,
+      "reason": "Concurrent planning addition created after the initial inventory and frozen reviewed snapshot; leave unstaged until owner confirms it is ready for review/commit"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/proposal.md",
+      "sha256": "6ba80f5068f56a93583bd418276632fcfecea75eee7f85dbb2a9e067cd5a5cb0",
+      "bytes": 19380,
+      "reason": "Concurrent planning addition created after the initial inventory and frozen reviewed snapshot; leave unstaged until owner confirms it is ready for review/commit"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/protected-before.sha256",
+      "sha256": "f080b4e8e4ff2772b2d335060dbd8079784c11273770e622f27c040cc8c239d7",
+      "bytes": 341,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/evidence/flutter-image-fit.json",
+      "sha256": "59fde96436755b0f45d2e4a36add18830129d4b8c95431d8ce53f05c5b5e1216",
+      "bytes": 4179,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/evidence/flutter-image-sizing.json",
+      "sha256": "3a4672698967048968e7354998314ff87383e27f147a450b7447aa22b4f3c80c",
+      "bytes": 8288,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/oracle/analysis_options.yaml",
+      "sha256": "ab3ed7e98f7bb7541d1d58569380dad893a482f5ea9911be1e4a511eb83a3dae",
+      "bytes": 68,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/oracle/pubspec.lock",
+      "sha256": "4267bd083c004cae650d225b5cc0dee603525d94e73f0ba65a5d30fd046afb5b",
+      "bytes": 5605,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/oracle/pubspec.yaml",
+      "sha256": "7299dfe39e79b94473c7a12dd434ae7b5624079b7583bcda98c22320fe9839c1",
+      "bytes": 194,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/oracle/test/image_contract_test.dart",
+      "sha256": "d782e445a4ad0ffa3528d0039d09895b2ebe2a3cb67e9325983d8a1a190db8af",
+      "bytes": 7685,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    },
+    {
+      "status": "??",
+      "path": "examples/counter/lib/chat/conversation.dart",
+      "sha256": "efdd1d19c2d9984481f6ff90726840a810aefef46bf8a60868e0aa1271c4e39f",
+      "bytes": 3767,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    }
+  ]
+}

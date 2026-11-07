@@ -1,0 +1,241 @@
+{
+  "baseline_revision": "180ecfdb1b93c4b8e4f9482cf88cb81a053ea240",
+  "diagnostics_before": {
+    "docs/tasks/native_circular_progress_2026-11-03/reference/flutter_progress_oracle_test.dart": 90,
+    "docs/tasks/app_bar_avatar_2026-11-03/oracle/test/composition_test.dart": 2,
+    "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/application/main.dart": 2,
+    "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/overflow/application/main.dart": 2,
+    "docs/tasks/stage_3_appbar_evidence/image_scroll_2026-10-26/fixture.dart": 1,
+    "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/results-lifecycle/ordinary-column-publication-reproduction.dart": 2,
+    "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/followup_keyboard_policy_acceptance.dart": 2,
+    "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/followup_search_entry_acceptance.dart": 2,
+    "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/search_corrections_acceptance.dart": 2
+  },
+  "protected": {
+    "examples/counter/lib/app_bar_avatar_main.dart": "d70189cc3001aa59e8738cb8cdc6e32f30d9ff230d8ce2f14fba85c98ebd9552",
+    "examples/counter/lib/app_bar_button_hosting_acceptance.dart": "fdd07526c2ee56ec953a533bfeb12f1e3560e2734d28347f16ff365074d1af13",
+    "examples/counter/lib/app_bar_composition_main.dart": "b2e1b832a578a386bbc9ae39d71795958f7a38a0c1bd3bef2811519bc2bc3d52",
+    "examples/counter/lib/app_bar_example.dart": "98db0b61c5b3ca65f23cf06042e00a493311fd5dadd0ad025afa617d34bb84e1",
+    "examples/counter/lib/app_bar_leading_acceptance.dart": "f4912e2644d5f132967f739c515a0d47aa748919a09f4ef0af47742b00275b7c",
+    "examples/counter/lib/app_bar_search_acceptance.dart": "918438a031fd83a03e0c70f583c74eb130a55d448ab47e7e774bb8fd322f2a68",
+    "examples/counter/lib/app_bar_sheet_main.dart": "806566ba45441dbe37b7de14b231868d1a3068a3a3f29e9fab4cd30cef80476b",
+    "examples/counter/lib/app_bar_title_acceptance.dart": "d1683527de33a1d9822bd35b10cf44c42002f14f158de280f88c0c0696b8a811",
+    "examples/counter/lib/appbar_direction_acceptance.dart": "f3e7ae5b57c488cbc06e03ddc7682c0f0d8a407e1829c75a35dea605d9190fb5",
+    "examples/counter/lib/box_decoration_surface.dart": "f619f548c5de395978460546bb20ed39b8c50a6edd2ab3155ad953911372e6b8",
+    "examples/counter/lib/button_demo.dart": "af436a79622380b66f7f4cc09be6a6d6ee099ca9d4dd3f74d764431afaaeea02",
+    "examples/counter/lib/circular_progress_main.dart": "640dea1654ccaecbba3348197a62d2a5731f4ebcd3ac0d35d20a67223a828cf9",
+    "examples/counter/lib/circular_progress_options_main.dart": "81474b47751976b5b02fb3adaa4865c1e5a172ed7e64a9f6ba2fdbc54e0b7ea2",
+    "examples/counter/lib/counter.dart": "7f18bb90daa9dca7403e4d7a784ba014e2d4a58f05e8f3eaa8b87548fa6533ce",
+    "examples/counter/lib/counter_acceptance_main.dart": "957b29ac0a6eacf2a8f8a722f433f1d9cfdc7960db271a94611f261c9dfbc687",
+    "examples/counter/lib/environment_surface.dart": "d807a49ad6285036412507bc8102352ccec4f14bd5340fc4941a7abe64331ab4",
+    "examples/counter/lib/form_page.dart": "dac34f0fcfd08ba578063afe6c4aa05033fb32fb35718f58917e5f9a56ee2bb8",
+    "examples/counter/lib/form_screen.dart": "ded5bc1822f11bbae461e29d43fbfaef2b96ec59ed748e276744f1585878a3e1",
+    "examples/counter/lib/formatter_acceptance_main.dart": "c6a69b5895efbff9db21da400c1fdb7bfb85a2a324b703d2254dc43851cb7e82",
+    "examples/counter/lib/grid_screen.dart": "848fdc397d792fb6e51dbdde48875ccf382d51391a978b5b8849c26201f19d8f",
+    "examples/counter/lib/icon_button.dart": "8e844f802deaa9b1ae0173608e1885a47a51d9f4dbb9648f20d9cbf61e73304f",
+    "examples/counter/lib/icon_button_app_bar_demo.dart": "1f43e35be746aef557aef57f4996513981fe2f5ea645879b47131f704472233e",
+    "examples/counter/lib/icon_leaf_acceptance.dart": "e4d7a3033ca6592fd9b855ccd7c6fa08c1bbf3987aa48bb54351401e5496be3f",
+    "examples/counter/lib/images.dart": "641115f7deb276bc61967ba74da6353de62dea50524a8252cc7a70aebf9df4fc",
+    "examples/counter/lib/main.dart": "1a8a853672b552c46ccec296aa79312b0fe3263f398d64849f8251284eae6444",
+    "examples/counter/lib/managed_app_bar_body_acceptance.dart": "806185bd35ef47515addd36650d3a0bfe38dd2c80d46142d9a1fc931825cc373",
+    "examples/counter/lib/managed_app_bar_lifecycle_acceptance.dart": "66e48215a483e63e00686dcd36e8150f0fabdf006b46b7ce604f1f10e15589d1",
+    "examples/counter/lib/multiline_paste_acceptance_main.dart": "ddbdbd648deac781158d2589b8aee4df544b9c6305652d4ec6b20ea8e8ab6068",
+    "examples/counter/lib/native_button_icon_metrics_acceptance.dart": "f77efd784ba5623865c866b5b8b1d19861c66bb4f9872231e6528219f5d16515",
+    "examples/counter/lib/native_button_typography_acceptance.dart": "9464a2cf863a51e4509438202b00fb064c4720455425fb288332ee4e6b0bd16e",
+    "examples/counter/lib/navigation_cold_policy_error_main.dart": "d46eb9d8c50ba3a89f2d74002266c8409782654ff8662b7eb36e193ed161af01",
+    "examples/counter/lib/navigation_editor_main.dart": "f0eeb46fb0affa47d067d35701551f059e9f2c1b04bf0fc516c371fa063c546b",
+    "examples/counter/lib/navigation_external_driver_main.dart": "fc00839ef00cd4da1850344593fe53c20ad679c0c89a34fa97900bce3e255cee",
+    "examples/counter/lib/navigation_gesture_priority_main.dart": "36e2940c4dbb53ed148afe15b26a5fab997fe9c844c55b616c4fa5a784c1c789",
+    "examples/counter/lib/navigation_imperative_ingress_main.dart": "be91fcf8b5ad74988b4508d5206ec1ab3ae0e14e4a7351e3b0383fef8ff99dc8",
+    "examples/counter/lib/navigation_input_acceptance_main.dart": "587710e501387258b2f6c0489e1186196e8b3f18d6aea7a23f527f03be482f55",
+    "examples/counter/lib/navigation_interactive_acceptance_main.dart": "629ecace2dcc5584a8a869a53070fdd18de5372249a1ac112ad8d1917ea614b6",
+    "examples/counter/lib/navigation_modal_main.dart": "42a1b81b1f51cb981af3f177fea48ff707878859e324aca4b1f9e1ae2a3238a2",
+    "examples/counter/lib/navigation_modal_retirement_main.dart": "b318be38a8b304bff1d9cd326a024e91aa8eba3d525984a576975d026521e503",
+    "examples/counter/lib/navigation_nested_retirement_main.dart": "59f04b6a487cd026c237130a8e9f599487c6eadadcc1d1e60c5fd9cfe56acc3d",
+    "examples/counter/lib/navigation_policy_main.dart": "6e400a6a8b8f0aa3be077550dbbb9aa33af408305a1826e27dec3c298cc133f0",
+    "examples/counter/lib/navigation_public_main.dart": "9fadbdba83ef7080dc0df9d4bbe9f4ad52f532a8e5b86a84bddf412eba1c904f",
+    "examples/counter/lib/navigation_retirement_back_overlap_main.dart": "b639c26c9a2e4411cdc3b076286ce20427c63312efe19800c86ad1ecc8698e66",
+    "examples/counter/lib/navigation_retirement_main.dart": "6174d87873f800a3e74d5fb7f197af8a1703f7def1a955891b8854fdca90c2ad",
+    "examples/counter/lib/navigation_router_main.dart": "54fa377a55fac9c6a14f5c55b74b908a9b472bc7f68dc6ae6e1e64810dad0610",
+    "examples/counter/lib/navigation_runtime_main.dart": "6f5fbf0b9537b59f49e462048f1e7719466549fd075f9f13bf727763b9b2b7c3",
+    "examples/counter/lib/navigation_sheet_main.dart": "cff148a1de588c7eea79031a9327eee24d1c638b9a08e9ab4ead4d3403490234",
+    "examples/counter/lib/navigation_sheet_retirement_main.dart": "fccf6341cf417b3a3c805ff872113ca6575a6c6ad0906df1d743ee7de2e755e1",
+    "examples/counter/lib/navigation_sheet_retirement_sibling_main.dart": "de69ac6bcba3a1277adcab1d2f9e2e9275ee49976fc38eae8fc302d8055dd125",
+    "examples/counter/lib/navigation_suffix_acceptance_main.dart": "8392e457de58de5bc87b6619bbb8892fb8792b7285a02cbc693f19ef79279bbe",
+    "examples/counter/lib/scaffold_demo.dart": "f0dac5edf33ea1d7bc3e7cb5fb81d08734de2570ceaf987f08ae4077a7957c79",
+    "examples/counter/lib/scroll_screen.dart": "c392f030dbaec30fc6242b3f3609e9f312ae582712842604abb3800385e9e2ac",
+    "examples/counter/lib/scroll_surface.dart": "5c69c25278e9761135de5f92675056994574a0538c77f38948fe7631df7fd895",
+    "examples/counter/lib/search_accessibility_acceptance.dart": "41f6f4e591b12e3f9507e6f4437a8becbcfcebb7ab002df73d0ec05a48415193",
+    "examples/counter/lib/search_bg_variants_acceptance.dart": "55b796ba43e1da3390099a639d4a02a2997fa9906b51f36d8254d580eb5ca0d7",
+    "examples/counter/lib/search_entry_acceptance.dart": "c8b49b8ad6771137d24636a181cc2e5c3c01f97a78d9e547de7ab7216d1a1168",
+    "examples/counter/lib/search_large_rtl_acceptance.dart": "cbe19ea59c33d979fda0f776cd7521d587b27c1649fa46202c2a7c1da63ea2d5",
+    "examples/counter/lib/search_lifecycle_acceptance.dart": "ee745a3c56e61c82f1c42be54515ed596b3d1742c8ea9caf24d64dea1d42b4ef",
+    "examples/counter/lib/search_placement_acceptance.dart": "a82c909ded7dfd37cdc3de9cec9c2368bb62ba604421a637500ebe49b0e8e623",
+    "examples/counter/lib/search_query_retention_acceptance.dart": "09b9e301e1e289a5ef98d12a6e3970397d79a2a429b47d7b33f1465ff2dcb042",
+    "examples/counter/lib/search_results_lifecycle_acceptance.dart": "8af5e0830582a3fff86a8ddaae25f805d23e3aaf90fbd8a0eeff848e52139892",
+    "examples/counter/lib/search_retained_reopen_acceptance.dart": "90cee883e8fc5351a8986c69f13bc514cad04e85e9cad3585e0c06cdfe6071c8",
+    "examples/counter/lib/static_app_bar_acceptance.dart": "d691a9e7d431c1614b562f10883777072536ddf7b4046452c9e94bc53fdd4a34",
+    "examples/counter/lib/subtitle_theme_acceptance.dart": "69fa414aa2b8098b95ebde69721a04118b69f37d531ad580de7f3bff323e597c",
+    "examples/counter/lib/text_button_acceptance.dart": "f7be87e97276b8aeaa6fffaf1477f6f0b3a3cfd6a1f6ce8edaa0906dfe9a3b42",
+    "examples/counter/lib/text_button_demo.dart": "e810ed3c7ae43e06972a72fcd88e7a387c5dbe91b841f9b365580fda528abea1",
+    "examples/counter/lib/text_input_surface.dart": "ec588348f338c8ae7a95db71ba6b2fe47582f2f71c758403a8072f497a04b892",
+    "examples/counter/lib/text_selection_surface.dart": "600b6fa5f5f5d2777c1f95e4c0fc4a9f7bfc78c0b5366c53dca1f6a5ca9f91fc",
+    "examples/counter/lib/theme_acceptance.dart": "1e2a9459cda6c84ba1fc3a15d9626f0988ac97eb5ffc119b0f252d28c4a1eca1",
+    "examples/counter/lib/theme_demo.dart": "f3c7c95566ae7d94f7723b6aa38d64b7e0aa940f8ace58f3704d5773d37544fb",
+    "examples/counter/ios/.DS_Store": "e51ae83140112afa609c43a98a04fd9dc6806368a29c319050e0bc6b2e647b09",
+    "examples/counter/ios/.gitignore": "37380775aeb2499662b7aca80f4ac4c95ae827c3ba2bfa179aa3e9af4812c623"
+  },
+  "relocations": [
+    {
+      "old_path": "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/application/main.dart",
+      "path": "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/application/main.dart.txt",
+      "sha256": "0110d4b1d3b1311d3b1896182972ec66cda2c4209a674b555528c110a54ff29d",
+      "classification": "historical reproduction source"
+    },
+    {
+      "old_path": "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/overflow/application/main.dart",
+      "path": "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/overflow/application/main.dart.txt",
+      "sha256": "ab2783f5a442d16efa01141ee8fcc699903a645a8f6f73de2f815a4aae2d59ad",
+      "classification": "historical reproduction source"
+    },
+    {
+      "old_path": "docs/tasks/stage_3_appbar_evidence/image_scroll_2026-10-26/fixture.dart",
+      "path": "docs/tasks/stage_3_appbar_evidence/image_scroll_2026-10-26/fixture.dart.txt",
+      "sha256": "d2dbd4812893925386a0b6f20eb266323ce24f0e8c6d36c811777a6835f016b5",
+      "classification": "historical reproduction source"
+    },
+    {
+      "old_path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/results-lifecycle/ordinary-column-publication-reproduction.dart",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/results-lifecycle/ordinary-column-publication-reproduction.dart.txt",
+      "sha256": "6bff659e871d512a2f7a50b3d785ac028fb90dcfcc3fb64c56a5cf2f20246ed5",
+      "classification": "historical reproduction source"
+    },
+    {
+      "old_path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/followup_keyboard_policy_acceptance.dart",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/followup_keyboard_policy_acceptance.dart.txt",
+      "sha256": "e17670989c598470b11504c64f9ae269ea77a58b8a58a4f1bc183dd60628accd",
+      "classification": "historical reproduction source"
+    },
+    {
+      "old_path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/followup_search_entry_acceptance.dart",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/followup_search_entry_acceptance.dart.txt",
+      "sha256": "c8b49b8ad6771137d24636a181cc2e5c3c01f97a78d9e547de7ab7216d1a1168",
+      "classification": "historical reproduction source"
+    },
+    {
+      "old_path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/search_corrections_acceptance.dart",
+      "path": "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/search_corrections_acceptance.dart.txt",
+      "sha256": "9558c2e9a37c3e57e89ec5af6538fb3352b8035e7065252ff58829bc9cfab37a",
+      "classification": "historical reproduction source"
+    },
+    {
+      "old_path": "docs/tasks/native_circular_progress_2026-11-03/reference/flutter_progress_oracle_test.dart",
+      "path": "docs/tasks/native_circular_progress_2026-11-03/reference/flutter_progress_oracle_test.dart.txt",
+      "sha256": "2ad57c6332ba3b10ecef2300b5c5e800a18032b4a72e5570968ae707e5f4335f",
+      "classification": "historical reproduction source"
+    }
+  ],
+  "documents_before": {
+    "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/implementation-followup.md": "5276a039f361bfc531156603a6f78033db71244c5eadc98b42c781b82d678127",
+    "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/overflow/README.md": "3787790da4729f5c833a61a6703e0bd24b2f65974d2ac883dc54067252162877",
+    "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/overflow-followup.md": "1bfdb6ad448cc6416410da7a2aa8eb46e9c9ae1a6a39cd7ee326659d10101cfc",
+    "docs/tasks/stage_3_appbar_evidence/image_scroll_2026-10-26/README.md": "0cd07846bb6b8069e037e1e73c0d0be24d1208e00be825c0b4dd6d47b57cfb91",
+    "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/results-lifecycle-implementation.md": "4cf8c09ab3425348934766d044f0cd814d4c010ccc0d8003ba790c7dbc780c0d",
+    "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/final-commit-review/README.md": "2ca7ebe8f7b14822d88c894ca9e54060f5917ca2b3dd85fe491923e34be5334e",
+    "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/keyboard-spacing-alignment-followup.md": "c9eba9f2092ce2be94d7e4eb7bf0a36f3791994c1f7d1a2b017747adc7d61993",
+    "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/README.md": "61b5db97a7a89b5d0eb35cfaf532c40ba8d53fc9719884d0d2309b6cd236045a",
+    "docs/tasks/native_circular_progress_2026-11-03/api-audit.md": "65c39821a19ea335ce18926665372a40be554dbcd0e2a0869fd5bf814357168c",
+    "docs/tasks/native_circular_progress_2026-11-03/reference/README.md": "63dc2ac481df00f28fcc17cbf6c5fd394d4dd66ae121db71ed9a71dafb48eae7"
+  },
+  "historical_manifests": {
+    "docs/tasks/app_bar_avatar_2026-11-03/evidence/source-manifest.json": "76beba2e41abe799317b31955530e18710b6fcf86edb3705dc0570d3bbe6b0ce",
+    "docs/tasks/app_bar_avatar_2026-11-03/evidence/artifact-manifest.json": "c1255ef1a8314a753139c665bd1a54983410e0d0d3dc0e9a1823ba76d2328209",
+    "docs/tasks/native_circular_progress_2026-11-03/evidence/artifact-manifest.json": "45468b5167430b0a2c043b68087b2f119f99f12e7154f2129876c809abd3794d",
+    "docs/tasks/native_circular_progress_commit_2026-11-03/inventory.json": "076048197db10da6cf7a0379d62c2bad6864677b02c43bbd6bdb19a344bfa91f",
+    "docs/tasks/native_circular_progress_commit_2026-11-03/registration.json": "a4b5ff274d050aa64ff06240836e0bc4e95b527f77c163939caa2f75d75cbaf5",
+    "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/SHA256SUMS": "a636a81744419a843dd7f31f20fd720b153f35d315fddccb46f6b32b52f0014b",
+    "docs/tasks/app_bar_composition_2026-11-03/evidence/source-manifest.json": "7d10c1e236c3a30401ebb286e6d9aad44ba01fe7b3309f5f7c3072f9cfd82634",
+    "docs/tasks/app_bar_composition_2026-11-03/evidence/artifact-manifest.json": "20c5e94e7de65d830c5b1f5f40e654478353fac9ae04c7648521d59dfdb3f532"
+  },
+  "maintained_before": {
+    "docs/tasks/app_bar_avatar_2026-11-03/oracle/test/composition_test.dart": "f717691aead9ed885d59f2782ddef5b10a5ff31ada840d24314a1206c5c12053"
+  },
+  "oracle_originals": [
+    {
+      "old_path": "docs/tasks/app_bar_avatar_2026-11-03/oracle/pubspec.yaml",
+      "path": "docs/tasks/app_bar_avatar_2026-11-03/oracle/reference/pubspec.yaml.txt",
+      "sha256": "4b2cf272400aaac56feb5716d7045972c6590443de84c10df94b6df0e75cfbf0"
+    },
+    {
+      "old_path": "docs/tasks/app_bar_avatar_2026-11-03/oracle/pubspec.lock",
+      "path": "docs/tasks/app_bar_avatar_2026-11-03/oracle/reference/pubspec.lock.txt",
+      "sha256": "154adb3cd7ef34b71e2b90a5a722b2a77cac7f18f5646f7ad16599b71f370870"
+    },
+    {
+      "old_path": "docs/tasks/app_bar_composition_2026-11-03/oracle/pubspec.yaml",
+      "path": "docs/tasks/app_bar_composition_2026-11-03/oracle/reference/pubspec.yaml.txt",
+      "sha256": "60eed17adbc27f17ba1dae402da197ac8079f26176b3dac71d84b54c6552c137"
+    },
+    {
+      "old_path": "docs/tasks/app_bar_composition_2026-11-03/oracle/pubspec.lock",
+      "path": "docs/tasks/app_bar_composition_2026-11-03/oracle/reference/pubspec.lock.txt",
+      "sha256": "154adb3cd7ef34b71e2b90a5a722b2a77cac7f18f5646f7ad16599b71f370870"
+    },
+    {
+      "old_path": "docs/tasks/app_bar_avatar_2026-11-03/oracle/test/composition_test.dart",
+      "path": "docs/tasks/app_bar_avatar_2026-11-03/oracle/reference/composition_test.dart.txt",
+      "sha256": "f717691aead9ed885d59f2782ddef5b10a5ff31ada840d24314a1206c5c12053"
+    }
+  ],
+  "initial_observation": {
+    "command": "dart analyze docs/tasks --format machine",
+    "sdk": "Dart 3.13.5 bundled with Flutter 3.47.6",
+    "issues": 116,
+    "progress": 90,
+    "menu": 11,
+    "other": 15,
+    "note": "First fresh observation in chat; by the separately saved baseline run the concurrent menu task had converted its proposal to Markdown, leaving 105 issues."
+  },
+  "historical_resolution_note": "Resolve old_path through relocations/oracle_originals to byte-preserved source. Maintained oracle sources are separate current checks. Historical manifests and recorded expected hashes remain unchanged; use historical-source-checksums.sha256 for affected recorded entries. Progress original artifact hash predates packaging formatting: registration.json records that exception.",
+  "documents_after": {
+    "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/implementation-followup.md": "28e9bd4d60d57b23d4866a6d1192f141f5f21444551a3d29eee021e65cb6b389",
+    "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/overflow/README.md": "0230e68881388a44c6a73fbc60717ed1cfb7d29596ed61a3cbbad1c148c4513b",
+    "docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/overflow-followup.md": "638edc7c1c099e0e00310e164454ff3a3d37d193ffa0a896ca7c5eae66ee404d",
+    "docs/tasks/stage_3_appbar_evidence/image_scroll_2026-10-26/README.md": "66782d089463ef8b103f6707e66b3504073c14d8d7617fbf70e83458e4af7ad6",
+    "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/results-lifecycle-implementation.md": "f4e4eb379ca2e81d835232a680bbc14f04b5772cac3e2593b4c2ffdd65c1cfc7",
+    "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/final-commit-review/README.md": "6c26acb58ac4bf72c028d28ce6d276ff3928d3d39923c5203bb246cb6804d3ee",
+    "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/keyboard-spacing-alignment-followup.md": "c21911f700689e51f8efb2f1d382687ad99595313259817ea2443f68e6bce439",
+    "docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/README.md": "c926256b2223da8f3c2c1be91911e4e74ab81c32997336dc2f46ba7911450a28",
+    "docs/tasks/native_circular_progress_2026-11-03/api-audit.md": "ed14ef730b5d1fd5ca9e6e190d8257f702f5e2d506333bcfdf3433528203082e",
+    "docs/tasks/native_circular_progress_2026-11-03/reference/README.md": "22d388b8a8d9ff1a6a183b529dc10b1f2a500938853bbe8af42f872b647927d3"
+  },
+  "maintained_after": {
+    "docs/tasks/native_circular_progress_2026-11-03/oracle/analysis_options.yaml": "986b663d52cd19595d06c88de142070f2c215f287853e605c51c68b8db81abfb",
+    "docs/tasks/native_circular_progress_2026-11-03/oracle/pubspec.yaml": "74c01ab0b149c052141ab9f19b58ab6add3398b46b8fe5215b0400c20e674638",
+    "docs/tasks/native_circular_progress_2026-11-03/oracle/pubspec.lock": "4267bd083c004cae650d225b5cc0dee603525d94e73f0ba65a5d30fd046afb5b",
+    "docs/tasks/native_circular_progress_2026-11-03/oracle/test/flutter_progress_oracle_test.dart": "f6799f936b864a1f0c528f18b76f9ec22e948acb8a8184d91dbd39891eaf43a0",
+    "docs/tasks/app_bar_avatar_2026-11-03/oracle/analysis_options.yaml": "986b663d52cd19595d06c88de142070f2c215f287853e605c51c68b8db81abfb",
+    "docs/tasks/app_bar_avatar_2026-11-03/oracle/pubspec.yaml": "88e1069430d1b9e5a7b87ab468676c76e1f6778156af319d55d770d3a5e36410",
+    "docs/tasks/app_bar_avatar_2026-11-03/oracle/pubspec.lock": "4267bd083c004cae650d225b5cc0dee603525d94e73f0ba65a5d30fd046afb5b",
+    "docs/tasks/app_bar_avatar_2026-11-03/oracle/test/composition_test.dart": "48baef8726f4ef25ac8574a9afb66e6912d8d3a1675578d9af2bc34b777debc6",
+    "docs/tasks/app_bar_composition_2026-11-03/oracle/analysis_options.yaml": "986b663d52cd19595d06c88de142070f2c215f287853e605c51c68b8db81abfb",
+    "docs/tasks/app_bar_composition_2026-11-03/oracle/pubspec.yaml": "cd4d6e9768828e2134c47e31a16aeafb35865cd8ff2a2b82047e8c83601dedb2",
+    "docs/tasks/app_bar_composition_2026-11-03/oracle/pubspec.lock": "4267bd083c004cae650d225b5cc0dee603525d94e73f0ba65a5d30fd046afb5b",
+    "docs/tasks/app_bar_composition_2026-11-03/oracle/test/composition_test.dart": "df072821141663d5a121ba0043eacb2ab88c47726fc78912201a53e9ef4cee14",
+    "tool/evidence/task_oracles.dart": "a6c4139d923da68a96ef142e5cb8ee4f7d563b369b136d22c28b193c975c4de8",
+    "tool/evidence/task_sources.dart": "d000c7386e10b15bcb556a406ba90c381b755f746473bab625522e71e0a8ab7c"
+  },
+  "repository_review_2026_11_07": {
+    "note": "The earlier analysis checkpoint observed stale uncommitted composition manifests. Repository review preserves the committed provenance, including unavailable Python source parity and composition commit registration. Historical result logs are unchanged; these digests correct the maintained audit only.",
+    "composition_manifests": {
+      "docs/tasks/app_bar_composition_2026-11-03/evidence/source-manifest.json": {
+        "observed_uncommitted_sha256": "7b7f531556a976d9256d1253a7a4ef4d1abcefbca40cfbecbfe7dc143a7add9c",
+        "preserved_committed_sha256": "7d10c1e236c3a30401ebb286e6d9aad44ba01fe7b3309f5f7c3072f9cfd82634"
+      },
+      "docs/tasks/app_bar_composition_2026-11-03/evidence/artifact-manifest.json": {
+        "observed_uncommitted_sha256": "d8960395263eddf65d076e17f4a7c78ba6161fac5253ff84d1fae1bc12d26be5",
+        "preserved_committed_sha256": "20c5e94e7de65d830c5b1f5f40e654478353fac9ae04c7648521d59dfdb3f532"
+      }
+    }
+  }
+}

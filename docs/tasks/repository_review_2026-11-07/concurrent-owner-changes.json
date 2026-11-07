@@ -1,0 +1,67 @@
+[
+  {
+    "path": "examples/counter/lib/icon_button.dart",
+    "initial": "d420c7a761afc6f3781e365afb8d7956b0e006a994480b0ec2ee5725386252c4",
+    "current": "3f9da74a1edf096876255ca4458461e58ce73792ffb7abcf7c4c8d7621625239"
+  },
+  {
+    "path": "docs/tasks/reusable_image_composition_2026-11-07/api-audit.md",
+    "initial": null,
+    "current": "75a632092dbdeca2660218b1292843067b9fd32dd46cba537c5267f6624d26af",
+    "observation": "Created concurrently after the initial inventory; preserved unstaged"
+  },
+  {
+    "path": "docs/tasks/reusable_image_composition_2026-11-07/proposal.md",
+    "initial": null,
+    "current": "6ba80f5068f56a93583bd418276632fcfecea75eee7f85dbb2a9e067cd5a5cb0",
+    "observation": "Created concurrently after the initial inventory; preserved unstaged"
+  },
+  {
+    "path": "docs/tasks/chat_example_2026-11-07/evidence/protected-before.sha256",
+    "initial": null,
+    "current": "f080b4e8e4ff2772b2d335060dbd8079784c11273770e622f27c040cc8c239d7",
+    "observation": "Concurrent task addition while final review closed; preserved unstaged"
+  },
+  {
+    "path": "docs/tasks/reusable_image_composition_2026-11-07/evidence/flutter-image-fit.json",
+    "initial": null,
+    "current": "59fde96436755b0f45d2e4a36add18830129d4b8c95431d8ce53f05c5b5e1216",
+    "observation": "Concurrent task addition while final review closed; preserved unstaged"
+  },
+  {
+    "path": "docs/tasks/reusable_image_composition_2026-11-07/evidence/flutter-image-sizing.json",
+    "initial": null,
+    "current": "3a4672698967048968e7354998314ff87383e27f147a450b7447aa22b4f3c80c",
+    "observation": "Concurrent task addition while final review closed; preserved unstaged"
+  },
+  {
+    "path": "docs/tasks/reusable_image_composition_2026-11-07/oracle/analysis_options.yaml",
+    "initial": null,
+    "current": "ab3ed7e98f7bb7541d1d58569380dad893a482f5ea9911be1e4a511eb83a3dae",
+    "observation": "Concurrent task addition while final review closed; preserved unstaged"
+  },
+  {
+    "path": "docs/tasks/reusable_image_composition_2026-11-07/oracle/pubspec.lock",
+    "initial": null,
+    "current": "4267bd083c004cae650d225b5cc0dee603525d94e73f0ba65a5d30fd046afb5b",
+    "observation": "Concurrent task addition while final review closed; preserved unstaged"
+  },
+  {
+    "path": "docs/tasks/reusable_image_composition_2026-11-07/oracle/pubspec.yaml",
+    "initial": null,
+    "current": "7299dfe39e79b94473c7a12dd434ae7b5624079b7583bcda98c22320fe9839c1",
+    "observation": "Concurrent task addition while final review closed; preserved unstaged"
+  },
+  {
+    "path": "docs/tasks/reusable_image_composition_2026-11-07/oracle/test/image_contract_test.dart",
+    "initial": null,
+    "current": "d782e445a4ad0ffa3528d0039d09895b2ebe2a3cb67e9325983d8a1a190db8af",
+    "observation": "Concurrent task addition while final review closed; preserved unstaged"
+  },
+  {
+    "path": "examples/counter/lib/chat/conversation.dart",
+    "initial": null,
+    "current": "efdd1d19c2d9984481f6ff90726840a810aefef46bf8a60868e0aa1271c4e39f",
+    "observation": "Concurrent task addition while final review closed; preserved unstaged"
+  }
+]

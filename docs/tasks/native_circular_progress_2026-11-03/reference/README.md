@@ -1,5 +1,10 @@
 # Reproducing the focused evidence
 
+These are the original capture instructions. The maintained RunnerTests methods
+now require explicit XCTest-process opt-in flags; use the
+[current hosted-test setup](../maintained-hosted-tests.md) before selecting them.
+The archived observer remains byte-preserved historical source.
+
 Run from the repository root unless another directory is named. These commands
 reuse existing devices; do not substitute automatic simulator selection, cloning,
 or device creation. The recorded Android target is `emulator-5554` (API36).
@@ -12,9 +17,20 @@ Run `dart test` from each of `packages/natively_ffi`, `natively_layout`,
 `natively_native_model` and `natively_widgets`. The retained logs distinguish full
 suites from the final focused circular-widget rerun. The pinned oracle uses
 Flutter3.47.2 revision `d3b14c876900e553bc736ca19295fc09e3853e8e`:
-copy `flutter_progress_oracle_test.dart` into a disposable Flutter test package
-with `flutter_test`, then run that SDK's `flutter test` on it. Do not run this
-oracle with the Flutter Zero runtime.
+The byte-preserved source is `flutter_progress_oracle_test.dart.txt`. The
+maintained executable now has its own [Flutter package](../oracle/pubspec.yaml).
+From the repository root, run all three task oracles with the exact pinned SDK:
+
+```sh
+dart tool/evidence/task_oracles.dart --flutter /tmp/avatar-flutter3472/bin/flutter
+```
+
+The runner validates Flutter/Dart versions and framework/engine revisions, then
+resolves locked dependencies, analyzes and tests each isolated package. Override
+the executable path for another checkout of that same pinned SDK. No device is
+used. Do not run these oracles with Flutter Zero. See the
+[repair provenance and validation](../../dart_analysis_2026-11-03/README.md) for
+historical manifest path resolution; old evidence was not regenerated.
 
 From `examples/counter/android`:
 

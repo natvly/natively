@@ -1,0 +1,66 @@
+{
+  "frameworkVersion": "3.47.2",
+  "channel": "[user-branch]",
+  "repositoryUrl": "/Users/binemmanuel/development/flutter",
+  "frameworkRevision": "d3b14c876900e553bc736ca19295fc09e3853e8e",
+  "frameworkCommitDate": "2026-08-26 16:07:51 -0700",
+  "engineRevision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+  "engineCommitDate": "2026-08-26 18:46:13.000Z",
+  "engineContentHash": "1cf1c4773fb941c4c74a7f8bb144a8837596c0f4",
+  "engineBuildDate": "2026-08-26 20:23:07.677",
+  "dartSdkVersion": "3.13.2",
+  "devToolsVersion": "2.60.0",
+  "flutterVersion": "3.47.2",
+  "flutterRoot": "/private/tmp/avatar-flutter3472"
+}
+
+[docs/tasks/native_circular_progress_2026-11-03/oracle] flutter pub get --enforce-lockfile
+Resolving dependencies...
+Downloading packages...
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.12 (0.7.15 available)
+Got dependencies!
+2 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+[docs/tasks/native_circular_progress_2026-11-03/oracle] flutter analyze --no-pub --fatal-infos
+Analyzing oracle...                                             
+No issues found! (ran in 1.5s)
+[docs/tasks/native_circular_progress_2026-11-03/oracle] flutter test --no-pub --reporter expanded
+00:00 +0: loading /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/native_circular_progress_2026-11-03/oracle/test/flutter_progress_oracle_test.dart
+00:00 +0: finite clamp, semantic overrides and keyed State
+00:00 +1: padding outside constraints and parent bounds in LTR/RTL
+00:00 +2: All tests passed!
+[docs/tasks/app_bar_avatar_2026-11-03/oracle] flutter pub get --enforce-lockfile
+Resolving dependencies...
+Downloading packages...
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.12 (0.7.15 available)
+Got dependencies!
+2 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+[docs/tasks/app_bar_avatar_2026-11-03/oracle] flutter analyze --no-pub --fatal-infos
+Analyzing oracle...                                             
+No issues found! (ran in 1.3s)
+[docs/tasks/app_bar_avatar_2026-11-03/oracle] flutter test --no-pub --reporter expanded
+00:00 +0: loading /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_avatar_2026-11-03/oracle/test/composition_test.dart
+00:00 +0: empty Text semantics replaces visible initials with an empty label
+00:00 +1: composition retains keyed State and current native-style callback semantics
+00:00 +2: loose preferred size and tight allocation use the same State
+00:00 +3: All tests passed!
+[docs/tasks/app_bar_composition_2026-11-03/oracle] flutter pub get --enforce-lockfile
+Resolving dependencies...
+Downloading packages...
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.12 (0.7.15 available)
+Got dependencies!
+2 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+[docs/tasks/app_bar_composition_2026-11-03/oracle] flutter analyze --no-pub --fatal-infos
+Analyzing oracle...                                             
+No issues found! (ran in 0.9s)
+[docs/tasks/app_bar_composition_2026-11-03/oracle] flutter test --no-pub --reporter expanded
+00:00 +0: loading /Users/binemmanuel/Projects/natively (antigravity)/docs/tasks/app_bar_composition_2026-11-03/oracle/test/composition_test.dart
+00:00 +0: natural digit widths, keyed State, removal/restoration and latest callbacks
+FLUTTER_COMPOSITION widths=[50.25, 62.5, 74.75, 24.0, 50.25] calls=128
+00:01 +1: status dot is inside avatar and mirrors end in RTL
+00:01 +2: All tests passed!

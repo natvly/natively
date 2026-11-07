@@ -1,0 +1,8 @@
+Compiling docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/application/main.dart.txt to kernel file build/task-source-checks/0.dill.
+Compiling docs/tasks/stage_3_appbar_evidence/android_leading_2026-11-02/overflow/application/main.dart.txt to kernel file build/task-source-checks/1.dill.
+Compiling docs/tasks/stage_3_appbar_evidence/image_scroll_2026-10-26/fixture.dart.txt to kernel file build/task-source-checks/2.dill.
+Compiling docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/results-lifecycle/ordinary-column-publication-reproduction.dart.txt to kernel file build/task-source-checks/3.dill.
+Compiling docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/followup_keyboard_policy_acceptance.dart.txt to kernel file build/task-source-checks/4.dill.
+Compiling docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/followup_search_entry_acceptance.dart.txt to kernel file build/task-source-checks/5.dill.
+Compiling docs/tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-corrections-2026-10-31/sources/search_corrections_acceptance.dart.txt to kernel file build/task-source-checks/6.dill.
+PASS: 7 archived reproductions compile with the workspace package configuration; no application/device execution or historical regeneration.

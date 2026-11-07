@@ -214,8 +214,8 @@ would not establish UIKit cancellation. This exact live check remains open; nati
 
 [UIKit source](sources/FollowupUIKitReference.swift),
 [UI driver](sources/FollowupControlTests.swift),
-[inline Dart fixture](sources/followup_search_entry_acceptance.dart),
-[keyboard fixture](sources/followup_keyboard_policy_acceptance.dart), and
+[inline Dart fixture](sources/followup_search_entry_acceptance.dart.txt),
+[keyboard fixture](sources/followup_keyboard_policy_acceptance.dart.txt), and
 Android driver (`dart run tool/evidence/android.dart policy EMULATOR OUTPUT`) retain the concrete
 reproductions. Use the existing separate scene-based Control target and search
 acceptance application. Select `testKeyboardPolicies`,
@@ -271,3 +271,11 @@ Remaining: continuous interactive reversal input, the contextual larger-text 26.
 surface comparison and global RTL verification above. Entry hot-reload guard remains
 an independent, unapproved reconfiguration proposal. Older runtime and broader
 search acceptance are not claimed; Phase 15 remains open.
+
+## Source packaging note — 3 November 2026
+
+The linked `.dart.txt` sources preserve the recorded Dart bytes. Copy their
+contents to the `.dart` destination when reproducing. Historical manifest entries
+retain their original paths and hashes; the [supplementary migration manifest and
+validation](../../../../dart_analysis_2026-11-03/README.md) explicitly resolve them. Recorded native evidence was
+not regenerated.

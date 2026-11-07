@@ -189,7 +189,7 @@ async work remain application-owned; no extra query reset was added. Disposal
 cannot guarantee collection of externally referenced data. A 100,000-item lazy
 list does not mount 100,000 native rows.
 
-The original [ordinary-Column source](results-lifecycle/ordinary-column-publication-reproduction.dart)
+The original [ordinary-Column source](results-lifecycle/ordinary-column-publication-reproduction.dart.txt)
 and failed evidence remain. No fresh pass is claimed; the ListView isolation
 fixture is not a replacement for that reproduction. The historical automated
 publication rejection remains unresolved and does not justify supersession.
@@ -243,8 +243,16 @@ regression items. Fresh: 10 native package tests and one Runner case per iOS
 runtime, one Android guard test (nine ordering branches), and 17 classification
 tests. No production or transport behavior changed for these two review items.
 
-The [optional results-retention ADR amendment](../../../../adr/0044-adaptive-native-appbar-search.md#proposed-amendment--optional-application-results-retention-2026-10-29)
+The [optional results-retention ADR amendment](../../../../adr/0044-adaptive-native-appbar-search.md#accepted-amendment--optional-application-results-retention-and-query-composition-2026-10-29)
 is **proposal only**, not an implemented option or changed support claim. The
 proposed boolean defaults to false, retains only existing mounted lifetimes when
 true, never revives released State and cannot cancel authorized cleanup. Current
 disposal behavior and the outstanding broader acceptance limitations remain.
+
+## Source packaging note — 3 November 2026
+
+The linked `.dart.txt` sources preserve the recorded Dart bytes. Copy their
+contents to the `.dart` destination when reproducing. Historical manifest entries
+retain their original paths and hashes; the [supplementary migration manifest and
+validation](../../../dart_analysis_2026-11-03/README.md) explicitly resolve them. Recorded native evidence was
+not regenerated.

@@ -28,7 +28,7 @@ reference does not purport to reproduce Natively's expanded title geometry.
 ## Full Dart application
 
 Create a separate project using this checkout's normal `natively create` command
-and replace its generated `lib/main.dart` with `application/main.dart`. Use normal
+and replace its generated `lib/main.dart` with `application/main.dart.txt`. Use normal
 `natively build apk --debug` so canonical native SDK sources/resources and fonts
 are included. Add `OverflowAcceptanceTest.kt` under
 `android/app/src/androidTest/kotlin/com/natively/android`; use AndroidX runner 1.6.2
@@ -61,3 +61,11 @@ luminance and `(lighter + .05) / (darker + .05)`. New Natively and reference yie
 the ordinary 4.5:1 text threshold, not full accessibility certification. Disabled
 controls are intentionally dimmed and excluded; explicit application palettes need
 their own contrast assessment.
+
+## Source packaging note — 3 November 2026
+
+The linked `.dart.txt` sources preserve the recorded Dart bytes. Copy their
+contents to the `.dart` destination when reproducing. Historical manifest entries
+retain their original paths and hashes; the [supplementary migration manifest and
+validation](../../../dart_analysis_2026-11-03/README.md) explicitly resolve them. Recorded native evidence was
+not regenerated.

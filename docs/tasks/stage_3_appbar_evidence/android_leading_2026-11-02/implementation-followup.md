@@ -81,7 +81,7 @@ No performance claim. Font scale, night setting and viewport override were resto
 
 ### Application checks and rendered evidence
 
-The adjacent [Dart fixture](application/main.dart) and [instrumentation driver](application/LeadingAcceptanceTest.kt)
+The adjacent [Dart fixture](application/main.dart.txt) and [instrumentation driver](application/LeadingAcceptanceTest.kt)
 use a separate generated application; no owner example modifications. Buttons are
 actual current mounted targets, with pointer down/up input and visible-rect checks.
 Native animated collapse uses public AppBarLayout completion/offset state.
@@ -219,3 +219,11 @@ leading widgets or Phase 15 completion.
 Owner example and Xcode hashes remain unchanged (verified at final check); all
 unrelated changes, personal assets and existing crash dump are preserved. No
 physical-device operations, staging, commits or pushes.
+
+## Source packaging note — 3 November 2026
+
+The linked `.dart.txt` sources preserve the recorded Dart bytes. Copy their
+contents to the `.dart` destination when reproducing. Historical manifest entries
+retain their original paths and hashes; the [supplementary migration manifest and
+validation](../../dart_analysis_2026-11-03/README.md) explicitly resolve them. Recorded native evidence was
+not regenerated.

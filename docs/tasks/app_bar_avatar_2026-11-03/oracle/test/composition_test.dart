@@ -128,7 +128,7 @@ void main() {
         textDirection: TextDirection.ltr,
         child: Center(
           child: ConstrainedBox(
-            constraints: BoxConstraints.loose(Size(200, 48)),
+            constraints: BoxConstraints.loose(const Size(200, 48)),
             child: avatar,
           ),
         ),
@@ -142,7 +142,7 @@ void main() {
         textDirection: TextDirection.ltr,
         child: Center(
           child: ConstrainedBox(
-            constraints: BoxConstraints.tightFor(width: 20, height: 24),
+            constraints: const BoxConstraints.tightFor(width: 20, height: 24),
             child: avatar,
           ),
         ),

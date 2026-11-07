@@ -1,0 +1,10 @@
+name: app_bar_composition_oracle
+publish_to: none
+environment:
+  sdk: ^3.13.2
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+dependencies:
+  flutter:
+    sdk: flutter

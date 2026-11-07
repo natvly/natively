@@ -1,0 +1,126 @@
+{
+  "checkpoint": "Final review-record checkpoint; concurrent tasks remain active and can acquire later files",
+  "index": "empty at checkpoint; all listed files remain unstaged",
+  "files": [
+    {
+      "status": " M",
+      "path": "examples/counter/ios/Runner.xcodeproj/project.pbxproj",
+      "sha256": "38666a731608f641c3d2fc7a0837d82e9947f6f9ccef39568e7d209a4d4678ea",
+      "bytes": 35774,
+      "reason": "Owner Xcode/project/signing changes; explicitly excluded"
+    },
+    {
+      "status": " M",
+      "path": "examples/counter/ios/RunnerTests/RunnerTests.swift",
+      "sha256": "c6392fa4b40fcde44c74d2446b1336f841e187acb1a02219e7aecc8ad3b22d51",
+      "bytes": 567724,
+      "reason": "Only unrelated owner blank line remains; the two task-owned progress tests are committed"
+    },
+    {
+      "status": " M",
+      "path": "examples/counter/lib/icon_button.dart",
+      "sha256": "3f9da74a1edf096876255ca4458461e58ce73792ffb7abcf7c4c8d7621625239",
+      "bytes": 23723,
+      "reason": "Owner Counter application source; concurrent update preserved"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/api-audit.md",
+      "sha256": "75a632092dbdeca2660218b1292843067b9fd32dd46cba537c5267f6624d26af",
+      "bytes": 9846,
+      "reason": "Concurrent planning addition created after the initial inventory and frozen reviewed snapshot; leave unstaged until owner confirms it is ready for review/commit"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/proposal.md",
+      "sha256": "6ba80f5068f56a93583bd418276632fcfecea75eee7f85dbb2a9e067cd5a5cb0",
+      "bytes": 19380,
+      "reason": "Concurrent planning addition created after the initial inventory and frozen reviewed snapshot; leave unstaged until owner confirms it is ready for review/commit"
+    },
+    {
+      "status": "??",
+      "path": "examples/counter/android/java_pid22472.hprof",
+      "sha256": "b95298a5d38e13a522ab7f68bfe957c92167fce8b422e35f80c0d7cd2f2ad147",
+      "bytes": 222237062,
+      "reason": "Excluded heap dump; preserved locally"
+    },
+    {
+      "status": "??",
+      "path": "examples/counter/assets/sitting 1.png",
+      "sha256": "3afc16ea5e79f2d132ca856d9bcb147be8572ac08c4edf0d562a77ef21808a0e",
+      "bytes": 460953,
+      "reason": "Owner Counter application asset"
+    },
+    {
+      "status": "??",
+      "path": "examples/counter/assets/smile-gb3f5a94c1_1280.jpg",
+      "sha256": "81e238e82d3f063b5a2e277460de4aceb25a09628a5d8c85f57df1b9421d4797",
+      "bytes": 254933,
+      "reason": "Owner Counter application asset"
+    },
+    {
+      "status": "??",
+      "path": "examples/counter/lib/form_page.dart",
+      "sha256": "dac34f0fcfd08ba578063afe6c4aa05033fb32fb35718f58917e5f9a56ee2bb8",
+      "bytes": 2615,
+      "reason": "Owner Counter application addition"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/chat_example_2026-11-07/evidence/protected-before.sha256",
+      "sha256": "f080b4e8e4ff2772b2d335060dbd8079784c11273770e622f27c040cc8c239d7",
+      "bytes": 341,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/evidence/flutter-image-fit.json",
+      "sha256": "59fde96436755b0f45d2e4a36add18830129d4b8c95431d8ce53f05c5b5e1216",
+      "bytes": 4179,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/evidence/flutter-image-sizing.json",
+      "sha256": "3a4672698967048968e7354998314ff87383e27f147a450b7447aa22b4f3c80c",
+      "bytes": 8288,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/oracle/analysis_options.yaml",
+      "sha256": "ab3ed7e98f7bb7541d1d58569380dad893a482f5ea9911be1e4a511eb83a3dae",
+      "bytes": 68,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/oracle/pubspec.lock",
+      "sha256": "4267bd083c004cae650d225b5cc0dee603525d94e73f0ba65a5d30fd046afb5b",
+      "bytes": 5605,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/oracle/pubspec.yaml",
+      "sha256": "7299dfe39e79b94473c7a12dd434ae7b5624079b7583bcda98c22320fe9839c1",
+      "bytes": 194,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    },
+    {
+      "status": "??",
+      "path": "docs/tasks/reusable_image_composition_2026-11-07/oracle/test/image_contract_test.dart",
+      "sha256": "d782e445a4ad0ffa3528d0039d09895b2ebe2a3cb67e9325983d8a1a190db8af",
+      "bytes": 7685,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    },
+    {
+      "status": "??",
+      "path": "examples/counter/lib/chat/conversation.dart",
+      "sha256": "efdd1d19c2d9984481f6ff90726840a810aefef46bf8a60868e0aa1271c4e39f",
+      "bytes": 3767,
+      "reason": "Active concurrent task addition after the reviewed snapshot; preserve unstaged pending owner readiness for separate review/commit"
+    }
+  ],
+  "ignored_exclusions": "Personal examples/sample and examples/navigation application trees, generated dependencies, caches, build outputs, release binaries and signing files remain ignored/preserved; no excluded output is added."
+}
